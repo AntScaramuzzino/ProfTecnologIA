@@ -190,6 +190,107 @@ export const GIOCHI: Gioco[] = [
     ],
     comandi: "Mouse o tocco. Da tastiera: 1-7 azioni, Invio avanza, Backspace annulla, G glossario, H guida, M audio.",
   },
+  {
+    slug: "squadra-rossa-squadra-blu",
+    titolo: "Squadra rossa, squadra blu",
+    mcId: "MC-DIG-2-04",
+    mcTitolo: "Sicurezza digitale pratica e identità online",
+    classe: 2,
+    area: "DIG",
+    meccanica: "Attacco e difesa",
+    pitch:
+      "La squadra rossa prepara un attacco e tu non sai quale. Con pochi gettoni scegli prima le difese, poi arriva il messaggio truffa: l'hai fermato? E qual era il segnale d'allarme?",
+    file: "squadra-rossa-squadra-blu.html",
+    pdf: "squadra-rossa-squadra-blu-carte-e-regole.pdf",
+    copertina: "squadra-rossa-squadra-blu.webp",
+    modalita: [
+      { nome: "Da soli", chi: "1 studente", durata: "15 minuti", descrizione: "8 attacchi su tre livelli, sempre più credibili, contro le difese che hai comprato." },
+      { nome: "In classe con le carte", chi: "due squadre da 3-5", durata: "45-60 minuti", descrizione: "Una squadra attacca con le carte, l'altra difende; dopo 3 round i ruoli si invertono. Il docente fa da arbitro." },
+    ],
+    impari: [
+      "riconoscere gli attacchi più comuni: phishing, smishing, password rubate, app false, ransomware, Wi-Fi falsi, ingegneria sociale",
+      "sapere che cosa fa ogni difesa: verifica in due passaggi, gestore di password, aggiornamenti, backup, controllo di mittente e link",
+      "capire che nessuna difesa ferma tutto e che alcune riducono soltanto il danno",
+      "trovare il segnale d'allarme in un messaggio: mittente, link, fretta, richiesta di codici o dati",
+      "capire perché la verifica in due passaggi non basta se il codice si dà a qualcun altro",
+    ],
+    comeSiGioca: [
+      "A ogni round leggi un indizio sull'attacco in arrivo. Puoi fare domande di indagine con risposta sì o no: costano 1 gettone ciascuna.",
+      "Compra le difese con i gettoni: restano attive fino alla fine. Parti con 4 gettoni e ne ricevi 1 a ogni round, quindi non bastano per tutte.",
+      "Arriva l'attacco, mostrato come un'email, un SMS, una chat o una telefonata. Bloccato vale 3 punti, danno ridotto 1; un attacco riuscito costa un cuore.",
+      "Scegli il segnale d'allarme dell'attacco tra tre risposte: 1 punto in più. Una riga spiega perché la difesa funziona o no.",
+      "Dopo 8 round vedi il punteggio, la tabella «chi ferma cosa» e un piano di tre azioni per i tuoi account veri.",
+    ],
+    materiali: [
+      "Da soli: un dispositivo con il browser, anche senza account.",
+      "In classe: per ogni coppia di squadre le 12 carte attacco, le 9 carte difesa e i gettoni stampati dal PDF; la tabella «chi ferma cosa» per il docente.",
+    ],
+    inClasse: [
+      { fase: "Prima", testo: "Dopo la scheda ESPLORA della MC. Stampate un set di carte per ogni coppia di squadre. Ricordate la regola: gli attacchi si leggono dalle carte, nessuno scrive o manda messaggi truffa veri." },
+      { fase: "Durante", testo: "La rossa sceglie in segreto un attacco e legge l'indizio; la blu fa al massimo 2 domande e compra le difese; poi la rossa legge lo scenario e il docente controlla la tabella. La blu ha 30 secondi per dire il segnale d'allarme. Dopo 3 round si invertono i ruoli." },
+      { fase: "Dopo", testo: "Discutete quale difesa ha fermato più attacchi e perché la verifica in due passaggi non basta contro «Il codice dell'amico». Poi il compito di realtà: ognuno controlla i propri account e scrive un piano in tre azioni." },
+    ],
+    osservare: [
+      "Sceglie le difese ragionando sull'indizio e sulle risposte, non a caso.",
+      "Indica il segnale d'allarme concreto (dominio del mittente, link accorciato, richiesta del codice) e non dettagli irrilevanti.",
+      "Spiega la differenza tra una difesa che blocca e una che riduce il danno, per esempio il backup contro il ransomware.",
+    ],
+    consigli: [
+      "Le carte difesa non dicono che cosa fermano: lo si scopre giocando e lo si verifica sulla tabella alla fine.",
+      "Da soli, due partite di fila: gli attacchi cambiano ogni volta e la seconda partita mostra se la strategia è migliorata.",
+    ],
+  },
+  {
+    slug: "fabbrica-che-cresce",
+    titolo: "La fabbrica che cresce",
+    mcId: "MC-SIS-3-01",
+    mcTitolo: "Sistemi economici e processi produttivi",
+    classe: 3,
+    area: "SIS",
+    meccanica: "Motore produttivo",
+    pitch:
+      "Dirigi una fabbrica di biciclette con quattro stazioni in linea. Assumi, automatizza, controlla la qualità: ma la produzione la decide sempre la stazione più lenta. Hai dieci turni e tre bilanci da tenere in ordine.",
+    file: "fabbrica-che-cresce.html",
+    pdf: "fabbrica-che-cresce-plancia-e-regole.pdf",
+    copertina: "fabbrica-che-cresce.webp",
+    modalita: [
+      { nome: "Da soli", chi: "1 studente", durata: "15-20 minuti", descrizione: "10 turni su tre livelli, dalla bottega che cresce all'industria con imprevisti e regole sulle emissioni." },
+      { nome: "In classe con la plancia", chi: "squadre da 3-4", durata: "60-90 minuti", descrizione: "Ogni squadra dirige la sua fabbrica sulla plancia stampata; il docente fa da banca e legge gli imprevisti." },
+    ],
+    impari: [
+      "descrivere un processo produttivo come una sequenza di fasi e capire che cos'è la divisione del lavoro",
+      "riconoscere il collo di bottiglia: la fase più lenta decide quanto produce tutta la linea",
+      "distinguere costi fissi (stipendi) e variabili (materiali) e capire quando un investimento si ripaga",
+      "confrontare lavoro umano e automazione su produzione, costi ed energia",
+      "valutare un'impresa su più bilanci: produzione, conti, impatto ambientale",
+    ],
+    comeSiGioca: [
+      "La linea ha quattro stazioni: telaio, verniciatura, montaggio, imballaggio. Ogni stazione lavora al massimo le bici della sua capacità; i pezzi in più restano in coda.",
+      "A ogni turno fai fino a 2 investimenti: un operaio in più, una stazione automatizzata, il controllo qualità, la formazione, i pannelli solari, il contratto di manutenzione.",
+      "Avvia la produzione: vendi fino alla domanda del turno, che cresce. Senza controllo qualità le bici difettose tornano indietro e la reputazione scende.",
+      "Dopo il secondo turno la caporeparto ti chiede quale stazione decide quante bici escono; da lì la linea segnala il collo di bottiglia.",
+      "Dopo 10 turni prendi una stella per ogni bilancio raggiunto: bici vendute, utile, impatto (CO₂ e bici sprecate).",
+    ],
+    materiali: [
+      "Da soli: un dispositivo con il browser.",
+      "In classe: una plancia e un foglio dei conti per squadra stampati dal PDF, segnalini per operai e macchine (tappi o cubetti), le carte investimento alla lavagna e le carte imprevisto per il docente.",
+    ],
+    inClasse: [
+      { fase: "Prima", testo: "Dopo la lezione su artigianato, industria e catena del valore. Chiedete: «Che differenza c'è tra una bottega dove una persona fa tutta la bici e una linea dove ognuno fa una fase?». Assegnate i ruoli: direttore di produzione, contabile, responsabile qualità e ambiente." },
+      { fase: "Durante", testo: "Ogni turno: 2 minuti per gli investimenti, poi le squadre calcolano la capacità di ogni stazione e la produzione (la stazione più lenta), il docente annuncia domanda e imprevisto, il contabile chiude i conti. La squadra ultima nelle vendite può fare un investimento in più." },
+      { fase: "Dopo", testo: "Confrontate le tabelle: quale stazione è stata il collo di bottiglia e quando si è spostata? Chi ha automatizzato ha guadagnato di più o inquinato di più? Chiudete con la catena del valore: dove si crea valore in una bici?" },
+    ],
+    osservare: [
+      "Prima di investire individua il collo di bottiglia, invece di potenziare la stazione che produce già di più.",
+      "Valuta un investimento confrontando quanto costa con quante bici in più fa vendere.",
+      "Spiega con le parole della MC (fase, capacità, costi fissi e variabili, automazione) perché la sua fabbrica è cresciuta o si è fermata.",
+    ],
+    consigli: [
+      "Non dite in anticipo che cos'è il collo di bottiglia: la domanda della caporeparto dopo il secondo turno serve a farlo scoprire.",
+      "Il livello 1 non ha imprevisti: è il punto di partenza per tutti. Il livello 3 è difficile anche per chi ha già capito la linea.",
+    ],
+    comandi: "Mouse, tocco o tastiera (Tab e Invio). Gli investimenti scelti si annullano con la ✕ prima di avviare il turno.",
+  },
 ];
 
 export function getGioco(slug: string): Gioco | undefined {
