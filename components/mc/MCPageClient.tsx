@@ -35,6 +35,7 @@ import ProcessWidget from "@/components/mc/ProcessWidget";
 import { CalloutBoxFromText } from "@/components/mc/CalloutBox";
 import { RubricaDrawer } from "@/components/mc/RubricaDrawer";
 import AudioPlayer from "@/components/mc/AudioPlayer";
+import type { HookTranscript } from "@/lib/hook-transcript";
 import FlippedVideos from "@/components/mc/FlippedVideos";
 import QuizWidget from "@/components/mc/QuizWidget";
 import FlashcardDeck from "@/components/mc/FlashcardDeck";
@@ -68,7 +69,7 @@ interface MCPageClientProps {
   areaHex?: string;
   text: MCTextContent | null;
   hookAudioSrc: string | null;
-  hookTranscript: string | null;
+  hookTranscript: HookTranscript | null;
   quizData: QuizQuestion[] | null;
   flashcards: FlashcardItem[];
   videoPlaylist: VideoItem[];
@@ -491,7 +492,7 @@ function ZonePanel({
   section: { title: string; body: string } | undefined;
   mc: MC;
   hookAudioSrc: string | null;
-  hookTranscript: string | null;
+  hookTranscript: HookTranscript | null;
   videoPlaylist: VideoItem[];
   visuals: VisualAsset[];
   agisciRawBody: string;

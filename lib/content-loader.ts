@@ -1,3 +1,4 @@
+import type { HookTranscript } from "@/lib/hook-transcript";
 import crypto from "crypto";
 import fs from "fs";
 import path from "path";
@@ -439,13 +440,47 @@ export function getMCFlashcards(mcId: string): FlashcardItem[] {
   return [];
 }
 
-export function getMCHookTranscript(mcId: string): string | null {
+/** Lo script esiste ma l'audio va ancora registrato: la trascrizione non corrisponde all'audio. */
+const MARCATORE_DA_REGISTRARE = "AUDIO-DA-REGISTRARE";
+
+/**
+ * Trascrizione dell'hook, divisa in blocchi e paragrafi.
+ * Se esiste <MC>_hook-cues.json (scripts/hook-audio) ogni paragrafo ha anche l'istante d'inizio,
+ * che il lettore usa per evidenziare il testo mentre l'audio scorre.
+ */
+export function getMCHookTranscript(mcId: string): HookTranscript | null {
   const file = path.join(TRANSCRIPTS_ROOT, `${mcId}_hook-script.md`);
   if (!fs.existsSync(file)) return null;
   try {
     const raw = fs.readFileSync(file, "utf-8");
+    if (raw.includes(MARCATORE_DA_REGISTRARE)) return null;
+
+    const cueFile = path.join(TRANSCRIPTS_ROOT, `${mcId}_hook-cues.json`);
+    if (fs.existsSync(cueFile)) {
+      try {
+        const cue = JSON.parse(fs.readFileSync(cueFile, "utf-8")) as {
+          durata?: number;
+          blocchi?: { t?: number; testo?: string }[][];
+        };
+        const blocchi = (cue.blocchi ?? [])
+          .map((b) =>
+            b
+              .filter((p) => typeof p.testo === "string" && p.testo.trim())
+              .map((p) => ({ testo: p.testo as string, ...(typeof p.t === "number" ? { t: p.t } : {}) })),
+          )
+          .filter((b) => b.length > 0);
+        if (blocchi.length > 0) return { blocchi, durata: cue.durata };
+      } catch { /* cue illeggibile: si usa il testo semplice */ }
+    }
+
     const cleaned = _cleanScriptText(raw);
-    return cleaned.length > 50 ? cleaned : null;
+    if (cleaned.length <= 50) return null;
+    const paragrafi = cleaned
+      .split(/\n{2,}/)
+      .map((t) => t.replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .map((testo) => ({ testo }));
+    return paragrafi.length > 0 ? { blocchi: [paragrafi] } : null;
   } catch {
     return null;
   }
