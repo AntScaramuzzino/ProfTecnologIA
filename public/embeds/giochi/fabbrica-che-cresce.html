@@ -59,6 +59,13 @@ button.b:disabled{opacity:.45;cursor:default}
 .q.hot .n{color:var(--bad)}
 .store{flex:0 0 120px;border-radius:16px;border:2px dashed var(--acc2);padding:10px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center}
 .store b{font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1}
+.st .mac{width:60px;height:44px;display:block;background:var(--card);border-radius:10px;padding:2px 4px}
+.belt{height:12px;margin:4px -10px -10px;border-radius:0 0 14px 14px;background:repeating-linear-gradient(90deg,#4a535d 0 10px,#636d78 10px 20px);border-top:2px solid #2f363e}
+.q .belt{width:100%;margin:6px 0 0;border-radius:3px}
+.act{grid-template-columns:34px minmax(0,1fr)!important;column-gap:8px}.act>svg{width:30px;height:30px;grid-row:span 3;color:var(--acc2);align-self:center}.act>span{grid-column:2}
+.ev{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;align-items:center}.ev>svg{width:44px;height:44px;color:var(--acc);grid-row:span 3}
+.meter .lab span:first-child{display:inline-flex;gap:6px;align-items:center}.meter .lab svg{width:20px;height:20px;color:var(--acc2)}
+.pc .pic{width:56px;height:56px;color:var(--acc2)}.pc.e .pic{color:var(--acc)}
 @media(max-width:700px){.line{flex-direction:column;overflow:visible}.st{flex:none}.q{flex:none;flex-direction:row;gap:8px;height:44px}.q svg{width:40px;height:40px}.store{flex:none;flex-direction:row;gap:10px}}
 .mob-go{display:none}@media(max-width:900px){.mob-go{display:block;width:100%}}
 /* griglia di gioco */
@@ -329,6 +336,44 @@ function pile(n,c){/* pila di telai in attesa */
 }
 const star=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" fill="${f?'var(--gold)':'none'}" stroke="var(--gold)" stroke-width="1.6"/></svg>`;
 
+/* ===== PITTOGRAMMI (disegnati in codice) ===== */
+const MAC={/* macchine delle stazioni, viewBox 0 0 64 48 */
+  tel:`<path d="M6 40l14-24h22l8 24M20 16l12 24 10-24" fill="none" stroke="var(--st0)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 8l12-6 4 6-12 6z" fill="#5b6470"/><path d="M48 12l-4 4" stroke="#5b6470" stroke-width="3"/><g stroke="#f2a20c" stroke-width="2.4" stroke-linecap="round"><path d="M42 18l-6 2M42 18l-2 6M42 18l-7-3"/></g><circle cx="42" cy="18" r="3" fill="#ffd24a"/>`,
+  ver:`<path d="M30 14h16a4 4 0 0 1 4 4v6H30z" fill="#5b6470"/><path d="M36 24v14h6V24" fill="#5b6470"/><rect x="40" y="6" width="8" height="8" rx="2" fill="#5b6470"/><path d="M30 17H24" stroke="#5b6470" stroke-width="4" stroke-linecap="round"/><g fill="var(--st1)"><circle cx="16" cy="12" r="4"/><circle cx="10" cy="20" r="5"/><circle cx="18" cy="24" r="3"/><circle cx="8" cy="10" r="2.5"/><circle cx="6" cy="28" r="2"/></g><path d="M4 42h40" stroke="var(--st1)" stroke-width="4" stroke-linecap="round"/>`,
+  mon:`<circle cx="20" cy="26" r="15" fill="none" stroke="var(--st2)" stroke-width="4"/><circle cx="20" cy="26" r="3" fill="var(--st2)"/><path d="M20 11v30M5 26h30M9 15l22 22M31 15L9 37" stroke="var(--st2)" stroke-width="1.6"/><path d="M40 40l14-14" stroke="#5b6470" stroke-width="5" stroke-linecap="round"/><path d="M52 18a7 7 0 1 0 6 8l-5 0-2-4z" fill="#5b6470"/>`,
+  qc:`<circle cx="26" cy="22" r="14" fill="var(--card)" stroke="var(--stqc)" stroke-width="5"/><path d="M19 22l5 5 9-10" fill="none" stroke="var(--stqc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 32l14 12" stroke="var(--stqc)" stroke-width="7" stroke-linecap="round"/>`,
+  imb:`<path d="M8 18l24-10 24 10v22L32 46 8 40z" fill="#c8915a"/><path d="M8 18l24 10 24-10M32 28v18" fill="none" stroke="#8d5f33" stroke-width="2.5"/><path d="M20 13l24 10v8" fill="none" stroke="#e9d3a8" stroke-width="5"/><path d="M14 30l10 4" stroke="var(--st3)" stroke-width="3" stroke-linecap="round"/>`
+};
+const mac=id=>`<svg class="mac" viewBox="0 0 64 48" aria-hidden="true">${MAC[id]}</svg>`;
+const AIC={/* investimenti, viewBox 0 0 32 32 */
+  op:`<circle cx="16" cy="9" r="5" fill="currentColor"/><path d="M6 30c0-9 4-13 10-13s10 4 10 13z" fill="currentColor"/><rect x="10" y="3" width="12" height="3" rx="1.5" fill="#f2c230"/><path d="M26 4v8M22 8h8" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>`,
+  auto:`<rect x="3" y="25" width="14" height="5" rx="2" fill="currentColor"/><path d="M10 25V15l11-7 6 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="15" r="3" fill="#f2c230"/><circle cx="21" cy="8" r="3" fill="#f2c230"/><path d="M27 13l3 4M27 13l-2 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`,
+  qc:`<circle cx="13" cy="13" r="9" fill="none" stroke="currentColor" stroke-width="4"/><path d="M9 13l3 3 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 20l9 9" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`,
+  form:`<path d="M2 12l14-7 14 7-14 7z" fill="currentColor"/><path d="M8 15v7c0 3 16 3 16 0v-7" fill="currentColor" opacity=".7"/><path d="M28 13v9" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="23" r="2" fill="#f2c230"/>`,
+  sol:`<circle cx="25" cy="7" r="4" fill="#f2c230"/><path d="M25 0v2M30 2l-1 2M32 7h-2" stroke="#f2c230" stroke-width="2" stroke-linecap="round"/><path d="M3 26l6-14h16l-6 14z" fill="currentColor"/><path d="M6 19h16M14 12l-5 14M20 12l-5 14" stroke="var(--card)" stroke-width="1.5"/><path d="M11 26v4M8 30h6" stroke="currentColor" stroke-width="2.5"/>`,
+  man:`<path d="M20 4a7 7 0 0 0-6 10L4 24l4 4 10-10a7 7 0 0 0 10-6l-4 4-4-1-1-4z" fill="currentColor"/>`
+};
+const aic=k=>`<svg viewBox="0 0 32 32" aria-hidden="true">${AIC[k]||''}</svg>`;
+const EIC={/* imprevisti, viewBox 0 0 48 48 */
+  guasto:`<circle cx="22" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="6 4"/><circle cx="22" cy="24" r="4" fill="currentColor"/><path d="M36 4l-8 14h8l-6 14" fill="none" stroke="#f2a20c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  urgente:`<circle cx="24" cy="26" r="17" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 15v12l8 5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M18 4h12M24 4v5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="40" y="14" font-size="16" font-weight="800" fill="#f2a20c" font-family="Baloo 2,sans-serif">!</text>`,
+  acciaio:`<path d="M4 36h28v6H4zM8 30h20v6H8zM12 24h12v6H12z" fill="#7d8794"/><path d="M38 40V10M30 18l8-8 8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  norma:`<rect x="6" y="4" width="26" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 14h14M12 21h14M12 28h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="34" r="10" fill="#7d8794"/><text x="34" y="38" font-size="10" font-weight="800" text-anchor="middle" fill="#fff" font-family="Nunito Sans,sans-serif">CO₂</text>`
+};
+const eic=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${EIC[k]||''}</svg>`;
+const MIC={/* bilanci, viewBox 0 0 24 24 */
+  prod:`<circle cx="6" cy="16" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="16" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16l4-8h7l1 8M10 8l3 8 4-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
+  conti:`<circle cx="12" cy="12" r="10" fill="#f2c230" stroke="#b07d05" stroke-width="2"/><path d="M15 8.5a4.5 4.5 0 1 0 0 7M7 11h6M7 13.5h6" fill="none" stroke="#8a5a00" stroke-width="1.8" stroke-linecap="round"/>`,
+  co2:`<path d="M6 19a5 5 0 0 1 0-10 6 6 0 0 1 11-1 5 5 0 0 1 1 11z" fill="#9aa4ad"/><text x="12" y="16.5" font-size="6.5" font-weight="800" text-anchor="middle" fill="#fff" font-family="Nunito Sans,sans-serif">CO₂</text>`,
+  scarti:`<path d="M5 7h14l-1.5 14h-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 7h18M9 7V4h6v3M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`
+};
+const mic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${MIC[k]}</svg>`;
+function scaffale(n){/* magazzino: bici impacchettate sugli scaffali */
+  const k=Math.min(n,12);let g='';for(let i=0;i<k;i++){const x=6+(i%4)*24,y=10+Math.floor(i/4)*22;g+=`<rect x="${x}" y="${y}" width="20" height="16" rx="2" fill="#c8915a"/><path d="M${x} ${y+5}h20" stroke="#8d5f33" stroke-width="1.5"/>`}
+  for(let r=0;r<3;r++)g+=`<path d="M2 ${27+r*22}h100" stroke="var(--soft)" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 0 104 78" aria-hidden="true" style="width:100%;max-width:110px">${g}</svg>`;
+}
+
 let S=null,base=null,pend=[],ultimo=null,quizFatto=false,quizOk=false;
 const lv=()=>CFG.livelli[S.liv];
 function vista(){const V=clone(base);pend.forEach(id=>applica(V,id));return V}
@@ -372,12 +417,12 @@ function lineaHTML(V){
   const mostraCollo=quizFatto&&r;
   let h='';
   L.forEach((s,j)=>{
-    if(j>0){const c=ref[s.id]?ref[s.id].coda:(V.buf[s.id]||0);h+=`<div class="q${c>=4?' hot':''}" title="Pezzi in attesa davanti a ${s.nome}">${pile(c,COL[L[j-1].id])}<span class="n">${c}</span>in coda</div>`}
+    if(j>0){const c=ref[s.id]?ref[s.id].coda:(V.buf[s.id]||0);h+=`<div class="q${c>=4?' hot':''}" title="Pezzi in attesa davanti a ${s.nome}">${pile(c,COL[L[j-1].id])}<span class="n">${c}</span>in coda<div class="belt"></div></div>`}
     const idx=s.i;const crew=s.id==='qc'?Array.from({length:V.qc},()=>person(COL.qc)).join(''):Array.from({length:V.op[idx]},()=>person(COL[s.id])).join('')+(V.auto[idx]?robot(COL[s.id]):'');
     const collo=mostraCollo&&r.collo===s.id;
-    h+=`<div class="st${collo?' collo':''}">${collo?'<span class="flag">collo di bottiglia</span>':''}<div class="bar" style="background:${COL[s.id]}"></div><div class="nm">${s.nome}</div><div class="crew">${crew}</div><div class="cap"><b>${s.cap}</b> bici/turno</div><div class="made">${ref[s.id]?`ultimo turno: ${ref[s.id].out}`:'&nbsp;'}</div></div>`;
+    h+=`<div class="st${collo?' collo':''}">${collo?'<span class="flag">collo di bottiglia</span>':''}<div class="bar" style="background:${COL[s.id]}"></div>${mac(s.id)}<div class="nm">${s.nome}</div><div class="crew">${crew}</div><div class="cap"><b>${s.cap}</b> bici/turno</div><div class="made">${ref[s.id]?`ultimo turno: ${ref[s.id].out}`:'&nbsp;'}</div><div class="belt"></div></div>`;
   });
-  h+=`<div class="q">${bike('var(--soft)')}</div><div class="store"><span class="kick">Magazzino</span><b>${V.stock}</b><span class="muted">bici pronte</span></div>`;
+  h+=`<div class="q">${bike('var(--soft)')}</div><div class="store"><span class="kick">Magazzino</span>${scaffale(V.stock)}<b>${V.stock}</b><span class="muted">bici pronte</span></div>`;
   return `<div class="line">${h}</div>`;
 }
 
@@ -388,13 +433,13 @@ function render(){
   const ev=eventoAl(V,V.t);
   const A=azioni(V);const byId=Object.fromEntries(A.map(a=>[a.id,a]));
   const full=pend.length>=CFG.azioniPerTurno;
-  const btn=a=>{const dis=!a.ok||full;return `<button class="act" data-a="${a.id}" ${dis?'aria-disabled="true"':''}><span class="an">${a.nome}</span><span class="ae">${a.max?'Già al massimo':a.soldi?a.eff:a.eff+' · <b>cassa insufficiente</b>'}</span><span class="ac">${eur(a.costo)}</span></button>`};
+  const btn=a=>{const dis=!a.ok||full;return `<button class="act" data-a="${a.id}" ${dis?'aria-disabled="true"':''}>${aic(a.k)}<span class="an">${a.nome}</span><span class="ae">${a.max?'Già al massimo':a.soldi?a.eff:a.eff+' · <b>cassa insufficiente</b>'}</span><span class="ac">${eur(a.costo)}</span></button>`};
   const grp=(t,ids)=>`<div class="grp"><h4>${t}</h4><div class="btns">${ids.map(i=>byId[i]).filter(Boolean).map(btn).join('')}</div></div>`;
   const nOp=CFG.stazioni.map((_,i)=>'op'+i),nAu=CFG.stazioni.map((_,i)=>'auto'+i);
   const dom=domanda(V,ev);
   const r=ultimo;
   const L=lv();
-  const m=(lab,val,max,txt,inv)=>{const p=Math.min(100,val/max*100);const cls=inv?(val>max?' over':val>max*.8?' lim':''):'';return `<div class="meter${cls}"><div class="lab"><span>${lab}</span><span>${txt}</span></div><div class="tr"><div class="fi" style="width:${p}%"></div></div></div>`};
+  const m=(lab,val,max,txt,inv,ic)=>{const p=Math.min(100,val/max*100);const cls=inv?(val>max?' over':val>max*.8?' lim':''):'';return `<div class="meter${cls}"><div class="lab"><span>${ic?mic(ic):''}${lab}</span><span>${txt}</span></div><div class="tr"><div class="fi" style="width:${p}%"></div></div></div>`};
   $('#gioca').innerHTML=`<div class="panel">
     <div class="row" style="justify-content:space-between"><div><div class="kick">${L.nome} · ${L.sotto} · turno ${V.t+1} di ${CFG.turni}</div><h3>La linea di produzione</h3></div>
     <div class="muted">Domanda di questo turno: <b style="color:var(--ink)">${dom} bici</b></div></div>
@@ -408,15 +453,15 @@ function render(){
       <button class="b p mob-go" id="go2">Avvia la produzione del turno ${V.t+1}</button>
     </div>
     <div class="panel">
-      ${ev?`<div class="ev"><div class="kick">Imprevisto in questo turno</div><h4>${CFG.eventi[ev].titolo}</h4><div style="font-size:14px">${CFG.eventi[ev].testo}</div></div>`:''}
+      ${ev?`<div class="ev">${eic(ev)}<div class="kick">Imprevisto in questo turno</div><h4>${CFG.eventi[ev].titolo}</h4><div style="font-size:14px">${CFG.eventi[ev].testo}</div></div>`:''}
       ${(()=>{const nx=eventoAl(V,V.t+1);return nx?`<div class="muted">In arrivo al prossimo turno: <b>${CFG.eventi[nx].titolo}</b></div>`:''})()}
       <button class="b p" id="go">Avvia la produzione del turno ${V.t+1}</button>
       <h3 style="font-size:19px">I tre bilanci</h3>
       <div class="meters">
-        ${m('Produzione',V.venduti,L.obiettivo,`${V.venduti} / ${L.obiettivo} bici vendute`)}
-        ${m('Conti',Math.max(0,V.cassa-CFG.cassa),L.utile,`${eur(V.cassa-CFG.cassa)} di utile / ${eur(L.utile)}`)}
-        ${m('CO₂',V.co2,L.co2Max,`${V.co2} / ${L.co2Max}`,true)}
-        ${m('Bici sprecate',V.scarti+V.resi,L.scartiMax,`${V.scarti+V.resi} / ${L.scartiMax}`,true)}
+        ${m('Produzione',V.venduti,L.obiettivo,`${V.venduti} / ${L.obiettivo} bici vendute`,false,'prod')}
+        ${m('Conti',Math.max(0,V.cassa-CFG.cassa),L.utile,`${eur(V.cassa-CFG.cassa)} di utile / ${eur(L.utile)}`,false,'conti')}
+        ${m('CO₂',V.co2,L.co2Max,`${V.co2} / ${L.co2Max}`,true,'co2')}
+        ${m('Bici sprecate',V.scarti+V.resi,L.scartiMax,`${V.scarti+V.resi} / ${L.scartiMax}`,true,'scarti')}
       </div>
       ${r?`<h3 style="font-size:19px">Il conto del turno ${r.t+1}</h3><div class="rep">
         <span>Vendute ${r.vendute} bici × ${CFG.prezzo} €</span><span class="pos">+${eur(r.vendute*CFG.prezzo)}</span>
@@ -531,21 +576,21 @@ function plancia(){
   const s=CFG.stazioni;
   const box=(t,sub,col,n,rob)=>`<div class="bx" style="border-top:8px solid ${col}"><b>${t}</b><span>${sub}</span><div class="slots">${Array.from({length:n},()=>'<span></span>').join('')}</div>${rob?`<div class="rob">macchina automatica +${rob}</div>`:''}<span>capacità: ____</span><span>in coda: ____</span></div>`;
   const ev=Object.values(CFG.eventi);
-  const inv=[['Operaio in più',`${eur(CFG.assunzione)} + ${CFG.stipendio} € a turno`,'La sua stazione fa più bici a ogni turno.'],
+  const inv=[['Operaio in più',`${eur(CFG.assunzione)} + ${CFG.stipendio} € a turno`,'La sua stazione fa più bici a ogni turno.','op'],
     ['Macchina automatica',eur(s[0].auto.costo),`Una stazione fa molte più bici; +${s[0].auto.energia} € di energia e +${s[0].auto.co2} CO₂ a turno. In montaggio riduce anche i difetti.`],
     ['Controllo qualità',eur(CFG.qc.costo),`Ferma le bici difettose prima dei clienti. Un controllore controlla ${CFG.qc.capOp} bici a turno.`],
-    ['Formazione dei montatori',eur(CFG.formazione.costo),'Meno bici difettose. Si può fare due volte.'],
-    ['Pannelli solari',eur(CFG.solare.costo),'Energia e CO₂ dimezzate per il resto della partita.'],
-    ['Contratto di manutenzione',eur(CFG.manutenzione.costo),'I guasti non fermano più le macchine.']];
+    ['Formazione dei montatori',eur(CFG.formazione.costo),'Meno bici difettose. Si può fare due volte.','auto','qc','form'],
+    ['Pannelli solari',eur(CFG.solare.costo),'Energia e CO₂ dimezzate per il resto della partita.','sol'],
+    ['Contratto di manutenzione',eur(CFG.manutenzione.costo),'I guasti non fermano più le macchine.','man']];
   $('#board').innerHTML=`<div class="prose noprint"><h2>Plancia e carte da stampare</h2><p>Una plancia per squadra, le carte investimento per la lavagna, le carte imprevisto per il docente e il foglio dei conti. I numeri sono gli stessi della versione da soli.</p></div>
   <div class="board pbreak"><div class="row" style="justify-content:space-between"><h3>Fabbrica di biciclette della squadra ____________</h3><span>Cassa iniziale ${eur(CFG.cassa)}</span></div>
    <div class="ln">${box(s[0].nome,`${s[0].capOp} bici a operaio`,COL.tel,4,s[0].auto.cap)}${box(s[1].nome,`${s[1].capOp} bici a operaio`,COL.ver,4,s[1].auto.cap)}${box(s[2].nome,`${s[2].capOp} bici a operaio`,COL.mon,4,s[2].auto.cap)}${box(CFG.qc.nome,`${CFG.qc.capOp} bici a controllore`,COL.qc,4,0)}${box(s[3].nome,`${s[3].capOp} bici a operaio`,COL.imb,4,s[3].auto.cap)}</div>
    <div><b>Reputazione</b><div class="track">${[40,50,60,70,80,90,100,105,110,115,120].map(v=>`<span>${v}</span>`).join('')}</div></div>
    <div><b>CO₂ totale</b><div class="track">${Array.from({length:11},(_,i)=>`<span>${i*5}</span>`).join('')}</div></div></div>
   <h3 class="pbreak" style="margin:16px 0 8px;font-size:22px">Carte investimento</h3>
-  <div class="sheet">${inv.map(i=>`<div class="pc"><span class="t">Investimento</span><h3>${i[0]}</h3><p><b>${i[1]}</b></p><p>${i[2]}</p></div>`).join('')}</div>
+  <div class="sheet">${inv.map(i=>`<div class="pc"><span class="t">Investimento</span><svg class="pic" viewBox="0 0 32 32">${AIC[i[3]]}</svg><h3>${i[0]}</h3><p><b>${i[1]}</b></p><p>${i[2]}</p></div>`).join('')}</div>
   <h3 style="margin:16px 0 8px;font-size:22px">Carte imprevisto</h3>
-  <div class="sheet">${ev.map(e=>`<div class="pc e"><span class="t">Imprevisto</span><h3>${e.titolo}</h3><p>${e.testo}</p></div>`).join('')}</div>
+  <div class="sheet">${Object.entries(CFG.eventi).map(([k,e])=>`<div class="pc e"><span class="t">Imprevisto</span><svg class="pic" viewBox="0 0 48 48">${EIC[k]}</svg><h3>${e.titolo}</h3><p>${e.testo}</p></div>`).join('')}</div>
   <h3 class="pbreak" style="margin:16px 0 8px;font-size:22px">Foglio dei conti</h3>
   <div class="scroll"><table><thead><tr><th>Turno</th><th>Investimenti</th><th>Bici prodotte</th><th>Domanda</th><th>Vendute</th><th>Ricavi</th><th>Materiali</th><th>Stipendi</th><th>Energia</th><th>Risultato</th><th>Cassa</th><th>CO₂</th><th>Difettose</th></tr></thead>
   <tbody>${Array.from({length:CFG.turni},(_,i)=>`<tr><td>${i+1}</td>${'<td style="height:30px"></td>'.repeat(12)}</tr>`).join('')}</tbody></table></div>`;

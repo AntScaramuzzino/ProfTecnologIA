@@ -48,7 +48,19 @@ button.b:disabled{opacity:.45;cursor:default}
 /* intelligence */
 .intel{border-radius:16px;background:var(--redbg);border:2px dashed var(--red);padding:14px;display:grid;gap:10px}
 .intel .hood{display:flex;gap:12px;align-items:center}
-.intel .hood svg{width:64px;height:64px;flex:none}
+.intel .hood svg{width:150px;height:100px;flex:none}
+@media(max-width:520px){.intel .hood{flex-direction:column;align-items:start}}
+.q .qi{display:flex;gap:10px;align-items:center}.q .qi svg{width:24px;height:24px;flex:none;color:var(--red)}
+svg.ill{width:100%;height:auto;display:block}
+.atk{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.atk .ill{width:120px;height:90px;background:var(--redbg);border-radius:16px;padding:6px}
+.verdict{grid-template-columns:56px minmax(0,1fr)!important;column-gap:12px}.verdict>svg{width:56px;height:56px;grid-row:span 3}.verdict>*:not(svg){grid-column:2}
+.phone{border-radius:30px;background:#1b1b24;padding:10px 8px 14px;max-width:420px;margin:auto;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.phone .sb{display:flex;justify-content:space-between;color:#fff;font-size:12px;font-weight:800;padding:2px 14px 6px}
+.phone .sb svg{width:40px;height:12px}
+.phone .dev{border:0;border-radius:20px}
+.lg{width:44px;height:33px}
+.pc .ill{width:100%;height:80px;background:var(--redbg);border-radius:10px}
 .clue{background:var(--card);border-radius:12px;padding:10px 12px;border-left:5px solid var(--red);font-weight:700}
 .qs{display:grid;gap:6px}
 .q{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:15px}
@@ -64,7 +76,8 @@ button.b:disabled{opacity:.45;cursor:default}
 .defs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .def{all:unset;cursor:pointer;position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:96px}
 .def:hover:not([aria-disabled=true]){border-color:var(--blu)}
-.def svg{width:44px;height:44px}
+.def>svg{width:44px;height:44px;background:var(--blubg);border-radius:12px;padding:3px}
+.def.on>svg{background:var(--card)}
 .def h4{align-self:center}
 .def h4{font-size:17px}
 .def p{margin:0;font-size:13px;color:var(--soft);grid-column:1/-1}
@@ -295,6 +308,34 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const D=Object.fromEntries(G.difese.map(d=>[d.id,d]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ===== ILLUSTRAZIONI (pittogrammi disegnati in codice, viewBox 120×90) ===== */
+const R='var(--red)',B='var(--blu)',K='#1b1b24',Y='#f2c230',W='#fff',N='var(--soft)',SK='#f2c6a0';
+const hook=(x,y)=>`<path d="M${x} ${y-30}v22a7 7 0 1 1-14 0" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round"/><path d="M${x-14} ${y-8}l-4-6" stroke="${R}" stroke-width="4" stroke-linecap="round"/>`;
+const ILL={
+  phish:`<rect x="18" y="34" width="70" height="46" rx="6" fill="${W}" stroke="${B}" stroke-width="4"/><path d="M18 38l35 24 35-24" fill="none" stroke="${B}" stroke-width="4" stroke-linejoin="round"/><circle cx="92" cy="30" r="14" fill="${R}"/><text x="92" y="37" font-size="20" font-weight="800" text-anchor="middle" fill="${W}" font-family="Baloo 2,sans-serif">!</text><path d="M60 2v26" stroke="${N}" stroke-width="2"/>${hook(66,52)}`,
+  pacco:`<rect x="12" y="10" width="44" height="74" rx="8" fill="${K}"/><rect x="16" y="18" width="36" height="56" rx="3" fill="${W}"/><path d="M20 26h22a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H26l-6 5z" fill="${B}"/><path d="M70 40l22-10 22 10v30l-22 10-22-10z" fill="#c8915a"/><path d="M70 40l22 10 22-10M92 50v30" fill="none" stroke="#8d5f33" stroke-width="3"/><rect x="78" y="56" width="10" height="7" rx="1" fill="${R}"/><text x="99" y="30" font-size="16" font-weight="800" fill="${R}" font-family="Baloo 2,sans-serif">€?</text>`,
+  riuso:`<circle cx="36" cy="44" r="16" fill="none" stroke="${Y}" stroke-width="8"/><path d="M52 44h36M76 44v12M86 44v9" stroke="${Y}" stroke-width="8" stroke-linecap="round"/><path d="M32 76a38 38 0 0 0 56 0" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round"/><path d="M90 78l-2-10 10 4z" fill="${R}"/><path d="M88 16a38 38 0 0 0-56 0" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round"/><path d="M32 16l2 9-9-3z" fill="${R}"/>`,
+  profilo:`<rect x="8" y="12" width="74" height="66" rx="8" fill="${W}" stroke="${B}" stroke-width="4"/><circle cx="30" cy="34" r="10" fill="${SK}"/><path d="M16 60c2-10 26-10 28 0z" fill="${B}"/><path d="M52 28h22M52 38h18M52 48h22M16 68h58" stroke="${N}" stroke-width="4" stroke-linecap="round"/><circle cx="86" cy="52" r="16" fill="none" stroke="${R}" stroke-width="5"/><path d="M98 64l14 14" stroke="${R}" stroke-width="7" stroke-linecap="round"/><circle cx="86" cy="52" r="5" fill="${Y}"/>`,
+  app:`<rect x="34" y="4" width="50" height="82" rx="9" fill="${K}"/><rect x="38" y="12" width="42" height="64" rx="3" fill="${W}"/><rect x="46" y="34" width="26" height="22" fill="${R}"/><rect x="44" y="28" width="30" height="8" fill="${R}"/><path d="M59 28v28" stroke="${Y}" stroke-width="4"/><path d="M59 28c-8-10-14-2-6 0M59 28c8-10 14-2 6 0" fill="none" stroke="${Y}" stroke-width="3"/><g transform="translate(90 50)"><ellipse cx="0" cy="8" rx="9" ry="12" fill="${K}"/><circle cx="0" cy="-6" r="6" fill="${K}"/><path d="M-9 2h-8M9 2h8M-9 12h-8M9 12h8M-3-11l-4-6M3-11l4-6" stroke="${K}" stroke-width="3" stroke-linecap="round"/></g>`,
+  riscatto:`<path d="M10 24h30l8 8h48v48H10z" fill="${Y}"/><rect x="10" y="34" width="86" height="46" rx="4" fill="#f7d76a"/><rect x="40" y="46" width="28" height="24" rx="4" fill="${R}"/><path d="M46 46v-6a8 8 0 0 1 16 0v6" fill="none" stroke="${R}" stroke-width="5"/><circle cx="54" cy="58" r="4" fill="${W}"/><circle cx="104" cy="22" r="11" fill="${Y}" stroke="#b07d05" stroke-width="3"/><text x="104" y="27" font-size="14" font-weight="800" text-anchor="middle" fill="#8a5a00" font-family="Baloo 2,sans-serif">€</text><circle cx="96" cy="44" r="8" fill="${Y}" stroke="#b07d05" stroke-width="3"/>`,
+  wifi:`<path d="M14 36a64 64 0 0 1 92 0M28 50a44 44 0 0 1 64 0M42 64a24 24 0 0 1 36 0" fill="none" stroke="${B}" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="76" r="6" fill="${B}"/><path d="M100 46v20a8 8 0 1 1-16 0" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round"/><path d="M100 10v36" stroke="${N}" stroke-width="2"/><path d="M84 66l-5-6" stroke="${R}" stroke-width="4" stroke-linecap="round"/>`,
+  supporto:`<circle cx="44" cy="34" r="18" fill="${SK}"/><path d="M22 86c0-20 10-30 22-30s22 10 22 30z" fill="${B}"/><path d="M24 36a20 20 0 0 1 40 0" fill="none" stroke="${K}" stroke-width="5"/><rect x="18" y="32" width="9" height="14" rx="4" fill="${K}"/><path d="M62 44c0 8-6 10-14 10" fill="none" stroke="${K}" stroke-width="3"/><path d="M28 28h32l-2 8H30z" fill="${K}" opacity=".85"/><circle cx="37" cy="32" r="2.5" fill="${W}"/><circle cx="51" cy="32" r="2.5" fill="${W}"/><path d="M82 18c0-6 6-10 12-10h10c6 0 12 4 12 10v10c0 6-6 10-12 10h-4l-8 8v-8c-6 0-10-4-10-10z" fill="${R}"/><text x="99" y="32" font-size="18" font-weight="800" text-anchor="middle" fill="${W}" font-family="Baloo 2,sans-serif">***</text>`,
+  codice:`<path d="M6 14c0-5 4-8 9-8h52c5 0 9 3 9 8v20c0 5-4 8-9 8H26l-12 10V42c-5 0-8-3-8-8z" fill="${B}"/><text x="41" y="31" font-size="12" font-weight="800" text-anchor="middle" fill="${W}" font-family="Nunito Sans,sans-serif">me lo giri?</text><path d="M44 52c0-5 4-8 9-8h52c5 0 9 3 9 8v20c0 5-4 8-9 8H64l-12 8v-8c-5 0-8-3-8-8z" fill="${W}" stroke="${R}" stroke-width="3"/><text x="79" y="70" font-size="15" font-weight="800" text-anchor="middle" fill="${R}" font-family="Nunito Sans,sans-serif">482 915</text>`,
+  browser:`<rect x="8" y="10" width="104" height="72" rx="8" fill="${W}" stroke="${N}" stroke-width="4"/><path d="M8 26h104" stroke="${N}" stroke-width="4"/><circle cx="18" cy="18" r="3" fill="${R}"/><circle cx="28" cy="18" r="3" fill="${Y}"/><circle cx="38" cy="18" r="3" fill="var(--ok)"/><path d="M48 50l14 8-14 8z" fill="${N}"/><g transform="translate(86 56)"><ellipse cx="0" cy="6" rx="10" ry="13" fill="${R}"/><circle cx="0" cy="-9" r="6" fill="${R}"/><path d="M-10 0h-8M10 0h8M-10 10h-8M10 10h8M-3-14l-4-6M3-14l4-6" stroke="${R}" stroke-width="3" stroke-linecap="round"/></g><rect x="16" y="66" width="40" height="6" rx="3" fill="${Y}"/><text x="36" y="44" font-size="11" font-weight="800" text-anchor="middle" fill="${N}" font-family="Nunito Sans,sans-serif">v. 2019</text>`,
+  clone:`<rect x="4" y="16" width="54" height="64" rx="6" fill="${W}" stroke="${B}" stroke-width="4"/><rect x="62" y="16" width="54" height="64" rx="6" fill="${W}" stroke="${R}" stroke-width="4" stroke-dasharray="7 4"/>${[4,62].map(x=>`<circle cx="${x+27}" cy="36" r="9" fill="${B}"/><path d="M${x+12} 56h30M${x+12} 66h30" stroke="${N}" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M74 6h30a4 4 0 0 1 4 4c0 6-6 10-12 10l-4-4-4 4c-6 0-12-4-12-10a4 4 0 0 1 4-4z" fill="${K}"/><circle cx="83" cy="11" r="2.5" fill="${W}"/><circle cx="96" cy="11" r="2.5" fill="${W}"/>`,
+  furto:`<path d="M28 30c0-14 64-14 64 0v48a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" fill="${B}"/><path d="M44 18c0-12 32-12 32 0" fill="none" stroke="${B}" stroke-width="6"/><rect x="38" y="48" width="44" height="22" rx="4" fill="#173a8a"/><rect x="48" y="30" width="24" height="30" rx="3" fill="${K}" transform="rotate(-8 60 45)"/><rect x="51" y="34" width="18" height="22" rx="1" fill="#9bb8ff" transform="rotate(-8 60 45)"/><text x="104" y="40" font-size="40" font-weight="800" text-anchor="middle" fill="${R}" font-family="Baloo 2,sans-serif">?</text><path d="M6 60h14M2 70h18" stroke="${N}" stroke-width="4" stroke-linecap="round"/>`
+};
+const ill=(id,cls='')=>`<svg class="ill ${cls}" viewBox="0 0 120 90" aria-hidden="true">${ILL[id]||''}</svg>`;
+/* pittogrammi delle domande di indagine */
+const QIC={
+  msg:`<rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M2 6l10 7 10-7" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  soldi:`<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 8a5 5 0 1 0 0 8M6 11h7M6 14h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+  cred:`<circle cx="7" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 12h10M18 12v4M21 12v3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`,
+  azione:`<path d="M9 21V7a2 2 0 0 1 4 0v6l5 1c2 .5 3 2 2.6 4L20 21z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M4 6l-2-2M5 2V0M9 3l1-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`
+};
+const scena=`<svg viewBox="0 0 150 100" aria-hidden="true"><rect x="0" y="78" width="150" height="6" rx="3" fill="#7d2a22" opacity=".35"/><path d="M58 14C40 14 30 28 30 46v34h56V46c0-18-10-32-28-32z" fill="${R}"/><ellipse cx="58" cy="48" rx="17" ry="19" fill="${K}"/><ellipse cx="51" cy="46" rx="4" ry="2.6" fill="#ffd8d4"/><ellipse cx="65" cy="46" rx="4" ry="2.6" fill="#ffd8d4"/><path d="M70 58l40 0 12-26H82z" fill="#2b2f3d"/><path d="M88 42l6 4-6 4M98 50h8" stroke="#7CFFB2" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M64 78h70" stroke="#2b2f3d" stroke-width="6" stroke-linecap="round"/><path d="M110 6c0-4 3-6 7-6h22c4 0 7 2 7 6v14c0 4-3 6-7 6h-14l-8 7v-7c-4 0-7-2-7-6z" fill="${W}" stroke="${R}" stroke-width="2.5"/><text x="128" y="20" font-size="16" font-weight="800" text-anchor="middle" fill="${R}" font-family="Baloo 2,sans-serif">?</text></svg>`;
+const scudo=(ok)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l22 8v16c0 14-10 23-22 28C18 51 8 42 8 28V12z" fill="${ok==='pas'?R:ok==='att'?'var(--warn)':'var(--ok)'}"/>${ok==='blo'?'<path d="M20 30l7 7 13-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':ok==='att'?'<path d="M30 14l-4 12 7 4-5 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M22 22l16 16M38 22L22 38" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'}</svg>`;
+
 const ICON={
   '2fa':`<rect x="12" y="6" width="22" height="36" rx="4" fill="var(--blu)"/><rect x="15" y="11" width="16" height="22" rx="2" fill="#fff"/><text x="23" y="27" font-size="9" font-weight="800" text-anchor="middle" font-family="Nunito Sans,sans-serif" fill="var(--blu)">123</text><circle cx="35" cy="34" r="9" fill="var(--ok)"/><path d="M31 34l3 3 5-6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
   key:`<circle cx="15" cy="22" r="9" fill="none" stroke="var(--blu)" stroke-width="5"/><path d="M23 22h18M35 22v7M40 22v5" stroke="var(--blu)" stroke-width="5" stroke-linecap="round"/>`,
@@ -374,12 +415,12 @@ function render(){
   stats();
   const a=att();
   const qs=G.domande.map(q=>{const k=S.chieste[q.k];const ok=k===undefined&&S.gettoni>=G.costoDomanda;
-    return `<button class="q" data-q="${q.k}" ${k!==undefined||!ok?'aria-disabled="true"':''}><span>${q.t}</span>${k===undefined?`<span class="cost">${G.costoDomanda} gettone</span>`:`<span class="ans ${k?'si':'no'}">${k?'SÌ':'NO'}</span>`}</button>`}).join('');
+    return `<button class="q" data-q="${q.k}" ${k!==undefined||!ok?'aria-disabled="true"':''}><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true">${QIC[q.k]}</svg><span>${q.t}</span></span>${k===undefined?`<span class="cost">${G.costoDomanda} gettone</span>`:`<span class="ans ${k?'si':'no'}">${k?'SÌ':'NO'}</span>`}</button>`}).join('');
   $('#gioca').innerHTML=`<div class="arena">
     <div class="panel">
       <div class="kick">Round ${S.r+1} di ${G.round} · livello ${a.liv}</div>
       <h3>Rapporto di intelligence</h3>
-      <div class="intel"><div class="hood">${hood}<div><div class="kick" style="color:var(--red)">La squadra rossa sta preparando un attacco</div><div class="clue">${a.indizio}</div></div></div>
+      <div class="intel"><div class="hood">${scena}<div><div class="kick" style="color:var(--red)">La squadra rossa sta preparando un attacco</div><div class="clue">${a.indizio}</div></div></div>
         <div class="kick">Domande di indagine (risposta sì o no)</div><div class="qs">${qs}</div></div>
       <p class="muted">Ogni domanda costa ${G.costoDomanda} gettone: meno gettoni per le difese, più informazioni sull’attacco.</p>
     </div>
@@ -402,7 +443,9 @@ function device(a){
   else if(a.canale==='call')body=`<div class="from"><b>${a.da}</b> · numero sconosciuto</div><div class="msg">${a.testo}</div>`;
   else if(a.canale==='web'||a.canale==='wifi')body=`<div class="from"><b>${a.da}</b></div><div class="msg">${a.testo}${a.link?`<br><span class="fake">${a.link}</span>`:''}</div>`;
   else body=`<div class="msg">${a.testo}</div>`;
-  return `<div class="dev"><div class="bar"><svg viewBox="0 0 20 20">${ic}</svg>${lab}</div><div class="body">${body}</div></div>`;
+  const dev=`<div class="dev"><div class="bar"><svg viewBox="0 0 20 20">${ic}</svg>${lab}</div><div class="body">${body}</div></div>`;
+  if(a.canale==='fatto')return dev;
+  return `<div class="phone"><div class="sb"><span>16:42</span><svg viewBox="0 0 40 12"><path d="M1 11h3V8H1zM6 11h3V5H6zM11 11h3V2h-3z" fill="#fff"/><rect x="20" y="1" width="17" height="10" rx="2" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="22" y="3" width="11" height="6" fill="#fff"/></svg></div>${dev}</div>`;
 }
 
 function rivela(){
@@ -418,9 +461,9 @@ function rivela(){
   $('#gioca').innerHTML=`<div class="arena">
     <div class="panel">
       <div class="kick">Round ${S.r+1} · l’attacco</div>
-      <h3 style="color:var(--red)">${a.nome}</h3>
+      <div class="atk">${ill(a.id)}<div><h3 style="color:var(--red)">${a.nome}</h3><div class="muted">Livello ${a.liv} · ${CH[a.canale][0]}</div></div></div>
       ${device(a)}
-      <div class="verdict ${e}" role="status"><h3>${NOMI[e]} <span style="font-size:18px">+${G.punti[e]} punti${e==='pas'?' · −1 cuore':''}</span></h3><div><b>${testo}</b></div><div>${a.perche}</div></div>
+      <div class="verdict ${e}" role="status">${scudo(e)}<h3>${NOMI[e]} <span style="font-size:18px">+${G.punti[e]} punti${e==='pas'?' · −1 cuore':''}</span></h3><div><b>${testo}</b></div><div>${a.perche}</div></div>
     </div>
     <div class="panel">
       <h3>${a.dom}</h3>
@@ -458,7 +501,7 @@ function fineGioco(){
     <div class="kick">${morto?'Il tuo profilo è stato violato':'Partita finita'}</div>
     <div class="row" style="gap:16px;margin:6px 0"><div class="big">${S.punti}<span style="font-size:24px;color:var(--soft)"> / ${max}</span></div><div class="stars" aria-label="${n} stelle su 3">${[0,1,2].map(i=>star(i<n)).join('')}</div></div>
     <p>Hai bloccato <b>${nb}</b> attacchi su ${S.log.length} e riconosciuto <b>${S.log.filter(l=>l.seg).length}</b> segnali d’allarme.${morto?' Tre attacchi riusciti: la squadra rossa ha preso il controllo dei tuoi account.':''}</p>
-    <div class="log">${S.log.map((l,i)=>`<div><span class="pill ${l.e}">${NOMI[l.e]}</span><span>${i+1}. ${l.a.nome}${l.by.length?` <span class="muted">· ${l.by.map(d=>D[d].nome).join(', ')}</span>`:''}</span><span>${l.seg?'✓ segnale':''}</span></div>`).join('')}</div>
+    <div class="log">${S.log.map((l,i)=>`<div><span class="row" style="flex-wrap:nowrap">${ill(l.a.id,'lg')}<span class="pill ${l.e}">${NOMI[l.e]}</span></span><span>${i+1}. ${l.a.nome}${l.by.length?` <span class="muted">· ${l.by.map(d=>D[d].nome).join(', ')}</span>`:''}</span><span>${l.seg?'✓ segnale':''}</span></div>`).join('')}</div>
   </div><div>
     <h3 style="font-size:24px;margin-bottom:6px">Il tuo piano in 3 azioni</h3>
     ${mancanti.length?`<p class="muted" style="margin-top:0">Le difese che non avevi e che nel mazzo completo fermano più attacchi:</p><ol>${mancanti.map(d=>`<li><b>${d.nome}</b>: ${d.cosa}</li>`).join('')}</ol>`:'<p>Avevi tutte le difese. Ora controlla quali hai davvero attive sui tuoi account.</p>'}
@@ -490,7 +533,7 @@ function regole(){
 }
 function carte(){
   const dn={msg:'Messaggio, email o telefonata?',soldi:'Vuole soldi?',cred:'Password o codice?',azione:'Serve una tua azione?'};
-  $('#sheetA').innerHTML=G.attacchi.map(a=>`<div class="pc"><span class="t">Attacco · livello ${a.liv}</span><h3>${a.nome}</h3>
+  $('#sheetA').innerHTML=G.attacchi.map(a=>`<div class="pc"><span class="t">Attacco · livello ${a.liv}</span>${ill(a.id)}<h3>${a.nome}</h3>
     <p><b>Indizio (da leggere):</b> ${a.indizio}</p><p><b>Scenario (si legge dopo le difese):</b> ${a.testo}${a.link?` <i>${a.link}</i>`:''}</p>
     <div class="ansg">${G.domande.map(q=>`<span>${dn[q.k]}</span><b>${a.r[q.k]?'SÌ':'NO'}</b>`).join('')}</div>
     <p style="border-top:1px dashed var(--line);padding-top:6px"><b>Segnale:</b> ${a.segnale}</p></div>`).join('');
