@@ -53,6 +53,7 @@ import GeoGebraOrthographicProjectionEmbed from "@/components/mc/GeoGebraOrthogr
 import ProiezioniCallout from "@/components/mc/ProiezioniCallout";
 import AssonometrieCallout from "@/components/mc/AssonometrieCallout";
 import LabInterattivoEmbed from "@/components/mc/LabInterattivoEmbed";
+import GiocoCallout from "@/components/mc/GiocoCallout";
 import OfficinaMotiviEmbed from "@/components/mc/OfficinaMotiviEmbed";
 import { MC_OFFICINA } from "@/lib/officina-motivi";
 import MCRailToggle from "@/components/mc/MCRailToggle";
@@ -1060,6 +1061,7 @@ function ZonePanel({
           </p>
         )}
         {getEscapeRoom(mc.id) && <LabInterattivoEmbed mcId={mc.id} kind="escape" className="mb-8" />}
+        <GiocoCallout mcId={mc.id} className="mb-8" />
         {levelTabs.length > 1 ? (
           <LevelTabs tabs={levelTabs} defaultLevel={mcLevel} />
         ) : (

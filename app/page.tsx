@@ -9,6 +9,7 @@ import { AREA_META, getAllMCs, type MC } from "@/lib/mc-loader";
 import { areaAccent, cx } from "@/lib/ui";
 import { ESPLORAZIONI } from "@/lib/esplorazioni";
 import { LABORATORI, ESCAPE_ROOMS } from "@/lib/laboratori";
+import { GIOCHI } from "@/lib/giochi";
 import { GLOSSARIO } from "@/lib/competenze-glossario";
 import { getMCEsploraImages } from "@/lib/content-loader";
 import { COSTRUZIONI_GEOGEBRA } from "@/lib/geogebra-costruzioni";
@@ -53,6 +54,7 @@ export default function HomePage() {
   const nelLibro = [
     { value: LABORATORI.length, label: "laboratori interattivi", href: "/laboratori/" },
     { value: ESCAPE_ROOMS.length, label: "escape room", href: "/laboratori/" },
+    { value: GIOCHI.length, label: "giochi", href: "/giochi/" },
     { value: videoAnimati, label: "video animati", href: undefined },
     { value: ESPLORAZIONI.length, label: "esplorazioni immersive", href: "/laboratori/#esplorazioni" },
     { value: tavoleGeoGebra, label: "tavole GeoGebra", href: "/costruzioni-geometriche/" },

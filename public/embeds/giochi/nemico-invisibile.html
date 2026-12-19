@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il nemico invisibile</title>
+<meta name="claude:search" content="Gioco di carte didattico sulla conservazione degli alimenti per la scuola media. Un alimento viene attaccato da batteri, muffe, enzimi o ossigeno e il giocatore difende con carte tecnica come pastorizzazione, surgelazione o sottovuoto, poi indica il principio che le fa funzionare. Ha una partita in solitario, le carte da stampare per la classe e le regole con la tabella dell'arbitro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f8fb,#08161f);--ink:light-dark(#10222e,#e8f1f6);--soft:light-dark(#4b6170,#9db3c1);
+--band:light-dark(#0d4f73,#0b2c40);--bandink:#fff;--card:light-dark(#fff,#10293a);--line:light-dark(#d3e2ec,#22465d);
+--acc:#e8432f;--acc2:light-dark(#0b7fb5,#5cc3f0);--ok:light-dark(#1d7a4a,#5fd29a);--warn:light-dark(#a35d00,#f3b04c);
+--bat:#e8432f;--muf:#6f8f2e;--enz:#8b4fcf;--oss:#f29b1d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.05;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--band);color:var(--bandink);padding-top:18px;padding-bottom:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:center}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.lives{display:flex;gap:4px}
+.lives svg{width:22px;height:22px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+@media(max-width:720px){.arena{grid-template-columns:minmax(0,1fr)}}
+.stage{background:linear-gradient(180deg,light-dark(#dff0fa,#0e2a3c),light-dark(#f6fbfe,#0a1d29));border:1px solid var(--line);border-radius:20px;padding:16px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:8px;min-height:280px}
+.stage .lbl{font-size:13px;color:var(--soft);font-weight:700}
+.stage h2{font-size:26px;margin-top:2px}
+.food svg,.foe svg{width:100%;max-height:190px;display:block}
+.foe{text-align:center}
+.foe .name{font-weight:800;font-size:18px}
+.round{position:absolute;top:12px;left:16px;font-weight:800;font-size:14px;color:var(--soft)}
+.ask{grid-column:1/-1;font-weight:700;background:var(--card);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){.foe svg{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h3{font-size:22px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tc{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;border-radius:14px;padding:12px;min-height:118px;background:var(--bg);border:2px solid var(--line);box-shadow:0 3px 0 var(--line);transition:transform .1s}
+.tc:hover{transform:translateY(-3px);border-color:var(--acc2)}
+.tc:focus-visible{outline:3px solid var(--acc2)}
+.tc .k{font-size:12px;font-weight:800;color:var(--acc2)}
+.tc .n{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:19px;line-height:1.05}
+.tc .i{font-size:13px;color:var(--soft)}
+.tc[aria-pressed=true]{border-color:var(--acc);box-shadow:0 3px 0 var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc2);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+.opts{display:grid;gap:8px}
+.opts button{all:unset;cursor:pointer;padding:12px 14px;border-radius:12px;border:2px solid var(--line);font-weight:700;background:var(--bg)}
+.opts button:hover,.opts button:focus-visible{border-color:var(--acc2)}
+.res{border-radius:14px;padding:12px 14px;background:var(--bg);border-left:6px solid var(--ok)}
+.res.r{border-left-color:var(--warn)}.res.x{border-left-color:var(--acc)}
+.res h4{margin:0 0 4px;font-size:18px}
+.pts{display:grid;grid-template-columns:auto auto;gap:2px 16px;font-size:15px;margin-top:8px;justify-content:start}
+.pts span:nth-child(even){font-weight:800;text-align:end}
+.muted{color:var(--soft);font-size:14px}
+.end{display:grid;gap:16px}
+.big{font-family:"Baloo 2",sans-serif;font-size:56px;font-weight:800;line-height:1;color:var(--acc)}
+.log{display:grid;gap:6px}
+.log div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px}
+/* carte da stampare */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.pc{border:2px solid var(--ink);border-radius:14px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:6px;min-height:240px;break-inside:avoid}
+.pc .t{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;align-self:start;color:#fff}
+.pc h3{font-size:22px}
+.pc svg{width:100%;height:110px}
+.pc p{margin:0;font-size:14px}
+.prose{max-width:760px}
+.prose h2{font-size:32px;margin:8px 0 12px}
+.prose h3{font-size:22px;margin:24px 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px;text-align:center}
+th:first-child,td:first-child{text-align:start;font-weight:700}
+.F{color:var(--ok);font-weight:800}.R{color:var(--warn);font-weight:800}.N{color:var(--soft)}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0}.pc{min-height:0;height:88mm}.sheet{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Il nemico invisibile</h1>
+      <div class="sub">MC-ALI-2-02 · Industria alimentare e tecniche di conservazione · prototipo del motore “Mazzo di carte”</div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#carte" id="t-carte">Carte per la classe</a>
+    <a href="#regole" id="t-regole">Regole e tabella dell'arbitro</a>
+  </nav>
+</header>
+<main>
+  <section id="gioca"></section>
+  <section id="carte" hidden>
+    <div class="prose noprint"><h2>Il mazzo da stampare</h2><p>Per la classe servono un mazzo per gruppo da 4: le carte alimento, le carte nemico e 2 copie di ogni carta tecnica. Le carte tecnica non dicono che cosa fermano: lo scopre il gruppo, e l'arbitro controlla sulla tabella.</p></div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+  <section id="regole" hidden><div class="prose" id="rules"></div></section>
+</main>
+<script>
+{
+/* ===== CONTENUTI DELLA MC (il motore sotto è riusabile: per un'altra MC si cambia solo G) ===== */
+const G={
+  mc:'MC-ALI-2-02',
+  round:10, mano:5, copie:2, vite:3, costoCambio:1,
+  nemici:{
+    bat:{nome:'Batteri',col:'var(--bat)',info:'Si moltiplicano dividendosi; alcuni producono tossine.'},
+    muf:{nome:'Muffe',col:'var(--muf)',info:'Crescono con umidità e aria, si vedono come peluria.'},
+    enz:{nome:'Enzimi',col:'var(--enz)',info:'Proteine dell’alimento che continuano a lavorare: imbruniscono e ammorbidiscono.'},
+    oss:{nome:'Ossigeno',col:'var(--oss)',info:'Reagisce con i grassi (irrancidimento) e degrada le vitamine.'}
+  },
+  principi:{
+    fre:'Il freddo rallenta o ferma microrganismi e reazioni',
+    cal:'Il calore uccide i microrganismi',
+    acq:'Togliere l’acqua che serve ai microrganismi',
+    oss:'Togliere l’ossigeno',
+    ami:'Microrganismi “amici” producono acidi che abbassano il pH',
+    fum:'Composti del fumo frenano batteri e ossidazione'
+  },
+  /* effetti: F = ferma, R = rallenta, N = non serve */
+  tecniche:[
+    {id:'refr',nome:'Refrigerazione',info:'tra 0 e +4 °C',pr:'fre',e:{bat:'R',muf:'R',enz:'R',oss:'R'},perche:'Il frigo rallenta microrganismi e reazioni, ma non li blocca: per questo i freschi durano pochi giorni.'},
+    {id:'surg',nome:'Surgelazione',info:'−18 °C, raffreddamento rapido',pr:'fre',e:{bat:'F',muf:'F',enz:'F',oss:'F'},perche:'A −18 °C l’acqua è ghiaccio e i microrganismi non possono usarla; enzimi e reazioni si bloccano quasi del tutto. Il freddo però non uccide: allo scongelamento si riparte.'},
+    {id:'past',nome:'Pastorizzazione',info:'60–85 °C, poi raffreddamento',pr:'cal',e:{bat:'F',muf:'F',enz:'R',oss:'N'},perche:'Il calore moderato distrugge i microrganismi patogeni ma non le spore: il prodotto va comunque tenuto in frigo.'},
+    {id:'ster',nome:'Sterilizzazione',info:'UHT 135–150 °C o autoclave 121 °C',pr:'cal',e:{bat:'F',muf:'F',enz:'F',oss:'N'},perche:'Distrugge tutti i microrganismi, comprese le spore. Non fa nulla contro l’ossigeno: lo protegge la confezione chiusa.'},
+    {id:'essi',nome:'Essiccazione e liofilizzazione',info:'si toglie quasi tutta l’acqua',pr:'acq',e:{bat:'F',muf:'F',enz:'R',oss:'N'},perche:'Sotto una certa soglia di acqua disponibile batteri e muffe non crescono. I grassi però possono ancora irrancidire.'},
+    {id:'sale',nome:'Salatura',info:'sale per settimane o mesi',pr:'acq',e:{bat:'F',muf:'R',enz:'N',oss:'N'},perche:'Per osmosi il sale estrae l’acqua dalle cellule dei microrganismi e riduce l’acqua disponibile nell’alimento.'},
+    {id:'affu',nome:'Affumicatura',info:'fumo di legna per ore o giorni',pr:'fum',e:{bat:'R',muf:'R',enz:'N',oss:'R'},perche:'Fenoli e acidi del fumo hanno azione batteriostatica e antiossidante: frenano, non sterilizzano.'},
+    {id:'ferm',nome:'Fermentazione',info:'batteri lattici o lieviti utili',pr:'ami',e:{bat:'F',muf:'N',enz:'N',oss:'N'},perche:'I batteri lattici producono acido lattico: il pH scende e i batteri patogeni non crescono.'},
+    {id:'map',nome:'Atmosfera modificata',info:'azoto e anidride carbonica al posto dell’aria',pr:'oss',e:{bat:'R',muf:'R',enz:'N',oss:'F'},perche:'L’azoto scaccia l’ossigeno e la CO₂ frena batteri e muffe: la durata raddoppia o triplica, in frigo.'},
+    {id:'vuot',nome:'Sottovuoto',info:'si toglie quasi tutta l’aria',pr:'oss',e:{bat:'R',muf:'F',enz:'N',oss:'F'},perche:'Senza aria muffe e ossidazione si fermano. Il botulino però vive senza ossigeno: il sottovuoto va tenuto in frigo.'}
+  ],
+  /* forma: disegno della confezione; reale: tecnica usata davvero secondo il libro */
+  scenari:[
+    {al:'Latte fresco',forma:'bottiglia',col:'#e9f3fb',ne:'bat',reale:'past'},
+    {al:'Latte a lunga conservazione',forma:'brick',col:'#2f86c6',ne:'bat',reale:'ster'},
+    {al:'Tonno in scatola',forma:'lattina',col:'#c9d3da',ne:'bat',reale:'ster'},
+    {al:'Piselli surgelati',forma:'busta',col:'#3f9a5a',ne:'enz',reale:'surg'},
+    {al:'Fichi secchi',forma:'sacchetto',col:'#a0703a',ne:'muf',reale:'essi'},
+    {al:'Caffè liofilizzato',forma:'vasetto',col:'#6b4426',ne:'muf',reale:'essi'},
+    {al:'Prosciutto crudo',forma:'pezzo',col:'#d9757a',ne:'bat',reale:'sale'},
+    {al:'Salmone affumicato',forma:'pezzo',col:'#f08a5d',ne:'bat',reale:'affu'},
+    {al:'Yogurt',forma:'vasetto',col:'#f4f1ea',ne:'bat',reale:'ferm'},
+    {al:'Insalata in busta',forma:'busta',col:'#7cc36a',ne:'muf',reale:'map'},
+    {al:'Patatine',forma:'busta',col:'#f2c230',ne:'oss',reale:'map'},
+    {al:'Formaggio stagionato',forma:'pezzo',col:'#f1cf6b',ne:'muf',reale:'vuot'},
+    {al:'Carne al banco',forma:'vaschetta',col:'#c8414b',ne:'bat',reale:'map'},
+    {al:'Mela tagliata',forma:'mela',col:'#e2463b',ne:'enz',reale:'refr'}
+  ]
+};
+
+/* ===== DISEGNI ===== */
+const eyes=(x1,x2,y,ang)=>`<g fill="#fff"><circle cx="${x1}" cy="${y}" r="9"/><circle cx="${x2}" cy="${y}" r="9"/></g><g fill="#10222e"><circle cx="${x1+2}" cy="${y+2}" r="4.5"/><circle cx="${x2+2}" cy="${y+2}" r="4.5"/></g>${ang?`<path d="M${x1-9} ${y-13}l15 6M${x2+9} ${y-13}l-15 6" stroke="#10222e" stroke-width="4" stroke-linecap="round"/>`:''}`;
+const shadow='<ellipse cx="60" cy="112" rx="34" ry="6" fill="#000" opacity=".12"/>';
+const FOE={
+  bat:c=>`<svg viewBox="0 0 120 120" aria-hidden="true">${shadow}<path d="M96 54c10-8 14 6 22-2M96 70c10 6 12-8 22 2M24 54c-10-8-14 6-22-2M24 70c-10 6-12-8-22 2" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="20" y="36" width="80" height="52" rx="26" fill="${c}"/><path d="M28 74a26 26 0 0 0 26 14h20a26 26 0 0 0 20-10" fill="#000" opacity=".15"/><path d="M34 44a20 20 0 0 1 18-4" stroke="#fff" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>${eyes(48,72,58,1)}<path d="M50 76q10-6 20 0" stroke="#10222e" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  muf:c=>`<svg viewBox="0 0 120 120" aria-hidden="true">${shadow}<g stroke="${c}" stroke-width="3"><path d="M40 50V20M60 46V12M80 50V22"/></g><g fill="${c}"><circle cx="40" cy="18" r="7"/><circle cx="60" cy="11" r="8"/><circle cx="80" cy="20" r="7"/><circle cx="36" cy="72" r="22"/><circle cx="60" cy="64" r="26"/><circle cx="84" cy="72" r="22"/><circle cx="60" cy="88" r="22"/></g><path d="M20 82a30 30 0 0 0 80 0a40 22 0 0 1-80 0" fill="#000" opacity=".15"/>${eyes(50,72,66,1)}<path d="M50 84q11 5 22 0" stroke="#10222e" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  enz:c=>`<svg viewBox="0 0 120 120" aria-hidden="true">${shadow}<path d="M60 18a42 42 0 1 0 38 60L64 62l34-24A42 42 0 0 0 60 18z" fill="${c}"/><path d="M24 76a42 42 0 0 0 74 2l-8-4a34 34 0 0 1-62 0z" fill="#000" opacity=".15"/><path d="M98 38l-6-6M98 78l-6 6" stroke="${c}" stroke-width="5" stroke-linecap="round"/>${eyes(42,62,44,1)}</svg>`,
+  oss:c=>`<svg viewBox="0 0 120 120" aria-hidden="true">${shadow}<circle cx="42" cy="62" r="28" fill="${c}"/><circle cx="80" cy="56" r="26" fill="${c}"/><circle cx="80" cy="56" r="26" fill="#fff" opacity=".15"/><path d="M18 72a28 28 0 0 0 48 8" fill="#000" opacity=".12"/>${eyes(36,84,54,1)}<g font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#fff" text-anchor="middle"><text x="42" y="84">O</text><text x="80" y="78">O</text></g></svg>`
+};
+const lab=(x,y,w,txt)=>`<rect x="${x}" y="${y}" width="${w}" height="22" rx="4" fill="#fff" opacity=".92"/><text x="${x+w/2}" y="${y+15}" text-anchor="middle" font-size="11" font-weight="800" fill="#10222e" font-family="Nunito Sans,sans-serif">${txt}</text>`;
+const short=s=>esc(s.split(' ')[0]);
+const PACK={
+  bottiglia:(c,n)=>`<path d="M48 14h24v14l8 14v62a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V42l8-14z" fill="${c}" stroke="#9fb6c6" stroke-width="2"/><rect x="47" y="8" width="26" height="9" rx="3" fill="#2f86c6"/><path d="M68 46v56" stroke="#fff" stroke-width="5" opacity=".7"/>${lab(36,64,48,short(n))}`,
+  brick:(c,n)=>`<path d="M38 26l22-10 22 10v84H38z" fill="${c}"/><path d="M60 16v94H38V26z" fill="#000" opacity=".12"/><rect x="66" y="10" width="7" height="12" fill="#e9f3fb"/>${lab(34,62,52,'UHT')}`,
+  lattina:(c,n)=>`<ellipse cx="60" cy="44" rx="34" ry="10" fill="#e6edf2"/><path d="M26 44v44a34 10 0 0 0 68 0V44a34 10 0 0 1-68 0" fill="${c}"/><path d="M26 56h68v20H26z" fill="#2f86c6"/><path d="M78 50v46" stroke="#fff" stroke-width="5" opacity=".5"/>${lab(36,55,48,short(n))}`,
+  busta:(c,n)=>`<path d="M30 22h60l-4 10 4 10-2 66H32l-2-66 4-10z" fill="${c}"/><path d="M32 22h12v86H32z" fill="#fff" opacity=".2"/><path d="M30 22h60" stroke="#000" stroke-width="3" opacity=".2"/>${lab(34,62,52,short(n))}`,
+  sacchetto:(c,n)=>`<path d="M34 30q26-14 52 0l6 76H28z" fill="${c}"/><path d="M40 34h40" stroke="#000" opacity=".2" stroke-width="3"/><circle cx="48" cy="86" r="6" fill="#5a3a1c"/><circle cx="66" cy="92" r="6" fill="#5a3a1c"/>${lab(34,52,52,short(n))}`,
+  vasetto:(c,n)=>`<rect x="34" y="18" width="52" height="14" rx="4" fill="#2f86c6"/><path d="M36 32h48l-4 76H40z" fill="${c}" stroke="#9fb6c6" stroke-width="2"/><path d="M74 38l-3 64" stroke="#fff" stroke-width="5" opacity=".6"/>${lab(34,62,52,short(n))}`,
+  pezzo:(c,n)=>`<path d="M20 86c0-30 22-54 52-50 22 3 30 22 28 40-1 14-12 26-30 28H34c-8 0-14-8-14-18z" fill="${c}"/><path d="M22 90c8 10 30 14 48 12 16-2 26-10 28-20-6 14-30 22-56 18-10-2-16-6-20-10z" fill="#000" opacity=".15"/><path d="M44 52c10-6 26-6 34 2" stroke="#fff" stroke-width="5" opacity=".5" fill="none" stroke-linecap="round"/>`,
+  vaschetta:(c,n)=>`<path d="M18 64h84l-8 40H26z" fill="#e6edf2"/><path d="M28 66c6-14 28-18 40-12 14-8 30 0 30 12z" fill="${c}"/><path d="M14 60h92" stroke="#9fb6c6" stroke-width="4" stroke-linecap="round"/>`,
+  mela:(c,n)=>`<path d="M60 30c-18-10-42 0-42 30 0 26 18 48 34 48 4 0 6-2 8-2s4 2 8 2c16 0 34-22 34-48 0-30-24-40-42-30z" fill="${c}"/><path d="M60 30v76" stroke="#f4e3b0" stroke-width="0"/><path d="M60 34c-8 0-20 10-20 30s12 38 20 40z" fill="#f4e3b0"/><path d="M48 60c3 10 4 24 10 34" stroke="#b47a3c" stroke-width="5" opacity=".6" fill="none"/><path d="M60 30c0-10 4-16 10-20" stroke="#5a3a1c" stroke-width="4" fill="none"/>`
+};
+const food=s=>`<svg viewBox="0 0 120 120" aria-hidden="true">${shadow}${PACK[s.forma](s.col,s.al)}</svg>`;
+const HEART=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="${on?'#e8432f':'none'}" stroke="#fff" stroke-width="2"/></svg>`;
+
+/* ===== MOTORE ===== */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const $=id=>document.getElementById(id);
+const T=Object.fromEntries(G.tecniche.map(t=>[t.id,t]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const PUNTI={F:2,R:1,N:0};
+let S;
+function nuova(){
+  const mazzo=shuf(G.tecniche.flatMap(t=>Array(G.copie).fill(t.id)));
+  S={fase:'scegli',r:0,punti:0,vite:G.vite,scenari:shuf(G.scenari.map((_,i)=>i)).slice(0,G.round),mano:mazzo.splice(0,G.mano),mazzo,scelta:null,opz:null,esito:null,log:[]};
+  salva();disegna();
+}
+function pesca(){if(!S.mazzo.length)S.mazzo=shuf(G.tecniche.flatMap(t=>Array(G.copie).fill(t.id)));return S.mazzo.shift()}
+function gioca(i){
+  S.scelta=i;const t=T[S.mano[i]];
+  const altri=shuf(Object.keys(G.principi).filter(k=>k!==t.pr)).slice(0,3);
+  S.opz=shuf([t.pr,...altri]);S.fase='principio';salva();disegna();
+}
+function principio(k){
+  const sc=G.scenari[S.scenari[S.r]],tid=S.mano[S.scelta],t=T[tid],ef=t.e[sc.ne];
+  const p={eff:PUNTI[ef],pr:k===t.pr?1:0,re:tid===sc.reale?1:0};
+  if(ef==='N')S.vite--;
+  const tot=p.eff+p.pr+p.re;S.punti+=tot;
+  S.esito={tid,ef,k,p,tot};
+  S.log.push({al:sc.al,ne:sc.ne,tid,ef,tot});
+  S.mano.splice(S.scelta,1);S.mano.push(pesca());S.scelta=null;S.fase='esito';salva();disegna();
+}
+function cambia(i){if(S.punti<G.costoCambio)return;S.punti-=G.costoCambio;S.mazzo.push(S.mano[i]);S.mano[i]=pesca();S.cambio=false;salva();disegna()}
+function avanti(){S.r++;S.esito=null;S.fase=(S.vite<=0||S.r>=G.round)?'fine':'scegli';salva();disegna()}
+
+function stats(){
+  $('stats').innerHTML=`<div>Round<b>${Math.min(S.r+1,G.round)}/${G.round}</b></div><div>Punti<b>${S.punti}</b></div><div><span class="lives" aria-label="${S.vite} alimenti salvabili">${Array.from({length:G.vite},(_,i)=>HEART(i<S.vite)).join('')}</span></div>`;
+}
+const efTxt={F:'ferma',R:'rallenta',N:'non ferma'};
+function disegna(){
+  stats();
+  const el=$('gioca');
+  if(S.fase==='fine'){
+    const max=G.round*4;
+    el.innerHTML=`<div class="end"><div class="panel"><div class="muted">${S.vite<=0?'Troppi alimenti guasti: partita finita.':'Partita completata.'}</div><div class="big">${S.punti} <span style="font-size:24px;color:var(--soft)">su ${max}</span></div><p>Ogni round vale fino a 4 punti: 2 se la tecnica ferma il nemico (1 se lo rallenta), 1 per il principio giusto, 1 se è la tecnica usata davvero per quell'alimento.</p><div class="row"><button class="b p" id="again">Nuova partita</button></div></div>
+    <h3>I tuoi round</h3><div class="log">${S.log.map(l=>`<div><span>${esc(l.al)} contro ${esc(G.nemici[l.ne].nome.toLowerCase())}: ${esc(T[l.tid].nome)} (${efTxt[l.ef]})</span><b>+${l.tot}</b></div>`).join('')}</div></div>`;
+    $('again').onclick=nuova;return;
+  }
+  const sc=G.scenari[S.scenari[S.r]],ne=G.nemici[sc.ne];
+  const stage=`<div class="stage">
+    <div class="food"><div class="lbl">Alimento</div><h2>${esc(sc.al)}</h2>${food(sc)}</div>
+    <div class="foe"><div class="lbl">Attacca</div>${FOE[sc.ne](ne.col)}<div class="name" style="color:${ne.col}">${esc(ne.nome)}</div></div>
+    <div class="ask">${esc(ne.info)}</div></div>`;
+  let pan='';
+  if(S.fase==='scegli'){
+    pan=`<h3>Difendi con una carta tecnica</h3><div class="hand">${S.mano.map((id,i)=>`<button class="tc" data-i="${i}" aria-pressed="false"><span class="k">Tecnica</span><span class="n">${esc(T[id].nome)}</span><span class="i">${esc(T[id].info)}</span></button>`).join('')}</div>
+    <div class="row"><button class="b" id="swap" ${S.punti<G.costoCambio?'disabled':''}>${S.cambio?'Tocca la carta da cambiare':'Cambia una carta (−'+G.costoCambio+' punto)'}</button><span class="muted">Mazzo: ${S.mazzo.length} carte</span></div>`;
+  }else if(S.fase==='principio'){
+    const t=T[S.mano[S.scelta]];
+    pan=`<h3>Hai giocato ${esc(t.nome)}. Perché funziona?</h3><p class="muted">Scegli il principio su cui si basa la tecnica: vale 1 punto.</p><div class="opts">${S.opz.map(k=>`<button data-k="${k}">${esc(G.principi[k])}</button>`).join('')}</div>`;
+  }else{
+    const e=S.esito,t=T[e.tid],rl=T[sc.reale],cls={F:'',R:'r',N:'x'}[e.ef];
+    const head={F:`${t.nome} ferma ${ne.nome.toLowerCase()}`,R:`${t.nome} rallenta ${ne.nome.toLowerCase()}, ma non basta da sola`,N:`${t.nome} non ferma ${ne.nome.toLowerCase()}: l'alimento si guasta`}[e.ef];
+    pan=`<div class="res ${cls}"><h4>${esc(head)}</h4><div>${esc(t.perche)}</div>
+      <div class="pts"><span>Effetto sul nemico</span><span>+${e.p.eff}</span><span>Principio ${e.p.pr?'giusto':'sbagliato'}</span><span>+${e.p.pr}</span><span>Tecnica usata davvero</span><span>+${e.p.re}</span></div></div>
+      ${e.p.pr?'':`<p class="muted">Il principio giusto era: ${esc(G.principi[t.pr])}.</p>`}
+      <p class="muted">${esc(sc.al)}: nell'industria si usa ${esc(rl.nome.toLowerCase())} (${esc(rl.info)}).</p>
+      <div class="row"><button class="b p" id="next">${S.r+1>=G.round||S.vite<=0?'Vedi il risultato':'Prossimo round'}</button></div>`;
+  }
+  el.innerHTML=`<div class="arena">${stage}<div class="panel">${pan}</div></div>`;
+  el.querySelectorAll('.tc').forEach(b=>b.onclick=()=>S.cambio?cambia(+b.dataset.i):gioca(+b.dataset.i));
+  el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>principio(b.dataset.k));
+  const sw=$('swap');if(sw)sw.onclick=()=>{S.cambio=!S.cambio;disegna()};
+  const nx=$('next');if(nx){nx.onclick=avanti;nx.focus({preventScroll:true})}
+}
+
+/* ===== CARTE DA STAMPARE E REGOLE ===== */
+function carte(){
+  const tag=(t,c)=>`<span class="t" style="background:${c}">${t}</span>`;
+  const al=G.scenari.map(s=>`<div class="pc">${tag('Alimento','#0d4f73')}<h3>${esc(s.al)}</h3>${food(s)}<p>Attaccato da: <b>${esc(G.nemici[s.ne].nome)}</b></p></div>`);
+  const ne=Object.entries(G.nemici).map(([k,n])=>`<div class="pc">${tag('Nemico',n.col)}<h3>${esc(n.nome)}</h3>${FOE[k](n.col)}<p>${esc(n.info)}</p></div>`);
+  const te=G.tecniche.map(t=>`<div class="pc">${tag('Tecnica','#0b7fb5')}<h3>${esc(t.nome)}</h3><p>${esc(t.info)}</p><p class="muted" style="margin-top:auto">Stampa ${G.copie} copie</p></div>`);
+  $('sheet').innerHTML=[...al,...ne,...te].join('');
+}
+function regole(){
+  const ks=Object.keys(G.nemici);
+  $('rules').innerHTML=`<h2>Regole per la classe</h2>
+  <p><b>Giocatori:</b> gruppi da 4, tre giocatori e un arbitro che cambia a ogni partita. <b>Durata:</b> circa 30 minuti.</p>
+  <h3>Preparazione</h3><p>Si mescolano le carte tecnica (${G.tecniche.length} tipi × ${G.copie} copie) e ogni giocatore ne riceve ${G.mano}. Le carte alimento formano un mazzo coperto. L'arbitro tiene questa tabella e la scheda dei principi.</p>
+  <h3>Un turno</h3><ol><li>L'arbitro gira una carta alimento e mette accanto il nemico indicato.</li><li>A turno, ogni giocatore può giocare una carta tecnica coperta, oppure passare.</li><li>Si scoprono le carte. Ogni giocatore dice ad alta voce il principio della sua tecnica.</li><li>L'arbitro assegna i punti: 2 se la tecnica ferma il nemico, 1 se lo rallenta, 0 se non serve. +1 per il principio giusto, +1 se è la tecnica usata davvero per quell'alimento.</li><li>Chi ha giocato pesca una carta. Si può cambiare una carta pagando 1 punto.</li></ol>
+  <p>Dopo ${G.round} alimenti vince chi ha più punti. In caso di disaccordo decide l'arbitro con la tabella; la spiegazione si legge insieme.</p>
+  <h3>Tabella dell'arbitro</h3><p class="muted">F = ferma, R = rallenta, – = non serve. Ricavata dal testo della MC (sezione Esplora).</p>
+  <div class="scroll"><table><thead><tr><th>Tecnica</th>${ks.map(k=>`<th>${esc(G.nemici[k].nome)}</th>`).join('')}<th>Principio</th></tr></thead><tbody>${G.tecniche.map(t=>`<tr><td>${esc(t.nome)}</td>${ks.map(k=>`<td class="${t.e[k]}">${t.e[k]==='N'?'–':t.e[k]}</td>`).join('')}<td style="text-align:start">${esc(G.principi[t.pr])}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Tecnica usata davvero</h3><div class="scroll"><table><thead><tr><th>Alimento</th><th>Nemico</th><th>Tecnica</th></tr></thead><tbody>${G.scenari.map(s=>`<tr><td>${esc(s.al)}</td><td>${esc(G.nemici[s.ne].nome)}</td><td>${esc(T[s.reale].nome)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Per riusare il motore</h3><p>Il gioco legge tutti i contenuti da un unico oggetto: nemici, principi, tecniche con i loro effetti e scenari. Per un'altra MC si cambiano quei dati, non il codice.</p>`;
+}
+
+/* ===== VISTE E STATO ===== */
+function salva(){window.claude?.hot?.snapshot?.(()=>S)}
+function vista(){
+  const v=['gioca','carte','regole'].includes(location.hash.slice(1))?location.hash.slice(1):'gioca';
+  for(const k of ['gioca','carte','regole']){$(k).hidden=k!==v;const a=$('t-'+k);a.toggleAttribute('aria-current',k===v);if(k===v)a.setAttribute('aria-current','page')}
+}
+addEventListener('hashchange',vista);
+function start(d){
+  carte();regole();vista();
+  if(d&&d.fase&&Array.isArray(d.mano)){S=d;disegna()}else nuova();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

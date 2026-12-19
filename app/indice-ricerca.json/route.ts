@@ -6,6 +6,7 @@ import vm from "vm";
 import { getAllMCs, AREA_META } from "@/lib/mc-loader";
 import { LABORATORI, ESCAPE_ROOMS, GEOGEBRA } from "@/lib/laboratori";
 import { ESPLORAZIONI } from "@/lib/esplorazioni";
+import { GIOCHI } from "@/lib/giochi";
 import { GLOSSARIO } from "@/lib/competenze-glossario";
 import type { VoceIndice } from "@/lib/search";
 
@@ -146,6 +147,15 @@ export async function GET() {
       area: id,
     })),
     { tipo: "pagina", titolo: "Laboratori interattivi", sotto: "Laboratori, escape room ed esplorazioni immersive", testo: "sperimenta lim simulatori", href: "/laboratori/" },
+    { tipo: "pagina", titolo: "Giochi", sotto: "Giochi legati alle MC, con scheda e guida d'uso", testo: "gioco giocare carte squadra", href: "/giochi/" },
+    ...GIOCHI.map((g) => ({
+      tipo: "pagina" as const,
+      titolo: g.titolo,
+      sotto: `Gioco · ${g.mcId} · Classe ${g.classe}ª`,
+      testo: unisci("gioco", g.meccanica, g.mcTitolo, g.pitch, g.impari),
+      href: `/giochi/${g.slug}/`,
+      area: g.area,
+    })),
     { tipo: "pagina", titolo: "Esplorazioni immersive", sotto: "Impianti da guardare dentro, un dettaglio dopo l'altro", testo: "zoom scene", href: "/laboratori/#esplorazioni" },
     { tipo: "pagina", titolo: "Glossario delle competenze", sotto: "Le competenze delle professioni del futuro", testo: "definizioni professioni", href: "/glossario/" },
     { tipo: "pagina", titolo: "I miei progressi", sotto: "Badge, quiz e laboratori completati", testo: "progressi badge punteggi", href: "/progressi/" },
