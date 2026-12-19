@@ -4,11 +4,12 @@ import { BOOK_URL } from "@/lib/seo";
 import { COSTRUZIONI_GEOGEBRA } from "@/lib/geogebra-costruzioni";
 import { TAVOLE_PO_PRONTE } from "@/lib/geogebra-proiezioni";
 import { TAVOLE_ASS_PRONTE } from "@/lib/geogebra-assonometrie";
+import { GIOCHI } from "@/lib/giochi";
 
 export const dynamic = "force-static";
 
 const SEZIONI = [
-  "", "docenti", "laboratori", "costruzioni-geometriche", "proiezioni-ortogonali", "assonometrie",
+  "", "docenti", "laboratori", "giochi", "costruzioni-geometriche", "proiezioni-ortogonali", "assonometrie",
   "glossario", "novita", "architettura", "credits",
   "laboratori/bisettrice-angolo", "laboratori/perpendicolare",
 ];
@@ -25,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...COSTRUZIONI_GEOGEBRA.filter((c) => !c.href).map((c) => `laboratori/costruzioni/${c.slug}`),
     ...TAVOLE_PO_PRONTE.map((t) => `laboratori/proiezioni/${t.slug}`),
     ...TAVOLE_ASS_PRONTE.map((t) => `laboratori/assonometrie/${t.slug}`),
+    ...GIOCHI.map((g) => `giochi/${g.slug}`),
   ];
   return paths.map((p) => ({ url: p ? `${BOOK_URL}/${p}/` : `${BOOK_URL}/` }));
 }

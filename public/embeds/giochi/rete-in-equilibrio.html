@@ -1,0 +1,1326 @@
+<!doctype html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
+<!-- Question: tenere in equilibrio produzione e domanda con un effetto ritardato è un rompicapo che fa capire perché servono gli accumuli e la smart grid? -->
+<!-- Date: 2026-12-18 -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rete in equilibrio</title>
+<meta name="claude:search" content="Gioco a turni sulla rete elettrica di una piccola città: in 12 turni da due ore si tengono in pari produzione e consumi con centrali a gas, batteria, spostamento dei consumi e taglio delle rinnovabili, guardando la frequenza a 50 Hz. Scena isometrica illustrata su un'isola con pannelli, pale eoliche, diga e città che si accende la sera, in un pannello di controllo scuro. Simulazione didattica su accumulo energetico e smart grid.">
+<style>
+  html, body { margin: 0; height: 100%; background: #10222e; overflow: hidden; }
+  body { font-variant-numeric: tabular-nums; }
+  canvas { display: block; margin: 0 auto; touch-action: manipulation; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script>
+// PROTOTYPE - NOT FOR PRODUCTION
+// Question: tenere in equilibrio produzione e domanda con un effetto ritardato è un rompicapo che fa capire perché servono gli accumuli e la smart grid?
+// Date: 2026-12-18
+// Every tuning value lives here, each with value, min, max and step. The game reads them live
+// through tune.<name> (index.html); the tweak panel, an add-on, writes them back here.
+window.CONFIG = {
+  seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
+  volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
+
+  // --- La giornata ---
+  turns: { value: 12, min: 6, max: 12, step: 1 },              // turni da 2 ore (12 = 24 ore)
+  startHour: { value: 6, min: 0, max: 22, step: 2 },           // ora di inizio (06:00)
+  actionsPerTurn: { value: 2, min: 1, max: 4, step: 1 },       // azioni per turno
+
+  // --- Produzione e domanda (MW) ---
+  demandScale: { value: 1, min: 0.7, max: 1.3, step: 0.05 },   // moltiplica il profilo della domanda
+  solarPeak: { value: 90, min: 40, max: 160, step: 5 },        // MW del fotovoltaico a mezzogiorno
+  windScale: { value: 1, min: 0.5, max: 2, step: 0.05 },       // moltiplica il profilo del vento
+  hydro: { value: 30, min: 0, max: 60, step: 5 },              // MW idroelettrico fisso, sempre acceso
+  gasUnit: { value: 20, min: 10, max: 40, step: 5 },           // MW di ogni gruppo a gas
+  gasMax: { value: 4, min: 2, max: 6, step: 1 },               // gruppi a gas disponibili
+  gasStart: { value: 1, min: 0, max: 4, step: 1 },             // gruppi accesi alle 06:00
+
+  // --- Batteria ---
+  batCap: { value: 100, min: 40, max: 200, step: 10 },         // MWh di capacità
+  batPower: { value: 25, min: 10, max: 50, step: 5 },          // MW massimi in carica o scarica
+  batStart: { value: 30, min: 0, max: 100, step: 5 },          // MWh alle 06:00
+  batEff: { value: 0.9, min: 0.6, max: 1, step: 0.05 },        // rendimento di carica (90%)
+
+  // --- Smart grid ---
+  drShift: { value: 20, min: 5, max: 40, step: 5 },            // MW spostati da "sposta consumi"
+  drDelay: { value: 2, min: 1, max: 3, step: 1 },              // turni dopo cui i consumi tornano
+  drUses: { value: 3, min: 1, max: 6, step: 1 },               // volte al giorno
+  curtailStep: { value: 20, min: 10, max: 40, step: 5 },       // MW tagliati a ogni "taglia rinnovabili"
+  curtailMax: { value: 2, min: 1, max: 4, step: 1 },           // tagli per turno
+
+  // --- Frequenza (simulata, oscillazioni ingrandite) ---
+  freqK: { value: 0.006, min: 0.002, max: 0.012, step: 0.001 },// Hz per MW di squilibrio
+  freqDecay: { value: 0.4, min: 0, max: 0.8, step: 0.05 },     // quanto dello scarto resta al turno dopo
+  greenBand: { value: 0.15, min: 0.05, max: 0.3, step: 0.01 }, // Hz: fascia verde intorno a 50
+  blackoutBand: { value: 0.5, min: 0.3, max: 1, step: 0.05 },  // Hz: oltre è blackout
+
+  // --- Eventi (turno in cui avvengono, annunciati il turno prima) ---
+  cloudTurn: { value: 4, min: 1, max: 11, step: 1 },           // nuvole (14:00)
+  cloudFactor: { value: 0.4, min: 0, max: 1, step: 0.05 },     // quota di sole che resta
+  heatTurn: { value: 7, min: 1, max: 11, step: 1 },            // ondata di caldo serale (20:00)
+  heatExtra: { value: 15, min: 0, max: 40, step: 5 },          // MW in più di domanda
+  calmTurn: { value: 8, min: 1, max: 11, step: 1 },            // calma di vento (22:00)
+  calmFactor: { value: 0.3, min: 0, max: 1, step: 0.05 },      // quota di vento che resta
+  gustTurn: { value: 10, min: 1, max: 11, step: 1 },           // vento forte di notte (02:00)
+  gustExtra: { value: 30, min: 0, max: 60, step: 5 },          // MW in più di eolico
+
+  // --- Bilancio e stelle ---
+  co2PerMWh: { value: 0.4, min: 0.2, max: 1, step: 0.05 },     // t di CO2 per MWh a gas
+  starCO2: { value: 300, min: 100, max: 600, step: 10 },       // t: soglia per la stella CO2
+  starWaste: { value: 40, min: 0, max: 200, step: 10 },        // MWh: soglia per la stella "niente spreco"
+
+  // --- Animazione ---
+  advanceTime: { value: 1.2, min: 0.3, max: 3, step: 0.1 },    // secondi di animazione per turno
+};
+
+// Profili della giornata, uno per turno a partire dalle 06:00 (MW o fattore 0-1).
+// Non sono cursori: il tweak panel non li tocca.
+window.PROFILE = {
+  demand: [80, 100, 110, 115, 110, 105, 130, 140, 115, 85, 70, 70],
+  solar: [0.1, 0.45, 0.75, 0.9, 0.8, 0.5, 0.15, 0, 0, 0, 0, 0],
+  wind: [20, 20, 15, 15, 20, 25, 25, 30, 35, 45, 50, 40],
+};
+
+</script>
+<script>
+'use strict';
+// Rete in equilibrio — MC-ENE-3-06 "Accumulo energetico e smart grid".
+// Una giornata della rete elettrica in 12 turni da 2 ore. Tutti i numeri sono in config.js.
+
+// ---- Built to be checked ----------------------------------------------------------------
+const params = new URLSearchParams(location.search);
+const tune = new Proxy({}, { get: (_, k) => CONFIG[k].value }); // live: tune.speed is CONFIG.speed.value
+const STEP = 1 / 60;            // simulation step in seconds
+const W = 1280, H = 720;        // logical size
+const PIXEL = false;
+const FONT = '"Baloo 2", "Nunito Sans", "Segoe UI", system-ui, sans-serif';
+const TITLE = 'Rete in equilibrio';
+const CONTROLS = ['Clic o tocco sui pulsanti', 'Tasti 1-7: azioni · Invio: avanza di 2 ore', 'Backspace: annulla · G: glossario · H: guida · M: audio'];
+const clock = window.GAME_CLOCK || { now: () => performance.now() / 1000 };
+const CHEAP = params.get('render') === 'cheap';
+let seed;
+function rng() { // mulberry32
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), seed | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+const events = [];
+
+// ---- Palette (libro ProfTecnologIA) -----------------------------------------------------
+const C = {
+  ink: '#10222e', blue: '#2f86c6', blueD: '#0b7fb5', navy: '#0d4f73', sky: '#e9f3fb',
+  paper: '#f6fbfe', sun: '#f4c542', green: '#3fa66b', red: '#e8432f', amber: '#f39c32',
+  grey: '#9fb6c6', soil: '#5a3a1c', sand: '#f4e3b0', grass: '#8cc66a', grassD: '#6fae52',
+  wind: '#5cc6c0', gas: '#8a7f78', hydro: '#4a7fb0', batt: '#3fa66b',
+};
+
+// ---- Screen ---------------------------------------------------------------------------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+let scaleK = 1, offX = 0, offY = 0;
+function fit() {
+  const k = Math.min(innerWidth / W, innerHeight / H);
+  const r = k * (devicePixelRatio || 1);
+  canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
+  canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
+  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * k) / 2)) + 'px';
+  ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true;
+  scaleK = k;
+}
+addEventListener('resize', fit); fit();
+function clear(c) { ctx.fillStyle = c; ctx.fillRect(0, 0, W, H); }
+function text(s, x, y, size, c, align = 'center', weight = 600) {
+  ctx.fillStyle = c; ctx.font = `${weight} ${size}px ${FONT}`; ctx.textAlign = align;
+  ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+}
+function wrap(s, x, y, maxW, size, c, lh = 1.3, align = 'left', weight = 500) {
+  ctx.font = `${weight} ${size}px ${FONT}`;
+  const words = s.split(' '); let line = '', yy = y; const lines = [];
+  for (const w of words) {
+    const t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  for (const l of lines) { text(l, x, yy, size, c, align, weight); yy += size * lh; }
+  return lines.length * size * lh;
+}
+function rrect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function poly(pts, fill, stroke, lw = 1) {
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+function shade(hex, f) { // f<1 darker, f>1 lighter
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (f < 1) { r *= f; g *= f; b *= f; } else { r += (255 - r) * (f - 1); g += (255 - g) * (f - 1); b += (255 - b) * (f - 1); }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+function mix(a, b, t) {
+  const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
+  const r = (A >> 16) + ((B >> 16) - (A >> 16)) * t, g = ((A >> 8) & 255) + (((B >> 8) & 255) - ((A >> 8) & 255)) * t, bb = (A & 255) + ((B & 255) - (A & 255)) * t;
+  return '#' + ((1 << 24) + ((r | 0) << 16) + ((g | 0) << 8) + (bb | 0)).toString(16).slice(1);
+}
+const fmt = (v, d = 0) => v.toFixed(d).replace('.', ',');
+const sgn = v => (v > 0.05 ? '+' : v < -0.05 ? '−' : '') + fmt(Math.abs(v));
+const hh = h => String(((h % 24) + 24) % 24).padStart(2, '0') + ':00';
+
+// ---- Input: keys and pointer ----------------------------------------------------------
+const down = new Set(), hit = new Set();
+const pressed = code => hit.has(code);
+addEventListener('keydown', e => {
+  startAudio();
+  if (!e.repeat) { down.add(e.code); hit.add(e.code); }
+  if (e.code === 'Space' || e.code.startsWith('Arrow') || e.code === 'Backspace') e.preventDefault();
+});
+addEventListener('keyup', e => down.delete(e.code));
+addEventListener('blur', () => down.clear());
+let buttons = [];            // rebuilt every frame by draw: {x,y,w,h,id,enabled}
+let mouse = { x: -1, y: -1 }, clicks = [];
+function toLogical(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / scaleK, y: (e.clientY - r.top) / scaleK };
+}
+canvas.addEventListener('pointermove', e => {
+  mouse = toLogical(e);
+  const b = buttonAt(mouse.x, mouse.y);
+  canvas.style.cursor = b && b.enabled ? 'pointer' : 'default';
+});
+canvas.addEventListener('pointerdown', e => { startAudio(); const p = toLogical(e); mouse = p; const b = buttonAt(p.x, p.y); clicks.push(b ? b.id : 'bg'); });
+function buttonAt(x, y) {
+  for (let i = buttons.length - 1; i >= 0; i--) { const b = buttons[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b; }
+  return null;
+}
+function addButton(id, x, y, w, h, enabled = true) { buttons.push({ id, x, y, w, h, enabled }); return mouse.x >= x && mouse.x <= x + w && mouse.y >= y && mouse.y <= y + h; }
+
+// ---- Audio --------------------------------------------------------------------------
+let audio = null, muted = false;
+function startAudio() {
+  if (!audio) {
+    try {
+      const ac = window.GAME_AUDIO || new (window.AudioContext || window.webkitAudioContext)();
+      const out = ac.createGain(); out.gain.value = muted ? 0 : tune.volume;
+      out.connect(ac.destination); audio = { ac, out };
+    } catch (e) { return; }
+  }
+  if (audio.ac.state === 'suspended') audio.ac.resume();
+}
+function setMuted(m) { muted = m; if (audio) audio.out.gain.value = m ? 0 : tune.volume; }
+addEventListener('tune', () => setMuted(muted));
+function tone(freq, dur, type = 'sine', vol = 0.25, delay = 0) {
+  if (!audio || muted) return;
+  const t = audio.ac.currentTime + delay, o = audio.ac.createOscillator(), g = audio.ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + dur + 0.05);
+}
+const sfx = {
+  click() { tone(660, 0.12, 'triangle', 0.18); },
+  undo() { tone(440, 0.12, 'triangle', 0.15); },
+  no() { tone(180, 0.15, 'square', 0.08); },
+  advance() { tone(523, 0.25, 'sine', 0.18); tone(784, 0.3, 'sine', 0.14, 0.12); },
+  warn() { tone(880, 0.12, 'square', 0.08); tone(880, 0.12, 'square', 0.08, 0.2); },
+  blackout() { tone(110, 0.9, 'sawtooth', 0.2); tone(70, 1.2, 'sine', 0.25, 0.1); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, 'triangle', 0.16, i * 0.13)); },
+};
+
+// ---- La simulazione -----------------------------------------------------------------
+const P = window.PROFILE;
+const hourOf = turn => tune.startHour + 2 * turn;
+function eventAt(turn) {
+  if (turn === tune.cloudTurn) return { id: 'nuvole', name: 'Nuvole', desc: `il sole scende al ${fmt(tune.cloudFactor * 100)}%` };
+  if (turn === tune.heatTurn) return { id: 'caldo', name: 'Ondata di caldo', desc: `condizionatori accesi: +${tune.heatExtra} MW di domanda` };
+  if (turn === tune.calmTurn) return { id: 'calma', name: 'Calma di vento', desc: `il vento scende al ${fmt(tune.calmFactor * 100)}%` };
+  if (turn === tune.gustTurn) return { id: 'raffiche', name: 'Vento forte', desc: `+${tune.gustExtra} MW di eolico` };
+  return null;
+}
+function baseDemand(turn) {
+  const ev = eventAt(turn);
+  return P.demand[turn] * tune.demandScale + (ev && ev.id === 'caldo' ? tune.heatExtra : 0);
+}
+function solarAt(turn) { const ev = eventAt(turn); return tune.solarPeak * P.solar[turn] * (ev && ev.id === 'nuvole' ? tune.cloudFactor : 1); }
+function windAt(turn) {
+  const ev = eventAt(turn); let w = P.wind[turn] * tune.windScale;
+  if (ev && ev.id === 'calma') w *= tune.calmFactor;
+  if (ev && ev.id === 'raffiche') w += tune.gustExtra;
+  return w;
+}
+// Flussi del turno corrente con le decisioni prese finora.
+function flows(s = state) {
+  const t = s.turn;
+  const demand = baseDemand(t) + s.drReturn[t] - (s.dr ? tune.drShift : 0);
+  const solar = solarAt(t), wind = windAt(t);
+  const curtail = Math.min(solar + wind, s.curtail * tune.curtailStep);
+  const gas = s.gasActive * tune.gasUnit;
+  let charge = 0, discharge = 0;
+  if (s.batMode === 'carica') charge = Math.max(0, Math.min(tune.batPower, (tune.batCap - s.batLevel) / (2 * tune.batEff)));
+  if (s.batMode === 'scarica') discharge = Math.max(0, Math.min(tune.batPower, s.batLevel / 2));
+  const prod = tune.hydro + solar + wind - curtail + gas + discharge;
+  const load = demand + charge;
+  const imb = prod - load;
+  const df = s.df * tune.freqDecay + tune.freqK * imb;
+  return { demand, solar, wind, curtail, gas, charge, discharge, hydro: tune.hydro, prod, load, imb, df };
+}
+function band(df) { const a = Math.abs(df); return a <= tune.greenBand ? 'green' : a <= tune.blackoutBand ? 'yellow' : 'red'; }
+
+// Azioni: id, etichetta, tasto, disponibilità, effetto.
+const ACTIONS = [
+  { id: 'accendi', label: 'Accendi centrale', sub: 'parte al turno dopo', key: 'Digit1',
+    ok: s => s.gasActive + s.gasPending < tune.gasMax, why: 'Tutte le centrali sono già accese', run: s => { s.gasPending++; } },
+  { id: 'spegni', label: 'Spegni centrale', sub: s => `subito · accese ${s.gasActive} di ${tune.gasMax}`, key: 'Digit2',
+    ok: s => s.gasActive > 0, why: 'Nessuna centrale in funzione', run: s => { s.gasActive--; } },
+  { id: 'carica', label: 'Batteria: carica', sub: `assorbe fino a ${CONFIG.batPower.value} MW`, key: 'Digit3',
+    ok: s => s.batMode !== 'carica', why: 'La batteria è già in carica', run: s => { s.batMode = 'carica'; } },
+  { id: 'ferma', label: 'Batteria: ferma', sub: 'né carica né scarica', key: 'Digit4',
+    ok: s => s.batMode !== 'ferma', why: 'La batteria è già ferma', run: s => { s.batMode = 'ferma'; } },
+  { id: 'scarica', label: 'Batteria: scarica', sub: `dà fino a ${CONFIG.batPower.value} MW`, key: 'Digit5',
+    ok: s => s.batMode !== 'scarica', why: 'La batteria sta già scaricando', run: s => { s.batMode = 'scarica'; } },
+  { id: 'sposta', label: 'Sposta consumi', sub: `−${CONFIG.drShift.value} MW ora, tornano dopo`, key: 'Digit6',
+    ok: s => !s.dr && s.drUses > 0 && s.turn + tune.drDelay < tune.turns, why: 'Non disponibile in questo turno', run: s => { s.dr = true; s.drUses--; } },
+  { id: 'taglia', label: 'Taglia rinnovabili', sub: `−${CONFIG.curtailStep.value} MW, energia sprecata`, key: 'Digit7',
+    ok: s => s.curtail < tune.curtailMax && (solarAt(s.turn) + windAt(s.turn)) > s.curtail * tune.curtailStep, why: 'Niente da tagliare', run: s => { s.curtail++; } },
+];
+function snapshot(s) { return { gasActive: s.gasActive, gasPending: s.gasPending, batMode: s.batMode, dr: s.dr, drUses: s.drUses, curtail: s.curtail }; }
+function doAction(id) {
+  if (scene !== 'play' || state.anim > 0) return;
+  const a = ACTIONS.find(x => x.id === id);
+  if (state.actions.length >= tune.actionsPerTurn) { toast('Hai già fatto le tue ' + tune.actionsPerTurn + ' azioni: avanza o annulla'); sfx.no(); return; }
+  if (!a.ok(state)) { toast(a.why); sfx.no(); return; }
+  state.actions.push({ id, before: snapshot(state) });
+  a.run(state); sfx.click();
+  events.push({ type: 'action', id });
+}
+function undo() {
+  if (scene !== 'play' || state.anim > 0) return;
+  const last = state.actions.pop(); if (!last) return;
+  Object.assign(state, last.before); sfx.undo();
+}
+function advance() {
+  if (scene !== 'play' || state.anim > 0) return;
+  const f = flows();
+  const t = state.turn;
+  state.batLevel = Math.min(tune.batCap, Math.max(0, state.batLevel + f.charge * 2 * tune.batEff - f.discharge * 2));
+  if (state.dr) state.drReturn[t + tune.drDelay] += tune.drShift;
+  state.co2 += f.gas * 2 * tune.co2PerMWh;
+  state.waste += f.curtail * 2;
+  state.history.push({ ...f, turn: t, actions: state.actions.map(a => a.id), batLevel: state.batLevel, gasUnits: state.gasActive, pendingBefore: state.gasPending });
+  state.prevDf = state.df; state.df = f.df;
+  state.gasActive += state.gasPending; state.gasPending = 0;
+  state.dr = false; state.curtail = 0; state.actions = [];
+  state.turn++;
+  state.anim = tune.advanceTime;
+  state.msg = explain(f, t);
+  state.flash = eventAt(state.turn) ? 3.5 : 0;
+  const b = band(state.df);
+  events.push({ type: 'turn', turn: state.turn, df: state.df });
+  if (b === 'red') { state.ending = 'blackout'; sfx.blackout(); }
+  else if (state.turn >= tune.turns) { state.ending = 'win'; }
+  else if (b === 'yellow') sfx.warn(); else sfx.advance();
+}
+function explain(f, t) {
+  const hz = fmt(50 + f.df, 2);
+  const span = `${hh(hourOf(t))}–${hh(hourOf(t) + 2)}`;
+  const b = band(f.df);
+  if (b === 'red') return `${span}: ${f.imb < 0 ? 'mancavano' : 'avanzavano'} ${fmt(Math.abs(f.imb))} MW. La frequenza è arrivata a ${hz} Hz: le protezioni staccano la rete.`;
+  if (Math.abs(f.imb) < 3) return `${span}: rete in pari. Frequenza ${hz} Hz, perfetto.`;
+  const dir = f.imb > 0 ? `${fmt(f.imb)} MW in più: la frequenza sale a ${hz} Hz.` : `${fmt(-f.imb)} MW in meno: la frequenza scende a ${hz} Hz.`;
+  return `${span}: ${dir}${b === 'yellow' ? ' Fuori dalla fascia verde: correggi subito.' : ''}`;
+}
+let toastMsg = '', toastT = 0;
+function toast(s) { toastMsg = s; toastT = 2.2; }
+
+// ---- Guida del primo minuto -----------------------------------------------------------
+const TIPS = [
+  { turn: 0, target: 'avanza', text: 'Alle 06:00 la città si sveglia. Produzione e domanda devono restare in pari: la barra del bilancio è quasi a zero. Premi «Avanza di 2 ore».' },
+  { turn: 1, target: 'carica', done: s => s.batMode === 'carica', text: 'Il sole sale e c’è energia in più: la frequenza salirebbe. Metti la batteria in carica e guarda la barra del bilancio.' },
+  { turn: 2, target: 'spegni', done: s => s.actions.some(a => a.id === 'spegni'), text: 'Il sole produce più di quanto la batteria assorbe. Spegni una centrale a gas: si spegne subito, e risparmi CO₂.' },
+  { turn: 3, target: 'chart', text: 'Attenzione al ritardo: una centrale accesa ora parte solo al turno dopo. Nel grafico la domanda tratteggiata sale verso sera, quando il sole sparisce. Preparati in anticipo.' },
+  { turn: 5, target: 'sposta', text: 'Smart grid: puoi chiedere alle famiglie di spostare i consumi (lavatrici, auto in carica). Tolgono MW adesso e li riportano 2 turni dopo, di notte.' },
+];
+function currentTip() {
+  if (!state.guide || scene !== 'play' || state.anim > 0) return null;
+  const tp = TIPS.find(x => x.turn === state.turn);
+  if (!tp || state.tipDismissed[tp.turn] || (tp.done && tp.done(state))) return null;
+  return tp;
+}
+
+// ---- Glossario ------------------------------------------------------------------------
+const GLOSS = [
+  ['Smart grid', 'Rete elettrica “intelligente”: sensori e software misurano produzione e consumi in tempo reale e li coordinano, anche chiedendo agli utenti di spostare i consumi.'],
+  ['Accumulo', 'Immagazzinare energia quando avanza (per esempio il sole a mezzogiorno) per restituirla quando manca. Qui una batteria agli ioni di litio; esistono anche l’accumulo pompato e l’idrogeno verde.'],
+  ['Intermittenza', 'Sole e vento non producono quando vogliamo noi: il sole sparisce la sera, proprio quando la domanda è più alta.'],
+  ['Frequenza di rete', 'In Europa la corrente alternata oscilla 50 volte al secondo (50 Hz). Se l’energia prodotta supera quella consumata la frequenza sale, se manca scende. Nel gioco le oscillazioni sono ingrandite.'],
+  ['Centrale programmabile', 'Centrale che si accende quando serve (qui a gas). Ha bisogno di tempo per avviarsi ed emette CO₂.'],
+  ['Demand response', 'Spostare i consumi nel tempo: le lavatrici o le auto elettriche partono di notte invece che all’ora di punta.'],
+  ['Taglio delle rinnovabili', 'Quando c’è troppa energia e nessuno può assorbirla, si staccano pannelli o pale: energia pulita sprecata.'],
+];
+
+// ---- Scenes -------------------------------------------------------------------------
+let scene, state;
+let guidePref = params.get('guide') !== '0';
+function reset() {
+  seed = Number(params.get('seed')) || CONFIG.seed;
+  state = {
+    t: 0, score: 0, gained: '', turn: 0, gasActive: tune.gasStart, gasPending: 0,
+    batLevel: tune.batStart, batMode: 'ferma', dr: false, drUses: tune.drUses, curtail: 0,
+    drReturn: new Array(tune.turns + 4).fill(0), actions: [], df: 0, prevDf: 0, co2: 0, waste: 0,
+    history: [], anim: 0, msg: '', ending: null, guide: guidePref, tipDismissed: {}, glossary: false,
+    stars: 0, critical: null,
+  };
+}
+function finish() {
+  const s = state;
+  if (s.ending === 'win') {
+    s.stars = 1 + (s.co2 <= tune.starCO2 ? 1 : 0) + (s.waste <= tune.starWaste ? 1 : 0);
+    s.score = s.stars; s.gained = `${s.stars} ${s.stars === 1 ? 'stella' : 'stelle'}`;
+    sfx.win(); scene = 'results';
+  } else {
+    s.score = 0; s.gained = `Blackout alle ${hh(hourOf(s.turn - 1) + 2)}`; scene = 'over';
+  }
+  s.critical = criticalTurn();
+}
+function criticalTurn() {
+  const h = state.history; if (!h.length) return null;
+  let c = h[0]; for (const x of h) if (Math.abs(x.df) > Math.abs(c.df)) c = x;
+  const prev = h[c.turn - 1];
+  let cause;
+  if (Math.abs(c.df) <= tune.greenBand) cause = 'La frequenza è rimasta sempre nella fascia verde: ottimo lavoro.';
+  else if (c.imb < 0) {
+    const parts = [];
+    if (!prev || !prev.actions.includes('accendi')) parts.push(`nel turno prima (${hh(hourOf(c.turn - 1))}) non hai acceso centrali, e una centrale parte solo dopo 2 ore`);
+    if (c.discharge < tune.batPower - 1) parts.push(c.batLevel < 10 && c.discharge > 0 ? 'la batteria si è svuotata' : (c.discharge === 0 ? 'la batteria non stava scaricando' : 'la batteria era quasi vuota: andava caricata quando c’era sole'));
+    if (!c.actions.includes('sposta') && state.drUses > 0) parts.push('potevi spostare i consumi');
+    cause = parts.length ? 'Mancava energia: ' + parts.join('; ') + '.' : 'Mancava energia anche con tutto acceso: servivano più accumuli.';
+  } else {
+    const parts = [];
+    if (c.charge < 1) parts.push(c.batLevel >= tune.batCap - 1 ? 'la batteria era già piena' : 'la batteria non era in carica');
+    if (c.gas > 0) parts.push(`c’erano ancora ${c.gas / tune.gasUnit} centrali a gas accese`);
+    if (c.curtail === 0) parts.push('si potevano tagliare le rinnovabili');
+    cause = 'Avanzava energia: ' + parts.join('; ') + '.';
+  }
+  return { turn: c.turn, df: c.df, cause };
+}
+
+const scenes = {
+  figures: {
+    update(dt) { state.t += dt; },
+    draw() { drawFigures(); },
+  },
+  title: {
+    update(dt) {
+      state.t += dt;
+      for (const c of clicks) { if (c === 'start') startGame(); if (c === 'guide') guidePref = !guidePref; }
+      if (pressed('Enter') || pressed('Space')) startGame();
+      if (pressed('KeyH')) guidePref = !guidePref;
+    },
+    draw() { drawTitle(); },
+  },
+  play: {
+    update(dt) {
+      state.t += dt;
+      if (toastT > 0) toastT -= dt;
+      if (state.flash > 0 && state.anim === 0) state.flash -= dt;
+      if (state.anim > 0) {
+        state.anim -= dt;
+        if (state.anim <= 0) { state.anim = 0; if (state.ending) finish(); }
+        clicks.length = 0; return;
+      }
+      if (state.glossary) {
+        if (pressed('KeyG') || pressed('Escape') || clicks.length) state.glossary = false;
+        return;
+      }
+      for (const c of clicks) {
+        if (c === 'avanza') advance();
+        else if (c === 'annulla') undo();
+        else if (c === 'gloss') state.glossary = true;
+        else if (c === 'guida') state.guide = guidePref = !state.guide;
+        else if (c === 'mute') setMuted(!muted);
+        else if (c === 'tipok') { const tp = currentTip(); if (tp) state.tipDismissed[tp.turn] = true; }
+        else if (ACTIONS.some(a => a.id === c)) doAction(c);
+      }
+      for (const a of ACTIONS) if (pressed(a.key) || pressed(a.key.replace('Digit', 'Numpad'))) doAction(a.id);
+      if (pressed('Enter') || pressed('Space') || pressed('NumpadEnter')) advance();
+      if (pressed('Backspace')) undo();
+      if (pressed('KeyG')) state.glossary = true;
+      if (pressed('KeyH')) state.guide = guidePref = !state.guide;
+    },
+    draw() { drawPlay(); },
+  },
+  over: {
+    update(dt) {
+      state.t += dt;
+      for (const c of clicks) if (c === 'again') startGame();
+      if (pressed('KeyR') || pressed('Enter') || pressed('Space')) startGame();
+    },
+    draw() { drawPlay(); drawEnd(false); },
+  },
+  results: {
+    update(dt) {
+      state.t += dt;
+      for (const c of clicks) if (c === 'again') startGame();
+      if (pressed('Enter') || pressed('KeyR') || pressed('Space')) startGame();
+    },
+    draw() { drawPlay(); drawEnd(true); },
+  },
+};
+function startGame() { reset(); scene = 'play'; sfx.advance(); }
+
+// ---- Disegno: isometria ---------------------------------------------------------------
+const TILE = 25;
+let ISO_OX = 380, ISO_OY = 168;
+const EDGE = 'rgba(16,34,46,0.28)';
+function iso(gx, gy, z = 0) { return [ISO_OX + (gx - gy) * TILE, ISO_OY + (gx + gy) * TILE / 2 - z]; }
+function prism(gx, gy, w, d, h, top, left, right, z = 0, edge = EDGE) {
+  poly([iso(gx, gy + d, z), iso(gx + w, gy + d, z), iso(gx + w, gy + d, z + h), iso(gx, gy + d, z + h)], left, edge, 0.8);
+  poly([iso(gx + w, gy, z), iso(gx + w, gy + d, z), iso(gx + w, gy + d, z + h), iso(gx + w, gy, z + h)], right, edge, 0.8);
+  poly([iso(gx, gy, z + h), iso(gx + w, gy, z + h), iso(gx + w, gy + d, z + h), iso(gx, gy + d, z + h)], top, edge, 0.8);
+}
+function shadow(gx, gy, w, d, h) { // ombra morbida verso destra
+  ctx.fillStyle = 'rgba(30,60,30,0.18)';
+  poly([iso(gx + w, gy, 0), iso(gx + w + h / 40, gy - h / 80, 0), iso(gx + w + h / 40, gy + d - h / 80, 0), iso(gx + w, gy + d, 0)], 'rgba(30,60,30,0.18)');
+}
+function skyColors(hour) {
+  const h = ((hour % 24) + 24) % 24;
+  const keys = [[0, '#0b1830', '#1b2f52'], [5, '#22345c', '#e98a6a'], [7, '#78b4e6', '#f7d9ae'], [10, '#6fbcf0', '#d3ecfb'], [16, '#7bbde9', '#e3f0f8'], [18.5, '#3a5a96', '#f2a06b'], [20.5, '#182847', '#3a4a78'], [24, '#0b1830', '#1b2f52']];
+  for (let i = 0; i < keys.length - 1; i++) if (h >= keys[i][0] && h <= keys[i + 1][0]) {
+    const t = (h - keys[i][0]) / (keys[i + 1][0] - keys[i][0]);
+    return [mix(keys[i][1], keys[i + 1][1], t), mix(keys[i][2], keys[i + 1][2], t)];
+  }
+  return ['#0b1830', '#1b2f52'];
+}
+function darkness(hour) { const h = ((hour % 24) + 24) % 24; if (h >= 8 && h <= 17) return 0; if (h > 17 && h < 20.5) return (h - 17) / 3.5 * 0.55; if (h >= 5 && h < 8) return (8 - h) / 3 * 0.55; return 0.55; }
+
+function drawHouse(gx, gy, w, d, h, wall, roof, lit, t) {
+  shadow(gx, gy, w, d, h + 12);
+  prism(gx, gy, w, d, h, shade(wall, 1.1), shade(wall, 0.92), shade(wall, 0.75));
+  const rh = 12;
+  const A = iso(gx, gy, h), B = iso(gx + w, gy, h), Cc = iso(gx + w, gy + d, h), D = iso(gx, gy + d, h);
+  const R1 = iso(gx, gy + d / 2, h + rh), R2 = iso(gx + w, gy + d / 2, h + rh);
+  poly([A, B, R2, R1], shade(roof, 0.8), EDGE, 0.8);
+  poly([D, Cc, R2, R1], roof, EDGE, 0.8);
+  poly([B, Cc, R2], shade(roof, 0.65), EDGE, 0.8);
+  const n = Math.max(1, Math.round(w * 1.4)), rows = h > 26 ? 2 : 1;
+  for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
+    const fx = gx + (i + 0.3) * w / n, fw = w / n * 0.4;
+    const z0 = rows === 2 ? (r ? h * 0.58 : h * 0.18) : h * 0.35, z1 = z0 + (rows === 2 ? h * 0.26 : h * 0.4);
+    const on = lit > 0 && ((i * 7 + r * 3 + gx * 3 + gy) % 5) / 5 < lit;
+    const col = on ? '#ffd86b' : (lit < 0 ? '#2b3a4a' : '#bfe0f5');
+    poly([iso(fx, gy + d, z0), iso(fx + fw, gy + d, z0), iso(fx + fw, gy + d, z1), iso(fx, gy + d, z1)], col, shade(wall, 0.6));
+  }
+  const px = gx + w * 0.5;
+  poly([iso(px, gy + d, 0), iso(px + 0.25, gy + d, 0), iso(px + 0.25, gy + d, Math.min(10, h * 0.3)), iso(px, gy + d, Math.min(10, h * 0.3))], shade(roof, 0.55));
+}
+function drawSchool(gx, gy, lit, t) {
+  shadow(gx, gy, 2, 1.1, 30);
+  prism(gx, gy, 2, 1.1, 22, '#f7efe0', '#e9dcc4', '#cbbda3');
+  prism(gx - 0.05, gy - 0.05, 2.1, 1.2, 3, '#c0563f', '#a8452f', '#8f3a27', 22);
+  for (let i = 0; i < 5; i++) {
+    const fx = gx + 0.15 + i * 0.37, on = lit > 0 && i % 2 === 0;
+    poly([iso(fx, gy + 1.1, 7), iso(fx + 0.22, gy + 1.1, 7), iso(fx + 0.22, gy + 1.1, 17), iso(fx, gy + 1.1, 17)], on ? '#ffd86b' : lit < 0 ? '#2b3a4a' : '#bfe0f5', '#b9a98c');
+  }
+  // pannelli sul tetto e bandiera
+  poly([iso(gx + 0.2, gy + 0.2, 25), iso(gx + 1.2, gy + 0.2, 25), iso(gx + 1.2, gy + 0.8, 29), iso(gx + 0.2, gy + 0.8, 29)], '#2f5f9e', '#d9e6f2');
+  const [fx, fy] = iso(gx + 1.8, gy + 0.2, 25);
+  ctx.strokeStyle = '#5b6470'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 26); ctx.stroke();
+  const wv = Math.sin(t * 4) * 2;
+  poly([[fx, fy - 26], [fx + 14, fy - 24 + wv], [fx + 14, fy - 16 + wv], [fx, fy - 18]], '#3fa66b');
+  poly([[fx + 5, fy - 25 + wv / 2], [fx + 9, fy - 24 + wv], [fx + 9, fy - 16 + wv], [fx + 5, fy - 17 + wv / 2]], '#ffffff');
+}
+function drawSolar(gx, gy, sun, curtailed) {
+  for (const [ox, oy] of [[0.1, 0.1], [0.9, 0.1]]) {
+    const a = iso(gx + ox, gy + oy, 0), b = iso(gx + ox, gy + oy, 8);
+    ctx.strokeStyle = '#6c7a86'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(30,60,30,0.16)'; poly([iso(gx + 0.2, gy + 0.1, 0), iso(gx + 1.3, gy + 0.1, 0), iso(gx + 1.3, gy + 0.9, 0), iso(gx + 0.2, gy + 0.9, 0)], 'rgba(30,60,30,0.16)');
+  const p = [iso(gx, gy, 6), iso(gx + 1, gy, 6), iso(gx + 1, gy + 0.8, 14), iso(gx, gy + 0.8, 14)];
+  const base = curtailed ? '#4b5563' : mix('#1f4e8c', '#3c7fd0', sun);
+  poly(p, base, '#d9e6f2', 1.2);
+  ctx.strokeStyle = 'rgba(217,230,242,0.55)'; ctx.lineWidth = 0.8;
+  for (let i = 1; i < 4; i++) { const a = iso(gx + i / 4, gy, 6), b = iso(gx + i / 4, gy + 0.8, 14); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+  { const a = iso(gx, gy + 0.4, 10), b = iso(gx + 1, gy + 0.4, 10); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+  if (curtailed) { const a = iso(gx + 0.2, gy + 0.1, 7), b = iso(gx + 0.8, gy + 0.7, 13); ctx.strokeStyle = C.red; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+  if (sun > 0.3 && !curtailed) { ctx.globalAlpha = (sun - 0.3) * 0.6; poly([iso(gx + 0.55, gy, 6), iso(gx + 0.75, gy, 6), iso(gx + 0.45, gy + 0.8, 14), iso(gx + 0.25, gy + 0.8, 14)], '#ffffff'); ctx.globalAlpha = 1; }
+}
+function drawTurbine(gx, gy, ang, scale = 1) {
+  const [bx, by] = iso(gx, gy, 0), top = by - 92 * scale;
+  ctx.fillStyle = 'rgba(30,60,30,0.18)'; ctx.beginPath(); ctx.ellipse(bx + 4, by + 1, 9 * scale, 3.5 * scale, 0, 0, 7); ctx.fill();
+  poly([[bx - 4 * scale, by], [bx + 4 * scale, by], [bx + 1.8 * scale, top], [bx - 1.8 * scale, top]], '#f2f6f9', '#9fb6c6', 1);
+  rrect(bx - 6 * scale, top - 4 * scale, 14 * scale, 8 * scale, 3 * scale); ctx.fillStyle = '#e3ebf1'; ctx.fill(); ctx.strokeStyle = '#9fb6c6'; ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const a = ang + i * Math.PI * 2 / 3, L = 40 * scale;
+    const ca = Math.cos(a), sa = Math.sin(a), nx = -sa, ny = ca;
+    poly([[bx + nx * 2.5 * scale, top + ny * 2.5 * scale], [bx + ca * L * 0.25 + nx * 4.5 * scale, top + sa * L * 0.25 + ny * 4.5 * scale], [bx + ca * L, top + sa * L], [bx - nx * 1.5 * scale, top - ny * 1.5 * scale]], '#ffffff', '#9fb6c6', 1);
+  }
+  ctx.beginPath(); ctx.arc(bx, top, 3.2 * scale, 0, 7); ctx.fillStyle = '#c9d6e0'; ctx.fill();
+  ctx.fillStyle = '#e8432f'; ctx.beginPath(); ctx.arc(bx + 5 * scale, top - 4 * scale, 1.5 * scale, 0, 7); ctx.fill(); // luce di segnalazione
+}
+function drawGasPlant(gx, gy, active, pending, t, max) {
+  shadow(gx, gy, 2.4, 1.6, 60);
+  prism(gx, gy, 2.4, 1.6, 26, '#c9c2bb', '#aaa29a', '#8a827a');
+  prism(gx + 0.2, gy + 0.2, 1, 1.2, 8, '#b8b0a8', '#9a928a', '#7d756e', 26);
+  // finestre industriali
+  for (let i = 0; i < 4; i++) { const fx = gx + 0.2 + i * 0.55; poly([iso(fx, gy + 1.6, 8), iso(fx + 0.35, gy + 1.6, 8), iso(fx + 0.35, gy + 1.6, 18), iso(fx, gy + 1.6, 18)], active > 0 ? '#ffcf70' : '#6b625b', '#7d756e'); }
+  for (let i = 0; i < max; i++) {
+    const cx = gx + 1.45 + (i % 2) * 0.55, cy = gy + 0.25 + Math.floor(i / 2) * 0.6;
+    const [x, y] = iso(cx, cy, 26);
+    const h = 44;
+    ctx.fillStyle = '#d8d1ca'; ctx.fillRect(x - 5, y - h, 10, h); ctx.strokeStyle = EDGE; ctx.lineWidth = 0.8; ctx.strokeRect(x - 5, y - h, 10, h);
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = C.red; ctx.fillRect(x - 5, y - h + 4 + k * 8, 10, 3.5); }
+    ctx.fillStyle = '#6b625b'; ctx.beginPath(); ctx.ellipse(x, y - h, 5, 2, 0, 0, 7); ctx.fill();
+    const on = i < active, warm = i >= active && i < active + pending;
+    if (on || warm) {
+      for (let p = 0; p < 4; p++) {
+        const ph = (t * 0.5 + p / 4 + i * 0.13) % 1;
+        ctx.globalAlpha = (warm ? 0.35 : 0.75) * (1 - ph);
+        const sx = x + ph * 18 + Math.sin(ph * 6 + i) * 3, sy = y - h - 6 - ph * 40;
+        const r = 4 + ph * 9;
+        ctx.fillStyle = warm ? '#e9e2d8' : '#cfd5da';
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.arc(sx + r * 0.8, sy + 2, r * 0.7, 0, 7); ctx.arc(sx - r * 0.7, sy + 2, r * 0.6, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.beginPath(); ctx.arc(x, y - 6, 2.6, 0, 7); ctx.fillStyle = on ? C.green : warm ? C.amber : '#5b6470'; ctx.fill();
+  }
+}
+function drawBattery(gx, gy, level, mode, t) {
+  shadow(gx, gy, 2.2, 1.3, 30);
+  for (let i = 0; i < 3; i++) prism(gx + i * 0.75, gy, 0.65, 1.3, 22, '#eef3f6', '#d2dde5', '#b4c3ce');
+  const frac = level / tune.batCap;
+  const x0 = gx + 0.05, x1 = gx + 2.1;
+  poly([iso(x0, gy + 1.3, 5), iso(x1, gy + 1.3, 5), iso(x1, gy + 1.3, 15), iso(x0, gy + 1.3, 15)], '#2b3a4a');
+  const xf = x0 + (x1 - x0) * frac;
+  if (frac > 0.005) poly([iso(x0, gy + 1.3, 5), iso(xf, gy + 1.3, 5), iso(xf, gy + 1.3, 15), iso(x0, gy + 1.3, 15)], frac < 0.15 ? C.red : C.green);
+  if (mode === 'carica' && frac < 0.999) { // scintilla che scorre nell'indicatore
+    const u = (t * 0.8) % 1, xs = x0 + (xf - x0) * u;
+    poly([iso(xs, gy + 1.3, 6), iso(Math.min(xf, xs + 0.12), gy + 1.3, 6), iso(Math.min(xf, xs + 0.12), gy + 1.3, 14), iso(xs, gy + 1.3, 14)], 'rgba(255,255,255,0.6)');
+  }
+  const [tx, ty] = iso(gx + 1.05, gy + 0.65, 22);
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(tx - 12, ty); ctx.lineTo(tx - 4, ty); ctx.moveTo(tx - 8, ty - 4); ctx.lineTo(tx - 8, ty + 4); ctx.moveTo(tx + 4, ty); ctx.lineTo(tx + 12, ty); ctx.stroke();
+  if (mode !== 'ferma') {
+    const [ax, ay] = iso(gx + 2.3, gy + 0.2, 34);
+    const up = mode === 'carica', bob = Math.sin(t * 5) * 2;
+    poly(up ? [[ax, ay - 9 + bob], [ax + 7, ay + bob], [ax + 3, ay + bob], [ax + 3, ay + 8 + bob], [ax - 3, ay + 8 + bob], [ax - 3, ay + bob], [ax - 7, ay + bob]]
+            : [[ax, ay + 9 + bob], [ax + 7, ay + bob], [ax + 3, ay + bob], [ax + 3, ay - 8 + bob], [ax - 3, ay - 8 + bob], [ax - 3, ay + bob], [ax - 7, ay + bob]], up ? C.green : C.amber, '#fff', 1.5);
+  }
+}
+function drawDam(gx, gy, t) {
+  poly([iso(gx - 0.4, gy - 0.6, 1), iso(gx + 1.6, gy - 0.6, 1), iso(gx + 1.6, gy + 0.2, 1), iso(gx - 0.4, gy + 0.2, 1)], '#5aa0d8');
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1;
+  for (let k = 0; k < 3; k++) { const o = ((t * 0.3 + k / 3) % 1) * 1.8; const a = iso(gx - 0.3 + o, gy - 0.4, 1), b = iso(gx - 0.1 + o, gy - 0.4, 1); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+  prism(gx - 0.4, gy + 0.2, 2, 0.35, 18, '#c7ccd1', '#a9b0b7', '#8e969e');
+  const [wx, wy] = iso(gx + 0.6, gy + 0.55, 14);
+  ctx.fillStyle = 'rgba(120,190,240,0.85)'; ctx.fillRect(wx - 4, wy, 8, 14);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(wx - 1, wy + ((t * 30) % 12), 2, 3);
+  prism(gx + 0.1, gy + 0.6, 0.9, 0.6, 10, '#e5e9ec', '#c6ccd2', '#a8b0b8');
+}
+function drawSubstation(gx, gy) {
+  poly([iso(gx, gy, 0.5), iso(gx + 1, gy, 0.5), iso(gx + 1, gy + 1, 0.5), iso(gx, gy + 1, 0.5)], '#c8d1d8', '#8796a3');
+  prism(gx + 0.15, gy + 0.2, 0.3, 0.6, 14, '#9aa9b5', '#7d8c98', '#66747f');
+  prism(gx + 0.6, gy + 0.2, 0.3, 0.6, 14, '#9aa9b5', '#7d8c98', '#66747f');
+  const [x, y] = iso(gx + 0.5, gy + 0.5, 0);
+  ctx.strokeStyle = '#4c5b67'; ctx.lineWidth = 1.5; ctx.beginPath();
+  ctx.moveTo(x - 7, y); ctx.lineTo(x, y - 34); ctx.lineTo(x + 7, y); ctx.moveTo(x - 5, y - 10); ctx.lineTo(x + 5, y - 10); ctx.moveTo(x - 3, y - 20); ctx.lineTo(x + 3, y - 20);
+  ctx.moveTo(x - 10, y - 30); ctx.lineTo(x + 10, y - 30); ctx.stroke();
+}
+function drawPylon(x, y) { // traliccio a traliccio reticolare
+  ctx.strokeStyle = '#4c5b67'; ctx.lineWidth = 1.2; ctx.beginPath();
+  ctx.moveTo(x - 5, y); ctx.lineTo(x - 1.5, y - 26); ctx.lineTo(x + 1.5, y - 26); ctx.lineTo(x + 5, y);
+  ctx.moveTo(x - 4, y - 6); ctx.lineTo(x + 3, y - 13); ctx.moveTo(x + 4, y - 6); ctx.lineTo(x - 3, y - 13);
+  ctx.moveTo(x - 8, y - 22); ctx.lineTo(x + 8, y - 22); ctx.stroke();
+}
+function drawCloud(x, y, s, a) {
+  ctx.globalAlpha = a; ctx.fillStyle = '#eef2f6';
+  ctx.beginPath(); ctx.arc(x, y, 14 * s, 0, 7); ctx.arc(x + 16 * s, y - 8 * s, 18 * s, 0, 7); ctx.arc(x + 36 * s, y, 13 * s, 0, 7); ctx.rect(x, y - 2 * s, 36 * s, 14 * s); ctx.fill();
+  ctx.fillStyle = 'rgba(150,165,180,0.5)'; ctx.fillRect(x - 6 * s, y + 8 * s, 48 * s, 4 * s);
+  ctx.globalAlpha = 1;
+}
+function drawCar(gx, gy, col, dir, night) {
+  const w = dir ? 0.28 : 0.5, d = dir ? 0.5 : 0.28;
+  prism(gx, gy, w, d, 5, shade(col, 1.15), col, shade(col, 0.75), 1);
+  prism(gx + w * 0.15, gy + d * 0.15, w * 0.7, d * 0.7, 4, '#cfe3f2', '#9fc1da', '#86aac4', 6);
+  if (night) { const [hx, hy] = iso(gx + w / 2, gy + d, 4); ctx.fillStyle = 'rgba(255,230,150,0.35)'; ctx.beginPath(); ctx.ellipse(hx - 8, hy + 6, 12, 5, 0, 0, 7); ctx.fill(); }
+}
+function drawLamp(gx, gy, on) {
+  const [x, y] = iso(gx, gy, 0);
+  ctx.strokeStyle = '#4c5b67'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 20); ctx.lineTo(x + 4, y - 22); ctx.stroke();
+  ctx.fillStyle = on ? '#ffe08a' : '#9aa9b5'; ctx.beginPath(); ctx.arc(x + 4, y - 21, 2.2, 0, 7); ctx.fill();
+  if (on) { ctx.fillStyle = 'rgba(255,224,138,0.18)'; ctx.beginPath(); ctx.ellipse(x + 3, y - 2, 14, 6, 0, 0, 7); ctx.fill(); }
+}
+
+// Linee elettriche su tralicci: da ogni impianto alla cabina, dalla cabina alla città.
+const SITES = { sub: [5.6, 5.6], town: [7.5, 2.2], solar: [2.2, 6.5], wind: [1.2, 2.2], gas: [8, 8], batt: [4.3, 8.6], hydro: [0.6, 9] };
+function wirePath(from, to) {
+  const mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  const a = iso(from[0], from[1], 20), m = iso(mid[0], mid[1], 24), b = iso(to[0], to[1], 20), g = iso(mid[0], mid[1], 0);
+  const pts = [];
+  for (let i = 0; i <= 10; i++) { const u = i / 10; pts.push([a[0] + (m[0] - a[0]) * u, a[1] + (m[1] - a[1]) * u + Math.sin(Math.PI * u) * 5]); }
+  for (let i = 1; i <= 10; i++) { const u = i / 10; pts.push([m[0] + (b[0] - m[0]) * u, m[1] + (b[1] - m[1]) * u + Math.sin(Math.PI * u) * 5]); }
+  return { pts, ground: g };
+}
+function drawWire(path) {
+  drawPylon(path.ground[0], path.ground[1]);
+  ctx.strokeStyle = 'rgba(16,34,46,0.6)'; ctx.lineWidth = 1.2; ctx.beginPath();
+  path.pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke();
+}
+function drawPulses(path, power, t, color, reverse) {
+  if (power <= 0.5) return;
+  const n = Math.min(6, 1 + Math.floor(power / 15)), P = path.pts;
+  for (let i = 0; i < n; i++) {
+    let u = (t * (0.25 + power / 200) + i / n) % 1; if (reverse) u = 1 - u;
+    const fi = u * (P.length - 1), k = Math.floor(fi), r = fi - k, p0 = P[k], p1 = P[Math.min(P.length - 1, k + 1)];
+    const x = p0[0] + (p1[0] - p0[0]) * r, y = p0[1] + (p1[1] - p0[1]) * r;
+    ctx.fillStyle = color; ctx.beginPath(); ctx.ellipse(x, y, 4.5, 2.8, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(x, y, 1.8, 1.1, 0, 0, 7); ctx.fill();
+  }
+}
+function viewState() {
+  const s = state;
+  const playing = s.anim > 0 && s.history.length;
+  const f = playing ? s.history[s.history.length - 1] : (s.turn < tune.turns ? flows() : s.history[s.history.length - 1]);
+  const k = playing ? 1 - s.anim / tune.advanceTime : 0;
+  const turnShown = playing ? s.turn - 1 : Math.min(s.turn, tune.turns - 1);
+  const hour = hourOf(turnShown) + (playing ? k * 2 : (s.turn >= tune.turns ? 2 : 0.5));
+  return { f, hour, turnShown, k };
+}
+function drawScene(x0, y0, w, h, opts = {}) {
+  const s = state, t = s.t;
+  const v = opts.view || viewState();
+  const { f, hour } = v;
+  const blackout = scene === 'over';
+  const [s1, s2] = skyColors(hour);
+  const dark = darkness(hour);
+  ctx.save(); rrect(x0, y0, w, h, 16); ctx.clip();
+  const g = ctx.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, s1); g.addColorStop(0.62, s2); g.addColorStop(0.62, mix('#3d8fc9', '#0f2a44', Math.min(1, dark * 1.8))); g.addColorStop(1, mix('#2a74ad', '#0a1f35', Math.min(1, dark * 1.8)));
+  ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+  // colline lontane all'orizzonte
+  const hy = y0 + h * 0.62;
+  ctx.fillStyle = mix('#7fb08a', '#1d3a3a', Math.min(1, dark * 1.8));
+  ctx.beginPath(); ctx.moveTo(x0, hy);
+  for (let i = 0; i <= 12; i++) ctx.lineTo(x0 + i * w / 12, hy - 10 - Math.sin(i * 1.7) * 8 - (i % 3) * 4);
+  ctx.lineTo(x0 + w, hy); ctx.closePath(); ctx.fill();
+  // onde
+  ctx.strokeStyle = `rgba(255,255,255,${0.25 - dark * 0.2})`; ctx.lineWidth = 1.2;
+  for (let i = 0; i < 14; i++) { const wx = x0 + ((i * 131 + t * 12) % w), wy = hy + 14 + ((i * 37) % (h * 0.36)); ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 8, wy - 3, wx + 16, wy); ctx.stroke(); }
+  // sole e luna
+  const hd = ((hour % 24) + 24) % 24;
+  const sunU = (hd - 6) / 13;
+  if (sunU > -0.05 && sunU < 1.05) {
+    const sx = x0 + 60 + sunU * (w - 120), sy = y0 + 120 - Math.sin(Math.PI * Math.min(1, Math.max(0, sunU))) * 90;
+    const glow = ctx.createRadialGradient(sx, sy, 10, sx, sy, 60); glow.addColorStop(0, 'rgba(255,224,120,0.55)'); glow.addColorStop(1, 'rgba(255,224,120,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(sx, sy, 60, 0, 7); ctx.fill();
+    ctx.fillStyle = C.sun; ctx.beginPath(); ctx.arc(sx, sy, 18, 0, 7); ctx.fill();
+    ctx.strokeStyle = C.sun; ctx.lineWidth = 2.5;
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + t * 0.2; ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * 23, sy + Math.sin(a) * 23); ctx.lineTo(sx + Math.cos(a) * 29, sy + Math.sin(a) * 29); ctx.stroke(); }
+  } else {
+    const mu = ((hd - 19 + 24) % 24) / 11;
+    const mx = x0 + 60 + mu * (w - 120), my = y0 + 110 - Math.sin(Math.PI * Math.min(1, Math.max(0, mu))) * 70;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    for (let i = 0; i < 26; i++) { const sx = x0 + ((i * 97) % w), sy = y0 + 10 + ((i * 53) % 150), tw = 0.5 + 0.5 * Math.sin(t * 2 + i); ctx.globalAlpha = tw; ctx.fillRect(sx, sy, 2, 2); }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#f1f4e0'; ctx.beginPath(); ctx.arc(mx, my, 14, 0, 7); ctx.fill();
+    ctx.fillStyle = s1; ctx.beginPath(); ctx.arc(mx + 6, my - 4, 12, 0, 7); ctx.fill();
+  }
+  const ev = eventAt(v.turnShown);
+  if (ev && ev.id === 'nuvole') { for (let i = 0; i < 5; i++) drawCloud(x0 + 40 + i * 150 + Math.sin(t * 0.3 + i) * 10, y0 + 46 + (i % 2) * 30, 1.25, 0.95); }
+  else { drawCloud(x0 + w * 0.7 + Math.sin(t * 0.2) * 20, y0 + 40, 0.8, 0.55 - dark * 0.4); }
+  if (ev && ev.id === 'raffiche') { ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.5; for (let i = 0; i < 6; i++) { const wx = x0 + ((t * 160 + i * 140) % (w + 100)) - 50, wy = y0 + 70 + i * 22; ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + 30, wy - 8, wx + 60, wy); ctx.stroke(); } }
+
+  // isola
+  ISO_OX = opts.cx || x0 + w / 2 + 8; ISO_OY = opts.cy || y0 + 128;
+  const N = 10;
+  poly([iso(-0.3, N + 0.3, -22), iso(N + 0.3, N + 0.3, -24), iso(N + 0.3, -0.3, -22), iso(N + 1.1, N + 1.1, -36)], 'rgba(0,18,36,0.35)');
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...iso(-0.2, N + 0.2, -21)); ctx.lineTo(...iso(N + 0.2, N + 0.2, -21)); ctx.lineTo(...iso(N + 0.2, -0.2, -21)); ctx.stroke();
+  poly([iso(0, N, 0), iso(N, N, 0), iso(N, N, -20), iso(0, N, -20)], '#7a5530');
+  poly([iso(N, 0, 0), iso(N, N, 0), iso(N, N, -20), iso(N, 0, -20)], C.soil);
+  poly([iso(0, N, -14), iso(N, N, -14), iso(N, N, -20), iso(0, N, -20)], '#5e4024');
+  poly([iso(N, 0, -14), iso(N, N, -14), iso(N, N, -20), iso(N, 0, -20)], '#4a3118');
+  poly([iso(0, 0, 0), iso(N, 0, 0), iso(N, N, 0), iso(0, N, 0)], C.grass);
+  // macchie di prato più scuro
+  for (const [a, b, r] of [[2, 1.5, 1.2], [3.5, 3.8, 1], [8.8, 8.5, 0.9], [1.2, 8.2, 1], [9, 3.4, 0.8]]) { const [px, py] = iso(a, b, 0); ctx.fillStyle = C.grassD; ctx.beginPath(); ctx.ellipse(px, py, r * 30, r * 15, 0, 0, 7); ctx.fill(); }
+  // bordo chiaro
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...iso(0, N)); ctx.lineTo(...iso(N, N)); ctx.lineTo(...iso(N, 0)); ctx.stroke();
+  // strade
+  poly([iso(5.3, 0.2, 0.2), iso(5.9, 0.2, 0.2), iso(5.9, 9.8, 0.2), iso(5.3, 9.8, 0.2)], '#b9b2a2');
+  poly([iso(6, 4.3, 0.2), iso(9.8, 4.3, 0.2), iso(9.8, 4.8, 0.2), iso(6, 4.8, 0.2)], '#b9b2a2');
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1; ctx.setLineDash([5, 6]);
+  ctx.beginPath(); ctx.moveTo(...iso(5.6, 0.3, 0.3)); ctx.lineTo(...iso(5.6, 9.7, 0.3)); ctx.moveTo(...iso(6.1, 4.55, 0.3)); ctx.lineTo(...iso(9.7, 4.55, 0.3)); ctx.stroke(); ctx.setLineDash([]);
+
+  // fili
+  const wired = !blackout;
+  const renew = Math.max(1, f.solar + f.wind);
+  const P = {
+    solar: wirePath(SITES.solar, SITES.sub), wind: wirePath(SITES.wind, SITES.sub), hydro: wirePath(SITES.hydro, SITES.sub),
+    gas: wirePath(SITES.gas, SITES.sub), batt: wirePath(SITES.batt, SITES.sub), town: wirePath(SITES.sub, SITES.town),
+  };
+  for (const k in P) drawWire(P[k]);
+  if (wired) {
+    drawPulses(P.solar, f.solar - f.curtail * f.solar / renew, t, C.sun);
+    drawPulses(P.wind, f.wind - f.curtail * f.wind / renew, t, C.wind);
+    drawPulses(P.hydro, f.hydro, t, '#7fb9ea');
+    drawPulses(P.gas, f.gas, t, '#d1b59a');
+    if (f.charge > 0) drawPulses(P.batt, f.charge, t, C.green, true); else drawPulses(P.batt, f.discharge, t, C.green);
+    drawPulses(P.town, f.demand, t, '#ffe08a');
+  }
+
+  // oggetti in ordine di profondità
+  const lit = blackout ? -1 : Math.min(1, dark * 1.8 + (dark > 0 ? 0.2 : 0));
+  const windSpeed = f.wind / 25;
+  const items = [];
+  const houses = [[6.4, 0.4, 1.2, 1, 18, '#f4e3b0', '#e8432f'], [6.3, 2.2, 1, 1.1, 14, '#fbe1c8', '#c0563f'], [7.8, 2.3, 1.6, 1.1, 34, '#dfe8ef', '#0d4f73'], [8.6, 5.2, 1, 1, 16, '#f4e3b0', '#3fa66b'], [6.6, 5.3, 1.3, 1, 20, '#fde8d4', '#b4472f'], [9.0, 0.5, 0.8, 0.9, 16, '#e9f3fb', '#2f86c6'], [6.3, 3.5, 0.9, 0.6, 12, '#f8efe3', '#7a5a9a']];
+  for (const hs of houses) items.push({ d: hs[0] + hs[1] + hs[2], fn: () => drawHouse(hs[0], hs[1], hs[2], hs[3], hs[4], hs[5], hs[6], lit, t) });
+  items.push({ d: 7.7 + 0.4 + 2, fn: () => drawSchool(7.7, 0.4, lit, t) });
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const gx = 1 + i * 1.15, gy = 5.4 + j * 1.05; items.push({ d: gx + gy + 1, fn: () => drawSolar(gx, gy, Math.max(0, Math.min(1, f.solar / Math.max(1, tune.solarPeak))), f.curtail > 0 && (i + j) % 3 === 0) }); }
+  const ang = t * windSpeed * 2.2;
+  [[0.8, 1.4], [2.3, 0.6], [1.6, 3.2]].forEach(([gx, gy], i) => items.push({ d: gx + gy, fn: () => drawTurbine(gx, gy, ang + i * 0.7, 1) }));
+  items.push({ d: 7.3 + 7.2 + 2, fn: () => drawGasPlant(7.3, 7.2, s.gasActive, s.gasPending, t, tune.gasMax) });
+  items.push({ d: 3.2 + 8.2 + 1.5, fn: () => drawBattery(3.2, 8.2, s.batLevel, s.batMode, t) });
+  items.push({ d: 0.4 + 8.6 + 1, fn: () => drawDam(0.4, 8.6, t) });
+  items.push({ d: 5.5 + 5.5 + 1, fn: () => drawSubstation(5.1, 5.1) });
+  // auto sulle strade (più traffico quando la domanda è alta)
+  const nCars = f.demand > 120 ? 3 : 2, carCols = ['#e8432f', '#2f86c6', '#f4c542'];
+  for (let i = 0; i < nCars; i++) { const u = ((t * 0.06 + i / nCars) % 1), gy = 0.4 + u * 9, gx = i % 2 ? 5.35 : 5.62; items.push({ d: gx + gy + 0.3, fn: () => drawCar(gx, i % 2 ? 9.6 - u * 9 : gy, carCols[i], true, dark > 0.2) }); }
+  { const u = (t * 0.05) % 1, gx = 6.2 + u * 3.3; items.push({ d: gx + 4.35, fn: () => drawCar(gx, 4.35, '#3fa66b', false, dark > 0.2) }); }
+  [[6.1, 1.6], [6.1, 4.1], [7.8, 4.1], [9.3, 4.1], [5.1, 7.5]].forEach(([gx, gy]) => items.push({ d: gx + gy, fn: () => drawLamp(gx, gy, !blackout && dark > 0.15) }));
+  [[4.2, 0.6], [4.6, 2.6], [9.4, 3.0], [3.8, 4.4], [9.3, 9.2], [0.4, 4.8], [4.6, 6.6], [2.9, 0.2], [9.6, 6.6]].forEach(([gx, gy]) => items.push({ d: gx + gy, fn: () => drawTree(gx, gy) }));
+  items.sort((a, b) => a.d - b.d).forEach(it => it.fn());
+
+  if (dark > 0 || blackout) {
+    ctx.fillStyle = `rgba(8,16,40,${blackout ? 0.62 : dark * 0.55})`; ctx.fillRect(x0, y0, w, h);
+    if (!blackout && lit > 0) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (const hs of houses) { const [hx, hy2] = iso(hs[0] + hs[2] / 2, hs[1] + hs[3], hs[4] / 2); ctx.fillStyle = `rgba(255,200,90,${0.12 * lit})`; ctx.beginPath(); ctx.ellipse(hx, hy2, 30, 16, 0, 0, 7); ctx.fill(); }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  if (!opts.noLabels) {
+    const lab = (site, s2, col, dz = 0) => {
+      const [lx, ly] = iso(site[0], site[1], dz); ctx.font = `700 13px ${FONT}`; const tw = ctx.measureText(s2).width + 26;
+      rrect(lx - tw / 2, ly - 11, tw, 22, 11); ctx.fillStyle = 'rgba(14,30,41,0.82)'; ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(lx - tw / 2 + 11, ly, 4, 0, 7); ctx.fill();
+      text(s2, lx + 6, ly + 1, 13, '#fff');
+    };
+    lab([2.5, 8.4], `Solare ${fmt(f.solar - f.curtail * f.solar / renew)} MW`, C.sun, -6);
+    lab([0.6, 0.2], `Eolico ${fmt(f.wind - f.curtail * f.wind / renew)} MW`, C.wind, 0);
+    lab([8.6, 9.6], `Gas ${fmt(f.gas)} MW`, '#d1b59a', -8);
+    lab([4.3, 9.9], `Batteria ${fmt(s.batLevel / tune.batCap * 100)}%`, C.green, -10);
+    lab([0.3, 10.2], `Idro ${fmt(f.hydro)} MW`, '#7fb9ea', -14);
+    lab([8.4, 1.4], `Città ${fmt(f.demand)} MW`, '#f08a5d', 70);
+  }
+  if (blackout) {
+    ctx.fillStyle = 'rgba(232,67,47,0.9)'; rrect(x0 + w / 2 - 120, y0 + 20, 240, 44, 22); ctx.fill();
+    text('BLACKOUT', x0 + w / 2, y0 + 43, 26, '#fff', 'center', 800);
+  }
+  ctx.restore();
+}
+function drawTree(gx, gy) {
+  const [x, y] = iso(gx, gy, 0);
+  ctx.fillStyle = 'rgba(30,60,30,0.2)'; ctx.beginPath(); ctx.ellipse(x + 5, y, 9, 3.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#6b4a2b'; ctx.fillRect(x - 1.5, y - 10, 3, 10);
+  poly([[x, y - 34], [x + 9, y - 14], [x - 9, y - 14]], '#3f8f4e');
+  poly([[x, y - 40], [x + 7, y - 24], [x - 7, y - 24]], '#4fa35d');
+  poly([[x, y - 40], [x + 7, y - 24], [x, y - 26]], '#3b8547');
+}
+
+// ---- Disegno: interfaccia (tema "sala di controllo") -----------------------------------
+const UI = { bg: '#0e1e29', card: '#152c3b', card2: '#1b3749', line: '#26495f', ink: '#eef5fa', mute: '#a9c0d0', blue: '#3aa0e6', blueD: '#1f7fc4' };
+function panel(x, y, w, h, title, sub) {
+  ctx.fillStyle = UI.card; rrect(x, y, w, h, 16); ctx.fill();
+  ctx.strokeStyle = UI.line; ctx.lineWidth = 1; ctx.stroke();
+  if (title) text(title, x + 18, y + 22, 16, UI.ink, 'left', 700);
+  if (sub) { ctx.font = `700 16px ${FONT}`; text(sub, x + 26 + ctx.measureText(title).width, y + 23, 13, UI.mute, 'left', 500); }
+}
+function bandColor(b) { return b === 'green' ? '#45c07a' : b === 'yellow' ? '#f3c54a' : '#ff6b57'; }
+function drawDial(cx, cy, r, df, ghost) {
+  const range = 0.6;
+  const ang = v => Math.PI + (Math.max(-range, Math.min(range, v)) + range) / (2 * range) * Math.PI;
+  const arc = (a0, a1, col) => { ctx.beginPath(); ctx.arc(cx, cy, r, ang(a0), ang(a1)); ctx.strokeStyle = col; ctx.lineWidth = 14; ctx.stroke(); };
+  ctx.beginPath(); ctx.arc(cx, cy, r, Math.PI, 0); ctx.strokeStyle = '#0e1e29'; ctx.lineWidth = 22; ctx.stroke();
+  arc(-range, -tune.blackoutBand, '#ff6b57'); arc(-tune.blackoutBand, -tune.greenBand, '#f3c54a'); arc(-tune.greenBand, tune.greenBand, '#45c07a');
+  arc(tune.greenBand, tune.blackoutBand, '#f3c54a'); arc(tune.blackoutBand, range, '#ff6b57');
+  ctx.strokeStyle = UI.mute; ctx.lineWidth = 1.5;
+  for (let v = -0.6; v <= 0.601; v += 0.1) { const a = ang(v); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * (r - 12), cy + Math.sin(a) * (r - 12)); ctx.lineTo(cx + Math.cos(a) * (r - 18), cy + Math.sin(a) * (r - 18)); ctx.stroke(); }
+  text('49,5', cx - r - 4, cy + 14, 13, UI.mute, 'center', 600);
+  text('50 Hz', cx + r * 0.62, cy - r - 4, 13, UI.mute, 'left', 600);
+  text('50,5', cx + r + 4, cy + 14, 13, UI.mute, 'center', 600);
+  const needle = (v, col, wd) => { const a = ang(v); ctx.strokeStyle = col; ctx.lineWidth = wd; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * (r - 6), cy + Math.sin(a) * (r - 6)); ctx.stroke(); ctx.lineCap = 'butt'; };
+  if (ghost !== undefined) { ctx.setLineDash([5, 4]); needle(ghost, UI.blue, 3); ctx.setLineDash([]); }
+  needle(df, '#ffffff', 4);
+  ctx.beginPath(); ctx.arc(cx, cy, 8, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, 7); ctx.fillStyle = UI.card; ctx.fill();
+}
+// Anteprima: l'effetto dell'azione sotto il mouse, prima di sceglierla.
+function canDo(a) { return scene === 'play' && state.anim === 0 && state.actions.length < tune.actionsPerTurn && a.ok(state); }
+function previewOf(id) {
+  const a = ACTIONS.find(x => x.id === id); if (!a || !canDo(a)) return null;
+  const c = { ...state, actions: state.actions.slice() }; a.run(c); return { f: flows(c), id };
+}
+let hoverId = null;
+function btn(id, x, y, w, h, label, o = {}) {
+  const en = o.enabled !== false;
+  const hov = addButton(id, x, y, w, h, en) && en;
+  if (hov && o.preview) hoverId = id;
+  let fill = o.primary ? (en ? (hov ? '#2b9ae6' : UI.blueD) : '#33505f') : o.active ? '#1f5a3d' : hov ? '#24506a' : UI.card2;
+  ctx.fillStyle = fill; rrect(x, y, w, h, 12); ctx.fill();
+  ctx.strokeStyle = o.active ? '#45c07a' : hov ? UI.blue : UI.line; ctx.lineWidth = o.active || hov ? 2 : 1; ctx.stroke();
+  if (o.pulse) pulse(x, y, w, h, state.t);
+  ctx.globalAlpha = en || o.active ? 1 : 0.4;
+  const ix = o.icon ? x + 26 : x;
+  if (o.icon) drawIcon(o.icon, ix, y + h / 2);
+  const tx = o.icon ? x + 50 : x + w / 2, al = o.icon ? 'left' : 'center';
+  if (o.sub) { text(label, tx, y + h / 2 - 9, 15, UI.ink, al, 700); text(o.sub, tx, y + h / 2 + 10, 13, UI.mute, al, 500); }
+  else text(label, tx, y + h / 2 + 1, o.size || 15, UI.ink, al, 700);
+  if (o.key) text(o.key, x + w - 11, y + 11, 13, UI.mute, 'center', 800);
+  ctx.globalAlpha = 1;
+  return hov;
+}
+function drawPlay() {
+  buttons = []; hoverId = null;
+  const s = state, t = s.t;
+  clear(UI.bg);
+  const v = viewState();
+  const f = v.f;
+  const tip = currentTip();
+  // ---- barra in alto
+  drawLogo(30, 30, 14);
+  text('Rete in equilibrio', 54, 22, 21, UI.ink, 'left', 800);
+  text('MC-ENE-3-06 · Accumulo energetico e smart grid', 54, 42, 13, UI.mute, 'left', 500);
+  // avanzamento della giornata: 12 tacche
+  const tx0 = 450;
+  for (let i = 0; i < tune.turns; i++) {
+    const hi = s.history[i], cur = i === s.turn && s.turn < tune.turns;
+    const x = tx0 + i * 26;
+    ctx.fillStyle = hi ? bandColor(band(hi.df)) : cur ? UI.blue : UI.card2; rrect(x, 38, 22, 8, 4); ctx.fill();
+    if (eventAt(i) && !hi) { ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(x + 11, 32, 2.5, 0, 7); ctx.fill(); }
+  }
+  const shownHour = s.anim > 0 ? hourOf(s.turn - 1) + 2 * (1 - s.anim / tune.advanceTime) : hourOf(Math.min(s.turn, tune.turns - 1));
+  drawClock(424, 28, 17, shownHour);
+  const tShown = Math.min(s.turn, tune.turns - 1);
+  text(s.turn >= tune.turns ? 'Alba: giornata finita' : `Turno ${s.turn + 1} di ${tune.turns} · ${hh(hourOf(tShown))}–${hh(hourOf(tShown) + 2)}`, tx0, 18, 16, UI.ink, 'left', 800);
+  // indicatori
+  const chip = (x, w, label, val, ok) => { ctx.fillStyle = UI.card; rrect(x, 12, w, 34, 17); ctx.fill(); ctx.strokeStyle = ok ? '#2f6b4c' : '#7a3a32'; ctx.stroke(); text(label, x + 14, 29, 13, UI.mute, 'left', 600); text(val, x + w - 14, 29, 15, ok ? '#7fe0a8' : '#ff9a8a', 'right', 800); };
+  chip(806, 118, 'CO₂', `${fmt(s.co2)} t`, s.co2 <= tune.starCO2);
+  chip(932, 140, 'Spreco', `${fmt(s.waste)} MWh`, s.waste <= tune.starWaste);
+  const small = (id, x, w, label, on) => { const hov = addButton(id, x, 12, w, 34); ctx.fillStyle = hov ? '#24506a' : UI.card2; rrect(x, 12, w, 34, 17); ctx.fill(); ctx.strokeStyle = on ? UI.blue : UI.line; ctx.stroke(); text(label, x + w / 2, 29, 13, UI.ink, 'center', 700); };
+  small('gloss', 1080, 86, 'Glossario', false);
+  small('guida', 1172, 62, s.guide ? 'Guida' : 'Guida', s.guide);
+  addButton('mute', 1238, 12, 34, 34); drawSpeaker(1252, 29, !muted);
+
+  // ---- scena
+  drawScene(16, 60, 760, 416, { view: v });
+  // messaggio del turno sulla scena
+  if (s.msg && !tip) {
+    ctx.font = `600 14px ${FONT}`; const mw = Math.min(728, ctx.measureText(s.msg).width + 40);
+    ctx.fillStyle = 'rgba(14,30,41,0.85)'; rrect(32, 438, mw, 28, 14); ctx.fill();
+    const last = s.history[s.history.length - 1];
+    ctx.fillStyle = last ? bandColor(band(last.df)) : UI.blue; ctx.beginPath(); ctx.arc(48, 452, 5, 0, 7); ctx.fill();
+    text(s.msg, 60, 453, 14, '#fff', 'left', 600);
+  }
+  // evento del turno appena iniziato
+  if (s.flash > 0 && s.anim === 0) {
+    const ev = eventAt(s.turn);
+    if (ev) {
+      ctx.globalAlpha = Math.min(1, s.flash); const bx = 396 - 170;
+      ctx.fillStyle = '#fff3e0'; rrect(bx, 96, 340, 62, 16); ctx.fill(); ctx.strokeStyle = C.amber; ctx.lineWidth = 2.5; ctx.stroke();
+      drawEventIcon(ev.id, bx + 30, 127);
+      text(`Adesso: ${ev.name}`, bx + 52, 116, 17, '#7a4a00', 'left', 800);
+      text(ev.desc, bx + 52, 139, 14, C.ink, 'left', 600);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // ---- azioni (gruppi)
+  panel(16, 488, 760, 216, 'Le tue azioni');
+  const left = tune.actionsPerTurn - s.actions.length;
+  for (let i = 0; i < tune.actionsPerTurn; i++) { ctx.beginPath(); ctx.arc(150 + i * 20, 510, 7, 0, 7); ctx.fillStyle = i < left ? UI.blue : UI.card2; ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke(); }
+  text(left === 0 ? 'azioni finite: avanza o annulla' : left === 1 ? 'ne resta 1' : `ne restano ${left}`, 150 + tune.actionsPerTurn * 20 + 4, 511, 14, left ? UI.ink : '#f3c54a', 'left', 600);
+  text('Passa sopra un’azione per vederne l’effetto prima di sceglierla', 760, 511, 13, UI.mute, 'right', 500);
+  const A = id => ACTIONS.find(a => a.id === id);
+  const en = id => canDo(A(id));
+  const pul = id => tip && tip.target === id;
+  // Centrali a gas
+  const g1 = { x: 30, y: 530, w: 236, h: 162 };
+  ctx.fillStyle = '#112634'; rrect(g1.x, g1.y, g1.w, g1.h, 12); ctx.fill();
+  text('Centrali a gas', g1.x + 14, g1.y + 18, 15, UI.ink, 'left', 700);
+  for (let i = 0; i < tune.gasMax; i++) {
+    const on = i < s.gasActive, warm = !on && i < s.gasActive + s.gasPending;
+    const cx = g1.x + 34 + i * 56, cy = g1.y + 66;
+    drawMiniPlant(cx, cy, on, warm, t + i);
+  }
+  text(`accese ${s.gasActive}${s.gasPending ? ` · in avvio ${s.gasPending}` : ''} · ${tune.gasUnit} MW l’una`, g1.x + 14, g1.y + 104, 13, s.gasPending ? '#ffc061' : UI.mute, 'left', 600);
+  btn('spegni', g1.x + 10, g1.y + 116, 104, 38, 'Spegni', { enabled: en('spegni'), key: '2', preview: true, pulse: pul('spegni') });
+  btn('accendi', g1.x + 122, g1.y + 116, 104, 38, 'Accendi', { enabled: en('accendi'), key: '1', preview: true, pulse: pul('accendi') });
+  // Batteria
+  const g2 = { x: 276, y: 530, w: 256, h: 162 };
+  ctx.fillStyle = '#112634'; rrect(g2.x, g2.y, g2.w, g2.h, 12); ctx.fill();
+  text('Batteria', g2.x + 14, g2.y + 18, 15, UI.ink, 'left', 700);
+  text(`${tune.batCap} MWh · max ${tune.batPower} MW`, g2.x + g2.w - 14, g2.y + 18, 13, UI.mute, 'right', 500);
+  const frac = s.batLevel / tune.batCap;
+  ctx.fillStyle = '#0b1a24'; rrect(g2.x + 14, g2.y + 44, g2.w - 52, 30, 8); ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke();
+  ctx.fillStyle = UI.line; rrect(g2.x + g2.w - 36, g2.y + 52, 8, 14, 3); ctx.fill();
+  ctx.fillStyle = frac < 0.15 ? '#ff6b57' : '#45c07a'; rrect(g2.x + 17, g2.y + 47, Math.max(0, (g2.w - 58) * frac), 24, 6); ctx.fill();
+  text(`${fmt(frac * 100)}%  ·  ${fmt(s.batLevel)} MWh`, g2.x + 14 + (g2.w - 52) / 2, g2.y + 60, 14, '#fff', 'center', 800);
+  const bnote = s.batMode === 'carica' ? (f.charge > 0.5 ? `assorbe ${fmt(f.charge)} MW dalla rete` : 'piena: non assorbe più') : s.batMode === 'scarica' ? (f.discharge > 0.5 ? `dà ${fmt(f.discharge)} MW alla rete` : 'vuota: non dà più energia') : 'ferma: né carica né scarica';
+  text(bnote, g2.x + 14, g2.y + 96, 13, UI.mute, 'left', 600);
+  const seg = [['carica', 'Carica', '3'], ['ferma', 'Ferma', '4'], ['scarica', 'Scarica', '5']];
+  seg.forEach(([id, l, k], i) => btn(id, g2.x + 10 + i * 80, g2.y + 116, 76, 38, l, { enabled: en(id), active: s.batMode === id, preview: true, pulse: pul(id), size: 14 }));
+  // Smart grid
+  const g3 = { x: 542, y: 530, w: 220, h: 162 };
+  ctx.fillStyle = '#112634'; rrect(g3.x, g3.y, g3.w, g3.h, 12); ctx.fill();
+  text('Smart grid', g3.x + 14, g3.y + 18, 15, UI.ink, 'left', 700);
+  const back = s.turn + tune.drDelay < tune.turns ? hh(hourOf(s.turn + tune.drDelay)) : '—';
+  btn('sposta', g3.x + 10, g3.y + 34, g3.w - 20, 56, `Sposta consumi (${s.drUses})`, { icon: 'sposta', sub: s.dr ? `tornano alle ${back}` : `−${tune.drShift} ora, +${tune.drShift} alle ${back}`, enabled: en('sposta'), active: s.dr, preview: true, pulse: pul('sposta') });
+  btn('taglia', g3.x + 10, g3.y + 98, g3.w - 20, 56, 'Taglia rinnovabili', { icon: 'taglia', sub: s.curtail ? `tagliati ${s.curtail * tune.curtailStep} MW (sprecati)` : `−${tune.curtailStep} MW, energia sprecata`, enabled: en('taglia'), active: s.curtail > 0, preview: true, pulse: pul('taglia') });
+
+  // ---- pannello frequenza
+  const prev = hoverId ? previewOf(hoverId) : null;
+  panel(788, 60, 476, 230, 'Frequenza della rete');
+  const shownDf = s.anim > 0 ? s.prevDf + (s.df - s.prevDf) * Math.min(1, 1 - s.anim / tune.advanceTime) : s.df;
+  const fNow = prev ? prev.f : f;
+  const ghost = s.anim > 0 || s.turn >= tune.turns ? undefined : fNow.df;
+  drawDial(900, 196, 80, shownDf, ghost);
+  const b = band(shownDf);
+  text(`${fmt(50 + shownDf, 2)} Hz`, 900, 226, 26, bandColor(b), 'center', 800);
+  text(b === 'green' ? 'nella fascia verde' : b === 'yellow' ? 'fuori fascia: attenzione' : 'blackout', 900, 249, 14, UI.mute, 'center', 600);
+  if (ghost !== undefined) {
+    const gb = band(ghost);
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = UI.blue; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(830, 272); ctx.lineTo(848, 272); ctx.stroke(); ctx.setLineDash([]);
+    text(gb === 'red' ? `se avanzi: blackout (${fmt(50 + ghost, 2)})` : `${prev ? 'con questa azione' : 'se avanzi'}: ${fmt(50 + ghost, 2)} Hz`, 854, 272, 13, gb === 'red' ? '#ff8a7a' : '#9ccff5', 'left', 700);
+  }
+  drawFlowBars(1020, 92, 232, 184, fNow, f);
+
+  // ---- bilancio, previsioni, avanza
+  panel(788, 298, 476, 178, null);
+  drawBalance(806, 318, 440, fNow, f, prev);
+  drawForecast(806, 386, 440);
+  const canUndo = s.actions.length > 0 && s.anim === 0 && scene === 'play';
+  btn('annulla', 806, 420, 112, 44, 'Annulla', { enabled: canUndo, icon: 'undo' });
+  const canAdv = s.anim === 0 && scene === 'play';
+  const ab = band(f.df);
+  const hovA = btn('avanza', 928, 420, 318, 44, '', { primary: true, enabled: canAdv, pulse: tip && tip.target === 'avanza' });
+  text('Avanza di 2 ore', 948, 442, 17, '#fff', 'left', 800);
+  drawArrow(1226, 442, '#fff');
+  if (canAdv) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; rrect(1084, 428, 118, 28, 14); ctx.fill(); ctx.fillStyle = bandColor(ab); ctx.beginPath(); ctx.arc(1100, 442, 5, 0, 7); ctx.fill(); text(`${fmt(50 + f.df, 2)} Hz`, 1112, 443, 14, '#fff', 'left', 800); }
+
+  // ---- grafico giornata
+  panel(788, 488, 476, 216, 'La giornata');
+  drawChart(806, 524, 446, 172, tip && tip.target === 'chart');
+
+  if (tip) drawTip(tip);
+  if (toastT > 0) { ctx.globalAlpha = Math.min(1, toastT * 2); ctx.font = `700 15px ${FONT}`; const tw = ctx.measureText(toastMsg).width + 30; ctx.fillStyle = '#ffefe9'; rrect(396 - tw / 2, 394, tw, 34, 17); ctx.fill(); ctx.strokeStyle = C.red; ctx.stroke(); text(toastMsg, 396, 411, 15, '#8a2416'); ctx.globalAlpha = 1; }
+  if (s.glossary) drawGlossary();
+}
+function drawMiniPlant(cx, cy, on, warm, t) {
+  ctx.fillStyle = on ? '#3a3430' : '#26333d'; rrect(cx - 18, cy + 4, 36, 18, 4); ctx.fill();
+  ctx.fillStyle = on || warm ? '#d8d1ca' : '#5b6873'; ctx.fillRect(cx - 4, cy - 22, 9, 28);
+  ctx.fillStyle = on || warm ? C.red : '#45525c'; ctx.fillRect(cx - 4, cy - 18, 9, 3); ctx.fillRect(cx - 4, cy - 10, 9, 3);
+  if (on || warm) for (let p = 0; p < 3; p++) { const ph = (t * 0.6 + p / 3) % 1; ctx.globalAlpha = (warm ? 0.4 : 0.8) * (1 - ph); ctx.fillStyle = '#d5dbe0'; ctx.beginPath(); ctx.arc(cx + ph * 10, cy - 26 - ph * 16, 3 + ph * 5, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = on ? '#45c07a' : warm ? '#ffc061' : '#45525c'; ctx.beginPath(); ctx.arc(cx, cy + 13, 4, 0, 7); ctx.fill();
+}
+function pulse(x, y, w, h, t) { ctx.strokeStyle = `rgba(255,192,97,${0.55 + 0.45 * Math.sin(t * 6)})`; ctx.lineWidth = 3.5; rrect(x - 4, y - 4, w + 8, h + 8, 15); ctx.stroke(); }
+function drawFlowBars(x, y, w, h, f, f0) {
+  text('Questo turno, MW', x + w / 2, y, 13, UI.mute, 'center', 600);
+  const maxV = 200, sc = (h - 44) / maxV, base = y + h - 20;
+  const bx = x + 18, bw = 78, renew = Math.max(1, f.solar + f.wind);
+  const parts = [[f.hydro, '#7fb9ea'], [f.solar - f.curtail * f.solar / renew, C.sun], [f.wind - f.curtail * f.wind / renew, C.wind], [f.gas, '#b59a83'], [f.discharge, '#45c07a']];
+  let yy = base;
+  for (const [v, c] of parts) { if (v <= 0.2) continue; ctx.fillStyle = c; ctx.fillRect(bx, yy - v * sc, bw, v * sc); ctx.strokeStyle = UI.card; ctx.lineWidth = 1; ctx.strokeRect(bx, yy - v * sc, bw, v * sc); yy -= v * sc; }
+  text(fmt(f.prod), bx + bw / 2, yy - 11, 15, UI.ink, 'center', 800);
+  text('Produzione', bx + bw / 2, base + 12, 13, UI.mute, 'center', 600);
+  const dx = x + w - 18 - bw; yy = base;
+  for (const [v, c] of [[f.demand, '#f08a5d'], [f.charge, '#45c07a']]) { if (v <= 0.2) continue; ctx.fillStyle = c; ctx.fillRect(dx, yy - v * sc, bw, v * sc); ctx.strokeStyle = UI.card; ctx.strokeRect(dx, yy - v * sc, bw, v * sc); yy -= v * sc; }
+  if (f.charge > 0.2) { ctx.fillStyle = 'rgba(255,255,255,0.3)'; for (let k = 0; k < 7; k++) ctx.fillRect(dx + k * 11, base - (f.demand + f.charge) * sc, 4, f.charge * sc); }
+  text(fmt(f.load), dx + bw / 2, yy - 11, 15, UI.ink, 'center', 800);
+  text('Consumo', dx + bw / 2, base + 12, 13, UI.mute, 'center', 600);
+  // differenza fra le due colonne
+  const top = Math.min(base - f.prod * sc, base - f.load * sc), bot = Math.max(base - f.prod * sc, base - f.load * sc);
+  if (bot - top > 3) { const mx = x + w / 2; ctx.strokeStyle = bandColor(band(f.df)); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx, top); ctx.lineTo(mx, bot); ctx.moveTo(mx - 5, top); ctx.lineTo(mx + 5, top); ctx.moveTo(mx - 5, bot); ctx.lineTo(mx + 5, bot); ctx.stroke(); text(sgn(f.imb), mx, (top + bot) / 2, 13, bandColor(band(f.df)), 'center', 800); }
+}
+function drawBalance(x, y, w, f, f0, prev) {
+  const imb = f.imb, range = 80;
+  text('Bilancio: produzione − consumo', x, y, 14, UI.ink, 'left', 700);
+  const txt = Math.abs(imb) < 3 ? 'in pari' : imb > 0 ? `${sgn(imb)} MW: troppa energia` : `${sgn(imb)} MW: manca energia`;
+  text(txt, x + w, y, 14, bandColor(band(f.df)), 'right', 800);
+  const by = y + 14, bh = 20, cx = x + w / 2, sc = (w / 2) / range;
+  ctx.fillStyle = '#0b1a24'; rrect(x, by, w, bh, 10); ctx.fill();
+  const gz = tune.greenBand / tune.freqK * (1 - tune.freqDecay) * sc; ctx.fillStyle = 'rgba(69,192,122,0.22)'; ctx.fillRect(cx - gz, by, gz * 2, bh);
+  const v = Math.max(-range, Math.min(range, imb)) * sc;
+  ctx.fillStyle = bandColor(band(f.df)); ctx.fillRect(Math.min(cx, cx + v), by + 4, Math.abs(v), bh - 8);
+  if (prev && Math.abs(f0.imb - imb) > 0.5) { const v0 = Math.max(-range, Math.min(range, f0.imb)) * sc; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.setLineDash([3, 3]); ctx.strokeRect(Math.min(cx, cx + v0), by + 3, Math.abs(v0), bh - 6); ctx.setLineDash([]); }
+  ctx.fillStyle = '#fff'; ctx.fillRect(cx - 1, by - 3, 2, bh + 6);
+  text('manca', x, by + bh + 12, 13, UI.mute, 'left', 600);
+  text('in pari', cx, by + bh + 12, 13, UI.mute, 'center', 600);
+  text('avanza', x + w, by + bh + 12, 13, UI.mute, 'right', 600);
+  if (prev && prev.id === 'accendi') text('effetto al prossimo turno', cx + 60, by + bh + 12, 13, '#ffc061', 'left', 700);
+}
+function drawForecast(x, y, w) {
+  const s = state; const nt = s.turn + 1;
+  if (nt >= tune.turns) { text('Ultimo turno: arriva all’alba senza blackout.', x, y + 8, 14, UI.ink, 'left', 700); return; }
+  const ev = eventAt(nt);
+  text(`Previsioni ${hh(hourOf(nt))}–${hh(hourOf(nt) + 2)}`, x, y + 8, 14, UI.ink, 'left', 700);
+  const d = baseDemand(nt) + s.drReturn[nt] + (s.dr && nt === s.turn + tune.drDelay ? tune.drShift : 0);
+  const items = [[`domanda ${fmt(d)}`, '#ffab85'], [`sole ${fmt(solarAt(nt))}`, '#ffd866'], [`vento ${fmt(windAt(nt))}`, '#7fe0da']];
+  let xx = x + 172;
+  ctx.font = `700 14px ${FONT}`;
+  for (const [s1, c] of items) { text(s1, xx, y + 8, 14, c, 'left', 700); xx += ctx.measureText(s1).width + 14; }
+  if (ev) {
+    ctx.font = `800 13px ${FONT}`; const ew = ctx.measureText(ev.name).width + 44;
+    ctx.fillStyle = '#3a2a10'; rrect(x + w - ew, y - 4, ew, 24, 12); ctx.fill(); ctx.strokeStyle = C.amber; ctx.lineWidth = 1.5; ctx.stroke();
+    drawEventIcon(ev.id, x + w - ew + 16, y + 8);
+    text(ev.name, x + w - ew + 30, y + 9, 13, '#ffc061', 'left', 800);
+  }
+}
+function drawChart(x, y, w, h, hl) {
+  const s = state, n = tune.turns, cw = w / n, maxV = 180, base = y + h - 30, sc = (h - 40) / maxV;
+  if (hl) pulse(x - 6, y - 30, w + 12, h + 30, s.t);
+  ctx.strokeStyle = UI.line; ctx.lineWidth = 1;
+  for (let v = 50; v <= 150; v += 50) { ctx.beginPath(); ctx.moveTo(x + 22, base - v * sc); ctx.lineTo(x + w, base - v * sc); ctx.stroke(); text(String(v), x + 18, base - v * sc, 13, UI.mute, 'right', 500); }
+  const X0 = x + 24, CW = (w - 24) / n;
+  for (let i = 0; i < n; i++) {
+    const cx = X0 + i * CW + 3, bw = CW - 6;
+    const hi = s.history[i];
+    const cur = i === s.turn && s.turn < n && scene === 'play';
+    if (cur) { ctx.fillStyle = 'rgba(58,160,230,0.18)'; rrect(X0 + i * CW, y - 4, CW, h - 16, 6); ctx.fill(); }
+    if (hi) {
+      let yy = base; const renew = Math.max(1, hi.solar + hi.wind);
+      const parts = [[hi.hydro, '#7fb9ea'], [hi.solar - hi.curtail * hi.solar / renew, C.sun], [hi.wind - hi.curtail * hi.wind / renew, C.wind], [hi.gas, '#b59a83'], [hi.discharge, '#45c07a']];
+      for (const [v, c] of parts) { if (v <= 0.2) continue; ctx.fillStyle = c; ctx.fillRect(cx, yy - v * sc, bw, v * sc); yy -= v * sc; }
+      ctx.fillStyle = bandColor(band(hi.df)); ctx.beginPath(); ctx.arc(cx + bw / 2, base + 10, 4.5, 0, 7); ctx.fill();
+    } else {
+      const sv = solarAt(i) + windAt(i) + tune.hydro; ctx.fillStyle = 'rgba(169,192,208,0.12)'; ctx.fillRect(cx, base - sv * sc, bw, sv * sc);
+      ctx.strokeStyle = 'rgba(169,192,208,0.35)'; ctx.strokeRect(cx, base - sv * sc, bw, sv * sc);
+      if (eventAt(i)) drawEventIcon(eventAt(i).id, cx + bw / 2, base - sv * sc - 12);
+    }
+  }
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#ff8a5c';
+  const dAt = i => s.history[i] ? s.history[i].demand : (i === s.turn ? flows().demand : baseDemand(i) + s.drReturn[i]);
+  const m = Math.min(s.turn, n - 1);
+  ctx.beginPath(); for (let i = 0; i <= m; i++) { const px = X0 + i * CW + CW / 2, py = base - dAt(i) * sc; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+  ctx.setLineDash([5, 4]); ctx.beginPath(); for (let i = m; i < n; i++) { const px = X0 + i * CW + CW / 2, py = base - dAt(i) * sc; i === m ? ctx.moveTo(px, py) : ctx.lineTo(px, py); } ctx.stroke(); ctx.setLineDash([]);
+  for (let i = 0; i < n; i += 2) text(hh(hourOf(i)).slice(0, 2), X0 + i * CW + CW / 2, base + 24, 13, UI.mute, 'center', 600);
+  const leg = [['domanda', '#ff8a5c'], ['solare', C.sun], ['eolico', C.wind], ['gas', '#b59a83'], ['batteria', '#45c07a'], ['idro', '#7fb9ea']];
+  let lx = x + 108; ctx.font = `600 13px ${FONT}`;
+  for (const [l, c] of leg) { ctx.fillStyle = c; rrect(lx, y - 33, 10, 10, 3); ctx.fill(); text(l, lx + 13, y - 27, 13, UI.mute, 'left', 600); lx += ctx.measureText(l).width + 22; }
+}
+function drawTip(tp) {
+  const x = 32, y = 76, w = 390;
+  ctx.font = `500 15px ${FONT}`;
+  ctx.fillStyle = 'rgba(0,0,0,0.25)'; rrect(x + 3, y + 5, w, 134, 16); ctx.fill();
+  ctx.fillStyle = '#fffaf0'; rrect(x, y, w, 134, 16); ctx.fill(); ctx.strokeStyle = C.amber; ctx.lineWidth = 2.5; ctx.stroke();
+  drawBulb(x + 22, y + 24);
+  text('Guida', x + 40, y + 24, 15, '#8a5200', 'left', 800);
+  wrap(tp.text, x + 16, y + 52, w - 32, 15, C.ink, 1.3);
+  const hov = addButton('tipok', x + w - 74, y + 10, 60, 28);
+  ctx.fillStyle = hov ? C.navy : C.blueD; rrect(x + w - 74, y + 10, 60, 28, 14); ctx.fill(); text('Ok', x + w - 44, y + 25, 14, '#fff', 'center', 800);
+}
+function drawGlossary() {
+  ctx.fillStyle = 'rgba(5,12,18,0.7)'; ctx.fillRect(0, 0, W, H);
+  const x = 190, y = 70, w = 900, h = 580;
+  ctx.fillStyle = UI.card; rrect(x, y, w, h, 20); ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke();
+  text('Glossario della MC', x + 30, y + 38, 24, UI.ink, 'left', 800);
+  text('clic o G per chiudere', x + w - 30, y + 38, 14, UI.mute, 'right', 600);
+  let yy = y + 84;
+  for (const [term, def] of GLOSS) {
+    text(term, x + 30, yy, 16, '#7fc4f5', 'left', 800);
+    yy += wrap(def, x + 250, yy, w - 290, 15, UI.ink, 1.3) + 14;
+  }
+}
+
+// ---- Icone disegnate ------------------------------------------------------------------
+function drawLogo(x, y, r) {
+  ctx.strokeStyle = C.sun; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  poly([[x + 2, y - 10], [x - 6, y + 2], [x - 1, y + 2], [x - 3, y + 10], [x + 6, y - 2], [x + 1, y - 2]], C.sun);
+}
+function drawClock(x, y, r, hour) {
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.strokeStyle = C.blue; ctx.lineWidth = 2; ctx.stroke();
+  const a = ((hour % 12) / 12) * Math.PI * 2 - Math.PI / 2;
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55); ctx.stroke();
+  const m = (hour % 1) * Math.PI * 2 - Math.PI / 2; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(m) * r * 0.8, y + Math.sin(m) * r * 0.8); ctx.stroke(); ctx.lineCap = 'butt';
+}
+function drawSpeaker(x, y, on) {
+  poly([[x - 9, y - 4], [x - 4, y - 4], [x + 2, y - 9], [x + 2, y + 9], [x - 4, y + 4], [x - 9, y + 4]], '#fff');
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  if (on) { ctx.beginPath(); ctx.arc(x + 3, y, 6, -0.8, 0.8); ctx.stroke(); ctx.beginPath(); ctx.arc(x + 3, y, 10, -0.8, 0.8); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.moveTo(x + 6, y - 5); ctx.lineTo(x + 14, y + 5); ctx.moveTo(x + 14, y - 5); ctx.lineTo(x + 6, y + 5); ctx.stroke(); }
+}
+function drawArrow(x, y, c) { poly([[x - 8, y - 3], [x, y - 3], [x, y - 8], [x + 9, y], [x, y + 8], [x, y + 3], [x - 8, y + 3]], c); }
+function drawUndoIcon(x, y, c = '#fff') { ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x + 2, y + 2, 7, Math.PI * 1.1, Math.PI * 0.4); ctx.stroke(); poly([[x - 9, y - 2], [x - 2, y - 2], [x - 6, y + 5]], c); }
+function drawBulb(x, y) { ctx.fillStyle = C.sun; ctx.beginPath(); ctx.arc(x, y - 3, 8, 0, 7); ctx.fill(); ctx.fillStyle = '#9a5a00'; ctx.fillRect(x - 4, y + 5, 8, 5); }
+function drawEventIcon(id, x, y) {
+  if (id === 'nuvole') drawCloud(x - 9, y + 2, 0.35, 1), ctx.strokeStyle = '#7a8b98';
+  else if (id === 'caldo') { ctx.fillStyle = C.red; ctx.fillRect(x - 2, y - 9, 4, 12); ctx.beginPath(); ctx.arc(x, y + 5, 5, 0, 7); ctx.fill(); }
+  else { ctx.strokeStyle = '#2a9d97'; ctx.lineWidth = 2; for (let k = 0; k < (id === 'calma' ? 1 : 3); k++) { ctx.beginPath(); ctx.moveTo(x - 9, y - 5 + k * 5); ctx.quadraticCurveTo(x, y - 9 + k * 5, x + 8, y - 5 + k * 5); ctx.stroke(); } }
+}
+function drawIcon(id, x, y) {
+  if (id === 'undo') { drawUndoIcon(x - 4, y); return; }
+  const chimney = () => { ctx.fillStyle = '#d8d1ca'; ctx.fillRect(x - 6, y - 10, 9, 24); ctx.fillStyle = C.red; ctx.fillRect(x - 6, y - 6, 9, 3); ctx.fillRect(x - 6, y + 1, 9, 3); ctx.fillStyle = '#aaa29a'; ctx.fillRect(x - 14, y + 4, 26, 10); };
+  const battery = (fill, col) => { ctx.strokeStyle = C.ink; ctx.lineWidth = 2; rrect(x - 9, y - 10, 18, 26, 3); ctx.stroke(); ctx.fillStyle = C.ink; ctx.fillRect(x - 4, y - 14, 8, 4); ctx.fillStyle = col; ctx.fillRect(x - 6, y + 13 - 20 * fill, 12, 20 * fill); };
+  if (id === 'accendi') { chimney(); ctx.fillStyle = '#cfd5da'; ctx.beginPath(); ctx.arc(x - 1, y - 16, 5, 0, 7); ctx.arc(x + 5, y - 20, 4, 0, 7); ctx.fill(); plusMinus(x + 12, y - 12, true); }
+  if (id === 'spegni') { chimney(); plusMinus(x + 12, y - 12, false); }
+  if (id === 'carica') { battery(0.5, C.green); poly([[x + 15, y - 10], [x + 21, y - 2], [x + 17, y - 2], [x + 17, y + 6], [x + 13, y + 6], [x + 13, y - 2], [x + 9, y - 2]], C.green); }
+  if (id === 'ferma') { battery(0.5, '#9fb6c6'); ctx.fillStyle = C.ink; ctx.fillRect(x + 11, y - 6, 3, 12); ctx.fillRect(x + 17, y - 6, 3, 12); }
+  if (id === 'scarica') { battery(0.5, C.amber); poly([[x + 15, y + 8], [x + 21, y], [x + 17, y], [x + 17, y - 8], [x + 13, y - 8], [x + 13, y], [x + 9, y]], C.amber); }
+  if (id === 'sposta') {
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x - 2, y + 2, 11, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 2, y + 2); ctx.lineTo(x - 2, y - 5); ctx.moveTo(x - 2, y + 2); ctx.lineTo(x + 3, y + 5); ctx.stroke();
+    ctx.strokeStyle = C.blueD; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x - 2, y + 2, 16, -1.2, 0.3); ctx.stroke();
+    poly([[x + 14, y + 4], [x + 18, y + 11], [x + 10, y + 10]], C.blueD);
+  }
+  if (id === 'taglia') {
+    poly([[x - 14, y + 2], [x + 6, y + 2], [x + 12, y - 10], [x - 8, y - 10]], '#2f5f9e', '#d9e6f2');
+    ctx.strokeStyle = C.red; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 10, y + 12); ctx.lineTo(x + 12, y - 14); ctx.stroke();
+    ctx.fillStyle = '#6c7a86'; ctx.fillRect(x - 3, y + 2, 2, 10);
+  }
+}
+function plusMinus(x, y, plus) { ctx.fillStyle = plus ? C.green : C.red; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(x - 4, y - 1.2, 8, 2.4); if (plus) ctx.fillRect(x - 1.2, y - 4, 2.4, 8); }
+
+// ---- Titolo, fine, figure ---------------------------------------------------------------
+function drawTitle() {
+  buttons = [];
+  clear(UI.bg);
+  const s = state;
+  const fakeView = { f: { demand: 90, solar: 20, wind: 22, curtail: 0, gas: 20, charge: 0, discharge: 0, hydro: 30 }, hour: 6.6 + Math.sin(s.t * 0.15) * 0.4, turnShown: 0 };
+  drawScene(0, 0, W, H, { view: fakeView, noLabels: true, cx: 900, cy: 230 });
+  const x = 48, y = 96, w = 560, h = 528;
+  ctx.fillStyle = 'rgba(14,30,41,0.92)'; rrect(x, y, w, h, 24); ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke();
+  drawLogo(x + 52, y + 64, 22);
+  text(TITLE, x + 88, y + 62, 46, '#fff', 'left', 800);
+  text('MC-ENE-3-06 · Accumulo energetico e smart grid', x + 40, y + 112, 16, '#7fc4f5', 'left', 700);
+  wrap('Sei al centro di controllo di una piccola città piena di pannelli e pale eoliche. Per 24 ore tieni in pari l’energia prodotta e quella consumata: se la frequenza della rete esce troppo da 50 Hz, è blackout.', x + 40, y + 150, w - 80, 17, UI.ink, 1.4);
+  const steps = [['Leggi', 'previsioni e bilancio'], ['Scegli', '2 azioni per turno'], ['Avanza', 'di 2 ore, fino all’alba']];
+  steps.forEach(([a, b], i) => {
+    const sx = x + 40 + i * 164, sy = y + 262;
+    ctx.fillStyle = UI.card2; rrect(sx, sy, 152, 74, 14); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx + 24, sy + 24, 13, 0, 7); ctx.fillStyle = UI.blueD; ctx.fill(); text(String(i + 1), sx + 24, sy + 25, 15, '#fff', 'center', 800);
+    text(a, sx + 44, sy + 25, 16, '#fff', 'left', 800); wrap(b, sx + 14, sy + 52, 130, 13, UI.mute, 1.2, 'left', 600);
+  });
+  text('Fino a 3 stelle: niente blackout, poca CO₂, poca energia pulita sprecata.', x + 40, y + 362, 14, '#ffd866', 'left', 700);
+  const hov = addButton('start', x + 40, y + 392, 260, 56);
+  ctx.fillStyle = hov ? '#2b9ae6' : UI.blueD; rrect(x + 40, y + 392, 260, 56, 28); ctx.fill();
+  text('Inizia la giornata', x + 150, y + 421, 19, '#fff', 'center', 800); drawArrow(x + 272, y + 420, '#fff');
+  const hg = addButton('guide', x + 316, y + 403, 170, 36);
+  ctx.fillStyle = hg ? '#24506a' : UI.card2; rrect(x + 316, y + 403, 170, 36, 18); ctx.fill(); ctx.strokeStyle = guidePref ? UI.blue : UI.line; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + 336, y + 421, 7, 0, 7); ctx.fillStyle = guidePref ? '#45c07a' : '#45525c'; ctx.fill();
+  text(guidePref ? 'Guida attiva' : 'Guida spenta', x + 350, y + 422, 14, UI.ink, 'left', 700);
+  text('Mouse o tocco · tasti 1-7 azioni · Invio avanza', x + 40, y + 476, 13, UI.mute, 'left', 500);
+  text('Backspace annulla · G glossario · H guida · M audio', x + 40, y + 496, 13, UI.mute, 'left', 500);
+}
+function drawEnd(win) {
+  buttons = [];
+  const s = state;
+  ctx.fillStyle = 'rgba(5,12,18,0.72)'; ctx.fillRect(0, 0, W, H);
+  const x = 140, y = 56, w = 1000, h = 608;
+  ctx.fillStyle = UI.card; rrect(x, y, w, h, 24); ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke();
+  if (win) {
+    text('Alba raggiunta!', x + 40, y + 52, 32, '#7fe0a8', 'left', 800);
+    for (let i = 0; i < 3; i++) drawStar(x + 70 + i * 64, y + 112, 26, i < s.stars);
+    const rows = [['Giornata senza blackout', true, ''], [`CO₂ emessa: ${fmt(s.co2)} t`, s.co2 <= tune.starCO2, `stella sotto ${tune.starCO2} t`], [`Energia pulita sprecata: ${fmt(s.waste)} MWh`, s.waste <= tune.starWaste, `stella sotto ${tune.starWaste} MWh`]];
+    rows.forEach(([l, ok, th], i) => { drawCheck(x + 52, y + 170 + i * 42, ok); text(l, x + 74, y + 164 + i * 42, 17, UI.ink, 'left', 700); if (th) text(th, x + 74, y + 183 + i * 42, 13, UI.mute, 'left', 500); });
+  } else {
+    text(`Blackout alle ${hh(hourOf(s.turn - 1) + 2)}`, x + 40, y + 52, 32, '#ff8a7a', 'left', 800);
+    wrap('La frequenza è uscita dalla fascia di sicurezza e le protezioni hanno staccato la rete. Ricomincia la giornata: ora sai che cosa arriva e quando.', x + 40, y + 96, 420, 17, UI.ink, 1.4);
+    text(`Arrivato al turno ${s.turn} di ${tune.turns}`, x + 40, y + 200, 15, UI.mute, 'left', 600);
+  }
+  const c = s.critical;
+  if (c) {
+    const cy = y + 330;
+    ctx.fillStyle = UI.card2; rrect(x + 30, cy - 26, 440, 170, 16); ctx.fill();
+    text('Il momento più critico', x + 50, cy, 14, '#ffc061', 'left', 800);
+    text(`${hh(hourOf(c.turn))}–${hh(hourOf(c.turn) + 2)} · ${fmt(50 + c.df, 2)} Hz`, x + 50, cy + 24, 18, UI.ink, 'left', 800);
+    wrap(c.cause, x + 50, cy + 52, 400, 15, UI.ink, 1.35);
+  }
+  text('La tua giornata', x + 520, y + 52, 18, UI.ink, 'left', 800);
+  drawChart(x + 520, y + 112, 450, 300, false);
+  ctx.fillStyle = '#112634'; rrect(x + 520, y + 440, 450, 64, 14); ctx.fill();
+  wrap('Per la classe: quale tua scelta ha deciso il turno più critico, e che cosa faresti diversamente?', x + 540, y + 462, 410, 14, UI.mute, 1.3, 'left', 600);
+  const hov = addButton('again', x + 40, y + h - 84, 300, 56);
+  ctx.fillStyle = hov ? '#2b9ae6' : UI.blueD; rrect(x + 40, y + h - 84, 300, 56, 28); ctx.fill();
+  text(win ? 'Gioca un’altra giornata' : 'Ricomincia la giornata', x + 190, y + h - 55, 19, '#fff', 'center', 800);
+  text('oppure Invio', x + 360, y + h - 55, 13, UI.mute, 'left', 500);
+}
+function drawStar(x, y, r, on) {
+  const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
+  poly(pts, on ? C.sun : '#2a465a', on ? '#ffe9a0' : '#3a5a70', 2);
+}
+function drawCheck(x, y, ok) {
+  ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.fillStyle = ok ? '#2e9a5c' : '#4a5a66'; ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath();
+  if (ok) { ctx.moveTo(x - 5, y); ctx.lineTo(x - 1, y + 4); ctx.lineTo(x + 5, y - 4); } else { ctx.moveTo(x - 4, y - 4); ctx.lineTo(x + 4, y + 4); ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y + 4); }
+  ctx.stroke();
+}
+function drawFigures() {
+  buttons = [];
+  clear(UI.bg);
+  text('Figure del gioco', W / 2, 40, 28, UI.ink, 'center', 800);
+  const cells = [
+    ['Casa', () => drawHouse(1, 1, 1.4, 1.1, 22, '#f4e3b0', '#e8432f', 0, 0)],
+    ['Pannello fotovoltaico', () => { drawSolar(1, 1, 0.9, false); drawSolar(2.2, 1, 0.9, false); }],
+    ['Pala eolica', () => drawTurbine(1.6, 1.6, state.t, 0.9)],
+    ['Centrale a gas', () => drawGasPlant(0.5, 0.6, 2, 1, state.t, 4)],
+    ['Batteria', () => drawBattery(0.4, 1, 65, 'carica', state.t)],
+    ['Diga idroelettrica', () => drawDam(1, 1.2, state.t)],
+    ['Cabina elettrica', () => drawSubstation(1, 1)],
+    ['Albero', () => drawTree(1.5, 1.5)],
+  ];
+  cells.forEach(([name, fn], i) => {
+    const cx = 160 + (i % 4) * 320, cy = 250 + Math.floor(i / 4) * 300;
+    panel(cx - 140, cy - 170, 280, 260, null);
+    const k = i === 3 ? 1.15 : i === 2 ? 1.3 : 1.7;
+    ctx.save(); ctx.translate(cx, cy - 10); ctx.scale(k, k); ctx.translate(-cx, -(cy - 10));
+    ISO_OX = cx - (i === 4 ? 10 : 0); ISO_OY = cy - 50 - (i === 3 ? -20 : 0);
+    fn(); ctx.restore();
+    text(name, cx, cy + 66, 17, UI.ink, 'center', 700);
+  });
+}
+
+// ---- Loop -----------------------------------------------------------------------------
+function step() {
+  if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
+  scenes[scene].update(STEP); hit.clear(); clicks.length = 0;
+}
+let last, acc = 0, ALPHA = 1;
+function tick() {
+  const now = clock.now();
+  acc += Math.min(now - last, 0.25); last = now;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  ALPHA = acc / STEP;
+  drawFrame();
+}
+function drawFrame() { scenes[scene].draw(); }
+function frame() { tick(); requestAnimationFrame(frame); }
+function timer() { if (document.visibilityState === 'visible' && clock.now() - last > 0.1) tick(); }
+
+window.game = {
+  get scene() { return scene; },
+  get state() { return state; },
+  press(code) { hit.add(code); },
+  hold(code, on) { on ? down.add(code) : down.delete(code); },
+  get events() { return events; },
+  step(n = 1, draw = true, alpha = 1) {
+    for (let i = 0; i < n; i++) step();
+    if (draw) { ALPHA = alpha; drawFrame(); }
+  },
+};
+
+reset();
+scene = params.get('scene') || 'title';
+last = clock.now();
+if (params.get('manual') === '1') drawFrame();
+else { requestAnimationFrame(frame); setInterval(timer, 50); }
+</script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il pezzo misterioso</title>
+<meta name="claude:search" content="Gioco didattico sulle proiezioni ortogonali per la scuola media (MC-DIS-2-01). Un pezzo fatto di cubetti è descritto da prospetto, pianta e fianco secondo il metodo europeo, con linee nascoste tratteggiate. Da soli si riconosce il pezzo tra i candidati usando meno viste possibile, oppure lo si costruisce e si collauda. In squadra ogni giocatore vede una sola vista e il costruttore non ne vede nessuna. Ci sono carte da stampare e regole per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6fb,#0b1020);--ink:light-dark(#141a2e,#e9ecf7);--soft:light-dark(#525b78,#a3abc8);
+--band:light-dark(#22306b,#141c3f);--bandink:#fff;--card:light-dark(#fff,#151d38);--line:light-dark(#d5dbec,#2a3560);
+--acc:#ef5b3a;--acc2:light-dark(#3651c9,#8aa0ff);--ok:light-dark(#1d7a4a,#5fd29a);--warn:light-dark(#a35d00,#f3b04c);
+--draw:light-dark(#141a2e,#e9ecf7);--ref:light-dark(#9aa4c4,#4a5784);
+--pro:#3651c9;--pia:#1d8a6a;--fia:#b0479b;--cos:#d9822b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.05;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--band);color:var(--bandink);padding-top:18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,48px);font-weight:800}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:center}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.lives{display:flex;gap:4px}.lives svg{width:22px;height:22px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+nav a:focus-visible,button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.arena{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.arena{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h3{font-size:22px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.sheetview{background:light-dark(#fffdf7,#10172e);border:1px solid var(--line);border-radius:14px;padding:10px}
+.sheetview svg{width:100%;height:auto;display:block;max-height:440px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc2);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.cand{all:unset;cursor:pointer;position:relative;border-radius:14px;padding:6px;background:var(--bg);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center}
+.cand svg{width:100%;height:140px}
+.cand .n{position:absolute;top:4px;left:8px;font-weight:800;color:var(--soft);font-size:14px}
+.cand:hover{border-color:var(--acc2)}
+.cand[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.cand.out{opacity:.28}
+.cand.out::after{content:"";position:absolute;inset:14px;background:linear-gradient(45deg,transparent 48%,var(--acc) 48% 52%,transparent 52%)}
+.cand.good{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.vbtns{display:flex;flex-wrap:wrap;gap:8px}
+.vb{font:inherit;font-weight:800;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid currentColor;background:transparent;cursor:pointer}
+.vb:disabled{opacity:.4;cursor:default}
+.build{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:520px){.build{grid-template-columns:minmax(0,1fr)}}
+.grid{display:grid;gap:4px;justify-content:start}
+.grid button{all:unset;cursor:pointer;width:52px;height:52px;border-radius:10px;display:grid;place-items:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:24px;border:2px solid var(--line);background:var(--bg);color:var(--soft)}
+.grid button[data-h]:not([data-h="0"]){color:#fff;border-color:transparent}
+.grid button:focus-visible{outline:3px solid var(--acc2)}
+.gl{font-size:12px;font-weight:800;color:var(--soft);text-align:center}
+.iso svg{width:100%;height:200px}
+.res{border-radius:14px;padding:12px 14px;background:var(--bg);border-left:6px solid var(--ok)}
+.res.r{border-left-color:var(--warn)}.res.x{border-left-color:var(--acc)}
+.res h4{margin:0 0 4px;font-size:18px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.chk{padding:4px 10px;border-radius:99px;font-weight:800;font-size:14px;background:var(--bg);border:2px solid var(--ok);color:var(--ok)}
+.chk.no{border-color:var(--acc);color:var(--acc)}
+.muted{color:var(--soft);font-size:14px}
+.end{display:grid;gap:16px}
+.big{font-family:"Baloo 2",sans-serif;font-size:56px;font-weight:800;line-height:1;color:var(--acc)}
+.log{display:grid;gap:6px}
+.log div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.role{border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.role .peek{min-height:150px;display:grid;place-items:center;border-radius:12px;background:var(--bg);border:1px dashed var(--line);padding:6px}
+.role .peek svg{width:100%;height:150px}
+.role ul{margin:0;padding-left:18px;font-size:14px}
+.seg{display:inline-flex;border:2px solid var(--acc2);border-radius:12px;overflow:hidden}
+.seg button{all:unset;cursor:pointer;padding:8px 14px;font-weight:800}
+.seg button[aria-pressed=true]{background:var(--acc2);color:var(--bg)}
+/* carte da stampare */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.pc{border:2px solid var(--ink);border-radius:14px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:6px;min-height:250px;break-inside:avoid}
+.pc.wide{grid-column:1/-1;min-height:0}
+.pc .t{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;align-self:start;color:#fff}
+.pc h3{font-size:22px}
+.pc svg{width:100%;height:150px}
+.pc p{margin:0;font-size:14px}
+.pc .cs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.pc .cs div{border:1px solid var(--line);border-radius:10px;padding:4px;text-align:center;font-weight:800}
+.pc .cs svg{height:140px}
+.hm{display:inline-grid;gap:2px;font-weight:800;font-family:"Baloo 2",sans-serif}
+.hm span{width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--line);border-radius:4px}
+.prose{max-width:780px}
+.prose h2{font-size:32px;margin:8px 0 12px}
+.prose h3{font-size:22px;margin:24px 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px;text-align:center}
+th:first-child,td:first-child{text-align:start;font-weight:700}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff;color:#000;--draw:#000;--ref:#999;--card:#fff;--line:#bbb}main{padding:0}.pc{min-height:0}.sheet{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Il pezzo misterioso</h1>
+      <div class="sub">MC-DIS-2-01 · Proiezioni ortogonali e sezioni · prototipo della meccanica “Cooperativo asimmetrico”</div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#squadra" id="t-squadra">Squadra su un dispositivo</a>
+    <a href="#carte" id="t-carte">Carte per la classe</a>
+    <a href="#regole" id="t-regole">Regole e soluzioni</a>
+  </nav>
+</header>
+<main>
+  <section id="gioca"></section>
+  <section id="squadra" hidden></section>
+  <section id="carte" hidden>
+    <div class="prose noprint"><h2>Le carte da stampare</h2><p>Per ogni pezzo ci sono tre carte vista (prospetto, pianta, fianco), una carta collaudatore con la soluzione e un foglio con sei candidati per la versione senza cubetti. In fondo ci sono le carte glossario, una per ruolo. Servono 10-16 cubetti a incastro per gruppo.</p><p class="muted">Le stesse carte e le regole sono anche nel PDF da stampare che accompagna il gioco.</p></div>
+    <div class="sheet" id="sheet"></div>
+  </section>
+  <section id="regole" hidden><div class="prose" id="rules"></div></section>
+</main>
+<script>
+{
+/* ===== CONTENUTI DELLA MC (il motore sotto è riusabile: per un'altra MC si cambia solo G) ===== */
+/* Le mappe delle altezze si scrivono come la pianta: la prima riga è il retro del pezzo, l'ultima il fronte. */
+const G={
+  mc:'MC-DIS-2-01',
+  vite:3,
+  livelli:[
+    {nome:'Livello 1',W:3,D:3,H:2,celle:[4,5],cand:6},
+    {nome:'Livello 2',W:3,D:3,H:3,celle:[5,7],cand:6},
+    {nome:'Livello 3',W:4,D:3,H:3,celle:[6,9],cand:8}
+  ],
+  /* sequenza della partita da soli: ric = riconosci tra i candidati, cos = costruisci e collauda */
+  round:[['ric',0],['ric',0],['cos',0],['ric',1],['cos',1],['ric',2],['cos',2],['cos',2]],
+  puntiRic:[3,2,1], puntiCos:[3,2,1],
+  ruoli:{
+    pro:{nome:'Prospetto',chi:'vista di fronte',col:'var(--pro)',mostra:'larghezza e altezza',
+      parole:['Il pezzo è largo … cubetti e alto …','La parte più alta è a sinistra / al centro / a destra','Una linea verticale è uno spigolo: lì cambia qualcosa','Una linea tratteggiata è uno spigolo nascosto dietro']},
+    pia:{nome:'Pianta',chi:'vista dall’alto',col:'var(--pia)',mostra:'larghezza e profondità',
+      parole:['In alto nel disegno c’è il retro, in basso il fronte','Il pezzo occupa … caselle su …','Ogni linea interna è un cambio di altezza','Dove non c’è disegno non c’è nessun cubetto']},
+    fia:{nome:'Fianco',chi:'vista da sinistra',col:'var(--fia)',mostra:'profondità e altezza',
+      parole:['Nel disegno il fronte del pezzo è a destra, il retro a sinistra','Il pezzo è profondo … cubetti','Dietro / davanti è più alto','Una linea tratteggiata è uno spigolo nascosto più a destra']},
+    cos:{nome:'Costruttore',chi:'non vede nessuna vista',col:'var(--cos)',mostra:'il pezzo che sta montando',
+      parole:['Quanto è largo? Quanto è profondo?','Dove è più alto, davanti o dietro?','Questa linea che vedi, a quale spigolo corrisponde?','Ripeti: prima la vista, poi la posizione, poi l’altezza']}
+  },
+  pezzi:[
+    {id:'A',liv:0,h:[[1,0,0],[1,0,0],[2,1,1]]},
+    {id:'B',liv:0,h:[[0,1,0],[1,2,1],[0,1,0]]},
+    {id:'C',liv:0,h:[[2,2,0],[1,0,0],[1,1,1]]},
+    {id:'D',liv:1,h:[[3,1,0],[2,1,0],[1,1,1]]},
+    {id:'E',liv:1,h:[[1,1,1],[0,3,0],[1,2,1]]},
+    {id:'F',liv:2,h:[[0,1,2,1],[1,0,2,0],[3,2,1,1]]}
+  ]
+};
+const KINDS=['pro','pia','fia'];
+
+/* ===== GEOMETRIA: viste ortogonali di un pezzo a cubetti (metodo europeo) ===== */
+const dims=h=>({D:h.length,W:h[0].length,H:Math.max(1,...h.flat())});
+const hAt=(h,x,y)=>{const D=h.length;return (y<0||y>=D||x<0||x>=h[0].length)?0:h[D-1-y][x]};/* y=0 è il fronte */
+const full=(h,x,y,z)=>z>=0&&z<hAt(h,x,y);
+function vista(h,k){
+  const {W,D,H}=dims(h);let U,V,Dd,F;
+  if(k==='pro'){U=W;V=H;Dd=D;F=(u,v,d)=>full(h,u,d,v)}               /* da davanti: u=x, v=z, profondità=y */
+  else if(k==='fia'){U=D;V=H;Dd=W;F=(u,v,d)=>full(h,d,D-1-u,v)}      /* da sinistra: fronte a destra */
+  else{U=W;V=D;Dd=H;F=(u,v,d)=>full(h,u,v,H-1-d)}                     /* dall'alto: retro in alto */
+  const edge=(a,b,c,e)=>{const n=a+b+c+e;return n===1||n===3||(n===2&&a===e)};
+  const seg=new Map();
+  const put=(key,vis)=>{seg.set(key,seg.get(key)||vis)};
+  for(let u=0;u<U;u++)for(let vb=0;vb<=V;vb++)for(let db=0;db<=Dd;db++){
+    if(!edge(+F(u,vb-1,db-1),+F(u,vb-1,db),+F(u,vb,db-1),+F(u,vb,db)))continue;
+    let occ=false;for(let d=0;d<db&&!occ;d++)occ=F(u,vb-1,d)||F(u,vb,d);
+    put(`h,${u},${vb}`,!occ);
+  }
+  for(let ub=0;ub<=U;ub++)for(let v=0;v<V;v++)for(let db=0;db<=Dd;db++){
+    if(!edge(+F(ub-1,v,db-1),+F(ub-1,v,db),+F(ub,v,db-1),+F(ub,v,db)))continue;
+    let occ=false;for(let d=0;d<db&&!occ;d++)occ=F(ub-1,v,d)||F(ub,v,d);
+    put(`v,${ub},${v}`,!occ);
+  }
+  let s=[...seg].map(([k,vis])=>{const [t,a,b]=k.split(',');return {t,a:+a,b:+b,vis}});
+  if(!s.length)return {w:0,h:0,s:[],sig:'vuoto'};
+  const mu=Math.min(...s.map(q=>q.t==='h'?q.a:q.a)),mv=Math.min(...s.map(q=>q.t==='h'?q.b:q.b));
+  s=s.map(q=>({...q,a:q.a-mu,b:q.b-mv}));
+  const w=Math.max(...s.map(q=>q.t==='h'?q.a+1:q.a)),hh=Math.max(...s.map(q=>q.t==='h'?q.b:q.b+1));
+  const sig=s.map(q=>`${q.t}${q.a},${q.b}${q.vis?'':'n'}`).sort().join(' ');
+  return {w,h:hh,s,sig};
+}
+const viste=h=>Object.fromEntries(KINDS.map(k=>[k,vista(h,k)]));
+const firma=h=>KINDS.map(k=>vista(h,k).sig).join('|');
+/* unisce i segmenti unitari allineati per disegnarli */
+function merge(s){
+  const out=[];
+  for(const t of ['h','v'])for(const vis of [true,false]){
+    const g={};s.filter(q=>q.t===t&&q.vis===vis).forEach(q=>{const key=t==='h'?q.b:q.a;(g[key]=g[key]||[]).push(t==='h'?q.a:q.b)});
+    for(const [key,arr] of Object.entries(g)){arr.sort((a,b)=>a-b);let st=arr[0],pr=arr[0];
+      for(const x of arr.slice(1).concat([Infinity])){if(x===pr+1){pr=x;continue}out.push({t,k:+key,from:st,to:pr+1,vis});st=pr=x}}
+  }
+  return out;
+}
+
+/* ===== DISEGNO ===== */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function lines(v,ox,oy,thick=.075){/* ox,oy: angolo in alto a sinistra della vista, unità = 1 cubetto */
+  return merge(v.s).map(m=>{
+    const [x1,y1,x2,y2]=m.t==='h'?[ox+m.from,oy+v.h-m.k,ox+m.to,oy+v.h-m.k]:[ox+m.k,oy+v.h-m.from,ox+m.k,oy+v.h-m.to];
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--draw)" stroke-linecap="round" ${m.vis?`stroke-width="${thick}"`:`stroke-width="${thick*.55}" stroke-dasharray=".16 .12"`}/>`;
+  }).join('');
+}
+function unaVista(v,lab){
+  const p=.35,W=v.w+2*p,Hh=v.h+2*p+(lab?.6:0);
+  return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(lab||'vista')}">${lines(v,p,p)}${lab?`<text x="${W/2}" y="${Hh-.15}" text-anchor="middle" font-size=".42" font-weight="800" fill="var(--soft)" font-family="Nunito Sans,sans-serif">${esc(lab)}</text>`:''}</svg>`;
+}
+/* tavola con le tre viste disposte col metodo europeo; show = viste da mostrare */
+function tavola(h,show=KINDS){
+  const V=viste(h),g=1.1,p=.5;
+  const pw=V.pro.w,ph=V.pro.h,fw=V.fia.w,qh=V.pia.h;
+  const ox=p,oy=p+.5,fx=ox+pw+g,qy=oy+ph+g+.5;
+  const W=fx+fw+p,Hh=qy+qh+p+.2;
+  let o=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Tavola con ${show.length} viste ortogonali">`;
+  const ref=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ref)" stroke-width=".025" stroke-dasharray=".08 .08"/>`;
+  for(const x of [0,pw])o+=ref(ox+x,oy+ph,ox+x,qy);
+  for(const y of [0,ph])o+=ref(ox+pw,oy+y,fx,oy+y);
+  const box=(k,x,y,w,hh)=>{
+    const r=G.ruoli[k];
+    let s=`<text x="${x}" y="${y-.2}" font-size=".36" font-weight="800" fill="${r.col}" font-family="Nunito Sans,sans-serif">${r.nome.toUpperCase()}</text>`;
+    if(show.includes(k))return s+lines(V[k],x,y);
+    return s+`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx=".15" fill="none" stroke="${r.col}" stroke-width=".04" stroke-dasharray=".15 .12" opacity=".7"/><text x="${x+w/2}" y="${y+hh/2+.3}" text-anchor="middle" font-size="${Math.min(w,hh)*.6}" font-weight="800" fill="${r.col}" opacity=".5" font-family="Baloo 2,sans-serif">?</text>`;
+  };
+  o+=box('pro',ox,oy,pw,ph)+box('fia',fx,oy,fw,ph)+box('pia',ox,qy,pw,qh);
+  return o+'</svg>';
+}
+/* assonometria isometrica a cubetti, vista da davanti-sinistra-alto */
+const PAL=[['#ffd27a','#f29b38','#c4651c'],['#9fb5ff','#5b78e6','#3a4fae']];
+function iso(h,pal=0,lab){
+  const {W,D}=dims(h),c=.866,s=.5,P=(X,Y,Z)=>[(X-Y)*c,-(X+Y)*s-Z];
+  const cubes=[];for(let y=0;y<D;y++)for(let x=0;x<W;x++)for(let z=0;z<hAt(h,x,y);z++)cubes.push([x,y,z]);
+  cubes.sort((a,b)=>(b[0]+b[1])-(a[0]+a[1])||a[2]-b[2]);
+  const [top,fr,lf]=PAL[pal];const poly=(pts,f)=>`<polygon points="${pts.map(p=>P(...p).map(n=>n.toFixed(3)).join(',')).join(' ')}" fill="${f}" stroke="#1b2140" stroke-width=".045" stroke-linejoin="round"/>`;
+  let body='';
+  /* base di riferimento */
+  body+=`<polygon points="${[[0,0],[W,0],[W,D],[0,D]].map(([x,y])=>P(x,y,0).map(n=>n.toFixed(3)).join(',')).join(' ')}" fill="var(--line)" opacity=".5"/>`;
+  const fx=P(W/2,0,0);body+=`<text x="${fx[0]-.15}" y="${fx[1]+.5}" font-size=".34" font-weight="800" fill="var(--soft)" text-anchor="middle" font-family="Nunito Sans,sans-serif">fronte</text>`;
+  for(const [x,y,z] of cubes){
+    body+=poly([[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]],top)+poly([[x,y,z],[x+1,y,z],[x+1,y,z+1],[x,y,z+1]],fr)+poly([[x,y,z],[x,y+1,z],[x,y+1,z+1],[x,y,z+1]],lf);
+  }
+  const Hm=3,minx=-D*c-.12,maxx=W*c+.12,miny=-(W+D)*s-Hm-.12,maxy=.62;
+  return `<svg viewBox="${minx} ${miny} ${maxx-minx} ${maxy-miny}" role="img" aria-label="${esc(lab||'pezzo in assonometria')}">${body}</svg>`;
+}
+
+/* ===== GENERAZIONE DEI PEZZI ===== */
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R=Math.random;
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clone=h=>h.map(r=>r.slice());
+const vuota=L=>Array.from({length:L.D},()=>Array(L.W).fill(0));
+function connesso(h){
+  const cells=[];h.forEach((r,i)=>r.forEach((v,j)=>v>0&&cells.push(i+','+j)));
+  if(!cells.length)return false;const seen=new Set([cells[0]]),st=[cells[0]];
+  while(st.length){const [i,j]=st.pop().split(',').map(Number);for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=(i+di)+','+(j+dj);if(h[i+di]?.[j+dj]>0&&!seen.has(k)){seen.add(k);st.push(k)}}}
+  return seen.size===cells.length;
+}
+function genera(L){
+  for(let t=0;t<500;t++){
+    const h=vuota(L),n=ri(L.celle[0],L.celle[1]);let cur=[[ri(0,L.D-1),ri(0,L.W-1)]];h[cur[0][0]][cur[0][1]]=1;
+    while(cur.length<n){const [i,j]=cur[ri(0,cur.length-1)];const [di,dj]=[[1,0],[-1,0],[0,1],[0,-1]][ri(0,3)];const a=i+di,b=j+dj;if(a>=0&&a<L.D&&b>=0&&b<L.W&&!h[a][b]){h[a][b]=1;cur.push([a,b])}}
+    cur.forEach(([i,j])=>h[i][j]=ri(1,L.H));
+    const vals=new Set(h.flat().filter(Boolean));
+    if(vals.size>=2&&vals.has(L.H))return h;
+  }
+  return clone(G.pezzi[0].h);
+}
+function muta(h,L){
+  const g=clone(h),ops=ri(1,R()<.7?1:2);
+  for(let o=0;o<ops;o++){
+    const i=ri(0,L.D-1),j=ri(0,L.W-1);
+    if(g[i][j]>0){g[i][j]=Math.max(0,Math.min(L.H,g[i][j]+(R()<.5?-1:1)))}
+    else if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>g[i+a]?.[j+b]>0))g[i][j]=ri(1,L.H);
+  }
+  return g;
+}
+function candidati(h,L,n){
+  const out=[h],sigs=new Set([firma(h)]);
+  for(let t=0;t<3000&&out.length<n;t++){
+    const base=R()<.75?h:out[ri(0,out.length-1)],g=muta(base,L),f=firma(g);
+    if(!connesso(g)||sigs.has(f))continue;sigs.add(f);out.push(g);
+  }
+  return out;
+}
+
+/* ===== PARTITA DA SOLI ===== */
+const $=id=>document.getElementById(id);
+const HEART=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z" fill="${on?'#ef5b3a':'none'}" stroke="#fff" stroke-width="2"/></svg>`;
+let S,Q;
+function preparaRound(){
+  const [tipo,li]=G.round[S.r],L=G.livelli[li],h=genera(L);
+  Object.assign(S,{tipo,li,target:h,fase:'gioca',esito:null,sel:null,out:[],tent:0,ultimo:null});
+  if(tipo==='ric'){
+    const c=shuf(candidati(h,L,L.cand));S.cand=c;S.giusto=c.findIndex(x=>firma(x)===firma(h));
+    S.viste=[KINDS[ri(0,2)]];
+  }else{S.build=vuota(L);S.viste=KINDS.slice()}
+}
+function nuova(){S={r:0,punti:0,vite:G.vite,log:[]};preparaRound();salva();disegna()}
+function stats(){
+  if(!S)return;
+  $('stats').innerHTML=`<div>Round<b>${Math.min(S.r+1,G.round.length)}/${G.round.length}</b></div><div>Punti<b>${S.punti}</b></div><div><span class="lives" aria-label="${S.vite} vite">${Array.from({length:G.vite},(_,i)=>HEART(i<S.vite)).join('')}</span></div>`;
+}
+function confronta(a,b){const A=viste(a),B=viste(b);return Object.fromEntries(KINDS.map(k=>[k,A[k].sig===B[k].sig]))}
+function scegli(){
+  const ok=S.sel===S.giusto,pt=ok?G.puntiRic[S.viste.length-1]:0;
+  if(!ok)S.vite--;S.punti+=pt;
+  S.esito={ok,pt,diff:ok?null:confronta(S.cand[S.sel],S.target)};
+  S.log.push({txt:`${G.livelli[S.li].nome} · riconosci con ${S.viste.length} ${S.viste.length===1?'vista':'viste'}`,pt});
+  S.fase='esito';salva();disegna();
+}
+function collauda(){
+  const c=confronta(S.build,S.target),ok=KINDS.every(k=>c[k]);S.tent++;S.ultimo=c;
+  if(ok||S.tent>=3){
+    const pt=ok?G.puntiCos[S.tent-1]:0;if(!ok)S.vite--;S.punti+=pt;
+    S.esito={ok,pt,diff:c};S.log.push({txt:`${G.livelli[S.li].nome} · costruisci (${S.tent} ${S.tent===1?'collaudo':'collaudi'})`,pt});S.fase='esito';
+  }
+  salva();disegna();
+}
+function avanti(){S.r++;if(S.vite<=0||S.r>=G.round.length){S.fase='fine'}else preparaRound();salva();disegna()}
+
+function gridHTML(h,L,id){
+  return `<div><div class="grid" id="${id}" style="grid-template-columns:repeat(${L.W},52px)" aria-label="Base del pezzo vista dall'alto: tocca una casella per alzare la colonna">${h.map((r,i)=>r.map((v,j)=>`<button data-i="${i}" data-j="${j}" data-h="${v}" style="${v?`background:hsl(${222-v*12} 62% ${62-v*10}%)`:''}" aria-label="riga ${i+1}, colonna ${j+1}: ${v} cubetti">${v||'·'}</button>`).join('')).join('')}</div><div class="gl" style="width:${L.W*56}px">▲ retro · fronte ▼</div></div>`;
+}
+function bindGrid(id,h,L,after){
+  $(id)?.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j;h[i][j]=(h[i][j]+1)%(L.H+1);after()});
+}
+const nomeV=k=>G.ruoli[k].nome.toLowerCase();
+function diffTxt(d){
+  const no=KINDS.filter(k=>!d[k]),si=KINDS.filter(k=>d[k]);
+  if(!no.length)return 'Tutte e tre le viste corrispondono.';
+  return (si.length?`${si.map(nomeV).join(' e ')}: uguali. `:'')+`${no.map(nomeV).join(' e ')}: ${no.length>1?'diversi':'diverso'}.`;
+}
+function disegna(){
+  stats();const el=$('gioca');
+  if(S.fase==='fine'){
+    const max=G.round.length*3;
+    el.innerHTML=`<div class="end"><div class="panel"><div class="muted">${S.vite<=0?'Vite finite: partita chiusa.':'Partita completata.'}</div><div class="big">${S.punti} <span style="font-size:24px;color:var(--soft)">su ${max}</span></div><p>Nei round <b>riconosci</b> valgono 3 punti se basta una vista, 2 con due viste, 1 con tutte e tre. Nei round <b>costruisci</b> valgono 3 punti se il primo collaudo passa, poi 2 e 1.</p><div class="row"><button class="b p" id="again">Nuova partita</button></div></div>
+    <h3>I tuoi round</h3><div class="log">${S.log.map(l=>`<div><span>${esc(l.txt)}</span><b>+${l.pt}</b></div>`).join('')}</div></div>`;
+    $('again').onclick=nuova;return;
+  }
+  const L=G.livelli[S.li];let left='',right='';
+  if(S.tipo==='ric'){
+    left=`<div class="panel"><div class="kick">Round ${S.r+1} · ${L.nome} · Riconosci</div><h3>Quale pezzo è disegnato in queste viste?</h3><div class="sheetview">${tavola(S.target,S.fase==='esito'?KINDS:S.viste)}</div>
+      ${S.fase==='gioca'?`<div class="muted">Viste usate: ${S.viste.length} di 3. Se scegli adesso e indovini prendi ${G.puntiRic[S.viste.length-1]} punti.</div><div class="vbtns">${KINDS.filter(k=>!S.viste.includes(k)).map(k=>`<button class="vb" data-v="${k}" style="color:${G.ruoli[k].col}">Mostra ${k==='pia'?'la':'il'} ${nomeV(k)} (−1 punto)</button>`).join('')}</div>`:''}</div>`;
+    const cands=S.cand.map((c,i)=>`<button class="cand ${S.out.includes(i)?'out':''} ${S.fase==='esito'&&i===S.giusto?'good':''}" data-i="${i}" aria-pressed="${S.sel===i}" aria-label="Candidato ${i+1}">${iso(c,i===S.sel?0:1)}<span class="n">${i+1}</span></button>`).join('');
+    if(S.fase==='gioca'){
+      right=`<div class="panel"><h3>I candidati</h3><p class="muted">Tocca un pezzo per selezionarlo. Puoi escludere quelli che non tornano con le viste: è gratis.</p><div class="cands">${cands}</div>
+      <div class="row"><button class="b p" id="ok" ${S.sel===null?'disabled':''}>È questo</button><button class="b" id="ex" ${S.sel===null?'disabled':''}>${S.sel!==null&&S.out.includes(S.sel)?'Riammetti':'Escludi'}</button></div></div>`;
+    }else{
+      const e=S.esito;
+      right=`<div class="panel"><div class="res ${e.ok?'':'x'}"><h4>${e.ok?`Giusto: +${e.pt} punti`:`Non è il pezzo giusto: perdi una vita`}</h4><div>${e.ok?`L'hai riconosciuto con ${S.viste.length} ${S.viste.length===1?'vista':'viste'}.`:`Il pezzo giusto è il numero ${S.giusto+1}. Confronta il tuo con le viste: ${diffTxt(e.diff)}`}</div></div>
+      <div class="cands">${cands}</div>
+      ${e.ok?'':`<p class="muted">Ecco le viste del pezzo che hai scelto: cerca la linea che non torna.</p><div class="sheetview">${tavola(S.cand[S.sel])}</div>`}
+      <div class="row"><button class="b p" id="next">${S.r+1>=G.round.length||S.vite<=0?'Vedi il risultato':'Prossimo round'}</button></div></div>`;
+    }
+  }else{
+    left=`<div class="panel"><div class="kick">Round ${S.r+1} · ${L.nome} · Costruisci</div><h3>Monta il pezzo che corrisponde a queste viste</h3><div class="sheetview">${tavola(S.target)}</div><p class="muted">Metodo europeo: il prospetto in alto a sinistra, la pianta sotto, il fianco (vista da sinistra) a destra. Le linee tratteggiate sono spigoli nascosti.</p></div>`;
+    const fb=S.ultimo&&S.fase==='gioca'?`<div class="res r"><h4>Collaudo ${S.tent} di 3: non ancora</h4><div class="checks">${KINDS.map(k=>`<span class="chk ${S.ultimo[k]?'':'no'}">${G.ruoli[k].nome} ${S.ultimo[k]?'✓':'✗'}</span>`).join('')}</div><p class="muted" style="margin:6px 0 0">Controlla le corrispondenze: ogni spigolo di una vista deve ritrovarsi nelle altre.</p></div>`:'';
+    if(S.fase==='gioca'){
+      right=`<div class="panel"><h3>La tua costruzione</h3><p class="muted">Ogni casella è una colonna di cubetti: toccala per aggiungerne uno (arriva a ${L.H}, poi torna a zero).</p>
+      <div class="build">${gridHTML(S.build,L,'bg')}<div class="iso">${iso(S.build,0,'la tua costruzione')}</div></div>
+      ${fb}<div class="row"><button class="b p" id="col">Collauda (${3-S.tent} ${3-S.tent===1?'rimasto':'rimasti'})</button><button class="b" id="clr">Svuota</button></div></div>`;
+    }else{
+      const e=S.esito;
+      right=`<div class="panel"><div class="res ${e.ok?'':'x'}"><h4>${e.ok?`Collaudo superato: +${e.pt} punti`:'Tre collaudi falliti: perdi una vita'}</h4><div>${e.ok?'Il tuo pezzo ha le stesse tre viste del pezzo misterioso.':diffTxt(e.diff)}</div></div>
+      <div class="build"><div><div class="kick">Il tuo pezzo</div><div class="iso">${iso(S.build,0)}</div></div><div><div class="kick">Il pezzo misterioso</div><div class="iso">${iso(S.target,1)}</div></div></div>
+      ${e.ok?'':`<p class="muted">Le viste del tuo pezzo:</p><div class="sheetview">${tavola(S.build)}</div>`}
+      <div class="row"><button class="b p" id="next">${S.r+1>=G.round.length||S.vite<=0?'Vedi il risultato':'Prossimo round'}</button></div></div>`;
+    }
+  }
+  el.innerHTML=`<div class="arena">${left}${right}</div>`;
+  el.querySelectorAll('.vb').forEach(b=>b.onclick=()=>{S.viste.push(b.dataset.v);salva();disegna()});
+  if(S.fase==='gioca')el.querySelectorAll('.cand').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.i;salva();disegna()});
+  const ok=$('ok');if(ok)ok.onclick=scegli;
+  const ex=$('ex');if(ex)ex.onclick=()=>{const i=S.sel;S.out=S.out.includes(i)?S.out.filter(x=>x!==i):[...S.out,i];S.sel=null;salva();disegna()};
+  bindGrid('bg',S.build,L,()=>{salva();disegna()});
+  const col=$('col');if(col)col.onclick=collauda;
+  const clr=$('clr');if(clr)clr.onclick=()=>{S.build=vuota(L);salva();disegna()};
+  const nx=$('next');if(nx){nx.onclick=avanti;nx.focus({preventScroll:true})}
+}
+
+/* ===== SQUADRA SU UN DISPOSITIVO ===== */
+let timer=null,peekT=null;
+function nuovaSquadra(li){const L=G.livelli[li];Q={li,target:genera(L),build:vuota(L),tent:0,ultimo:null,fine:false,t0:Date.now(),peek:null};salva();squadra()}
+function squadra(){
+  const el=$('squadra');
+  if(!Q){
+    el.innerHTML=`<div class="prose"><h2>Squadra su un dispositivo</h2><p>Per 3 o 4 giocatori attorno a un tablet o alla LIM. Ognuno ha una sola vista del pezzo misterioso e la guarda di nascosto. Il costruttore non vede nessuna vista: monta il pezzo seguendo solo quello che gli dicono gli altri. Con 3 giocatori costruisce chi ha la pianta.</p><p>Si può parlare solo con il linguaggio del disegno tecnico: niente mani, niente indicare lo schermo.</p><div class="row">${G.livelli.map((L,i)=>`<button class="b ${i?'':'p'}" data-l="${i}">Inizia: ${L.nome}</button>`).join('')}</div></div>`;
+    el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>nuovaSquadra(+b.dataset.l));return;
+  }
+  const L=G.livelli[Q.li],V=viste(Q.target);
+  const role=k=>{const r=G.ruoli[k],open=Q.peek===k||Q.fine;
+    return `<div class="role" style="border-color:${r.col}"><div class="row" style="justify-content:space-between"><h3 style="color:${r.col}">${r.nome}</h3><span class="muted">${r.chi}</span></div>
+    <div class="peek">${open?unaVista(V[k]):`<span class="muted">Vista coperta</span>`}</div>
+    ${Q.fine?'':`<button class="b" data-peek="${k}" style="border-color:${r.col}">${Q.peek===k?'Copri':'Guarda di nascosto (5 s)'}</button>`}
+    <div class="muted">Mostra ${r.mostra}. Frasi utili:</div><ul>${r.parole.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`};
+  const sec=Math.floor(((Q.fine||Date.now())-Q.t0)/1000);
+  const cos=G.ruoli.cos;
+  el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><div class="kick">${L.nome} · squadra</div><h2 style="font-size:28px">Il pezzo misterioso</h2></div><div class="row"><span class="big" style="font-size:36px" id="clock">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span><button class="b" id="qnew">Nuovo pezzo</button><button class="b" id="qlv">Cambia livello</button></div></div>
+  <div class="roles">${KINDS.map(role).join('')}</div>
+  <div class="panel" style="margin-top:16px;border-color:${cos.col}"><div class="row" style="justify-content:space-between"><h3 style="color:${cos.col}">Costruttore</h3><span class="muted">${cos.chi}: chiede e monta</span></div>
+    <div class="build">${gridHTML(Q.build,L,'qg')}<div class="iso">${iso(Q.build,0,'costruzione della squadra')}</div></div>
+    ${Q.ultimo&&!Q.fine?`<div class="res r"><h4>Collaudo ${Q.tent} di 3: non ancora</h4><div class="checks">${KINDS.map(k=>`<span class="chk ${Q.ultimo[k]?'':'no'}">${G.ruoli[k].nome} ${Q.ultimo[k]?'✓':'✗'}</span>`).join('')}</div><p class="muted" style="margin:6px 0 0">Chi ha una vista con la ✗ deve rispiegarla meglio.</p></div>`:''}
+    ${Q.fine?`<div class="res ${Q.ok?'':'x'}"><h4>${Q.ok?`Pezzo collaudato in ${Math.floor(sec/60)} min ${sec%60} s con ${Q.tent} ${Q.tent===1?'collaudo':'collaudi'}`:'Tre collaudi falliti'}</h4><div>${Q.ok?'Le tre viste del vostro pezzo sono uguali a quelle del pezzo misterioso.':diffTxt(Q.ultimo)}</div></div><div class="build"><div><div class="kick">Il vostro pezzo</div><div class="iso">${iso(Q.build,0)}</div></div><div><div class="kick">Il pezzo misterioso</div><div class="iso">${iso(Q.target,1)}</div></div></div><div class="sheetview">${tavola(Q.target)}</div>`
+      :`<div class="row"><button class="b p" id="qcol">Collauda (${3-Q.tent} ${3-Q.tent===1?'rimasto':'rimasti'})</button><button class="b" id="qclr">Svuota</button></div>`}
+  </div>`;
+  el.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>{const k=b.dataset.peek;clearTimeout(peekT);Q.peek=Q.peek===k?null:k;if(Q.peek)peekT=setTimeout(()=>{Q.peek=null;squadra()},5000);squadra()});
+  bindGrid('qg',Q.build,L,()=>{salva();squadra()});
+  const qc=$('qcol');if(qc)qc.onclick=()=>{const c=confronta(Q.build,Q.target),ok=KINDS.every(k=>c[k]);Q.tent++;Q.ultimo=c;if(ok||Q.tent>=3){Q.fine=Date.now();Q.ok=ok;Q.peek=null}salva();squadra()};
+  const qx=$('qclr');if(qx)qx.onclick=()=>{Q.build=vuota(L);salva();squadra()};
+  $('qnew').onclick=()=>nuovaSquadra(Q.li);
+  $('qlv').onclick=()=>{Q=null;salva();squadra()};
+  clearInterval(timer);if(!Q.fine)timer=setInterval(()=>{const c=$('clock');if(!c||!Q||Q.fine)return clearInterval(timer);const s=Math.floor((Date.now()-Q.t0)/1000);c.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
+}
+
+/* ===== CARTE DA STAMPARE E REGOLE ===== */
+function stampaCandidati(p){/* candidati fissi per ogni pezzo: stesso seme, stesse carte */
+  const prev=R;R=rng(p.id.charCodeAt(0)*7919);const L=G.livelli[p.liv];
+  const c=shuf(candidati(p.h,L,6));R=prev;return {c,giusto:c.findIndex(x=>firma(x)===firma(p.h))+1};
+}
+const CAND=Object.fromEntries(G.pezzi.map(p=>[p.id,stampaCandidati(p)]));
+function carte(){
+  const tag=(t,c)=>`<span class="t" style="background:${c}">${t}</span>`;
+  const out=[];
+  for(const p of G.pezzi){
+    const V=viste(p.h);
+    for(const k of KINDS){const r=G.ruoli[k];out.push(`<div class="pc">${tag(r.nome,r.col)}<h3>Pezzo ${p.id}</h3>${unaVista(V[k])}<p>${r.chi[0].toUpperCase()+r.chi.slice(1)}: mostra ${r.mostra}. Descrivila senza farla vedere.</p><p class="muted" style="margin-top:auto">${G.livelli[p.liv].nome}</p></div>`)}
+    out.push(`<div class="pc">${tag('Collaudatore','#22306b')}<h3>Pezzo ${p.id} · soluzione</h3>${iso(p.h,1)}<div class="row" style="align-items:start;gap:12px"><div class="hm" style="grid-template-columns:repeat(${p.h[0].length},26px)">${p.h.flat().map(v=>`<span>${v||''}</span>`).join('')}</div><p>Numero di cubetti per colonna. In alto il retro, in basso il fronte. Candidato giusto: <b>${CAND[p.id].giusto}</b>.</p></div></div>`);
+    out.push(`<div class="pc wide">${tag('Candidati','#525b78')}<h3>Pezzo ${p.id}: quale di questi?</h3><div class="cs">${CAND[p.id].c.map((c,i)=>`<div>${i+1}${iso(c,1)}</div>`).join('')}</div></div>`);
+  }
+  for(const k of [...KINDS,'cos']){const r=G.ruoli[k];out.push(`<div class="pc">${tag('Glossario','#525b78')}<h3 style="color:${r.col}">${r.nome}</h3><p><b>${r.chi[0].toUpperCase()+r.chi.slice(1)}</b>. Mostra ${r.mostra}.</p><ul style="margin:0;padding-left:18px;font-size:14px">${r.parole.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`)}
+  $('sheet').innerHTML=out.join('');
+}
+function regole(){
+  const cub=h=>h.flat().reduce((a,b)=>a+b,0);
+  $('rules').innerHTML=`<h2>Regole per la classe</h2>
+  <p><b>Giocatori:</b> gruppi da 4 (prospetto, pianta, fianco, costruttore). Con 3 giocatori costruisce chi ha la pianta. <b>Durata:</b> 10-15 minuti a pezzo. <b>Materiale:</b> le carte di un pezzo e 10-16 cubetti a incastro per gruppo, oppure il foglio dei candidati.</p>
+  <h3>Preparazione</h3><p>Il docente distribuisce le tre carte vista di un pezzo, coperte, una per giocatore. Tiene per sé la carta collaudatore. Il costruttore riceve i cubetti e non vede nessuna carta.</p>
+  <h3>Svolgimento</h3><ol>
+  <li>Ognuno studia la sua vista in silenzio per un minuto.</li>
+  <li>A turno, ogni giocatore descrive la sua vista con le parole del glossario. Non si mostrano le carte e non si usano le mani.</li>
+  <li>Il costruttore fa domande e monta il pezzo sul banco, con il fronte rivolto verso il prospetto.</li>
+  <li>Quando la squadra è pronta chiama il docente per il collaudo. Il docente dice solo quali viste tornano e quali no.</li>
+  <li>Dopo il collaudo superato, tutti girano le carte e verificano insieme le corrispondenze tra le viste.</li></ol>
+  <h3>Punteggio</h3><p>3 punti se il primo collaudo passa, 2 al secondo, 1 al terzo. +1 se la squadra finisce entro 8 minuti. Dopo tre collaudi falliti si girano le carte e si cerca insieme l'errore: è la parte più utile del gioco.</p>
+  <h3>Versione senza cubetti</h3><p>Al posto dei cubetti il costruttore ha il foglio dei candidati e deve indicare il numero giusto. Un solo tentativo: 3 punti.</p>
+  <h3>Soluzioni</h3>
+  <div class="scroll"><table><thead><tr><th>Pezzo</th><th>Livello</th><th>Cubetti</th><th>Candidato giusto</th></tr></thead><tbody>${G.pezzi.map(p=>`<tr><td>Pezzo ${p.id}</td><td>${G.livelli[p.liv].nome}</td><td>${cub(p.h)}</td><td>${CAND[p.id].giusto}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Livelli</h3><p>Livello 1: base 3×3, colonne fino a 2 cubetti. Livello 2: colonne fino a 3, compaiono più spigoli nascosti. Livello 3: base 4×3. Livello successivo da progettare: pezzi con fori e una vista sostituita da una sezione.</p>
+  <h3>Perché funziona</h3><p>Nessuno ha da solo l'informazione per ricostruire il pezzo: serve la corrispondenza tra le tre viste, che è il cuore della MC. Il collaudo, che dice solo quale vista non torna, obbliga a controllare la coerenza prima di chiudere il lavoro.</p>
+  <h3>Per riusare il motore</h3><p>Il gioco legge livelli, ruoli, glossario e pezzi da un unico oggetto. Le viste, i candidati e il collaudo si calcolano dalle mappe delle altezze. Per la MC sull'assonometria (MC-DIS-2-02) basta invertire il compito: si mostrano le viste e si chiede l'assonometria.</p>`;
+}
+
+/* ===== VISTE E STATO ===== */
+function salva(){window.claude?.hot?.snapshot?.(()=>({S,Q}))}
+const TABS=['gioca','squadra','carte','regole'];
+function vistaTab(){
+  const v=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'gioca';
+  for(const k of TABS){$(k).hidden=k!==v;const a=$('t-'+k);a.removeAttribute('aria-current');if(k===v)a.setAttribute('aria-current','page')}
+  $('stats').style.visibility=v==='gioca'?'visible':'hidden';
+}
+addEventListener('hashchange',vistaTab);
+function start(d){
+  carte();regole();vistaTab();
+  Q=d&&d.Q&&Array.isArray(d.Q.build)?d.Q:null;if(Q)Q.peek=null;squadra();
+  if(d&&d.S&&d.S.fase){S=d.S;disegna()}else nuova();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

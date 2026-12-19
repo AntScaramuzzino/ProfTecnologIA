@@ -24,9 +24,21 @@ export interface Versione {
   novita: Novita[];
 }
 
-export const VERSIONE_ATTUALE = "0.5";
+export const VERSIONE_ATTUALE = "0.6";
 
 export const VERSIONI: Versione[] = [
+  {
+    numero: "0.6",
+    nome: "Giochi",
+    date: "19 dicembre 2026",
+    novita: [
+      { testo: "**Nuova sezione Giochi**: una micro-competenza diventa una partita, da soli sul dispositivo, in squadra alla LIM o in classe con le carte da stampare.", href: "/giochi/" },
+      { testo: "**Il nemico invisibile** (MC-ALI-2-02): difendi gli alimenti da batteri, muffe, enzimi e ossigeno con la tecnica di conservazione giusta. Con carte e regole da stampare.", href: "/giochi/nemico-invisibile/" },
+      { testo: "**Il pezzo misterioso** (MC-DIS-2-01): ognuno vede una sola vista e la squadra ricostruisce il pezzo con prospetto, pianta e fianco. Con carte e regole da stampare.", href: "/giochi/pezzo-misterioso/" },
+      { testo: "**Rete in equilibrio** (MC-ENE-3-06): guida per una giornata la rete elettrica di una città piena di rinnovabili, senza blackout.", href: "/giochi/rete-in-equilibrio/" },
+      { testo: "Ogni gioco ha una **scheda con la guida d'uso** per il docente. I giochi sono anche nella pagina Laboratori e nella scheda SPERIMENTA della lezione.", href: "/laboratori/#giochi" },
+    ],
+  },
   {
     numero: "0.5",
     nome: "Disegno, GeoGebra e strumenti per la classe",

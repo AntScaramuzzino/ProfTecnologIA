@@ -7,6 +7,7 @@ import { COSTRUZIONI_GEOGEBRA, MC_COSTRUZIONI } from "@/lib/geogebra-costruzioni
 import { MC_PROIEZIONI, TAVOLE_PO_PRONTE } from "@/lib/geogebra-proiezioni";
 import { MC_ASSONOMETRIE, MC_MONOMETRICA, TAVOLE_ASS_PRONTE } from "@/lib/geogebra-assonometrie";
 import { MC_OFFICINA, OFFICINA_MOTIVI, officinaSrc } from "@/lib/officina-motivi";
+import { GIOCHI, giocoCopertina, giocoSrc } from "@/lib/giochi";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/laboratori/" },
@@ -78,7 +79,11 @@ export default function LaboratoriPage() {
             <a href="#esplorazioni" className="font-bold text-teal-800 underline underline-offset-4">
               esplorazioni immersive
             </a>
-            : impianti da guardare dentro, un dettaglio dopo l'altro.
+            : impianti da guardare dentro, un dettaglio dopo l'altro. Poi ci sono i{" "}
+            <a href="#giochi" className="font-bold text-teal-800 underline underline-offset-4">
+              giochi
+            </a>
+            : partite da soli, in squadra o con le carte, ognuna con la sua guida d'uso.
           </p>
         </div>
 
@@ -88,6 +93,7 @@ export default function LaboratoriPage() {
             ["#classe-2", "Classe 2ª"],
             ["#classe-3", "Classe 3ª"],
             ["#esplorazioni", "Esplorazioni"],
+            ["#giochi", "Giochi"],
             ["#altri-strumenti", "Disegno e GeoGebra"],
           ].map(([href, label]) => (
             <a
@@ -293,6 +299,60 @@ export default function LaboratoriPage() {
                       </a>
                       <Link href={`/mc/${e.mcId}#osserva`} className="text-slate-600 underline underline-offset-4">
                         MC collegata →
+                      </Link>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="mt-12 scroll-mt-32" id="giochi" aria-labelledby="giochi-titolo">
+          <h2 id="giochi-titolo" className="text-2xl font-black tracking-tight text-slate-950">
+            Giochi <span className="text-base font-bold text-slate-600">· {GIOCHI.length} giochi</span>
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
+            Una micro-competenza diventa una partita: da soli sul dispositivo, in squadra alla LIM o in classe con le
+            carte da stampare. Ogni gioco ha la sua scheda con la guida d'uso per il docente.{" "}
+            <Link href="/giochi" className="font-bold text-teal-800 underline underline-offset-4">
+              Tutti i giochi
+            </Link>
+          </p>
+          <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {GIOCHI.map((g) => {
+              const color = AREA_COLOR[g.area] ?? "#00695C";
+              const src = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${giocoSrc(g)}`;
+              return (
+                <li
+                  key={g.slug}
+                  className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+                  style={{ borderTopColor: color, borderTopWidth: 4 }}
+                >
+                  {/* L'immagine è un secondo accesso al gioco: il link con il nome è sotto */}
+                  <a href={src} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+                    <img
+                      src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${giocoCopertina(g)}`}
+                      alt=""
+                      width={960}
+                      height={540}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-video w-full object-cover"
+                    />
+                  </a>
+                  <div className="flex flex-1 flex-col gap-2 p-4">
+                    <p className="font-mono text-xs font-black uppercase tracking-widest" style={{ color }}>
+                      {g.mcId} · Gioco · Classe {g.classe}ª
+                    </p>
+                    <h3 className="text-lg font-black leading-snug tracking-tight text-slate-950">{g.titolo}</h3>
+                    <p className="text-sm leading-6 text-slate-700">{g.pitch}</p>
+                    <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
+                      <a href={src} target="_blank" rel="noopener noreferrer" className="text-teal-800 underline underline-offset-4">
+                        Gioca ↗
+                      </a>
+                      <Link href={`/giochi/${g.slug}`} className="text-slate-600 underline underline-offset-4">
+                        Scheda e guida →
                       </Link>
                     </div>
                   </div>
