@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Casa passiva (MC-AMB-2-04) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa passiva</title>
+<meta name="claude:search" content="Gioco didattico di architettura bioclimatica per la scuola media (MC-AMB-2-04). Meccanica Sandbox di progetto: progetti una casa per un committente (Torino, Palermo, Roma) scegliendo orientamento, finestre per lato, isolamento, vetri, schermature, tetto verde e massa termica. Il collaudo simula i dodici mesi e dà un punteggio su inverno, estate, luce naturale e costo; prima di ogni modifica scrivi che cosa cambi e perché. Da soli o in classe a squadre con collaudo proiettato.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5ef,#0e1411);--ink:light-dark(#18231d,#e8efe9);--soft:light-dark(#56655b,#a3b3a8);
+--band:light-dark(#1f3b33,#14271f);--bandink:#fff;--card:light-dark(#fff,#16211b);--line:light-dark(#d9e0d6,#2c3c33);
+--acc:light-dark(#1f7a5a,#5fd2a2);--sun:#f2a93b;--cold:light-dark(#2f76c0,#79b4ff);--hot:light-dark(#d8512f,#ff8a6a);
+--leaf:#4a9a3c;--ok:light-dark(#1a8a57,#5fd29a);--bad:light-dark(#c2362b,#ff7f73);--gold:#e7a91a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--band);color:var(--bandink);padding-top:18px;background-image:radial-gradient(circle at 90% 10%,rgba(242,169,59,.45),transparent 28%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:#ffc56b}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.intro ol{padding-left:20px;margin:0}.intro li{margin:6px 0}
+.hero{border-radius:20px;overflow:hidden}.hero svg{display:block;width:100%;height:auto}
+/* committenti */
+.clients{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.cl{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.cl:hover,.cl:focus-visible{border-color:var(--acc)}
+.cl .pic{height:110px;border-radius:12px;overflow:hidden}.cl .pic svg{width:100%;height:100%;display:block}
+.cl h3{font-size:22px}
+.wbar{display:grid;grid-template-columns:70px minmax(0,1fr) 30px;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.wbar i{height:8px;border-radius:9px;background:var(--line);overflow:hidden;display:block}.wbar i b{display:block;height:100%;border-radius:9px}
+.done-badge{font-size:13px;font-weight:800;color:var(--ok)}
+/* progetto */
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:920px){.arena{grid-template-columns:minmax(0,1fr)}}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px}
+@media(max-width:560px){.views{grid-template-columns:minmax(0,1fr)}}
+.view{background:light-dark(#eef4f8,#13202a);border-radius:14px;overflow:hidden}
+.view svg{display:block;width:100%;height:auto}
+.vt{font-size:12px;font-weight:800;color:var(--soft);padding:6px 10px 0;text-transform:uppercase;letter-spacing:.04em}
+.grp{display:grid;gap:6px}
+.grp>.lab{display:flex;gap:8px;align-items:center;font-weight:800}.grp>.lab svg{width:24px;height:24px;color:var(--acc)}
+.grp>.lab .muted{font-weight:700;margin-left:auto}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{font:inherit;font-size:14px;font-weight:800;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:6px}
+.opt svg{width:22px;height:22px}
+.opt[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.opt small{font-weight:700;color:var(--soft)}
+.opt:disabled{cursor:default;opacity:.55}
+.win4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:480px){.win4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.step{border:2px solid var(--line);border-radius:12px;padding:6px;display:grid;gap:2px;text-align:center;font-weight:800;font-size:13px}
+.step .ctr{display:flex;align-items:center;justify-content:space-between;gap:2px}
+.step button{min-width:36px;min-height:36px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.step b{font-family:"Baloo 2",sans-serif;font-size:22px}
+.budget{display:grid;gap:4px}
+.bud{height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bud i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .3s}
+.bud.over i{background:var(--bad)}
+.lock{border-radius:14px;padding:12px;background:color-mix(in srgb,var(--gold) 15%,var(--card));border:2px solid var(--gold);display:grid;gap:8px}
+.lock[hidden]{display:none}
+.lock h4{font-size:18px}
+.locked .grp{opacity:.5;pointer-events:none}
+/* risultati */
+.res{display:grid;gap:12px}
+.res[hidden]{display:none}
+.score{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.score>div:nth-child(2){flex:1 1 180px}
+.big{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:56px;line-height:1}
+.crit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.crit{grid-template-columns:minmax(0,1fr)}}
+.cr{border:2px solid var(--line);border-radius:14px;padding:10px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 10px;align-items:center}
+.cr>span:first-child{grid-row:span 3;display:flex}.cr>span:first-child svg{width:40px;height:40px}.cr>*:not(:first-child){grid-column:2}
+.cr b{font-size:15px}.cr .v{font-size:13px;color:var(--soft);font-weight:700}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;border-radius:9px}
+.ape{display:flex;gap:2px;align-items:flex-end}
+.ape span{font-size:10px;font-weight:800;color:#fff;padding:1px 3px;border-radius:3px;opacity:.35}
+.ape span.on{opacity:1;transform:scale(1.25);box-shadow:0 0 0 2px var(--ink)}
+.obs{border-left:5px solid var(--sun);padding:6px 0 6px 12px;display:grid;gap:4px}
+.obs div{display:flex;gap:8px}.obs svg{width:22px;height:22px;flex:none;color:var(--sun)}
+.chart svg{width:100%;height:auto;display:block}
+.fb{border-radius:12px;padding:10px 12px;font-weight:700}
+.fb.si{background:color-mix(in srgb,var(--ok) 14%,var(--card));border:2px solid var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:2px solid var(--bad)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;font-size:14px;vertical-align:top}
+th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.scroll{overflow-x:auto}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:22px 0 6px}.prose li{margin:5px 0}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss .panel{gap:6px}.gloss h3{font-size:20px;display:flex;gap:8px;align-items:center}.gloss h3 svg{width:30px;height:30px;color:var(--acc)}
+/* stampa */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.pc{border:2px solid var(--c,var(--acc));border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;break-inside:avoid;background:var(--card)}
+.pc .ic{width:52px;height:52px;border-radius:12px;background:var(--c,var(--acc));color:#fff;display:grid;place-items:center}.pc .ic svg{width:36px;height:36px}
+.pc b{font-family:"Baloo 2",sans-serif;font-size:18px;line-height:1.05}
+.pc small{font-size:12px;color:var(--soft)}
+.pc .eur{font-weight:800}
+.fp{border:2px solid var(--ink);border-radius:14px;padding:12px;display:grid;gap:8px;break-inside:avoid;margin-top:10px}
+.fp table td{height:26px}
+.print-only{display:none}
+@media print{
+  header,nav,.noprint{display:none!important}
+  body{background:#fff;color:#000;--card:#fff;--line:#bbb;--bg:#fff;--soft:#444;font-size:12px}
+  main{padding:0;max-width:none}
+  .print-only{display:block}
+  .pbreak{break-before:page}
+  .sheet{grid-template-columns:repeat(4,1fr)}
+  .gloss{grid-template-columns:repeat(2,1fr)}.gloss .panel{break-inside:avoid}
+  .clients{grid-template-columns:repeat(3,1fr)}
+  table{font-size:10px}th,td{padding:3px 4px}
+}
+body.stampa section{display:block!important}
+body.stampa #gioca{display:none!important}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div><h1>Casa <span>passiva</span></h1>
+    <div class="sub">MC-AMB-2-04 · Architettura bioclimatica ed efficienza energetica degli edifici · prototipo della meccanica “Sandbox di progetto”</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Schede da stampare</a>
+    <a href="#parole" id="t-parole">Parole della casa</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden>
+  <div class="prose">
+    <div class="print-only"><h2>Casa passiva · regole per la classe</h2><p>MC-AMB-2-04 · Architettura bioclimatica ed efficienza energetica degli edifici</p></div>
+    <h2 class="noprint">In classe: studi di progettazione a confronto</h2>
+    <p>Ogni squadra è uno studio di architettura che riceve lo stesso brief. Progetta a tempo, porta il progetto al collaudo proiettato davanti a tutti e lo migliora per tre volte. Conta quanto migliora da un collaudo all’altro, non solo il risultato finale.</p>
+    <h3>Materiali</h3>
+    <ul>
+      <li>La scheda del committente e il listino dei componenti per ogni squadra (nel PDF).</li>
+      <li>La scheda progetto e la scheda revisione, una per squadra.</li>
+      <li>Questo gioco aperto sulla LIM nella modalità «Collaudo per la classe»: il docente inserisce il progetto di ogni squadra.</li>
+    </ul>
+    <h3>Come si gioca (60-90 minuti)</h3>
+    <ol>
+      <li><b>Lettura del brief, 5 minuti.</b> Le squadre leggono il committente: città e clima, budget, criteri con i loro pesi. Prima domanda: quale criterio pesa di più?</li>
+      <li><b>Progetto, 10 minuti.</b> Sulla scheda progetto la squadra sceglie orientamento, finestre per lato, isolamento, vetri, schermature, tetto e pareti, e somma i costi dal listino. Fuori budget il progetto vale zero.</li>
+      <li><b>Collaudo pubblico.</b> Il docente inserisce il progetto alla LIM e mostra il risultato: punteggio per criterio e grafico dei dodici mesi. Le altre squadre ascoltano: i collaudi degli altri sono informazioni.</li>
+      <li><b>Revisione, 5 minuti.</b> Prima di toccare il progetto la squadra scrive sulla scheda revisione che cosa vuole migliorare e perché pensa che vada male. Solo dopo cambia le scelte.</li>
+      <li>Si ripete fino a tre collaudi.</li>
+    </ol>
+    <h3>Punti</h3>
+    <p>Il punteggio del miglior collaudo, più 5 punti per ogni collaudo che migliora il precedente. Un bonus di 5 punti alla squadra la cui ipotesi di revisione, letta ad alta voce, viene confermata dal collaudo successivo.</p>
+    <h3>Da dire agli studenti</h3>
+    <ul>
+      <li>Il collaudo è un modello a punteggio: semplifica la fisica per farla vedere. Un ingegnere farebbe calcoli molto più completi. È un buon tema da discutere: che cosa il modello lascia fuori?</li>
+      <li>La scala delle classi energetiche usata nel gioco è semplificata: non è quella ufficiale dell’attestato di prestazione energetica (APE).</li>
+    </ul>
+  </div>
+</section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Schede da stampare</h2><p>Le schede dei tre committenti, il listino dei componenti con i costi, la scheda progetto e la scheda revisione. I numeri sono gli stessi della versione da soli.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Parole della casa</h2><p>Le parole della MC che si usano giocando. Usatele nella revisione: «aggiungiamo massa termica perché la casa a luglio si scalda troppo».</p></div>
+  <h2 class="print-only pbreak">Parole della casa</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+// PROTOTYPE - NOT FOR PRODUCTION · Casa passiva (MC-AMB-2-04) · motore del collaudo
+// Modello a punteggio, non un calcolo da ingegnere: bilancio termico mese per mese
+// (dispersioni per trasmissione e ventilazione contro apporti solari e interni).
+// Tutti i numeri sono nell'oggetto CASA qui sotto.
+
+const CASA = {
+  pianta: { lungo: 12, corto: 8.5, altezza: 2.8, area: 100 },   // metri, m²
+  finestra: 2.4,                 // m² per finestra
+  maxFinestre: { lungo: 4, corto: 2 },
+  orientamenti: [                // dove guarda il lato lungo principale (fronte)
+    { id: 'S', nome: 'Sud', fronte: 'S' },
+    { id: 'E', nome: 'Est', fronte: 'E' },
+    { id: 'O', nome: 'Ovest', fronte: 'O' },
+    { id: 'N', nome: 'Nord', fronte: 'N' },
+  ],
+  isolante: [
+    { cm: 0, U: 1.25, costo: 0, nome: 'Nessuno' },
+    { cm: 6, U: 0.45, costo: 6000, nome: '6 cm' },
+    { cm: 12, U: 0.26, costo: 10000, nome: '12 cm' },
+    { cm: 20, U: 0.17, costo: 15000, nome: '20 cm' },
+  ],
+  vetro: [
+    { id: 'singolo', nome: 'Singolo', U: 5.0, g: 0.85, costo: 500 },
+    { id: 'doppio', nome: 'Doppio', U: 1.5, g: 0.62, costo: 900 },
+    { id: 'triplo', nome: 'Triplo', U: 0.8, g: 0.5, costo: 1400 },
+  ],
+  // fattori sulla radiazione solare: [inverno, estate] per orientamento; luce = quota di luce che resta
+  schermature: [
+    { id: 'nessuna', nome: 'Nessuna', costo: 0, luce: 1,
+      f: { S: [1, 1], E: [1, 1], O: [1, 1], N: [1, 1] } },
+    { id: 'aggetto', nome: 'Aggetto del tetto', costo: 3000, luce: 0.93,
+      f: { S: [0.95, 0.35], E: [0.95, 0.8], O: [0.95, 0.8], N: [1, 1] } },
+    { id: 'tende', nome: 'Tende esterne', costo: 4500, luce: 0.95,
+      f: { S: [1, 0.4], E: [1, 0.4], O: [1, 0.4], N: [1, 0.6] } },
+    { id: 'frangisole', nome: 'Frangisole orientabili', costo: 9000, luce: 0.88,
+      f: { S: [0.9, 0.25], E: [0.9, 0.3], O: [0.9, 0.3], N: [1, 0.7] } },
+  ],
+  tetto: [
+    { id: 'tegole', nome: 'Tegole', costo: 0, estate: 1, U: 1 },
+    { id: 'verde', nome: 'Tetto verde', costo: 8000, estate: 0.3, U: 0.85 },
+  ],
+  massa: [
+    { id: 'leggera', nome: 'Pareti leggere', costo: 0, eta: 0.7, picchi: 1 },
+    { id: 'pesante', nome: 'Pareti massicce', costo: 5000, eta: 0.95, picchi: 0.75 },
+  ],
+  // radiazione media su parete verticale, W/m² (media sulle 24 ore), gennaio..dicembre, latitudine 45°
+  sole: {
+    S: [95, 110, 115, 105, 95, 90, 95, 105, 115, 115, 95, 85],
+    E: [35, 50, 75, 100, 120, 130, 135, 120, 90, 60, 40, 30],
+    O: [35, 50, 75, 100, 120, 130, 135, 120, 90, 60, 40, 30],
+    N: [15, 20, 30, 40, 55, 65, 60, 45, 32, 22, 15, 12],
+  },
+  pesoOvest: 1.25,               // il sole del pomeriggio arriva quando la casa è già calda
+  interni: 400,                  // W di apporti interni (persone, elettrodomestici)
+  ricambi: 0.5,                  // ricambi d'aria all'ora
+  tetto_sole: [1, 1.5, 2.5, 4, 6, 8, 9, 8, 5.5, 3, 1.5, 1], // °C in più sul tetto per il sole
+  comfort: { inverno: 20, estate: 26 },
+  // scala semplificata (non è la classe ufficiale dell'APE)
+  classi: [['A4', 15], ['A3', 25], ['A2', 35], ['A1', 45], ['B', 60], ['C', 80], ['D', 110], ['E', 150], ['F', 200], ['G', 1e9]],
+  base: { costo: 0 },
+  committenti: [
+    { id: 'torino', nome: 'Famiglia Gallo', citta: 'Torino', zona: 'E', clima: 'freddo d’inverno, estate calda',
+      brief: 'Una casa di 100 m² in collina vicino a Torino. Gli inverni sono lunghi: vogliono spendere poco di riscaldamento, ma d’estate non vogliono soffrire il caldo. Hanno 45 000 € per le scelte bioclimatiche.',
+      T: [1, 3, 8, 12, 17, 21, 23, 23, 18, 12, 6, 2], soleK: 1, budget: 45000, lat: 45.1, obiettivo: 75,
+      pesi: { inverno: 40, estate: 25, luce: 20, costo: 15 } },
+    { id: 'palermo', nome: 'Signora Russo', citta: 'Palermo', zona: 'B', clima: 'inverno mite, estate molto calda',
+      brief: 'Una casa di 100 m² vicino al mare, a Palermo. Il problema è l’estate: la signora Russo non vuole il condizionatore acceso tutto il giorno. Budget stretto: 30 000 €.',
+      T: [12, 12, 14, 16, 20, 24, 27, 27, 24, 21, 16, 13], soleK: 1.15, budget: 30000, lat: 38.1, obiettivo: 60,
+      pesi: { inverno: 15, estate: 45, luce: 15, costo: 25 } },
+    { id: 'roma', nome: 'Comune di Roma', citta: 'Roma', zona: 'D', clima: 'clima temperato',
+      brief: 'Un piccolo nido d’infanzia di 100 m². I bambini passano la giornata dentro: serve tanta luce naturale, aria fresca d’estate e consumi bassi. Il Comune ha 40 000 €.',
+      T: [8, 9, 11, 14, 18, 22, 25, 25, 21, 17, 12, 9], soleK: 1.08, budget: 40000, lat: 41.9, obiettivo: 75,
+      pesi: { inverno: 25, estate: 25, luce: 35, costo: 15 } },
+  ],
+  collaudi: 3,
+};
+
+const LATI = ['N', 'E', 'S', 'O'];
+const OPP = { N: 'S', S: 'N', E: 'O', O: 'E' };
+
+// quale lato della casa è lungo, dato l'orientamento del fronte
+function latiLunghi(orient) {
+  const f = CASA.orientamenti.find(o => o.id === orient).fronte;
+  return [f, OPP[f]];
+}
+function maxFinestre(orient, lato) {
+  return latiLunghi(orient).includes(lato) ? CASA.maxFinestre.lungo : CASA.maxFinestre.corto;
+}
+
+function progettoIniziale() {
+  return { orient: 'N', fin: { N: 2, E: 1, S: 1, O: 2 }, isolante: 0, vetro: 'singolo', schermo: 'nessuna', tetto: 'tegole', massa: 'leggera' };
+}
+
+function costo(p) {
+  const C = CASA;
+  const nf = LATI.reduce((a, l) => a + p.fin[l], 0);
+  return C.isolante[p.isolante].costo + nf * C.vetro.find(v => v.id === p.vetro).costo +
+    C.schermature.find(s => s.id === p.schermo).costo + C.tetto.find(t => t.id === p.tetto).costo +
+    C.massa.find(m => m.id === p.massa).costo;
+}
+
+function collaudo(p, cli) {
+  const C = CASA, pl = C.pianta;
+  const vet = C.vetro.find(v => v.id === p.vetro), sch = C.schermature.find(s => s.id === p.schermo);
+  const tet = C.tetto.find(t => t.id === p.tetto), mas = C.massa.find(m => m.id === p.massa);
+  const Uw = C.isolante[p.isolante].U;
+  const lunghi = latiLunghi(p.orient);
+  let Aw = 0, Aop = 0;
+  const finA = {};
+  for (const l of LATI) {
+    const len = lunghi.includes(l) ? pl.lungo : pl.corto;
+    finA[l] = Math.min(p.fin[l], maxFinestre(p.orient, l)) * C.finestra;
+    Aw += finA[l];
+    Aop += len * pl.altezza - finA[l];
+  }
+  const Uroof = Uw * tet.U;
+  const Hroof = Uroof * pl.area;
+  const Hv = 0.34 * C.ricambi * pl.area * pl.altezza;
+  const H = Uw * Aop + vet.U * Aw + Hroof + Hv + Uw * pl.area * 0.5; // + pavimento verso terreno
+  // ventilazione naturale trasversale: finestre su due lati opposti
+  const trasv = (p.fin.N > 0 && p.fin.S > 0) || (p.fin.E > 0 && p.fin.O > 0);
+  const mesi = [];
+  let risc = 0, raff = 0;
+  for (let m = 0; m < 12; m++) {
+    const Te = cli.T[m];
+    // apporti solari con le schermature alzate (inverno) e abbassate (estate)
+    const solari = est => LATI.reduce((a, l) => a + finA[l] * vet.g * C.sole[l][m] * cli.soleK * sch.f[l][est ? 1 : 0] * (l === 'O' && est ? C.pesoOvest : 1), 0);
+    const Groof = Hroof * C.tetto_sole[m] * cli.soleK * tet.estate;
+    const Gw = solari(false) + C.interni + Groof, Gs = solari(true) + C.interni + Groof;
+    const ore = 730;
+    // ventilazione naturale notturna d'estate: più forte con finestre su lati opposti e pareti massicce
+    const Hnotte = (trasv ? 150 + (mas.id === 'pesante' ? 120 : 0) : 30) * 0.4;
+    // temperatura che la casa raggiunge senza impianti: d'inverno conta il sole utilizzabile, d'estate anche il fresco della notte
+    const Tinv = Te + mas.eta * Gw / H;
+    const Test = Te + Gs * mas.picchi / (H + Hnotte);
+    const w = Math.max(0, Math.min(1, (Te - 10) / 10));
+    const Tlib = (1 - w) * Tinv + w * Test;
+    const Qh = Math.max(0, (C.comfort.inverno - Tinv) * H) * ore / 1000;
+    const Qc = Math.max(0, (Test - C.comfort.estate) * (H + Hnotte)) * ore / 1000;
+    risc += Qh; raff += Qc;
+    mesi.push({ Te, Tlib: Math.round(Tlib * 10) / 10, Qh, Qc });
+  }
+  const area = pl.area;
+  const risc_m2 = risc / area, raff_m2 = raff / area;
+  const classe = C.classi.find(c => risc_m2 <= c[1])[0];
+  const rapporto = Aw * sch.luce / area;   // rapporto aeroilluminante
+  const euro = costo(p);
+  const lin = (v, a, b) => Math.max(0, Math.min(100, Math.round((v - a) / (b - a) * 100)));
+  const pti = {
+    inverno: lin(risc_m2, 150, 15),
+    estate: lin(raff_m2, 30, 3),
+    luce: rapporto < 1 / 8 ? Math.round(rapporto * 8 * 55) : rapporto <= 0.2 ? Math.round(60 + (rapporto - 0.125) / 0.075 * 40) : Math.max(70, Math.round(100 - (rapporto - 0.2) * 300)),
+    costo: euro > cli.budget ? 0 : 40 + Math.round(60 * Math.min(1, (cli.budget - euro) / (cli.budget * 0.5))),
+  };
+  const pesi = cli.pesi, tot = Object.values(pesi).reduce((a, b) => a + b, 0);
+  const totale = euro > cli.budget ? 0 : Math.round(Object.keys(pesi).reduce((a, k) => a + pti[k] * pesi[k], 0) / tot);
+  return { mesi, risc_m2: Math.round(risc_m2), raff_m2: Math.round(raff_m2), classe, rapporto, euro, fuoriBudget: euro > cli.budget, pti, totale, trasv, H: Math.round(H), Aw };
+}
+
+// differenze tra due progetti, in parole
+function differenze(a, b) {
+  const C = CASA, out = [];
+  if (a.orient !== b.orient) out.push(`lato lungo verso ${C.orientamenti.find(o => o.id === b.orient).nome}`);
+  for (const l of LATI) if (a.fin[l] !== b.fin[l]) out.push(`finestre a ${({ N: 'nord', E: 'est', S: 'sud', O: 'ovest' })[l]}: ${a.fin[l]} → ${b.fin[l]}`);
+  if (a.isolante !== b.isolante) out.push(`isolante ${C.isolante[b.isolante].nome}`);
+  if (a.vetro !== b.vetro) out.push(`vetro ${C.vetro.find(v => v.id === b.vetro).nome.toLowerCase()}`);
+  if (a.schermo !== b.schermo) out.push(`schermatura: ${C.schermature.find(s => s.id === b.schermo).nome.toLowerCase()}`);
+  if (a.tetto !== b.tetto) out.push(C.tetto.find(t => t.id === b.tetto).nome.toLowerCase());
+  if (a.massa !== b.massa) out.push(C.massa.find(m => m.id === b.massa).nome.toLowerCase());
+  return out;
+}
+
+// osservazioni del collaudatore: indizi, non soluzioni
+function osservazioni(p, r, cli) {
+  const C = CASA, out = [];
+  const sch = C.schermature.find(s => s.id === p.schermo);
+  const luglio = r.mesi[6].Tlib, gennaio = r.mesi[0].Tlib;
+  const crit = Object.keys(r.pti).sort((a, b) => (100 - r.pti[b]) * cli.pesi[b] - (100 - r.pti[a]) * cli.pesi[a]);
+  if (r.fuoriBudget) out.push(`Il progetto costa ${r.euro.toLocaleString('it-IT')} €: supera il budget di ${(r.euro - cli.budget).toLocaleString('it-IT')} €. Il committente non può accettarlo.`);
+  if (r.risc_m2 > 60) out.push(`A gennaio, senza riscaldamento, la casa starebbe a ${gennaio} °C. ${p.isolante < 2 ? 'Le pareti lasciano uscire molto calore.' : p.vetro === 'singolo' ? 'Le finestre sono il punto più debole dell’involucro.' : 'Pensa a quanto sole entra d’inverno.'}`);
+  if (p.fin.O >= 2 && sch.f.O[1] > 0.5) out.push(`D’estate ${p.fin.O} finestre a ovest senza protezione fanno entrare il sole del pomeriggio, quando la casa è già calda.`);
+  if (p.fin.S <= 1 && r.pti.inverno < 90) out.push('D’inverno il sole è basso e arriva da sud: con poche finestre a sud la casa non lo raccoglie.');
+  if (r.pti.estate < 60 && !r.trasv) out.push('Non ci sono finestre su due lati opposti: di notte l’aria fresca non attraversa la casa.');
+  if (r.pti.estate < 60 && p.tetto === 'tegole' && cli.T[6] >= 25) out.push('D’estate il tetto è la superficie che prende più sole.');
+  if (r.pti.estate < 70 && p.massa === 'leggera') out.push(`A luglio la casa arriverebbe a ${luglio} °C: pareti leggere si scaldano e si raffreddano in fretta.`);
+  if (r.rapporto < 1 / 8) out.push(`La superficie delle finestre è 1/${Math.round(1 / r.rapporto)} del pavimento: il minimo per la luce naturale è 1/8.`);
+  if (!out.length) out.push(`Il punto più debole è ${({ inverno: 'l’inverno', estate: 'l’estate', luce: 'la luce naturale', costo: 'il costo' })[crit[0]]}.`);
+  return out.slice(0, 3);
+}
+
+const CAUSE = {
+  inverno: [
+    { id: 'disperde', t: 'La casa disperde troppo calore da pareti e finestre' },
+    { id: 'sole-inv', t: 'Entra poco sole d’inverno' },
+    { id: 'trattiene', t: 'Il calore del sole non viene trattenuto' },
+  ],
+  estate: [
+    { id: 'sole-est', t: 'Entra troppo sole d’estate dalle finestre' },
+    { id: 'tetto', t: 'Il tetto si scalda troppo' },
+    { id: 'aria', t: 'Di notte l’aria fresca non attraversa la casa' },
+    { id: 'massa', t: 'Le pareti non smorzano il caldo' },
+  ],
+  luce: [
+    { id: 'poche', t: 'Le finestre sono troppo poche' },
+    { id: 'ombra', t: 'Le schermature tolgono luce' },
+  ],
+  costo: [
+    { id: 'caro', t: 'Ho scelto soluzioni troppo costose per il budget' },
+  ],
+};
+
+if (typeof module !== 'undefined') module.exports = { CASA, osservazioni, CAUSE, collaudo, costo, progettoIniziale, differenze, latiLunghi, maxFinestre, LATI };
+
+</script>
+<script>
+// ===================== icone =====================
+const IC={
+compass:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="16" cy="16" r="13"/><path d="M16 5l4 11h-8z" fill="currentColor" stroke="none"/><path d="M16 27l-4-11h8z" fill="currentColor" fill-opacity=".3" stroke="none"/></svg>',
+window:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="6" y="4" width="20" height="24" rx="2"/><path d="M16 4v24M6 16h20"/><path d="M9 8l4 4" stroke-width="1.6" opacity=".6"/></svg>',
+wall:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="10" height="24" fill="currentColor" fill-opacity=".2"/><path d="M4 10h10M4 16h10M4 22h10M9 4v6M9 16v6"/><path d="M17 4c3 2 3 4 0 6s-3 4 0 6 3 4 0 6 -3 4 0 6M22 4c3 2 3 4 0 6s-3 4 0 6 3 4 0 6-3 4 0 6"/></svg>',
+glass:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 4v24M16 4v24M23 4v24" /><path d="M3 16h4M25 16h4" stroke-width="2"/></svg>',
+shade:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="8" cy="7" r="4" fill="currentColor" fill-opacity=".3"/><path d="M14 10h15M14 15h15M14 20h15M14 25h15"/><path d="M8 13l3 5" /></svg>',
+roof:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 17L16 6l13 11"/><path d="M7 15v13h18V15"/><path d="M9 9c1-3 3-4 5-3M18 6c2-2 4-2 5 0" stroke-width="2"/></svg>',
+mass:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="6" width="24" height="20" fill="currentColor" fill-opacity=".15"/><path d="M4 12h24M4 19h24M12 6v6M22 6v6M8 12v7M17 12v7M26 12v7M12 19v7M22 19v7"/></svg>',
+snow:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 4v32M6 12l28 16M6 28l28-16"/><path d="M15 6l5 4 5-4M15 34l5-4 5 4"/></svg>',
+sun:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="20" cy="20" r="7" fill="currentColor" fill-opacity=".3"/><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5 32 32M8 32l3.5-3.5M28.5 11.5 32 8"/></svg>',
+bulb:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M14 26c-3-3-5-6-5-10a11 11 0 0 1 22 0c0 4-2 7-5 10v4H14z" fill="currentColor" fill-opacity=".2"/><path d="M15 34h10"/></svg>',
+coin:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6"><ellipse cx="20" cy="13" rx="12" ry="5" fill="currentColor" fill-opacity=".25"/><path d="M8 13v7c0 3 5 5 12 5s12-2 12-5v-7M8 20v7c0 3 5 5 12 5s12-2 12-5v-7"/></svg>',
+eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+};
+const CRIT={inverno:{n:'Inverno',ic:'snow',c:'var(--cold)'},estate:{n:'Estate',ic:'sun',c:'var(--hot)'},luce:{n:'Luce naturale',ic:'bulb',c:'var(--sun)'},costo:{n:'Costo',ic:'coin',c:'var(--acc)'}};
+const LATON={N:'Nord',E:'Est',S:'Sud',O:'Ovest'};
+const APECOL=['#0a7a3b','#1f9a45','#4bb04a','#8cc63f','#c9d92b','#f4e31b','#f6b21b','#ef7d1a','#e2401c','#b81d1d'];
+const eur=n=>n.toLocaleString('it-IT')+' €';
+const fmt1=n=>n.toLocaleString('it-IT',{maximumFractionDigits:1});
+
+// ===================== stato =====================
+const app=document.getElementById('app');
+const BEST='casa-passiva-best';
+let S={fase:'intro',punti:{},libero:false};
+function best(){try{return JSON.parse(localStorage.getItem(BEST))||{}}catch(e){return {}}}
+function cli(){return CASA.committenti.find(c=>c.id===S.cli);}
+function stats(){
+  const el=document.getElementById('stats');
+  if(S.fase!=='progetto'){const t=Object.values(S.punti).reduce((a,b)=>a+b,0);el.innerHTML=t?`<div>Punti<b>${t}</b></div>`:'';return;}
+  const c=cli();
+  el.innerHTML=`<div>Committente<b>${c.citta}</b></div>${S.libero?'<div>Modalità<b>libera</b></div>':`<div>Collaudi<b>${S.tent.length}/${CASA.collaudi}</b></div>`}<div>Obiettivo<b>${c.obiettivo}</b></div>`;
+}
+function render(){stats();({intro:renderIntro,scelta:renderChoice,progetto:renderDesign,fine:renderEnd})[S.fase]();}
+
+// ===================== disegni =====================
+function sunPos(cx,cy,r,az){const a=az*Math.PI/180;return [cx+r*Math.sin(a),cy-r*Math.cos(a)];}
+function arc(cx,cy,r,a0,a1){const[x0,y0]=sunPos(cx,cy,r,a0),[x1,y1]=sunPos(cx,cy,r,a1);return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;}
+function sunIcon(x,y,col,r=11){return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="${r}" fill="${col}"/>${[0,45,90,135,180,225,270,315].map(a=>{const q=a*Math.PI/180;return `<line x1="${(Math.cos(q)*(r+3)).toFixed(1)}" y1="${(Math.sin(q)*(r+3)).toFixed(1)}" x2="${(Math.cos(q)*(r+7)).toFixed(1)}" y2="${(Math.sin(q)*(r+7)).toFixed(1)}" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`}).join('')}</g>`;}
+function planSvg(p){
+  const W=360,cx=180,cy=185;const lunghi=latiLunghi(p.orient);
+  const horiz=lunghi.includes('N'); // lato lungo a nord/sud: casa larga
+  const sc=13;const w=(horiz?12:8.5)*sc,h=(horiz?8.5:12)*sc;
+  const x0=cx-w/2,y0=cy-h/2;
+  let s=`<rect width="${W}" height="360" fill="light-dark(#e4efe0,#16261c)"/>`;
+  // giardino
+  s+=`<circle cx="60" cy="300" r="20" fill="#7cb86a" opacity=".6"/><circle cx="300" cy="70" r="16" fill="#7cb86a" opacity=".5"/>`;
+  // percorsi del sole
+  s+=`<path d="${arc(cx,cy,150,58,302)}" fill="none" stroke="#f08a3c" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+  s+=`<path d="${arc(cx,cy,118,124,236)}" fill="none" stroke="#3f8fd8" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+  let [ex,ey]=sunPos(cx,cy,150,240);s+=sunIcon(ex,ey,'#f08a3c',9);
+  [ex,ey]=sunPos(cx,cy,118,200);s+=sunIcon(ex,ey,'#3f8fd8',8);
+  s+=`<g font-size="13" font-weight="800"><line x1="12" y1="18" x2="34" y2="18" stroke="#f08a3c" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/><text x="40" y="22" fill="#c2611c">sole il 21 giugno</text><line x1="12" y1="38" x2="34" y2="38" stroke="#3f8fd8" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/><text x="40" y="42" fill="#2f6fae">sole il 21 dicembre</text></g>`;
+  // casa
+  if(p.schermo==='aggetto')s+=`<rect x="${x0-9}" y="${y0-9}" width="${w+18}" height="${h+18}" rx="3" fill="none" stroke="#8a6a52" stroke-width="2" stroke-dasharray="5 4"/>`;
+  s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="3" fill="${p.tetto==='verde'?'#7fb56b':'#c9734a'}" stroke="#5b3a2a" stroke-width="${3+p.isolante*1.5}"/>`;
+  if(p.tetto==='verde')for(let i=0;i<14;i++)s+=`<circle cx="${x0+8+((i*37)%(w-16))}" cy="${y0+8+((i*53)%(h-16))}" r="5" fill="#4a9a3c"/>`;
+  else for(let i=1;i<6;i++)s+=`<line x1="${x0}" y1="${y0+i*h/6}" x2="${x0+w}" y2="${y0+i*h/6}" stroke="#a85a36" stroke-width="1.5"/>`;
+  // finestre
+  const sides={N:[x0,y0,x0+w,y0],S:[x0,y0+h,x0+w,y0+h],O:[x0,y0,x0,y0+h],E:[x0+w,y0,x0+w,y0+h]};
+  for(const l of LATI){const [a,b,c,d]=sides[l];const n=p.fin[l];
+    for(let i=0;i<n;i++){const t=(i+1)/(n+1);const x=a+(c-a)*t,y=b+(d-b)*t;const vert=l==='E'||l==='O';
+      s+=`<rect x="${(vert?x-5:x-12).toFixed(1)}" y="${(vert?y-12:y-5).toFixed(1)}" width="${vert?10:24}" height="${vert?24:10}" rx="2" fill="#bfe6ff" stroke="#1f5f99" stroke-width="2"/>`;
+      if(p.schermo==='tende'||p.schermo==='frangisole'){const off=l==='N'?-10:l==='S'?10:0,offx=l==='O'?-10:l==='E'?10:0;s+=`<rect x="${(vert?x-4+offx:x-12).toFixed(1)}" y="${(vert?y-12:y-4+off).toFixed(1)}" width="${vert?8:24}" height="${vert?24:8}" fill="${p.schermo==='tende'?'#e9a23b':'#7d8a94'}" opacity=".85"/>`;}
+    }}
+  // bussola
+  s+=`<g transform="translate(320 40)"><circle r="22" fill="var(--card)" stroke="var(--line)" stroke-width="2"/><path d="M0 -17l6 15H-6z" fill="#c2362b"/><path d="M0 17l-6-15H6z" fill="#8a96a0"/><text y="-25" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">N</text></g>`;
+  for(const [l,x,y] of [['N',cx,y0-16],['S',cx,y0+h+26],['O',x0-22,cy+4],['E',x0+w+22,cy+4]])s+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" opacity=".7">${l}</text>`;
+  return `<svg viewBox="0 0 ${W} 360" role="img" aria-label="Pianta della casa con il percorso del sole d'inverno e d'estate" style="color:var(--ink)">${s}</svg>`;
+}
+function sectionSvg(p,c,res){
+  const lat=c?c.lat:45;const hw=90-lat-23.44,hs=90-lat+23.44;
+  const W=420,H=300,g=250;
+  const ins=[0,5,9,14][p.isolante];
+  const wx=150; // parete sud: esterno a sinistra
+  let s=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="light-dark(#cfe8fb,#1a2f44)"/><stop offset="1" stop-color="light-dark(#eef7ff,#13202a)"/></linearGradient>
+  <pattern id="brick" width="16" height="10" patternUnits="userSpaceOnUse"><rect width="16" height="10" fill="#b5583a"/><path d="M0 0h16M0 5h16M4 0v5M12 5v5" stroke="#8a3e27" stroke-width="1"/></pattern>
+  <pattern id="light" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e8dcc8"/><path d="M0 8L8 0" stroke="#c9b89a"/></pattern>
+  <pattern id="ins" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#f4e27a"/><path d="M0 4q2-3 4 0t4 0" stroke="#d1b53a" fill="none"/></pattern></defs>`;
+  s+=`<rect width="${W}" height="${H}" fill="url(#sk)"/><rect y="${g}" width="${W}" height="${H-g}" fill="#8cbf6e"/><rect y="${g+8}" width="${W}" height="${H-g}" fill="#a77b52"/>`;
+  // interno
+  s+=`<rect x="${wx+14}" y="100" width="${W-wx-30}" height="${g-100}" fill="light-dark(#fff8ec,#2a2419)"/>`;
+  // muro sud con finestra
+  const top=100,fy0=140,fy1=215;
+  s+=`<rect x="${wx}" y="${top}" width="14" height="${g-top}" fill="url(#${p.massa==='pesante'?'brick':'light'})"/>`;
+  if(ins)s+=`<rect x="${wx-ins}" y="${top}" width="${ins}" height="${g-top}" fill="url(#ins)"/>`;
+  if(p.fin.S>0){
+    s+=`<rect x="${wx-ins}" y="${fy0}" width="${14+ins}" height="${fy1-fy0}" fill="#d7f0ff"/>`;
+    const panes=p.vetro==='singolo'?1:p.vetro==='doppio'?2:3;
+    for(let i=0;i<panes;i++)s+=`<line x1="${wx-ins+3+i*((11+ins)/Math.max(1,panes-1||1))}" y1="${fy0}" x2="${wx-ins+3+i*((11+ins)/Math.max(1,panes-1||1))}" y2="${fy1}" stroke="#4a90c8" stroke-width="2"/>`;
+  }
+  // tetto
+  const rx0=wx-ins-(p.schermo==='aggetto'?46:12);
+  s+=`<path d="M${rx0} ${top} L${W-6} ${top} L${W-6} ${top-12} L${rx0} ${top-12}Z" fill="#8f5a3c"/>`;
+  if(ins)s+=`<rect x="${wx}" y="${top}" width="${W-wx-6}" height="${Math.max(3,ins*.6)}" fill="url(#ins)"/>`;
+  if(p.tetto==='verde'){s+=`<rect x="${rx0}" y="${top-20}" width="${W-6-rx0}" height="9" fill="#5e3d27"/>`;for(let x=rx0+6;x<W-10;x+=14)s+=`<path d="M${x} ${top-20}q3-12 6 0M${x+4} ${top-20}q4-9 7 0" stroke="#3f8c33" stroke-width="3" fill="none"/>`;}
+  else for(let x=rx0;x<W-8;x+=12)s+=`<path d="M${x} ${top-12}q6-7 12 0" fill="#b5583a" stroke="#8a3e27"/>`;
+  // schermature
+  if(p.schermo==='tende'&&p.fin.S)s+=`<path d="M${wx-ins} ${fy0-12} L${wx-ins-50} ${fy0+18} L${wx-ins-48} ${fy0+24} L${wx-ins} ${fy0-5}Z" fill="#e9a23b"/>${[0,1,2,3].map(i=>`<line x1="${wx-ins-i*12}" y1="${fy0-12+i*7.2}" x2="${wx-ins-i*12+1}" y2="${fy0-5+i*7.2}" stroke="#fff" stroke-width="3"/>`).join('')}`;
+  if(p.schermo==='frangisole'&&p.fin.S)for(let y=fy0;y<fy1;y+=13)s+=`<line x1="${wx-ins-6}" y1="${y}" x2="${wx-ins-30}" y2="${y+6}" stroke="#7d8a94" stroke-width="4" stroke-linecap="round"/>`;
+  // raggi del sole a mezzogiorno
+  const ray=(deg,col,lbl,dy)=>{const t=Math.tan(deg*Math.PI/180);const tx=wx-ins,ty=fy1-6;const len=220;const x0=tx-len,y0=ty-len*t;
+    return `<line x1="${x0}" y1="${y0}" x2="${tx+70}" y2="${ty+70*t}" stroke="${col}" stroke-width="3" stroke-dasharray="8 5" opacity=".85"/>${sunIcon(Math.max(18,x0+20),Math.max(18,y0+20*t),col,9)}<text x="${W-10}" y="${dy}" text-anchor="end" font-size="13" font-weight="800" fill="${col}">${lbl} ${Math.round(deg)}°</text>`;};
+  s+=ray(hs,'#c2611c','sole a mezzogiorno il 21 giugno:',22)+ray(hw,'#2f6fae','il 21 dicembre:',40);
+  // termometri
+  if(res){const th=(x,v,lb)=>{const col=v<18?'#2f78c4':v>27?'#d8512f':'#1a8a57';return `<g transform="translate(${x} 120)"><rect x="-26" y="-6" width="64" height="46" rx="8" fill="var(--card)" stroke="var(--line)"/><text x="6" y="10" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" opacity=".7">${lb}</text><text x="6" y="32" text-anchor="middle" font-size="18" font-weight="800" fill="${col}">${fmt1(v)}°</text></g>`;};
+    s+=th(255,res.mesi[0].Tlib,'gennaio')+th(340,res.mesi[6].Tlib,'luglio');
+    s+=`<text x="${(wx+W)/2+12}" y="190" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity=".7">dentro, senza impianti</text>`;}
+  s+=`<text x="${W-10}" y="${g+30}" text-anchor="end" font-size="12" font-weight="800" fill="#fff">sezione del lato sud</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sezione della parete sud con l'altezza del sole a mezzogiorno" style="color:var(--ink)">${s}</svg>`;
+}
+function chartSvg(res,c){
+  const W=520,H=230,l=34,r=10,t=14,b=28,y0=-2,y1=38;
+  const X=i=>l+i*(W-l-r)/11,Y=v=>t+(y1-v)/(y1-y0)*(H-t-b);
+  let s=`<rect x="${l}" y="${Y(26)}" width="${W-l-r}" height="${Y(20)-Y(26)}" fill="#1a8a57" opacity=".14"/><text x="${W-r-4}" y="${Y(26)-4}" text-anchor="end" font-size="11" font-weight="800" fill="#1a8a57">comfort 20-26 °C</text>`;
+  for(let v=0;v<=35;v+=5)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".1"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}°</text>`;
+  const M='GFMAMGLASOND';
+  for(let i=0;i<12;i++)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor" opacity=".7">${M[i]}</text>`;
+  const pts=k=>res.mesi.map((m,i)=>`${X(i).toFixed(1)},${Y(m[k]).toFixed(1)}`).join(' ');
+  s+=`<polyline points="${pts('Te')}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4" opacity=".5"/>`;
+  s+=`<polyline points="${pts('Tlib')}" fill="none" stroke="#d8512f" stroke-width="3.5" stroke-linejoin="round"/>`;
+  res.mesi.forEach((m,i)=>{const col=m.Tlib<20?'#2f78c4':m.Tlib>26?'#d8512f':'#1a8a57';s+=`<circle cx="${X(i)}" cy="${Y(m.Tlib)}" r="5" fill="${col}" stroke="var(--card)" stroke-width="2"/>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Temperatura in casa senza impianti, mese per mese, a ${c.citta}" style="color:var(--ink)">${s}</svg>
+  <div class="row muted" style="gap:14px"><span><b style="color:#d8512f">━</b> dentro casa, senza riscaldamento né condizionatore</span><span>┅ fuori, media del mese a ${c.citta}</span></div>`;
+}
+function cityPic(c){
+  const sky={torino:['#9cc7ea','#e8f2fb'],palermo:['#f7c873','#fff2d2'],roma:['#b5d6ea','#f4f1e2']}[c.id];
+  const hill={torino:'M0 80 L40 40 L70 62 L110 25 L150 60 L190 30 L240 70 L300 45 V110 H0Z',palermo:'M0 85 Q80 70 150 82 T300 78 V110 H0Z',roma:'M0 80 Q60 60 120 76 T240 70 T300 76 V110 H0Z'}[c.id];
+  const extra={torino:'<path d="M110 25l-12 14h24zM190 30l-10 12h20z" fill="#fff"/>',palermo:'<rect y="90" width="300" height="20" fill="#3d9bd1"/><path d="M0 95q10-4 20 0t20 0 20 0 20 0 20 0 20 0 20 0" stroke="#fff" fill="none" opacity=".6"/>',roma:'<path d="M200 76h40v-14a20 20 0 0 1 40 0v14" fill="#d9b98e" stroke="#a5835a" stroke-width="2"/><path d="M60 76v-20l8-8 8 8v20" fill="#d6a273"/>'}[c.id];
+  return `<svg viewBox="0 0 300 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="cs-${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="300" height="110" fill="url(#cs-${c.id})"/>${sunIcon(250,26,c.id==='palermo'?'#f08a3c':'#f2b33b',c.id==='palermo'?13:9)}<path d="${hill}" fill="${c.id==='palermo'?'#d8b47a':'#7fae6a'}"/>${extra}<g transform="translate(120 58)"><path d="M0 22L20 4l20 18" fill="#c9734a"/><rect x="5" y="20" width="30" height="22" fill="#fff6e6"/><rect x="11" y="26" width="8" height="8" fill="#bfe6ff"/><rect x="22" y="28" width="7" height="14" fill="#8f5a3c"/></g></svg>`;
+}
+function heroSvg(){
+  const p={orient:'S',fin:{N:1,E:0,S:3,O:0},isolante:2,vetro:'doppio',schermo:'aggetto',tetto:'verde',massa:'pesante'};
+  return sectionSvg(p,CASA.committenti[0],null);
+}
+
+// ===================== schermate =====================
+function renderIntro(){
+  app.innerHTML=`<div class="panel"><div class="intro"><div>
+  <div class="kick">Sei lo studio di architettura</div><h2>Una casa che si scalda e si rinfresca da sola</h2>
+  <p>Un committente ti chiede una casa: città, clima, budget e che cosa gli importa di più. Tu decidi come orientarla, quante finestre mettere e dove, quanto isolarla, come proteggerla dal sole d’estate. Poi il collaudo simula i dodici mesi dell’anno.</p>
+  <ol><li>Leggi il brief del committente e i pesi dei criteri.</li>
+  <li>Progetta: ogni scelta ha un costo, il budget non si supera.</li>
+  <li>Collaudo: punteggio per inverno, estate, luce naturale e costo.</li>
+  <li>Prima di cambiare il progetto scegli che cosa vuoi migliorare e perché. Hai tre collaudi per committente: conta anche quanto migliori.</li></ol>
+  <div class="row" style="margin-top:8px"><button class="b p" id="go">Scegli il committente</button><span class="muted">3 committenti · circa 25 minuti</span></div>
+  </div><div class="hero view">${heroSvg()}</div></div></div>`;
+  app.querySelector('#go').onclick=()=>{S.fase='scelta';render();};
+}
+function renderChoice(){
+  const b=best();
+  app.innerHTML=`<div class="panel"><div class="kick">Tre committenti, tre climi</div><h2 style="font-size:32px">Per chi progetti?</h2>
+  <p class="muted" style="margin:0">Ti consigliamo di partire da Torino. Ogni committente ha tre collaudi; il tuo miglior punteggio resta salvato su questo dispositivo.</p>
+  <div class="clients">${CASA.committenti.map(c=>`<button class="cl" data-c="${c.id}"><div class="pic">${cityPic(c)}</div>
+    <div class="kick">${c.citta} · zona climatica ${c.zona}</div><h3>${c.nome}</h3><div style="font-size:14px">${c.clima}. Budget ${eur(c.budget)}.</div>
+    ${Object.entries(c.pesi).map(([k,v])=>`<div class="wbar"><span>${CRIT[k].n.split(' ')[0]}</span><i><b style="width:${v*2}%;background:${CRIT[k].c}"></b></i><span>${v}%</span></div>`).join('')}
+    <div class="row" style="justify-content:space-between"><span class="muted">obiettivo ${c.obiettivo} punti</span>${S.punti[c.id]!=null?`<span class="done-badge">fatto: ${S.punti[c.id]} punti</span>`:b[c.id]?`<span class="muted">record ${b[c.id]}</span>`:''}</div></button>`).join('')}</div>
+  <div class="row">${Object.keys(S.punti).length?`<button class="b p" id="end">Concludi e vedi il risultato</button>`:''}<button class="b" id="free">Collaudo per la classe (modalità libera)</button><span class="muted">Collaudi senza limite, per inserire alla LIM i progetti delle squadre.</span></div></div>`;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>startClient(b.dataset.c,false));
+  app.querySelector('#free').onclick=()=>startClient('torino',true);
+  const e=app.querySelector('#end');if(e)e.onclick=()=>{S.fase='fine';render();};
+}
+function startClient(id,libero){
+  Object.assign(S,{cli:id,libero,p:progettoIniziale(),tent:[],res:null,rev:null,locked:false,fase:'progetto'});render();
+}
+const GRUPPI=[
+  {k:'orient',n:'Orientamento del lato lungo',ic:'compass',opts:()=>CASA.orientamenti.map(o=>({v:o.id,t:o.nome}))},
+  {k:'isolante',n:'Isolamento a cappotto',ic:'wall',opts:()=>CASA.isolante.map((o,i)=>({v:i,t:o.nome,c:o.costo}))},
+  {k:'vetro',n:'Vetri delle finestre',ic:'glass',opts:()=>CASA.vetro.map(o=>({v:o.id,t:o.nome,c:o.costo,u:'a finestra'}))},
+  {k:'schermo',n:'Schermature',ic:'shade',opts:()=>CASA.schermature.map(o=>({v:o.id,t:o.nome,c:o.costo}))},
+  {k:'tetto',n:'Tetto',ic:'roof',opts:()=>CASA.tetto.map(o=>({v:o.id,t:o.nome,c:o.costo}))},
+  {k:'massa',n:'Pareti interne',ic:'mass',opts:()=>CASA.massa.map(o=>({v:o.id,t:o.nome,c:o.costo}))},
+];
+function renderDesign(){
+  const c=cli();
+  app.innerHTML=`<div class="arena">
+  <div class="panel">
+    <div><div class="kick">${c.citta} · ${c.clima}</div><h3 style="font-size:24px">${c.nome}</h3><p style="margin:4px 0 0">${c.brief}</p></div>
+    <div class="views"><div class="view"><div class="vt">Pianta e percorso del sole</div><div id="plan"></div></div><div class="view"><div class="vt">Sezione · sole a mezzogiorno</div><div id="sect"></div></div></div>
+    <div class="res" id="res" hidden></div>
+  </div>
+  <div class="panel" id="ctrl">
+    <div class="lock" id="lock" hidden></div>
+    <div id="groups" style="display:grid;gap:14px"></div>
+    <div class="budget"><div class="row" style="justify-content:space-between;font-weight:800"><span>Costo delle scelte</span><span id="cost"></span></div><div class="bud" id="bud"><i></i></div></div>
+    <div class="row"><button class="b p" id="test"></button><button class="b" id="back">Cambia committente</button></div>
+    <div id="hist"></div>
+  </div></div>`;
+  app.querySelector('#back').onclick=()=>{S.fase='scelta';render();};
+  app.querySelector('#test').onclick=runTest;
+  drawGroups();drawViews();drawResults();drawLock();drawHist();
+}
+function drawViews(){
+  app.querySelector('#plan').innerHTML=planSvg(S.p);
+  app.querySelector('#sect').innerHTML=sectionSvg(S.p,cli(),S.res&&S.resP===JSON.stringify(S.p)?S.res:null);
+}
+function drawGroups(){
+  const p=S.p,g=app.querySelector('#groups');
+  const optBtn=(k,o)=>`<button class="opt" data-k="${k}" data-v="${o.v}" aria-pressed="${p[k]===o.v}">${o.t}${o.c!=null?` <small>${o.c?'+'+eur(o.c):'0 €'}${o.u?' '+o.u:''}</small>`:''}</button>`;
+  let h=`<div class="grp"><div class="lab">${IC[GRUPPI[0].ic]}${GRUPPI[0].n}<span class="muted">il fronte da 12 m</span></div><div class="opts">${GRUPPI[0].opts().map(o=>optBtn('orient',o)).join('')}</div></div>`;
+  h+=`<div class="grp"><div class="lab">${IC.window}Finestre per lato<span class="muted">${CASA.finestra} m² l’una</span></div><div class="win4">${LATI.map(l=>{const mx=maxFinestre(p.orient,l);return `<div class="step"><span>${LATON[l]}</span><div class="ctr"><button data-f="${l}" data-d="-1" aria-label="Una finestra in meno a ${LATON[l]}">−</button><b>${p.fin[l]}</b><button data-f="${l}" data-d="1" aria-label="Una finestra in più a ${LATON[l]}">+</button></div><span class="muted" style="font-size:11px">max ${mx}</span></div>`}).join('')}</div></div>`;
+  for(const G of GRUPPI.slice(1))h+=`<div class="grp"><div class="lab">${IC[G.ic]}${G.n}</div><div class="opts">${G.opts().map(o=>optBtn(G.k,o)).join('')}</div></div>`;
+  g.innerHTML=h;
+  g.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=b.dataset.v;if(k==='isolante')v=+v;p[k]=v;
+    if(k==='orient')for(const l of LATI)p.fin[l]=Math.min(p.fin[l],maxFinestre(p.orient,l));changed();});
+  g.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const l=b.dataset.f;p.fin[l]=Math.max(0,Math.min(maxFinestre(p.orient,l),p.fin[l]+(+b.dataset.d)));changed();});
+  const ctrl=app.querySelector('#ctrl');ctrl.classList.toggle('locked',!!S.locked);
+  g.querySelectorAll('button').forEach(b=>b.disabled=!!S.locked);
+  drawCost();
+}
+function changed(){drawGroups();drawViews();drawTestBtn();}
+function drawCost(){
+  const c=cli(),e=costo(S.p);
+  app.querySelector('#cost').innerHTML=`${eur(e)} su ${eur(c.budget)}`;
+  const bd=app.querySelector('#bud');bd.classList.toggle('over',e>c.budget);bd.querySelector('i').style.width=Math.min(100,e/c.budget*100)+'%';
+  drawTestBtn();
+}
+function drawTestBtn(){
+  const b=app.querySelector('#test');if(!b)return;
+  const left=CASA.collaudi-S.tent.length;
+  const same=S.tent.length&&JSON.stringify(S.p)===JSON.stringify(S.tent[S.tent.length-1].p);
+  if(S.libero){b.textContent='Collaudo';b.disabled=!!same;return;}
+  if(left<=0){b.textContent='Riepilogo del committente';b.disabled=false;return;}
+  b.textContent=`Collaudo (${left} ${left===1?'rimasto':'rimasti'})`;
+  b.disabled=!!S.locked||!!same;
+}
+function runTest(){
+  if(!S.libero&&S.tent.length>=CASA.collaudi){summary();return;}
+  const c=cli(),p=JSON.parse(JSON.stringify(S.p));
+  const r=collaudo(p,c);
+  const prev=S.tent[S.tent.length-1];
+  S.tent.push({p,r,rev:S.rev,diff:prev?differenze(prev.p,p):[]});
+  S.res=r;S.resP=JSON.stringify(p);S.rev=null;
+  S.locked=!S.libero&&S.tent.length<CASA.collaudi;
+  stats();drawGroups();drawViews();drawResults();drawLock();drawHist();
+  app.querySelector('#res').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function critCard(k,r){
+  const v=r.pti[k];let det='';
+  if(k==='inverno')det=`Riscaldamento: ${r.risc_m2} kWh/m² all’anno`;
+  if(k==='estate')det=`Raffrescamento: ${r.raff_m2} kWh/m² all’anno`;
+  if(k==='luce')det=`Finestre / pavimento: 1/${Math.max(1,Math.round(1/Math.max(r.rapporto,.01)))} (minimo 1/8)`;
+  if(k==='costo')det=`${eur(r.euro)}${r.fuoriBudget?' · fuori budget':''}`;
+  return `<div class="cr"><span style="color:${CRIT[k].c}">${IC[CRIT[k].ic]}</span><b>${CRIT[k].n} · ${v}/100</b><span class="v">${det}</span><div class="meter"><i style="width:${v}%;background:${CRIT[k].c}"></i></div></div>`;
+}
+function apeScale(cl){return `<div class="ape" aria-label="Classe energetica ${cl}">${CASA.classi.map((c,i)=>`<span class="${c[0]===cl?'on':''}" style="background:${APECOL[i]}">${c[0]}</span>`).join('')}</div>`;}
+function drawResults(){
+  const box=app.querySelector('#res');const c=cli();
+  if(!S.tent.length){box.hidden=true;return;}
+  const T=S.tent[S.tent.length-1],r=T.r,prev=S.tent[S.tent.length-2];
+  box.hidden=false;
+  let fb='';
+  if(T.rev&&prev){const k=T.rev.crit,a=prev.r.pti[k],b=r.pti[k];
+    fb=`<div class="fb ${b>a?'si':'no'}">Volevi migliorare <b>${CRIT[k].n.toLowerCase()}</b> perché «${T.rev.causa.toLowerCase()}». ${b>a?`Da ${a} a ${b}: ipotesi confermata.`:b===a?`È rimasto a ${a}: la causa era un’altra, o la modifica non la toccava?`:`È sceso da ${a} a ${b}: che cosa ha avuto l’effetto opposto?`} ${T.diff.length?`Hai cambiato: ${T.diff.join(', ')}.`:''}</div>`;}
+  const delta=prev?r.totale-prev.r.totale:null;
+  box.innerHTML=`<div class="kick">Collaudo ${S.tent.length}${S.libero?'':' di '+CASA.collaudi}</div>
+  <div class="score"><div class="big" style="color:${r.totale>=c.obiettivo?'var(--ok)':'var(--ink)'}">${r.totale}</div><div><b>punti su 100</b><div class="muted">obiettivo del committente: ${c.obiettivo}${delta!=null?` · ${delta>0?'+':''}${delta} rispetto al collaudo prima`:''}</div></div>
+  <div style="margin-left:auto"><div class="muted" style="font-weight:800">classe (scala semplificata)</div>${apeScale(r.classe)}</div></div>
+  ${fb}
+  <div class="crit">${['inverno','estate','luce','costo'].map(k=>critCard(k,r)).join('')}</div>
+  <div class="chart"><div class="kick">I dodici mesi</div>${chartSvg(r,c)}</div>
+  <div class="obs"><div class="kick">Il collaudatore osserva</div>${osservazioni(T.p,r,c).map(o=>`<div>${IC.eye}<span>${o}</span></div>`).join('')}</div>`;
+}
+function drawLock(){
+  const L=app.querySelector('#lock');
+  if(!S.locked){L.hidden=true;return;}
+  L.hidden=false;
+  const st=S.revDraft||{};
+  L.innerHTML=`<h4>Prima di modificare: che cosa cambi e perché?</h4>
+  <div class="muted" style="color:var(--ink)">Scegli il criterio da migliorare e la causa che pensi lo stia abbassando. Poi il progetto si sblocca.</div>
+  <div class="opts">${Object.keys(CRIT).map(k=>`<button class="opt" data-rc="${k}" aria-pressed="${st.crit===k}"><span style="color:${CRIT[k].c};display:flex">${IC[CRIT[k].ic]}</span>${CRIT[k].n}</button>`).join('')}</div>
+  ${st.crit?`<div class="opts">${CAUSE[st.crit].map(x=>`<button class="opt" data-ca="${x.id}" aria-pressed="${st.causa===x.id}" style="text-align:left">${x.t}</button>`).join('')}</div>`:''}
+  <div class="row"><button class="b p" id="unlock" ${st.crit&&st.causa?'':'disabled'}>Sblocca il progetto</button></div>`;
+  L.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{S.revDraft={crit:b.dataset.rc};drawLock();});
+  L.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{S.revDraft.causa=b.dataset.ca;drawLock();});
+  L.querySelector('#unlock').onclick=()=>{const d=S.revDraft;S.rev={crit:d.crit,causa:CAUSE[d.crit].find(x=>x.id===d.causa).t};S.revDraft=null;S.locked=false;drawLock();drawGroups();drawTestBtn();};
+}
+function drawHist(){
+  const h=app.querySelector('#hist');
+  if(!S.tent.length){h.innerHTML='';return;}
+  h.innerHTML=`<div class="kick" style="margin:6px 0">I tuoi collaudi</div><div class="scroll"><table><thead><tr><th>#</th><th>Punti</th><th>Inv.</th><th>Est.</th><th>Luce</th><th>Costo</th><th>Che cosa hai cambiato e perché</th></tr></thead><tbody>
+  ${S.tent.map((t,i)=>`<tr><td>${i+1}</td><td><b>${t.r.totale}</b></td><td>${t.r.pti.inverno}</td><td>${t.r.pti.estate}</td><td>${t.r.pti.luce}</td><td>${t.r.pti.costo}</td><td>${i===0?'primo progetto':`${t.diff.join(', ')||'nessuna modifica'}${t.rev?` · per ${CRIT[t.rev.crit].n.toLowerCase()}: ${t.rev.causa.toLowerCase()}`:''}`}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function summary(){
+  const c=cli();const T=S.tent;
+  const bestT=Math.max(...T.map(t=>t.r.totale));
+  const migl=T.slice(1).filter((t,i)=>t.r.totale>T[i].r.totale).length;
+  const conf=T.slice(1).filter((t,i)=>t.rev&&t.r.pti[t.rev.crit]>T[i].r.pti[t.rev.crit]).length;
+  const pt=bestT+5*migl+3*conf;
+  S.punti[c.id]=pt;
+  const b=best();if(!b[c.id]||pt>b[c.id]){b[c.id]=pt;localStorage.setItem(BEST,JSON.stringify(b));}
+  const stars=bestT>=c.obiettivo+8?3:bestT>=c.obiettivo?2:bestT>=c.obiettivo-15?1:0;
+  const box=app.querySelector('#res');box.hidden=false;
+  box.innerHTML=`<div class="kick">Riepilogo · ${c.nome}</div><div class="score"><div class="big">${pt}</div><div><b>punti</b><div class="muted">miglior collaudo ${bestT} + ${migl} miglioramenti × 5 + ${conf} ipotesi confermate × 3</div></div>
+  <div style="margin-left:auto;font-size:34px;color:var(--gold)" aria-label="${stars} stelle su 3">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div></div>
+  <div>${bestT>=c.obiettivo?`Hai superato l’obiettivo del committente (${c.obiettivo}).`:`L’obiettivo del committente era ${c.obiettivo}: riprova, oppure prova un altro clima e torna dopo.`}</div>
+  <div class="row"><button class="b p" id="other">Un altro committente</button><button class="b" id="retry">Riprova ${c.citta}</button></div>`;
+  box.querySelector('#other').onclick=()=>{S.fase='scelta';render();};
+  box.querySelector('#retry').onclick=()=>startClient(c.id,false);
+  stats();
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderEnd(){
+  const tot=Object.values(S.punti).reduce((a,b)=>a+b,0);
+  app.innerHTML=`<div class="panel"><div class="kick">Fine del gioco</div><h2 style="font-size:36px">${tot} punti</h2>
+  <table><thead><tr><th>Committente</th><th>Punti</th></tr></thead><tbody>${CASA.committenti.filter(c=>S.punti[c.id]!=null).map(c=>`<tr><td>${c.nome} · ${c.citta}</td><td>${S.punti[c.id]}</td></tr>`).join('')}</tbody></table>
+  <h3 style="margin-top:12px">Per ripensarci</h3>
+  <ul><li>Perché la stessa casa funziona bene a Torino e male a Palermo? Quali scelte hai cambiato tra un clima e l’altro?</li>
+  <li>Più isolante è sempre meglio? Guarda che cosa succede d’estate a una casa molto isolata ma senza schermature.</li>
+  <li>In quale revisione la tua ipotesi era sbagliata? Che cosa ti ha fatto capire il collaudo?</li></ul>
+  <div class="row"><button class="b p" id="again">Gioca di nuovo</button></div></div>`;
+  app.querySelector('#again').onclick=()=>{S={fase:'scelta',punti:{},libero:false};render();};
+}
+
+// ===================== stampa e glossario =====================
+function buildPrint(){
+  let h=`<h2 class="print-only pbreak">Casa passiva · i committenti</h2><div class="clients">${CASA.committenti.map(c=>`<div class="pc"><div style="height:90px;border-radius:10px;overflow:hidden">${cityPic(c)}</div><div class="kick">${c.citta} · zona ${c.zona}</div><b>${c.nome}</b><small style="color:var(--ink)">${c.brief}</small>
+  <small><b style="font-size:12px;font-family:inherit">Pesi:</b> inverno ${c.pesi.inverno}% · estate ${c.pesi.estate}% · luce ${c.pesi.luce}% · costo ${c.pesi.costo}%</small><small><b style="font-size:12px;font-family:inherit">Budget:</b> ${eur(c.budget)} · obiettivo ${c.obiettivo} punti</small></div>`).join('')}</div>`;
+  h+=`<h2 class="pbreak" style="margin-top:20px">Listino dei componenti</h2><p class="muted">Ogni finestra misura ${CASA.finestra} m². Lato lungo 12 m (fino a 4 finestre), lato corto 8,5 m (fino a 2). Pavimento 100 m².</p><div class="sheet">`;
+  const card=(ic,t,eu,d,col)=>`<div class="pc" style="--c:${col||'var(--acc)'}"><span class="ic">${IC[ic]}</span><b>${t}</b><span class="eur">${eu}</span><small>${d}</small></div>`;
+  const D={
+    isolante:['Nessun isolante: la parete disperde molto calore.','6 cm: dimezza abbondantemente le dispersioni.','12 cm: involucro da casa efficiente.','20 cm: involucro da casa passiva.'],
+    vetro:{singolo:'Fa passare molto sole ma disperde moltissimo calore.',doppio:'Vetrocamera basso emissiva: il buon compromesso.',triplo:'Disperde pochissimo, fa passare un po’ meno sole.'},
+    schermo:{nessuna:'Il sole entra sempre, d’inverno e d’estate.',aggetto:'Lo sporto del tetto ferma il sole alto d’estate e lascia entrare quello basso d’inverno. Funziona bene solo a sud.',tende:'Si abbassano d’estate su tutti i lati, si alzano d’inverno.',frangisole:'Lamelle orientabili: proteggono su ogni lato, tolgono un po’ di luce.'},
+    tetto:{tegole:'D’estate si scalda molto al sole.',verde:'Terra e piante: d’estate il tetto resta fresco, d’inverno isola un po’ di più.'},
+    massa:{leggera:'Si scaldano e si raffreddano in fretta.',pesante:'Mattoni pieni o pietra: accumulano il calore e lo restituiscono dopo ore. Smorzano i picchi.'},
+  };
+  CASA.isolante.forEach((o,i)=>h+=card('wall','Isolante '+o.nome,o.costo?eur(o.costo):'0 €',D.isolante[i],'#c99a1d'));
+  CASA.vetro.forEach(o=>h+=card('glass','Vetro '+o.nome.toLowerCase(),eur(o.costo)+' a finestra',D.vetro[o.id],'#2f76c0'));
+  CASA.schermature.forEach(o=>h+=card('shade',o.nome,o.costo?eur(o.costo):'0 €',D.schermo[o.id],'#d8512f'));
+  CASA.tetto.forEach(o=>h+=card('roof',o.nome,o.costo?eur(o.costo):'0 €',D.tetto[o.id],'#4a9a3c'));
+  CASA.massa.forEach(o=>h+=card('mass',o.nome,o.costo?eur(o.costo):'0 €',D.massa[o.id],'#8f5a3c'));
+  h+=`</div><h2 class="pbreak" style="margin-top:20px">Scheda progetto</h2><div class="fp"><div class="row" style="justify-content:space-between"><b>Studio ____________ · Committente ____________</b><span>Collaudo ☐ 1 ☐ 2 ☐ 3</span></div>
+  <table><tbody>
+  <tr><th>Lato lungo verso</th><td>☐ Sud ☐ Est ☐ Ovest ☐ Nord</td><td style="width:90px">—</td></tr>
+  <tr><th>Finestre</th><td>Nord ___ · Est ___ · Sud ___ · Ovest ___ · totale ___</td><td>_______ €</td></tr>
+  <tr><th>Vetri</th><td>☐ singolo ☐ doppio ☐ triplo</td><td>(nel costo finestre)</td></tr>
+  <tr><th>Isolante</th><td>☐ nessuno ☐ 6 cm ☐ 12 cm ☐ 20 cm</td><td>_______ €</td></tr>
+  <tr><th>Schermature</th><td>☐ nessuna ☐ aggetto ☐ tende esterne ☐ frangisole</td><td>_______ €</td></tr>
+  <tr><th>Tetto</th><td>☐ tegole ☐ tetto verde</td><td>_______ €</td></tr>
+  <tr><th>Pareti</th><td>☐ leggere ☐ massicce</td><td>_______ €</td></tr>
+  <tr><th colspan="2" style="text-align:right">Totale (non oltre il budget)</th><td>_______ €</td></tr></tbody></table>
+  <div><b>Pianta</b>: disegnate la casa, il nord e le finestre.</div><div style="height:180px;border:1.5px dashed var(--soft);border-radius:10px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:18px 18px"></div></div>
+  <h2 style="margin-top:20px">Scheda revisione</h2><div class="fp"><table><thead><tr><th>Collaudo</th><th>Punti</th><th>Inverno</th><th>Estate</th><th>Luce</th><th>Costo</th><th>Che cosa miglioriamo e perché (prima di modificare)</th><th>Che cosa cambiamo</th></tr></thead><tbody>
+  ${[1,2,3].map(i=>`<tr><td>${i}</td><td></td><td></td><td></td><td></td><td></td><td style="height:54px"></td><td></td></tr>`).join('')}</tbody></table>
+  <div>L’ipotesi è stata confermata dal collaudo successivo? ☐ sì ☐ no · Perché? ____________________________________________</div></div>`;
+  document.getElementById('printcards').innerHTML=h;
+}
+const GLOSS=[
+ ['compass','Orientamento','Verso quale punto cardinale guardano le facciate. In Italia il sole d’inverno sta basso a sud; d’estate sorge a nord-est, è alto a mezzogiorno e tramonta a nord-ovest.'],
+ ['wall','Isolamento termico','Uno strato che rallenta il passaggio del calore attraverso le pareti. La trasmittanza U dice quanti watt passano per ogni m² e ogni grado di differenza: più è bassa, meglio isola.'],
+ ['glass','Vetrocamera','Due o tre lastre con aria o gas in mezzo. Disperde molto meno di un vetro singolo, ma fa passare un po’ meno sole.'],
+ ['shade','Schermatura solare','Aggetti, tende, frangisole: fermano il sole prima che entri dal vetro. Da fuori funzionano molto meglio che da dentro.'],
+ ['mass','Massa termica','Materiali pesanti che accumulano calore e lo restituiscono dopo ore. Smorzano gli sbalzi di temperatura tra giorno e notte.'],
+ ['roof','Tetto verde','Uno strato di terra e piante sul tetto: ombreggia, trattiene acqua ed evapora, così d’estate il tetto resta più fresco.'],
+ ['sun','Ventilazione naturale','L’aria entra da un lato ed esce dal lato opposto. Di notte, d’estate, porta via il calore accumulato di giorno.'],
+ ['snow','Scambio termico','Il calore passa per conduzione (attraverso i materiali), convezione (con l’aria che si muove) e irraggiamento (come il sole sul vetro).'],
+ ['bulb','Rapporto aeroilluminante','Superficie delle finestre diviso superficie del pavimento. Per le stanze di abitazione la norma chiede almeno 1/8.'],
+ ['coin','Classe energetica','Riassume quanta energia serve all’edificio. Il certificato ufficiale è l’APE; nel gioco si usa una scala semplificata in kWh/m² all’anno.'],
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([k,t,d])=>`<div class="panel"><h3>${IC[k]}${t}</h3><div>${d}</div></div>`).join('');}
+
+// ===================== navigazione =====================
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';
+  TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+</script>
+</body>
+</html>

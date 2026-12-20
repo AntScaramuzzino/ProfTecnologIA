@@ -291,6 +291,110 @@ export const GIOCHI: Gioco[] = [
     ],
     comandi: "Mouse, tocco o tastiera (Tab e Invio). Gli investimenti scelti si annullano con la ✕ prima di avviare il turno.",
   },
+  {
+    slug: "rover-su-marte",
+    titolo: "Rover su Marte",
+    mcId: "MC-DIG-3-01",
+    mcTitolo: "Robotica educativa e pensiero computazionale avanzato",
+    classe: 3,
+    area: "DIG",
+    meccanica: "Programmazione simultanea",
+    pitch:
+      "I comandi arrivano su Marte in ritardo: scrivi tutto il programma del rover con le carte, poi guardi. Sulla stessa pianura c'è il rover arancione con il suo programma, e i due eseguono nello stesso momento. Il bug, spesso, è l'incontro.",
+    file: "rover-su-marte.html",
+    pdf: "rover-su-marte-carte-e-regole.pdf",
+    copertina: "rover-su-marte.webp",
+    modalita: [
+      { nome: "Da soli", chi: "1 studente", durata: "20 minuti", descrizione: "6 missioni su tre livelli: sequenze, cicli, sensori e funzioni, contro il rover arancione già programmato." },
+      { nome: "In classe sulla griglia", chi: "due squadre da 3-5", durata: "45 minuti", descrizione: "Griglia 7 × 7 a pavimento o tabellone stampato: uno studente per squadra fa il robot ed esegue alla lettera, il docente scandisce i passi." },
+    ],
+    impari: [
+      "scrivere un algoritmo come sequenza di istruzioni precise, prima di eseguirlo",
+      "usare un ciclo per ripetere un'istruzione e risparmiare memoria",
+      "usare una condizione con un sensore: SE c'è un ostacolo ALLORA gira ALTRIMENTI avanti",
+      "scrivere una funzione una volta e richiamarla",
+      "fare debug: leggere che cosa è successo passo per passo e cambiare una sola istruzione",
+      "capire che due programmi corretti possono bloccarsi a vicenda quando girano insieme",
+    ],
+    comeSiGioca: [
+      "Leggi la missione: quanti campioni servono, quando arriva la tempesta, quante istruzioni tiene la memoria del rover.",
+      "Leggi il programma del rover arancione: lo vedi ma non lo cambi. Al livello 1 vedi anche la sua scia.",
+      "Scrivi il tuo programma toccando le carte: avanti, gira, preleva, aspetta; poi ripeti, sensore e funzione F.",
+      "Invia: i due rover eseguono un passo alla volta, insieme. Se vogliono la stessa casella si bloccano tutti e due; contro una roccia il rover si ferma.",
+      "Se fallisci fai il debug cambiando una sola istruzione: 3 punti al primo invio, 2 al secondo, 1 al terzo, più 1 se il programma è compatto.",
+    ],
+    materiali: [
+      "Da soli: un dispositivo con il browser, meglio con lo schermo largo.",
+      "In classe: nastro adesivo per una griglia 7 × 7 (o il tabellone in A3), un mazzo di carte istruzione e un foglio programma per squadra, le schede missione e i segnalini roccia e campione, tutto nel PDF.",
+    ],
+    inClasse: [
+      { fase: "Prima", testo: "Dopo la scheda ESPLORA della MC, quando sequenza, ciclo e condizione sono già stati visti. Preparate la griglia e assegnate i ruoli: programmatori, robot, controllore." },
+      { fase: "Durante", testo: "Tre minuti di programmazione segreta, poi il docente scandisce «passo 1, passo 2…» e i due robot eseguono insieme. Chi fallisce torna al via e cambia una sola carta, dicendo ad alta voce quale e perché." },
+      { fase: "Dopo", testo: "Riprendete un blocco tra robot: chi poteva prevederlo, leggendo quale carta? Poi il compito di realtà: progettare un robot che risolve un problema, con lo stesso ciclo programma, prova, debug." },
+    ],
+    osservare: [
+      "Prevede il percorso dell'altro rover leggendo il suo programma prima di scrivere il proprio.",
+      "Nel debug indica il passo in cui il comportamento si è separato da quello atteso, prima di cambiare la carta.",
+      "Usa le parole della MC (ciclo, condizione, funzione, bug, debug) per spiegare la correzione.",
+    ],
+    consigli: [
+      "Non spiegate la regola del blocco prima della missione 2: farla scoprire è il cuore del gioco.",
+      "In classe scandite i passi con un ritmo regolare, anche con un metronomo: la simultaneità si capisce col corpo.",
+    ],
+    comandi: "Mouse, tocco o tastiera (Tab e Invio). Tocca una carta del programma per spostarla, toglierla o cambiare le ripetizioni.",
+  },
+  {
+    slug: "casa-passiva",
+    titolo: "Casa passiva",
+    mcId: "MC-AMB-2-04",
+    mcTitolo: "Architettura bioclimatica ed efficienza energetica degli edifici",
+    classe: 2,
+    area: "AMB",
+    meccanica: "Sandbox di progetto",
+    pitch:
+      "Un committente a Torino, una a Palermo, un asilo a Roma. Orienti la casa, scegli finestre, isolante, schermature, tetto e pareti; il collaudo simula i dodici mesi. Prima di ogni modifica dici che cosa vuoi migliorare e perché.",
+    file: "casa-passiva.html",
+    pdf: "casa-passiva-schede-e-regole.pdf",
+    copertina: "casa-passiva.webp",
+    modalita: [
+      { nome: "Da soli", chi: "1 studente", durata: "25 minuti", descrizione: "Tre committenti in tre climi, tre collaudi ciascuno; il miglior punteggio resta salvato sul dispositivo." },
+      { nome: "In classe, collaudo alla LIM", chi: "squadre da 3-4", durata: "60-90 minuti", descrizione: "Ogni squadra progetta sulla scheda con il listino dei costi; il docente inserisce i progetti nella modalità libera e il collaudo si guarda tutti insieme." },
+    ],
+    impari: [
+      "orientare un edificio sul percorso del sole: basso a sud d'inverno, alto d'estate",
+      "capire che cosa fanno isolamento, vetrocamera, schermature, tetto verde e massa termica",
+      "riconoscere le dispersioni di calore e gli apporti del sole, d'inverno e d'estate",
+      "leggere una classe energetica e un grafico delle temperature mese per mese",
+      "bilanciare più criteri (comfort, luce naturale, costo) con un budget",
+      "formulare un'ipotesi prima di modificare un progetto e verificarla con il collaudo",
+    ],
+    comeSiGioca: [
+      "Scegli il committente e leggi il brief: città, clima, budget e peso di ogni criterio.",
+      "Progetta: orientamento del lato lungo, finestre per ogni lato, isolante, vetri, schermature, tetto e pareti. Ogni scelta ha un costo; fuori budget il progetto vale zero.",
+      "Collaudo: punti su 100 per inverno, estate, luce naturale e costo, classe energetica, grafico delle temperature e le osservazioni del collaudatore.",
+      "Prima di modificare scegli il criterio da migliorare e la causa che pensi lo stia abbassando: il collaudo dopo dice se l'ipotesi era giusta.",
+      "Dopo tre collaudi: miglior punteggio, più 5 punti per ogni miglioramento e 3 per ogni ipotesi confermata.",
+    ],
+    materiali: [
+      "Da soli: un dispositivo con il browser.",
+      "In classe: per ogni squadra la scheda del committente, il listino dei componenti, la scheda progetto e la scheda revisione stampati dal PDF; il gioco aperto alla LIM in modalità libera.",
+    ],
+    inClasse: [
+      { fase: "Prima", testo: "Dopo la lezione sullo scambio termico e sull'orientamento solare. Leggete insieme il brief: quale criterio pesa di più per questo committente?" },
+      { fase: "Durante", testo: "Dieci minuti di progetto sulla scheda, poi collaudo pubblico alla LIM per ogni squadra. Prima di modificare ogni squadra scrive che cosa migliora e perché. Tre collaudi in tutto." },
+      { fase: "Dopo", testo: "Confrontate i progetti migliori per Torino e per Palermo: che cosa cambia e perché? Poi il compito di realtà: l'analisi bioclimatica della vostra scuola, con tre interventi motivati." },
+    ],
+    osservare: [
+      "Motiva la scelta dell'orientamento con il percorso del sole, non a intuito.",
+      "Distingue il problema invernale (dispersioni, sole utilizzabile) da quello estivo (sole che entra, tetto, ventilazione, massa).",
+      "Formula un'ipotesi coerente con le osservazioni del collaudo e la verifica nel collaudo successivo.",
+    ],
+    consigli: [
+      "Dite chiaramente che il collaudo è un modello a punteggio e che la scala delle classi è semplificata: che cosa lascia fuori è un buon tema di discussione.",
+      "Partite da Torino: lì le scelte bioclimatiche classiche funzionano. Palermo è più difficile e fa capire che lo stesso progetto non va bene ovunque.",
+    ],
+    comandi: "Mouse, tocco o tastiera (Tab e Invio). Dopo ogni collaudo il progetto si sblocca quando hai scelto che cosa migliorare e perché.",
+  },
 ];
 
 export function getGioco(slug: string): Gioco | undefined {
