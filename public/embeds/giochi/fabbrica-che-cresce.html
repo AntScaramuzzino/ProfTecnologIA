@@ -553,7 +553,10 @@ function finale(){
   $('#again').onclick=()=>inizia(S.liv);$('#lvl').onclick=intro;
 }
 /* Le due scelte decisive: l'investimento sul collo di bottiglia che ha fatto salire di più la produzione
-   e l'investimento di capacità più costoso fatto su una stazione che non era il collo di bottiglia. */
+   e l'investimento di capacità più costoso che non ha alzato la capacità della linea.
+   Ogni investimento si giudica sulla linea del turno con tutti gli investimenti fatti, togliendo solo quello:
+   se senza di lui la capacità minima della linea scende, era necessario (anche quando nello stesso turno
+   si rinforzano due colli di bottiglia uno dopo l'altro). */
 function decisive(){
   const nomeDi=id=>id==='qc'?CFG.qc.nome:CFG.stazioni.find(s=>s.id===id).nome;
   const iniz=linea(nuovoStato(S.liv));let c0=0;iniz.forEach((s,j)=>{if(s.cap<iniz[c0].cap)c0=j});
@@ -568,8 +571,15 @@ function decisive(){
       const costo=k==='op'?CFG.assunzione:k==='auto'?CFG.stazioni[i].auto.costo:CFG.qc.costo;
       const azione=k==='op'?`un operaio in più in ${nomeDi(st)}`:k==='auto'?`macchina automatica in ${nomeDi(st)}`:'controllo qualità';
       if(k==='qc')out.push({t,buona:true,peso:1,nome:azione,perche:`Ha fermato le bici difettose prima dei clienti: meno resi e reputazione salva, anche se può rallentare la linea.`});
-      else if(st===collo)out.push({t,buona:true,peso:10+(r.pronte-prima),nome:azione,perche:t?`${nomeDi(st)} era il collo di bottiglia: le bici pronte sono passate da ${prima} a ${r.pronte} in un turno.`:`${nomeDi(st)} era il collo di bottiglia della linea di partenza: rinforzarla subito ha fatto uscire ${r.pronte} bici già nel primo turno.`});
-      else out.push({t,buona:false,peso:costo/40,nome:azione,perche:`Il collo di bottiglia in quel momento era ${nomeDi(collo)}: ${eur(costo)} spesi senza far uscire bici in più.`});
+      const incr=k==='op'?CFG.stazioni[i].capOp:CFG.stazioni[i].auto.cap;
+      const guasto=r.ev==='guasto'&&st==='ver';
+      const caps=r.linea.map(x=>x.cap),minCon=Math.min(...caps);
+      const senza=r.linea.map(x=>x.id===st?Math.max(0,x.cap-(guasto?Math.ceil(incr/2):incr)):x.cap),minSenza=Math.min(...senza);
+      const altri=r.linea.filter(x=>x.id!==st&&x.cap===minCon),freno=(altri[0]||r.linea[caps.indexOf(minCon)]).id;
+      const pari=senza[r.linea.findIndex(x=>x.id===st)]===minSenza;
+      if(minSenza<minCon)out.push({t,buona:true,peso:10+(r.pronte-prima),nome:azione,perche:st===collo?(t?`${nomeDi(st)} era il collo di bottiglia: le bici pronte sono passate da ${prima} a ${r.pronte} in un turno.`:`${nomeDi(st)} era il collo di bottiglia della linea di partenza: rinforzarla subito ha fatto uscire ${r.pronte} bici già nel primo turno.`):`Anche ${nomeDi(st)} frenava la linea: senza questo investimento si sarebbe fermata a ${minSenza} bici a turno invece di ${minCon}.`});
+      else if(pari&&altri.length)out.push({t,buona:false,peso:costo/80,nome:azione,perche:`${nomeDi(st)} era un collo di bottiglia, ma non l’unico: anche ${nomeDi(freno)} faceva ${minCon} bici a turno, e la linea è rimasta a ${minCon}. Servivano tutte e due.`});
+      else out.push({t,buona:false,peso:costo/40,nome:azione,perche:`Anche senza questa spesa la linea avrebbe fatto ${minCon} bici a turno: il freno era ${nomeDi(freno)}. ${eur(costo)} spesi senza far uscire bici in più.`});
     });
   });
   const buone=out.filter(x=>x.buona).sort((a,b)=>b.peso-a.peso),cattive=out.filter(x=>!x.buona).sort((a,b)=>b.peso-a.peso);
