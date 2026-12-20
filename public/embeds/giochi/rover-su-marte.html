@@ -142,6 +142,7 @@ th{background:color-mix(in srgb,var(--mars) 10%,var(--card))}
 }
 body.stampa section{display:block!important}
 body.stampa #gioca{display:none!important}
+.invii{display:grid;gap:6px}.invii>div{display:grid;grid-template-columns:minmax(0,16em) auto 9em;justify-content:start;gap:10px;align-items:center}.invii .bars{display:flex;gap:4px}.invii i{width:22px;height:22px;border-radius:5px;background:var(--line,#ddd);display:inline-block}.invii i.ko{background:#c2362b}.invii i.ok{background:#1a8a57}
 </style>
 </head>
 <body>
@@ -149,7 +150,7 @@ body.stampa #gioca{display:none!important}
   <div class="top">
     <div>
       <h1>Rover su <span>Marte</span></h1>
-      <div class="sub">MC-DIG-3-01 · Robotica educativa e pensiero computazionale avanzato · prototipo della meccanica “Programmazione simultanea”</div>
+      <div class="sub">MC-DIG-3-01 · Robotica educativa e pensiero computazionale avanzato · prototipo della meccanica “Programmazione simultanea” · P04, P12, P06, P08, B04</div>
     </div>
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
@@ -190,6 +191,8 @@ body.stampa #gioca{display:none!important}
     </ol>
     <h3>Punti</h3>
     <p>Missione riuscita al primo round 3 punti, al secondo 2, al terzo 1. Un punto in più se il programma usa al massimo le carte indicate come «programma compatto». A metà lezione le squadre si scambiano il punto di partenza.</p>
+    <h3>Variante in coppia</h3>
+    <p>Due studenti, un rover a testa, sulla stessa griglia. Ognuno scrive il suo programma <b>senza vedere quello dell’altro</b> (un quaderno fa da paravento), poi si eseguono insieme. Nel debug si può parlare: che cosa avremmo dovuto dirci prima? Sul dispositivo la stessa variante è nella missione libera finale, con il pulsante «Gioca in coppia».</p>
     <h3>Consigli per il docente</h3>
     <ul>
       <li>Scandite i passi con un ritmo regolare, anche con un metronomo: la simultaneità è il cuore del gioco.</li>
@@ -317,6 +320,20 @@ const ROVER = {
       dirA: 3, dirB: 3, servono: 2, memoria: 6, memoriaF: 4, tempesta: 14, par: 5,
       bot: [['C', 12, 'S']],
       soluzione: [['C', 3, 'F'], ['P'], ['R'], ['C', 7, 'F'], ['P']] },
+    // Missione libera finale (P08): nessun obiettivo minimo oltre a un campione, punti = campioni raccolti.
+    { id: 'm7', livello: 3, libera: true, titolo: 'Esplorazione libera',
+      brief: 'Missione libera: cinque campioni sparsi e una memoria più grande. Decidi tu quali raccogliere e in che ordine. Ogni campione vale un punto; il rover arancione esplora con il sensore.',
+      mappa: [
+        '*.....*',
+        '..#.#..',
+        '...*...',
+        '.#...#.',
+        '......*',
+        '..#.#..',
+        '*..A..B'],
+      dirA: 0, dirB: 3, servono: 1, memoria: 8, memoriaF: 4, tempesta: 30, par: 99,
+      bot: [['C', 14, 'S']],
+      soluzione: [['C', 4, 'F'], ['P'], ['C', 2, 'F'], ['L'], ['C', 3, 'F'], ['P'], ['L'], ['C', 6, 'F']] },
   ],
 };
 
@@ -479,10 +496,13 @@ const app=document.getElementById('app');
 let S=null;
 const BEST_KEY='rover-su-marte-best';
 function newGame(){S={mi:0,punti:0,storia:[],fase:'intro'};render();}
-function mission(){return ROVER.missioni[S.mi];}
+function mission(){const m=ROVER.missioni[S.mi];return S.coppia&&S.botProg&&m.libera?{...m,bot:S.botProg,botF:S.botFn}:m;}
+/* In coppia (solo nella missione libera): il giocatore 2 programma il rover arancione senza farlo vedere, poi il giocatore 1 scrive il suo. */
+const coperto=()=>S.coppia&&S.botProg&&!S.svelato;
 function level(m){return ROVER.livelli[m.livello-1];}
 function startMission(i){
   S.mi=i;const m=mission();
+  S.coppia=false;S.botProg=null;S.botFn=null;S.svelato=false;
   S.prog=[];S.fn=[];S.tgt='main';S.sel=null;S.tent=1;S.base=null;S.result=null;S.playing=false;S.frame=0;S.showSol=false;
   S.fase='missione';render();
 }
@@ -491,7 +511,7 @@ function startMission(i){
 function stats(){
   const el=document.getElementById('stats');
   if(!S||S.fase==='intro'){el.innerHTML='';return;}
-  el.innerHTML=`<div>Missione<b>${Math.min(S.mi+1,6)}/6</b></div><div>Livello<b>${level(mission()).n}</b></div><div>Punti<b>${S.punti}</b></div>`;
+  el.innerHTML=`<div>Missione<b>${Math.min(S.mi+1,ROVER.missioni.length)}/${ROVER.missioni.length}</b></div><div>Livello<b>${level(mission()).n}</b></div><div>Punti<b>${S.punti}</b></div>`;
 }
 
 // ===================== disegno della mappa =====================
@@ -615,7 +635,7 @@ function renderIntro(){
   <li>Scrivi il programma con le carte, dentro la memoria del rover.</li>
   <li>Invia: i due rover eseguono un passo alla volta, nello stesso momento.</li>
   <li>Se fallisci fai il <b>debug</b>: puoi cambiare una sola istruzione e riprovare. Al primo invio 3 punti, poi 2, poi 1.</li></ol>
-  <div class="row" style="margin-top:8px"><button class="b p" id="go">Inizia la missione 1</button><span class="muted">6 missioni su 3 livelli · circa 20 minuti${best?` · tuo record: ${best} punti`:''}</span></div>
+  <div class="row" style="margin-top:8px"><button class="b p" id="go">Inizia la missione 1</button><span class="muted">6 missioni su 3 livelli e un’esplorazione libera · circa 25 minuti${best?` · tuo record: ${best} punti`:''}</span></div>
   </div><div class="hero">${heroSvg()}</div></div></div>`;
   app.querySelector('#go').onclick=()=>startMission(0);
 }
@@ -635,23 +655,26 @@ function renderMission(){
   </div>
   <div class="panel">
     ${firstOfLevel?`<div class="lvl">${IC.level}<div>Livello ${L.n}: ${L.nome}. ${L.nota}</div></div>`:''}
-    <div class="brief"><div class="kick">Missione ${S.mi+1} di 6</div><h3>${m.titolo}</h3><p style="margin:4px 0">${m.brief}</p>
-    <div class="row" style="gap:16px"><span class="need">${IC.sample} servono ${m.servono}</span><span class="need">${IC.storm} tempesta al passo ${m.tempesta+1}</span><span class="need">memoria ${m.memoria}${m.memoriaF?` + ${m.memoriaF} in F`:''}</span></div></div>
-    ${P.B?`<div class="prog bot"><div class="ph"><span>Programma del rover arancione</span><span class="muted">lo leggi, non lo cambi · parte verso ${DIRN[m.dirB]}</span></div><div class="cards" id="botcards">${m.bot.map((c,i)=>cardHtml(c,{sm:true,attr:`data-bi="${i}"`})).join('')}</div></div>`:''}
+    <div class="brief"><div class="kick">${m.libera?'Missione libera':`Missione ${S.mi+1} di ${ROVER.missioni.length-1}`}</div><h3>${m.titolo}</h3><p style="margin:4px 0">${S.coppia&&m.libera?m.brief.replace(/; il rover arancione.*$/,'. Il rover arancione lo guida il compagno.'):m.brief}</p>
+    <div class="row" style="gap:16px"><span class="need">${IC.sample} ${m.libera?'1 punto per campione':`servono ${m.servono}`}</span><span class="need">${IC.storm} tempesta al passo ${m.tempesta+1}</span><span class="need">memoria ${m.memoria}${m.memoriaF?` + ${m.memoriaF} in F`:''}</span></div></div>
+    ${m.libera&&!S.result&&!S.botProg?`<div class="row"><button class="b" id="coppia" aria-pressed="${!!S.coppia}">${S.coppia?'In coppia: attivo':'Gioca in coppia'}</button><span class="muted">${S.coppia?'Giocatore 2: programma il rover arancione mentre il compagno non guarda.':'Il rover arancione lo programma un compagno, senza che tu veda il suo programma.'}</span></div>`:''}
+    ${S.coppia&&!S.botProg?`<div class="lvl">${IC.level}<div><b>Turno del giocatore 2.</b> Le carte che scegli ora sono il programma del rover arancione. Quando hai finito tocca «Fatto» e passa il dispositivo.</div></div>`:''}
+    ${coperto()?`<div class="prog bot"><div class="ph"><span>Programma del rover arancione</span><span class="muted">coperto: lo scrive il compagno, lo vedrete all’invio</span></div><div class="cards">${S.botProg.map(()=>'<span class="card sm" style="background:#ef8420;opacity:.5">?</span>').join('')}</div></div>`:P.B&&!(S.coppia&&!S.botProg)?`<div class="prog bot"><div class="ph"><span>Programma del rover arancione</span><span class="muted">${S.coppia?'scritto dal compagno':'lo leggi, non lo cambi'} · parte verso ${DIRN[m.dirB]}</span></div><div class="cards" id="botcards">${m.bot.map((c,i)=>cardHtml(c,{sm:true,attr:`data-bi="${i}"`})).join('')}</div></div>`:''}
     <div class="prog ${S.tgt==='main'&&hasF?'tgt':''}" id="pmain"><div class="ph"><span>Il tuo programma <span class="muted">· parti verso ${DIRN[m.dirA]}</span></span><span class="muted" id="memA"></span></div><div class="cards" id="cmain"></div></div>
     ${hasF?`<div class="prog fn ${S.tgt==='fn'?'tgt':''}" id="pfn"><div class="ph"><span>Funzione F</span><span class="muted" id="memF"></span></div><div class="cards" id="cfn"></div></div>`:''}
     ${hasF?`<div class="row"><span class="muted">Le carte nuove vanno in:</span><button class="b" id="tmain" aria-pressed="${S.tgt==='main'}">Programma</button><button class="b" id="tfn" aria-pressed="${S.tgt==='fn'}" style="border-color:var(--fn)">Funzione F</button></div>`:''}
     <div class="tools" id="tools" hidden></div>
     <div><div class="kick" style="margin-bottom:6px">Carte disponibili · tocca per aggiungere</div><div class="cards palette" id="pal"></div></div>
     <div class="dbg" id="dbg" hidden></div>
-    <div class="row"><button class="b p" id="send">Invia il programma</button><button class="b" id="clear">Svuota</button></div>
+    <div class="row"><button class="b p" id="send">${S.coppia&&!S.botProg?'Fatto: passa il dispositivo':'Invia il programma'}</button><button class="b" id="clear">Svuota</button></div>
   </div></div>`;
   // palette
   const pal=app.querySelector('#pal');
   pal.innerHTML=L.carte.map(k=>cardHtml(k==='C'?['C',2,'F']:[k],{btn:true,attr:`data-k="${k}"`,aria:`Aggiungi ${ROVER.carte[k].nome}: ${ROVER.carte[k].breve}`})).join('');
   pal.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>addCard(b.dataset.k));
-  app.querySelector('#send').onclick=send;
-  app.querySelector('#clear').onclick=()=>{if(S.playing)return;S.prog=[];S.fn=[];S.sel=null;drawProg();};
+  app.querySelector('#send').onclick=()=>{if(S.coppia&&!S.botProg){if(!S.prog.length)return;S.botProg=clone(S.prog);S.botFn=clone(S.fn);S.prog=[];S.fn=[];S.sel=null;renderMission();return;}if(S.coppia&&S.botProg&&!S.svelato&&S.prog.length){S.svelato=true;renderMission();}send();};
+  const cp=app.querySelector('#coppia');if(cp)cp.onclick=()=>{S.coppia=!S.coppia;S.prog=[];S.fn=[];renderMission();};
+  app.querySelector('#clear').onclick=()=>{if(S.playing||S.result||S.showSol)return;S.prog=[];S.fn=[];S.sel=null;drawProg();};
   if(hasF){app.querySelector('#tmain').onclick=()=>{S.tgt='main';S.sel=null;renderMission();};app.querySelector('#tfn').onclick=()=>{S.tgt='fn';S.sel=null;renderMission();};}
   placeRovers(simulate(m,[]).frames[0],true);
   drawProg();
@@ -660,7 +683,7 @@ function renderMission(){
 function progOf(t){return t==='fn'?S.fn:S.prog;}
 function memOf(t){const m=mission();return t==='fn'?m.memoriaF:m.memoria;}
 function addCard(k){
-  if(S.playing||S.result&&S.result.esito)return;
+  if(S.playing||S.result||S.showSol)return;
   const t=S.tgt,p=progOf(t);
   if(p.length>=memOf(t)){flashMsg(`Memoria piena: ${memOf(t)} istruzioni. Usa un ciclo o togli una carta.`);return;}
   if(t==='fn'&&k==='X'){flashMsg('La funzione non può richiamare se stessa.');return;}
@@ -678,7 +701,7 @@ function drawProg(){
     let h=p.map((c,i)=>cardHtml(c,{btn:true,n:i+1,cls:S.sel&&S.sel.t===t&&S.sel.i===i?'sel':'',attr:`data-t="${t}" data-i="${i}"`,aria:`Istruzione ${i+1}: ${cardLabel(c)}. Tocca per modificarla`})).join('');
     for(let i=p.length;i<mem;i++)h+=`<div class="slot">${i+1}</div>`;
     box.innerHTML=h;
-    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(S.playing)return;S.sel={t:b.dataset.t,i:+b.dataset.i};S.tgt=b.dataset.t;drawProg();});
+    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(S.playing||S.result||S.showSol)return;S.sel={t:b.dataset.t,i:+b.dataset.i};S.tgt=b.dataset.t;drawProg();});
     const lab=app.querySelector(t==='main'?'#memA':'#memF');if(lab)lab.textContent=`${p.length}/${mem} istruzioni`;
   }
   app.querySelector('#pmain').classList.toggle('tgt',S.tgt==='main'&&!!app.querySelector('#pfn'));
@@ -687,7 +710,7 @@ function drawProg(){
 }
 function drawTools(){
   const tb=app.querySelector('#tools');const L=level(mission());
-  if(!S.sel||S.playing){tb.hidden=true;return;}
+  if(!S.sel||S.playing||S.result){tb.hidden=true;return;}
   const p=progOf(S.sel.t),c=p[S.sel.i];if(!c){tb.hidden=true;S.sel=null;return;}
   tb.hidden=false;
   let h=`<b style="padding:0 6px">${S.sel.i+1}. ${cardLabel(c)}</b><button data-a="l" aria-label="Sposta a sinistra">←</button><button data-a="r" aria-label="Sposta a destra">→</button><button data-a="x" aria-label="Togli">✕ togli</button>`;
@@ -720,7 +743,7 @@ function edits(){if(!S.base)return 0;return editDistance(S.base.prog,S.prog)+edi
 function drawDbg(){
   const d=app.querySelector('#dbg'),btn=app.querySelector('#send');if(!d)return;
   if(S.playing){btn.disabled=true;d.hidden=true;return;}
-  if(S.result&&S.result.esito){btn.disabled=true;d.hidden=true;return;}
+  if(S.result){btn.disabled=true;d.hidden=true;return;}
   if(S.showSol){btn.disabled=true;d.hidden=true;return;}
   if(S.base){
     const e=edits();d.hidden=false;
@@ -763,13 +786,14 @@ const EVT={
 function send(){
   if(S.playing)return;
   const m=mission();
-  if(S.prog.length===0)return;
+  if(S.prog.length===0||S.result||S.showSol||S.tent>3)return;
+  if(S.base&&edits()!==1)return;
   S.sel=null;
   S.sent={prog:clone(S.prog),fn:clone(S.fn)};
   S.result=simulate(m,S.prog,S.fn);
   play(S.result);
 }
-function play(res){
+function play(res,replay){
   const m=mission();S.playing=true;S.frame=0;
   app.querySelector('#out').hidden=true;app.querySelector('#log').innerHTML='';
   const dust=document.getElementById('dust');if(dust)dust.style.opacity=0;
@@ -780,7 +804,7 @@ function play(res){
   let i=0;
   const step=()=>{
     i++;
-    if(i>=fr.length){finish();return;}
+    if(i>=fr.length){finish(replay);return;}
     const f=fr[i];S.frame=f.t;placeRovers(f);
     document.querySelectorAll('.card.run').forEach(c=>c.classList.remove('run'));
     const a=mapA[f.t-1];if(a){const box=a.f!=null?app.querySelector('#cfn'):app.querySelector('#cmain');const el=box&&box.querySelector(`[data-i="${a.f!=null?a.f:a.i}"]`);if(el)el.classList.add('run');
@@ -798,12 +822,14 @@ function play(res){
   };
   S.timer=setTimeout(step,350);
 }
-function finish(){
+function finish(replay){
   const m=mission(),r=S.result;S.playing=false;
   document.querySelectorAll('.card.run').forEach(c=>c.classList.remove('run'));
   if(r.motivo==='tempesta'||(!r.esito&&r.passi>m.tempesta)){const d=document.getElementById('dust');if(d)d.style.opacity=.75;}
-  if(!S.showSol){
-    if(r.esito){
+  if(!S.showSol&&!replay){
+    if(r.esito&&m.libera){
+      const got=r.frames[r.frames.length-1].A.got;S.gained=got;S.compatto=false;S.punti+=got;S.storia.push({m:m.titolo,tent:S.tent,pt:got,ok:true,libera:true,got});
+    }else if(r.esito){
       let pt=ROVER.punti.tentativo[S.tent-1]||0;const comp=slotsUsed(S.prog,S.fn)<=m.par;if(comp)pt+=ROVER.punti.compatto;
       S.gained=pt;S.compatto=comp;S.punti+=pt;S.storia.push({m:m.titolo,tent:S.tent,pt,comp,ok:true});
     }else if(S.tent>=3){S.storia.push({m:m.titolo,tent:3,pt:0,ok:false});}
@@ -825,7 +851,8 @@ function showOutcome(){
     o.className='out win';o.innerHTML=`${IC.win}<h3>Una soluzione possibile</h3><div>Non è l’unica. Confrontala con il tuo programma: dove si separano le due strade?</div><div class="row"><button class="b p" id="next">${last?'Vedi il risultato':'Missione successiva'}</button></div>`;
   }else if(r.esito){
     o.className='out win';
-    o.innerHTML=`${IC.win}<h3>Missione riuscita! +${S.gained} punti</h3><div>${S.tent===1?'Al primo invio.':`Dopo ${S.tent-1} debug.`} ${S.compatto?'Programma compatto: +1.':`Si può fare con ${m.par} istruzioni: ci riesci la prossima volta?`}${blocks?` Il tuo rover si è bloccato ${blocks===1?'una volta':blocks+' volte'} contro l’altro: era previsto?`:''}</div><div class="row"><button class="b p" id="next">${last?'Vedi il risultato':'Missione successiva'}</button><button class="b" id="replay">Rivedi</button></div>`;
+    if(m.libera){o.innerHTML=`${IC.win}<h3>Esplorazione finita: ${S.gained} ${S.gained===1?'campione':'campioni'} su 5, +${S.gained} ${S.gained===1?'punto':'punti'}</h3>${S.coppia?`<div><b>Il compagno con il rover arancione: ${r.frames[r.frames.length-1].B.got} ${r.frames[r.frames.length-1].B.got===1?'campione':'campioni'}.</b> Vi siete ostacolati? Che cosa vi sareste detti, se aveste potuto parlarvi prima?</div>`:''}<div>Era una missione libera: nessuna strada giusta. Quale programma avrebbe raccolto più campioni con la stessa memoria?</div><div class="row"><button class="b p" id="next">Vedi il risultato</button><button class="b" id="replay">Rivedi</button></div>`;}
+    else o.innerHTML=`${IC.win}<h3>Missione riuscita! +${S.gained} punti</h3><div>${S.tent===1?'Al primo invio.':`Dopo ${S.tent-1} debug.`} ${S.compatto?'Programma compatto: +1.':`Si può fare con ${m.par} istruzioni: ci riesci la prossima volta?`}${blocks?` Il tuo rover si è bloccato ${blocks===1?'una volta':blocks+' volte'} contro l’altro: era previsto?`:''}</div><div class="row"><button class="b p" id="next">${last?'Vedi il risultato':'Missione successiva'}</button><button class="b" id="replay">Rivedi</button></div>`;
   }else{
     o.className='out lose';
     const can=S.tent<3;
@@ -834,17 +861,20 @@ function showOutcome(){
   }
   const q=s=>o.querySelector(s);
   if(q('#next'))q('#next').onclick=()=>{if(last){S.fase='fine';render();}else startMission(S.mi+1);};
-  if(q('#replay'))q('#replay').onclick=()=>play(S.result);
+  if(q('#replay'))q('#replay').onclick=()=>play(S.result,true);
   if(q('#debug'))q('#debug').onclick=()=>{S.base={prog:clone(S.sent.prog),fn:clone(S.sent.fn)};S.prog=clone(S.sent.prog);S.fn=clone(S.sent.fn);S.tent++;S.result=null;S.frame=0;o.hidden=true;placeRovers(simulate(m,[]).frames[0],true);const d=document.getElementById('dust');if(d)d.style.opacity=0;drawProg();};
   if(q('#sol'))q('#sol').onclick=()=>{S.showSol=true;S.prog=clone(m.soluzione);S.fn=clone(m.soluzioneF||[]);drawProg();S.result=simulate(m,m.soluzione,m.soluzioneF);play(S.result);};
 }
 function renderEnd(){
-  const max=ROVER.missioni.length*4;
+  const max=ROVER.missioni.filter(x=>!x.libera).length*4+5;
   const best=Math.max(+localStorage.getItem(BEST_KEY)||0,S.punti);localStorage.setItem(BEST_KEY,best);
-  app.innerHTML=`<div class="panel"><div class="kick">Fine delle missioni</div><h2 style="font-size:36px">${S.punti} punti su ${max}</h2>
-  <p>${S.punti>=max*.75?'Centro di controllo da manuale: programmi corti e pochi bug.':S.punti>=max*.45?'Buon lavoro: ogni debug ti ha avvicinato alla soluzione.':'Marte è difficile: rigioca le missioni che ti hanno fatto più fatica.'} Il tuo record: ${best} punti.</p>
+  app.innerHTML=`<div class="panel"><div class="kick">Fine delle missioni</div><h2 style="font-size:36px">${S.punti} ${S.punti===1?'punto':'punti'} su ${max}</h2>
+  <p>${S.punti>=max*.75?'Centro di controllo da manuale: programmi corti e pochi bug.':S.punti>=max*.45?'Buon lavoro: ogni debug ti ha avvicinato alla soluzione.':'Marte è difficile: rigioca le missioni che ti hanno fatto più fatica.'} Il tuo record: ${best} ${best===1?'punto':'punti'}.</p>
   <table><thead><tr><th>Missione</th><th>Esito</th><th>Invii</th><th>Punti</th></tr></thead><tbody>
   ${S.storia.map(s=>`<tr><td>${s.m}</td><td>${s.ok?'riuscita'+(s.comp?' · compatta':''):'non riuscita'}</td><td>${s.tent}</td><td>${s.pt}</td></tr>`).join('')}</tbody></table>
+  <h3 style="margin-top:12px">Quanti invii per missione</h3>
+  <div class="invii">${S.storia.map(s=>`<div><span>${s.m}</span><span class="bars">${[1,2,3].map(k=>`<i class="${k<=s.tent?(s.ok&&k===s.tent?'ok':'ko'):''}"></i>`).join('')}</span><span class="muted">${s.ok?(s.tent===1?'al primo invio':`${s.tent-1} debug`):'non riuscita'}</span></div>`).join('')}</div>
+  <p class="muted" style="margin:4px 0 0">Ogni quadratino è un invio: in rosso quelli falliti, in verde quello riuscito. Meno invii vuol dire un programma pensato meglio prima, o un debug più preciso.</p>
   <h3 style="margin-top:12px">Per ripensarci</h3>
   <ul><li>In quale missione il bug era nell’<b>interazione</b> con l’altro rover e non in una tua istruzione?</li>
   <li>Quando un ciclo o una funzione ti hanno fatto risparmiare memoria? Quando invece hanno reso il debug più difficile?</li>

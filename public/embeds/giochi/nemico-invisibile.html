@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -41,7 +42,7 @@ section[hidden]{display:none}
 .food svg,.foe svg{width:100%;max-height:190px;display:block}
 .foe{text-align:center}
 .foe .name{font-weight:800;font-size:18px}
-.round{position:absolute;top:12px;left:16px;font-weight:800;font-size:14px;color:var(--soft)}
+.round{grid-column:1/-1;font-weight:800;font-size:14px;color:var(--soft)}
 .ask{grid-column:1/-1;font-weight:700;background:var(--card);border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.foe svg{animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
@@ -70,6 +71,14 @@ button.b:disabled{opacity:.45;cursor:default}
 .end{display:grid;gap:16px}
 .big{font-family:"Baloo 2",sans-serif;font-size:56px;font-weight:800;line-height:1;color:var(--acc)}
 .log{display:grid;gap:6px}
+.intro{max-width:760px;margin:auto}.intro h2{font-size:36px;margin:4px 0 8px}.intro .lbl{font-size:13px;color:var(--soft);font-weight:800}
+.steps{margin:0;padding-left:22px;display:grid;gap:6px}
+.foes{display:flex;gap:8px;justify-content:center}.foe.two svg{max-height:120px}
+.stars{display:flex;gap:6px}.stars svg{width:40px;height:40px}
+.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:700}
+.track{height:14px;border-radius:99px;background:var(--line);overflow:hidden}.track i{display:block;height:100%}
+.glos{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px}.glos dt{font-weight:800}.glos dd{margin:0}
+@media(max-width:560px){.glos{grid-template-columns:minmax(0,1fr)}}
 .log div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px}
 /* carte da stampare */
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
@@ -94,14 +103,14 @@ th:first-child,td:first-child{text-align:start;font-weight:700}
   <div class="top">
     <div>
       <h1>Il nemico invisibile</h1>
-      <div class="sub">MC-ALI-2-02 · Industria alimentare e tecniche di conservazione · prototipo del motore “Mazzo di carte”</div>
+      <div class="sub">MC-ALI-2-02 · Industria alimentare e tecniche di conservazione · meccaniche P01, B09, R03 (glossario della guida)</div>
     </div>
     <div class="stats" id="stats"></div>
   </div>
   <nav aria-label="Sezioni">
     <a href="#gioca" id="t-gioca">Gioca da solo</a>
     <a href="#carte" id="t-carte">Carte per la classe</a>
-    <a href="#regole" id="t-regole">Regole e tabella dell'arbitro</a>
+    <a href="#regole" id="t-regole">Regole, tabella e glossario</a>
   </nav>
 </header>
 <main>
@@ -118,6 +127,29 @@ th:first-child,td:first-child{text-align:start;font-weight:700}
 const G={
   mc:'MC-ALI-2-02',
   round:10, mano:5, copie:2, vite:3, costoCambio:1,
+  /* storia: il giocatore è il responsabile qualità di un magazzino che spedisce ordini */
+  magazzino:'Dispensa Sicura',
+  storia:'Sei il nuovo responsabile qualità del magazzino Dispensa Sicura. Oggi partono 10 ordini: per ognuno scegli come conservare l’alimento prima che lo attacchi il suo nemico invisibile. Hai 3 casse di riserva: se un alimento si guasta, ne usi una. Senza casse il turno finisce.',
+  /* livelli: round = quanti ordini, opzioni = quante risposte sul principio, doppi = alimenti con due nemici */
+  livelli:[
+    {nome:'Livello 1 · Apprendista',round:3,opzioni:3,doppi:false,aiuto:true},
+    {nome:'Livello 2 · Addetto',round:4,opzioni:4,doppi:false,aiuto:false},
+    {nome:'Livello 3 · Responsabile',round:3,opzioni:4,doppi:true,aiuto:false}
+  ],
+  /* stelle: quota minima dei punti massimi per 1, 2, 3 stelle (e nessuna cassa persa per la terza) */
+  stelle:[0.45,0.65,0.85],
+  glossario:[
+    ['Microrganismi','Esseri viventi piccolissimi, come batteri, lieviti e muffe. Alcuni sono utili, altri guastano gli alimenti o fanno ammalare.'],
+    ['Spore','Forme di resistenza di alcuni batteri e muffe: sopportano il calore moderato e tornano attive quando le condizioni migliorano.'],
+    ['Tossine','Sostanze prodotte da alcuni batteri che fanno male anche se il batterio è poi distrutto.'],
+    ['Irrancidimento','Reazione dei grassi con l’ossigeno: l’alimento prende odore e sapore sgradevoli.'],
+    ['pH','Misura di quanto un ambiente è acido. Con pH basso molti batteri pericolosi non crescono.'],
+    ['Osmosi','Passaggio di acqua attraverso una membrana verso la parte più concentrata: il sale “tira fuori” l’acqua dalle cellule.'],
+    ['UHT','Ultra High Temperature: riscaldamento a 135–150 °C per pochi secondi, usato per il latte a lunga conservazione.'],
+    ['Liofilizzazione','Essiccazione a freddo: l’alimento viene congelato e il ghiaccio passa direttamente a vapore.'],
+    ['Botulino','Batterio che vive senza ossigeno e produce una tossina pericolosa: per questo i prodotti sottovuoto stanno in frigo.'],
+    ['Catena del freddo','Il prodotto refrigerato o surgelato deve restare sempre al freddo, dalla fabbrica alla tavola.']
+  ],
   nemici:{
     bat:{nome:'Batteri',col:'var(--bat)',info:'Si moltiplicano dividendosi; alcuni producono tossine.'},
     muf:{nome:'Muffe',col:'var(--muf)',info:'Crescono con umidità e aria, si vedono come peluria.'},
@@ -161,6 +193,14 @@ const G={
     {al:'Formaggio stagionato',forma:'pezzo',col:'#f1cf6b',ne:'muf',reale:'vuot'},
     {al:'Carne al banco',forma:'vaschetta',col:'#c8414b',ne:'bat',reale:'map'},
     {al:'Mela tagliata',forma:'mela',col:'#e2463b',ne:'enz',reale:'refr'}
+  ],
+  /* livello 3: alimenti attaccati da due nemici; la tecnica deve fermarli entrambi */
+  doppi:[
+    {al:'Latte a lunga conservazione',forma:'brick',col:'#2f86c6',ne:['bat','enz'],reale:'ster'},
+    {al:'Piselli surgelati',forma:'busta',col:'#3f9a5a',ne:['enz','bat'],reale:'surg'},
+    {al:'Fichi secchi',forma:'sacchetto',col:'#a0703a',ne:['muf','bat'],reale:'essi'},
+    {al:'Formaggio stagionato',forma:'pezzo',col:'#f1cf6b',ne:['muf','oss'],reale:'vuot'},
+    {al:'Carne al banco',forma:'vaschetta',col:'#c8414b',ne:['bat','oss'],reale:'map'}
   ]
 };
 
@@ -195,48 +235,58 @@ const $=id=>document.getElementById(id);
 const T=Object.fromEntries(G.tecniche.map(t=>[t.id,t]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const PUNTI={F:2,R:1,N:0};
+const nemiciDi=sc=>[].concat(sc.ne);
+/* effetto su più nemici: conta il peggiore (basta un nemico non fermato e l'alimento si guasta) */
+const effetto=(t,sc)=>nemiciDi(sc).map(n=>t.e[n]).sort((a,b)=>PUNTI[a]-PUNTI[b])[0];
 let S;
-function nuova(){
+function livelloDi(r){let n=0;for(let i=0;i<G.livelli.length;i++){n+=G.livelli[i].round;if(r<n)return i}return G.livelli.length-1}
+function nuova(intro){
   const mazzo=shuf(G.tecniche.flatMap(t=>Array(G.copie).fill(t.id)));
-  S={fase:'scegli',r:0,punti:0,vite:G.vite,scenari:shuf(G.scenari.map((_,i)=>i)).slice(0,G.round),mano:mazzo.splice(0,G.mano),mazzo,scelta:null,opz:null,esito:null,log:[]};
+  const giaDoppi=new Set(G.doppi.map(d=>d.al)),singoli=shuf(G.scenari.filter(x=>!giaDoppi.has(x.al))),doppi=shuf(G.doppi),seq=[];
+  for(const lv of G.livelli)for(let i=0;i<lv.round;i++)seq.push(lv.doppi?doppi.shift():singoli.shift());
+  S={fase:intro?'intro':'scegli',r:0,punti:0,vite:G.vite,seq,mano:mazzo.splice(0,G.mano),mazzo,scelta:null,opz:null,esito:null,log:[]};
   salva();disegna();
 }
 function pesca(){if(!S.mazzo.length)S.mazzo=shuf(G.tecniche.flatMap(t=>Array(G.copie).fill(t.id)));return S.mazzo.shift()}
 function gioca(i){
   S.scelta=i;const t=T[S.mano[i]];
-  const altri=shuf(Object.keys(G.principi).filter(k=>k!==t.pr)).slice(0,3);
+  const altri=shuf(Object.keys(G.principi).filter(k=>k!==t.pr)).slice(0,G.livelli[livelloDi(S.r)].opzioni-1);
   S.opz=shuf([t.pr,...altri]);S.fase='principio';salva();disegna();
 }
 function principio(k){
-  const sc=G.scenari[S.scenari[S.r]],tid=S.mano[S.scelta],t=T[tid],ef=t.e[sc.ne];
+  const sc=S.seq[S.r],tid=S.mano[S.scelta],t=T[tid],ef=effetto(t,sc);
   const p={eff:PUNTI[ef],pr:k===t.pr?1:0,re:tid===sc.reale?1:0};
   if(ef==='N')S.vite--;
   const tot=p.eff+p.pr+p.re;S.punti+=tot;
   S.esito={tid,ef,k,p,tot};
-  S.log.push({al:sc.al,ne:sc.ne,tid,ef,tot});
+  S.log.push({al:sc.al,ne:nemiciDi(sc),tid,ef,tot,pr:p.pr,re:p.re,reale:sc.reale});
   S.mano.splice(S.scelta,1);S.mano.push(pesca());S.scelta=null;S.fase='esito';salva();disegna();
 }
 function cambia(i){if(S.punti<G.costoCambio)return;S.punti-=G.costoCambio;S.mazzo.push(S.mano[i]);S.mano[i]=pesca();S.cambio=false;salva();disegna()}
 function avanti(){S.r++;S.esito=null;S.fase=(S.vite<=0||S.r>=G.round)?'fine':'scegli';salva();disegna()}
 
 function stats(){
-  $('stats').innerHTML=`<div>Round<b>${Math.min(S.r+1,G.round)}/${G.round}</b></div><div>Punti<b>${S.punti}</b></div><div><span class="lives" aria-label="${S.vite} alimenti salvabili">${Array.from({length:G.vite},(_,i)=>HEART(i<S.vite)).join('')}</span></div>`;
+  $('stats').innerHTML=`<div>Ordine<b>${Math.min(S.r+1,G.round)}/${G.round}</b></div><div>Punti<b>${S.punti}</b></div><div><span class="lives" aria-label="${S.vite} casse di riserva">${Array.from({length:G.vite},(_,i)=>HEART(i<S.vite)).join('')}</span></div>`;
 }
 const efTxt={F:'ferma',R:'rallenta',N:'non ferma'};
 function disegna(){
   stats();
   const el=$('gioca');
-  if(S.fase==='fine'){
-    const max=G.round*4;
-    el.innerHTML=`<div class="end"><div class="panel"><div class="muted">${S.vite<=0?'Troppi alimenti guasti: partita finita.':'Partita completata.'}</div><div class="big">${S.punti} <span style="font-size:24px;color:var(--soft)">su ${max}</span></div><p>Ogni round vale fino a 4 punti: 2 se la tecnica ferma il nemico (1 se lo rallenta), 1 per il principio giusto, 1 se è la tecnica usata davvero per quell'alimento.</p><div class="row"><button class="b p" id="again">Nuova partita</button></div></div>
-    <h3>I tuoi round</h3><div class="log">${S.log.map(l=>`<div><span>${esc(l.al)} contro ${esc(G.nemici[l.ne].nome.toLowerCase())}: ${esc(T[l.tid].nome)} (${efTxt[l.ef]})</span><b>+${l.tot}</b></div>`).join('')}</div></div>`;
-    $('again').onclick=nuova;return;
+  if(S.fase==='intro'){
+    el.innerHTML=`<div class="panel intro"><div class="lbl">Magazzino ${esc(G.magazzino)}</div><h2>Il nemico invisibile</h2><p>${esc(G.storia)}</p>
+      <ol class="steps"><li><b>Guarda l'ordine:</b> l'alimento e il nemico che lo attacca.</li><li><b>Gioca una carta tecnica</b> che lo fermi.</li><li><b>Spiega perché funziona:</b> scegli il principio.</li></ol>
+      <p class="muted">Tre livelli: prima un nemico alla volta con meno risposte, poi un nemico con tutte le risposte, infine alimenti attaccati da due nemici insieme. Le regole complete sono nella scheda «Regole».</p>
+      <div class="row"><button class="b p" id="go">Apri il magazzino</button></div></div>`;
+    $('go').onclick=()=>{S.fase='scegli';salva();disegna()};$('go').focus({preventScroll:true});return;
   }
-  const sc=G.scenari[S.scenari[S.r]],ne=G.nemici[sc.ne];
+  if(S.fase==='fine'){fine(el);return}
+  const sc=S.seq[S.r],nn=nemiciDi(sc),lv=G.livelli[livelloDi(S.r)];
+  const foes=nn.map(k=>`<div class="foe${nn.length>1?' two':''}">${FOE[k](G.nemici[k].col)}<div class="name" style="color:${G.nemici[k].col}">${esc(G.nemici[k].nome)}</div></div>`).join('');
   const stage=`<div class="stage">
-    <div class="food"><div class="lbl">Alimento</div><h2>${esc(sc.al)}</h2>${food(sc)}</div>
-    <div class="foe"><div class="lbl">Attacca</div>${FOE[sc.ne](ne.col)}<div class="name" style="color:${ne.col}">${esc(ne.nome)}</div></div>
-    <div class="ask">${esc(ne.info)}</div></div>`;
+    <div class="round">${esc(lv.nome)}</div>
+    <div class="food"><div class="lbl">Ordine ${S.r+1}</div><h2>${esc(sc.al)}</h2>${food(sc)}</div>
+    <div><div class="lbl" style="text-align:center">${nn.length>1?'Attaccano insieme':'Attacca'}</div><div class="foes">${foes}</div></div>
+    <div class="ask">${nn.map(k=>esc(G.nemici[k].info)).join(' ')}${nn.length>1?' <b>La tecnica deve fermarli entrambi.</b>':''}${lv.aiuto&&S.fase==='scegli'?'<br><span class="muted">Aiuto del livello 1: pensa a che cosa serve al nemico per vivere (acqua, aria, calore giusto) e toglilo.</span>':''}</div></div>`;
   let pan='';
   if(S.fase==='scegli'){
     pan=`<h3>Difendi con una carta tecnica</h3><div class="hand">${S.mano.map((id,i)=>`<button class="tc" data-i="${i}" aria-pressed="false"><span class="k">Tecnica</span><span class="n">${esc(T[id].nome)}</span><span class="i">${esc(T[id].info)}</span></button>`).join('')}</div>
@@ -246,18 +296,41 @@ function disegna(){
     pan=`<h3>Hai giocato ${esc(t.nome)}. Perché funziona?</h3><p class="muted">Scegli il principio su cui si basa la tecnica: vale 1 punto.</p><div class="opts">${S.opz.map(k=>`<button data-k="${k}">${esc(G.principi[k])}</button>`).join('')}</div>`;
   }else{
     const e=S.esito,t=T[e.tid],rl=T[sc.reale],cls={F:'',R:'r',N:'x'}[e.ef];
-    const head={F:`${t.nome} ferma ${ne.nome.toLowerCase()}`,R:`${t.nome} rallenta ${ne.nome.toLowerCase()}, ma non basta da sola`,N:`${t.nome} non ferma ${ne.nome.toLowerCase()}: l'alimento si guasta`}[e.ef];
+    const nomi=nn.map(k=>G.nemici[k].nome.toLowerCase()).join(' e ');
+    const head={F:`${t.nome} ferma ${nomi}`,R:`${t.nome} rallenta ${nomi}, ma non basta da sola`,N:`${t.nome} non ferma ${nomi}: l'alimento si guasta e usi una cassa di riserva`}[e.ef];
     pan=`<div class="res ${cls}"><h4>${esc(head)}</h4><div>${esc(t.perche)}</div>
       <div class="pts"><span>Effetto sul nemico</span><span>+${e.p.eff}</span><span>Principio ${e.p.pr?'giusto':'sbagliato'}</span><span>+${e.p.pr}</span><span>Tecnica usata davvero</span><span>+${e.p.re}</span></div></div>
       ${e.p.pr?'':`<p class="muted">Il principio giusto era: ${esc(G.principi[t.pr])}.</p>`}
       <p class="muted">${esc(sc.al)}: nell'industria si usa ${esc(rl.nome.toLowerCase())} (${esc(rl.info)}).</p>
-      <div class="row"><button class="b p" id="next">${S.r+1>=G.round||S.vite<=0?'Vedi il risultato':'Prossimo round'}</button></div>`;
+      <div class="row"><button class="b p" id="next">${S.r+1>=G.round||S.vite<=0?'Vedi il risultato':'Prossimo ordine'}</button></div>`;
   }
   el.innerHTML=`<div class="arena">${stage}<div class="panel">${pan}</div></div>`;
   el.querySelectorAll('.tc').forEach(b=>b.onclick=()=>S.cambio?cambia(+b.dataset.i):gioca(+b.dataset.i));
   el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>principio(b.dataset.k));
   const sw=$('swap');if(sw)sw.onclick=()=>{S.cambio=!S.cambio;disegna()};
   const nx=$('next');if(nx){nx.onclick=avanti;nx.focus({preventScroll:true})}
+}
+
+/* ===== FINE PARTITA: esito, stelle, scelte decisive, andamento per nemico, domanda ===== */
+const STAR=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?'#f4c542':'none'}" stroke="${on?'#c99a12':'var(--soft)'}" stroke-width="1.6"/></svg>`;
+function stelle(){
+  const q=S.punti/(G.round*4);let n=G.stelle.filter(x=>q>=x).length;
+  if(n===3&&S.vite<G.vite)n=2;return S.r<G.round?Math.min(n,1):n;
+}
+function fine(el){
+  const max=G.round*4,n=stelle(),giocati=S.log.length;
+  const decisive=S.log.map((l,i)=>({...l,i})).sort((a,b)=>a.tot-b.tot).slice(0,2).filter(l=>l.tot<4);
+  const per=Object.keys(G.nemici).map(k=>{const ls=S.log.filter(l=>l.ne.includes(k));return{k,n:ls.length,p:ls.reduce((a,l)=>a+l.tot,0)}}).filter(x=>x.n);
+  el.innerHTML=`<div class="end"><div class="panel"><div class="muted">${S.vite<=0?'Casse di riserva finite dopo '+giocati+' ordini: il turno si chiude.':'Tutti gli ordini sono partiti.'}</div>
+    <div class="stars" aria-label="${n} stelle su 3">${[0,1,2].map(i=>STAR(i<n)).join('')}</div>
+    <div class="big">${S.punti} <span style="font-size:24px;color:var(--soft)">su ${max}</span></div>
+    <p class="muted">1 stella da ${Math.ceil(G.stelle[0]*max)} punti, 2 da ${Math.ceil(G.stelle[1]*max)}, 3 da ${Math.ceil(G.stelle[2]*max)} senza perdere casse. Ogni ordine vale fino a 4 punti: 2 se la tecnica ferma il nemico (1 se lo rallenta), 1 per il principio giusto, 1 se è la tecnica usata davvero.</p>
+    <div class="row"><button class="b p" id="again">Nuova partita</button></div></div>
+    ${decisive.length?`<h3>Le scelte che hanno deciso la partita</h3><div class="log">${decisive.map(l=>{const t=T[l.tid];return`<div class="dec"><span><b>${esc(l.al)}:</b> hai usato ${esc(t.nome.toLowerCase())}, che ${efTxt[l.ef]} ${esc(l.ne.map(k=>G.nemici[k].nome.toLowerCase()).join(' e '))}. ${esc(t.perche)}${l.tid!==l.reale?` Nell'industria si usa ${esc(T[l.reale].nome.toLowerCase())}.`:''}${l.pr?'':` Principio giusto: ${esc(G.principi[t.pr].toLowerCase())}.`}</span><b>+${l.tot}</b></div>`}).join('')}</div>`:''}
+    <h3>Come è andata contro ogni nemico</h3><div class="bars">${per.map(x=>`<div class="bar"><span>${esc(G.nemici[x.k].nome)}</span><span class="track"><i style="width:${Math.round(100*x.p/(4*x.n))}%;background:${G.nemici[x.k].col}"></i></span><b>${x.p}/${4*x.n}</b></div>`).join('')}</div>
+    <div class="ask"><b>Domanda per riflettere:</b> perché il latte pastorizzato va in frigo e quello UHT no, anche se sono stati tutti e due scaldati?</div>
+    <h3>Tutti gli ordini</h3><div class="log">${S.log.map(l=>`<div><span>${esc(l.al)} contro ${esc(l.ne.map(k=>G.nemici[k].nome.toLowerCase()).join(' e '))}: ${esc(T[l.tid].nome)} (${efTxt[l.ef]})</span><b>+${l.tot}</b></div>`).join('')}</div></div>`;
+  $('again').onclick=()=>nuova(false);
 }
 
 /* ===== CARTE DA STAMPARE E REGOLE ===== */
@@ -278,6 +351,8 @@ function regole(){
   <h3>Tabella dell'arbitro</h3><p class="muted">F = ferma, R = rallenta, – = non serve. Ricavata dal testo della MC (sezione Esplora).</p>
   <div class="scroll"><table><thead><tr><th>Tecnica</th>${ks.map(k=>`<th>${esc(G.nemici[k].nome)}</th>`).join('')}<th>Principio</th></tr></thead><tbody>${G.tecniche.map(t=>`<tr><td>${esc(t.nome)}</td>${ks.map(k=>`<td class="${t.e[k]}">${t.e[k]==='N'?'–':t.e[k]}</td>`).join('')}<td style="text-align:start">${esc(G.principi[t.pr])}</td></tr>`).join('')}</tbody></table></div>
   <h3>Tecnica usata davvero</h3><div class="scroll"><table><thead><tr><th>Alimento</th><th>Nemico</th><th>Tecnica</th></tr></thead><tbody>${G.scenari.map(s=>`<tr><td>${esc(s.al)}</td><td>${esc(G.nemici[s.ne].nome)}</td><td>${esc(T[s.reale].nome)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>Livelli nel gioco da soli</h3><p>${G.livelli.map(l=>`${esc(l.nome)}: ${l.round} ordini${l.doppi?' con due nemici insieme':''}, ${l.opzioni} risposte sul principio${l.aiuto?', con un aiuto':''}`).join('. ')}. In classe, per il livello 3 si mettono due carte nemico accanto all'alimento.</p>
+  <h3>Glossario</h3><dl class="glos">${G.glossario.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}${Object.values(G.nemici).map(n=>`<dt>${esc(n.nome)}</dt><dd>${esc(n.info)}</dd>`).join('')}</dl>
   <h3>Per riusare il motore</h3><p>Il gioco legge tutti i contenuti da un unico oggetto: nemici, principi, tecniche con i loro effetti e scenari. Per un'altra MC si cambiano quei dati, non il codice.</p>`;
 }
 
@@ -290,7 +365,7 @@ function vista(){
 addEventListener('hashchange',vista);
 function start(d){
   carte();regole();vista();
-  if(d&&d.fase&&Array.isArray(d.mano)){S=d;disegna()}else nuova();
+  if(d&&d.fase&&Array.isArray(d.mano)&&Array.isArray(d.seq)){S=d;disegna()}else nuova(true);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

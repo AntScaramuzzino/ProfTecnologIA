@@ -7,7 +7,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rete in equilibrio</title>
-<meta name="claude:search" content="Gioco a turni sulla rete elettrica di una piccola città: in 12 turni da due ore si tengono in pari produzione e consumi con centrali a gas, batteria, spostamento dei consumi e taglio delle rinnovabili, guardando la frequenza a 50 Hz. Scena isometrica illustrata su un'isola con pannelli, pale eoliche, diga e città che si accende la sera, in un pannello di controllo scuro. Simulazione didattica su accumulo energetico e smart grid.">
 <style>
   html, body { margin: 0; height: 100%; background: #10222e; overflow: hidden; }
   body { font-variant-numeric: tabular-nums; }
@@ -235,7 +234,34 @@ const sfx = {
 };
 
 // ---- La simulazione -----------------------------------------------------------------
-const P = window.PROFILE;
+let PR = window.PROFILE;
+// Giornate (fase di padronanza): ognuna cambia i profili e qualche numero di config.js.
+// I numeri sono inventati per il gioco, non dati reali di una rete.
+const BASE = Object.fromEntries(Object.entries(CONFIG).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => [k, v.value]));
+const SCENARI = [
+  { id: 'primavera', nome: 'Primavera', desc: 'sole a mezzogiorno, picco la sera', profile: window.PROFILE, over: {} },
+  { id: 'inverno', nome: 'Inverno', desc: 'poco sole, buio presto, riscaldamento', profile: {
+      demand: [95, 120, 120, 115, 120, 140, 160, 150, 120, 95, 85, 85],
+      solar: [0, 0.25, 0.55, 0.6, 0.35, 0.05, 0, 0, 0, 0, 0, 0],
+      wind: [25, 25, 20, 20, 25, 30, 35, 35, 40, 45, 45, 40] },
+    over: { solarPeak: 70, gasStart: 1, batStart: 40, cloudTurn: 2, heatTurn: 99, calmTurn: 6, gustTurn: 9, starCO2: 440 } },
+  { id: 'estate', nome: 'Estate ventosa', desc: 'tanto sole e vento, caldo la sera', profile: {
+      demand: [75, 95, 115, 125, 125, 115, 120, 130, 110, 85, 70, 65],
+      solar: [0.2, 0.55, 0.85, 1, 0.9, 0.65, 0.3, 0.02, 0, 0, 0, 0],
+      wind: [30, 30, 25, 25, 30, 35, 35, 25, 40, 55, 60, 50] },
+    over: { solarPeak: 95, gasStart: 0, batStart: 20, cloudTurn: 99, heatTurn: 6, heatExtra: 20, calmTurn: 7, gustTurn: 10, starCO2: 160, starWaste: 80 } },
+];
+let scenIdx = Math.max(0, SCENARI.findIndex(x => x.id === params.get('giornata')));
+let classePref = params.get('classe') === '1';
+// In classe tre ruoli (P15) si dividono i gruppi di azioni e ruotano a ogni turno.
+const RUOLI = ['Centrali', 'Batteria', 'Smart grid'];
+function ruoloDi(gruppo, turn) { return 'Studente ' + (((gruppo - turn) % 3 + 3) % 3 + 1); }
+function applyScenario() {
+  const sc = SCENARI[scenIdx];
+  for (const [k, v] of Object.entries(BASE)) CONFIG[k].value = v;
+  for (const [k, v] of Object.entries(sc.over)) CONFIG[k].value = v;
+  PR = sc.profile;
+}
 const hourOf = turn => tune.startHour + 2 * turn;
 function eventAt(turn) {
   if (turn === tune.cloudTurn) return { id: 'nuvole', name: 'Nuvole', desc: `il sole scende al ${fmt(tune.cloudFactor * 100)}%` };
@@ -246,11 +272,11 @@ function eventAt(turn) {
 }
 function baseDemand(turn) {
   const ev = eventAt(turn);
-  return P.demand[turn] * tune.demandScale + (ev && ev.id === 'caldo' ? tune.heatExtra : 0);
+  return PR.demand[turn] * tune.demandScale + (ev && ev.id === 'caldo' ? tune.heatExtra : 0);
 }
-function solarAt(turn) { const ev = eventAt(turn); return tune.solarPeak * P.solar[turn] * (ev && ev.id === 'nuvole' ? tune.cloudFactor : 1); }
+function solarAt(turn) { const ev = eventAt(turn); return tune.solarPeak * PR.solar[turn] * (ev && ev.id === 'nuvole' ? tune.cloudFactor : 1); }
 function windAt(turn) {
-  const ev = eventAt(turn); let w = P.wind[turn] * tune.windScale;
+  const ev = eventAt(turn); let w = PR.wind[turn] * tune.windScale;
   if (ev && ev.id === 'calma') w *= tune.calmFactor;
   if (ev && ev.id === 'raffiche') w += tune.gustExtra;
   return w;
@@ -369,13 +395,14 @@ const GLOSS = [
 let scene, state;
 let guidePref = params.get('guide') !== '0';
 function reset() {
+  applyScenario();
   seed = Number(params.get('seed')) || CONFIG.seed;
   state = {
     t: 0, score: 0, gained: '', turn: 0, gasActive: tune.gasStart, gasPending: 0,
     batLevel: tune.batStart, batMode: 'ferma', dr: false, drUses: tune.drUses, curtail: 0,
     drReturn: new Array(tune.turns + 4).fill(0), actions: [], df: 0, prevDf: 0, co2: 0, waste: 0,
     history: [], anim: 0, msg: '', ending: null, guide: guidePref, tipDismissed: {}, glossary: false,
-    stars: 0, critical: null,
+    stars: 0, critical: null, critici: [], classe: classePref, scen: SCENARI[scenIdx],
   };
 }
 function finish() {
@@ -387,24 +414,29 @@ function finish() {
   } else {
     s.score = 0; s.gained = `Blackout alle ${hh(hourOf(s.turn - 1) + 2)}`; scene = 'over';
   }
-  s.critical = criticalTurn();
+  s.critici = criticalTurns(2); s.critical = s.critici[0] || null;
 }
-function criticalTurn() {
-  const h = state.history; if (!h.length) return null;
-  let c = h[0]; for (const x of h) if (Math.abs(x.df) > Math.abs(c.df)) c = x;
-  const prev = h[c.turn - 1];
+function criticalTurns(n) {
+  const h = [...state.history].sort((a, b) => Math.abs(b.df) - Math.abs(a.df));
+  const out = [];
+  for (const x of h) { if (out.length >= n) break; if (out.length && Math.abs(x.df) <= tune.greenBand) break; out.push(criticalTurn(x)); }
+  return out;
+}
+function criticalTurn(c) {
+  const prev = state.history[c.turn - 1];
   let cause;
   if (Math.abs(c.df) <= tune.greenBand) cause = 'La frequenza è rimasta sempre nella fascia verde: ottimo lavoro.';
   else if (c.imb < 0) {
     const parts = [];
-    if (!prev || !prev.actions.includes('accendi')) parts.push(`nel turno prima (${hh(hourOf(c.turn - 1))}) non hai acceso centrali, e una centrale parte solo dopo 2 ore`);
+    if (c.turn === 0) parts.push('la giornata parte con poche centrali accese: al primo turno conviene accenderne una subito, perché arriva solo dopo 2 ore');
+    else if (!prev.actions.includes('accendi')) parts.push(`nel turno prima (${hh(hourOf(c.turn - 1))}) non hai acceso centrali, e una centrale parte solo dopo 2 ore`);
     if (c.discharge < tune.batPower - 1) parts.push(c.batLevel < 10 && c.discharge > 0 ? 'la batteria si è svuotata' : (c.discharge === 0 ? 'la batteria non stava scaricando' : 'la batteria era quasi vuota: andava caricata quando c’era sole'));
     if (!c.actions.includes('sposta') && state.drUses > 0) parts.push('potevi spostare i consumi');
     cause = parts.length ? 'Mancava energia: ' + parts.join('; ') + '.' : 'Mancava energia anche con tutto acceso: servivano più accumuli.';
   } else {
     const parts = [];
     if (c.charge < 1) parts.push(c.batLevel >= tune.batCap - 1 ? 'la batteria era già piena' : 'la batteria non era in carica');
-    if (c.gas > 0) parts.push(`c’erano ancora ${c.gas / tune.gasUnit} centrali a gas accese`);
+    if (c.gas > 0) parts.push(c.gas / tune.gasUnit === 1 ? 'c’era ancora una centrale a gas accesa' : `c’erano ancora ${c.gas / tune.gasUnit} centrali a gas accese`);
     if (c.curtail === 0) parts.push('si potevano tagliare le rinnovabili');
     cause = 'Avanzava energia: ' + parts.join('; ') + '.';
   }
@@ -419,7 +451,7 @@ const scenes = {
   title: {
     update(dt) {
       state.t += dt;
-      for (const c of clicks) { if (c === 'start') startGame(); if (c === 'guide') guidePref = !guidePref; }
+      for (const c of clicks) { if (c === 'start') startGame(); if (c === 'guide') guidePref = !guidePref; if (c === 'classe') classePref = !classePref; if (c.startsWith('scen')) { scenIdx = +c.slice(4); applyScenario(); } }
       if (pressed('Enter') || pressed('Space')) startGame();
       if (pressed('KeyH')) guidePref = !guidePref;
     },
@@ -459,7 +491,7 @@ const scenes = {
   over: {
     update(dt) {
       state.t += dt;
-      for (const c of clicks) if (c === 'again') startGame();
+      for (const c of clicks) { if (c === 'again') startGame(); if (c === 'menu') { reset(); scene = 'title'; } }
       if (pressed('KeyR') || pressed('Enter') || pressed('Space')) startGame();
     },
     draw() { drawPlay(); drawEnd(false); },
@@ -467,7 +499,7 @@ const scenes = {
   results: {
     update(dt) {
       state.t += dt;
-      for (const c of clicks) if (c === 'again') startGame();
+      for (const c of clicks) { if (c === 'again') startGame(); if (c === 'menu') { reset(); scene = 'title'; } }
       if (pressed('Enter') || pressed('KeyR') || pressed('Space')) startGame();
     },
     draw() { drawPlay(); drawEnd(true); },
@@ -894,7 +926,7 @@ function drawPlay() {
   // ---- barra in alto
   drawLogo(30, 30, 14);
   text('Rete in equilibrio', 54, 22, 21, UI.ink, 'left', 800);
-  text('MC-ENE-3-06 · Accumulo energetico e smart grid', 54, 42, 13, UI.mute, 'left', 500);
+  text(`MC-ENE-3-06 · giornata: ${s.scen.nome}`, 54, 42, 13, UI.mute, 'left', 500);
   // avanzamento della giornata: 12 tacche
   const tx0 = 450;
   for (let i = 0; i < tune.turns; i++) {
@@ -940,11 +972,13 @@ function drawPlay() {
   }
 
   // ---- azioni (gruppi)
-  panel(16, 488, 760, 216, 'Le tue azioni');
+  panel(16, 488, 760, 216, s.classe ? 'Azioni della squadra' : 'Le tue azioni');
+  const tag = (gx, gy, gw, i) => { const l = ruoloDi(i, s.turn); ctx.font = `800 12px ${FONT}`; const tw = ctx.measureText(l).width + 18; ctx.fillStyle = ['#2f86c6', '#2e9a5c', '#b8862b'][(((i - s.turn) % 3) + 3) % 3]; rrect(gx + gw - tw - 10, gy + 8, tw, 20, 10); ctx.fill(); text(l, gx + gw - tw / 2 - 10, gy + 18, 12, '#fff', 'center', 800); };
   const left = tune.actionsPerTurn - s.actions.length;
-  for (let i = 0; i < tune.actionsPerTurn; i++) { ctx.beginPath(); ctx.arc(150 + i * 20, 510, 7, 0, 7); ctx.fillStyle = i < left ? UI.blue : UI.card2; ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke(); }
-  text(left === 0 ? 'azioni finite: avanza o annulla' : left === 1 ? 'ne resta 1' : `ne restano ${left}`, 150 + tune.actionsPerTurn * 20 + 4, 511, 14, left ? UI.ink : '#f3c54a', 'left', 600);
-  text('Passa sopra un’azione per vederne l’effetto prima di sceglierla', 760, 511, 13, UI.mute, 'right', 500);
+  const dx = s.classe ? 236 : 150;
+  for (let i = 0; i < tune.actionsPerTurn; i++) { ctx.beginPath(); ctx.arc(dx + i * 20, 510, 7, 0, 7); ctx.fillStyle = i < left ? UI.blue : UI.card2; ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke(); }
+  text(left === 0 ? 'azioni finite: avanza o annulla' : left === 1 ? 'ne resta 1' : `ne restano ${left}`, dx + tune.actionsPerTurn * 20 + 4, 511, 14, left ? UI.ink : '#f3c54a', 'left', 600);
+  text(s.classe ? 'un gruppo a testa · i ruoli ruotano a ogni turno' : 'Passa sopra un’azione per vederne l’effetto prima di sceglierla', 760, 511, 13, UI.mute, 'right', 500);
   const A = id => ACTIONS.find(a => a.id === id);
   const en = id => canDo(A(id));
   const pul = id => tip && tip.target === id;
@@ -952,6 +986,7 @@ function drawPlay() {
   const g1 = { x: 30, y: 530, w: 236, h: 162 };
   ctx.fillStyle = '#112634'; rrect(g1.x, g1.y, g1.w, g1.h, 12); ctx.fill();
   text('Centrali a gas', g1.x + 14, g1.y + 18, 15, UI.ink, 'left', 700);
+  if (s.classe) tag(g1.x, g1.y, g1.w, 0);
   for (let i = 0; i < tune.gasMax; i++) {
     const on = i < s.gasActive, warm = !on && i < s.gasActive + s.gasPending;
     const cx = g1.x + 34 + i * 56, cy = g1.y + 66;
@@ -964,7 +999,7 @@ function drawPlay() {
   const g2 = { x: 276, y: 530, w: 256, h: 162 };
   ctx.fillStyle = '#112634'; rrect(g2.x, g2.y, g2.w, g2.h, 12); ctx.fill();
   text('Batteria', g2.x + 14, g2.y + 18, 15, UI.ink, 'left', 700);
-  text(`${tune.batCap} MWh · max ${tune.batPower} MW`, g2.x + g2.w - 14, g2.y + 18, 13, UI.mute, 'right', 500);
+  if (s.classe) tag(g2.x, g2.y, g2.w, 1); else text(`${tune.batCap} MWh · max ${tune.batPower} MW`, g2.x + g2.w - 14, g2.y + 18, 13, UI.mute, 'right', 500);
   const frac = s.batLevel / tune.batCap;
   ctx.fillStyle = '#0b1a24'; rrect(g2.x + 14, g2.y + 44, g2.w - 52, 30, 8); ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke();
   ctx.fillStyle = UI.line; rrect(g2.x + g2.w - 36, g2.y + 52, 8, 14, 3); ctx.fill();
@@ -978,6 +1013,7 @@ function drawPlay() {
   const g3 = { x: 542, y: 530, w: 220, h: 162 };
   ctx.fillStyle = '#112634'; rrect(g3.x, g3.y, g3.w, g3.h, 12); ctx.fill();
   text('Smart grid', g3.x + 14, g3.y + 18, 15, UI.ink, 'left', 700);
+  if (s.classe) tag(g3.x, g3.y, g3.w, 2);
   const back = s.turn + tune.drDelay < tune.turns ? hh(hourOf(s.turn + tune.drDelay)) : '—';
   btn('sposta', g3.x + 10, g3.y + 34, g3.w - 20, 56, `Sposta consumi (${s.drUses})`, { icon: 'sposta', sub: s.dr ? `tornano alle ${back}` : `−${tune.drShift} ora, +${tune.drShift} alle ${back}`, enabled: en('sposta'), active: s.dr, preview: true, pulse: pul('sposta') });
   btn('taglia', g3.x + 10, g3.y + 98, g3.w - 20, 56, 'Taglia rinnovabili', { icon: 'taglia', sub: s.curtail ? `tagliati ${s.curtail * tune.curtailStep} MW (sprecati)` : `−${tune.curtailStep} MW, energia sprecata`, enabled: en('taglia'), active: s.curtail > 0, preview: true, pulse: pul('taglia') });
@@ -1195,62 +1231,82 @@ function drawTitle() {
   const s = state;
   const fakeView = { f: { demand: 90, solar: 20, wind: 22, curtail: 0, gas: 20, charge: 0, discharge: 0, hydro: 30 }, hour: 6.6 + Math.sin(s.t * 0.15) * 0.4, turnShown: 0 };
   drawScene(0, 0, W, H, { view: fakeView, noLabels: true, cx: 900, cy: 230 });
-  const x = 48, y = 96, w = 560, h = 528;
+  const x = 48, y = 52, w = 560, h = 616;
   ctx.fillStyle = 'rgba(14,30,41,0.92)'; rrect(x, y, w, h, 24); ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke();
-  drawLogo(x + 52, y + 64, 22);
-  text(TITLE, x + 88, y + 62, 46, '#fff', 'left', 800);
-  text('MC-ENE-3-06 · Accumulo energetico e smart grid', x + 40, y + 112, 16, '#7fc4f5', 'left', 700);
-  wrap('Sei al centro di controllo di una piccola città piena di pannelli e pale eoliche. Per 24 ore tieni in pari l’energia prodotta e quella consumata: se la frequenza della rete esce troppo da 50 Hz, è blackout.', x + 40, y + 150, w - 80, 17, UI.ink, 1.4);
+  drawLogo(x + 52, y + 56, 22);
+  text(TITLE, x + 88, y + 54, 46, '#fff', 'left', 800);
+  text('MC-ENE-3-06 · Accumulo energetico e smart grid · P02, B10, R03', x + 40, y + 100, 15, '#7fc4f5', 'left', 700);
+  wrap('Sei al centro di controllo di una piccola città piena di pannelli e pale eoliche. Per 24 ore tieni in pari l’energia prodotta e quella consumata: se la frequenza della rete esce troppo da 50 Hz, è blackout.', x + 40, y + 134, w - 80, 16, UI.ink, 1.4);
+  text('Scegli la giornata', x + 40, y + 232, 14, UI.mute, 'left', 700);
+  SCENARI.forEach((sc, i) => {
+    const sx = x + 40 + i * 164, sy = y + 246, on = i === scenIdx;
+    const hv = addButton('scen' + i, sx, sy, 152, 66);
+    ctx.fillStyle = on ? '#1c4a66' : hv ? '#24506a' : UI.card2; rrect(sx, sy, 152, 66, 14); ctx.fill();
+    ctx.strokeStyle = on ? UI.blue : UI.line; ctx.lineWidth = on ? 2.5 : 1; ctx.stroke(); ctx.lineWidth = 1;
+    text(sc.nome, sx + 14, sy + 20, 15, '#fff', 'left', 800);
+    wrap(sc.desc, sx + 14, sy + 40, 128, 12, UI.mute, 1.2, 'left', 600);
+  });
   const steps = [['Leggi', 'previsioni e bilancio'], ['Scegli', '2 azioni per turno'], ['Avanza', 'di 2 ore, fino all’alba']];
   steps.forEach(([a, b], i) => {
-    const sx = x + 40 + i * 164, sy = y + 262;
-    ctx.fillStyle = UI.card2; rrect(sx, sy, 152, 74, 14); ctx.fill();
-    ctx.beginPath(); ctx.arc(sx + 24, sy + 24, 13, 0, 7); ctx.fillStyle = UI.blueD; ctx.fill(); text(String(i + 1), sx + 24, sy + 25, 15, '#fff', 'center', 800);
-    text(a, sx + 44, sy + 25, 16, '#fff', 'left', 800); wrap(b, sx + 14, sy + 52, 130, 13, UI.mute, 1.2, 'left', 600);
+    const sx = x + 40 + i * 164, sy = y + 328;
+    ctx.fillStyle = UI.card2; rrect(sx, sy, 152, 64, 14); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx + 22, sy + 22, 12, 0, 7); ctx.fillStyle = UI.blueD; ctx.fill(); text(String(i + 1), sx + 22, sy + 23, 14, '#fff', 'center', 800);
+    text(a, sx + 42, sy + 23, 15, '#fff', 'left', 800); wrap(b, sx + 14, sy + 48, 130, 12, UI.mute, 1.2, 'left', 600);
   });
-  text('Fino a 3 stelle: niente blackout, poca CO₂, poca energia pulita sprecata.', x + 40, y + 362, 14, '#ffd866', 'left', 700);
-  const hov = addButton('start', x + 40, y + 392, 260, 56);
-  ctx.fillStyle = hov ? '#2b9ae6' : UI.blueD; rrect(x + 40, y + 392, 260, 56, 28); ctx.fill();
-  text('Inizia la giornata', x + 150, y + 421, 19, '#fff', 'center', 800); drawArrow(x + 272, y + 420, '#fff');
-  const hg = addButton('guide', x + 316, y + 403, 170, 36);
-  ctx.fillStyle = hg ? '#24506a' : UI.card2; rrect(x + 316, y + 403, 170, 36, 18); ctx.fill(); ctx.strokeStyle = guidePref ? UI.blue : UI.line; ctx.lineWidth = 1.5; ctx.stroke();
-  ctx.beginPath(); ctx.arc(x + 336, y + 421, 7, 0, 7); ctx.fillStyle = guidePref ? '#45c07a' : '#45525c'; ctx.fill();
-  text(guidePref ? 'Guida attiva' : 'Guida spenta', x + 350, y + 422, 14, UI.ink, 'left', 700);
-  text('Mouse o tocco · tasti 1-7 azioni · Invio avanza', x + 40, y + 476, 13, UI.mute, 'left', 500);
-  text('Backspace annulla · G glossario · H guida · M audio', x + 40, y + 496, 13, UI.mute, 'left', 500);
+  text('Fino a 3 stelle: niente blackout, poca CO₂, poca energia pulita sprecata.', x + 40, y + 416, 14, '#ffd866', 'left', 700);
+  wrap('Modello semplificato: città, centrali e numeri sono inventati per il gioco e le oscillazioni della frequenza sono ingrandite.', x + 40, y + 440, w - 80, 13, UI.mute, 1.3, 'left', 500);
+  const hov = addButton('start', x + 40, y + 484, 260, 56);
+  ctx.fillStyle = hov ? '#2b9ae6' : UI.blueD; rrect(x + 40, y + 484, 260, 56, 28); ctx.fill();
+  text('Inizia la giornata', x + 150, y + 513, 19, '#fff', 'center', 800); drawArrow(x + 272, y + 512, '#fff');
+  const toggle = (id, ty, on, label) => {
+    const hg = addButton(id, x + 316, ty, 204, 34);
+    ctx.fillStyle = hg ? '#24506a' : UI.card2; rrect(x + 316, ty, 204, 34, 17); ctx.fill(); ctx.strokeStyle = on ? UI.blue : UI.line; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x + 336, ty + 17, 7, 0, 7); ctx.fillStyle = on ? '#45c07a' : '#45525c'; ctx.fill();
+    text(label, x + 350, ty + 18, 13, UI.ink, 'left', 700);
+  };
+  toggle('guide', y + 476, guidePref, guidePref ? 'Guida attiva' : 'Guida spenta');
+  toggle('classe', y + 516, classePref, classePref ? 'In classe: 3 ruoli' : 'Da solo');
+  text(classePref ? 'Tre studenti, un gruppo di azioni a testa: i ruoli ruotano a ogni turno.' : 'Mouse o tocco · tasti 1-7 azioni · Invio avanza', x + 40, y + 570, 13, UI.mute, 'left', 500);
+  text(classePref ? 'Due squadre sulla stessa giornata confrontano stelle, CO₂ e spreco.' : 'Backspace annulla · G glossario · H guida · M audio', x + 40, y + 590, 13, UI.mute, 'left', 500);
 }
 function drawEnd(win) {
   buttons = [];
   const s = state;
   ctx.fillStyle = 'rgba(5,12,18,0.72)'; ctx.fillRect(0, 0, W, H);
-  const x = 140, y = 56, w = 1000, h = 608;
+  const x = 120, y = 36, w = 1040, h = 648;
   ctx.fillStyle = UI.card; rrect(x, y, w, h, 24); ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke();
+  text(`Giornata: ${s.scen.nome}${s.classe ? ' · in classe' : ''}`, x + 40, y + 24, 13, UI.mute, 'left', 700);
   if (win) {
-    text('Alba raggiunta!', x + 40, y + 52, 32, '#7fe0a8', 'left', 800);
-    for (let i = 0; i < 3; i++) drawStar(x + 70 + i * 64, y + 112, 26, i < s.stars);
+    text('Alba raggiunta!', x + 40, y + 58, 32, '#7fe0a8', 'left', 800);
+    for (let i = 0; i < 3; i++) drawStar(x + 70 + i * 64, y + 114, 26, i < s.stars);
     const rows = [['Giornata senza blackout', true, ''], [`CO₂ emessa: ${fmt(s.co2)} t`, s.co2 <= tune.starCO2, `stella sotto ${tune.starCO2} t`], [`Energia pulita sprecata: ${fmt(s.waste)} MWh`, s.waste <= tune.starWaste, `stella sotto ${tune.starWaste} MWh`]];
-    rows.forEach(([l, ok, th], i) => { drawCheck(x + 52, y + 170 + i * 42, ok); text(l, x + 74, y + 164 + i * 42, 17, UI.ink, 'left', 700); if (th) text(th, x + 74, y + 183 + i * 42, 13, UI.mute, 'left', 500); });
+    rows.forEach(([l, ok, th], i) => { drawCheck(x + 52, y + 170 + i * 40, ok); text(l, x + 74, y + 164 + i * 40, 17, UI.ink, 'left', 700); if (th) text(th, x + 74, y + 182 + i * 40, 13, UI.mute, 'left', 500); });
   } else {
-    text(`Blackout alle ${hh(hourOf(s.turn - 1) + 2)}`, x + 40, y + 52, 32, '#ff8a7a', 'left', 800);
-    wrap('La frequenza è uscita dalla fascia di sicurezza e le protezioni hanno staccato la rete. Ricomincia la giornata: ora sai che cosa arriva e quando.', x + 40, y + 96, 420, 17, UI.ink, 1.4);
-    text(`Arrivato al turno ${s.turn} di ${tune.turns}`, x + 40, y + 200, 15, UI.mute, 'left', 600);
+    text(`Blackout alle ${hh(hourOf(s.turn - 1) + 2)}`, x + 40, y + 58, 32, '#ff8a7a', 'left', 800);
+    for (let i = 0; i < 3; i++) drawStar(x + 70 + i * 64, y + 114, 26, false);
+    wrap('La frequenza è uscita dalla fascia di sicurezza e le protezioni hanno staccato la rete. Ricomincia la giornata: ora sai che cosa arriva e quando.', x + 40, y + 160, 440, 16, UI.ink, 1.4);
+    text(`Arrivato al turno ${s.turn} di ${tune.turns}`, x + 40, y + 240, 15, UI.mute, 'left', 600);
   }
-  const c = s.critical;
-  if (c) {
-    const cy = y + 330;
-    ctx.fillStyle = UI.card2; rrect(x + 30, cy - 26, 440, 170, 16); ctx.fill();
-    text('Il momento più critico', x + 50, cy, 14, '#ffc061', 'left', 800);
-    text(`${hh(hourOf(c.turn))}–${hh(hourOf(c.turn) + 2)} · ${fmt(50 + c.df, 2)} Hz`, x + 50, cy + 24, 18, UI.ink, 'left', 800);
-    wrap(c.cause, x + 50, cy + 52, 400, 15, UI.ink, 1.35);
-  }
-  text('La tua giornata', x + 520, y + 52, 18, UI.ink, 'left', 800);
-  drawChart(x + 520, y + 112, 450, 300, false);
-  ctx.fillStyle = '#112634'; rrect(x + 520, y + 440, 450, 64, 14); ctx.fill();
-  wrap('Per la classe: quale tua scelta ha deciso il turno più critico, e che cosa faresti diversamente?', x + 540, y + 462, 410, 14, UI.mute, 1.3, 'left', 600);
-  const hov = addButton('again', x + 40, y + h - 84, 300, 56);
-  ctx.fillStyle = hov ? '#2b9ae6' : UI.blueD; rrect(x + 40, y + h - 84, 300, 56, 28); ctx.fill();
-  text(win ? 'Gioca un’altra giornata' : 'Ricomincia la giornata', x + 190, y + h - 55, 19, '#fff', 'center', 800);
-  text('oppure Invio', x + 360, y + h - 55, 13, UI.mute, 'left', 500);
+  const cs = s.critici || [];
+  const cy = y + 320;
+  ctx.fillStyle = UI.card2; rrect(x + 30, cy - 26, 460, 252, 16); ctx.fill();
+  text(cs.length > 1 ? 'I due momenti che hanno deciso la giornata' : 'Il momento più critico', x + 50, cy, 14, '#ffc061', 'left', 800);
+  cs.forEach((c, k) => {
+    const yy = cy + 28 + k * 112;
+    text(`${hh(hourOf(c.turn))}–${hh(hourOf(c.turn) + 2)} · ${fmt(50 + c.df, 2)} Hz`, x + 50, yy, 17, UI.ink, 'left', 800);
+    wrap(c.cause, x + 50, yy + 24, 420, 14, UI.ink, 1.35);
+  });
+  text('La tua giornata', x + 530, y + 58, 18, UI.ink, 'left', 800);
+  drawChart(x + 530, y + 116, 470, 300, false);
+  ctx.fillStyle = '#112634'; rrect(x + 530, y + 440, 470, 92, 14); ctx.fill();
+  wrap(s.classe ? 'Per la squadra: quale ruolo ha deciso il momento più critico? Confrontate stelle, CO₂ e spreco con l’altra squadra: chi ha usato meglio batteria e consumi spostati?' : 'Per riflettere: perché la batteria serve più la sera che a mezzogiorno? Quale tua scelta ha deciso il momento più critico, e che cosa faresti diversamente?', x + 550, y + 464, 430, 14, UI.mute, 1.35, 'left', 600);
+  const hov = addButton('again', x + 40, y + h - 76, 300, 56);
+  ctx.fillStyle = hov ? '#2b9ae6' : UI.blueD; rrect(x + 40, y + h - 76, 300, 56, 28); ctx.fill();
+  text(win ? 'Gioca un’altra giornata' : 'Ricomincia la giornata', x + 190, y + h - 47, 19, '#fff', 'center', 800);
+  const hm = addButton('menu', x + 356, y + h - 72, 210, 48);
+  ctx.fillStyle = hm ? '#24506a' : UI.card2; rrect(x + 356, y + h - 72, 210, 48, 24); ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke();
+  text('Cambia giornata', x + 461, y + h - 47, 16, UI.ink, 'center', 700);
+  text('oppure Invio', x + 586, y + h - 47, 13, UI.mute, 'left', 500);
 }
 function drawStar(x, y, r, on) {
   const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }

@@ -54,6 +54,7 @@ button.b:disabled{opacity:.45;cursor:default}
 svg.ill{width:100%;height:auto;display:block}
 .atk{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
 .atk .ill{width:120px;height:90px;background:var(--redbg);border-radius:16px;padding:6px}
+svg.ill.lg{width:56px;height:42px;background:var(--redbg);border-radius:8px;padding:2px;flex:none}
 .verdict{grid-template-columns:56px minmax(0,1fr)!important;column-gap:12px}.verdict>svg{width:56px;height:56px;grid-row:span 3}.verdict>*:not(svg){grid-column:2}
 .phone{border-radius:30px;background:#1b1b24;padding:10px 8px 14px;max-width:420px;margin:auto;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 .phone .sb{display:flex;justify-content:space-between;color:#fff;font-size:12px;font-weight:800;padding:2px 14px 6px}
@@ -127,7 +128,11 @@ td.F{background:color-mix(in srgb,var(--ok) 22%,var(--card));font-weight:800;col
 td.A{background:color-mix(in srgb,var(--warn) 18%,var(--card));font-weight:800;color:var(--warn)}
 th.mine{background:var(--blubg);color:var(--blu)}
 .prose{max-width:800px}
+.glos dt{font-weight:800;font-size:18px;margin-top:12px;color:var(--blu)}
+.glos dd{margin:2px 0 0}
 .prose h2{font-size:32px;margin:8px 0 12px}
+.decisive{display:grid;gap:8px;margin-bottom:10px}.decisive>div{border-left:4px solid var(--red);padding:6px 10px;background:var(--card);border-radius:8px}
+.refl{background:var(--blubg);padding:10px 12px;border-radius:10px}
 .prose h3{font-size:22px;margin:24px 0 8px}
 .prose li{margin-bottom:4px}
 /* carte da stampare */
@@ -161,7 +166,7 @@ body.stampa #gioca{display:none!important}
   <div class="top">
     <div>
       <h1><span class="r">Squadra rossa</span>, <span class="b">squadra blu</span></h1>
-      <div class="sub">MC-DIG-2-04 · Sicurezza digitale pratica e identità online · prototipo della meccanica “Attacco e difesa”</div>
+      <div class="sub">MC-DIG-2-04 · Sicurezza digitale pratica e identità online · prototipo della meccanica “Attacco e difesa” · P07, P17, B08, B09, R03</div>
     </div>
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
@@ -170,6 +175,7 @@ body.stampa #gioca{display:none!important}
     <a href="#classe" id="t-classe">In classe: regole</a>
     <a href="#carte" id="t-carte">Carte da stampare</a>
     <a href="#tabella" id="t-tabella">Chi ferma cosa</a>
+    <a href="#glossario" id="t-glossario">Glossario</a>
   </nav>
 </header>
 <main>
@@ -177,12 +183,13 @@ body.stampa #gioca{display:none!important}
   <section id="gioca"></section>
   <section id="classe" hidden><div class="prose" id="rules"></div></section>
   <section id="carte" hidden>
-    <div class="prose noprint"><h2>Le carte da stampare</h2><p>Dodici carte attacco per la squadra rossa e nove carte difesa per la squadra blu, più i gettoni. Stampatene un set per ogni coppia di squadre. La tabella “chi ferma cosa” va solo al docente che fa da arbitro.</p><p class="muted">Le stesse carte e le regole sono anche nel PDF da stampare che accompagna il gioco.</p></div>
+    <div class="prose noprint"><h2>Le carte da stampare</h2><p>Quattordici carte attacco per la squadra rossa e nove carte difesa per la squadra blu, più i gettoni. Stampatene un set per ogni coppia di squadre. La tabella “chi ferma cosa” va solo al docente che fa da arbitro.</p><p class="muted">Le stesse carte e le regole sono anche nel PDF da stampare che accompagna il gioco.</p></div>
     <h2 class="print-only pbreak" style="font-size:22px;margin-bottom:8px">Carte attacco (squadra rossa)</h2>
     <div class="sheet" id="sheetA"></div>
     <h2 class="print-only pbreak" style="font-size:22px;margin-bottom:8px">Carte difesa (squadra blu) e gettoni</h2>
     <div class="sheet" id="sheetD" style="margin-top:12px"></div>
   </section>
+  <section id="glossario" hidden><div class="prose pbreak" id="glos"></div></section>
   <section id="tabella" hidden><div class="prose pbreak" style="max-width:none" id="tab"></div></section>
 </main>
 <script>
@@ -244,6 +251,13 @@ const G={
       ferma:['dpriv'], attenua:['dver'],
       dom:'Qual era il segnale d’allarme?', segnale:'Uno sconosciuto conosce dettagli presi dai tuoi post', distr:['Il messaggio inizia con «Ciao»','Parla di uno sport'],
       perche:'Scuola, sport e quartiere bastano per fingersi un conoscente e guadagnare fiducia. Con il profilo privato quelle informazioni non sono in vista; chi verifica di persona scopre che nessuno lo conosce.'},
+    {id:'classe', liv:1, nome:'Il sondaggio nella chat di classe', canale:'chat',
+      da:'Chat 2B · numero nuovo', testo:'Ciao a tutti! Sono la rappresentante di classe, ho cambiato numero. Votate qui la meta della gita, si accede con il vostro account social:', link:'gita-2b-sondaggio.vote/accedi',
+      indizio:'Scrive nel gruppo della classe, dove ci si fida di tutti.',
+      r:{msg:1,soldi:0,cred:1,azione:1},
+      ferma:['dmit'], attenua:['d2fa','dver'],
+      dom:'Qual era il segnale d’allarme?', segnale:'Un numero nuovo che chiede di accedere con il proprio account', distr:['Si parla della gita','Il messaggio è nel gruppo della classe'],
+      perche:'Chi entra in un gruppo con un numero nuovo può fingersi chiunque. Un sondaggio non ha bisogno della tua password: il link porta a una pagina falsa che la ruba. Prima di cliccare guardi il link e chiedi in classe chi ha scritto davvero.'},
     {id:'app', liv:2, nome:'Le skin gratis', canale:'web',
       da:'video con 2 milioni di visualizzazioni', testo:'«Skin rare gratis! L’app non è sullo store, scaricala da qui.» Appena installata chiede accesso a contatti, SMS e fotocamera.', link:'skin-gratis-download.app',
       indizio:'Promette qualcosa gratis e non passa dai canali ufficiali.',
@@ -272,6 +286,13 @@ const G={
       ferma:['dver'], attenua:['d2fa'],
       dom:'Qual era il segnale d’allarme?', segnale:'Un’assistenza vera non chiede mai la password', distr:['La telefonata arriva di pomeriggio','La voce è gentile'],
       perche:'È ingegneria sociale: si sfrutta la fiducia invece di un difetto tecnico. Si riattacca e si richiama il numero ufficiale, scritto sul sito o sul contratto.'},
+    {id:'gemme', liv:2, nome:'Le gemme gratis', canale:'chat',
+      da:'chat del gioco · DarkKnight_07 (clan)', testo:'Evento segreto per il nostro clan: 2000 gemme gratis! Entra con email e password del gioco qui prima che finisca:', link:'gemme-evento-clan.net',
+      indizio:'Arriva dentro un gioco, da un compagno di squadra.',
+      r:{msg:1,soldi:0,cred:1,azione:1},
+      ferma:['d2fa'], attenua:['dmit','dpwd'],
+      dom:'Qual era il segnale d’allarme?', segnale:'Un regalo che chiede la password del gioco fuori dal gioco', distr:['Il messaggio arriva da un membro del clan','Le gemme sono tante'],
+      perche:'Gli account dei giochi valgono soldi: oggetti, skin e livelli si rivendono. Nessun evento vero chiede la password su un sito esterno. Con la verifica in due passaggi chi ruba la password non riesce a entrare; con password diverse perde solo quell’account.'},
     {id:'codice', liv:3, nome:'Il codice dell’amico', canale:'chat',
       da:'Luca 🏀', testo:'Ehi, ti è arrivato un codice per SMS per sbaglio, era per me 😅 me lo giri? È urgente!',
       indizio:'Usa il nome di una persona di cui ti fidi.',
@@ -323,6 +344,8 @@ const ILL={
   codice:`<path d="M6 14c0-5 4-8 9-8h52c5 0 9 3 9 8v20c0 5-4 8-9 8H26l-12 10V42c-5 0-8-3-8-8z" fill="${B}"/><text x="41" y="31" font-size="12" font-weight="800" text-anchor="middle" fill="${W}" font-family="Nunito Sans,sans-serif">me lo giri?</text><path d="M44 52c0-5 4-8 9-8h52c5 0 9 3 9 8v20c0 5-4 8-9 8H64l-12 8v-8c-5 0-8-3-8-8z" fill="${W}" stroke="${R}" stroke-width="3"/><text x="79" y="70" font-size="15" font-weight="800" text-anchor="middle" fill="${R}" font-family="Nunito Sans,sans-serif">482 915</text>`,
   browser:`<rect x="8" y="10" width="104" height="72" rx="8" fill="${W}" stroke="${N}" stroke-width="4"/><path d="M8 26h104" stroke="${N}" stroke-width="4"/><circle cx="18" cy="18" r="3" fill="${R}"/><circle cx="28" cy="18" r="3" fill="${Y}"/><circle cx="38" cy="18" r="3" fill="var(--ok)"/><path d="M48 50l14 8-14 8z" fill="${N}"/><g transform="translate(86 56)"><ellipse cx="0" cy="6" rx="10" ry="13" fill="${R}"/><circle cx="0" cy="-9" r="6" fill="${R}"/><path d="M-10 0h-8M10 0h8M-10 10h-8M10 10h8M-3-14l-4-6M3-14l4-6" stroke="${R}" stroke-width="3" stroke-linecap="round"/></g><rect x="16" y="66" width="40" height="6" rx="3" fill="${Y}"/><text x="36" y="44" font-size="11" font-weight="800" text-anchor="middle" fill="${N}" font-family="Nunito Sans,sans-serif">v. 2019</text>`,
   clone:`<rect x="4" y="16" width="54" height="64" rx="6" fill="${W}" stroke="${B}" stroke-width="4"/><rect x="62" y="16" width="54" height="64" rx="6" fill="${W}" stroke="${R}" stroke-width="4" stroke-dasharray="7 4"/>${[4,62].map(x=>`<circle cx="${x+27}" cy="36" r="9" fill="${B}"/><path d="M${x+12} 56h30M${x+12} 66h30" stroke="${N}" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M74 6h30a4 4 0 0 1 4 4c0 6-6 10-12 10l-4-4-4 4c-6 0-12-4-12-10a4 4 0 0 1 4-4z" fill="${K}"/><circle cx="83" cy="11" r="2.5" fill="${W}"/><circle cx="96" cy="11" r="2.5" fill="${W}"/>`,
+  classe:`<path d="M6 12c0-4 3-7 7-7h60c4 0 7 3 7 7v34c0 4-3 7-7 7H30l-14 12V53h-3c-4 0-7-3-7-7z" fill="${W}" stroke="${B}" stroke-width="4"/>${[22,40,58].map((x,i)=>`<circle cx="${x}" cy="24" r="7" fill="${i===2?R:SK}"/><path d="M${x-9} 40c1-7 17-7 18 0z" fill="${i===2?R:B}"/>`).join('')}<rect x="66" y="40" width="46" height="34" rx="6" fill="${B}"/><path d="M74 50h30M74 58h22M74 66h26" stroke="${W}" stroke-width="3" stroke-linecap="round"/>${hook(110,86)}`,
+  gemme:`<rect x="8" y="30" width="70" height="40" rx="20" fill="${K}"/><circle cx="28" cy="50" r="8" fill="none" stroke="${W}" stroke-width="3"/><path d="M28 44v12M22 50h12" stroke="${W}" stroke-width="3"/><circle cx="58" cy="45" r="4" fill="${R}"/><circle cx="66" cy="54" r="4" fill="${Y}"/>${[[90,18],[104,34],[84,40]].map(([x,y])=>`<path d="M${x} ${y}l8 8-8 10-8-10z" fill="${B}" stroke="${W}" stroke-width="1.5"/>`).join('')}${hook(108,84)}`,
   furto:`<path d="M28 30c0-14 64-14 64 0v48a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" fill="${B}"/><path d="M44 18c0-12 32-12 32 0" fill="none" stroke="${B}" stroke-width="6"/><rect x="38" y="48" width="44" height="22" rx="4" fill="#173a8a"/><rect x="48" y="30" width="24" height="30" rx="3" fill="${K}" transform="rotate(-8 60 45)"/><rect x="51" y="34" width="18" height="22" rx="1" fill="#9bb8ff" transform="rotate(-8 60 45)"/><text x="104" y="40" font-size="40" font-weight="800" text-anchor="middle" fill="${R}" font-family="Baloo 2,sans-serif">?</text><path d="M6 60h14M2 70h18" stroke="${N}" stroke-width="4" stroke-linecap="round"/>`
 };
 const ill=(id,cls='')=>`<svg class="ill ${cls}" viewBox="0 0 120 90" aria-hidden="true">${ILL[id]||''}</svg>`;
@@ -488,6 +511,8 @@ function rivela(){
 function matrice(lista,evid){
   return `<div class="scroll"><table><thead><tr><th>Attacco</th>${G.difese.map(d=>`<th class="${evid&&evid.has(d.id)?'mine':''}">${d.nome}</th>`).join('')}</tr></thead><tbody>${lista.map(a=>`<tr><td>${a.nome}</td>${G.difese.map(d=>a.ferma.includes(d.id)?'<td class="F">F</td>':a.attenua.includes(d.id)?'<td class="A">A</td>':'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>`;
 }
+/* le due scelte decisive: prima gli attacchi riusciti, poi i danni ridotti, poi i blocchi */
+function decisive(){const ord={pas:0,att:1,blo:2};return S.log.slice().sort((x,y)=>ord[x.e]-ord[y.e]).slice(0,2)}
 function fineGioco(){
   stats();
   const n=G.stelle.filter(s=>S.punti>=s).length;
@@ -503,6 +528,9 @@ function fineGioco(){
     <p>Hai bloccato <b>${nb}</b> attacchi su ${S.log.length} e riconosciuto <b>${S.log.filter(l=>l.seg).length}</b> segnali d’allarme.${morto?' Tre attacchi riusciti: la squadra rossa ha preso il controllo dei tuoi account.':''}</p>
     <div class="log">${S.log.map((l,i)=>`<div><span class="row" style="flex-wrap:nowrap">${ill(l.a.id,'lg')}<span class="pill ${l.e}">${NOMI[l.e]}</span></span><span>${i+1}. ${l.a.nome}${l.by.length?` <span class="muted">· ${l.by.map(d=>D[d].nome).join(', ')}</span>`:''}</span><span>${l.seg?'✓ segnale':''}</span></div>`).join('')}</div>
   </div><div>
+    <h3 style="font-size:24px;margin-bottom:6px">Le due scelte che hanno deciso la partita</h3>
+    <div class="decisive">${decisive().map(l=>`<div><b>Round ${S.log.indexOf(l)+1} · ${l.a.nome}: ${NOMI[l.e].toLowerCase()}.</b> ${l.e==='blo'?`Ti ha salvato «${l.by.map(d=>D[d].nome).join('» e «')}».`:`Lo avrebbe fermato «${l.a.ferma.map(d=>D[d].nome).join('» o «')}».`} <span class="muted">${l.a.perche}</span></div>`).join('')}</div>
+    <p class="refl"><b>Per riflettere:</b> quale difesa che hai comprato ti ha protetto di più, e quale hai pagato senza che servisse? Quale attiveresti per prima sui tuoi account veri, e perché?</p>
     <h3 style="font-size:24px;margin-bottom:6px">Il tuo piano in 3 azioni</h3>
     ${mancanti.length?`<p class="muted" style="margin-top:0">Le difese che non avevi e che nel mazzo completo fermano più attacchi:</p><ol>${mancanti.map(d=>`<li><b>${d.nome}</b>: ${d.cosa}</li>`).join('')}</ol>`:'<p>Avevi tutte le difese. Ora controlla quali hai davvero attive sui tuoi account.</p>'}
     <p><b>Compito di realtà.</b> Fai lo stesso controllo sui tuoi account veri: password diverse e robuste? Verifica in due passaggi attiva? Backup? Scrivi un piano di tre azioni da fare entro una settimana.</p>
@@ -518,7 +546,7 @@ function fineGioco(){
 function regole(){
   $('#rules').innerHTML=`<h2>In classe: due squadre, ruoli che si invertono</h2>
   <p>Due squadre da 3-5 studenti per ogni set di carte: la <b style="color:var(--red)">squadra rossa</b> attacca, la <b style="color:var(--blu)">squadra blu</b> difende. Il docente fa da arbitro con la tabella “chi ferma cosa”. Dopo 3 round i ruoli si invertono. Durata: 45-60 minuti.</p>
-  <h3>Che cosa serve</h3><ul><li>Un set di carte per ogni coppia di squadre: 12 carte attacco (rosse), 9 carte difesa (blu) e i gettoni.</li><li>La tabella “chi ferma cosa” per il docente.</li><li>Un foglio per segnare i punti.</li></ul>
+  <h3>Che cosa serve</h3><ul><li>Un set di carte per ogni coppia di squadre: ${G.attacchi.length} carte attacco (rosse), 9 carte difesa (blu) e i gettoni.</li><li>La tabella “chi ferma cosa” per il docente.</li><li>Un foglio per segnare i punti.</li></ul>
   <h3>Preparazione</h3><ul><li>La squadra rossa mescola le carte attacco divise per livello: si gioca con le carte di livello 1 nel primo round, poi 2, poi 3.</li><li>La squadra blu mette le 9 carte difesa scoperte sul banco e riceve 3 gettoni.</li></ul>
   <h3>Un round</h3><ol>
     <li><b>Scelta dell’attacco.</b> La rossa pesca 3 carte del livello del round e ne sceglie una in segreto. Legge ad alta voce solo l’<i>indizio</i>.</li>
@@ -541,17 +569,37 @@ function carte(){
   `<div class="pc d" style="grid-column:1/-1"><span class="t">Gettoni da ritagliare</span><div style="display:flex;flex-wrap:wrap;gap:10px">${Array.from({length:24},()=>'<span class="coin" style="width:34px;height:34px"></span>').join('')}</div></div>`;
 }
 function tabella(){
-  $('#tab').innerHTML=`<div class="prose"><h2>Chi ferma cosa</h2><p>La tabella dell’arbitro. <b>F</b>: la difesa blocca l’attacco. <b>A</b>: la difesa riduce il danno ma non lo blocca. Nessuna difesa ferma tutto, e una sola, la più costosa, ferma più di due attacchi.</p></div>
+  $('#tab').innerHTML=`<div class="prose"><h2>Chi ferma cosa</h2><p>La tabella dell’arbitro. <b>F</b>: la difesa blocca l’attacco. <b>A</b>: la difesa riduce il danno ma non lo blocca. Nessuna difesa ferma tutto: la più efficace, la verifica in due passaggi, è anche la più costosa.</p></div>
   ${matrice(G.attacchi)}
   <div class="prose"><h3>Perché</h3><ul>${G.attacchi.map(a=>`<li><b>${a.nome}</b>: ${a.perche}</li>`).join('')}</ul></div>`;
 }
 
+const GLOS=[
+  ['Phishing','Messaggio (di solito un’email) che imita un mittente di fiducia per farti aprire una pagina falsa e rubarti password o dati. Se arriva per SMS si chiama anche smishing.'],
+  ['Ingegneria sociale','Ingannare le persone invece dei computer: fretta, paura, gentilezza o un nome conosciuto servono a farti fare qualcosa che non faresti.'],
+  ['Dominio','La parte principale dell’indirizzo di un sito o di un’email, per esempio scuola.it. Un dominio quasi uguale al vero è un segnale d’allarme.'],
+  ['Link accorciato','Indirizzo breve (bit.ly e simili) che nasconde la destinazione vera: prima di aprirlo non sai dove porta.'],
+  ['Password riciclata','La stessa password usata su più siti: se un sito viene violato, chi la ruba la prova anche sugli altri tuoi account.'],
+  ['Gestore di password','App che crea e ricorda una password lunga e diversa per ogni account; tu ne ricordi una sola.'],
+  ['Verifica in due passaggi','Per entrare servono due prove: la password e un codice che arriva solo a te (app o SMS). Il codice non si dà mai a nessuno.'],
+  ['Malware','Programma dannoso: spia, ruba dati o rovina il dispositivo. Arriva spesso con app scaricate fuori dagli store o con allegati.'],
+  ['Ransomware','Malware che rende illeggibili i file e chiede un riscatto per restituirli.'],
+  ['Backup','Copia dei file in un posto separato dal dispositivo (disco esterno o cloud), da cui recuperarli se il dispositivo si rompe, si perde o viene attaccato.'],
+  ['Aggiornamento di sicurezza','Correzione di un difetto già scoperto in sistema, browser o app. Chi non aggiorna lascia aperto un punto debole conosciuto.'],
+  ['Permessi di un’app','Quello che un’app può usare: contatti, SMS, fotocamera, posizione. Un permesso che non serve al suo scopo è un segnale d’allarme.'],
+  ['Wi-Fi pubblico','Rete aperta in un luogo pubblico. Chiunque può crearne una con un nome credibile: niente accessi importanti su queste reti.'],
+  ['Profilo privato','Impostazione dei social per cui solo gli amici vedono i post. Scuola, indirizzo e abitudini pubblicate aiutano chi vuole fingersi un conoscente.']
+];
+function glossario(){
+  $('#glos').innerHTML=`<h2>Glossario della sicurezza</h2><p>Le parole che servono per giocare e per il debriefing. Le definizioni sono semplificate per la scuola secondaria di primo grado.</p><dl class="glos">${GLOS.map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>`;
+}
+
 /* ===== navigazione ===== */
-const TABS=['gioca','classe','carte','tabella'];
+const TABS=['gioca','classe','carte','tabella','glossario'];
 function show(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';
   TABS.forEach(x=>{$('#'+x).hidden=x!==t;const a=$('#t-'+x);if(x===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
 addEventListener('hashchange',show);
-regole();carte();tabella();nuovaPartita();intro();show();
+regole();carte();tabella();glossario();nuovaPartita();intro();show();
 if(location.search.includes('stampa'))document.body.classList.add('stampa');
 }
 </script>

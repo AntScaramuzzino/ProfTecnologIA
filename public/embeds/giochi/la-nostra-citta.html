@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · La nostra città (MC-AMB-2-03) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La nostra città</title>
+<meta name="claude:search" content="Gioco didattico di pianificazione urbana per la seconda media (MC-AMB-2-03). Campagna persistente: la classe governa la città inventata di Borgoverde aprendo sei buste (acqua, energia, trasporti, rifiuti, verde e servizi, città intelligente). Ogni decisione è definitiva, si piazzano edifici sulla mappa e si misurano servizi a portata di casa, traffico, ambiente e qualità della vita, con il giornale cittadino. In classe con la mappa grande e le buste da stampare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1e8,#11130d);--ink:light-dark(#22261a,#eceee2);--soft:light-dark(#646b55,#a9b096);
+--band:light-dark(#2f5d3a,#1d3a25);--card:light-dark(#fff,#1b1f15);--line:light-dark(#ddd8c6,#353a2b);
+--acc:light-dark(#c8542b,#ff9b6e);--ok:light-dark(#1a8a57,#5fd29a);--bad:light-dark(#c2362b,#ff7f73);--paper:light-dark(#fbf6e6,#24261b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:#fff;padding:18px max(4vw,16px) 0;background-image:linear-gradient(45deg,rgba(255,255,255,.05) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.05) 75%);background-size:28px 28px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:#ffd56b}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px}.stats b{font-size:24px;font-family:"Baloo 2";display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.map svg{width:100%;height:auto;display:block;border-radius:16px}
+.map .site{cursor:pointer}
+.ind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ind>div{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card)}
+.ind b{font-family:"Baloo 2";font-size:28px;line-height:1;display:block}
+.ind small{font-weight:800;color:var(--soft)}
+.ind .q{grid-column:1/-1;background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:var(--ok)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--c,var(--ok))}
+.buste{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.buste{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.busta{all:unset;cursor:pointer;border-radius:14px;padding:8px;display:grid;justify-items:center;gap:2px;text-align:center;font-weight:800;font-size:14px;background:var(--paper);border:2px solid var(--line)}
+.busta svg,.bsvg svg{width:64px;height:46px;flex:none}
+.busta:hover:not([aria-disabled=true]),.busta:focus-visible{border-color:var(--acc)}
+.busta[aria-disabled=true]{cursor:default}
+.busta.done{background:var(--card);opacity:.8}
+.busta small{font-weight:700;color:var(--soft)}
+.opt{all:unset;cursor:pointer;display:grid;gap:4px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.opt[aria-disabled=true]{opacity:.45;cursor:default}
+.opt b{font-size:17px}
+.voti{display:grid;gap:6px;margin:8px 0}.voto{display:grid;grid-template-columns:1fr auto 2.2em auto;gap:6px;align-items:center;font-weight:700}.voto b{text-align:center;font-size:20px}.voto .b{padding:4px 12px}
+.eff{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:800}
+.eff span{border-radius:8px;padding:1px 8px;background:var(--line)}
+.eff .up{background:color-mix(in srgb,var(--ok) 20%,var(--card))}.eff .dn{background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.dato{border-left:5px solid #3d8fd1;padding:8px 12px;background:color-mix(in srgb,#3d8fd1 10%,var(--card));border-radius:0 12px 12px 0;font-size:15px}
+.warn{border-left:5px solid var(--acc);padding:8px 12px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border-radius:0 12px 12px 0;font-size:15px}
+.gior{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-family:Georgia,"Times New Roman",serif}
+.gior h4{font-family:Georgia,serif;font-size:20px;margin:2px 0 4px}
+.gior .test{font-family:"Baloo 2";font-size:22px;border-bottom:3px double var(--ink);margin-bottom:6px}
+.gior .art{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.gior i{color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}.legend span{display:flex;gap:4px;align-items:center}.legend svg{width:20px;height:20px}
+.toggle{display:flex;gap:6px}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:22px 0 6px}.prose li{margin:5px 0}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.gloss .panel{gap:6px}.gloss h3{font-size:20px}
+.pbuste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pb{border:2px solid var(--ink);border-radius:14px;padding:12px;break-inside:avoid;display:grid;gap:6px;background:var(--paper)}
+.pb h3{font-size:22px}
+.pb ol{margin:0;padding-left:20px}
+.tokens{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tok{border:1px dashed var(--soft);border-radius:8px;padding:6px;text-align:center;font-size:12px;font-weight:800}.tok svg{width:48px;height:48px;display:block;margin:auto}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:5px 7px;font-size:14px;text-align:left}
+.ok{color:var(--ok);font-weight:800}.ko{color:var(--bad);font-weight:800}
+.print-only{display:none}
+@media print{
+  header,nav,.noprint{display:none!important}
+  body{background:#fff;color:#000;--card:#fff;--line:#bbb;--bg:#fff;--soft:#444;--paper:#fff;font-size:12px}
+  main{padding:0;max-width:none}.print-only{display:block}.pbreak{break-before:page}
+  .gloss{grid-template-columns:repeat(2,1fr)}.gloss .panel{break-inside:avoid}
+}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>La nostra <span>città</span></h1>
+    <div class="sub">MC-AMB-2-03 · Città, servizi urbani e pianificazione · prototipo della meccanica “Campagna persistente” · P09, P16, B05, B08</div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Governa la città</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Mappa e buste da stampare</a>
+    <a href="#parole" id="t-parole">Parole della città</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>La nostra città · regole per la classe</h2><p>MC-AMB-2-03 · Città, servizi urbani e pianificazione</p></div>
+  <h2 class="noprint">In classe: il consiglio comunale dei ragazzi</h2>
+  <p>La classe governa Borgoverde per sei sedute, per esempio una alla settimana. La mappa grande resta appesa in aula per tutto il percorso: ogni decisione si incolla sopra e non si stacca più.</p>
+  <h3>Preparazione</h3>
+  <ol><li>Stampate la mappa in A3 o, meglio, ingranditela in A1. Ritagliate gli edifici e chiudete le sei buste.</li>
+  <li>Dividete la classe in quattro assessorati: servizi, mobilità, ambiente, bilancio. Ognuno tiene il suo indicatore alla lavagna.</li>
+  <li>Il bilancio di partenza è 75 crediti, scritto in grande.</li></ol>
+  <h3>Una seduta (40-50 minuti)</h3>
+  <ol><li>Il sindaco di turno apre una busta a scelta e la legge ad alta voce.</li>
+  <li>Ogni assessorato dice in 2 minuti che cosa succede al suo indicatore con le tre proposte (le frecce sulla busta aiutano).</li>
+  <li>Se la proposta va su un luogo, si prova con il righello delle 3 caselle: quante case arrivano a piedi al nuovo servizio?</li>
+  <li>Si vota per alzata di mano, una mano a testa per una sola proposta. Vince la proposta con più voti; <b>in caso di pareggio vince quella che costa meno</b>, e se costano uguale si rivota solo tra le due. Sul dispositivo la scheda «Votazione della classe» applica la stessa regola. La decisione si incolla sulla mappa, il bilancio si aggiorna, gli indicatori si ricalcolano.</li>
+  <li>Un gruppo scrive l’articolo del giornale di Borgoverde: che cosa ha deciso il consiglio e chi è contento o arrabbiato.</li></ol>
+  <h3>Come si contano i servizi</h3>
+  <p>Una casa ha un servizio «a portata» se il servizio è a 3 caselle o meno, contando solo in orizzontale e in verticale (circa 10 minuti a piedi). Per ogni tipo di servizio (scuola, salute, verde, fermata del bus, raccolta rifiuti) contate le case servite e dividete per il totale delle case. La media dei cinque tipi è l’indicatore dei servizi.</p>
+  <h3>Alla fine</h3>
+  <p>Confrontate la città di partenza con quella finale: che cosa è migliorato, che cosa è peggiorato, chi ci ha guadagnato e chi ci ha perso? Poi guardate il quartiere vero della scuola con una mappa: quali servizi ci sono a 10 minuti a piedi?</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Mappa e buste da stampare</h2><p>La mappa di Borgoverde con le coordinate, gli edifici da ritagliare, le sei buste e la tabella degli indicatori.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Parole della città</h2></div>
+  <h2 class="print-only pbreak">Parole della città</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+{
+// ===================== la città =====================
+// . prato  ~ fiume  H case  C centro storico (case)  I industria  F ex fabbrica  S scuola  A ambulatorio
+const MAPPA=[
+ '..~..HHH...I',
+ '.~~..HHH..II',
+ '.~...HCCH..I',
+ '~~..HCCCH...',
+ '~...HCSCH.F.',
+ '~....HAH..FF',
+ '~~..........',
+ '.~~.HHH.....',
+ '..~.HHH.....'];
+const W=12,H=9,RAGGIO=3;
+const COL='ABCDEFGHIJKL';
+const cella=(r,c)=>COL[c]+(r+1);
+const TIPI=[{k:'scuola',n:'scuola'},{k:'salute',n:'salute'},{k:'verde',n:'verde'},{k:'fermata',n:'fermata bus'},{k:'raccolta',n:'raccolta rifiuti'}];
+// edifici: tipo di servizio che offrono (se ne offrono)
+const ED={S:{n:'Scuola',srv:'scuola'},A:{n:'Ambulatorio',srv:'salute'},parco:{n:'Parco',srv:'verde'},orti:{n:'Parco con orti',srv:'verde'},fermata:{n:'Fermata del bus',srv:'fermata'},isola:{n:'Isola ecologica',srv:'raccolta'},scuola2:{n:'Scuola nuova',srv:'scuola'},termo:{n:'Termovalorizzatore'},gas:{n:'Centrale a gas'},park:{n:'Parcheggio multipiano'},shop:{n:'Centro commerciale'},argine:{n:'Argine'}};
+const BUSTE=[
+ {id:'acqua',n:'Acqua',col:'#3d8fd1',
+  testo:'Con le piogge forti il fiume esce e allaga il quartiere Fiume, a sud. In più le tubature sono vecchie e perdono.',
+  dato:'In Italia si perde in media più di un terzo dell’acqua immessa nelle reti, per tubature vecchie o rotte (dati ISTAT).',
+  opz:[
+   {k:'parco',n:'Parco allagabile lungo il fiume',d:'Un prato più basso che si riempie quando il fiume cresce e protegge le case. Il resto dell’anno è un parco.',costo:15,amb:8,place:'parco',siti:[[6,3],[1,4]],risolve:'alluvione',
+    news:['Il fiume ha un posto dove andare','«Ci portiamo il cane e a novembre si è riempito: le case sono rimaste asciutte», racconta una residente.']},
+   {k:'tubi',n:'Tubature nuove',d:'Si rifanno le tubature principali: meno acqua sprecata. Gli allagamenti però restano.',costo:18,amb:5,
+    news:['Meno acqua sprecata, ma il quartiere Fiume finisce sott’acqua','«I tubi nuovi vanno bene, ma la mia cantina era piena d’acqua», protesta un abitante del quartiere Fiume.']},
+   {k:'argine',n:'Argine di cemento più alto',d:'Un muro lungo il fiume. Protegge Borgoverde, ma l’acqua corre più veloce verso i paesi a valle.',costo:12,amb:-3,risolve:'alluvione',
+    news:['Muro sul fiume: Borgoverde asciutta, il paese a valle no','Il sindaco del paese vicino scrive al consiglio: «Da quando c’è l’argine la piena arriva da noi più forte».']}]},
+ {id:'energia',n:'Energia',col:'#e6a623',
+  testo:'Le bollette di scuola, ambulatorio e illuminazione pubblica costano troppo e l’energia arriva da fonti fossili.',
+  dato:'L’illuminazione pubblica è una delle voci più alte della bolletta di molti comuni. Le lampade LED consumano molto meno delle vecchie lampade a scarica.',
+  opz:[
+   {k:'fv',n:'Pannelli fotovoltaici sulle scuole',d:'Le scuole producono la loro energia dal sole. Se ci sarà una scuola nuova, avrà i pannelli anche lei.',costo:15,amb:8,
+    news:['La scuola va a sole','La classe 2ª B ha calcolato quanta energia producono i pannelli: «A mezzogiorno ne avanza».']},
+   {k:'gas',n:'Centrale a gas nella zona industriale',d:'Energia a basso costo: il comune vende quella in più e recupera i soldi. Ma brucia gas e inquina.',costo:10,rendita:8,amb:-6,place:'gas',siti:[[3,11]],
+    news:['Arriva la centrale: bilancio in attivo, aria più pesante','«I conti tornano, ma il fumo si vede dalla collina», scrive un lettore.']},
+   {k:'led',n:'Lampioni LED con sensori',d:'Lampioni che consumano meno e si abbassano quando non passa nessuno.',costo:8,amb:4,
+    news:['Le strade si illuminano quando servono','«Di notte la via è più buia, ma quando passo la luce si accende», racconta un ciclista.']}]},
+ {id:'trasporti',n:'Trasporti',col:'#c8542b',
+  testo:'All’ora di punta il centro è bloccato dalle auto. Chi abita lontano non ha alternative alla macchina.',
+  dato:'Una corsia stradale trasporta molte più persone all’ora se ci passano autobus o biciclette invece che auto con una sola persona a bordo.',
+  opz:[
+   {k:'bus',n:'Linea di bus elettrico',d:'Tre fermate nuove. Scegli il percorso: le case vicino alle fermate avranno il bus a portata di piedi.',costo:20,traf:-15,amb:3,place:'fermata',linee:[{n:'Linea Nord',f:[[0,4],[4,9],[1,9]]},{n:'Linea Sud',f:[[6,4],[4,9],[6,9]]}],
+    news:['Parte il bus elettrico','«Prima andavo in centro in macchina, ora leggo un libro sul bus», dice un pensionato.']},
+   {k:'park',n:'Parcheggio multipiano in centro',d:'Più posti auto vicino alla piazza. Ma più posti attirano più auto.',costo:15,traf:3,amb:-4,place:'park',siti:[[3,3]],
+    news:['Il parcheggio è già pieno','Dopo un mese il multipiano è pieno ogni mattina e il traffico in centro non è calato.']},
+   {k:'bici',n:'Piste ciclabili e zona 30 vicino alle scuole',d:'Strade più sicure per chi va a piedi e in bici, auto più lente intorno alle scuole.',costo:10,traf:-8,amb:3,
+    news:['A scuola in bici','Il preside: «Una classe su tre ora arriva in bici o a piedi. All’ingresso non ci sono più auto in doppia fila».']}]},
+ {id:'rifiuti',n:'Rifiuti',col:'#6b8e23',
+  testo:'La discarica è quasi piena e la raccolta differenziata è bassa: molti rifiuti riciclabili finiscono sotto terra.',
+  dato:'Carta, vetro, plastica, metalli e organico raccolti separati possono diventare nuovi materiali o compost invece di finire in discarica.',
+  opz:[
+   {k:'pap',n:'Porta a porta e isola ecologica',d:'Ogni famiglia separa i rifiuti in casa; un’isola ecologica raccoglie quelli grandi. Scegli dove metterla.',costo:15,amb:8,place:'isola',siti:[[6,6],[3,10]],
+    news:['La differenziata decolla','«All’inizio era una fatica, ora i bambini mi correggono se sbaglio bidone», racconta una mamma.']},
+   {k:'termo',n:'Termovalorizzatore',d:'Brucia i rifiuti non riciclabili e produce energia. Costoso, e nessuno lo vuole vicino a casa. Scegli dove metterlo.',costo:25,amb:2,place:'termo',siti:[[0,10],[7,10]],
+    news:['Il termovalorizzatore è acceso','In consiglio arriva una lettera: «Chi abita più vicino non è mai stato consultato».']},
+   {k:'disc',n:'Ampliare la discarica',d:'La soluzione più economica: si scava una nuova vasca. Il problema torna fra qualche anno.',costo:6,amb:-8,
+    news:['La discarica si allarga','«Risolviamo oggi e lasciamo il problema ai nostri figli», scrive una lettrice.']}]},
+ {id:'verde',n:'Verde e servizi',col:'#2f8f5b',
+  testo:'Si può usare un’area libera: la vecchia fabbrica abbandonata a est (gratis) oppure il prato a sud, vicino al quartiere Fiume (va comprato: 5 crediti in più).',
+  dato:'Molte città puntano sulla «città dei 15 minuti»: tutto quello che serve ogni giorno a un quarto d’ora a piedi o in bici da casa.',
+  opz:[
+   {k:'orti',n:'Parco con orti urbani',d:'Alberi, giochi e orti da coltivare per chi abita vicino.',costo:10,amb:6,place:'orti',siti:[[4,10],[7,8]],
+    news:['Nel nuovo parco crescono pomodori','«Coltivo l’orto con mio nipote: lui sa già tutto delle zucchine», racconta un nonno.']},
+   {k:'scuola',n:'Scuola nuova con palestra',d:'Una scuola in più, con la palestra aperta al quartiere il pomeriggio.',costo:20,place:'scuola2',siti:[[4,10],[7,8]],
+    news:['Taglio del nastro per la scuola nuova','«Finalmente la palestra è aperta anche la sera», dicono i ragazzi della squadra di pallavolo.']},
+   {k:'shop',n:'Centro commerciale',d:'Un privato lo costruisce e paga il comune per l’area: +15 crediti. Porta lavoro, ma anche auto e cemento.',costo:-15,traf:10,amb:-4,place:'shop',siti:[[4,10]],
+    news:['Apre il centro commerciale','I negozianti del centro storico: «Il sabato in piazza non passa più nessuno».']}]},
+ {id:'smart',n:'Città intelligente',col:'#7a4fd1',
+  testo:'Un’azienda propone tecnologie digitali per far funzionare meglio la città. Il consiglio può sceglierne una.',
+  dato:'Una città «smart» usa sensori e dati per gestire traffico, rifiuti ed energia. Funziona meglio quando i servizi di base ci sono già.',
+  opz:[
+   {k:'sem',n:'Semafori intelligenti',d:'Semafori che si regolano sul traffico vero. Funzionano meglio se c’è un bus a cui dare la precedenza.',costo:10,traf:-6,
+    news:['I semafori «pensano»','«Il verde arriva quando arriva il bus», ha notato l’autista della linea.']},
+   {k:'sens',n:'Sensori nei cassonetti',d:'I camion svuotano solo i cassonetti pieni: meno giri e meno gasolio. Servono di più se c’è la raccolta porta a porta.',costo:6,amb:3,
+    news:['I cassonetti chiamano il camion','Meno giri a vuoto: i camion dei rifiuti percorrono molti chilometri in meno.']},
+   {k:'app',n:'App per segnalare guasti',d:'Chiunque fotografa una buca o un lampione rotto e il comune lo ripara. Migliora un po’ tutti i servizi.',costo:4,serv:5,
+    news:['Buche segnalate, buche riparate','In un mese i cittadini hanno inviato centinaia di segnalazioni. Anche i ragazzi della scuola.']}]},
+];
+const START={amb:45,traf:70,bil:75};
+const KEY='la-nostra-citta-v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}}
+let SV=load()||{decisioni:[]};// {busta, opt, sito|linea}
+
+// ===================== calcolo =====================
+function stato(dec){
+  const g=MAPPA.map(r=>r.split('').map(ch=>({base:ch,ed:ch==='S'?'S':ch==='A'?'A':null})));
+  let amb=START.amb,traf=START.traf,bil=START.bil,serv=0;const pen=[];const fatto={};
+  for(const d of dec){const B=BUSTE.find(b=>b.id===d.busta),O=B.opz.find(o=>o.k===d.opt);fatto[O.k]=d;
+    bil-=O.costo+(d.extra||0);bil+=(O.rendita||0);amb+=O.amb||0;traf+=O.traf||0;serv+=O.serv||0;
+    if(O.k==='bus')O.linee[d.linea].f.forEach(([r,c])=>g[r][c].ed='fermata');
+    else if(O.place&&d.sito){const [r,c]=d.sito;g[r][c].ed=O.place;}
+  }
+  if(fatto.sem&&fatto.bus)traf-=4;
+  if(fatto.sens&&fatto.pap)amb+=4;
+  if(fatto.fv&&fatto.scuola)amb+=2;
+  if(!fatto.parco&&!fatto.argine)pen.push(['Il quartiere Fiume rischia di allagarsi',5]);
+  if(fatto.termo){const [r,c]=fatto.termo.sito;if(case_().some(([hr,hc])=>Math.abs(hr-r)+Math.abs(hc-c)<=RAGGIO))pen.push(['Il termovalorizzatore è vicino alle case',8]);}
+  if(fatto.disc)pen.push(['La discarica tornerà piena',3]);
+  // copertura dei servizi
+  const houses=case_();const cov={};
+  for(const t of TIPI){const srcs=[];g.forEach((row,r)=>row.forEach((x,c)=>{if(x.ed&&ED[x.ed].srv===t.k)srcs.push([r,c]);}));
+    cov[t.k]=houses.filter(([hr,hc])=>srcs.some(([r,c])=>Math.abs(hr-r)+Math.abs(hc-c)<=RAGGIO)).length/houses.length;}
+  const servizi=Math.min(100,Math.round(TIPI.reduce((a,t)=>a+cov[t.k],0)/TIPI.length*100)+serv);
+  amb=Math.max(0,Math.min(100,amb));traf=Math.max(0,Math.min(100,traf));
+  const qual=Math.round(.4*servizi+.3*(100-traf)+.3*amb-pen.reduce((a,p)=>a+p[1],0));
+  return {g,amb,traf,bil,servizi,cov,qual,pen,houses};
+}
+let _case=null;function case_(){if(_case)return _case;_case=[];MAPPA.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='H'||ch==='C')_case.push([r,c]);}));return _case;}
+function frase(g){return g.piu||g.meno?`${g.piu} ${g.piu===1?'casa guadagna':'case guadagnano'} un servizio a portata di piedi${g.meno?`, ${g.meno} ne ${g.meno===1?'perde':'perdono'} uno`:''}. Le altre restano come prima.`:'Nessuna casa guadagna un servizio a portata: il luogo è lontano dalle case.';}
+function guadagni(S1,S0){let piu=0,meno=0;for(const [r,c] of case_()){const d=serviziCasa(S1,r,c)-serviziCasa(S0,r,c);if(d>0)piu++;if(d<0)meno++;}return {piu,meno};}
+function serviziCasa(S,hr,hc){return TIPI.filter(t=>S.g.some((row,r)=>row.some((x,c)=>x.ed&&ED[x.ed].srv===t.k&&Math.abs(hr-r)+Math.abs(hc-c)<=RAGGIO))).length;}
+
+// ===================== disegni =====================
+const T=48;
+function icona(k,x,y,s=1){ // disegno di un edificio centrato in una casella T×T
+  const g=(b)=>`<g transform="translate(${x} ${y}) scale(${s})">${b}</g>`;
+  switch(k){
+   case 'H':return g('<rect x="12" y="22" width="24" height="18" fill="#f6e7c8" stroke="#8a6d3b" stroke-width="1.5"/><path d="M9 23 24 10 39 23z" fill="#d0583a"/><rect x="21" y="30" width="6" height="10" fill="#8a6d3b"/>');
+   case 'C':return g('<rect x="6" y="18" width="18" height="22" fill="#efd9b0" stroke="#8a6d3b" stroke-width="1.5"/><rect x="24" y="12" width="18" height="28" fill="#e8c999" stroke="#8a6d3b" stroke-width="1.5"/><path d="M4 19 15 10 26 19z M22 13 33 4 44 13z" fill="#b5452c"/><rect x="10" y="24" width="4" height="5" fill="#8a6d3b"/><rect x="29" y="20" width="4" height="5" fill="#8a6d3b"/><rect x="29" y="30" width="4" height="5" fill="#8a6d3b"/>');
+   case 'I':return g('<path d="M6 40V22l10 6v-6l10 6v-6l10 6V10h6v30z" fill="#8c8f94" stroke="#55585c" stroke-width="1.5"/>');
+   case 'F':return g('<path d="M6 40V24l10 6v-6l8 5" fill="none" stroke="#7d6a55" stroke-width="2.5"/><path d="M6 40h36" stroke="#7d6a55" stroke-width="2.5"/><path d="M30 40V16h5v24" fill="#a58d72"/><circle cx="16" cy="36" r="3" fill="#7ca35a"/><circle cx="24" cy="38" r="2.5" fill="#7ca35a"/>');
+   case 'S':case 'scuola2':return g(`<rect x="8" y="18" width="32" height="22" fill="${k==='S'?'#f3d36b':'#ffe08a'}" stroke="#8a6d3b" stroke-width="1.5"/><path d="M6 19 24 8 42 19z" fill="#3d7be0"/><rect x="21" y="28" width="6" height="12" fill="#8a6d3b"/><rect x="12" y="23" width="5" height="5" fill="#fff"/><rect x="31" y="23" width="5" height="5" fill="#fff"/><path d="M24 8V2h7l-2 2 2 2h-7" fill="#c8542b"/>`);
+   case 'A':return g('<rect x="9" y="14" width="30" height="26" fill="#fff" stroke="#8a6d3b" stroke-width="1.5"/><path d="M20 19h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#e03a3a"/>');
+   case 'parco':case 'orti':return g(`<circle cx="15" cy="18" r="9" fill="#3f9a4a"/><circle cx="31" cy="16" r="10" fill="#2f8f5b"/><rect x="14" y="24" width="3" height="10" fill="#7d5a3a"/><rect x="30" y="24" width="3" height="10" fill="#7d5a3a"/>${k==='orti'?'<path d="M6 38h36M6 42h36" stroke="#8a6d3b" stroke-width="2"/><circle cx="12" cy="38" r="2" fill="#e0453a"/><circle cx="24" cy="38" r="2" fill="#e0453a"/><circle cx="36" cy="38" r="2" fill="#e0453a"/>':'<circle cx="24" cy="36" r="6" fill="#59a0d8"/>'}`);
+   case 'fermata':return g('<rect x="22" y="10" width="3" height="32" fill="#555"/><rect x="12" y="6" width="24" height="16" rx="4" fill="#c8542b"/><text x="24" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" font-family="Nunito Sans">BUS</text>');
+   case 'isola':return g('<rect x="6" y="20" width="10" height="18" rx="2" fill="#3d7be0"/><rect x="19" y="20" width="10" height="18" rx="2" fill="#f2b322"/><rect x="32" y="20" width="10" height="18" rx="2" fill="#2f8f5b"/><path d="M5 20h12M18 20h12M31 20h12" stroke="#333" stroke-width="2"/>');
+   case 'termo':return g('<rect x="8" y="22" width="26" height="18" fill="#b9b2a6" stroke="#55585c" stroke-width="1.5"/><rect x="34" y="6" width="6" height="34" fill="#8c8f94"/><circle cx="38" cy="4" r="4" fill="#ccc" opacity=".8"/><circle cx="32" cy="0" r="3" fill="#ccc" opacity=".6"/>');
+   case 'gas':return g('<ellipse cx="18" cy="30" rx="12" ry="10" fill="#d4d7db" stroke="#55585c" stroke-width="1.5"/><rect x="30" y="8" width="7" height="32" fill="#8c8f94"/><path d="M33 8q-4-6 2-8" stroke="#aaa" stroke-width="3" fill="none"/>');
+   case 'park':return g('<rect x="8" y="8" width="32" height="32" rx="4" fill="#2f5fb0"/><text x="24" y="33" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="Nunito Sans">P</text>');
+   case 'shop':return g('<rect x="6" y="16" width="36" height="24" fill="#f0b7c8" stroke="#8a3d55" stroke-width="1.5"/><path d="M6 16h36l-4-8H10z" fill="#d0447c"/><path d="M17 26h14l-2 7H19z M15 22h4" fill="none" stroke="#8a3d55" stroke-width="2"/><circle cx="20" cy="36" r="1.8" fill="#8a3d55"/><circle cx="28" cy="36" r="1.8" fill="#8a3d55"/>');
+  }
+  return '';
+}
+function ground(ch){return ch==='~'?'#6cb6e8':ch==='I'?'#d7d8d2':ch==='F'?'#cdbf9f':ch==='C'?'#e7dcc3':ch==='H'?'#d9e8c0':'#cfe6b4';}
+function mapSvg(S,opts={}){
+  let h=`<svg viewBox="-24 -24 ${W*T+28} ${H*T+28}" role="img" aria-label="Mappa di Borgoverde"><rect x="-24" y="-24" width="${W*T+28}" height="${H*T+28}" fill="#2f5d3a"/>`;
+  for(let c=0;c<W;c++)h+=`<text x="${c*T+T/2}" y="-8" text-anchor="middle" font-size="13" font-weight="800" fill="#e6f0d8" font-family="Nunito Sans">${COL[c]}</text>`;
+  for(let r=0;r<H;r++)h+=`<text x="-12" y="${r*T+T/2+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#e6f0d8" font-family="Nunito Sans">${r+1}</text>`;
+  S.g.forEach((row,r)=>row.forEach((x,c)=>{const X=c*T,Y=r*T;h+=`<rect x="${X}" y="${Y}" width="${T}" height="${T}" fill="${ground(x.base)}" stroke="rgba(0,0,0,.08)"/>`;
+    if(x.base==='~')h+=`<path d="M${X+6} ${Y+20}q6-5 12 0t12 0t12 0M${X+6} ${Y+32}q6-5 12 0t12 0t12 0" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none"/>`;
+    const k=x.ed||(['H','C','I','F'].includes(x.base)?x.base:null);
+    if(x.ed&&x.base==='F')h+=`<rect x="${X}" y="${Y}" width="${T}" height="${T}" fill="#cfe6b4"/>`;
+    if(k)h+=icona(k,X,Y);
+    if(opts.diff&&(x.base==='H'||x.base==='C')){const dn=serviziCasa(S,r,c)-serviziCasa(opts.diff,r,c);if(dn){h+=`<rect x="${X+4}" y="${Y+4}" width="${T-8}" height="${T-8}" rx="8" fill="${dn>0?'#1a8a57':'#c2362b'}" opacity=".85"/><text x="${X+T/2}" y="${Y+T/2+7}" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" font-family="Baloo 2">${dn>0?'+':''}${dn}</text>`;}}
+    if(opts.cov&&(x.base==='H'||x.base==='C')){const n=serviziCasa(S,r,c);const cl=['#c2362b','#e0662b','#e6a623','#a8b52a','#4fa24a','#1a8a57'][n];h+=`<rect x="${X+2}" y="${Y+2}" width="${T-4}" height="${T-4}" rx="6" fill="${cl}" opacity=".72"/><text x="${X+T/2}" y="${Y+T/2+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Baloo 2">${n}</text>`;}
+  }));
+  if(opts.siti)opts.siti.forEach((s,i)=>{const pts=s.f||[s];pts.forEach(([r,c])=>{const sel=opts.sel===i;
+    h+=`<g class="site" data-i="${i}" tabindex="0" role="button" aria-label="${s.n||'Luogo '+cella(r,c)}"><rect x="${c*T-RAGGIO*T}" y="${r*T-RAGGIO*T}" width="0" height="0"/>`+
+    (sel?radius(r,c):'')+`<rect x="${c*T+3}" y="${r*T+3}" width="${T-6}" height="${T-6}" rx="8" fill="${sel?'#ff8a3d':'#fff'}" fill-opacity="${sel?.55:.5}" stroke="#c8542b" stroke-width="3" stroke-dasharray="${sel?'0':'5 4'}"/><text x="${c*T+T/2}" y="${r*T+T/2+6}" text-anchor="middle" font-size="16" font-weight="800" fill="#7a2c10" font-family="Nunito Sans">${s.f?(i+1):cella(r,c)}</text></g>`;});});
+  return h+'</svg>';
+}
+function radius(r,c){let h='';for(let rr=0;rr<H;rr++)for(let cc=0;cc<W;cc++)if(Math.abs(rr-r)+Math.abs(cc-c)<=RAGGIO)h+=`<rect x="${cc*T}" y="${rr*T}" width="${T}" height="${T}" fill="#ff8a3d" opacity=".16"/>`;return h;}
+function bustaSvg(col,open){return `<svg viewBox="0 0 64 46" aria-hidden="true"><rect x="2" y="6" width="60" height="38" rx="5" fill="#fbf6e6" stroke="${col}" stroke-width="3"/>${open?`<path d="M2 8 32 -4 62 8" fill="#fbf6e6" stroke="${col}" stroke-width="3"/><path d="M8 18h48M8 26h40M8 34h44" stroke="${col}" stroke-width="2.5" opacity=".6"/>`:`<path d="M2 8 32 28 62 8" fill="none" stroke="${col}" stroke-width="3"/><circle cx="32" cy="28" r="6" fill="${col}"/>`}</svg>`;}
+
+// ===================== interfaccia =====================
+const app=document.getElementById('app');
+let UI={vista:'mappa',busta:null,opt:null,sito:null,cov:false,conferma:false,voti:{},vmsg:''};
+function stats(S){document.getElementById('stats').innerHTML=`<div>Sedute<b>${SV.decisioni.length}/6</b></div><div>Bilancio<b>${S.bil} cr</b></div><div>Qualità della vita<b>${S.qual}</b></div>`;}
+function render(){const S=stato(SV.decisioni);stats(S);if(UI.busta)return renderBusta(S);if(SV.decisioni.length===6&&UI.vista!=='mappa')return renderFine(S);renderMappa(S);}
+function indic(S){return `<div class="ind"><div><small>Servizi a portata di casa</small><b>${S.servizi}</b><div class="bar"><i style="width:${S.servizi}%"></i></div></div>
+ <div><small>Traffico (meno è meglio)</small><b>${S.traf}</b><div class="bar" style="--c:var(--bad)"><i style="width:${S.traf}%"></i></div></div>
+ <div><small>Ambiente</small><b>${S.amb}</b><div class="bar"><i style="width:${S.amb}%"></i></div></div>
+ <div><small>Bilancio</small><b>${S.bil} cr</b><div class="bar" style="--c:#e6a623"><i style="width:${Math.max(0,S.bil)/75*100}%"></i></div></div>
+ <div class="q"><small>Qualità della vita</small><b>${S.qual}</b>${S.pen.length?`<div class="muted">${S.pen.map(p=>`${p[0]} (−${p[1]})`).join(' · ')}</div>`:''}</div></div>`;}
+function legend(){return `<div class="legend">${[['H','case'],['C','centro storico'],['S','scuola'],['A','ambulatorio'],['I','industria'],['F','ex fabbrica']].map(([k,n])=>`<span><svg viewBox="0 0 48 48">${icona(k,0,0)}</svg>${n}</span>`).join('')}</div>`;}
+function renderMappa(S){
+  const n=SV.decisioni.length;
+  app.innerHTML=`${n===0?`<div class="panel" style="margin-bottom:16px"><div class="kick">Benvenuti a Borgoverde</div><h2 style="font-size:clamp(26px,4vw,36px)">Il consiglio comunale dei ragazzi ha sei buste da aprire</h2>
+  <div>Ogni busta è un problema vero della città: acqua, energia, trasporti, rifiuti, verde e servizi, tecnologia. Aprile nell’ordine che volete. <b>Ogni decisione è definitiva</b> e resta sulla mappa: le scelte di oggi cambiano quelle di domani. Il bilancio è di 75 crediti per tutte e sei. La città resta salvata su questo dispositivo: potete fare una busta per lezione.</div></div>`:''}
+  <div class="wrap"><div class="panel"><div class="row" style="justify-content:space-between"><h2 style="font-size:28px">Borgoverde</h2><div class="toggle"><button class="b ${UI.cov?'':'p'}" id="v1">Mappa</button><button class="b ${UI.cov?'p':''}" id="v2">Servizi per casa</button></div></div>
+   <div class="map">${mapSvg(S,{cov:UI.cov})}</div>${UI.cov?`<div class="muted">Il numero su ogni casa dice quanti dei 5 servizi (scuola, salute, verde, bus, raccolta rifiuti) ha a 3 caselle o meno: circa 10 minuti a piedi.</div>`:legend()}</div>
+   <div style="display:grid;gap:16px"><div class="panel">${indic(S)}</div>
+   <div class="panel"><div class="kick">Le buste</div><div class="buste">${BUSTE.map(B=>{const d=SV.decisioni.find(x=>x.busta===B.id);return `<button class="busta ${d?'done':''}" data-b="${B.id}" ${d?'aria-disabled="true"':''}>${bustaSvg(B.col,!!d)}${B.n}<small>${d?B.opz.find(o=>o.k===d.opt).n:'da aprire'}</small></button>`}).join('')}</div>
+   ${n===6?'<button class="b p" id="fine">Bilancio di fine mandato</button>':''}</div></div></div>
+  ${giornale()}
+  <div class="row" style="margin-top:12px"><button class="b" id="reset">Nuova città da capo</button><span class="muted" id="rmsg"></span></div>`;
+  app.querySelector('#v1').onclick=()=>{UI.cov=false;render();};app.querySelector('#v2').onclick=()=>{UI.cov=true;render();};
+  app.querySelectorAll('.busta').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;UI={...UI,busta:b.dataset.b,opt:null,sito:null,conferma:false,voti:{},vmsg:''};render();window.scrollTo(0,0);});
+  const f=app.querySelector('#fine');if(f)f.onclick=()=>{UI.vista='fine';render();};
+  const r=app.querySelector('#reset');r.onclick=()=>{if(r.dataset.ok){SV={decisioni:[]};save();UI={vista:'mappa',busta:null,cov:false};render();}else{r.dataset.ok=1;r.textContent='Sicuro? Tocca di nuovo';app.querySelector('#rmsg').textContent='Cancella tutte le decisioni di Borgoverde su questo dispositivo.';}};
+}
+function giornale(){
+  if(!SV.decisioni.length)return '';
+  return `<div class="gior" style="margin-top:16px"><div class="test">Il Corriere di Borgoverde</div>${SV.decisioni.slice().reverse().map((d,k)=>{const B=BUSTE.find(b=>b.id===d.busta),O=B.opz.find(o=>o.k===d.opt);return `<div class="${k?'art':''}"><i>Seduta n. ${SV.decisioni.length-k} · ${B.n}</i><h4>${O.news[0]}</h4><div>${O.news[1]}</div></div>`}).join('')}</div>`;
+}
+function fmtEff(O,d){const e=[];const a=(v,n,inv)=>{if(!v)return;const good=inv?v<0:v>0;e.push(`<span class="${good?'up':'dn'}">${n} ${v>0?'↑':'↓'}</span>`);};
+  a(O.traf,'traffico',true);a(O.amb,'ambiente');if(O.serv)e.push(`<span class="up">servizi ↑</span>`);if(O.place&&ED[O.place].srv)e.push(`<span class="up">${TIPI.find(t=>t.k===ED[O.place].srv).n} sulla mappa</span>`);if(O.risolve)e.push('<span class="up">niente allagamenti</span>');
+  e.push(`<span>${O.costo<0?'+'+(-O.costo)+' crediti':O.costo+' crediti'}${O.rendita?`, poi +${O.rendita}`:''}</span>`);return `<div class="eff">${e.join('')}</div>`;}
+function siteList(O){if(O.k==='bus')return O.linee;return (O.siti||[]).map(([r,c])=>Object.assign([r,c],{n:'Luogo '+cella(r,c)}));}
+function costoTot(O,sito){return O.costo+(O.k==='orti'||O.k==='scuola'?(sito&&sito[0]===7&&sito[1]===8?5:0):0);}
+function renderBusta(S){
+  const B=BUSTE.find(b=>b.id===UI.busta);const O=UI.opt?B.opz.find(o=>o.k===UI.opt):null;
+  const sl=O?siteList(O):[];const needSite=O&&sl.length>1;const auto=O&&sl.length===1;
+  if(auto&&UI.sito==null)UI.sito=0;
+  const chosen=O&&(!O.place||UI.sito!=null);
+  const tot=O?costoTot(O,UI.sito!=null&&O.k!=='bus'?sl[UI.sito]:null):0;
+  // anteprima: stato con questa decisione
+  let prev=null;if(chosen){prev=stato([...SV.decisioni,mkDec(B,O,sl)]);}
+  app.innerHTML=`<div class="wrap"><div class="panel"><div class="row bsvg" style="gap:12px">${bustaSvg(B.col,true)}<div><div class="kick">Seduta n. ${SV.decisioni.length+1} · busta aperta</div><h2 style="font-size:30px">${B.n}</h2></div></div>
+   <div style="font-size:17px">${B.testo}</div><div class="dato"><b>Il dato.</b> ${B.dato}</div>
+   <div class="kick">Le tre proposte</div><div style="display:grid;gap:8px">${B.opz.map(o=>{const c=costoTot(o,null);const no=c>S.bil;return `<button class="opt" data-k="${o.k}" aria-pressed="${UI.opt===o.k}" ${no?'aria-disabled="true"':''}><b>${o.n}</b><span>${o.d}</span>${fmtEff(o)}${no?'<span class="muted">Non ci sono abbastanza crediti.</span>':''}</button>`}).join('')}</div></div>
+   <div style="display:grid;gap:16px"><div class="panel">${O&&O.place?`<div class="kick">${needSite?(O.k==='bus'?'Scegli il percorso: tocca una fermata':'Scegli il luogo sulla mappa'):'Il luogo'}</div>`:'<div class="kick">La mappa</div>'}
+    <div class="map" id="bmap">${mapSvg(S,O&&O.place?{siti:sl,sel:UI.sito}:{})}</div>
+    ${O&&O.k==='bus'?`<div class="row">${O.linee.map((l,i)=>`<button class="b ${UI.sito===i?'p':''}" data-l="${i}">${l.n}</button>`).join('')}</div>`:''}
+    ${O&&O.place&&UI.sito!=null&&O.k!=='bus'&&(O.k==='orti'||O.k==='scuola')&&sl[UI.sito][0]===7?'<div class="muted">Il prato a sud va comprato: 5 crediti in più.</div>':''}</div>
+   <div class="panel"><div class="kick">Votazione della classe</div>
+    <div class="muted" style="font-size:14px">Contate le mani per ogni proposta. In caso di pareggio vince la proposta che costa meno; se costano uguale, si rivota solo tra quelle due.</div>
+    <div class="voti">${B.opz.map(o=>{const no=costoTot(o,null)>S.bil;return `<div class="voto"><span>${o.n}</span><button class="b" data-vm="${o.k}" aria-label="Un voto in meno" ${no?'disabled':''}>−</button><b>${UI.voti[o.k]||0}</b><button class="b" data-vp="${o.k}" aria-label="Un voto in più" ${no?'disabled':''}>+</button></div>`}).join('')}</div>
+    <div class="row"><button class="b" id="vinci" ${Object.values(UI.voti).some(v=>v>0)?'':'disabled'}>Scegli la proposta votata</button><span class="muted" id="vmsg">${UI.vmsg||''}</span></div></div>
+   ${prev&&O.place?`<div class="panel"><div class="kick">Chi ci guadagna</div><div class="map">${mapSvg(prev,{diff:S})}</div><div class="muted">${frase(guadagni(prev,S))}</div></div>`:''}
+   <div class="panel">${prev?`<div class="kick">Se firmate questa delibera</div>${indic(prev)}${prev.bil<0?'<div class="warn">Il bilancio andrebbe sotto zero.</div>':''}`:'<div class="muted">Scegli una proposta per vedere che cosa cambierebbe.</div>'}
+    <div class="row"><button class="b p" id="firma" ${chosen&&prev&&prev.bil>=0?'':'disabled'}>${UI.conferma?'Confermo: è definitivo':'Firma la delibera'}</button><button class="b" id="chiudi">Richiudi la busta</button></div>
+    ${UI.conferma?'<div class="warn">Una delibera firmata non si cancella: resta sulla mappa per tutto il mandato.</div>':''}</div></div></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;UI.opt=b.dataset.k;UI.sito=null;UI.conferma=false;render();});
+  app.querySelectorAll('#bmap .site').forEach(g=>{const f=()=>{UI.sito=+g.dataset.i;UI.conferma=false;render();};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};});
+  app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{UI.sito=+b.dataset.l;UI.conferma=false;render();});
+  app.querySelector('#chiudi').onclick=()=>{UI.busta=null;render();};
+  app.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{UI.voti[b.dataset.vp]=(UI.voti[b.dataset.vp]||0)+1;UI.vmsg='';render();});
+  app.querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>{UI.voti[b.dataset.vm]=Math.max(0,(UI.voti[b.dataset.vm]||0)-1);UI.vmsg='';render();});
+  app.querySelector('#vinci').onclick=()=>{const v=votoVincente(B,S);UI.vmsg=v.msg;if(v.k){UI.opt=v.k;UI.sito=null;UI.conferma=false;}render();};
+  app.querySelector('#firma').onclick=()=>{if(!UI.conferma){UI.conferma=true;render();return;}SV.decisioni.push(mkDec(B,O,sl));save();UI={vista:'mappa',busta:null,cov:false};render();window.scrollTo(0,0);};
+}
+/* Regola del voto: vince chi ha più voti; a pari voti vince la proposta che costa meno; a pari costo si rivota tra le due. */
+function votoVincente(B,S){
+  const ok=B.opz.filter(o=>costoTot(o,null)<=S.bil);const max=Math.max(...ok.map(o=>UI.voti[o.k]||0));
+  const top=ok.filter(o=>(UI.voti[o.k]||0)===max);
+  if(top.length===1)return {k:top[0].k,msg:`Vince «${top[0].n}» con ${max} voti.`};
+  const cmin=Math.min(...top.map(o=>costoTot(o,null)));const low=top.filter(o=>costoTot(o,null)===cmin);
+  if(low.length===1)return {k:low[0].k,msg:`Pareggio a ${max} voti: vince «${low[0].n}», che costa meno.`};
+  return {k:null,msg:`Pareggio a ${max} voti con lo stesso costo: rivotate solo tra ${low.map(o=>'«'+o.n+'»').join(' e ')}.`};
+}
+function mkDec(B,O,sl){const d={busta:B.id,opt:O.k};if(O.k==='bus')d.linea=UI.sito;else if(O.place){const s=sl[UI.sito];d.sito=[s[0],s[1]];if((O.k==='orti'||O.k==='scuola')&&s[0]===7)d.extra=5;}return d;}
+/* le due delibere che hanno spostato di più la qualità della vita (in valore assoluto) */
+function decisive(){const out=[];for(let i=0;i<SV.decisioni.length;i++){const a=stato(SV.decisioni.slice(0,i)),b=stato(SV.decisioni.slice(0,i+1));const d=SV.decisioni[i],B=BUSTE.find(x=>x.id===d.busta),O=B.opz.find(o=>o.k===d.opt);out.push({n:i+1,nome:O.n,dq:b.qual-a.qual});}return out.sort((x,y)=>Math.abs(y.dq)-Math.abs(x.dq)).slice(0,2).sort((x,y)=>x.n-y.n);}
+function renderFine(S){
+  const S0=stato([]);const st=S.qual>=54?3:S.qual>=46?2:S.qual>=38?1:0;
+  const worst=S.houses.map(([r,c])=>({r,c,n:serviziCasa(S,r,c)})).sort((a,b)=>a.n-b.n)[0];
+  const d=(a,b,inv)=>{const x=b-a;return x===0?'=':((inv?x<0:x>0)?'<span class="ok">':'<span class="ko">')+(x>0?'+':'')+x+'</span>';};
+  app.innerHTML=`<div class="panel"><div class="kick">Fine del mandato</div><h2 style="font-size:34px">Borgoverde dopo sei sedute ${'★'.repeat(st)}${'☆'.repeat(3-st)}</h2>
+  <table><thead><tr><th>Indicatore</th><th>All’inizio</th><th>Adesso</th><th>Differenza</th></tr></thead><tbody>
+  <tr><td>Servizi a portata di casa</td><td>${S0.servizi}</td><td>${S.servizi}</td><td>${d(S0.servizi,S.servizi)}</td></tr>
+  <tr><td>Traffico</td><td>${S0.traf}</td><td>${S.traf}</td><td>${d(S0.traf,S.traf,true)}</td></tr>
+  <tr><td>Ambiente</td><td>${S0.amb}</td><td>${S.amb}</td><td>${d(S0.amb,S.amb)}</td></tr>
+  <tr><td>Bilancio</td><td>${S0.bil}</td><td>${S.bil}</td><td>${S.bil-S0.bil}</td></tr>
+  <tr><td><b>Qualità della vita</b></td><td>${S0.qual}</td><td><b>${S.qual}</b></td><td>${d(S0.qual,S.qual)}</td></tr></tbody></table>
+  <div class="wrap"><div class="map">${mapSvg(S,{cov:true})}</div><div style="display:grid;gap:10px;align-content:start">
+   <div class="dato"><b>Servizio per servizio.</b> ${TIPI.map(t=>`${t.n}: ${Math.round(S.cov[t.k]*100)}% delle case`).join(' · ')}.</div>
+   <div class="warn"><b>Chi è rimasto indietro?</b> La casa in ${cella(worst.r,worst.c)} ha solo ${worst.n} servizi su 5 a portata di piedi. Che cosa le servirebbe?</div>
+   <div class="dato"><b>Le due scelte che hanno deciso il mandato.</b> ${decisive().map(x=>`Seduta ${x.n} · ${x.nome}: qualità della vita ${x.dq>0?'+':''}${x.dq}.`).join(' ')}</div>
+   <div><b>Per discutere.</b> Quale decisione rifareste in modo diverso? Quale ha aiutato una parte della città e danneggiato un’altra? Nel quartiere della vostra scuola, quali servizi ci sono a 10 minuti a piedi?</div>
+   <div class="row"><button class="b p" id="mappa">Torna alla mappa</button></div></div></div></div>${giornale()}`;
+  app.querySelector('#mappa').onclick=()=>{UI.vista='mappa';render();};
+}
+
+// ===================== stampa e glossario =====================
+function buildPrint(){
+  const S=stato([]);
+  let h=`<h2 class="print-only pbreak">La nostra città · mappa di Borgoverde</h2><div class="map" style="max-width:900px">${mapSvg(S)}</div>${legend()}
+  <h2 class="pbreak" style="margin-top:18px">Edifici da ritagliare</h2><div class="tokens">${[['parco',2],['orti',1],['fermata',3],['isola',1],['scuola2',1],['termo',1],['gas',1],['park',1],['shop',1]].flatMap(([k,n])=>Array(n).fill(k)).map(k=>`<div class="tok"><svg viewBox="0 0 48 48">${icona(k,0,0)}</svg>${ED[k].n}</div>`).join('')}</div>
+  <p class="muted">Righello delle 3 caselle: ritagliate una striscia larga 1 casella e lunga 3 della vostra mappa stampata. Si conta solo in orizzontale e in verticale.</p>
+  <h2 class="pbreak">Le sei buste</h2><div class="pbuste">${BUSTE.map(B=>`<div class="pb" style="border-color:${B.col}"><h3>${B.n}</h3><div>${B.testo}</div><div class="muted">${B.dato}</div><ol>${B.opz.map(o=>`<li><b>${o.n}</b> (${o.costo<0?'+'+(-o.costo):o.costo} crediti${o.rendita?`, poi +${o.rendita}`:''}${o.traf?`, traffico ${o.traf>0?'+':''}${o.traf}`:''}${o.amb?`, ambiente ${o.amb>0?'+':''}${o.amb}`:''}${o.serv?`, servizi +${o.serv}`:''}). ${o.d}${o.siti&&o.siti.length>1?' Luoghi: '+o.siti.map(([r,c])=>cella(r,c)).join(' o ')+'.':''}${o.linee?' Percorsi: '+o.linee.map(l=>l.n+' '+l.f.map(([r,c])=>cella(r,c)).join('-')).join('; ')+'.':''}</li>`).join('')}</ol></div>`).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Tabella degli indicatori</h2>
+  <table><thead><tr><th>Seduta</th><th>Busta e decisione</th><th>Bilancio</th><th>Servizi</th><th>Traffico</th><th>Ambiente</th><th>Qualità della vita</th></tr></thead><tbody><tr><td>0</td><td>Partenza</td><td>75</td><td>${S.servizi}</td><td>${S.traf}</td><td>${S.amb}</td><td>${S.qual}</td></tr>${Array.from({length:6},(_,k)=>`<tr><td>${k+1}</td><td style="height:34px"></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>
+  <p class="muted">Qualità della vita = 0,4 × servizi + 0,3 × (100 − traffico) + 0,3 × ambiente, meno le penalità (allagamenti −5, termovalorizzatore a 3 caselle o meno dalle case −8, discarica ampliata −3). Bonus: semafori intelligenti con il bus traffico −4 in più; sensori nei cassonetti con il porta a porta ambiente +4 in più; pannelli fotovoltaici con la scuola nuova ambiente +2 in più. Partenza: traffico 70, ambiente 45.</p>`;
+  document.getElementById('printcards').innerHTML=h;
+}
+const GLOSS=[['Pianificazione urbana','Decidere in anticipo come usare lo spazio di una città: dove costruire case, servizi, strade, verde e industrie.'],['Zone funzionali','Le parti della città con una funzione prevalente: residenziale, commerciale, industriale, verde.'],['Servizi urbani','Ciò che serve a chi vive in città: scuole, sanità, trasporti, raccolta rifiuti, acqua, verde pubblico.'],['Accessibilità','Quanto è facile raggiungere un servizio. Nel gioco: a 3 caselle o meno, circa 10 minuti a piedi.'],['Città dei 15 minuti','Un’idea di città in cui tutto ciò che serve ogni giorno si raggiunge in un quarto d’ora a piedi o in bici.'],['Traffico indotto','Quando si aggiungono strade o parcheggi, spesso arrivano più auto e il traffico torna come prima.'],['Rischio idrogeologico','Il pericolo di alluvioni e frane. Si riduce lasciando spazio all’acqua, non solo alzando muri.'],['Raccolta differenziata','Separare i rifiuti per tipo perché possano essere riciclati o trasformati in compost.'],['Smart city','Una città che usa sensori, dati e reti digitali per gestire meglio traffico, energia e rifiuti.'],['Bilancio comunale','I soldi che il comune ha da spendere. Ogni scelta ne usa una parte e ne toglie ad altre.']];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CT={stato,BUSTE,SV:()=>SV,UI:()=>UI};
+}
+</script>
+</body>
+</html>

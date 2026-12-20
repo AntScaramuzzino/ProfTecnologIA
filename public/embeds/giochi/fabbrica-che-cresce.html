@@ -126,6 +126,8 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
 th:first-child,td:first-child{text-align:start;font-weight:700}
 td.c{background:color-mix(in srgb,var(--bad) 18%,var(--card));font-weight:800;color:var(--bad)}
 .prose{max-width:800px}
+.decisive{display:grid;gap:6px;margin-bottom:8px}.decisive>div{border-left:4px solid var(--ok);padding:6px 10px;background:var(--bg);border-radius:8px}.decisive>div.ko{border-left-color:var(--bad)}
+.refl{background:var(--bg);padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
 .prose h2{font-size:32px;margin:8px 0 12px}
 .prose h3{font-size:22px;margin:24px 0 8px}
 .prose li{margin-bottom:4px}
@@ -168,7 +170,7 @@ body.stampa #gioca{display:none!important}
   <div class="top">
     <div>
       <h1>La fabbrica che cresce</h1>
-      <div class="sub">MC-SIS-3-01 · Sistemi economici e processi produttivi · prototipo della meccanica “Motore produttivo”</div>
+      <div class="sub">MC-SIS-3-01 · Sistemi economici e processi produttivi · prototipo della meccanica “Motore produttivo” · P03, P15, B08, B09, R03, R04</div>
     </div>
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
@@ -391,6 +393,7 @@ function intro(){
     <p>La bottega di biciclette della tua famiglia diventa una fabbrica. Il lavoro è già diviso in quattro stazioni: ognuno fa una sola fase, è la <b>divisione del lavoro</b>. Gli ordini crescono a ogni turno. Hai ${CFG.turni} turni e ${eur(CFG.cassa)} per far crescere la fabbrica.</p>
     <p>A ogni turno puoi fare fino a ${CFG.azioniPerTurno} investimenti: assumere, automatizzare una stazione, controllare la qualità, ridurre l’impatto. Poi avvii la produzione e guardi che cosa succede lungo la linea.</p>
     <p><b>Vinci su tre bilanci</b>: bici vendute, utile, impatto sull’ambiente. Una stella per ognuno.</p>
+    <p class="muted" style="font-size:14px">Modello semplificato: prezzi, costi, difetti e CO₂ sono numeri inventati per il gioco, non dati di una fabbrica vera.</p>
     <div class="kick" style="margin:12px 0 6px">Scegli il livello</div>
     <div class="lvls">${CFG.livelli.map((l,i)=>`<button class="lvl" data-l="${i}"><b>${l.nome}</b><span>${l.sotto}</span><span>Obiettivo ${l.obiettivo} bici · ${l.eventi.length?l.eventi.length+' imprevisti':'nessun imprevisto'}</span></button>`).join('')}</div>
   </div>
@@ -535,7 +538,10 @@ function finale(){
   </div><div>
     <h3 style="font-size:24px;margin-bottom:6px">Che cosa ha frenato la tua fabbrica</h3>
     <p>Per <b>${top[1]} turni su ${CFG.turni}</b> il collo di bottiglia è stato <b>${nomeDi(top[0])}</b>. ${S.resi?`Senza controllo qualità ${S.resi} bici difettose sono arrivate ai clienti.`:''} ${S.scarti?`Il controllo qualità ha fermato ${S.scarti} bici difettose prima della spedizione.`:''}</p>
+    <h3 style="font-size:20px;margin:12px 0 6px">Le due scelte che hanno deciso la partita</h3>
+    <div class="decisive">${decisive().map(d=>`<div class="${d.buona?'ok':'ko'}"><b>Turno ${d.t+1} · ${d.nome}.</b> ${d.perche}</div>`).join('')||'<div>Non hai fatto investimenti sulle stazioni: la linea è rimasta quella di partenza.</div>'}</div>
     <p><b>Per la prossima partita.</b> ${consiglio(e)}</p>
+    <p class="refl"><b>Per riflettere:</b> se all’ultimo turno potessi spostare un solo operaio da una stazione a un’altra, quale sposteresti e perché? Che cosa cambierebbe nelle bici vendute?</p>
     <div class="row"><button class="b p" id="again">Gioca ancora</button><button class="b" id="lvl">Cambia livello</button></div>
   </div></div>
   <h3 style="font-size:22px">La capacità delle stazioni turno per turno</h3>
@@ -545,6 +551,31 @@ function finale(){
   <p class="muted" style="margin:0">In rosso il collo di bottiglia di ogni turno: la stazione con la capacità più bassa.</p>
   <div class="chart">${grafico(S.storia)}</div></div>`;
   $('#again').onclick=()=>inizia(S.liv);$('#lvl').onclick=intro;
+}
+/* Le due scelte decisive: l'investimento sul collo di bottiglia che ha fatto salire di più la produzione
+   e l'investimento di capacità più costoso fatto su una stazione che non era il collo di bottiglia. */
+function decisive(){
+  const nomeDi=id=>id==='qc'?CFG.qc.nome:CFG.stazioni.find(s=>s.id===id).nome;
+  const iniz=linea(nuovoStato(S.liv));let c0=0;iniz.forEach((s,j)=>{if(s.cap<iniz[c0].cap)c0=j});
+  const out=[];
+  S.storia.forEach((r,t)=>{
+    const collo=t?S.storia[t-1].collo:iniz[c0].id;
+    const prima=t?S.storia[t-1].pronte:0;
+    r.azioni.forEach(id=>{
+      const k=id.replace(/\d+$/,''),i=+id.slice(k.length);
+      if(!['op','auto','qc'].includes(k))return;
+      const st=k==='qc'?'qc':CFG.stazioni[i].id;
+      const costo=k==='op'?CFG.assunzione:k==='auto'?CFG.stazioni[i].auto.costo:CFG.qc.costo;
+      const azione=k==='op'?`un operaio in più in ${nomeDi(st)}`:k==='auto'?`macchina automatica in ${nomeDi(st)}`:'controllo qualità';
+      if(k==='qc')out.push({t,buona:true,peso:1,nome:azione,perche:`Ha fermato le bici difettose prima dei clienti: meno resi e reputazione salva, anche se può rallentare la linea.`});
+      else if(st===collo)out.push({t,buona:true,peso:10+(r.pronte-prima),nome:azione,perche:t?`${nomeDi(st)} era il collo di bottiglia: le bici pronte sono passate da ${prima} a ${r.pronte} in un turno.`:`${nomeDi(st)} era il collo di bottiglia della linea di partenza: rinforzarla subito ha fatto uscire ${r.pronte} bici già nel primo turno.`});
+      else out.push({t,buona:false,peso:costo/40,nome:azione,perche:`Il collo di bottiglia in quel momento era ${nomeDi(collo)}: ${eur(costo)} spesi senza far uscire bici in più.`});
+    });
+  });
+  const buone=out.filter(x=>x.buona).sort((a,b)=>b.peso-a.peso),cattive=out.filter(x=>!x.buona).sort((a,b)=>b.peso-a.peso);
+  const sel=[buone[0],cattive[0]].filter(Boolean);
+  if(sel.length<2)sel.push(...(buone[0]?buone.slice(1,3-sel.length):cattive.slice(1,3-sel.length)));
+  return sel.slice(0,2).sort((a,b)=>a.t-b.t);
 }
 function consiglio(e){
   const [p,c,a]=e.crit.map(x=>x.ok);
@@ -570,6 +601,13 @@ function regole(){
    <li><b>Conti</b>: ricavi meno materiali (${CFG.materiale} € a bici montata), stipendi (${CFG.stipendio} € a operaio) ed energia (${CFG.energiaBase} € più ${s[0].auto.energia} € per ogni macchina). CO₂: ${CFG.co2Base} a turno più ${s[0].auto.co2} per ogni macchina; con i pannelli solari energia e CO₂ si dimezzano.</li>
    <li><b>Qualità</b>: senza controllo qualità, ogni 5 bici vendute una torna indietro difettosa (si rimborsa e la reputazione scende di 5). Con il controllo, le difettose si scartano prima. La formazione fa scendere i difetti.</li></ol>
   <h3>Chi vince</h3><p>Alla fine si confrontano i tre bilanci: bici vendute, utile, impatto (CO₂ e bici sprecate). Ogni bilancio dà una stella; non conta solo chi ha prodotto di più. Aiuto per chi resta indietro: la squadra ultima nelle vendite può fare un investimento in più nel turno successivo.</p>
+  <h3>Variante: la linea umana (una squadra per stazione)</h3>
+  <p>Tutta la classe è una sola fabbrica e ogni squadra è una stazione: Telaio, Verniciatura, Montaggio, Imballaggio, più Controllo qualità se la classe lo “compra”. Le bici sono di carta: una sagoma da ritagliare (telaio), da colorare (verniciatura), a cui si incollano due ruote (montaggio) e che si infila in una busta (imballaggio).</p>
+  <ol><li>Ogni giro dura 3 minuti. Una stazione lavora solo i pezzi che le ha passato la stazione prima; quelli non finiti restano in una scatola “coda” davanti a lei.</li>
+   <li>Alla fine del giro si contano le bici imbustate e i pezzi in coda per ogni stazione. Il docente scrive i numeri alla lavagna.</li>
+   <li>La classe decide un solo investimento per giro: spostare uno studente da una stazione a un’altra (operaio), dare a una stazione un attrezzo (forbici in più, timbro al posto del colore: la macchina) o aprire il controllo qualità.</li>
+   <li>Dopo 4 giri si confronta la produzione del primo e dell’ultimo giro.</li></ol>
+  <p>Così il collo di bottiglia si vede tra persone: la stazione con la coda più lunga davanti è quella che frena tutti, e aiutare le altre non serve.</p>
   <h3>Domande per il debriefing</h3><ul><li>Quale stazione è stata il collo di bottiglia, e quando si è spostata?</li><li>Che differenza c’è tra un operaio in più e una macchina automatica, nei conti e nell’ambiente?</li><li>Che cosa cambia tra la bottega artigiana, dove una persona fa tutta la bici, e la vostra linea?</li><li>Dove si crea più valore in una bici: nei materiali, nel lavoro, nel controllo, nella vendita?</li></ul>`;
 }
 function plancia(){

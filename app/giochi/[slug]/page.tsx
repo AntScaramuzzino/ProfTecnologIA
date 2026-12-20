@@ -79,7 +79,7 @@ export default async function GiocoPage({ params }: Props) {
                   rel="noopener noreferrer"
                   className="rounded-full border border-slate-300 bg-white px-6 py-3 text-base font-bold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
-                  Carte e regole (PDF)
+                  Scheda e materiali (PDF)
                 </a>
               )}
               <a href="#guida" className="px-2 py-3 text-base font-bold text-amber-800 underline underline-offset-4">
@@ -183,7 +183,7 @@ export default async function GiocoPage({ params }: Props) {
               {pdf && (
                 <p className="mt-3 text-sm">
                   <a href={`${BASE}${pdf}`} target="_blank" rel="noopener noreferrer" className="font-bold text-amber-800 underline underline-offset-4">
-                    Scarica carte e regole (PDF)
+                    Scarica scheda e materiali da stampare (PDF)
                   </a>
                 </p>
               )}
