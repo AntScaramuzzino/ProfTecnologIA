@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Rover su Marte (MC-DIG-3-01) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rover su Marte</title>
+<meta name="claude:search" content="Gioco didattico di robotica e pensiero computazionale per la scuola media (MC-DIG-3-01). Meccanica Programmazione simultanea: scrivi il programma del rover con le carte (avanti, gira, preleva, aspetta, ripeti, sensore, funzione), poi il tuo rover e quello arancione eseguono un passo alla volta nello stesso momento. Il bug nasce dall'interazione; nel debug cambi una sola istruzione. Da soli in sei missioni o in classe su una griglia a pavimento.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f2ee,#120d12);--ink:light-dark(#1d1520,#f1e9ef);--soft:light-dark(#6a5a66,#b6a6b2);
+--band:light-dark(#2a1b2d,#1b111d);--bandink:#fff;--card:light-dark(#fff,#20172a);--line:light-dark(#e3d6d6,#3a2c40);
+--mars:#c8643b;--marsd:#9c4526;--blu:light-dark(#2f6fe4,#7ea6ff);--org:#ef8420;--cyan:#20b7cc;
+--mv:#2f6fe4;--act:#1a9468;--ctl:#7a4bd4;--fn:#d03f78;--ok:light-dark(#1a8a57,#5fd29a);--bad:light-dark(#c2362b,#ff7f73);--gold:#e7a91a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--band);color:var(--bandink);padding-top:18px;background-image:radial-gradient(circle at 92% 20%,rgba(239,132,32,.35),transparent 30%),radial-gradient(1px 1px at 20% 30%,#fff8,transparent),radial-gradient(1px 1px at 60% 15%,#fff6,transparent),radial-gradient(1px 1px at 75% 60%,#fff5,transparent),radial-gradient(1px 1px at 40% 70%,#fff5,transparent)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+h1 span{color:#ff9a5c}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--blu);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--blu);border-color:var(--blu);color:#fff}
+button.b.o{border-color:var(--org)}
+button.b:disabled{opacity:.45;cursor:default}
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.intro ol{padding-left:20px;margin:0}.intro li{margin:6px 0}
+.hero{border-radius:20px;overflow:hidden;background:#2a1b2d}
+.hero svg{display:block;width:100%;height:auto}
+/* arena */
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.arena{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;border-radius:18px;overflow:hidden;background:var(--marsd);box-shadow:0 8px 24px rgba(80,30,10,.18)}
+.mapbox svg{display:block;width:100%;height:auto}
+.rov{transition:transform .38s ease}
+.toast{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(20,10,20,.86);color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center}
+.toast[hidden]{display:none}
+.toast svg{width:28px;height:28px;flex:none}
+.timeline{display:grid;gap:4px}
+.tl{display:flex;gap:3px;align-items:center}
+.tl i{flex:1;height:14px;border-radius:4px;background:var(--line)}
+.tl i.plan{background:color-mix(in srgb,var(--blu) 35%,var(--line))}
+.tl i.done{background:var(--blu)}
+.tl i.over{background:repeating-linear-gradient(45deg,var(--bad),var(--bad) 3px,transparent 3px,transparent 6px)}
+.tl svg{width:30px;height:24px;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--soft);font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend svg{width:20px;height:20px}
+.brief{border-left:5px solid var(--mars);padding:4px 0 4px 12px}
+.brief h3{font-size:24px}
+.need{display:flex;gap:6px;align-items:center;font-weight:800}
+.need svg{width:22px;height:22px}
+/* carte */
+.cards{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.card{position:relative;width:74px;min-height:86px;border-radius:12px;border:2px solid var(--c);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:6px 4px 5px;font:inherit;font-size:11.5px;font-weight:800;line-height:1.1;text-align:center;cursor:pointer}
+.card .ic{width:40px;height:40px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center}
+.card .ic svg{width:30px;height:30px}
+.card.sm{width:58px;min-height:70px;font-size:10px;cursor:default}.card.sm .ic{width:30px;height:30px}.card.sm .ic svg{width:22px;height:22px}
+.card .n{position:absolute;top:-8px;left:-8px;background:var(--ink);color:var(--bg);border-radius:99px;font-size:11px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 4px}
+.card.sel{box-shadow:0 0 0 3px var(--gold)}
+.card.run{box-shadow:0 0 0 4px var(--gold);transform:translateY(-3px)}
+.card.inner{flex-direction:column}
+.card .mini{display:flex;align-items:center;gap:2px;font-size:10px}
+.card .mini svg{width:16px;height:16px;color:var(--c2)}
+.slot{width:74px;min-height:86px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;color:var(--soft);font-size:11px;font-weight:800}
+.slot.sm{width:58px;min-height:70px}
+.prog{background:color-mix(in srgb,var(--blu) 6%,var(--card));border:2px solid color-mix(in srgb,var(--blu) 35%,var(--line));border-radius:16px;padding:10px;display:grid;gap:8px}
+.prog.bot{background:color-mix(in srgb,var(--org) 8%,var(--card));border-color:color-mix(in srgb,var(--org) 45%,var(--line))}
+.prog.fn{background:color-mix(in srgb,var(--fn) 7%,var(--card));border-color:color-mix(in srgb,var(--fn) 40%,var(--line))}
+.prog.tgt{box-shadow:0 0 0 3px var(--gold)}
+.ph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-weight:800}
+.ph .muted{font-weight:700}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--bg);border-radius:12px;padding:6px}
+.tools[hidden]{display:none}
+.tools button{min-height:40px;min-width:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;padding:4px 10px}
+.palette .card:hover{transform:translateY(-2px)}
+.dbg{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--gold) 16%,var(--card));border:2px solid var(--gold);font-weight:700}
+.dbg[hidden]{display:none}
+.out{border-radius:16px;padding:14px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:start}
+.out[hidden]{display:none}
+.out>svg{width:52px;height:52px;grid-row:span 3}
+.out.win{background:color-mix(in srgb,var(--ok) 14%,var(--card));border:2px solid var(--ok)}
+.out.lose{background:color-mix(in srgb,var(--bad) 12%,var(--card));border:2px solid var(--bad)}
+.out h3{font-size:22px}
+.log{font-size:13px;max-height:120px;overflow:auto;color:var(--soft);display:grid;gap:2px}
+.lvl{display:flex;gap:10px;align-items:center;background:color-mix(in srgb,var(--ctl) 12%,var(--card));border:2px solid var(--ctl);border-radius:14px;padding:10px 12px;font-weight:700}
+.lvl svg{width:34px;height:34px;flex:none;color:var(--ctl)}
+/* fine */
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;font-size:14px}
+th{background:color-mix(in srgb,var(--mars) 10%,var(--card))}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:22px 0 6px}
+.prose li{margin:5px 0}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss .panel{gap:6px}.gloss h3{font-size:20px;display:flex;gap:8px;align-items:center}.gloss h3 svg{width:28px;height:28px}
+/* stampa */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pc{border:2px solid var(--c);border-radius:14px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;break-inside:avoid;background:var(--card)}
+.pc .ic{width:64px;height:64px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center}.pc .ic svg{width:48px;height:48px}
+.pc b{font-family:"Baloo 2",sans-serif;font-size:20px;line-height:1}
+.pc small{font-size:12px;color:var(--soft)}
+.pc .q{font-size:12px;font-weight:800;color:var(--c)}
+.mis{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ms{border:2px solid var(--line);border-radius:14px;padding:10px;break-inside:avoid;display:grid;gap:6px;background:var(--card)}
+.ms svg.map{width:100%;max-width:260px;height:auto;margin:auto;display:block;border-radius:10px}
+.ms h4{font-size:18px}
+.fp{border:2px solid var(--ink);border-radius:14px;padding:12px;display:grid;gap:10px;break-inside:avoid}
+.fp .sl{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.fp .sl div{border:1.5px dashed var(--soft);border-radius:8px;height:64px;font-size:11px;padding:3px;color:var(--soft);font-weight:800}
+.tok{display:flex;flex-wrap:wrap;gap:8px}.tok svg{width:72px;height:72px;border:1px dashed var(--soft);border-radius:8px}
+.print-only{display:none}
+@media print{
+  header,nav,.noprint{display:none!important}
+  body{background:#fff;color:#000;--card:#fff;--line:#bbb;--bg:#fff;--soft:#444;font-size:12px}
+  main{padding:0;max-width:none}
+  .print-only{display:block}
+  .pbreak{break-before:page}
+  .sheet{grid-template-columns:repeat(5,1fr)}.pc{padding:6px}.pc .ic{width:48px;height:48px}.pc .ic svg{width:36px;height:36px}.pc b{font-size:16px}
+  .gloss{grid-template-columns:repeat(2,1fr)}.gloss .panel{break-inside:avoid}
+  .mis{grid-template-columns:repeat(3,1fr)}
+  table{font-size:10px}th,td{padding:3px 4px}
+}
+body.stampa section{display:block!important}
+body.stampa #gioca{display:none!important}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Rover su <span>Marte</span></h1>
+      <div class="sub">MC-DIG-3-01 · Robotica educativa e pensiero computazionale avanzato · prototipo della meccanica “Programmazione simultanea”</div>
+    </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#parole" id="t-parole">Parole del robot</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden>
+  <div class="prose">
+    <div class="print-only"><h2>Rover su Marte · regole per la classe</h2><p>MC-DIG-3-01 · Robotica educativa e pensiero computazionale avanzato</p></div>
+    <h2 class="noprint">In classe: due squadre, una griglia, nessun telecomando</h2>
+    <p>Due squadre di rover devono raccogliere campioni sulla stessa mappa. I comandi arrivano su Marte con ritardo: ogni squadra scrive tutto il programma prima, poi i due robot lo eseguono un passo alla volta, <b>nello stesso momento</b>. Il bug più frequente non è un’istruzione sbagliata: è l’altro rover che si mette in mezzo.</p>
+    <h3>Materiali</h3>
+    <ul>
+      <li>Una griglia 7 × 7: a pavimento con il nastro adesivo (caselle da 40-50 cm) oppure il tabellone stampato in A3 con due pedine.</li>
+      <li>Un mazzo di carte istruzione per squadra, il foglio programma e la scheda della missione (nel PDF).</li>
+      <li>I segnalini roccia e campione da posare sulla griglia.</li>
+    </ul>
+    <h3>Ruoli in ogni squadra (3-5 studenti)</h3>
+    <ul>
+      <li><b>Programmatori</b>: scrivono il programma con le carte, in segreto.</li>
+      <li><b>Robot</b>: esegue alla lettera, una carta per passo. Non pensa, non corregge. Se il programma dice «avanti» contro una roccia, si ferma lì: è in modalità sicura.</li>
+      <li><b>Controllore</b>: tiene il foglio e segna il passo in cui qualcosa va storto.</li>
+    </ul>
+    <h3>Un round</h3>
+    <ol>
+      <li><b>Programmazione, 3 minuti.</b> Ogni squadra posa le carte sul foglio programma, in ordine. Non si può superare la memoria indicata sulla missione.</li>
+      <li><b>Esecuzione.</b> Il docente scandisce «passo 1, passo 2…». A ogni passo i due robot eseguono la loro carta insieme. Una carta Ripeti dura tanti passi quante sono le ripetizioni; la carta Funzione dura quanto le carte scritte nella funzione.</li>
+      <li><b>Blocco.</b> Se i due robot vogliono entrare nella stessa casella, o scambiarsi di posto, restano fermi tutti e due e la carta è consumata. Si può seguire l’altro robot nella casella che sta lasciando.</li>
+      <li><b>Tempesta.</b> Al passo indicato sulla missione arriva la tempesta: chi non ha i campioni ha fallito.</li>
+      <li><b>Debug, 1 minuto.</b> Le squadre che hanno fallito tornano al via e possono cambiare <b>una sola carta</b>: sostituirla, aggiungerla o toglierla. Poi si ripete l’esecuzione.</li>
+    </ol>
+    <h3>Punti</h3>
+    <p>Missione riuscita al primo round 3 punti, al secondo 2, al terzo 1. Un punto in più se il programma usa al massimo le carte indicate come «programma compatto». A metà lezione le squadre si scambiano il punto di partenza.</p>
+    <h3>Consigli per il docente</h3>
+    <ul>
+      <li>Scandite i passi con un ritmo regolare, anche con un metronomo: la simultaneità è il cuore del gioco.</li>
+      <li>Quando due robot si bloccano, fermate tutto e chiedete: «chi poteva prevederlo, leggendo quale carta?».</li>
+      <li>Nel debug fate dire ad alta voce la carta che cambiate e perché, prima di toccarla.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte da stampare</h2><p>Le carte istruzione (un mazzo per squadra), le sei schede missione, il foglio programma e i segnalini. La memoria e la tempesta di ogni missione sono le stesse della versione da soli.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Parole del robot</h2><p>Le parole della MC che si usano giocando. Usatele nel debug: «il ciclo ripete tre volte, ma ne servivano quattro».</p></div>
+  <h2 class="print-only pbreak">Parole del robot</h2><div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+// PROTOTYPE - NOT FOR PRODUCTION · Rover su Marte (MC-DIG-3-01) · motore di gioco
+// Tutti i contenuti (missioni, carte, punti) sono nell'oggetto ROVER qui sotto.
+// Programmazione simultanea: i due rover eseguono un passo alla volta, nello stesso istante.
+
+const ROVER = {
+  // direzioni: 0 = nord (su), 1 = est, 2 = sud, 3 = ovest
+  punti: { tentativo: [3, 2, 1], compatto: 1 },
+  carte: {
+    F: { nome: 'Avanti', breve: 'Avanti di una casella' },
+    L: { nome: 'Gira a sinistra', breve: 'Ruota di 90° a sinistra, sul posto' },
+    R: { nome: 'Gira a destra', breve: 'Ruota di 90° a destra, sul posto' },
+    P: { nome: 'Preleva', breve: 'Raccoglie il campione della casella' },
+    W: { nome: 'Aspetta', breve: 'Resta fermo per un passo' },
+    S: { nome: 'Sensore', breve: 'SE c’è un ostacolo davanti ALLORA gira a destra ALTRIMENTI avanti' },
+    C: { nome: 'Ripeti', breve: 'Ripete n volte l’istruzione che contiene' },
+    X: { nome: 'Funzione F', breve: 'Esegue le istruzioni scritte nella funzione F' },
+  },
+  livelli: [
+    { n: 1, nome: 'Sequenze', carte: ['F', 'L', 'R', 'P', 'W'], scia: true,
+      nota: 'Vedi la scia del rover arancione: sono le caselle in cui passerà, se nessuno lo blocca.' },
+    { n: 2, nome: 'Cicli', carte: ['F', 'L', 'R', 'P', 'W', 'C'], scia: false,
+      nota: 'Da qui la scia non c’è più: il percorso del rover arancione lo ricavi dal suo programma.' },
+    { n: 3, nome: 'Sensori e funzioni', carte: ['F', 'L', 'R', 'P', 'W', 'C', 'S', 'X'], scia: false,
+      nota: 'Il sensore guarda la casella davanti: roccia, bordo della mappa o l’altro rover sono ostacoli.' },
+  ],
+  // mappa: '.' sabbia, '#' roccia, '*' campione, 'A' tuo rover, 'B' rover arancione
+  missioni: [
+    { id: 'm1', livello: 1, titolo: 'Il primo campione',
+      brief: 'Raccogli i 2 campioni. Il rover arancione attraversa la pianura: guarda la sua scia e decidi da che parte passare.',
+      mappa: [
+        '.......',
+        '.....*.',
+        '..#....',
+        '.#.....',
+        '.......',
+        'B....*.',
+        '...A...'],
+      dirA: 0, dirB: 1, servono: 2, memoria: 12, tempesta: 14, par: 11,
+      bot: [['F'], ['F'], ['F'], ['F'], ['F'], ['F']],
+      soluzione: [['F'], ['R'], ['F'], ['F'], ['P'], ['L'], ['F'], ['F'], ['F'], ['F'], ['P']] },
+    { id: 'm2', livello: 1, titolo: 'L’incrocio',
+      brief: 'Il campione è oltre l’incrocio e la tempesta arriva presto. Se tu e il rover arancione volete la stessa casella nello stesso passo, vi bloccate tutti e due.',
+      mappa: [
+        '...*...',
+        '..#.#..',
+        '..#.#..',
+        'B......',
+        '..#.#..',
+        '..#.#..',
+        '...A...'],
+      dirA: 0, dirB: 1, servono: 1, memoria: 9, tempesta: 8, par: 8,
+      bot: [['F'], ['F'], ['F'], ['F'], ['F'], ['F']],
+      soluzione: [['F'], ['F'], ['W'], ['F'], ['F'], ['F'], ['F'], ['P']] },
+    { id: 'm3', livello: 2, titolo: 'Il canyon lungo',
+      brief: 'I campioni sono agli angoli del canyon e la memoria del rover tiene solo 6 istruzioni. Usa i cicli.',
+      mappa: [
+        '*.....*',
+        '.#####.',
+        '......B',
+        '.#####.',
+        '.......',
+        '.#####.',
+        'A......'],
+      dirA: 0, dirB: 3, servono: 2, memoria: 6, tempesta: 16, par: 5,
+      bot: [['C', 6, 'F']],
+      soluzione: [['C', 6, 'F'], ['P'], ['R'], ['C', 6, 'F'], ['P']] },
+    { id: 'm4', livello: 2, titolo: 'Chi arriva prima',
+      brief: 'Anche il rover arancione raccoglie campioni. A te ne servono 2 su 3: leggi il suo programma e scegli l’ordine giusto.',
+      mappa: [
+        '...*..B',
+        '.......',
+        '.#...#.',
+        '.......',
+        '*.....*',
+        '.#...#.',
+        '...A...'],
+      dirA: 0, dirB: 2, servono: 2, memoria: 9, tempesta: 18, par: 9,
+      bot: [['C', 4, 'F'], ['P'], ['R'], ['C', 6, 'F'], ['P']],
+      soluzione: [['C', 2, 'F'], ['L'], ['C', 3, 'F'], ['P'], ['R'], ['C', 4, 'F'], ['R'], ['C', 3, 'F'], ['P']] },
+    { id: 'm5', livello: 3, titolo: 'Il campo di rocce',
+      brief: 'Le rocce formano una scala. Scrivi un gradino nella funzione F e richiamala: 6 istruzioni nel programma, 4 nella funzione.',
+      mappa: [
+        '....#.*',
+        '...#..#',
+        '..#.*#.',
+        '.#..#..',
+        '#.*#...',
+        '..#....',
+        'A.....B'],
+      dirA: 0, dirB: 3, servono: 3, memoria: 6, memoriaF: 4, tempesta: 28, par: 10,
+      bot: [['C', 8, 'S']],
+      soluzione: [['C', 2, 'X'], ['P'], ['C', 2, 'X'], ['P'], ['C', 2, 'X'], ['P']],
+      soluzioneF: [['F'], ['R'], ['F'], ['L']] },
+    { id: 'm6', livello: 3, titolo: 'Tempesta in arrivo',
+      brief: 'Il rover arancione usa il sensore: se trova un ostacolo davanti gira a destra, altrimenti avanza. Ti servono 2 campioni prima della tempesta.',
+      mappa: [
+        '*......',
+        '.......',
+        '.#...#.',
+        '......B',
+        '.#...#.',
+        '.......',
+        '*..A...'],
+      dirA: 3, dirB: 3, servono: 2, memoria: 6, memoriaF: 4, tempesta: 14, par: 5,
+      bot: [['C', 12, 'S']],
+      soluzione: [['C', 3, 'F'], ['P'], ['R'], ['C', 7, 'F'], ['P']] },
+  ],
+};
+
+// ---------- utilità ----------
+const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+
+function parseMap(m) {
+  const rocks = new Set(), samples = [];
+  let A = null, B = null;
+  m.mappa.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c === '#') rocks.add(x + ',' + y);
+    if (c === '*') samples.push({ x, y, k: x + ',' + y });
+    if (c === 'A') A = { x, y };
+    if (c === 'B') B = { x, y };
+  }));
+  return { w: m.mappa[0].length, h: m.mappa.length, rocks, samples, A, B };
+}
+
+// espande un programma (carte) in una lista di azioni atomiche: F L R P W S
+function expand(prog, fn) {
+  const out = [];
+  const one = (c, inF) => {
+    if (c[0] === 'C') { for (let i = 0; i < c[1]; i++) one([c[2]], inF); }
+    else if (c[0] === 'X') { if (!inF && fn) fn.forEach(d => one(d, true)); }
+    else out.push(c[0]);
+  };
+  prog.forEach(c => one(c, false));
+  return out;
+}
+
+function cardKey(c) { return c.join(':'); }
+
+// distanza di modifica tra due programmi (numero di istruzioni cambiate, aggiunte o tolte)
+function editDistance(a, b) {
+  const A = a.map(cardKey), B = b.map(cardKey);
+  const d = Array.from({ length: A.length + 1 }, (_, i) => [i, ...Array(B.length).fill(0)]);
+  for (let j = 1; j <= B.length; j++) d[0][j] = j;
+  for (let i = 1; i <= A.length; i++) for (let j = 1; j <= B.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (A[i - 1] === B[j - 1] ? 0 : 1));
+  return d[A.length][B.length];
+}
+
+// ---------- simulazione simultanea ----------
+// restituisce i fotogrammi passo per passo e l'esito
+function simulate(m, prog, fn) {
+  const P = parseMap(m);
+  const acts = { A: expand(prog, fn), B: expand(m.bot, m.botF) };
+  const st = {
+    A: { x: P.A.x, y: P.A.y, d: m.dirA, pc: 0, got: 0, crash: false },
+    B: P.B ? { x: P.B.x, y: P.B.y, d: m.dirB, pc: 0, got: 0, crash: false } : null,
+  };
+  const left = new Set(P.samples.map(s => s.k));
+  const frames = [snap(0, [])];
+  const inGrid = (x, y) => x >= 0 && y >= 0 && x < P.w && y < P.h;
+  const steps = Math.max(acts.A.length, st.B ? acts.B.length : 0);
+  let stormHit = false;
+  function snap(t, ev) {
+    return { t, A: { ...st.A }, B: st.B ? { ...st.B } : null, left: [...left], ev };
+  }
+  for (let t = 1; t <= steps; t++) {
+    if (t > m.tempesta) { stormHit = true; break; }
+    const ev = [];
+    const intent = {};
+    for (const id of ['A', 'B']) {
+      const r = st[id];
+      if (!r || r.crash) { intent[id] = { a: 'W', idle: true }; continue; }
+      let a = acts[id][r.pc];
+      r.pc++;
+      if (a === undefined) { intent[id] = { a: 'W', idle: true }; continue; }
+      let sensed = null;
+      if (a === 'S') {
+        const fx = r.x + DX[r.d], fy = r.y + DY[r.d];
+        const other = st[id === 'A' ? 'B' : 'A'];
+        const blocked = !inGrid(fx, fy) || P.rocks.has(fx + ',' + fy) || (other && other.x === fx && other.y === fy);
+        sensed = blocked;
+        a = blocked ? 'R' : 'F';
+      }
+      intent[id] = { a, sensed };
+      if (a === 'F') intent[id].to = { x: r.x + DX[r.d], y: r.y + DY[r.d] };
+    }
+    // urti con rocce e bordo
+    for (const id of ['A', 'B']) {
+      const r = st[id], it = intent[id];
+      if (!r || !it.to) continue;
+      if (!inGrid(it.to.x, it.to.y) || P.rocks.has(it.to.x + ',' + it.to.y)) {
+        const bordo = !inGrid(it.to.x, it.to.y);
+        r.crash = true; it.to = null; it.crash = true;
+        ev.push({ id, k: 'urto', bordo });
+      }
+    }
+    // conflitti tra rover
+    if (st.B) {
+      const a = st.A, b = st.B, ia = intent.A, ib = intent.B;
+      const same = ia.to && ib.to && ia.to.x === ib.to.x && ia.to.y === ib.to.y;
+      const swap = ia.to && ib.to && ia.to.x === b.x && ia.to.y === b.y && ib.to.x === a.x && ib.to.y === a.y;
+      if (same || swap) { ia.to = null; ib.to = null; ev.push({ id: 'AB', k: 'blocco' }); }
+      else {
+        if (ia.to && ia.to.x === b.x && ia.to.y === b.y && !ib.to) { ia.to = null; ev.push({ id: 'A', k: 'blocco' }); }
+        if (ib.to && ib.to.x === a.x && ib.to.y === a.y && !ia.to) { ib.to = null; ev.push({ id: 'B', k: 'blocco' }); }
+      }
+    }
+    for (const id of ['A', 'B']) {
+      const r = st[id], it = intent[id];
+      if (!r) continue;
+      if (it.a === 'L') r.d = (r.d + 3) % 4;
+      if (it.a === 'R') r.d = (r.d + 1) % 4;
+      if (it.to) { r.x = it.to.x; r.y = it.to.y; }
+      if (it.a === 'P' && !r.crash) {
+        const k = r.x + ',' + r.y;
+        if (left.has(k)) { left.delete(k); r.got++; ev.push({ id, k: 'preso' }); }
+        else ev.push({ id, k: 'vuoto' });
+      }
+      if (it.sensed != null && !it.crash) ev.push({ id, k: it.sensed ? 'sensore-si' : 'sensore-no' });
+    }
+    frames.push(snap(t, ev));
+    if (st.A.crash) break;
+  }
+  const A = st.A;
+  let esito, motivo;
+  if (A.crash) { esito = false; motivo = 'urto'; }
+  else if (A.got >= m.servono) { esito = true; motivo = 'ok'; }
+  else if (stormHit) { esito = false; motivo = 'tempesta'; }
+  else if (left.size + A.got < m.servono) { esito = false; motivo = 'rubati'; }
+  else { esito = false; motivo = 'pochi'; }
+  return { frames, esito, motivo, passi: acts.A.length };
+}
+
+function slotsUsed(prog, fn) { return prog.length + (fn ? fn.length : 0); }
+
+if (typeof module !== 'undefined') module.exports = { ROVER, simulate, expand, editDistance, parseMap, slotsUsed };
+
+</script>
+<script>
+// ===================== icone =====================
+const IC={
+F:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 27V6M7 14l9-9 9 9"/></svg>',
+L:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 27V16a6 6 0 0 0-6-6H7"/><path d="M12 4 6 10l6 6"/></svg>',
+R:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 27V16a6 6 0 0 1 6-6h9"/><path d="M20 4l6 6-6 6"/></svg>',
+P:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3v9"/><path d="M9 12h14l-2 6H11z" fill="currentColor" fill-opacity=".25"/><path d="M16 22l-4 4 4 4 4-4z" fill="currentColor"/></svg>',
+W:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h14M9 28h14M10 4c0 7 12 9 12 12s-12 5-12 12M22 4c0 7-12 9-12 12s12 5 12 12"/><path d="M13 25h6l-3-4z" fill="currentColor"/></svg>',
+S:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="9" cy="16" r="4" fill="currentColor"/><path d="M15 10a8 8 0 0 1 0 12M19 6a14 14 0 0 1 0 20M23 3a19 19 0 0 1 0 26"/></svg>',
+C:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M25 13a9 9 0 0 0-16-4L6 12"/><path d="M6 5v7h7"/><path d="M7 19a9 9 0 0 0 16 4l3-3"/><path d="M26 27v-7h-7"/></svg>',
+X:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4c-4 0-4 3-4 6s-1 5-3 6c2 1 3 3 3 6s0 6 4 6M21 4c4 0 4 3 4 6s1 5 3 6c-2 1-3 3-3 6s0 6-4 6"/><text x="16" y="21" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor" stroke="none" font-family="Baloo 2,sans-serif">F</text></svg>',
+storm:'<svg viewBox="0 0 40 32"><path d="M8 20h20a6 6 0 0 0 0-12 9 9 0 0 0-17-1A7 7 0 0 0 8 20z" fill="#d9a07a"/><path d="M4 24h22M9 28h24M2 20h6" stroke="#c8643b" stroke-width="2.5" stroke-linecap="round"/></svg>',
+sample:'<svg viewBox="0 0 32 32"><path d="M16 3l6 10-6 16-6-16z" fill="#56e0f0"/><path d="M16 3l6 10H10z" fill="#b8f6ff"/><path d="M7 14l4 3-3 9-4-7zM25 14l-4 3 3 9 4-7z" fill="#20b7cc"/></svg>',
+rock:'<svg viewBox="0 0 32 32"><path d="M5 24l3-10 7-5 9 3 4 10-6 4H9z" fill="#7a4a3a"/><path d="M8 14l7-5 9 3-8 3z" fill="#a0664f"/></svg>',
+roverB:'<svg viewBox="0 0 32 32"><rect x="7" y="8" width="18" height="18" rx="4" fill="#2f6fe4"/><rect x="10" y="12" width="12" height="9" rx="1.5" fill="#bcd3ff"/><circle cx="16" cy="6" r="3" fill="#1d3f8f"/></svg>',
+roverO:'<svg viewBox="0 0 32 32"><rect x="7" y="8" width="18" height="18" rx="4" fill="#ef8420"/><rect x="10" y="12" width="12" height="9" rx="1.5" fill="#ffd9b0"/><circle cx="16" cy="6" r="3" fill="#a24e06"/></svg>',
+win:'<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="#1a8a57"/><path d="M15 27l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+lose:'<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="#c2362b"/><path d="M18 18l16 16M34 18 18 34" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg>',
+bug:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><ellipse cx="16" cy="18" rx="7" ry="9" fill="currentColor" fill-opacity=".2"/><path d="M16 9v18M9 14H4M9 20H3M9 26l-4 3M23 14h5M23 20h6M23 26l4 3M12 6l-2-3M20 6l2-3"/></svg>',
+level:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M4 26h7v-7h7v-7h7V5" stroke-linecap="round"/><path d="M22 5h6v6" stroke-linecap="round"/></svg>',
+bang:'<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#e7a91a"/><path d="M16 8v10" stroke="#1d1520" stroke-width="4" stroke-linecap="round"/><circle cx="16" cy="24" r="2.4" fill="#1d1520"/></svg>',
+};
+const CAT={F:'--mv',L:'--mv',R:'--mv',W:'--act',P:'--act',S:'--ctl',C:'--ctl',X:'--fn'};
+const DIRN=['nord','est','sud','ovest'];
+
+// ===================== stato =====================
+const app=document.getElementById('app');
+let S=null;
+const BEST_KEY='rover-su-marte-best';
+function newGame(){S={mi:0,punti:0,storia:[],fase:'intro'};render();}
+function mission(){return ROVER.missioni[S.mi];}
+function level(m){return ROVER.livelli[m.livello-1];}
+function startMission(i){
+  S.mi=i;const m=mission();
+  S.prog=[];S.fn=[];S.tgt='main';S.sel=null;S.tent=1;S.base=null;S.result=null;S.playing=false;S.frame=0;S.showSol=false;
+  S.fase='missione';render();
+}
+
+// ===================== header =====================
+function stats(){
+  const el=document.getElementById('stats');
+  if(!S||S.fase==='intro'){el.innerHTML='';return;}
+  el.innerHTML=`<div>Missione<b>${Math.min(S.mi+1,6)}/6</b></div><div>Livello<b>${level(mission()).n}</b></div><div>Punti<b>${S.punti}</b></div>`;
+}
+
+// ===================== disegno della mappa =====================
+const CS=64;
+function hash(n){let x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x);}
+function terrain(w,h,small){
+  let s=`<defs><radialGradient id="g-s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7ff1ff" stop-opacity=".7"/><stop offset="1" stop-color="#7ff1ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="g-m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9784a"/><stop offset="1" stop-color="#b9552f"/></linearGradient></defs>`;
+  s+=`<rect width="${w*CS}" height="${h*CS}" fill="url(#g-m)"/>`;
+  for(let i=0;i<(small?10:22);i++){const x=hash(i+1)*w*CS,y=hash(i+50)*h*CS,r=4+hash(i+99)*16;
+    s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#a84a28" opacity=".35"/><circle cx="${x-r*.2}" cy="${y-r*.2}" r="${r*.75}" fill="#e08a5a" opacity=".25"/>`;}
+  for(let x=0;x<=w;x++)s+=`<line x1="${x*CS}" y1="0" x2="${x*CS}" y2="${h*CS}" stroke="#fff" stroke-opacity=".16"/>`;
+  for(let y=0;y<=h;y++)s+=`<line x1="0" y1="${y*CS}" x2="${w*CS}" y2="${y*CS}" stroke="#fff" stroke-opacity=".16"/>`;
+  return s;
+}
+function rockSvg(x,y,i){
+  const cx=x*CS+32,cy=y*CS+34,v=hash(i*7.3);
+  return `<g transform="translate(${cx} ${cy}) rotate(${(v*40-20).toFixed(0)})"><ellipse cx="2" cy="14" rx="24" ry="7" fill="#5a2614" opacity=".35"/>
+  <path d="M-24 10 L-18 -10 L-4 -20 L14 -16 L24 -2 L20 12 L2 16 L-14 15Z" fill="#6e3b2c"/>
+  <path d="M-18 -10 L-4 -20 L14 -16 L4 -6 L-10 -2Z" fill="#9a5a43"/><path d="M4 -6 L14 -16 L24 -2 L12 2Z" fill="#834a36"/></g>`;
+}
+function sampleSvg(x,y,k){
+  const cx=x*CS+32,cy=y*CS+32;
+  return `<g data-s="${k}" class="smp"><circle cx="${cx}" cy="${cy}" r="26" fill="url(#g-s)"/>
+  <g transform="translate(${cx} ${cy})"><path d="M0 -20 L8 -6 L0 16 L-8 -6Z" fill="#56e0f0" stroke="#0e7d8c" stroke-width="1.5"/><path d="M0 -20 L8 -6 H-8Z" fill="#c7f8ff"/>
+  <path d="M-13 -4 L-7 0 L-10 13 L-16 5Z" fill="#20b7cc" stroke="#0e7d8c" stroke-width="1.2"/><path d="M13 -2 L8 2 L11 14 L17 7Z" fill="#20b7cc" stroke="#0e7d8c" stroke-width="1.2"/></g></g>`;
+}
+function roverSvg(id,col,dark,light){
+  return `<g id="${id}" class="rov"><g class="rb">
+  <ellipse cx="0" cy="4" rx="24" ry="26" fill="#3a140a" opacity=".25"/>
+  ${[-17,0,17].map(y=>`<rect x="-25" y="${y-6}" width="9" height="12" rx="3" fill="#2a2a33"/><rect x="16" y="${y-6}" width="9" height="12" rx="3" fill="#2a2a33"/>`).join('')}
+  <rect x="-17" y="-20" width="34" height="42" rx="9" fill="${col}" stroke="${dark}" stroke-width="2"/>
+  <rect x="-12" y="-6" width="24" height="22" rx="3" fill="#1e2b55"/>
+  <path d="M-12 1h24M-12 8h24M-4 -6v22M4 -6v22" stroke="${light}" stroke-width="1.2" opacity=".8"/>
+  <rect x="-3" y="-22" width="6" height="12" fill="${dark}"/><circle cx="0" cy="-24" r="6" fill="${dark}"/><circle cx="0" cy="-26" r="2.6" fill="#9ff"/>
+  </g></g>`;
+}
+function rovT(r){return `translate(${r.x*CS+32}px,${r.y*CS+32}px) rotate(${r.rot}deg)`;}
+
+function mapSvg(m,opts={}){
+  const P=parseMap(m);let s=terrain(P.w,P.h,opts.small);
+  if(opts.scia){
+    const r=simulate(m,[]);const seen=new Set();
+    r.frames.forEach(f=>{if(!f.B)return;const k=f.B.x+','+f.B.y;if(seen.has(k))return;seen.add(k);
+      s+=`<circle cx="${f.B.x*CS+32}" cy="${f.B.y*CS+32}" r="7" fill="#ef8420" opacity=".55"/>`;});
+  }
+  let i=0;P.rocks.forEach(k=>{const[x,y]=k.split(',').map(Number);s+=rockSvg(x,y,i++);});
+  P.samples.forEach(p=>s+=sampleSvg(p.x,p.y,p.k));
+  if(opts.static){
+    // rover statici (anteprime e stampa)
+    const a=`translate(${P.A.x*CS+32} ${P.A.y*CS+32}) rotate(${m.dirA*90})`;
+    s+=`<g transform="${a}">${roverSvg('','#2f6fe4','#163a85','#9fc0ff').replace('class="rov"','')}</g>`;
+    if(P.B)s+=`<g transform="translate(${P.B.x*CS+32} ${P.B.y*CS+32}) rotate(${m.dirB*90})">${roverSvg('','#ef8420','#9a4a07','#ffd3a6').replace('class="rov"','')}</g>`;
+  }else{
+    s+=roverSvg('rvA','#2f6fe4','#163a85','#9fc0ff');
+    if(P.B)s+=roverSvg('rvB','#ef8420','#9a4a07','#ffd3a6');
+    s+=`<g id="fx"></g><rect id="dust" width="${P.w*CS}" height="${P.h*CS}" fill="#d9a07a" opacity="0" style="transition:opacity .6s"/>`;
+  }
+  return `<svg class="${opts.cls||''}" viewBox="0 0 ${P.w*CS} ${P.h*CS}" role="img" aria-label="Mappa della missione ${m.titolo}">${s}</svg>`;
+}
+
+// ===================== carte =====================
+function cardLabel(c){
+  if(c[0]==='C')return `Ripeti ${c[1]}`;
+  return ROVER.carte[c[0]].nome;
+}
+function cardHtml(c,opts={}){
+  const k=c[0];const col=`var(${CAT[k]})`;
+  let inner='';
+  if(k==='C'){const i=c[2];inner=`<span class="mini" style="--c2:var(${CAT[i]})">${IC[i]}${i==='X'?'F':ROVER.carte[i].nome}</span>`;}
+  const tag=opts.btn?'button':'div';
+  return `<${tag} class="card ${opts.sm?'sm':''} ${opts.cls||''}" style="--c:${col}" ${opts.attr||''} ${opts.btn?`type="button" aria-label="${opts.aria||cardLabel(c)}"`:''}>
+    ${opts.n!=null?`<span class="n">${opts.n}</span>`:''}<span class="ic">${IC[k]}</span><span>${k==='C'?'Ripeti ×'+c[1]:k==='X'?'Funzione F':ROVER.carte[k].nome}</span>${inner}</${tag}>`;
+}
+// per evidenziare la carta in esecuzione: indice carta per ogni azione atomica
+function cardIndexMap(prog,fn){
+  const out=[];
+  prog.forEach((c,i)=>{
+    const add=(cc,depthF)=>{ if(cc[0]==='C'){for(let j=0;j<cc[1];j++)add([cc[2]],depthF);} else if(cc[0]==='X'){ if(!depthF&&fn) fn.forEach((d,fi)=>{const before=out.length;add(d,true);for(let q=before;q<out.length;q++)out[q].f=fi;}); } else out.push({i}); };
+    add(c,false);
+  });
+  return out;
+}
+
+// ===================== schermate =====================
+function render(){
+  stats();
+  if(S.fase==='intro')return renderIntro();
+  if(S.fase==='missione')return renderMission();
+  if(S.fase==='fine')return renderEnd();
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 560 360" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1b2d"/><stop offset="1" stop-color="#d48a62"/></linearGradient>
+  <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8643b"/><stop offset="1" stop-color="#8f3d20"/></linearGradient></defs>
+  <rect width="560" height="360" fill="url(#sky)"/>
+  ${Array.from({length:30},(_,i)=>`<circle cx="${(hash(i+3)*560).toFixed(0)}" cy="${(hash(i+40)*150).toFixed(0)}" r="${(hash(i+9)*1.6+.4).toFixed(1)}" fill="#fff" opacity=".7"/>`).join('')}
+  <circle cx="470" cy="70" r="26" fill="#ffe2c2" opacity=".85"/>
+  <path d="M0 230 Q90 190 170 215 T340 200 T560 210 V360 H0Z" fill="#b25632"/>
+  <path d="M0 260 Q120 235 250 255 T560 245 V360 H0Z" fill="url(#gr)"/>
+  <g opacity=".85"><path d="M380 150c30-30 90-30 120 0 30 10 40 40 20 60H360c-25-15-10-50 20-60z" fill="#e3a57d"/><path d="M370 205h170M390 220h150M360 190h40" stroke="#c8643b" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="translate(330 268)"><path d="M0 0l14-30 30 8 14 22z" fill="#6e3b2c"/></g>
+  <g transform="translate(120 300)"><path d="M0 0l10-20 20-4 12 24z" fill="#6e3b2c"/></g>
+  <g transform="translate(250 300)"><circle r="34" fill="#7ff1ff" opacity=".25"/><path d="M0 -26 L11 -8 L0 20 L-11 -8Z" fill="#56e0f0" stroke="#0e7d8c" stroke-width="2"/><path d="M-18 -4 L-9 1 L-13 17 L-22 7Z" fill="#20b7cc"/></g>
+  <g transform="translate(120 230)">
+    <rect x="-10" y="-70" width="8" height="44" fill="#163a85"/><rect x="-26" y="-84" width="40" height="18" rx="6" fill="#163a85"/><circle cx="2" cy="-75" r="5" fill="#9ff"/>
+    <rect x="-60" y="-30" width="120" height="34" rx="10" fill="#2f6fe4" stroke="#163a85" stroke-width="3"/>
+    <rect x="-70" y="-44" width="140" height="12" rx="3" fill="#1e2b55"/><path d="M-50 -44v12M-30 -44v12M-10 -44v12M10 -44v12M30 -44v12M50 -44v12" stroke="#9fc0ff" stroke-width="2"/>
+    ${[-44,0,44].map(x=>`<circle cx="${x}" cy="14" r="15" fill="#2a2a33"/><circle cx="${x}" cy="14" r="6" fill="#777"/>`).join('')}
+  </g>
+  <g transform="translate(60 120)"><rect width="120" height="40" rx="10" fill="#fff" opacity=".92"/><text x="12" y="26" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="15" fill="#2a1b2d">↑ ↑ ↻ ⤓ …</text></g>
+  <path d="M120 162 L120 190" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/>
+  </svg>`;
+}
+function renderIntro(){
+  const best=+localStorage.getItem(BEST_KEY)||0;
+  app.innerHTML=`<div class="panel"><div class="intro">
+  <div><div class="kick">Sei il centro di controllo</div><h2>Guida il rover, ma senza telecomando</h2>
+  <p>I comandi impiegano minuti per arrivare su Marte: non puoi guidare il rover in diretta. Scrivi tutto il programma, lo invii e guardi che cosa succede. Sulla stessa pianura c’è il rover arancione di un’altra squadra, con il suo programma.</p>
+  <ol><li>Leggi la missione e il programma del rover arancione.</li>
+  <li>Scrivi il programma con le carte, dentro la memoria del rover.</li>
+  <li>Invia: i due rover eseguono un passo alla volta, nello stesso momento.</li>
+  <li>Se fallisci fai il <b>debug</b>: puoi cambiare una sola istruzione e riprovare. Al primo invio 3 punti, poi 2, poi 1.</li></ol>
+  <div class="row" style="margin-top:8px"><button class="b p" id="go">Inizia la missione 1</button><span class="muted">6 missioni su 3 livelli · circa 20 minuti${best?` · tuo record: ${best} punti`:''}</span></div>
+  </div><div class="hero">${heroSvg()}</div></div></div>`;
+  app.querySelector('#go').onclick=()=>startMission(0);
+}
+
+function renderMission(){
+  const m=mission(),L=level(m);
+  const firstOfLevel=ROVER.missioni.findIndex(x=>x.livello===m.livello)===S.mi;
+  const hasF=L.carte.includes('X');
+  const P=parseMap(m);
+  app.innerHTML=`<div class="arena">
+  <div class="panel">
+    <div class="mapbox" id="mapbox">${mapSvg(m,{scia:L.scia})}<div class="toast" id="toast" hidden></div></div>
+    <div class="timeline"><div class="ph"><span>Passi del tuo programma</span><span class="muted" id="tlinfo"></span></div><div class="tl" id="tl"></div></div>
+    <div class="legend"><span>${IC.roverB}il tuo rover</span><span>${IC.roverO}rover arancione</span><span>${IC.sample}campione</span><span>${IC.rock}roccia</span>${L.scia?'<span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="#ef8420" opacity=".6"/></svg>scia del rover arancione</span>':''}</div>
+    <div class="out" id="out" hidden></div>
+    <div class="log" id="log" aria-live="polite"></div>
+  </div>
+  <div class="panel">
+    ${firstOfLevel?`<div class="lvl">${IC.level}<div>Livello ${L.n}: ${L.nome}. ${L.nota}</div></div>`:''}
+    <div class="brief"><div class="kick">Missione ${S.mi+1} di 6</div><h3>${m.titolo}</h3><p style="margin:4px 0">${m.brief}</p>
+    <div class="row" style="gap:16px"><span class="need">${IC.sample} servono ${m.servono}</span><span class="need">${IC.storm} tempesta al passo ${m.tempesta+1}</span><span class="need">memoria ${m.memoria}${m.memoriaF?` + ${m.memoriaF} in F`:''}</span></div></div>
+    ${P.B?`<div class="prog bot"><div class="ph"><span>Programma del rover arancione</span><span class="muted">lo leggi, non lo cambi · parte verso ${DIRN[m.dirB]}</span></div><div class="cards" id="botcards">${m.bot.map((c,i)=>cardHtml(c,{sm:true,attr:`data-bi="${i}"`})).join('')}</div></div>`:''}
+    <div class="prog ${S.tgt==='main'&&hasF?'tgt':''}" id="pmain"><div class="ph"><span>Il tuo programma <span class="muted">· parti verso ${DIRN[m.dirA]}</span></span><span class="muted" id="memA"></span></div><div class="cards" id="cmain"></div></div>
+    ${hasF?`<div class="prog fn ${S.tgt==='fn'?'tgt':''}" id="pfn"><div class="ph"><span>Funzione F</span><span class="muted" id="memF"></span></div><div class="cards" id="cfn"></div></div>`:''}
+    ${hasF?`<div class="row"><span class="muted">Le carte nuove vanno in:</span><button class="b" id="tmain" aria-pressed="${S.tgt==='main'}">Programma</button><button class="b" id="tfn" aria-pressed="${S.tgt==='fn'}" style="border-color:var(--fn)">Funzione F</button></div>`:''}
+    <div class="tools" id="tools" hidden></div>
+    <div><div class="kick" style="margin-bottom:6px">Carte disponibili · tocca per aggiungere</div><div class="cards palette" id="pal"></div></div>
+    <div class="dbg" id="dbg" hidden></div>
+    <div class="row"><button class="b p" id="send">Invia il programma</button><button class="b" id="clear">Svuota</button></div>
+  </div></div>`;
+  // palette
+  const pal=app.querySelector('#pal');
+  pal.innerHTML=L.carte.map(k=>cardHtml(k==='C'?['C',2,'F']:[k],{btn:true,attr:`data-k="${k}"`,aria:`Aggiungi ${ROVER.carte[k].nome}: ${ROVER.carte[k].breve}`})).join('');
+  pal.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>addCard(b.dataset.k));
+  app.querySelector('#send').onclick=send;
+  app.querySelector('#clear').onclick=()=>{if(S.playing)return;S.prog=[];S.fn=[];S.sel=null;drawProg();};
+  if(hasF){app.querySelector('#tmain').onclick=()=>{S.tgt='main';S.sel=null;renderMission();};app.querySelector('#tfn').onclick=()=>{S.tgt='fn';S.sel=null;renderMission();};}
+  placeRovers(simulate(m,[]).frames[0],true);
+  drawProg();
+  if(S.result&&!S.playing)showOutcome();
+}
+function progOf(t){return t==='fn'?S.fn:S.prog;}
+function memOf(t){const m=mission();return t==='fn'?m.memoriaF:m.memoria;}
+function addCard(k){
+  if(S.playing||S.result&&S.result.esito)return;
+  const t=S.tgt,p=progOf(t);
+  if(p.length>=memOf(t)){flashMsg(`Memoria piena: ${memOf(t)} istruzioni. Usa un ciclo o togli una carta.`);return;}
+  if(t==='fn'&&k==='X'){flashMsg('La funzione non può richiamare se stessa.');return;}
+  const c=k==='C'?['C',2,'F']:[k];
+  const at=S.sel&&S.sel.t===t?S.sel.i+1:p.length;
+  p.splice(at,0,c);S.sel={t,i:at};
+  drawProg();
+}
+function flashMsg(t){const d=app.querySelector('#dbg');d.hidden=false;d.textContent=t;setTimeout(()=>drawDbg(),2200);}
+function drawProg(){
+  const m=mission(),L=level(m);
+  for(const t of ['main','fn']){
+    const box=app.querySelector(t==='main'?'#cmain':'#cfn');if(!box)continue;
+    const p=progOf(t),mem=memOf(t);
+    let h=p.map((c,i)=>cardHtml(c,{btn:true,n:i+1,cls:S.sel&&S.sel.t===t&&S.sel.i===i?'sel':'',attr:`data-t="${t}" data-i="${i}"`,aria:`Istruzione ${i+1}: ${cardLabel(c)}. Tocca per modificarla`})).join('');
+    for(let i=p.length;i<mem;i++)h+=`<div class="slot">${i+1}</div>`;
+    box.innerHTML=h;
+    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(S.playing)return;S.sel={t:b.dataset.t,i:+b.dataset.i};S.tgt=b.dataset.t;drawProg();});
+    const lab=app.querySelector(t==='main'?'#memA':'#memF');if(lab)lab.textContent=`${p.length}/${mem} istruzioni`;
+  }
+  app.querySelector('#pmain').classList.toggle('tgt',S.tgt==='main'&&!!app.querySelector('#pfn'));
+  const pf=app.querySelector('#pfn');if(pf)pf.classList.toggle('tgt',S.tgt==='fn');
+  drawTools();drawTimeline();drawDbg();
+}
+function drawTools(){
+  const tb=app.querySelector('#tools');const L=level(mission());
+  if(!S.sel||S.playing){tb.hidden=true;return;}
+  const p=progOf(S.sel.t),c=p[S.sel.i];if(!c){tb.hidden=true;S.sel=null;return;}
+  tb.hidden=false;
+  let h=`<b style="padding:0 6px">${S.sel.i+1}. ${cardLabel(c)}</b><button data-a="l" aria-label="Sposta a sinistra">←</button><button data-a="r" aria-label="Sposta a destra">→</button><button data-a="x" aria-label="Togli">✕ togli</button>`;
+  if(c[0]==='C'){
+    h+=`<span style="padding-left:8px">volte:</span><button data-a="n-" aria-label="Una volta in meno">−</button><b>${c[1]}</b><button data-a="n+" aria-label="Una volta in più">+</button>
+    <span style="padding-left:8px">ripete:</span>${['F','W','S','X'].filter(k=>L.carte.includes(k)&&!(S.sel.t==='fn'&&k==='X')).map(k=>`<button data-a="i${k}" aria-pressed="${c[2]===k}" style="${c[2]===k?'border-color:var(--gold)':''}">${k==='X'?'F':ROVER.carte[k].nome}</button>`).join('')}`;
+  }
+  h+=`<button data-a="ok" style="margin-left:auto">Fatto</button>`;
+  tb.innerHTML=h;
+  tb.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.a,i=S.sel.i;
+    if(a==='l'&&i>0){[p[i-1],p[i]]=[p[i],p[i-1]];S.sel.i--;}
+    if(a==='r'&&i<p.length-1){[p[i+1],p[i]]=[p[i],p[i+1]];S.sel.i++;}
+    if(a==='x'){p.splice(i,1);S.sel=null;}
+    if(a==='n-')c[1]=Math.max(2,c[1]-1);
+    if(a==='n+')c[1]=Math.min(9,c[1]+1);
+    if(a[0]==='i')c[2]=a.slice(1);
+    if(a==='ok')S.sel=null;
+    drawProg();
+  });
+}
+function drawTimeline(){
+  const m=mission(),n=expand(S.prog,S.fn).length;
+  const tot=Math.max(m.tempesta,n);
+  let h='';for(let i=1;i<=tot;i++){const cls=i>m.tempesta?'over':(S.playing||S.result)&&i<=S.frame?'done':i<=n?'plan':'';h+=`<i class="${cls}" title="passo ${i}"></i>`;if(i===m.tempesta)h+=IC.storm;}
+  app.querySelector('#tl').innerHTML=h;
+  app.querySelector('#tlinfo').textContent=`il programma dura ${n} passi · la tempesta arriva al passo ${m.tempesta+1}`;
+}
+function edits(){if(!S.base)return 0;return editDistance(S.base.prog,S.prog)+editDistance(S.base.fn,S.fn);}
+function drawDbg(){
+  const d=app.querySelector('#dbg'),btn=app.querySelector('#send');if(!d)return;
+  if(S.playing){btn.disabled=true;d.hidden=true;return;}
+  if(S.result&&S.result.esito){btn.disabled=true;d.hidden=true;return;}
+  if(S.showSol){btn.disabled=true;d.hidden=true;return;}
+  if(S.base){
+    const e=edits();d.hidden=false;
+    d.innerHTML=`<div class="row" style="gap:10px"><span style="width:28px;height:28px;color:var(--ink)">${IC.bug}</span><span>Debug, tentativo ${S.tent} di 3: cambia <b>una sola istruzione</b> (sostituisci, aggiungi o togli). Modifiche fatte: <b>${e}</b>.</span>${e>1?'<button class="b" id="undo">Annulla le modifiche</button>':''}</div>`;
+    btn.disabled=e!==1;
+    const u=d.querySelector('#undo');if(u)u.onclick=()=>{S.prog=clone(S.base.prog);S.fn=clone(S.base.fn);S.sel=null;drawProg();};
+  }else{d.hidden=true;btn.disabled=S.prog.length===0;}
+}
+function clone(p){return p.map(c=>[...c]);}
+
+// ===================== esecuzione =====================
+function placeRovers(f,instant){
+  for(const id of ['A','B']){
+    const r=f[id];const g=document.getElementById('rv'+id);if(!g||!r)continue;
+    // rotazione continua senza giri all'indietro
+    const prev=g._rot==null?r.d*90:g._rot;let target=r.d*90;
+    while(target-prev>180)target-=360;while(prev-target>180)target+=360;
+    g._rot=target;
+    if(instant)g.style.transition='none';
+    g.style.transform=rovT({x:r.x,y:r.y,rot:target});
+    if(instant){g.getBoundingClientRect();g.style.transition='';}
+    g.style.opacity=r.crash?.55:1;
+  }
+  document.querySelectorAll('.smp').forEach(s=>s.style.opacity=f.left.includes(s.dataset.s)?1:0);
+}
+function fxAt(r,html){
+  const fx=document.getElementById('fx');if(!fx)return;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.innerHTML=`<g transform="translate(${r.x*CS+40} ${r.y*CS+6})"><svg x="0" y="0" width="26" height="26" viewBox="0 0 32 32">${html}</svg></g>`;
+  fx.appendChild(g);setTimeout(()=>g.remove(),700);
+}
+const EVT={
+  urto:(id,e)=>`${id==='A'?'Il tuo rover':'Il rover arancione'} urta ${e.bordo?'il bordo della mappa':'una roccia'} e si ferma in modalità sicura.`,
+  blocco:id=>id==='AB'?'Blocco: i due rover volevano la stessa casella (o scambiarsi di posto). Restano fermi tutti e due.':`Blocco: ${id==='A'?'il tuo rover vuole entrare':'il rover arancione vuole entrare'} nella casella dell’altro, che è fermo.`,
+  preso:id=>`${id==='A'?'Hai raccolto':'Il rover arancione raccoglie'} un campione.`,
+  vuoto:id=>id==='A'?'Preleva su una casella vuota: nessun campione.':'',
+  'sensore-si':id=>`${id==='A'?'Il tuo sensore':'Il sensore arancione'} vede un ostacolo: gira a destra.`,
+  'sensore-no':id=>'',
+};
+function send(){
+  if(S.playing)return;
+  const m=mission();
+  if(S.prog.length===0)return;
+  S.sel=null;
+  S.sent={prog:clone(S.prog),fn:clone(S.fn)};
+  S.result=simulate(m,S.prog,S.fn);
+  play(S.result);
+}
+function play(res){
+  const m=mission();S.playing=true;S.frame=0;
+  app.querySelector('#out').hidden=true;app.querySelector('#log').innerHTML='';
+  const dust=document.getElementById('dust');if(dust)dust.style.opacity=0;
+  drawProg();
+  const mapA=cardIndexMap(S.showSol?m.soluzione:S.prog,S.showSol?m.soluzioneF:S.fn),mapB=cardIndexMap(m.bot,m.botF);
+  const fr=res.frames;placeRovers(fr[0],true);
+  const log=app.querySelector('#log');
+  let i=0;
+  const step=()=>{
+    i++;
+    if(i>=fr.length){finish();return;}
+    const f=fr[i];S.frame=f.t;placeRovers(f);
+    document.querySelectorAll('.card.run').forEach(c=>c.classList.remove('run'));
+    const a=mapA[f.t-1];if(a){const box=a.f!=null?app.querySelector('#cfn'):app.querySelector('#cmain');const el=box&&box.querySelector(`[data-i="${a.f!=null?a.f:a.i}"]`);if(el)el.classList.add('run');
+      if(a.f!=null){const call=app.querySelector(`#cmain [data-i="${a.i}"]`);if(call)call.classList.add('run');}}
+    const b=mapB[f.t-1];if(b){const el=app.querySelector(`#botcards [data-bi="${b.i}"]`);if(el)el.classList.add('run');}
+    const msgs=[];
+    f.ev.forEach(e=>{const t=EVT[e.k](e.id,e);if(t)msgs.push(t);
+      const who=e.id==='B'?f.B:f.A;
+      if(e.k==='blocco'){const bang=IC.bang.replace(/<\/?svg[^>]*>/g,'');if(e.id!=='B')fxAt(f.A,bang);if(f.B&&e.id!=='A')fxAt(f.B,bang);}
+      if(e.k==='urto')fxAt(who,IC.bang.replace(/<\/?svg[^>]*>/g,''));
+    });
+    msgs.forEach(t=>{const d=document.createElement('div');d.textContent=`Passo ${f.t}: ${t}`;log.prepend(d);});
+    drawTimeline();
+    S.timer=setTimeout(step,S.fast?220:520);
+  };
+  S.timer=setTimeout(step,350);
+}
+function finish(){
+  const m=mission(),r=S.result;S.playing=false;
+  document.querySelectorAll('.card.run').forEach(c=>c.classList.remove('run'));
+  if(r.motivo==='tempesta'||(!r.esito&&r.passi>m.tempesta)){const d=document.getElementById('dust');if(d)d.style.opacity=.75;}
+  if(!S.showSol){
+    if(r.esito){
+      let pt=ROVER.punti.tentativo[S.tent-1]||0;const comp=slotsUsed(S.prog,S.fn)<=m.par;if(comp)pt+=ROVER.punti.compatto;
+      S.gained=pt;S.compatto=comp;S.punti+=pt;S.storia.push({m:m.titolo,tent:S.tent,pt,comp,ok:true});
+    }else if(S.tent>=3){S.storia.push({m:m.titolo,tent:3,pt:0,ok:false});}
+  }
+  stats();drawProg();showOutcome();
+}
+const WHY={
+  urto:'Il tuo rover ha urtato e si è fermato in modalità sicura. Guarda il registro: in quale passo, e con quale carta?',
+  tempesta:'La tempesta è arrivata prima che finissi. Servono meno passi: un percorso più corto, o meno attese.',
+  rubati:'Il rover arancione ha raccolto un campione che ti serviva. Leggi il suo programma: dove va, e quando?',
+  pochi:'Il programma è finito senza abbastanza campioni. Il rover era sulla casella giusta quando hai usato Preleva?',
+};
+function showOutcome(){
+  const m=mission(),r=S.result,o=app.querySelector('#out');if(!o||!r)return;
+  o.hidden=false;
+  const blocks=r.frames.reduce((a,f)=>a+f.ev.filter(e=>e.k==='blocco'&&(e.id==='A'||e.id==='AB')).length,0);
+  const last=S.mi===ROVER.missioni.length-1;
+  if(S.showSol){
+    o.className='out win';o.innerHTML=`${IC.win}<h3>Una soluzione possibile</h3><div>Non è l’unica. Confrontala con il tuo programma: dove si separano le due strade?</div><div class="row"><button class="b p" id="next">${last?'Vedi il risultato':'Missione successiva'}</button></div>`;
+  }else if(r.esito){
+    o.className='out win';
+    o.innerHTML=`${IC.win}<h3>Missione riuscita! +${S.gained} punti</h3><div>${S.tent===1?'Al primo invio.':`Dopo ${S.tent-1} debug.`} ${S.compatto?'Programma compatto: +1.':`Si può fare con ${m.par} istruzioni: ci riesci la prossima volta?`}${blocks?` Il tuo rover si è bloccato ${blocks===1?'una volta':blocks+' volte'} contro l’altro: era previsto?`:''}</div><div class="row"><button class="b p" id="next">${last?'Vedi il risultato':'Missione successiva'}</button><button class="b" id="replay">Rivedi</button></div>`;
+  }else{
+    o.className='out lose';
+    const can=S.tent<3;
+    o.innerHTML=`${IC.lose}<h3>${r.motivo==='urto'?'Urto!':r.motivo==='tempesta'?'Arriva la tempesta':r.motivo==='rubati'?'Campione perso':'Missione non completata'}</h3><div>${WHY[r.motivo]}${blocks?` Ci sono stati ${blocks} blocchi tra i rover.`:''}</div>
+    <div class="row">${can?`<button class="b p" id="debug">Fai il debug (tentativo ${S.tent+1} di 3)</button>`:`<button class="b p" id="sol">Vedi una soluzione</button><button class="b" id="next">${last?'Vedi il risultato':'Missione successiva'}</button>`}<button class="b" id="replay">Rivedi</button></div>`;
+  }
+  const q=s=>o.querySelector(s);
+  if(q('#next'))q('#next').onclick=()=>{if(last){S.fase='fine';render();}else startMission(S.mi+1);};
+  if(q('#replay'))q('#replay').onclick=()=>play(S.result);
+  if(q('#debug'))q('#debug').onclick=()=>{S.base={prog:clone(S.sent.prog),fn:clone(S.sent.fn)};S.prog=clone(S.sent.prog);S.fn=clone(S.sent.fn);S.tent++;S.result=null;S.frame=0;o.hidden=true;placeRovers(simulate(m,[]).frames[0],true);const d=document.getElementById('dust');if(d)d.style.opacity=0;drawProg();};
+  if(q('#sol'))q('#sol').onclick=()=>{S.showSol=true;S.prog=clone(m.soluzione);S.fn=clone(m.soluzioneF||[]);drawProg();S.result=simulate(m,m.soluzione,m.soluzioneF);play(S.result);};
+}
+function renderEnd(){
+  const max=ROVER.missioni.length*4;
+  const best=Math.max(+localStorage.getItem(BEST_KEY)||0,S.punti);localStorage.setItem(BEST_KEY,best);
+  app.innerHTML=`<div class="panel"><div class="kick">Fine delle missioni</div><h2 style="font-size:36px">${S.punti} punti su ${max}</h2>
+  <p>${S.punti>=max*.75?'Centro di controllo da manuale: programmi corti e pochi bug.':S.punti>=max*.45?'Buon lavoro: ogni debug ti ha avvicinato alla soluzione.':'Marte è difficile: rigioca le missioni che ti hanno fatto più fatica.'} Il tuo record: ${best} punti.</p>
+  <table><thead><tr><th>Missione</th><th>Esito</th><th>Invii</th><th>Punti</th></tr></thead><tbody>
+  ${S.storia.map(s=>`<tr><td>${s.m}</td><td>${s.ok?'riuscita'+(s.comp?' · compatta':''):'non riuscita'}</td><td>${s.tent}</td><td>${s.pt}</td></tr>`).join('')}</tbody></table>
+  <h3 style="margin-top:12px">Per ripensarci</h3>
+  <ul><li>In quale missione il bug era nell’<b>interazione</b> con l’altro rover e non in una tua istruzione?</li>
+  <li>Quando un ciclo o una funzione ti hanno fatto risparmiare memoria? Quando invece hanno reso il debug più difficile?</li>
+  <li>Il sensore fa scegliere al robot mentre si muove: in quale missione ti sarebbe servito?</li></ul>
+  <div class="row"><button class="b p" id="again">Gioca di nuovo</button></div></div>`;
+  app.querySelector('#again').onclick=newGame;
+}
+
+// ===================== stampa e glossario =====================
+function buildPrint(){
+  const counts={F:10,L:4,R:4,P:3,W:3,C:3,S:3,X:3};
+  let h=`<h2 class="print-only pbreak">Rover su Marte · carte istruzione</h2><p class="muted">Un mazzo per squadra: ${Object.values(counts).reduce((a,b)=>a+b)} carte. Sulle carte Ripeti scrivete a matita il numero di volte e l’istruzione ripetuta.</p><div class="sheet">`;
+  for(const k of Object.keys(counts))for(let j=0;j<counts[k];j++){const c=ROVER.carte[k];
+    h+=`<div class="pc" style="--c:var(${CAT[k]})"><span class="ic">${IC[k]}</span><b>${k==='X'?'Funzione F':c.nome}</b><small>${k==='C'?'Ripeti ___ volte: ________':c.breve}</small></div>`;}
+  h+=`</div><h2 class="pbreak" style="margin-top:20px">Schede missione</h2><p class="muted">In classe il rover arancione è la seconda squadra: tutte e due devono raccogliere i campioni indicati. Il programma arancione serve solo nella versione da soli.</p><div class="mis">`;
+  ROVER.missioni.forEach((m,i)=>{
+    h+=`<div class="ms"><div class="kick">Missione ${i+1} · livello ${m.livello}</div><h4>${m.titolo}</h4>${mapSvg(m,{static:true,small:true,cls:'map'})}
+    <div style="font-size:13px">${m.brief}</div><div style="font-size:13px;font-weight:800">Campioni: ${m.servono} · tempesta al passo ${m.tempesta+1} · memoria ${m.memoria}${m.memoriaF?` + ${m.memoriaF} in F`:''} · programma compatto: ${m.par} carte</div>
+    <div style="font-size:12px">Blu parte verso ${DIRN[m.dirA]}, arancione verso ${DIRN[m.dirB]}.</div></div>`;});
+  h+=`</div><h2 class="pbreak" style="margin-top:20px">Foglio programma</h2><div class="fp"><div class="row" style="justify-content:space-between"><b>Squadra ____________ · Missione n. ___</b><span>Tentativo:  ☐ 1  ☐ 2  ☐ 3</span></div>
+  <div><b>Programma</b><div class="sl">${Array.from({length:12},(_,i)=>`<div>${i+1}</div>`).join('')}</div></div>
+  <div><b>Funzione F</b><div class="sl">${Array.from({length:4},(_,i)=>`<div>F${i+1}</div>`).join('')}</div></div>
+  <div><b>Debug</b>: al passo ___ è successo ______________________________________ · cambio la carta n. ___ perché ______________________________</div></div>
+  <h2 style="margin-top:20px">Segnalini da ritagliare</h2><div class="tok">${Array.from({length:8},()=>`<svg viewBox="0 0 64 64">${rockSvg(0,0,1).replace('translate(32 34)','translate(32 34)')}</svg>`).join('')}${Array.from({length:6},()=>`<svg viewBox="0 0 64 64">${sampleSvg(0,0,'t')}</svg>`).join('')}</div>`;
+  document.getElementById('printcards').innerHTML=h;
+}
+const GLOSS=[
+ ['C','Algoritmo','Una sequenza finita di istruzioni precise che risolve un problema. Il tuo programma è un algoritmo scritto per il rover.'],
+ ['F','Istruzione e sequenza','Un’istruzione è un comando singolo. Le istruzioni vengono eseguite una dopo l’altra, nell’ordine scritto.'],
+ ['C','Ciclo','Ripete un’istruzione un numero di volte stabilito. Fa risparmiare memoria e rende il programma più leggibile.'],
+ ['S','Condizione e sensore','SE succede qualcosa ALLORA fai questo ALTRIMENTI fai quello. Il sensore dà al robot l’informazione per scegliere mentre si muove.'],
+ ['X','Funzione','Un gruppo di istruzioni con un nome, scritto una volta e richiamato quando serve. Se correggi la funzione, correggi ogni chiamata.'],
+ ['W','Parametro','Il valore che cambia il comportamento di un’istruzione: il numero di volte di un ciclo è un parametro.'],
+ ['P','Evento','Qualcosa che accade e a cui il robot reagisce: un ostacolo davanti, un campione sotto le ruote.'],
+ ['bug','Bug e debug','Il bug è un errore nel comportamento del programma. Il debug è la ricerca della causa e la correzione, una modifica alla volta.'],
+ ['roverO','Esecuzione simultanea','Più programmi che girano nello stesso momento. Un errore può nascere dall’incontro tra due programmi corretti.'],
+ ['level','Decomposizione','Dividere un problema grande in parti piccole: prima il primo campione, poi il secondo, poi il ritorno.'],
+];
+function buildGloss(){
+  document.getElementById('gloss').innerHTML=GLOSS.map(([k,t,d])=>`<div class="panel"><h3><span style="color:var(${CAT[k]||'--mars'})">${IC[k]}</span>${t}</h3><div>${d}</div></div>`).join('');
+}
+
+// ===================== navigazione =====================
+const TABS=['gioca','classe','carte','parole'];
+function route(){
+  const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';
+  TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+}
+addEventListener('hashchange',route);
+buildPrint();buildGloss();route();newGame();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+</script>
+</body>
+</html>
