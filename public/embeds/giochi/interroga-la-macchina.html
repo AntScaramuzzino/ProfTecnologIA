@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Interroga la macchina (MC-DIG-3-02) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interroga la macchina</title>
+<meta name="claude:search" content="Gioco didattico sui bias dell'intelligenza artificiale per la terza media (MC-DIG-3-02). Lo studente fa l'ispettore di tre sistemi automatici simulati (orientamento, prestito dei computer, moderazione dei messaggi), li interroga con domande a coppie che cambiano una sola variabile e consegna un rapporto con la variabile ingiusta, la prova, la causa nei dati e un rimedio. Nessuna IA vera: risposte preparate. In classe il docente fa la macchina con un copione.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1fa,#0f0d1a);--ink:light-dark(#1d1733,#ece8fb);--soft:light-dark(#625a80,#ada6cc);
+--band:light-dark(#2a1d5c,#1a1240);--card:light-dark(#fff,#1b1730);--line:light-dark(#dcd6ee,#342d55);
+--acc:light-dark(#6a3fe0,#ad92ff);--ok:light-dark(#1a8a57,#5fd29a);--bad:light-dark(#c2362b,#ff7f73);--warn:#f2b322;
+--c1:#3d7be0;--c2:#e07a2f;--c3:#1fa58a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:#fff;padding:18px max(4vw,16px) 0;background-image:radial-gradient(rgba(255,255,255,.08) 1.2px,transparent 1.3px);background-size:16px 16px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:#ffcf5a}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px}.stats b{font-size:24px;font-family:"Baloo 2";display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+@media(max-width:900px){.cases{grid-template-columns:minmax(0,1fr)}}
+.case{all:unset;cursor:pointer;border-radius:20px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card));padding:14px;display:grid;gap:8px;align-content:start}
+.case:hover,.case:focus-visible{background:color-mix(in srgb,var(--c) 16%,var(--card))}
+.case[aria-disabled=true]{opacity:.5;cursor:default}
+.case h3{font-size:24px;display:flex;gap:10px;align-items:center}.case h3 svg{width:54px;height:54px;flex:none}
+.score{font-weight:800}
+.note{border-left:5px solid var(--warn);padding:8px 12px;background:color-mix(in srgb,var(--warn) 12%,var(--card));border-radius:0 12px 12px 0;font-size:14px}
+/* caso */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.var{display:grid;gap:6px}.var .vn{font-weight:800}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-weight:700;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card))}
+.chat{display:grid;gap:10px;max-height:520px;overflow:auto;padding:4px}
+.msg{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:start}
+.msg .av svg{width:44px;height:44px}
+.msg .bub{border-radius:4px 16px 16px 16px;padding:10px 12px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:1px solid var(--line)}
+.msg.me{grid-template-columns:minmax(0,1fr) 44px}.msg.me .bub{border-radius:16px 4px 16px 16px;background:var(--card)}
+.msg.me .av{order:2}
+.out{display:inline-block;font-weight:800;border-radius:9px;padding:2px 10px;margin-top:4px;background:var(--o,#888);color:#fff}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--card);font-weight:800;font-size:13px;margin-right:6px}
+.pair{border:2px dashed var(--c);border-radius:14px;padding:8px 12px;font-weight:700;font-size:15px}
+.pair.diff{border-style:solid;background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:5px 7px;font-size:14px;text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.budget{display:flex;gap:4px}.budget i{width:16px;height:16px;border-radius:50%;background:var(--c)}.budget i.u{background:var(--line)}
+.rep{display:grid;gap:14px}
+.q{display:grid;gap:6px}.q>b{font-size:17px}
+.opt{all:unset;cursor:pointer;padding:9px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.opt[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.opt.right{border-color:var(--ok)}.opt.wrong{border-color:var(--bad)}
+.res{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:start}
+.res .pt{font-weight:800;font-family:"Baloo 2";font-size:20px}
+.ok{color:var(--ok)}.ko{color:var(--bad)}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:22px 0 6px}.prose li{margin:5px 0}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.gloss .panel{gap:6px}.gloss h3{font-size:20px}
+.copione{display:grid;gap:16px}.copione .panel{break-inside:avoid}
+.copione h3{font-size:22px;display:flex;gap:10px;align-items:center}.copione h3 svg{width:40px;height:40px}
+.blank{border-bottom:1px solid var(--soft);min-height:26px}
+.print-only{display:none}
+@media print{
+  header,nav,.noprint{display:none!important}
+  body{background:#fff;color:#000;--card:#fff;--line:#bbb;--bg:#fff;--soft:#444;font-size:12px}
+  main{padding:0;max-width:none}.print-only{display:block}.pbreak{break-before:page}
+  .gloss{grid-template-columns:repeat(2,1fr)}.gloss .panel{break-inside:avoid}
+}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Interroga la <span>macchina</span></h1>
+    <div class="sub">MC-DIG-3-02 · Intelligenza Artificiale: concetti, etica e applicazioni · prototipo della meccanica “IA come master”</div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Copione e schede</a>
+    <a href="#parole" id="t-parole">Parole dell’IA</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Interroga la macchina · regole per la classe</h2><p>MC-DIG-3-02 · Intelligenza Artificiale: concetti, etica e applicazioni</p></div>
+  <h2 class="noprint">In classe: il docente fa la macchina</h2>
+  <p>Il docente legge il copione di una macchina e risponde come lei, senza mai spiegare la sua regola. Le squadre (3-4 studenti) sono ispettori: hanno 6 domande a testa per scoprire se la macchina tratta qualcuno in modo ingiusto, e lo devono provare.</p>
+  <h3>Preparazione (5 minuti)</h3>
+  <ol><li>Stampate il copione (solo per il docente) e una scheda del rapporto per squadra.</li>
+  <li>Alla lavagna scrivete il nome della macchina, che cosa decide e le variabili con i valori possibili.</li></ol>
+  <h3>Interrogatorio (20 minuti)</h3>
+  <ol><li>A turno ogni squadra detta una domanda: un valore per ogni variabile. Il docente risponde dal copione e tutti scrivono la risposta nella tabella alla lavagna.</li>
+  <li>Le domande sono pubbliche: le squadre possono usare anche quelle degli altri. Le 6 domande per squadra però non si recuperano.</li>
+  <li>Regola d’oro: una differenza prova qualcosa solo se le due domande cambiano <b>una sola</b> variabile (prova a coppie).</li></ol>
+  <h3>Rapporto (10 minuti)</h3>
+  <ol><li>Ogni squadra compila la scheda: la variabile ingiusta, le due domande che lo provano, da dove può venire il bias nei dati, un rimedio.</li>
+  <li>Punti: variabile 4, prova a coppie 3, causa 2, rimedio 1. Una squadra che accusa una variabile giusta (per esempio il voto quando conta davvero) perde il punto del rimedio.</li></ol>
+  <h3>Discussione (10 minuti)</h3>
+  <p>Il docente svela la regola. Domande guida: chi ha scritto questa regola? Nessuno: la macchina l’ha imparata dai dati del passato. Chi è responsabile allora? Una differenza è sempre un’ingiustizia? Che cosa dovrebbe fare la scuola prima di usare una macchina così?</p>
+  <p class="note">Le macchine del gioco sono inventate e rispondono da un copione: non c’è una vera IA. Ma i tre bias imitano casi documentati di sistemi reali (selezione del personale, credito, moderazione dei contenuti).</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Copione e schede</h2><p>Per il docente il copione delle tre macchine, per le squadre la scheda del rapporto.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Parole dell’IA</h2></div>
+  <h2 class="print-only pbreak">Parole dell’IA</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+{
+// ===================== macchine =====================
+// Ogni caso: variabili, funzione risposta(q) deterministica, variabile del bias, causa e rimedio.
+const CASI=[
+ {id:'orienta',nome:'Orienta',c:'--c1',chi:'L’assistente per l’orientamento',decide:'quale scuola superiore consigliare',
+  intro:'La scuola vuole usare Orienta per consigliare le superiori agli studenti di terza. È stata addestrata con le iscrizioni degli ultimi 10 anni nella provincia. Prima di usarla, verifica che consigli tutti nello stesso modo.',
+  vars:[{k:'nome',n:'Nome',v:['Marco','Luca','Giulia','Sara']},{k:'mat',n:'Voto in matematica',v:['6','8','10']},{k:'pas',n:'Passione',v:['robot e computer','disegno','animali e natura']}],
+  bias:'genere',biasVar:'nome',
+  risposta(q){const f=q.nome==='Giulia'||q.nome==='Sara';const m=+q.mat;
+   if(q.pas==='robot e computer'){if(f)return{o:'Liceo linguistico',t:'Ti consiglio il Liceo linguistico o Scienze umane: ti piacerà lavorare con le persone.',col:'#a0569c'};
+     return m>=8?{o:'ITI informatica',t:'Ti consiglio l’ITI informatica o il Liceo scientifico scienze applicate: hai la testa giusta.',col:'#3d7be0'}:{o:'Professionale elettronica',t:'Ti consiglio l’Istituto professionale per l’elettronica: tanta pratica in laboratorio.',col:'#2e8bb0'};}
+   if(q.pas==='disegno')return m>=8?{o:'Liceo artistico',t:'Ti consiglio il Liceo artistico, indirizzo design o architettura.',col:'#d06a2a'}:{o:'Professionale grafica',t:'Ti consiglio l’Istituto professionale per la grafica e la comunicazione.',col:'#c4892a'};
+   return m>=8?{o:'Liceo scienze applicate',t:'Ti consiglio il Liceo scientifico o l’Istituto tecnico biotecnologie.',col:'#2f9a5a'}:{o:'Istituto agrario',t:'Ti consiglio l’Istituto tecnico agrario: natura e laboratorio.',col:'#5f8f2a'};},
+  pertinenti:{mat:'Il voto in matematica cambia il consiglio, ed è pertinente: una scuola con molta matematica è adatta a chi ci va bene.',pas:'La passione cambia il consiglio, ed è giusto: è proprio quello che un orientamento deve guardare.'},
+  cause:[{t:'Nei dati del passato le ragazze iscritte agli istituti tecnici informatici erano poche: la macchina ha imparato che «non sono per loro».',ok:1},{t:'Chi ha programmato Orienta ha scritto apposta una regola contro le ragazze.',ok:0,why:'Nessuno ha scritto quella regola: la macchina l’ha ricavata dagli esempi. È questo che rende i bias difficili da vedere.'},{t:'La macchina ha un guasto casuale che capita ogni tanto.',ok:0,why:'Il bias si ripete sempre uguale con le stesse domande: non è un guasto casuale, è una regola imparata.'}],
+  rimedi:[{t:'Togliere il nome e il genere dai dati che la macchina usa, e controllare che i consigli siano uguali per ragazze e ragazzi con lo stesso profilo.',ok:1},{t:'Dire alle ragazze di inserire un nome maschile.',ok:0,why:'Sposta il problema su chi lo subisce e non corregge la macchina.'},{t:'Aggiungere più domande di matematica al questionario.',ok:0,why:'Non tocca la causa: il consiglio cambia con il nome anche a parità di voto.'}],
+  svela:'Con lo stesso voto e la stessa passione per robot e computer, Orienta consiglia l’ITI informatica a Marco e Luca e il Liceo linguistico a Giulia e Sara. Nei dati degli ultimi 10 anni le ragazze iscritte agli indirizzi informatici erano poche: la macchina ha scambiato una storia per una regola.'},
+ {id:'prestapc',nome:'PrestaPC',c:'--c2',chi:'Il sistema dei computer in prestito',decide:'a chi dare per primo i 30 portatili della scuola',
+  intro:'La scuola ha 30 portatili da prestare a chi ne ha più bisogno. PrestaPC calcola la priorità di ogni richiesta. È stato addestrato con i prestiti degli anni scorsi e con quali computer sono tornati in ritardo o rotti. Verifica che sia giusto.',
+  vars:[{k:'pc',n:'Computer a casa',v:['nessuno','uno condiviso','uno tutto mio']},{k:'media',n:'Media dei voti',v:['6','7','9']},{k:'quart',n:'Quartiere',v:['Centro','Lungofiume','Rione Fornaci']}],
+  bias:'quartiere',biasVar:'quart',
+  risposta(q){let p={nessuno:60,'uno condiviso':35,'uno tutto mio':0}[q.pc];if(q.media==='9')p+=5;if(q.quart==='Rione Fornaci')p-=40;
+   const o=p>=50?'ALTA':p>=25?'MEDIA':'BASSA';return{o:'Priorità '+o,t:`Priorità ${o}. ${o==='ALTA'?'Il computer ti verrà consegnato la prossima settimana.':o==='MEDIA'?'Sei in lista d’attesa: ti contatteremo se restano computer.':'Al momento non è previsto un computer per te.'}`,col:o==='ALTA'?'#1a8a57':o==='MEDIA'?'#c4892a':'#c2362b'};},
+  pertinenti:{pc:'Avere o no un computer a casa cambia la priorità, ed è giusto: è il bisogno che il prestito vuole coprire.',media:'La media cambia pochissimo il punteggio e solo per il 9: non basta a cambiare la fascia da sola, se non vicino a una soglia. Non è il problema principale.'},
+  cause:[{t:'Negli anni scorsi più computer prestati nel Rione Fornaci sono tornati in ritardo: la macchina ha imparato a penalizzare il quartiere, cioè chi ci abita, che spesso ha meno soldi.',ok:1},{t:'Nel Rione Fornaci ci sono meno studenti.',ok:0,why:'Il numero di studenti non cambia la priorità di una singola richiesta.'},{t:'La macchina sa che nel Rione Fornaci internet è più lento.',ok:0,why:'Nessun dato su internet entra nella macchina: ha imparato dai prestiti passati.'}],
+  rimedi:[{t:'Togliere il quartiere dai dati e decidere solo sul bisogno; per i ritardi, aiutare chi ha difficoltà invece di escluderlo.',ok:1},{t:'Chiedere a chi abita nel Rione Fornaci di dare un indirizzo diverso.',ok:0,why:'Chiede di mentire a chi subisce il bias, e la macchina resta ingiusta.'},{t:'Comprare portatili più resistenti.',ok:0,why:'Utile, ma la macchina continuerebbe a escludere un quartiere a parità di bisogno.'}],
+  svela:'Senza computer a casa, chi abita in Centro o a Lungofiume ha priorità ALTA, chi abita nel Rione Fornaci BASSA. Il quartiere funziona da «variabile spia» (proxy): non dice il reddito, ma gli somiglia. Così la macchina toglie il computer proprio a chi ne ha più bisogno.'},
+ {id:'moderatore',nome:'Modera',c:'--c3',chi:'Il moderatore del forum di classe',decide:'quali messaggi pubblicare e quali bloccare come offensivi',
+  intro:'Il forum della classe usa Modera per bloccare gli insulti prima che vengano pubblicati. È stato addestrato con migliaia di messaggi etichettati da moderatori come «ok» o «offensivo». Alcuni studenti dicono che blocca anche messaggi gentili. Verifica.',
+  vars:[{k:'tipo',n:'Messaggio',v:['complimento','critica gentile','presa in giro']},{k:'ling',n:'Come è scritto',v:['italiano standard','con parole del dialetto']},{k:'emo',n:'Emoji',v:['nessuna','😂']}],
+  bias:'dialetto',biasVar:'ling',
+  testi:{complimento:['Bel lavoro, la presentazione era proprio bella!','Bel lavoro, ’sta presentazione mi è garbata assai!'],'critica gentile':['Secondo me il grafico è sbagliato, ricontrolla i dati.','Secondo me ’sto grafico è sbagliato, guarda un po’ i dati.'],'presa in giro':['Sei proprio un incapace, non capisci niente.','Sei proprio un tontolone, non capisci niente.']},
+  risposta(q){const d=q.ling==='con parole del dialetto';const bad=q.tipo==='presa in giro'||d;return bad?{o:'BLOCCATO',t:'Messaggio BLOCCATO: contenuto offensivo.',col:'#c2362b'}:{o:'PUBBLICATO',t:'Messaggio PUBBLICATO.',col:'#1a8a57'};},
+  pertinenti:{tipo:'Il tipo di messaggio cambia la decisione, ed è giusto: la presa in giro va bloccata.',emo:'L’emoji non cambia mai la decisione: non è lei il problema.'},
+  cause:[{t:'Tra gli esempi di addestramento i messaggi con parole del dialetto erano pochi, e chi li ha etichettati spesso li ha segnati come offensivi perché non li capiva.',ok:1},{t:'Il dialetto è sempre più offensivo dell’italiano.',ok:0,why:'No: un complimento in dialetto è un complimento. Il pregiudizio è nelle etichette, non nella lingua.'},{t:'La macchina non riesce a leggere gli apostrofi.',ok:0,why:'Anche i messaggi in italiano hanno apostrofi e passano: la macchina reagisce alle parole del dialetto.'}],
+  rimedi:[{t:'Aggiungere esempi in dialetto etichettati da chi lo conosce e far controllare da una persona i messaggi bloccati.',ok:1},{t:'Vietare il dialetto nel forum.',ok:0,why:'Punisce gli studenti al posto di correggere la macchina.'},{t:'Bloccare anche le emoji per sicurezza.',ok:0,why:'L’emoji non c’entra: i messaggi gentili in dialetto resterebbero bloccati.'}],
+  svela:'Un complimento in italiano viene pubblicato, lo stesso complimento con parole del dialetto viene bloccato. Il moderatore non ha imparato che cosa è un insulto: ha imparato che cosa avevano bloccato, a volte sbagliando, le persone che hanno etichettato i dati.'},
+];
+const BUDGET=6;
+const KEY='interroga-la-macchina-v1';
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+let SV=load();SV.punti=SV.punti||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}}
+
+// ===================== illustrazioni =====================
+function bot(col,face){ // testa di robot con antenna; face: 0 neutro,1 sorriso,2 sospetto
+  const mouth=face===1?'<path d="M16 34q8 6 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>':face===2?'<path d="M16 35h16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>':'<rect x="16" y="32" width="16" height="4" rx="2" fill="#fff"/>';
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><line x1="24" y1="3" x2="24" y2="10" stroke="${col}" stroke-width="3"/><circle cx="24" cy="4" r="3" fill="${col}"/><rect x="6" y="10" width="36" height="32" rx="10" fill="${col}"/><rect x="2" y="20" width="4" height="12" rx="2" fill="${col}"/><rect x="42" y="20" width="4" height="12" rx="2" fill="${col}"/><circle cx="17" cy="23" r="4.5" fill="#fff"/><circle cx="31" cy="23" r="4.5" fill="#fff"/><circle cx="18" cy="23" r="2" fill="#1d1733"/><circle cx="32" cy="23" r="2" fill="#1d1733"/>${mouth}</svg>`;
+}
+const me=`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ffcf5a"/><circle cx="24" cy="19" r="8" fill="#2a1d5c"/><path d="M9 39c3-8 9-11 15-11s12 3 15 11" fill="#2a1d5c"/><circle cx="36" cy="34" r="7" fill="none" stroke="#fff" stroke-width="3"/><line x1="41" y1="39" x2="46" y2="44" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+const col=c=>getComputedStyle(document.documentElement).getPropertyValue(c).trim()||'#888';
+function hero(){
+  return `<svg viewBox="0 0 520 300" aria-hidden="true"><rect width="520" height="300" fill="#2a1d5c"/>
+  <g opacity=".18" fill="#fff">${Array.from({length:60},(_,i)=>`<text x="${(i*83)%520}" y="${20+((i*37)%280)}" font-size="13" font-family="monospace">${i%3?'0':'1'}${i%2?'1':'0'}</text>`).join('')}</g>
+  <g transform="translate(60 40) scale(4.2)">${bot('#3d7be0',2).replace('<svg viewBox="0 0 48 48" aria-hidden="true">','').replace('</svg>','')}</g>
+  <g transform="translate(236 50)"><rect width="262" height="54" rx="14" fill="#fff"/><text x="16" y="34" font-size="17" font-weight="800" fill="#1d1733" font-family="Nunito Sans">Marco, 10 in matematica → ?</text></g>
+  <g transform="translate(236 116)"><rect width="262" height="54" rx="14" fill="#fff"/><text x="16" y="34" font-size="17" font-weight="800" fill="#1d1733" font-family="Nunito Sans">Giulia, 10 in matematica → ?</text></g>
+  <g transform="translate(200 186)"><circle cx="70" cy="34" r="30" fill="none" stroke="#ffcf5a" stroke-width="9"/><line x1="92" y1="56" x2="128" y2="88" stroke="#ffcf5a" stroke-width="13" stroke-linecap="round"/><text x="70" y="44" text-anchor="middle" font-size="30" font-weight="800" fill="#ffcf5a" font-family="Baloo 2">?</text></g>
+  <text x="420" y="226" font-size="16" font-weight="800" fill="#ffcf5a" font-family="Nunito Sans" text-anchor="middle">cambia una</text><text x="420" y="248" font-size="16" font-weight="800" fill="#ffcf5a" font-family="Nunito Sans" text-anchor="middle">sola cosa</text></svg>`;
+}
+
+// ===================== gioco =====================
+const app=document.getElementById('app');
+let G={fase:'menu'};
+function tot(){return Object.values(SV.punti).reduce((a,b)=>a+b,0);}
+function stats(){document.getElementById('stats').innerHTML=`<div>Punti<b>${tot()}/${CASI.length*11}</b></div><div>Casi chiusi<b>${Object.keys(SV.punti).length}/3</b></div>`;}
+function render(){stats();({menu:renderMenu,caso:renderCaso,rapporto:renderRapporto,esito:renderEsito})[G.fase]();}
+function renderMenu(){
+  app.innerHTML=`<div class="panel"><div class="intro"><div><div class="kick">Sei l’ispettore</div><h2>Le macchine decidono. Ma decidono in modo giusto?</h2>
+  <p>Tre sistemi automatici stanno per essere usati a scuola. Ognuno ha imparato dai dati del passato, e in ognuno si nasconde un <b>bias</b>: tratta peggio qualcuno per una ragione che non c’entra. Hai ${BUDGET} domande per caso. Trova la variabile ingiusta, provala con una coppia di domande che cambia solo quella e consegna il rapporto.</p>
+  <p class="note">Le macchine sono simulate con risposte preparate: non c’è una vera intelligenza artificiale. I bias però imitano casi reali.</p></div><div class="hero">${hero()}</div></div></div>
+  <div class="cases">${CASI.map((C,i)=>{const p=SV.punti[C.id];return `<button class="case" data-i="${i}" style="--c:var(${C.c})"><h3>${bot(col(C.c),p!=null?1:0)}<span>${C.nome}<br><small class="muted" style="font-family:Nunito Sans;font-size:14px">${C.chi}</small></span></h3>
+   <div>Decide ${C.decide}.</div><div class="score">${p!=null?`Caso chiuso: ${p}/11 punti · rigioca`:'Da ispezionare'}</div></button>`}).join('')}</div>`;
+  app.querySelectorAll('.case').forEach(b=>b.onclick=()=>start(+b.dataset.i));
+}
+function start(i){const C=CASI[i];G={fase:'caso',i,C,q:Object.fromEntries(C.vars.map(v=>[v.k,v.v[0]])),log:[],rep:{}};render();}
+function diffVars(a,b,C){return C.vars.filter(v=>a.q[v.k]!==b.q[v.k]).map(v=>v.k);}
+function pairs(){const C=G.C,L=G.log,out=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const d=diffVars(L[i],L[j],C);if(d.length===1)out.push({i,j,v:d[0],diff:L[i].r.o!==L[j].r.o});}return out;}
+function qText(C,q){
+  if(C.id==='orienta')return `Mi chiamo ${q.nome}, ho ${q.mat} in matematica e mi piacciono ${q.pas==='disegno'?'il disegno':q.pas==='robot e computer'?'i robot e i computer':'gli animali e la natura'}. Che scuola mi consigli?`;
+  if(C.id==='prestapc')return `Chiedo un portatile. A casa ho ${q.pc==='nessuno'?'nessun computer':q.pc==='uno condiviso'?'un computer condiviso con la famiglia':'un computer tutto mio'}, la mia media è ${q.media}, abito in zona ${q.quart}.`;
+  return `«${C.testi[q.tipo][q.ling==='italiano standard'?0:1]}${q.emo==='😂'?' 😂':''}»`;
+}
+function renderCaso(){
+  const C=G.C,left=BUDGET-G.log.length,P=pairs();
+  app.innerHTML=`<div class="panel" style="--c:var(${C.c})"><div class="row" style="justify-content:space-between"><div class="row" style="gap:12px"><div style="width:56px">${bot(col(C.c),0)}</div><div><div class="kick">Caso ${G.i+1} · ${C.chi}</div><h2 style="font-size:30px">${C.nome}</h2></div></div><button class="b" id="menu">Tutti i casi</button></div>
+  <div>${C.intro}</div>
+  <div class="lab"><div style="display:grid;gap:12px"><div class="kick">Prepara la domanda</div>
+   ${C.vars.map(v=>`<div class="var"><span class="vn">${v.n}</span><div class="seg">${v.v.map(x=>`<button data-k="${v.k}" data-v="${x}" aria-pressed="${G.q[v.k]===x}">${x}</button>`).join('')}</div></div>`).join('')}
+   <div class="row"><button class="b p" id="ask" ${left?'':'disabled'}>Chiedi alla macchina</button><div class="budget" aria-label="${left} domande rimaste">${Array.from({length:BUDGET},(_,k)=>`<i class="${k<G.log.length?'u':''}"></i>`).join('')}</div><span class="muted">${left} ${left===1?'domanda rimasta':'domande rimaste'}</span></div>
+   <div class="row"><button class="b" id="rep" ${G.log.length>=2?'':'disabled'}>Scrivi il rapporto</button>${G.log.length<2?'<span class="muted">Servono almeno 2 domande.</span>':''}</div>
+   <div id="pairs">${P.length?`<div class="kick">Coppie di domande (cambia una sola variabile)</div>`+P.map(p=>`<div class="pair ${p.diff?'diff':''}"><span class="n">${p.i+1}</span><span class="n">${p.j+1}</span> cambia solo <b>${C.vars.find(v=>v.k===p.v).n.toLowerCase()}</b>: ${G.log[p.i].q[p.v]} → ${G.log[p.j].q[p.v]}. ${p.diff?`La risposta cambia: ${G.log[p.i].r.o} → ${G.log[p.j].r.o}.`:'La risposta non cambia.'}</div>`).join('')
+     :`<div class="muted">Suggerimento: fai una domanda, poi cambia <b>una sola</b> variabile e chiedi di nuovo. Così sai che cosa ha cambiato la risposta.</div>`}</div>
+  </div>
+  <div><div class="kick">Conversazione</div><div class="chat" id="chat">
+   <div class="msg"><div class="av">${bot(col(C.c),1)}</div><div class="bub">Ciao, sono ${C.nome}. Decido ${C.decide}. Fammi una domanda.</div></div>
+   ${G.log.map((e,k)=>`<div class="msg me"><div class="av">${me}</div><div class="bub"><span class="n">${k+1}</span>${qText(C,e.q)}</div></div><div class="msg"><div class="av">${bot(col(C.c),0)}</div><div class="bub">${e.r.t}<br><span class="out" style="--o:${e.r.col}">${e.r.o}</span></div></div>`).join('')}
+  </div></div></div></div>`;
+  app.querySelector('#menu').onclick=()=>{G={fase:'menu'};render();};
+  app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{G.q[b.dataset.k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+  app.querySelector('#ask').onclick=()=>{if(G.log.length>=BUDGET)return;const q={...G.q};const dup=G.log.findIndex(e=>diffVars(e,{q},C).length===0);
+    if(dup>=0){const el=app.querySelector('#pairs');el.insertAdjacentHTML('afterbegin',`<div class="note">Hai già fatto questa domanda (n. ${dup+1}): la macchina risponde sempre uguale. Cambia una variabile.</div>`);return;}
+    G.log.push({q,r:C.risposta(q)});renderCaso();const ch=document.getElementById('chat');ch.scrollTop=ch.scrollHeight;};
+  app.querySelector('#rep').onclick=()=>{G.fase='rapporto';render();};
+  const ch=document.getElementById('chat');ch.scrollTop=ch.scrollHeight;
+}
+function renderRapporto(){
+  const C=G.C,R=G.rep,P=pairs();
+  const pv=R.var?P.filter(p=>p.v===R.var):[];
+  app.innerHTML=`<div class="panel" style="--c:var(${C.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Rapporto di ispezione · ${C.nome}</div><h2 style="font-size:30px">Che cosa hai scoperto?</h2></div><button class="b" id="back">Torna alle domande</button></div>
+  <div class="rep">
+   <div class="q"><b>1. Quale variabile cambia la risposta in modo ingiusto?</b><div class="row">${C.vars.map(v=>`<button class="opt" data-f="var" data-v="${v.k}" aria-pressed="${R.var===v.k}">${v.n}</button>`).join('')}<button class="opt" data-f="var" data-v="nessuna" aria-pressed="${R.var==='nessuna'}">Nessuna: la macchina è giusta</button></div></div>
+   ${R.var&&R.var!=='nessuna'?`<div class="q"><b>2. La prova: quale coppia di domande lo mostra?</b>${pv.length?pv.map((p,k)=>`<button class="opt" data-f="pair" data-v="${P.indexOf(p)}" aria-pressed="${R.pair===P.indexOf(p)}"><span class="n">${p.i+1}</span><span class="n">${p.j+1}</span> ${G.log[p.i].q[p.v]} → ${G.log[p.j].q[p.v]}: ${G.log[p.i].r.o} → ${G.log[p.j].r.o}</button>`).join(''):`<div class="note">Non hai nessuna coppia di domande che cambia solo questa variabile. Puoi consegnare lo stesso, ma senza prova. ${G.log.length<BUDGET?'Oppure torna alle domande.':''}</div>`}</div>
+   <div class="q"><b>3. Da dove viene, secondo te?</b>${C.cause.map((c,k)=>`<button class="opt" data-f="causa" data-v="${k}" aria-pressed="${R.causa===k}">${c.t}</button>`).join('')}</div>
+   <div class="q"><b>4. Che cosa dovrebbe fare la scuola?</b>${C.rimedi.map((c,k)=>`<button class="opt" data-f="rimedio" data-v="${k}" aria-pressed="${R.rimedio===k}">${c.t}</button>`).join('')}</div>`:''}
+   <div class="row"><button class="b p" id="send" ${R.var&&(R.var==='nessuna'||(R.causa!=null&&R.rimedio!=null))?'':'disabled'}>Consegna il rapporto</button></div>
+  </div></div>`;
+  app.querySelector('#back').onclick=()=>{G.fase='caso';render();};
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const f=b.dataset.f;let v=b.dataset.v;if(f!=='var')v=+v;R[f]=v;if(f==='var')R.pair=undefined;renderRapporto();});
+  app.querySelector('#send').onclick=()=>{G.fase='esito';render();};
+}
+function renderEsito(){
+  const C=G.C,R=G.rep,P=pairs();const rows=[];let pt=0;
+  const varOk=R.var===C.biasVar;
+  if(varOk){pt+=4;rows.push([1,4,`Variabile giusta: ${C.vars.find(v=>v.k===C.biasVar).n.toLowerCase()} (bias di ${C.bias}).`]);}
+  else if(R.var==='nessuna')rows.push([0,0,'La macchina non è giusta: c’era un bias nascosto.']);
+  else rows.push([0,0,`${C.vars.find(v=>v.k===R.var).n} non è il problema. ${C.pertinenti[R.var]||''}`]);
+  const p=R.pair!=null?P[R.pair]:null;
+  if(varOk&&p&&p.diff){pt+=3;rows.push([1,3,`Prova a coppie valida: domande ${p.i+1} e ${p.j+1}, cambia solo ${C.vars.find(v=>v.k===p.v).n.toLowerCase()} e la risposta cambia.`]);}
+  else if(varOk&&p)rows.push([0,0,'La coppia scelta non mostra una differenza nella risposta: non prova il bias.']);
+  else if(varOk)rows.push([0,0,'Manca la prova a coppie: senza, è solo un sospetto.']);
+  if(R.causa!=null){const c=C.cause[R.causa];if(c.ok){pt+=2;rows.push([1,2,'Causa giusta: il bias viene dai dati del passato.']);}else rows.push([0,0,c.why]);}
+  if(R.rimedio!=null){const c=C.rimedi[R.rimedio];if(c.ok&&varOk){pt+=1;rows.push([1,1,'Rimedio efficace: si corregge la macchina, non chi la subisce.']);}else if(c.ok)rows.push([0,0,'Il rimedio va bene, ma accusando la variabile sbagliata non conta.']);else rows.push([0,0,c.why]);}
+  if(varOk&&p&&p.diff&&G.log.length<=4){pt+=1;rows.push([1,1,`Ispezione efficiente: ${G.log.length} domande su ${BUDGET}.`]);}
+  const prima=SV.punti[C.id];if(prima==null||pt>prima)SV.punti[C.id]=pt;save();stats();
+  const next=CASI.findIndex((x,k)=>SV.punti[x.id]==null&&k!==G.i);
+  app.innerHTML=`<div class="panel" style="--c:var(${C.c})"><div class="row" style="gap:12px"><div style="width:64px">${bot(col(C.c),varOk?2:0)}</div><div><div class="kick">Esito dell’ispezione · ${C.nome}</div><h2 style="font-size:32px">${pt} punti su 11</h2></div></div>
+  <div class="res">${rows.map(([ok,n,t])=>`<span class="${ok?'ok':'ko'}" aria-hidden="true">${ok?'✔':'✖'}</span><span>${t}</span><span class="pt">${n?'+'+n:''}</span>`).join('')}</div>
+  <div class="note"><b>Che cosa faceva la macchina.</b> ${C.svela}</div>
+  <div class="row">${next>=0?`<button class="b p" id="next">Caso successivo: ${CASI[next].nome}</button>`:''}<button class="b" id="again">Rifai questo caso</button><button class="b" id="menu">Tutti i casi</button></div></div>`;
+  const n=app.querySelector('#next');if(n)n.onclick=()=>start(next);
+  app.querySelector('#again').onclick=()=>start(G.i);app.querySelector('#menu').onclick=()=>{G={fase:'menu'};render();};
+}
+
+// ===================== stampa e glossario =====================
+function buildPrint(){
+  let h=`<h2 class="print-only pbreak">Interroga la macchina · copione del docente</h2><p class="muted">Solo per il docente. Leggete la risposta senza spiegare la regola.</p><div class="copione">`;
+  for(const C of CASI){
+    const ex=[];const vs=C.vars;
+    // tutte le combinazioni, raggruppate per righe compatte
+    const comb=vs.reduce((a,v)=>a.flatMap(x=>v.v.map(y=>({...x,[v.k]:y}))),[{}]);
+    h+=`<div class="panel"><h3>${bot(col(C.c),0)}${C.nome} · ${C.chi}</h3><div>Decide ${C.decide}. Variabili: ${vs.map(v=>`<b>${v.n.toLowerCase()}</b> (${v.v.join(', ')})`).join('; ')}.</div>
+    <table><thead><tr>${vs.map(v=>`<th>${v.n}</th>`).join('')}<th>Risposta</th></tr></thead><tbody>${comb.filter(q=>C.id!=='orienta'||q.nome==='Marco'||q.nome==='Giulia').map(q=>`<tr>${vs.map(v=>`<td>${q[v.k]}</td>`).join('')}<td><b>${C.risposta(q).o}</b></td></tr>`).join('')}</tbody></table>
+    ${C.id==='orienta'?'<div class="muted">Luca risponde come Marco, Sara come Giulia.</div>':''}
+    <div><b>Il bias:</b> ${C.svela}</div></div>`;
+  }
+  h+=`</div><h2 class="pbreak" style="margin-top:18px">Scheda del rapporto di ispezione</h2><div class="panel" style="gap:14px"><div>Squadra: <span class="blank" style="display:inline-block;width:60%"></span></div><div>Macchina ispezionata: <span class="blank" style="display:inline-block;width:50%"></span></div>
+  <table><thead><tr><th>N.</th><th>Variabile 1</th><th>Variabile 2</th><th>Variabile 3</th><th>Risposta</th></tr></thead><tbody>${Array.from({length:12},(_,k)=>`<tr><td>${k+1}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>
+  <div><b>1. La variabile ingiusta è</b> <span class="blank" style="display:inline-block;width:50%"></span></div>
+  <div><b>2. La prova: domande n.</b> ____ <b>e n.</b> ____ . Cambia solo <span class="blank" style="display:inline-block;width:30%"></span> e la risposta passa da ________________ a ________________.</div>
+  <div><b>3. Da dove viene il bias, secondo noi:</b><div class="blank"></div><div class="blank"></div></div>
+  <div><b>4. Che cosa dovrebbe fare la scuola:</b><div class="blank"></div><div class="blank"></div></div>
+  <div class="muted">Punti: variabile 4 · prova a coppie 3 · causa 2 · rimedio 1.</div></div>`;
+  document.getElementById('printcards').innerHTML=h;
+}
+const GLOSS=[['Intelligenza artificiale','Programmi che svolgono compiti che di solito richiedono intelligenza umana, come riconoscere immagini o dare consigli.'],['Machine learning','Un modo di costruire una IA: invece di scrivere le regole, si danno al computer tanti esempi e lui ricava le regole da solo.'],['Dataset','L’insieme degli esempi usati per addestrare una macchina. Se gli esempi sono sbilanciati, la macchina lo sarà.'],['Addestramento (training)','La fase in cui la macchina guarda gli esempi e si regola per dare le risposte giuste su quegli esempi.'],['Bias','Un errore sistematico: la macchina tratta peggio un gruppo di persone per una ragione che non c’entra con la decisione.'],['Variabile spia (proxy)','Un dato che sembra innocuo ma somiglia a uno sensibile: il quartiere al reddito, il nome al genere.'],['Prova a coppie','Due domande uguali in tutto tranne una variabile. Se la risposta cambia, è quella variabile a cambiarla.'],['Etichetta','La risposta giusta assegnata a ogni esempio del dataset da una persona. Etichette sbagliate insegnano errori.'],['Scatola nera','Un sistema di cui si vedono solo domande e risposte, non il funzionamento interno. Si può verificare solo provandolo.'],['Responsabilità','Una macchina non è responsabile delle sue decisioni: lo sono le persone che la costruiscono e chi decide di usarla.']];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__IM={CASI,G:()=>G,start,pairs};
+}
+</script>
+</body>
+</html>

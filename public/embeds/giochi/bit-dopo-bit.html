@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Bit dopo bit (MC-INF-1-01) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bit dopo bit</title>
+<meta name="claude:search" content="Gioco didattico a livelli sul linguaggio binario per la scuola media (MC-INF-1-01). Nove tappe su tre livelli: numeri con le carte dei bit, testo con il codice ASCII, immagini a pixel, colori RGB e peso dei file in byte, KB e MB. Stelle, aiuti che abbassano il punteggio e ripasso degli errori alla visita successiva. Da soli o in classe con le carte dei bit da stampare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3fb,#0b1020);--ink:light-dark(#121a33,#e6ecfa);--soft:light-dark(#53607e,#a2adc8);
+--band:light-dark(#14205a,#0e1538);--bandink:#fff;--card:light-dark(#fff,#141c38);--line:light-dark(#d3dcef,#29345c);
+--acc:light-dark(#2f5be0,#86a6ff);--on:#ffc928;--off:light-dark(#dfe5f3,#232c4f);--ok:light-dark(#1a8a57,#5fd29a);--bad:light-dark(#c2362b,#ff7f73);
+--l1:#2f5be0;--l2:#d0447c;--l3:#119a8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--band);color:var(--bandink);padding-top:18px;background-image:linear-gradient(90deg,rgba(255,201,40,.12) 1px,transparent 1px),linear-gradient(rgba(255,201,40,.12) 1px,transparent 1px);background-size:22px 22px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--on)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+input.in{font:inherit;font-size:22px;font-weight:800;min-height:48px;width:200px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+/* mappa dei livelli */
+.lvls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.lvls{grid-template-columns:minmax(0,1fr)}}
+.lv{border-radius:20px;padding:14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card));display:grid;gap:10px}
+.lv h3{font-size:24px;display:flex;gap:10px;align-items:center}.lv h3 svg{width:42px;height:42px;flex:none}
+.tap{all:unset;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.tap:hover:not([aria-disabled=true]),.tap:focus-visible{border-color:var(--c)}
+.tap[aria-disabled=true]{cursor:default;opacity:.5}
+.tap .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-family:"Baloo 2";font-size:20px;background:var(--c);color:#fff}
+.tap b{display:block}.tap small{color:var(--soft);font-weight:700}
+.stars{color:var(--on);font-size:20px;letter-spacing:1px;white-space:nowrap}.stars i{color:var(--line);font-style:normal}
+.mast{display:grid;gap:4px}.mbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.mbar i{display:block;height:100%;background:var(--c)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+/* tappa */
+.stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.prog{display:flex;gap:4px}.prog i{flex:1;height:8px;border-radius:9px;background:var(--line)}.prog i.ok{background:var(--ok)}.prog i.ko{background:var(--bad)}.prog i.cur{background:var(--c)}
+.q{font-size:20px;font-weight:700}
+.bits{display:flex;flex-wrap:wrap;gap:8px}
+.bit{all:unset;cursor:pointer;width:76px;border-radius:14px;border:3px solid var(--line);background:var(--off);display:grid;justify-items:center;gap:4px;padding:8px 4px}
+.bit .dots{width:60px;height:60px}
+.bit .v{font-weight:800;font-family:"Baloo 2";font-size:20px}
+.bit .d{font-family:"JetBrains Mono";font-weight:800;font-size:22px}
+.bit[aria-pressed=true]{background:light-dark(#fff6d2,#3a3210);border-color:var(--on)}
+.bit[aria-pressed=false] .dots{opacity:.25}
+.bit.sm{width:52px;padding:6px 2px}.bit.sm .dots{display:none}.bit.sm .v{font-size:14px}
+.code{font-family:"JetBrains Mono";font-weight:800;font-size:26px;letter-spacing:.12em;background:var(--off);border-radius:12px;padding:6px 12px;display:inline-block}
+.fb{border-radius:14px;padding:10px 14px;font-weight:700}
+.fb[hidden]{display:none}
+.fb.si{background:color-mix(in srgb,var(--ok) 14%,var(--card));border:2px solid var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--bad) 10%,var(--card));border:2px solid var(--bad)}
+.hint{border-left:5px solid var(--on);padding:6px 12px;background:color-mix(in srgb,var(--on) 10%,var(--card));border-radius:0 12px 12px 0}
+.hint[hidden]{display:none}
+.grid8{display:grid;grid-template-columns:auto repeat(8,minmax(0,40px));gap:3px;align-items:center;max-width:460px;width:100%}.grid8 .rl{font-family:"JetBrains Mono";font-weight:800;font-size:17px;padding-right:10px;letter-spacing:.06em}
+.grid8 button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:4px;background:var(--off);border:1px solid var(--line)}
+.grid8 button[aria-pressed=true]{background:var(--ink)}
+.rows{display:grid;gap:3px;font-family:"JetBrains Mono";font-weight:800;font-size:18px}
+.rows div{height:calc((min(340px,100%) - 21px)/8);display:flex;align-items:center}
+.pixwrap{display:grid;grid-template-columns:auto minmax(0,340px);gap:12px;align-items:start}
+.swatch{width:120px;height:90px;border-radius:14px;border:2px solid var(--line)}
+.ch{display:grid;grid-template-columns:30px repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-weight:800}
+.ch button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-family:"JetBrains Mono";font-weight:800;cursor:pointer}
+.ch button[aria-pressed=true]{border-color:var(--ink);background:var(--off)}
+.choices{display:grid;gap:8px}
+.choices button{all:unset;cursor:pointer;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.choices button:hover{border-color:var(--c)}
+.choices button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.choices button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:4px 6px;font-size:14px;text-align:left}
+th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.ascii{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;font-size:14px}
+.ascii span{background:var(--off);border-radius:8px;padding:3px 6px;font-weight:800;display:flex;justify-content:space-between}
+.ascii span em{font-style:normal;font-family:"JetBrains Mono";color:var(--soft)}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:22px 0 6px}.prose li{margin:5px 0}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.gloss .panel{gap:6px}.gloss h3{font-size:20px}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pc{border:3px solid var(--ink);border-radius:14px;padding:10px;display:grid;justify-items:center;gap:6px;break-inside:avoid;background:var(--card)}
+.pc svg{width:100%;max-width:120px;height:auto}.pc b{font-family:"Baloo 2";font-size:30px;line-height:1}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pg{break-inside:avoid;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.pg .g{display:grid;grid-template-columns:repeat(8,22px);gap:2px}.pg .g i{width:22px;height:22px;border:1px solid var(--soft)}
+.pg .r{font-family:"JetBrains Mono";font-weight:800;font-size:13px;display:grid;grid-template-rows:repeat(8,22px);gap:2px;align-items:center}
+@media(max-width:520px){.bits{display:grid;grid-template-columns:repeat(auto-fit,minmax(38px,1fr));gap:5px}.bit,.bit.sm{width:auto;padding:6px 2px}.bit .dots{width:100%;max-width:46px;height:auto;aspect-ratio:1}.bit .d{font-size:18px}.grid8{grid-template-columns:auto repeat(8,minmax(0,1fr))}.grid8 .rl{font-size:13px;padding-right:4px}}
+.print-only{display:none}
+@media print{
+  header,nav,.noprint{display:none!important}
+  body{background:#fff;color:#000;--card:#fff;--line:#bbb;--bg:#fff;--soft:#444;--off:#eee;font-size:12px}
+  main{padding:0;max-width:none}.print-only{display:block}.pbreak{break-before:page}
+  .sheet{grid-template-columns:repeat(4,1fr)}.gloss{grid-template-columns:repeat(2,1fr)}.gloss .panel{break-inside:avoid}
+}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div><h1>Bit dopo <span>bit</span></h1>
+    <div class="sub">MC-INF-1-01 · Il linguaggio binario: bit, byte e rappresentazione dei dati · prototipo della meccanica “Progressione a livelli”</div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#parole" id="t-parole">Parole dei bit</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Bit dopo bit · regole per la classe</h2><p>MC-INF-1-01 · Il linguaggio binario</p></div>
+  <h2 class="noprint">In classe: le carte dei bit</h2>
+  <p>Cinque studenti in fila tengono le carte dei bit, da 16 a 1 puntino. Carta girata con i puntini verso la classe: bit acceso, vale 1. Carta coperta: bit spento, vale 0. Con cinque carte si scrivono tutti i numeri da 0 a 31.</p>
+  <h3>Livello 1 · Numeri (20 minuti)</h3>
+  <ol><li>Il docente dice un numero; la fila gira le carte giuste. La classe conta i puntini per controllare.</li>
+  <li>Il docente scrive un codice alla lavagna, per esempio 10110; la fila lo mostra e la classe dice il numero.</li>
+  <li>Domanda finale: qual è il numero più grande con 5 carte? E con 8? Che cosa succede ai puntini ogni volta che si aggiunge una carta?</li></ol>
+  <h3>Livello 2 · Testo (20 minuti)</h3>
+  <ol><li>Ogni coppia riceve un messaggio segreto scritto in codici di 8 bit e la tabella ASCII. Vince la prima coppia che lo decifra.</li>
+  <li>Ogni coppia scrive il proprio nome in binario per l’altra coppia. Quanti byte servono?</li></ol>
+  <h3>Livello 3 · Immagini (20 minuti)</h3>
+  <ol><li>Il docente detta otto righe di bit; ognuno colora sulla griglia i quadretti con 1. Che disegno esce?</li>
+  <li>A coppie: uno disegna un’immagine 8 × 8, l’altro la riceve solo come numeri.</li>
+  <li>Calcolo finale: quanto pesa una foto di 1000 × 800 pixel a 24 bit? E 200 foto dell’archivio della scuola?</li></ol>
+  <h3>Progressione</h3>
+  <p>Si passa al livello dopo quando la squadra completa la prova senza aiuti. Chi è più veloce fa da «controllore» per un’altra squadra invece di andare avanti da solo.</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte da stampare</h2><p>Le otto carte dei bit (da 128 a 1 puntino), la tabella ASCII delle lettere e quattro griglie 8 × 8 con i codici da colorare.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Parole dei bit</h2></div>
+  <h2 class="print-only pbreak">Parole dei bit</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+{
+// ===================== dati =====================
+const KEY='bit-dopo-bit-v1';
+const LIV=[
+ {n:1,nome:'Numeri',c:'--l1',desc:'Contare con due sole cifre'},
+ {n:2,nome:'Testo',c:'--l2',desc:'Ogni lettera è un numero'},
+ {n:3,nome:'Immagini',c:'--l3',desc:'Pixel, colori e peso dei file'},
+];
+const ASCII={};for(let i=65;i<=90;i++)ASCII[String.fromCharCode(i)]=i;ASCII[' ']=32;ASCII['!']=33;
+const bin=(n,w)=>n.toString(2).padStart(w,'0');
+const IMGS={
+ cuore:['01100110','11111111','11111111','11111111','01111110','00111100','00011000','00000000'],
+ casa:['00011000','00111100','01111110','11111111','01000010','01011010','01011010','01111110'],
+ faccia:['00111100','01000010','10100101','10000001','10100101','10011001','01000010','00111100'],
+ freccia:['00011000','00111100','01111110','11011011','00011000','00011000','00011000','00011000'],
+};
+// tappe: ogni tappa ha una lista di prove; t = tipo di prova
+const TAPPE=[
+ {id:'1-1',l:1,nome:'Accendi le carte',aiuto:true,info:'Tocca le carte per accenderle: la somma dei puntini accesi deve fare il numero.',items:[
+   {t:'cards',w:5,n:5},{t:'cards',w:5,n:12},{t:'cards',w:5,n:19},{t:'cards',w:5,n:26},{t:'cards',w:5,n:31}]},
+ {id:'1-2',l:1,nome:'Leggi il codice',info:'Che numero è? Le carte ti ricordano quanto vale ogni posizione.',items:[
+   {t:'read',w:5,n:9},{t:'read',w:5,n:22},{t:'read',w:6,n:37},{t:'read',w:6,n:50},{t:'read',w:6,n:63}]},
+ {id:'1-3',l:1,nome:'Regole dei bit',info:'Senza carte. Pensa a come crescono i valori.',items:[
+   {t:'choice',q:'Con 8 bit, qual è il numero più grande che puoi scrivere?',a:['255','256','128','99'],ok:0,why:'128+64+32+16+8+4+2+1 = 255. Con 8 bit i numeri sono 256, da 0 a 255.'},
+   {t:'choice',q:'Che numero viene subito dopo 01111?',a:['10000','01112','11111','00000'],ok:0,why:'01111 vale 15; 16 si scrive 10000: come 0999 + 1 = 1000.'},
+   {t:'choice',q:'Aggiungi un bit a sinistra. Quanti numeri in più puoi scrivere?',a:['Il doppio','Uno in più','Dieci in più','Gli stessi'],ok:0,why:'Ogni bit raddoppia le combinazioni: 5 bit 32, 6 bit 64, 7 bit 128.'},
+   {t:'cards',w:8,n:200},
+   {t:'choice',q:'Quanti bit ci sono in un byte?',a:['8','10','2','16'],ok:0,why:'Un byte è un gruppo di 8 bit: abbastanza per un numero da 0 a 255.'}]},
+ {id:'2-1',l:2,nome:'Messaggio segreto',info:'Ogni lettera è un codice di 8 bit. Trasformalo in numero e cercalo nella tabella.',items:[
+   {t:'decode',w:'CIAO'},{t:'decode',w:'BIT'},{t:'decode',w:'ROBOT'}]},
+ {id:'2-2',l:2,nome:'Scrivi in codice',info:'Ora al contrario: accendi i bit giusti per ogni lettera.',items:[
+   {t:'encode',ch:'A'},{t:'encode',ch:'K'},{t:'encode',ch:'Z'},{t:'encode',ch:'M'}]},
+ {id:'2-3',l:2,nome:'Contare i byte',info:'Una lettera in ASCII occupa 1 byte. Le emoji e molte lettere di altre lingue ne occupano di più.',items:[
+   {t:'choice',q:'Quanti byte servono per scrivere CIAO MONDO in ASCII?',a:['10','9','8','80'],ok:0,why:'Nove lettere più lo spazio: 10 caratteri, 1 byte ciascuno. Anche lo spazio ha il suo codice: 32.'},
+   {t:'choice',q:'Un testo di 2000 caratteri in ASCII pesa circa…',a:['2 KB','2 MB','16 KB','200 byte'],ok:0,why:'2000 caratteri × 1 byte = 2000 byte, cioè circa 2 KB.'},
+   {t:'choice',q:'Perché un’emoji occupa più di una lettera?',a:['Con 8 bit ci sono solo 256 codici: Unicode ne usa fino a 4 byte','Perché è colorata','Perché è un’immagine JPG','Non è vero: occupa 1 bit'],ok:0,why:'Unicode ha oltre 150 000 caratteri: non bastano 256 codici. In UTF-8 un’emoji usa di solito 4 byte.'},
+   {t:'choice',q:'Che differenza c’è tra la A (65) e la a (97)?',a:['32: le minuscole stanno 32 posizioni dopo','Nessuna','1','Le minuscole non hanno codice'],ok:0,why:'97 − 65 = 32. In binario cambia un solo bit: 01000001 e 01100001.'}]},
+ {id:'3-1',l:3,nome:'Pixel in bianco e nero',info:'Ogni riga di bit è una riga di pixel: 1 = nero, 0 = bianco. Colora la griglia.',items:[
+   {t:'paint',img:'cuore'},{t:'paint',img:'casa'},{t:'paint',img:'faccia'}]},
+ {id:'3-2',l:3,nome:'Colori RGB',info:'Ogni colore è un miscuglio di rosso, verde e blu (luce). Ogni canale va da 0 a 255: un byte.',items:[
+   {t:'rgb',c:[255,0,0],n:'rosso'},{t:'rgb',c:[255,255,0],n:'giallo'},{t:'rgb',c:[0,128,255],n:'azzurro'},{t:'rgb',c:[128,0,128],n:'viola'},
+   {t:'choice',q:'Quanti bit servono per un pixel a colori RGB con un byte per canale?',a:['24','8','3','255'],ok:0,why:'3 canali × 8 bit = 24 bit, cioè 3 byte per pixel: oltre 16 milioni di colori.'}]},
+ {id:'3-3',l:3,nome:'Quanto pesa una foto',info:'Peso = pixel × bit per pixel ÷ 8 (byte). 1 KB ≈ 1000 byte, 1 MB ≈ 1000 KB.',items:[
+   {t:'choice',q:'Un’icona di 8 × 8 pixel in bianco e nero (1 bit per pixel) pesa…',a:['8 byte','64 byte','8 bit','1 KB'],ok:0,why:'64 pixel × 1 bit = 64 bit = 8 byte.'},
+   {t:'choice',q:'Un’immagine di 100 × 100 pixel a 24 bit pesa…',a:['30 000 byte (30 KB)','10 000 byte','240 byte','3 MB'],ok:0,why:'10 000 pixel × 3 byte = 30 000 byte ≈ 30 KB, senza compressione.'},
+   {t:'choice',q:'Una foto di 1000 × 800 pixel a 24 bit, senza compressione, pesa…',a:['2,4 MB','800 KB','24 MB','240 KB'],ok:0,why:'800 000 pixel × 3 byte = 2 400 000 byte ≈ 2,4 MB.'},
+   {t:'choice',q:'L’archivio della scuola ha 200 foto così. Quanto spazio serve?',a:['480 MB','48 MB','4,8 GB','2,4 GB'],ok:0,why:'200 × 2,4 MB = 480 MB: ci sta in una chiavetta da 1 GB.'},
+   {t:'choice',q:'Perché la stessa foto in JPG pesa molto meno?',a:['È compressa: scarta dettagli che l’occhio quasi non vede','Ha meno pixel di sicuro','Usa solo il bianco e nero','Perché è su internet'],ok:0,why:'Il JPG comprime con perdita: lo stesso numero di pixel occupa spesso un decimo dello spazio.'}]},
+];
+// ===================== salvataggio =====================
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}}
+let SV=load();SV.stelle=SV.stelle||{};SV.ripasso=SV.ripasso||{};
+const stelle=id=>SV.stelle[id]||0;
+const sbloccata=i=>i===0||stelle(TAPPE[i-1].id)>0;
+function totStelle(){return TAPPE.reduce((a,t)=>a+stelle(t.id),0);}
+
+// ===================== icone =====================
+function dots(n){ // carta dei bit con n puntini (n potenza di 2)
+  const cols=n>=64?16:n>=16?8:n>=4?4:n>=2?2:1;const rows=Math.ceil(n/cols);const s=60/Math.max(cols,rows);
+  let h='';for(let i=0;i<n;i++){const x=(i%cols)*s+s/2+(60-cols*s)/2,y=Math.floor(i/cols)*s+s/2+(60-rows*s)/2;h+=`<circle cx="${x}" cy="${y}" r="${Math.max(1.4,s*.36)}" fill="currentColor"/>`;}
+  return `<svg class="dots" viewBox="0 0 60 60" aria-hidden="true">${h}</svg>`;
+}
+const ICL=[
+ '<svg viewBox="0 0 42 42"><rect x="2" y="6" width="38" height="30" rx="7" fill="#2f5be0"/><text x="21" y="28" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="JetBrains Mono,monospace">101</text></svg>',
+ '<svg viewBox="0 0 42 42"><rect x="2" y="6" width="38" height="30" rx="7" fill="#d0447c"/><text x="21" y="29" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Baloo 2,sans-serif">Aa</text></svg>',
+ '<svg viewBox="0 0 42 42"><rect x="2" y="6" width="38" height="30" rx="7" fill="#119a8a"/><g fill="#fff">'+[[10,12],[16,12],[22,18],[28,18],[10,24],[16,24],[22,24],[28,24],[16,30]].map(([x,y])=>`<rect x="${x}" y="${y-2}" width="5" height="5"/>`).join('')+'</g></svg>',
+];
+
+// ===================== stato =====================
+const app=document.getElementById('app');
+let G={fase:'mappa'};
+function stats(){document.getElementById('stats').innerHTML=`<div>Stelle<b>${totStelle()}/${TAPPE.length*3}</b></div>`;}
+function render(){stats();if(G.fase==='mappa')renderMap();else renderStage();}
+
+function heroSvg(){
+  const row='01000010';
+  return `<svg viewBox="0 0 520 300" aria-hidden="true"><rect width="520" height="300" fill="#14205a"/>
+  ${[16,8,4,2,1].map((v,i)=>{const on=[1,0,1,1,0][i];return `<g transform="translate(${22+i*96} 34)"><rect width="84" height="112" rx="14" fill="${on?'#fff6d2':'#2a3672'}" stroke="${on?'#ffc928':'#3d4a8c'}" stroke-width="4"/><g transform="translate(12 12)" color="${on?'#14205a':'#5a67a8'}">${dots(v).replace('class="dots"','width="60" height="60"')}</g><text x="42" y="98" text-anchor="middle" font-size="24" font-weight="800" fill="${on?'#14205a':'#8b96c8'}" font-family="Baloo 2,sans-serif">${on?1:0}</text></g>`}).join('')}
+  <text x="260" y="186" text-anchor="middle" font-size="22" font-weight="800" fill="#ffc928" font-family="Nunito Sans,sans-serif">16 + 4 + 2 = 22</text>
+  <g transform="translate(40 210)">${'CIAO'.split('').map((c,i)=>`<text x="${i*28}" y="24" font-size="26" font-weight="800" fill="#fff" font-family="Baloo 2">${c}</text>`).join('')}<text x="120" y="24" font-size="15" font-weight="800" fill="#9fb0ff" font-family="JetBrains Mono,monospace">01000011 01001001 …</text></g>
+  <g transform="translate(400 196)">${IMGS.cuore.map((r,y)=>[...r].map((b,x)=>`<rect x="${x*11}" y="${y*11}" width="10" height="10" fill="${b==='1'?'#ff5c8a':'#25317a'}"/>`).join('')).join('')}</g></svg>`;
+}
+function renderMap(){
+  const tot=totStelle();
+  app.innerHTML=`<div class="panel"><div class="intro"><div><div class="kick">Tre livelli, nove tappe</div><h2>Il computer conosce solo 0 e 1</h2>
+  <p>Eppure scrive numeri, lettere, foto. In questo gioco scopri come, una tappa alla volta. Ogni tappa vale fino a 3 stelle: senza errori e senza aiuti 3, con un aiuto o qualche errore meno. Con almeno una stella si sblocca la tappa dopo; gli errori tornano come ripasso la volta successiva.</p>
+  <div class="row muted">${tot?`Hai ${tot} stelle su ${TAPPE.length*3}. I progressi restano su questo dispositivo.`:'Parti dalla prima tappa: circa 3-5 minuti l’una.'}</div></div><div class="hero">${heroSvg()}</div></div></div>
+  <div class="lvls" style="margin-top:16px">${LIV.map((L,li)=>{const ts=TAPPE.map((t,i)=>({t,i})).filter(x=>x.t.l===L.n);const st=ts.reduce((a,x)=>a+stelle(x.t.id),0);
+   return `<div class="lv" style="--c:var(${L.c})"><h3>${ICL[li]}<span>Livello ${L.n} · ${L.nome}<br><small class="muted" style="font-family:Nunito Sans;font-size:14px">${L.desc}</small></span></h3>
+   <div class="mast"><div class="row" style="justify-content:space-between;font-size:13px;font-weight:800"><span>Maestria</span><span>${st}/9</span></div><div class="mbar"><i style="width:${st/9*100}%"></i></div></div>
+   ${ts.map(({t,i})=>{const lock=!sbloccata(i);const rip=(SV.ripasso[t.id]||[]).length;return `<button class="tap" data-i="${i}" aria-disabled="${lock}" ${lock?'tabindex="-1"':''}><span class="n">${t.id.replace('-','.')}</span><span><b>${t.nome}</b><small>${lock?'si sblocca con una stella nella tappa prima':rip?`${rip} ${rip===1?'prova':'prove'} da ripassare`:t.items.length+' prove'}</small></span><span class="stars" aria-label="${stelle(t.id)} stelle">${'★'.repeat(stelle(t.id))}<i>${'★'.repeat(3-stelle(t.id))}</i></span></button>`}).join('')}</div>`}).join('')}</div>
+  <div class="row" style="margin-top:12px"><button class="b" id="reset">Ricomincia da zero</button><span class="muted" id="rmsg"></span></div>`;
+  app.querySelectorAll('.tap').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;startStage(+b.dataset.i);});
+  const r=app.querySelector('#reset');r.onclick=()=>{if(r.dataset.ok){SV={stelle:{},ripasso:{}};save();renderMap();stats();}else{r.dataset.ok=1;r.textContent='Sicuro? Tocca di nuovo';app.querySelector('#rmsg').textContent='Cancella stelle e ripassi su questo dispositivo.';}};
+}
+function startStage(i){
+  const T=TAPPE[i];
+  // ripasso: le prove sbagliate l'ultima volta vengono prima
+  const rip=SV.ripasso[T.id]||[];const order=[...rip,...T.items.map((_,k)=>k).filter(k=>!rip.includes(k))];
+  G={fase:'tappa',i,T,order,pos:0,err:0,aiuti:0,res:[],wrong:[],state:null};render();
+}
+function cur(){return G.T.items[G.order[G.pos]];}
+function renderStage(){
+  const T=G.T,L=LIV[T.l-1],it=cur();
+  const done=G.pos>=G.order.length;
+  app.innerHTML=`<div class="panel" style="--c:var(${L.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Livello ${L.n} · ${L.nome} · tappa ${T.id.replace('-','.')}</div><h2 style="font-size:30px">${T.nome}</h2></div><button class="b" id="map">Mappa dei livelli</button></div>
+  <div class="prog">${G.order.map((_,k)=>`<i class="${k<G.pos?(G.res[k]?'ok':'ko'):k===G.pos?'cur':''}"></i>`).join('')}</div>
+  <div id="body"></div></div>`;
+  app.querySelector('#map').onclick=()=>{G={fase:'mappa'};render();};
+  if(done)return renderStageEnd();
+  const body=app.querySelector('#body');
+  body.innerHTML=`<div class="stage"><div style="display:grid;gap:12px"><div class="muted" style="font-size:15px">${T.info}</div><div id="task"></div>
+  <div class="fb" id="fb" hidden></div><div class="row"><button class="b p" id="check">Controlla</button><button class="b" id="help">Aiuto</button><button class="b" id="next" hidden>Avanti</button></div>
+  <div class="hint" id="hint" hidden></div></div><div id="side"></div></div>`;
+  G.state=null;G.checked=false;G.helped=false;
+  drawTask();
+  body.querySelector('#check').onclick=check;
+  body.querySelector('#next').onclick=()=>{G.pos++;renderStage();};
+  body.querySelector('#help').onclick=()=>{G.helped=true;G.aiuti++;const h=body.querySelector('#hint');h.hidden=false;h.innerHTML=hintFor(it);body.querySelector('#help').disabled=true;};
+}
+function bitButtons(w,state,opts={}){
+  return `<div class="bits">${Array.from({length:w},(_,k)=>{const v=2**(w-1-k);const on=state[k];return `<button class="bit ${opts.sm?'sm':''}" data-k="${k}" aria-pressed="${!!on}" aria-label="Bit da ${v}, ${on?'acceso':'spento'}">${opts.sm?'':dots(v)}<span class="v">${v}</span><span class="d">${on?1:0}</span></button>`}).join('')}</div>`;
+}
+function asciiTable(){return `<div class="kick" style="margin-bottom:6px">Tabella ASCII (lettera = numero)</div><div class="ascii">${Object.entries(ASCII).filter(([c])=>c!=='!').map(([c,n])=>`<span>${c===' '?'spazio':c}<em>${n}</em></span>`).join('')}</div>`;}
+function drawTask(){
+  const it=cur(),t=document.getElementById('task'),side=document.getElementById('side');side.innerHTML='';
+  const T=G.T;
+  if(it.t==='cards'){
+    G.state=G.state||Array(it.w).fill(0);
+    const sum=G.state.reduce((a,b,k)=>a+b*2**(it.w-1-k),0);
+    t.innerHTML=`<div class="q">Fai il numero <span class="code">${it.n}</span></div>${bitButtons(it.w,G.state,{sm:it.w>6})}
+    <div class="row" style="font-weight:800">Codice: <span class="code">${G.state.join('')}</span>${T.aiuto?`<span>somma dei puntini: ${sum}</span>`:''}</div>`;
+    t.querySelectorAll('.bit').forEach(b=>b.onclick=()=>{if(G.checked)return;G.state[+b.dataset.k]^=1;drawTask();});
+  }
+  if(it.t==='read'){
+    t.innerHTML=`<div class="q">Che numero è <span class="code">${bin(it.n,it.w)}</span> ?</div>
+    <div class="bits" aria-hidden="true">${bin(it.n,it.w).split('').map((d,k)=>`<div class="bit sm" style="cursor:default"><span class="v">${2**(it.w-1-k)}</span><span class="d">${d}</span></div>`).join('')}</div>
+    <div class="row"><input class="in" id="ans" inputmode="numeric" autocomplete="off" aria-label="Il numero in decimale"></div>`;
+    t.querySelector('#ans').onkeydown=e=>{if(e.key==='Enter')check();};
+  }
+  if(it.t==='choice'){
+    t.innerHTML=`<div class="q">${it.q}</div><div class="choices">${shuffled(it).map(k=>`<button data-k="${k}">${it.a[k]}</button>`).join('')}</div>`;
+    t.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{if(G.checked)return;G.state=+b.dataset.k;check();});
+    document.getElementById('check').hidden=true;
+  }
+  if(it.t==='decode'){
+    t.innerHTML=`<div class="q">Decifra il messaggio</div><div style="display:grid;gap:6px">${[...it.w].map(c=>`<span class="code">${bin(ASCII[c],8)}</span>`).join('')}</div>
+    <div class="row"><input class="in" id="ans" autocomplete="off" aria-label="La parola decifrata" style="text-transform:uppercase"></div>`;
+    side.innerHTML=asciiTable();
+    t.querySelector('#ans').onkeydown=e=>{if(e.key==='Enter')check();};
+  }
+  if(it.t==='encode'){
+    G.state=G.state||Array(8).fill(0);
+    t.innerHTML=`<div class="q">Scrivi la lettera <span class="code">${it.ch}</span> in 8 bit</div>${bitButtons(8,G.state,{sm:true})}<div class="row" style="font-weight:800">Codice: <span class="code">${G.state.join('')}</span></div>`;
+    side.innerHTML=asciiTable();
+    t.querySelectorAll('.bit').forEach(b=>b.onclick=()=>{if(G.checked)return;G.state[+b.dataset.k]^=1;drawTask();});
+  }
+  if(it.t==='paint'){
+    G.state=G.state||Array(64).fill(0);const rows=IMGS[it.img];
+    t.innerHTML=`<div class="q">Colora i pixel</div><div class="grid8" role="grid" aria-label="Griglia 8 per 8">${G.state.map((v,k)=>`${k%8===0?`<span class="rl">${rows[k/8]}</span>`:''}<button data-k="${k}" aria-pressed="${!!v}" aria-label="Riga ${Math.floor(k/8)+1}, colonna ${k%8+1}"></button>`).join('')}</div>`;
+    t.querySelectorAll('.grid8 button').forEach(b=>b.onclick=()=>{if(G.checked)return;const k=+b.dataset.k;G.state[k]^=1;b.setAttribute('aria-pressed',!!G.state[k]);});
+  }
+  if(it.t==='rgb'){
+    G.state=G.state||[0,0,0];const V=[0,128,255];
+    t.innerHTML=`<div class="q">Fai il ${it.n}</div><div class="row" style="gap:16px"><div><div class="muted" style="font-weight:800">obiettivo</div><div class="swatch" style="background:rgb(${it.c})"></div></div><div><div class="muted" style="font-weight:800">il tuo colore</div><div class="swatch" style="background:rgb(${G.state})"></div></div></div>
+    ${['R','G','B'].map((ch,ci)=>`<div class="ch"><span style="color:${['#e0302b','#1f9a45','#2f5be0'][ci]}">${ch}</span>${V.map(v=>`<button data-c="${ci}" data-v="${v}" aria-pressed="${G.state[ci]===v}" aria-label="${['Rosso','Verde','Blu'][ci]} ${v}">${v}</button>`).join('')}</div>`).join('')}
+    <div class="muted">In binario: ${G.state.map(v=>bin(v,8)).join(' ')}</div>`;
+    t.querySelectorAll('.ch button').forEach(b=>b.onclick=()=>{if(G.checked)return;G.state[+b.dataset.c]=+b.dataset.v;drawTask();});
+  }
+}
+function shuffled(it){if(!it._o){it._o=it.a.map((_,k)=>k);for(let i=it._o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[it._o[i],it._o[j]]=[it._o[j],it._o[i]];}}return it._o;}
+function hintFor(it){
+  if(it.t==='cards')return `Parti dalla carta più grande che non supera ${it.n}: accendila e togli il suo valore. Ripeti con quello che resta.`;
+  if(it.t==='read')return `Somma i valori sopra gli 1: ${bin(it.n,it.w).split('').map((d,k)=>d==='1'?2**(it.w-1-k):null).filter(x=>x).join(' + ')}.`;
+  if(it.t==='choice')return 'Rileggi la frase in alto: c’è la regola che serve.';
+  if(it.t==='decode')return `La prima lettera: ${bin(ASCII[it.w[0]],8)} = ${ASCII[it.w[0]]}. Le lettere maiuscole vanno da 65 (A) a 90 (Z).`;
+  if(it.t==='encode')return `${it.ch} vale ${ASCII[it.ch]}. Tutte le maiuscole iniziano con 010: accendi il bit da 64 e poi trova il resto (${ASCII[it.ch]-64}).`;
+  if(it.t==='paint')return 'Lavora una riga alla volta, da sinistra a destra: ogni 1 è un quadretto nero.';
+  if(it.t==='rgb')return 'Luce, non pittura: rosso + verde fa giallo. Metà intensità è 128.';
+}
+function check(){
+  if(G.checked)return;
+  const it=cur(),fb=document.getElementById('fb');let ok=false,msg='';
+  if(it.t==='cards'){const v=G.state.reduce((a,b,k)=>a+b*2**(it.w-1-k),0);ok=v===it.n;msg=ok?`${bin(it.n,it.w)} = ${it.n}.`:`Hai fatto ${v}. Il codice giusto è ${bin(it.n,it.w)}.`;}
+  if(it.t==='read'){const v=parseInt(document.getElementById('ans').value,10);ok=v===it.n;msg=ok?`Esatto: ${it.n}.`:`Era ${it.n}: ${bin(it.n,it.w).split('').map((d,k)=>d==='1'?2**(it.w-1-k):null).filter(x=>x).join(' + ')}.`;}
+  if(it.t==='choice'){ok=G.state===it.ok;document.querySelectorAll('.choices button').forEach(b=>{const k=+b.dataset.k;if(k===it.ok)b.classList.add('right');else if(k===G.state)b.classList.add('wrong');});msg=it.why;}
+  if(it.t==='decode'){const v=document.getElementById('ans').value.trim().toUpperCase();ok=v===it.w;msg=ok?`«${it.w}»: ${it.w.length} lettere, ${it.w.length} byte.`:`Era «${it.w}»: ${[...it.w].map(c=>c+' = '+ASCII[c]).join(', ')}.`;}
+  if(it.t==='encode'){const v=parseInt(G.state.join(''),2);ok=v===ASCII[it.ch];msg=ok?`${it.ch} = ${ASCII[it.ch]} = ${bin(ASCII[it.ch],8)}.`:`Hai scritto ${v}${v>=65&&v<=90?' ('+String.fromCharCode(v)+')':''}. ${it.ch} è ${bin(ASCII[it.ch],8)}.`;}
+  if(it.t==='paint'){const want=IMGS[it.img].join('').split('').map(Number);const diff=want.filter((v,k)=>v!==G.state[k]).length;ok=diff===0;msg=ok?`Ecco il disegno: 64 pixel, 64 bit, 8 byte.`:`${diff} ${diff===1?'pixel sbagliato':'pixel sbagliati'}. Ti mostro il disegno giusto.`;
+    if(!ok){G.state=want;document.querySelectorAll('.grid8 button').forEach((b,k)=>b.setAttribute('aria-pressed',!!want[k]));}}
+  if(it.t==='rgb'){ok=G.state.every((v,k)=>v===it.c[k]);msg=ok?`${it.n}: (${it.c.join(', ')}), cioè ${it.c.map(v=>bin(v,8)).join(' ')}.`:`Il ${it.n} è (${it.c.join(', ')}).`;}
+  G.checked=true;G.res[G.pos]=ok;if(!ok){G.err++;G.wrong.push(G.order[G.pos]);}
+  fb.hidden=false;fb.className='fb '+(ok?'si':'no');fb.textContent=(ok?'Giusto! ':'Non ancora. ')+msg;
+  document.getElementById('check').hidden=true;document.getElementById('help').hidden=true;const nx=document.getElementById('next');nx.hidden=false;nx.focus();
+}
+function renderStageEnd(){
+  const T=G.T;const n=G.order.length;
+  let st=G.err===0?3:G.err<=2?2:G.err<=n/2?1:0;if(G.aiuti&&st===3)st=2;
+  const prima=stelle(T.id);if(st>prima)SV.stelle[T.id]=st;
+  SV.ripasso[T.id]=[...new Set(G.wrong)];save();stats();
+  const i=G.i,next=TAPPE[i+1];
+  document.getElementById('body').innerHTML=`<div style="display:grid;gap:10px;justify-items:start"><div class="stars" style="font-size:48px">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+  <h3 style="font-size:26px">${st===3?'Perfetto!':st?'Tappa superata':'Ancora un giro'}</h3>
+  <div>${n-G.err} prove giuste su ${n}${G.aiuti?`, ${G.aiuti} ${G.aiuti===1?'aiuto':'aiuti'}`:''}. ${G.wrong.length?`Le ${G.wrong.length} prove sbagliate torneranno per prime la prossima volta.`:'Nessuna prova da ripassare.'} ${st===0?'Serve almeno una stella per sbloccare la tappa dopo.':''}</div>
+  <div class="row">${st&&next?`<button class="b p" id="go">Tappa ${next.id.replace('-','.')}: ${next.nome}</button>`:''}<button class="b" id="again">Rigioca la tappa</button><button class="b" id="map2">Mappa dei livelli</button></div></div>`;
+  const g=document.getElementById('go');if(g)g.onclick=()=>startStage(i+1);
+  document.getElementById('again').onclick=()=>startStage(i);
+  document.getElementById('map2').onclick=()=>{G={fase:'mappa'};render();};
+}
+
+// ===================== stampa e glossario =====================
+function buildPrint(){
+  let h=`<h2 class="print-only pbreak">Bit dopo bit · le carte dei bit</h2><p class="muted">Stampate su cartoncino e piegate: davanti i puntini, dietro bianco (bit spento).</p><div class="sheet">${[128,64,32,16,8,4,2,1].map(v=>`<div class="pc" style="color:var(--ink)">${dots(v).replace('class="dots"','')}<b>${v}</b></div>`).join('')}</div>`;
+  h+=`<h2 class="pbreak" style="margin-top:18px">Tabella ASCII delle lettere maiuscole</h2><table><thead><tr><th>Lettera</th><th>Numero</th><th>8 bit</th><th>Lettera</th><th>Numero</th><th>8 bit</th></tr></thead><tbody>`;
+  const L=Object.entries(ASCII).filter(([c])=>c!=='!');for(let i=0;i<L.length;i+=2){const a=L[i],b=L[i+1];h+=`<tr><td>${a[0]===' '?'spazio':a[0]}</td><td>${a[1]}</td><td class="mono">${bin(a[1],8)}</td>${b?`<td>${b[0]}</td><td>${b[1]}</td><td class="mono">${bin(b[1],8)}</td>`:'<td></td><td></td><td></td>'}</tr>`;}
+  h+=`</tbody></table><h2 class="pbreak" style="margin-top:18px">Griglie da colorare</h2><p class="muted">Colorate i quadretti con 1. Le ultime due griglie sono vuote: disegnate voi e scrivete i codici.</p><div class="pgrid">`;
+  for(const k of ['freccia','casa']){h+=`<div class="pg"><div class="r">${IMGS[k].map(r=>`<span>${r}</span>`).join('')}</div><div class="g">${Array(64).fill('<i></i>').join('')}</div></div>`;}
+  for(let j=0;j<2;j++)h+=`<div class="pg"><div class="r">${Array(8).fill('<span>________</span>').join('')}</div><div class="g">${Array(64).fill('<i></i>').join('')}</div></div>`;
+  h+=`</div>`;
+  document.getElementById('printcards').innerHTML=h;
+}
+const GLOSS=[['Bit','La più piccola unità di informazione: vale 0 oppure 1, spento o acceso.'],['Byte','Un gruppo di 8 bit. Con un byte si scrivono 256 valori, da 0 a 255.'],['Sistema binario','Un modo di scrivere i numeri con due sole cifre. Ogni posizione vale il doppio di quella alla sua destra: 1, 2, 4, 8, 16…'],['Codifica','Una regola condivisa che trasforma un’informazione in numeri. Chi riceve deve conoscere la stessa regola per decodificare.'],['ASCII','La tabella che dà un numero a lettere, cifre e simboli: A = 65, B = 66… Usa 7 bit, di solito scritti in un byte.'],['Unicode','La codifica che comprende le lettere di quasi tutte le lingue e le emoji. Un carattere può occupare da 1 a 4 byte.'],['Pixel','Il quadratino più piccolo di un’immagine digitale. In bianco e nero basta 1 bit; a colori ne servono di più.'],['RGB','Ogni colore di uno schermo è luce rossa, verde e blu mescolata. Un byte per canale: 24 bit per pixel.'],['KB, MB, GB','Multipli del byte: circa mille byte, un milione, un miliardo. Nell’informatica si usa anche 1024 al posto di 1000.'],['Compressione','Ridurre lo spazio di un file. Senza perdita (ZIP, PNG) si ricostruisce tutto; con perdita (JPG, MP3) si scartano dettagli poco visibili.']];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+// ===================== navigazione =====================
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__BDB={TAPPE,G:()=>G,startStage,SV:()=>SV};
+}
+</script>
+</body>
+</html>
