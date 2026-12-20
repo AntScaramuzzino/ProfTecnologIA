@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Squadra rossa, squadra blu (MC-DIG-2-04) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squadra rossa, squadra blu</title>
+<meta name="claude:search" content="Gioco didattico sulla sicurezza digitale per la scuola media (MC-DIG-2-04). Meccanica Attacco e difesa: la squadra blu sceglie le difese (verifica in due passaggi, gestore di password, aggiornamenti, backup, controllo del mittente) prima di sapere quale attacco arriverà, con un budget di gettoni e domande di indagine. Poi riconosce il segnale d'allarme dell'attacco. Da soli contro l'app o in classe con due squadre e carte da stampare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5fa,#0c1020);--ink:light-dark(#151a2c,#e8ebf6);--soft:light-dark(#555d77,#a4abc6);
+--band:light-dark(#1f2a44,#131a30);--bandink:#fff;--card:light-dark(#fff,#161d36);--line:light-dark(#d6dbea,#2b345a);
+--red:light-dark(#c9372c,#ff7a6e);--redbg:light-dark(#fdecea,#3a1717);--blu:light-dark(#2b5bc4,#8fb0ff);--blubg:light-dark(#e9f0fe,#15224a);
+--ok:light-dark(#1d7a4a,#5fd29a);--warn:light-dark(#a35d00,#f3b04c);--acc:#ef5b3a;--gold:#e7a91a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--band);color:var(--bandink);padding-top:18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+h1 .r{color:#ff8a7e}h1 .b{color:#9bb8ff}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:center}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.lives{display:flex;gap:4px}.lives svg{width:22px;height:22px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:860px){.arena{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h3{font-size:22px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--blu);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--blu);border-color:var(--blu);color:#fff}
+button.b.rp{background:var(--red);border-color:var(--red);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+.muted{color:var(--soft);font-size:14px}
+/* intelligence */
+.intel{border-radius:16px;background:var(--redbg);border:2px dashed var(--red);padding:14px;display:grid;gap:10px}
+.intel .hood{display:flex;gap:12px;align-items:center}
+.intel .hood svg{width:150px;height:100px;flex:none}
+@media(max-width:520px){.intel .hood{flex-direction:column;align-items:start}}
+.q .qi{display:flex;gap:10px;align-items:center}.q .qi svg{width:24px;height:24px;flex:none;color:var(--red)}
+svg.ill{width:100%;height:auto;display:block}
+.atk{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+.atk .ill{width:120px;height:90px;background:var(--redbg);border-radius:16px;padding:6px}
+.verdict{grid-template-columns:56px minmax(0,1fr)!important;column-gap:12px}.verdict>svg{width:56px;height:56px;grid-row:span 3}.verdict>*:not(svg){grid-column:2}
+.phone{border-radius:30px;background:#1b1b24;padding:10px 8px 14px;max-width:420px;margin:auto;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.phone .sb{display:flex;justify-content:space-between;color:#fff;font-size:12px;font-weight:800;padding:2px 14px 6px}
+.phone .sb svg{width:40px;height:12px}
+.phone .dev{border:0;border-radius:20px}
+.lg{width:44px;height:33px}
+.pc .ill{width:100%;height:80px;background:var(--redbg);border-radius:10px}
+.clue{background:var(--card);border-radius:12px;padding:10px 12px;border-left:5px solid var(--red);font-weight:700}
+.qs{display:grid;gap:6px}
+.q{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:15px}
+.q:hover:not([aria-disabled=true]){border-color:var(--red)}
+.q[aria-disabled=true]{cursor:default}
+.q .ans{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px;padding:0 10px;border-radius:99px}
+.q .ans.si{background:var(--red);color:#fff}.q .ans.no{background:var(--line);color:var(--ink)}
+.q .cost{font-size:13px;font-weight:800;color:var(--soft)}
+/* defenses */
+.coins{display:flex;align-items:center;gap:8px;font-weight:800}
+.coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe38a,var(--gold));border:2px solid #b07d05;display:inline-block}
+.coin.off{background:var(--line);border-color:var(--line)}
+.defs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.def{all:unset;cursor:pointer;position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;align-items:start;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:96px}
+.def:hover:not([aria-disabled=true]){border-color:var(--blu)}
+.def>svg{width:44px;height:44px;background:var(--blubg);border-radius:12px;padding:3px}
+.def.on>svg{background:var(--card)}
+.def h4{align-self:center}
+.def h4{font-size:17px}
+.def p{margin:0;font-size:13px;color:var(--soft);grid-column:1/-1}
+.def .price{grid-column:1/-1;display:flex;gap:3px;align-items:center;font-size:12px;font-weight:800;color:var(--soft)}
+.def .price .coin{width:14px;height:14px;border-width:1px}
+.def.on{border-color:var(--blu);background:var(--blubg)}
+.def .tag{grid-column:1/-1;justify-self:start;font-size:12px;font-weight:800;background:var(--blu);color:#fff;padding:1px 10px;border-radius:99px}
+.def[aria-disabled=true]:not(.on){opacity:.5;cursor:default}
+.def.hit{outline:3px solid var(--ok);outline-offset:2px}
+.def.half{outline:3px dashed var(--warn);outline-offset:2px}
+/* attack reveal */
+.dev{border-radius:18px;border:2px solid var(--line);background:var(--bg);overflow:hidden}
+.dev .bar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);font-size:13px;font-weight:800;color:var(--soft)}
+.dev .bar svg{width:20px;height:20px}
+.dev .body{padding:14px;display:grid;gap:8px}
+.dev .from{font-size:14px}.dev .from b{font-weight:800}
+.dev .msg{background:var(--card);border-radius:14px;padding:10px 12px;border:1px solid var(--line)}
+.dev .bubble{background:var(--card);border-radius:18px 18px 18px 4px;padding:10px 14px;max-width:90%;border:1px solid var(--line)}
+.dev .fake{color:var(--blu);text-decoration:underline;font-weight:700;word-break:break-all}
+.verdict{border-radius:16px;padding:12px 14px;display:grid;gap:6px;border-left:8px solid var(--ok);background:var(--card);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.verdict.att{border-left-color:var(--warn)}.verdict.pas{border-left-color:var(--red)}
+.verdict h3{font-size:26px}
+.verdict.blo h3{color:var(--ok)}.verdict.att h3{color:var(--warn)}.verdict.pas h3{color:var(--red)}
+.opts{display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.opt:hover:not([aria-disabled=true]){border-color:var(--blu)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.ko{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.opt[aria-disabled=true]{cursor:default}
+/* intro & end */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero svg{width:100%;height:auto;max-height:320px}
+.hero ol{margin:0;padding-left:20px;display:grid;gap:6px}
+.big{font-family:"Baloo 2",sans-serif;font-size:60px;font-weight:800;line-height:1;color:var(--blu)}
+.stars{display:flex;gap:6px}.stars svg{width:40px;height:40px}
+.log{display:grid;gap:6px}
+.log div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.pill{font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;color:#fff;white-space:nowrap}
+.pill.blo{background:var(--ok)}.pill.att{background:var(--warn)}.pill.pas{background:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th:first-child,td:first-child{text-align:start;font-weight:700}
+thead th{font-size:12px;vertical-align:bottom}
+td.F{background:color-mix(in srgb,var(--ok) 22%,var(--card));font-weight:800;color:var(--ok)}
+td.A{background:color-mix(in srgb,var(--warn) 18%,var(--card));font-weight:800;color:var(--warn)}
+th.mine{background:var(--blubg);color:var(--blu)}
+.prose{max-width:800px}
+.prose h2{font-size:32px;margin:8px 0 12px}
+.prose h3{font-size:22px;margin:24px 0 8px}
+.prose li{margin-bottom:4px}
+/* carte da stampare */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.pc{border:2px solid var(--red);border-radius:14px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:6px;break-inside:avoid}
+.pc.d{border-color:var(--blu)}
+.pc .t{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;align-self:start;color:#fff;background:var(--red)}
+.pc.d .t{background:var(--blu)}
+.pc h3{font-size:20px}
+.pc p{margin:0;font-size:13px}
+.pc .ansg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:12px;border-top:1px dashed var(--line);padding-top:6px}
+.pc .ansg b{text-align:end}
+.pc svg{width:46px;height:46px}
+.print-only{display:none}
+@media print{
+  header,nav,.noprint{display:none!important}
+  body{background:#fff;color:#000;--card:#fff;--line:#bbb;--bg:#fff;--soft:#444;--red:#c9372c;--blu:#2b5bc4;--redbg:#fff;--blubg:#eef3ff;--ok:#1d7a4a;--warn:#a35d00;font-size:12px}
+  main{padding:0;max-width:none}
+  .sheet{grid-template-columns:repeat(3,1fr)}
+  .print-only{display:block}
+  .pbreak{break-before:page}
+  .scroll{overflow:visible}
+  table{font-size:10px}th,td{padding:3px 4px}
+}
+body.stampa section{display:block!important}
+body.stampa #gioca{display:none!important}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1><span class="r">Squadra rossa</span>, <span class="b">squadra blu</span></h1>
+      <div class="sub">MC-DIG-2-04 · Sicurezza digitale pratica e identità online · prototipo della meccanica “Attacco e difesa”</div>
+    </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#tabella" id="t-tabella">Chi ferma cosa</a>
+  </nav>
+</header>
+<main>
+  <div class="print-only" style="margin-bottom:10px"><h1 style="font-size:30px">Squadra rossa, squadra blu</h1><div>MC-DIG-2-04 · Sicurezza digitale pratica e identità online · regole, carte e tabella per la classe · ProfTecnologIA</div></div>
+  <section id="gioca"></section>
+  <section id="classe" hidden><div class="prose" id="rules"></div></section>
+  <section id="carte" hidden>
+    <div class="prose noprint"><h2>Le carte da stampare</h2><p>Dodici carte attacco per la squadra rossa e nove carte difesa per la squadra blu, più i gettoni. Stampatene un set per ogni coppia di squadre. La tabella “chi ferma cosa” va solo al docente che fa da arbitro.</p><p class="muted">Le stesse carte e le regole sono anche nel PDF da stampare che accompagna il gioco.</p></div>
+    <h2 class="print-only pbreak" style="font-size:22px;margin-bottom:8px">Carte attacco (squadra rossa)</h2>
+    <div class="sheet" id="sheetA"></div>
+    <h2 class="print-only pbreak" style="font-size:22px;margin-bottom:8px">Carte difesa (squadra blu) e gettoni</h2>
+    <div class="sheet" id="sheetD" style="margin-top:12px"></div>
+  </section>
+  <section id="tabella" hidden><div class="prose pbreak" style="max-width:none" id="tab"></div></section>
+</main>
+<script>
+{
+/* ===== CONTENUTI DELLA MC (il motore sotto è riusabile: per un'altra MC si cambiano G.difese, G.attacchi e le domande) ===== */
+const G={
+  mc:'MC-DIG-2-04',
+  round:8, vite:3,
+  gettoniIniziali:4, gettoniPerRound:1, costoDomanda:1,
+  /* quanti attacchi per livello nella partita da soli */
+  sequenza:[1,1,1,2,2,2,3,3],
+  punti:{blo:3,att:1,pas:0,segnale:1},
+  stelle:[10,18,26],
+  domande:[
+    {k:'msg',  t:'Arriva con un messaggio, un’email o una telefonata?'},
+    {k:'soldi',t:'Vuole soldi o i dati di pagamento?'},
+    {k:'cred', t:'Punta a una password o a un codice?'},
+    {k:'azione',t:'Ha bisogno che tu faccia qualcosa (cliccare, installare, rispondere)?'}
+  ],
+  difese:[
+    {id:'d2fa',  nome:'Verifica in due passaggi', costo:3, cosa:'Per entrare negli account serve anche un codice che arriva solo a te.', ic:'2fa'},
+    {id:'dpwd',  nome:'Gestore di password', costo:2, cosa:'Una password lunga e diversa per ogni account: le ricorda il gestore.', ic:'key'},
+    {id:'dagg',  nome:'Aggiornamenti automatici', costo:2, cosa:'Sistema, browser e app si aggiornano da soli e chiudono i punti deboli.', ic:'upd'},
+    {id:'dbak',  nome:'Backup automatico', costo:2, cosa:'Ogni giorno una copia dei file su un disco o un cloud separato.', ic:'bak'},
+    {id:'dmit',  nome:'Controllo mittente e link', costo:1, cosa:'Prima di cliccare guardi chi scrive davvero e dove porta il link.', ic:'eye'},
+    {id:'dver',  nome:'Verifica per un’altra via', costo:1, cosa:'Se qualcuno chiede codici, soldi o password, lo richiami o lo senti di persona.', ic:'call'},
+    {id:'dstore',nome:'App solo dagli store', costo:1, cosa:'Installi solo dagli store ufficiali e controlli i permessi che l’app chiede.', ic:'store'},
+    {id:'dpriv', nome:'Profilo privato', costo:1, cosa:'Solo gli amici vedono i post; scuola, indirizzo e numero restano fuori.', ic:'priv'},
+    {id:'dwifi', nome:'Rete sicura per i dati importanti', costo:1, cosa:'Sui Wi-Fi pubblici non fai accessi importanti: usi la rete del telefono.', ic:'wifi'}
+  ],
+  /* canale: email, sms, chat, call, web, wifi, fatto. ferma = difese che bloccano; attenua = difese che riducono il danno */
+  attacchi:[
+    {id:'phish', liv:1, nome:'L’account che scade', canale:'email',
+      da:'Segreteria Scuola &lt;avvisi@account-scuola-verifica.info&gt;', ogg:'URGENTE: account in chiusura',
+      testo:'Il tuo account scolastico verrà chiuso oggi. Accedi entro 2 ore da questo link per mantenerlo attivo.', link:'account-scuola-verifica.info/login',
+      indizio:'Si presenta come un ufficio che conosci e mette fretta.',
+      r:{msg:1,soldi:0,cred:1,azione:1},
+      ferma:['dmit','d2fa'], attenua:['dpwd'],
+      dom:'Qual era il segnale d’allarme?', segnale:'L’indirizzo del mittente non è quello della scuola', distr:['Il messaggio è scritto in italiano','Il messaggio arriva di mattina'],
+      perche:'Il link porta a una pagina falsa che ruba la password. Chi guarda il mittente vede che il dominio non è quello della scuola; con la verifica in due passaggi la password rubata da sola non basta.'},
+    {id:'pacco', liv:1, nome:'Il pacco in giacenza', canale:'sms',
+      da:'+39 351 000 0000', testo:'Il tuo pacco è in giacenza. Paga 1,99 € di spese di consegna entro oggi:', link:'bit.ly/pacco-giacenza',
+      indizio:'Chiede pochi soldi, così nessuno si insospettisce.',
+      r:{msg:1,soldi:1,cred:0,azione:1},
+      ferma:['dmit'], attenua:[],
+      dom:'Qual era il segnale d’allarme?', segnale:'Non aspettavi nessun pacco e il link è accorciato', distr:['Il messaggio è molto breve','La cifra è con i centesimi'],
+      perche:'Il link porta a un modulo che raccoglie i dati della carta. Nessun corriere chiede pagamenti con un SMS e un link accorciato: si controlla sul sito ufficiale scrivendo l’indirizzo a mano.'},
+    {id:'riuso', liv:1, nome:'La password riciclata', canale:'fatto',
+      testo:'Un sito di giochi dove eri iscritto è stato violato e le sue password sono finite in rete. Qualcuno prova la tua stessa email e password sui social.',
+      indizio:'Non ti scrive nessuno: usa qualcosa che hai già usato altrove.',
+      r:{msg:0,soldi:0,cred:1,azione:0},
+      ferma:['dpwd','d2fa'], attenua:[],
+      dom:'Che cosa ha reso possibile l’attacco?', segnale:'La stessa password usata su più siti', distr:['Il sito di giochi aveva molti iscritti','La password conteneva un numero'],
+      perche:'Una password rubata a un sito apre tutti gli account dove l’hai riusata. Con password diverse il danno resta su quel sito; con la verifica in due passaggi la password da sola non basta.'},
+    {id:'profilo', liv:1, nome:'Lo sconosciuto che sa tutto', canale:'chat',
+      da:'nuovo contatto', testo:'Ciao! Ci siamo visti all’allenamento di pallavolo in via Roma, giusto? Fai la 2B alla Manzoni. Mi mandi una tua foto?',
+      indizio:'Sa molte cose di te, ma non le ha rubate: le hai pubblicate tu.',
+      r:{msg:1,soldi:0,cred:0,azione:1},
+      ferma:['dpriv'], attenua:['dver'],
+      dom:'Qual era il segnale d’allarme?', segnale:'Uno sconosciuto conosce dettagli presi dai tuoi post', distr:['Il messaggio inizia con «Ciao»','Parla di uno sport'],
+      perche:'Scuola, sport e quartiere bastano per fingersi un conoscente e guadagnare fiducia. Con il profilo privato quelle informazioni non sono in vista; chi verifica di persona scopre che nessuno lo conosce.'},
+    {id:'app', liv:2, nome:'Le skin gratis', canale:'web',
+      da:'video con 2 milioni di visualizzazioni', testo:'«Skin rare gratis! L’app non è sullo store, scaricala da qui.» Appena installata chiede accesso a contatti, SMS e fotocamera.', link:'skin-gratis-download.app',
+      indizio:'Promette qualcosa gratis e non passa dai canali ufficiali.',
+      r:{msg:0,soldi:0,cred:0,azione:1},
+      ferma:['dstore'], attenua:['dagg'],
+      dom:'Qual era il segnale d’allarme?', segnale:'Un gioco che chiede di leggere SMS e contatti', distr:['L’app ha un’icona colorata','Il video ha molte visualizzazioni'],
+      perche:'Le app fuori dagli store non sono controllate e possono contenere malware. Un gioco non ha bisogno dei tuoi SMS: i permessi dicono che cosa vuole davvero un’app.'},
+    {id:'riscatto', liv:2, nome:'I compiti in ostaggio', canale:'email',
+      da:'prof.mario &lt;mario.compiti@mail-veloce.net&gt;', ogg:'compiti corretti', testo:'Ecco i compiti corretti, apri l’allegato.', link:'📎 compiti_corretti.zip',
+      indizio:'Vuole soldi in cambio di qualcosa che è tuo.',
+      r:{msg:1,soldi:1,cred:0,azione:1},
+      ferma:['dbak'], attenua:['dagg','dmit'],
+      dom:'Qual era il segnale d’allarme?', segnale:'Un allegato compresso da un indirizzo che non è della scuola', distr:['Il file si chiama «compiti»','Il messaggio è breve e gentile'],
+      perche:'Aperto l’allegato, un ransomware rende illeggibili i file e chiede un riscatto. Il backup non ferma l’attacco ma lo rende innocuo: ripristini i file e non paghi nessuno.'},
+    {id:'wifi', liv:2, nome:'Il Wi-Fi gratis in stazione', canale:'wifi',
+      da:'Reti disponibili', testo:'«Stazione_WiFi_FREE» · aperta. Per navigare accedi con il tuo profilo social.', link:'login.stazione-wifi-free.net',
+      indizio:'Ti aspetta in un luogo pubblico e offre qualcosa di comodo.',
+      r:{msg:0,soldi:0,cred:1,azione:1},
+      ferma:['dwifi'], attenua:['d2fa'],
+      dom:'Qual era il segnale d’allarme?', segnale:'Una rete gratuita che chiede la password di un social', distr:['La rete ha un nome lungo','In stazione c’è molta gente'],
+      perche:'Chiunque può creare una rete con un nome credibile e una pagina di accesso falsa. Sulle reti pubbliche niente accessi importanti: meglio la rete dati del telefono.'},
+    {id:'supporto', liv:2, nome:'L’assistenza che telefona', canale:'call',
+      da:'Assistenza Clienti', testo:'«Buongiorno, chiamo dall’assistenza del tuo operatore. Il tuo account è a rischio: dimmi la password, lo metto subito al sicuro io.»',
+      indizio:'Parla con voce gentile e sicura e sembra volerti aiutare.',
+      r:{msg:1,soldi:0,cred:1,azione:1},
+      ferma:['dver'], attenua:['d2fa'],
+      dom:'Qual era il segnale d’allarme?', segnale:'Un’assistenza vera non chiede mai la password', distr:['La telefonata arriva di pomeriggio','La voce è gentile'],
+      perche:'È ingegneria sociale: si sfrutta la fiducia invece di un difetto tecnico. Si riattacca e si richiama il numero ufficiale, scritto sul sito o sul contratto.'},
+    {id:'codice', liv:3, nome:'Il codice dell’amico', canale:'chat',
+      da:'Luca 🏀', testo:'Ehi, ti è arrivato un codice per SMS per sbaglio, era per me 😅 me lo giri? È urgente!',
+      indizio:'Usa il nome di una persona di cui ti fidi.',
+      r:{msg:1,soldi:0,cred:1,azione:1},
+      ferma:['dver'], attenua:[],
+      dom:'Qual era il segnale d’allarme?', segnale:'Un amico chiede un codice arrivato a te', distr:['Luca usa le emoji','Il messaggio arriva in chat'],
+      perche:'L’account di Luca è stato rubato e il codice serve a entrare nel TUO account. La verifica in due passaggi protegge solo se il codice resta tuo: una telefonata a Luca smaschera il trucco.'},
+    {id:'browser', liv:3, nome:'Il sito pirata', canale:'web',
+      da:'streaming-gratis-film.xyz', testo:'Guardi una partita su un sito di streaming pirata. Non clicchi niente di strano, ma il sito sfrutta un difetto di una vecchia versione del browser e installa un programma spia.', link:'streaming-gratis-film.xyz/live',
+      indizio:'Sfrutta un difetto già noto e già corretto da tempo.',
+      r:{msg:0,soldi:0,cred:0,azione:0},
+      ferma:['dagg'], attenua:[],
+      dom:'Che cosa lo ha reso possibile?', segnale:'Il browser non veniva aggiornato da mesi', distr:['La partita era in diretta','Il sito aveva molta pubblicità'],
+      perche:'Gli aggiornamenti chiudono i difetti già scoperti. Chi non aggiorna lascia aperta una porta che gli attaccanti conoscono bene.'},
+    {id:'clone', liv:3, nome:'Il registro clonato', canale:'email',
+      da:'Registro Elettronico &lt;noreply@scuola-registro.it&gt;', ogg:'Nuovo voto pubblicato', testo:'È stato pubblicato un nuovo voto. Accedi per visualizzarlo.', link:'scuola-registro.it/accedi',
+      indizio:'È fatto benissimo: logo giusto, nessun errore, pagina identica.',
+      r:{msg:1,soldi:0,cred:1,azione:1},
+      ferma:['d2fa'], attenua:['dmit','dpwd'],
+      dom:'Qual era il segnale d’allarme?', segnale:'Il nome del sito è quasi uguale al vero, con le parole invertite', distr:['Parla di un voto','Il logo è quello della scuola'],
+      perche:'Il vero registro è registro-scuola.it. Più l’attacco è credibile, più conta la difesa che funziona anche quando sbagli: con la verifica in due passaggi la password da sola non basta.'},
+    {id:'furto', liv:3, nome:'Lo zaino sparito', canale:'fatto',
+      testo:'In palestra ti rubano lo zaino con il tablet dentro. Ricerca di scienze, foto della gita e progetto di tecnologia erano solo lì.',
+      indizio:'Non passa da internet.',
+      r:{msg:0,soldi:0,cred:0,azione:0},
+      ferma:['dbak'], attenua:[],
+      dom:'Che cosa ti avrebbe salvato i file?', segnale:'Una copia dei file in un posto separato dal tablet', distr:['Uno zaino con il lucchetto','Un tablet più costoso'],
+      perche:'I dati valgono più del dispositivo. Con un backup separato il tablet si ricompra, i file si recuperano tutti.'}
+  ]
+};
+
+/* ===== MOTORE ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=Object.fromEntries(G.difese.map(d=>[d.id,d]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* ===== ILLUSTRAZIONI (pittogrammi disegnati in codice, viewBox 120×90) ===== */
+const R='var(--red)',B='var(--blu)',K='#1b1b24',Y='#f2c230',W='#fff',N='var(--soft)',SK='#f2c6a0';
+const hook=(x,y)=>`<path d="M${x} ${y-30}v22a7 7 0 1 1-14 0" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round"/><path d="M${x-14} ${y-8}l-4-6" stroke="${R}" stroke-width="4" stroke-linecap="round"/>`;
+const ILL={
+  phish:`<rect x="18" y="34" width="70" height="46" rx="6" fill="${W}" stroke="${B}" stroke-width="4"/><path d="M18 38l35 24 35-24" fill="none" stroke="${B}" stroke-width="4" stroke-linejoin="round"/><circle cx="92" cy="30" r="14" fill="${R}"/><text x="92" y="37" font-size="20" font-weight="800" text-anchor="middle" fill="${W}" font-family="Baloo 2,sans-serif">!</text><path d="M60 2v26" stroke="${N}" stroke-width="2"/>${hook(66,52)}`,
+  pacco:`<rect x="12" y="10" width="44" height="74" rx="8" fill="${K}"/><rect x="16" y="18" width="36" height="56" rx="3" fill="${W}"/><path d="M20 26h22a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H26l-6 5z" fill="${B}"/><path d="M70 40l22-10 22 10v30l-22 10-22-10z" fill="#c8915a"/><path d="M70 40l22 10 22-10M92 50v30" fill="none" stroke="#8d5f33" stroke-width="3"/><rect x="78" y="56" width="10" height="7" rx="1" fill="${R}"/><text x="99" y="30" font-size="16" font-weight="800" fill="${R}" font-family="Baloo 2,sans-serif">€?</text>`,
+  riuso:`<circle cx="36" cy="44" r="16" fill="none" stroke="${Y}" stroke-width="8"/><path d="M52 44h36M76 44v12M86 44v9" stroke="${Y}" stroke-width="8" stroke-linecap="round"/><path d="M32 76a38 38 0 0 0 56 0" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round"/><path d="M90 78l-2-10 10 4z" fill="${R}"/><path d="M88 16a38 38 0 0 0-56 0" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round"/><path d="M32 16l2 9-9-3z" fill="${R}"/>`,
+  profilo:`<rect x="8" y="12" width="74" height="66" rx="8" fill="${W}" stroke="${B}" stroke-width="4"/><circle cx="30" cy="34" r="10" fill="${SK}"/><path d="M16 60c2-10 26-10 28 0z" fill="${B}"/><path d="M52 28h22M52 38h18M52 48h22M16 68h58" stroke="${N}" stroke-width="4" stroke-linecap="round"/><circle cx="86" cy="52" r="16" fill="none" stroke="${R}" stroke-width="5"/><path d="M98 64l14 14" stroke="${R}" stroke-width="7" stroke-linecap="round"/><circle cx="86" cy="52" r="5" fill="${Y}"/>`,
+  app:`<rect x="34" y="4" width="50" height="82" rx="9" fill="${K}"/><rect x="38" y="12" width="42" height="64" rx="3" fill="${W}"/><rect x="46" y="34" width="26" height="22" fill="${R}"/><rect x="44" y="28" width="30" height="8" fill="${R}"/><path d="M59 28v28" stroke="${Y}" stroke-width="4"/><path d="M59 28c-8-10-14-2-6 0M59 28c8-10 14-2 6 0" fill="none" stroke="${Y}" stroke-width="3"/><g transform="translate(90 50)"><ellipse cx="0" cy="8" rx="9" ry="12" fill="${K}"/><circle cx="0" cy="-6" r="6" fill="${K}"/><path d="M-9 2h-8M9 2h8M-9 12h-8M9 12h8M-3-11l-4-6M3-11l4-6" stroke="${K}" stroke-width="3" stroke-linecap="round"/></g>`,
+  riscatto:`<path d="M10 24h30l8 8h48v48H10z" fill="${Y}"/><rect x="10" y="34" width="86" height="46" rx="4" fill="#f7d76a"/><rect x="40" y="46" width="28" height="24" rx="4" fill="${R}"/><path d="M46 46v-6a8 8 0 0 1 16 0v6" fill="none" stroke="${R}" stroke-width="5"/><circle cx="54" cy="58" r="4" fill="${W}"/><circle cx="104" cy="22" r="11" fill="${Y}" stroke="#b07d05" stroke-width="3"/><text x="104" y="27" font-size="14" font-weight="800" text-anchor="middle" fill="#8a5a00" font-family="Baloo 2,sans-serif">€</text><circle cx="96" cy="44" r="8" fill="${Y}" stroke="#b07d05" stroke-width="3"/>`,
+  wifi:`<path d="M14 36a64 64 0 0 1 92 0M28 50a44 44 0 0 1 64 0M42 64a24 24 0 0 1 36 0" fill="none" stroke="${B}" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="76" r="6" fill="${B}"/><path d="M100 46v20a8 8 0 1 1-16 0" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round"/><path d="M100 10v36" stroke="${N}" stroke-width="2"/><path d="M84 66l-5-6" stroke="${R}" stroke-width="4" stroke-linecap="round"/>`,
+  supporto:`<circle cx="44" cy="34" r="18" fill="${SK}"/><path d="M22 86c0-20 10-30 22-30s22 10 22 30z" fill="${B}"/><path d="M24 36a20 20 0 0 1 40 0" fill="none" stroke="${K}" stroke-width="5"/><rect x="18" y="32" width="9" height="14" rx="4" fill="${K}"/><path d="M62 44c0 8-6 10-14 10" fill="none" stroke="${K}" stroke-width="3"/><path d="M28 28h32l-2 8H30z" fill="${K}" opacity=".85"/><circle cx="37" cy="32" r="2.5" fill="${W}"/><circle cx="51" cy="32" r="2.5" fill="${W}"/><path d="M82 18c0-6 6-10 12-10h10c6 0 12 4 12 10v10c0 6-6 10-12 10h-4l-8 8v-8c-6 0-10-4-10-10z" fill="${R}"/><text x="99" y="32" font-size="18" font-weight="800" text-anchor="middle" fill="${W}" font-family="Baloo 2,sans-serif">***</text>`,
+  codice:`<path d="M6 14c0-5 4-8 9-8h52c5 0 9 3 9 8v20c0 5-4 8-9 8H26l-12 10V42c-5 0-8-3-8-8z" fill="${B}"/><text x="41" y="31" font-size="12" font-weight="800" text-anchor="middle" fill="${W}" font-family="Nunito Sans,sans-serif">me lo giri?</text><path d="M44 52c0-5 4-8 9-8h52c5 0 9 3 9 8v20c0 5-4 8-9 8H64l-12 8v-8c-5 0-8-3-8-8z" fill="${W}" stroke="${R}" stroke-width="3"/><text x="79" y="70" font-size="15" font-weight="800" text-anchor="middle" fill="${R}" font-family="Nunito Sans,sans-serif">482 915</text>`,
+  browser:`<rect x="8" y="10" width="104" height="72" rx="8" fill="${W}" stroke="${N}" stroke-width="4"/><path d="M8 26h104" stroke="${N}" stroke-width="4"/><circle cx="18" cy="18" r="3" fill="${R}"/><circle cx="28" cy="18" r="3" fill="${Y}"/><circle cx="38" cy="18" r="3" fill="var(--ok)"/><path d="M48 50l14 8-14 8z" fill="${N}"/><g transform="translate(86 56)"><ellipse cx="0" cy="6" rx="10" ry="13" fill="${R}"/><circle cx="0" cy="-9" r="6" fill="${R}"/><path d="M-10 0h-8M10 0h8M-10 10h-8M10 10h8M-3-14l-4-6M3-14l4-6" stroke="${R}" stroke-width="3" stroke-linecap="round"/></g><rect x="16" y="66" width="40" height="6" rx="3" fill="${Y}"/><text x="36" y="44" font-size="11" font-weight="800" text-anchor="middle" fill="${N}" font-family="Nunito Sans,sans-serif">v. 2019</text>`,
+  clone:`<rect x="4" y="16" width="54" height="64" rx="6" fill="${W}" stroke="${B}" stroke-width="4"/><rect x="62" y="16" width="54" height="64" rx="6" fill="${W}" stroke="${R}" stroke-width="4" stroke-dasharray="7 4"/>${[4,62].map(x=>`<circle cx="${x+27}" cy="36" r="9" fill="${B}"/><path d="M${x+12} 56h30M${x+12} 66h30" stroke="${N}" stroke-width="4" stroke-linecap="round"/>`).join('')}<path d="M74 6h30a4 4 0 0 1 4 4c0 6-6 10-12 10l-4-4-4 4c-6 0-12-4-12-10a4 4 0 0 1 4-4z" fill="${K}"/><circle cx="83" cy="11" r="2.5" fill="${W}"/><circle cx="96" cy="11" r="2.5" fill="${W}"/>`,
+  furto:`<path d="M28 30c0-14 64-14 64 0v48a6 6 0 0 1-6 6H34a6 6 0 0 1-6-6z" fill="${B}"/><path d="M44 18c0-12 32-12 32 0" fill="none" stroke="${B}" stroke-width="6"/><rect x="38" y="48" width="44" height="22" rx="4" fill="#173a8a"/><rect x="48" y="30" width="24" height="30" rx="3" fill="${K}" transform="rotate(-8 60 45)"/><rect x="51" y="34" width="18" height="22" rx="1" fill="#9bb8ff" transform="rotate(-8 60 45)"/><text x="104" y="40" font-size="40" font-weight="800" text-anchor="middle" fill="${R}" font-family="Baloo 2,sans-serif">?</text><path d="M6 60h14M2 70h18" stroke="${N}" stroke-width="4" stroke-linecap="round"/>`
+};
+const ill=(id,cls='')=>`<svg class="ill ${cls}" viewBox="0 0 120 90" aria-hidden="true">${ILL[id]||''}</svg>`;
+/* pittogrammi delle domande di indagine */
+const QIC={
+  msg:`<rect x="2" y="5" width="20" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M2 6l10 7 10-7" fill="none" stroke="currentColor" stroke-width="2.4"/>`,
+  soldi:`<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 8a5 5 0 1 0 0 8M6 11h7M6 14h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>`,
+  cred:`<circle cx="7" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 12h10M18 12v4M21 12v3" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`,
+  azione:`<path d="M9 21V7a2 2 0 0 1 4 0v6l5 1c2 .5 3 2 2.6 4L20 21z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M4 6l-2-2M5 2V0M9 3l1-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`
+};
+const scena=`<svg viewBox="0 0 150 100" aria-hidden="true"><rect x="0" y="78" width="150" height="6" rx="3" fill="#7d2a22" opacity=".35"/><path d="M58 14C40 14 30 28 30 46v34h56V46c0-18-10-32-28-32z" fill="${R}"/><ellipse cx="58" cy="48" rx="17" ry="19" fill="${K}"/><ellipse cx="51" cy="46" rx="4" ry="2.6" fill="#ffd8d4"/><ellipse cx="65" cy="46" rx="4" ry="2.6" fill="#ffd8d4"/><path d="M70 58l40 0 12-26H82z" fill="#2b2f3d"/><path d="M88 42l6 4-6 4M98 50h8" stroke="#7CFFB2" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M64 78h70" stroke="#2b2f3d" stroke-width="6" stroke-linecap="round"/><path d="M110 6c0-4 3-6 7-6h22c4 0 7 2 7 6v14c0 4-3 6-7 6h-14l-8 7v-7c-4 0-7-2-7-6z" fill="${W}" stroke="${R}" stroke-width="2.5"/><text x="128" y="20" font-size="16" font-weight="800" text-anchor="middle" fill="${R}" font-family="Baloo 2,sans-serif">?</text></svg>`;
+const scudo=(ok)=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4l22 8v16c0 14-10 23-22 28C18 51 8 42 8 28V12z" fill="${ok==='pas'?R:ok==='att'?'var(--warn)':'var(--ok)'}"/>${ok==='blo'?'<path d="M20 30l7 7 13-14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>':ok==='att'?'<path d="M30 14l-4 12 7 4-5 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>':'<path d="M22 22l16 16M38 22L22 38" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'}</svg>`;
+
+const ICON={
+  '2fa':`<rect x="12" y="6" width="22" height="36" rx="4" fill="var(--blu)"/><rect x="15" y="11" width="16" height="22" rx="2" fill="#fff"/><text x="23" y="27" font-size="9" font-weight="800" text-anchor="middle" font-family="Nunito Sans,sans-serif" fill="var(--blu)">123</text><circle cx="35" cy="34" r="9" fill="var(--ok)"/><path d="M31 34l3 3 5-6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  key:`<circle cx="15" cy="22" r="9" fill="none" stroke="var(--blu)" stroke-width="5"/><path d="M23 22h18M35 22v7M40 22v5" stroke="var(--blu)" stroke-width="5" stroke-linecap="round"/>`,
+  upd:`<path d="M36 16a14 14 0 1 0 3 12" fill="none" stroke="var(--blu)" stroke-width="5" stroke-linecap="round"/><path d="M30 8l8 8-10 3z" fill="var(--blu)"/>`,
+  bak:`<rect x="6" y="10" width="20" height="26" rx="3" fill="var(--blubg)" stroke="var(--blu)" stroke-width="3"/><rect x="18" y="16" width="20" height="26" rx="3" fill="var(--blu)"/><path d="M24 30h8M28 26v8" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+  eye:`<path d="M4 22c8-12 30-12 38 0-8 12-30 12-38 0z" fill="var(--blubg)" stroke="var(--blu)" stroke-width="3"/><circle cx="23" cy="22" r="7" fill="var(--blu)"/><circle cx="25" cy="20" r="2" fill="#fff"/>`,
+  call:`<path d="M12 6l7 8-4 5c3 6 7 10 13 13l5-4 8 7-5 6C22 40 6 24 6 12z" fill="var(--blu)"/>`,
+  store:`<path d="M8 16h30l-3 24H11z" fill="var(--blu)"/><path d="M16 16a7 7 0 0 1 14 0" fill="none" stroke="var(--blu)" stroke-width="3"/><path d="M17 28l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  priv:`<rect x="10" y="20" width="26" height="20" rx="4" fill="var(--blu)"/><path d="M16 20v-6a7 7 0 0 1 14 0v6" fill="none" stroke="var(--blu)" stroke-width="4"/><circle cx="23" cy="30" r="3" fill="#fff"/>`,
+  wifi:`<path d="M6 18a24 24 0 0 1 34 0M11 24a16 16 0 0 1 24 0M16 30a8 8 0 0 1 14 0" fill="none" stroke="var(--blu)" stroke-width="4" stroke-linecap="round"/><circle cx="23" cy="36" r="3.5" fill="var(--blu)"/>`
+};
+const icon=k=>`<svg viewBox="0 0 46 46" aria-hidden="true">${ICON[k]}</svg>`;
+const CH={email:['Email',`<rect x="2" y="5" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 6l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2"/>`],
+  sms:['SMS',`<path d="M3 4h14v9H8l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="2"/>`],
+  chat:['Chat',`<path d="M3 4h14v9H8l-4 3v-3H3z" fill="currentColor"/>`],
+  call:['Telefonata in arrivo',`<path d="M5 2l3 4-2 2c1 3 3 5 6 6l2-2 4 3-2 3C9 18 2 11 2 4z" fill="currentColor"/>`],
+  web:['Browser',`<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h14M10 3c-3 4-3 10 0 14M10 3c3 4 3 10 0 14" fill="none" stroke="currentColor" stroke-width="1.5"/>`],
+  wifi:['Impostazioni Wi-Fi',`<path d="M2 8a11 11 0 0 1 16 0M5 11a7 7 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="15" r="2" fill="currentColor"/>`],
+  fatto:['Cosa succede',`<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 5v6" stroke="currentColor" stroke-width="2.5"/><circle cx="10" cy="14.5" r="1.4" fill="currentColor"/>`]};
+const heart=f=>`<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${f?'#ff6b5e':'none'}" stroke="#ff6b5e" stroke-width="2"/></svg>`;
+const star=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" fill="${f?'var(--gold)':'none'}" stroke="var(--gold)" stroke-width="1.6"/></svg>`;
+const coins=(n,off=0)=>Array.from({length:n},(_,i)=>`<span class="coin${i>=n-off?' off':''}"></span>`).join('');
+const hood=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C18 4 10 16 10 30v26h44V30C54 16 46 4 32 4z" fill="var(--red)"/><ellipse cx="32" cy="34" rx="14" ry="15" fill="#1b1b24"/><ellipse cx="26" cy="32" rx="3.5" ry="2.4" fill="#ffd8d4"/><ellipse cx="38" cy="32" rx="3.5" ry="2.4" fill="#ffd8d4"/></svg>`;
+
+let S;
+function nuovaPartita(){
+  const pool=l=>shuffle(G.attacchi.filter(a=>a.liv===l));
+  const p={1:pool(1),2:pool(2),3:pool(3)};
+  S={r:0,punti:0,gettoni:0,vite:G.vite,dif:new Set(),seq:G.sequenza.map(l=>p[l].pop()),fase:'intro',chieste:{},log:[]};
+}
+function stats(){
+  if(!S||S.fase==='intro'){$('#stats').innerHTML='';return}
+  $('#stats').innerHTML=`<div>Round<b>${Math.min(S.r+1,G.round)}/${G.round}</b></div><div>Punti<b>${S.punti}</b></div><div>Gettoni<b>${S.gettoni}</b></div><div class="lives" aria-label="${S.vite} vite">${Array.from({length:G.vite},(_,i)=>heart(i<S.vite)).join('')}</div>`;
+}
+const att=()=>S.seq[S.r];
+function esito(a){return a.ferma.some(d=>S.dif.has(d))?'blo':a.attenua.some(d=>S.dif.has(d))?'att':'pas'}
+const NOMI={blo:'Attacco bloccato',att:'Danno ridotto',pas:'Attacco riuscito'};
+
+function intro(){
+  $('#gioca').innerHTML=`<div class="panel"><div class="hero"><div>
+    <div class="kick">Sei la squadra blu</div>
+    <h2 style="font-size:34px;margin:4px 0 10px">Difendi la tua vita digitale</h2>
+    <p>Account della scuola, social, telefono, file dei compiti. La squadra rossa prepara ${G.round} attacchi, sempre più credibili. Tu non sai quale arriva: devi scegliere le difese prima.</p>
+    <ol>
+      <li>Leggi l’indizio sull’attacco in arrivo. Se vuoi, fai una domanda di indagine: costa ${G.costoDomanda} gettone.</li>
+      <li>Compra le difese con i gettoni. Quelle che compri restano attive per tutta la partita. Parti con ${G.gettoniIniziali} gettoni e a ogni round ne ricevi ${G.gettoniPerRound===1?'uno':G.gettoniPerRound}: non bastano per tutte.</li>
+      <li>Arriva l’attacco: bloccato vale ${G.punti.blo} punti, danno ridotto ${G.punti.att}, attacco riuscito costa un cuore.</li>
+      <li>Trova il segnale d’allarme: +${G.punti.segnale} punto.</li>
+    </ol>
+    <div class="row" style="margin-top:14px"><button class="b p" id="go">Inizia la partita</button><span class="muted">${G.round} round · circa 15 minuti</span></div>
+  </div>
+  <svg viewBox="0 0 320 240" aria-hidden="true">
+    <rect x="0" y="0" width="320" height="240" rx="22" fill="var(--bg)"/>
+    <path d="M160 26l92 34v54c0 58-40 92-92 108-52-16-92-50-92-108V60z" fill="var(--blu)"/>
+    <path d="M160 46l72 26v42c0 46-30 72-72 86z" fill="#fff" opacity=".18"/>
+    <rect x="128" y="96" width="64" height="52" rx="8" fill="#fff"/><path d="M140 96V82a20 20 0 0 1 40 0v14" fill="none" stroke="#fff" stroke-width="10"/><circle cx="160" cy="118" r="7" fill="var(--blu)"/><rect x="157" y="118" width="6" height="16" rx="3" fill="var(--blu)"/>
+    <g transform="translate(18 150)"><path d="M28 0C14 0 6 12 6 26v26h44V26C50 12 42 0 28 0z" fill="var(--red)"/><ellipse cx="28" cy="30" rx="13" ry="14" fill="#1b1b24"/><ellipse cx="23" cy="28" rx="3" ry="2" fill="#ffd8d4"/><ellipse cx="33" cy="28" rx="3" ry="2" fill="#ffd8d4"/></g>
+    <path d="M76 170l40-20" stroke="var(--red)" stroke-width="4" stroke-dasharray="6 6"/><path d="M262 60l30-16M262 110l36 0M258 160l32 14" stroke="var(--red)" stroke-width="4" stroke-dasharray="6 6"/>
+  </svg></div></div>`;
+  $('#go').onclick=()=>{S.fase='intel';S.r=0;S.gettoni=G.gettoniIniziali;stats();round()};
+}
+
+function defList(locked){
+  return `<div class="defs">${G.difese.map(d=>{
+    const on=S.dif.has(d.id),can=!on&&!locked&&S.gettoni>=d.costo;
+    const a=locked?att():null;
+    const cl=on?(locked&&a.ferma.includes(d.id)?' hit':locked&&a.attenua.includes(d.id)?' half':''):'';
+    return `<button class="def${on?' on':''}${cl}" data-d="${d.id}" ${(!can&&!on)||locked||on?'aria-disabled="true"':''} aria-label="${esc(d.nome)}, costo ${d.costo} gettoni${on?', attiva':''}">
+      ${icon(d.ic)}<h4>${d.nome}</h4><p>${d.cosa}</p>${on?'<span class="tag">Attiva</span>':`<span class="price" aria-hidden="true">${coins(d.costo)} costo ${d.costo}</span>`}</button>`}).join('')}</div>`;
+}
+
+function round(){
+  S.fase='intel';const a=att();S.chieste={};
+  render();
+}
+function render(){
+  stats();
+  const a=att();
+  const qs=G.domande.map(q=>{const k=S.chieste[q.k];const ok=k===undefined&&S.gettoni>=G.costoDomanda;
+    return `<button class="q" data-q="${q.k}" ${k!==undefined||!ok?'aria-disabled="true"':''}><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true">${QIC[q.k]}</svg><span>${q.t}</span></span>${k===undefined?`<span class="cost">${G.costoDomanda} gettone</span>`:`<span class="ans ${k?'si':'no'}">${k?'SÌ':'NO'}</span>`}</button>`}).join('');
+  $('#gioca').innerHTML=`<div class="arena">
+    <div class="panel">
+      <div class="kick">Round ${S.r+1} di ${G.round} · livello ${a.liv}</div>
+      <h3>Rapporto di intelligence</h3>
+      <div class="intel"><div class="hood">${scena}<div><div class="kick" style="color:var(--red)">La squadra rossa sta preparando un attacco</div><div class="clue">${a.indizio}</div></div></div>
+        <div class="kick">Domande di indagine (risposta sì o no)</div><div class="qs">${qs}</div></div>
+      <p class="muted">Ogni domanda costa ${G.costoDomanda} gettone: meno gettoni per le difese, più informazioni sull’attacco.</p>
+    </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between"><h3>Le tue difese</h3><div class="coins">${coins(Math.min(S.gettoni,12))}<span>${S.gettoni} ${S.gettoni===1?'gettone':'gettoni'}</span></div></div>
+      <p class="muted" style="margin:0">Tocca una difesa per comprarla. Resta attiva fino alla fine.</p>
+      ${defList(false)}
+      <div class="row"><button class="b rp" id="attacca">Aspetta l’attacco</button><span class="muted">I gettoni che non spendi restano per il round dopo.</span></div>
+    </div></div>`;
+  document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled'))return;const k=b.dataset.q;S.gettoni-=G.costoDomanda;S.chieste[k]=!!a.r[k];render();document.querySelector(`.q[data-q="${k}"]`).focus()});
+  document.querySelectorAll('.def').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled'))return;const d=D[b.dataset.d];S.gettoni-=d.costo;S.dif.add(d.id);render();document.querySelector(`.def[data-d="${d.id}"]`).focus()});
+  $('#attacca').onclick=rivela;
+}
+
+function device(a){
+  const [lab,ic]=CH[a.canale];
+  let body;
+  if(a.canale==='email')body=`<div class="from">Da: <b>${a.da}</b></div><div class="from">Oggetto: <b>${a.ogg}</b></div><div class="msg">${a.testo}<br><span class="fake">${a.link}</span></div>`;
+  else if(a.canale==='sms'||a.canale==='chat')body=`<div class="from"><b>${a.da}</b></div><div class="bubble">${a.testo}${a.link?` <span class="fake">${a.link}</span>`:''}</div>`;
+  else if(a.canale==='call')body=`<div class="from"><b>${a.da}</b> · numero sconosciuto</div><div class="msg">${a.testo}</div>`;
+  else if(a.canale==='web'||a.canale==='wifi')body=`<div class="from"><b>${a.da}</b></div><div class="msg">${a.testo}${a.link?`<br><span class="fake">${a.link}</span>`:''}</div>`;
+  else body=`<div class="msg">${a.testo}</div>`;
+  const dev=`<div class="dev"><div class="bar"><svg viewBox="0 0 20 20">${ic}</svg>${lab}</div><div class="body">${body}</div></div>`;
+  if(a.canale==='fatto')return dev;
+  return `<div class="phone"><div class="sb"><span>16:42</span><svg viewBox="0 0 40 12"><path d="M1 11h3V8H1zM6 11h3V5H6zM11 11h3V2h-3z" fill="#fff"/><rect x="20" y="1" width="17" height="10" rx="2" fill="none" stroke="#fff" stroke-width="1.5"/><rect x="22" y="3" width="11" height="6" fill="#fff"/></svg></div>${dev}</div>`;
+}
+
+function rivela(){
+  const a=att();const e=esito(a);S.fase='reveal';
+  S.punti+=G.punti[e];if(e==='pas')S.vite--;
+  const by=e==='blo'?a.ferma.filter(d=>S.dif.has(d)):e==='att'?a.attenua.filter(d=>S.dif.has(d)):[];
+  const would=a.ferma.map(d=>D[d].nome);
+  S.log.push({a,e,by,seg:null});
+  const nomi=l=>l.map(d=>`«${D[d]?D[d].nome:d}»`).join(' e ');
+  const testo=e==='blo'?`Ti ha salvato ${nomi(by)}.`:e==='att'?`${nomi(by)} ha limitato il danno. Lo avrebbe fermato ${nomi(a.ferma)}.`:`Nessuna delle tue difese serviva. Lo avrebbe fermato ${nomi(a.ferma)}.`;
+  const opts=shuffle([a.segnale,...a.distr]);
+  stats();
+  $('#gioca').innerHTML=`<div class="arena">
+    <div class="panel">
+      <div class="kick">Round ${S.r+1} · l’attacco</div>
+      <div class="atk">${ill(a.id)}<div><h3 style="color:var(--red)">${a.nome}</h3><div class="muted">Livello ${a.liv} · ${CH[a.canale][0]}</div></div></div>
+      ${device(a)}
+      <div class="verdict ${e}" role="status">${scudo(e)}<h3>${NOMI[e]} <span style="font-size:18px">+${G.punti[e]} punti${e==='pas'?' · −1 cuore':''}</span></h3><div><b>${testo}</b></div><div>${a.perche}</div></div>
+    </div>
+    <div class="panel">
+      <h3>${a.dom}</h3>
+      <div class="opts" id="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
+      <div id="after"></div>
+      <div class="kick" style="margin-top:6px">Le tue difese in questo round</div>
+      ${defList(true)}
+      <p class="muted" style="margin:0">Bordo verde: la difesa ha fermato l’attacco. Tratteggio arancione: ha ridotto il danno.</p>
+    </div></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(b.getAttribute('aria-disabled'))return;
+    const ok=opts[+b.dataset.i]===a.segnale;S.log[S.log.length-1].seg=ok;if(ok)S.punti+=G.punti.segnale;stats();
+    document.querySelectorAll('.opt').forEach(x=>{x.setAttribute('aria-disabled','true');if(opts[+x.dataset.i]===a.segnale)x.classList.add('ok');else if(x===b)x.classList.add('ko')});
+    const fine=S.vite<=0||S.r+1>=G.round;
+    $('#after').innerHTML=`<p style="margin:4px 0"><b>${ok?'Giusto, +1 punto.':'Non era questo.'}</b> ${ok?'':`Il segnale era: ${a.segnale.toLowerCase()}.`}</p><button class="b p" id="next">${fine?'Vedi il risultato':'Prossimo round'}</button>`;
+    $('#next').focus();
+    $('#next').onclick=()=>{if(fine){S.fase='end';fineGioco()}else{S.r++;S.gettoni+=G.gettoniPerRound;round()}};
+  });
+  document.querySelector('.opt').focus();
+}
+
+function matrice(lista,evid){
+  return `<div class="scroll"><table><thead><tr><th>Attacco</th>${G.difese.map(d=>`<th class="${evid&&evid.has(d.id)?'mine':''}">${d.nome}</th>`).join('')}</tr></thead><tbody>${lista.map(a=>`<tr><td>${a.nome}</td>${G.difese.map(d=>a.ferma.includes(d.id)?'<td class="F">F</td>':a.attenua.includes(d.id)?'<td class="A">A</td>':'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function fineGioco(){
+  stats();
+  const n=G.stelle.filter(s=>S.punti>=s).length;
+  const max=G.round*(G.punti.blo+G.punti.segnale);
+  const nb=S.log.filter(l=>l.e==='blo').length;
+  /* piano: difese non comprate che fermano più attacchi del mazzo intero */
+  const conta=d=>G.attacchi.filter(a=>a.ferma.includes(d.id)).length;
+  const mancanti=G.difese.filter(d=>!S.dif.has(d.id)).sort((x,y)=>conta(y)-conta(x)||x.costo-y.costo).slice(0,3);
+  const morto=S.vite<=0;
+  $('#gioca').innerHTML=`<div class="panel"><div class="hero" style="align-items:start"><div>
+    <div class="kick">${morto?'Il tuo profilo è stato violato':'Partita finita'}</div>
+    <div class="row" style="gap:16px;margin:6px 0"><div class="big">${S.punti}<span style="font-size:24px;color:var(--soft)"> / ${max}</span></div><div class="stars" aria-label="${n} stelle su 3">${[0,1,2].map(i=>star(i<n)).join('')}</div></div>
+    <p>Hai bloccato <b>${nb}</b> attacchi su ${S.log.length} e riconosciuto <b>${S.log.filter(l=>l.seg).length}</b> segnali d’allarme.${morto?' Tre attacchi riusciti: la squadra rossa ha preso il controllo dei tuoi account.':''}</p>
+    <div class="log">${S.log.map((l,i)=>`<div><span class="row" style="flex-wrap:nowrap">${ill(l.a.id,'lg')}<span class="pill ${l.e}">${NOMI[l.e]}</span></span><span>${i+1}. ${l.a.nome}${l.by.length?` <span class="muted">· ${l.by.map(d=>D[d].nome).join(', ')}</span>`:''}</span><span>${l.seg?'✓ segnale':''}</span></div>`).join('')}</div>
+  </div><div>
+    <h3 style="font-size:24px;margin-bottom:6px">Il tuo piano in 3 azioni</h3>
+    ${mancanti.length?`<p class="muted" style="margin-top:0">Le difese che non avevi e che nel mazzo completo fermano più attacchi:</p><ol>${mancanti.map(d=>`<li><b>${d.nome}</b>: ${d.cosa}</li>`).join('')}</ol>`:'<p>Avevi tutte le difese. Ora controlla quali hai davvero attive sui tuoi account.</p>'}
+    <p><b>Compito di realtà.</b> Fai lo stesso controllo sui tuoi account veri: password diverse e robuste? Verifica in due passaggi attiva? Backup? Scrivi un piano di tre azioni da fare entro una settimana.</p>
+    <div class="row"><button class="b p" id="again">Gioca ancora</button><a class="b" href="#tabella" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;color:var(--ink);border:2px solid var(--blu);border-radius:12px;padding:8px 16px">Vedi chi ferma cosa</a></div>
+  </div></div>
+  <h3 style="font-size:22px;margin-top:6px">Chi ferma cosa, negli attacchi che hai incontrato</h3>
+  ${matrice(S.log.map(l=>l.a),S.dif)}
+  <p class="muted" style="margin:0">F = ferma l’attacco · A = riduce il danno · in azzurro le difese che avevi.</p></div>`;
+  $('#again').onclick=()=>{nuovaPartita();intro();stats()};
+}
+
+/* ===== versione per la classe ===== */
+function regole(){
+  $('#rules').innerHTML=`<h2>In classe: due squadre, ruoli che si invertono</h2>
+  <p>Due squadre da 3-5 studenti per ogni set di carte: la <b style="color:var(--red)">squadra rossa</b> attacca, la <b style="color:var(--blu)">squadra blu</b> difende. Il docente fa da arbitro con la tabella “chi ferma cosa”. Dopo 3 round i ruoli si invertono. Durata: 45-60 minuti.</p>
+  <h3>Che cosa serve</h3><ul><li>Un set di carte per ogni coppia di squadre: 12 carte attacco (rosse), 9 carte difesa (blu) e i gettoni.</li><li>La tabella “chi ferma cosa” per il docente.</li><li>Un foglio per segnare i punti.</li></ul>
+  <h3>Preparazione</h3><ul><li>La squadra rossa mescola le carte attacco divise per livello: si gioca con le carte di livello 1 nel primo round, poi 2, poi 3.</li><li>La squadra blu mette le 9 carte difesa scoperte sul banco e riceve 3 gettoni.</li></ul>
+  <h3>Un round</h3><ol>
+    <li><b>Scelta dell’attacco.</b> La rossa pesca 3 carte del livello del round e ne sceglie una in segreto. Legge ad alta voce solo l’<i>indizio</i>.</li>
+    <li><b>Indagine.</b> La blu può fare fino a 2 domande tra le quattro stampate sulle carte, pagando 1 gettone ciascuna. La rossa risponde solo sì o no, leggendo la risposta sulla carta.</li>
+    <li><b>Difese.</b> La blu compra difese con i gettoni (il costo è sulla carta). Le difese comprate restano davanti alla squadra fino al cambio dei ruoli.</li>
+    <li><b>Attacco.</b> La rossa legge lo scenario completo. Il docente controlla la tabella: <b>F</b> = bloccato, <b>A</b> = danno ridotto, casella vuota = attacco riuscito.</li>
+    <li><b>Segnale d’allarme.</b> La blu ha 30 secondi per dire il segnale che avrebbe dovuto insospettire. Se coincide con quello della carta, o il docente lo accetta, +1 punto.</li>
+    <li>La blu riceve 2 gettoni per il round successivo.</li></ol>
+  <h3>Punti</h3><ul><li>Bloccato: 3 punti alla blu. Danno ridotto: 1 punto a ciascuna squadra. Attacco riuscito: 3 punti alla rossa.</li><li>Segnale d’allarme riconosciuto: 1 punto alla blu.</li><li>Dopo 3 round i ruoli si invertono: la nuova squadra blu riparte da 3 gettoni e nessuna difesa. Vince chi ha più punti dopo 6 round.</li></ul>
+  <h3>Regola di sicurezza</h3><p>Gli attacchi sono scenari descritti, senza tecniche operative. La squadra rossa non scrive messaggi truffa veri e non li manda a nessuno: legge la carta.</p>
+  <h3>Domande per il debriefing</h3><ul><li>Quale difesa ha fermato più attacchi? E quale è costata di più rispetto a quanto ha protetto?</li><li>Perché la verifica in due passaggi non basta contro «Il codice dell’amico»?</li><li>Che cosa hanno in comune gli attacchi che non chiedono nessun clic?</li><li>Da attaccanti, che cosa avete capito di come ci si difende?</li></ul>`;
+}
+function carte(){
+  const dn={msg:'Messaggio, email o telefonata?',soldi:'Vuole soldi?',cred:'Password o codice?',azione:'Serve una tua azione?'};
+  $('#sheetA').innerHTML=G.attacchi.map(a=>`<div class="pc"><span class="t">Attacco · livello ${a.liv}</span>${ill(a.id)}<h3>${a.nome}</h3>
+    <p><b>Indizio (da leggere):</b> ${a.indizio}</p><p><b>Scenario (si legge dopo le difese):</b> ${a.testo}${a.link?` <i>${a.link}</i>`:''}</p>
+    <div class="ansg">${G.domande.map(q=>`<span>${dn[q.k]}</span><b>${a.r[q.k]?'SÌ':'NO'}</b>`).join('')}</div>
+    <p style="border-top:1px dashed var(--line);padding-top:6px"><b>Segnale:</b> ${a.segnale}</p></div>`).join('');
+  $('#sheetD').innerHTML=G.difese.map(d=>`<div class="pc d"><span class="t">Difesa · costo ${d.costo}</span><div class="row" style="flex-wrap:nowrap">${icon(d.ic)}<h3>${d.nome}</h3></div><p>${d.cosa}</p><div style="display:flex;gap:4px">${coins(d.costo)}</div></div>`).join('')+
+  `<div class="pc d" style="grid-column:1/-1"><span class="t">Gettoni da ritagliare</span><div style="display:flex;flex-wrap:wrap;gap:10px">${Array.from({length:24},()=>'<span class="coin" style="width:34px;height:34px"></span>').join('')}</div></div>`;
+}
+function tabella(){
+  $('#tab').innerHTML=`<div class="prose"><h2>Chi ferma cosa</h2><p>La tabella dell’arbitro. <b>F</b>: la difesa blocca l’attacco. <b>A</b>: la difesa riduce il danno ma non lo blocca. Nessuna difesa ferma tutto, e una sola, la più costosa, ferma più di due attacchi.</p></div>
+  ${matrice(G.attacchi)}
+  <div class="prose"><h3>Perché</h3><ul>${G.attacchi.map(a=>`<li><b>${a.nome}</b>: ${a.perche}</li>`).join('')}</ul></div>`;
+}
+
+/* ===== navigazione ===== */
+const TABS=['gioca','classe','carte','tabella'];
+function show(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';
+  TABS.forEach(x=>{$('#'+x).hidden=x!==t;const a=$('#t-'+x);if(x===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+addEventListener('hashchange',show);
+regole();carte();tabella();nuovaPartita();intro();show();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+}
+</script>
+</body>
+</html>

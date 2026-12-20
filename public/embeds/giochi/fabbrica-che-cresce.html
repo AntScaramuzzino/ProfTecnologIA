@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · La fabbrica che cresce (MC-SIS-3-01). Sorgente: index.src.html + engine.js → build.py → index.html -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La fabbrica che cresce</title>
+<meta name="claude:search" content="Gioco didattico sui processi produttivi per la scuola media (MC-SIS-3-01). Meccanica Motore produttivo: una fabbrica di biciclette con quattro stazioni in linea (telaio, verniciatura, montaggio, imballaggio). Si assumono operai, si automatizzano stazioni, si aprono il controllo qualità e i pannelli solari. La produzione la decide la stazione più lenta, il collo di bottiglia. Dieci turni, tre livelli, tre bilanci: produzione, conti, impatto ambientale. Regole e plancia da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f1,#0f1311);--ink:light-dark(#1a1f1c,#e9ede9);--soft:light-dark(#56615b,#a7b2ab);
+--band:light-dark(#253a35,#17241f);--bandink:#fff;--card:light-dark(#fff,#18201c);--line:light-dark(#d7ddd8,#2d3a34);
+--acc:light-dark(#e2672b,#ff9a5c);--acc2:light-dark(#1f7a6c,#5fcfb9);--accbg:light-dark(#fff0e6,#3a2316);
+--ok:light-dark(#1d7a4a,#5fd29a);--warn:light-dark(#a35d00,#f3b04c);--bad:light-dark(#c3372c,#ff7a6e);--gold:#e7a91a;
+--st0:#3e7cc9;--st1:#c94f8a;--st2:#e2672b;--stqc:#1f7a6c;--st3:#7a6bc9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:var(--band);color:var(--bandink);padding-top:18px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:center;flex-wrap:wrap}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h3{font-size:22px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc2);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b:disabled{opacity:.45;cursor:default}
+/* linea */
+.line{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:4px 2px 8px}
+.st{flex:1 1 0;min-width:128px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
+.st .nm{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px;line-height:1.05}
+.st .bar{height:6px;border-radius:99px;margin:-10px -10px 4px;border-radius:14px 14px 0 0;height:8px}
+.st .crew{display:flex;flex-wrap:wrap;gap:2px;min-height:30px;align-items:end}
+.st .crew svg{width:22px;height:30px}
+.st .cap{font-weight:800;font-size:15px}
+.st .cap b{font-family:"Baloo 2",sans-serif;font-size:26px}
+.st .made{font-size:13px;color:var(--soft)}
+.st.collo{border-color:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 25%,transparent)}
+.st .flag{position:absolute;top:-11px;right:8px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;padding:1px 8px;border-radius:99px}
+.q{flex:0 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;color:var(--soft)}
+.q svg{width:56px;height:56px}
+.q .n{font-family:"Baloo 2",sans-serif;font-size:18px;color:var(--ink)}
+.q.hot .n{color:var(--bad)}
+.store{flex:0 0 120px;border-radius:16px;border:2px dashed var(--acc2);padding:10px;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center}
+.store b{font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1}
+.st .mac{width:60px;height:44px;display:block;background:var(--card);border-radius:10px;padding:2px 4px}
+.belt{height:12px;margin:4px -10px -10px;border-radius:0 0 14px 14px;background:repeating-linear-gradient(90deg,#4a535d 0 10px,#636d78 10px 20px);border-top:2px solid #2f363e}
+.q .belt{width:100%;margin:6px 0 0;border-radius:3px}
+.act{grid-template-columns:34px minmax(0,1fr)!important;column-gap:8px}.act>svg{width:30px;height:30px;grid-row:span 3;color:var(--acc2);align-self:center}.act>span{grid-column:2}
+.ev{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 12px;align-items:center}.ev>svg{width:44px;height:44px;color:var(--acc);grid-row:span 3}
+.meter .lab span:first-child{display:inline-flex;gap:6px;align-items:center}.meter .lab svg{width:20px;height:20px;color:var(--acc2)}
+.pc .pic{width:56px;height:56px;color:var(--acc2)}.pc.e .pic{color:var(--acc)}
+@media(max-width:700px){.line{flex-direction:column;overflow:visible}.st{flex:none}.q{flex:none;flex-direction:row;gap:8px;height:44px}.q svg{width:40px;height:40px}.store{flex:none;flex-direction:row;gap:10px}}
+.mob-go{display:none}@media(max-width:900px){.mob-go{display:block;width:100%}}
+/* griglia di gioco */
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.acts{display:grid;gap:14px}
+.grp h4{font-size:16px;margin-bottom:6px}
+.btns{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.act{all:unset;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:8px 10px;display:grid;gap:2px}
+.act:hover:not([aria-disabled=true]),.act:focus-visible{border-color:var(--acc)}
+.act .an{font-weight:800;font-size:15px;line-height:1.2}
+.act .ae{font-size:12.5px;color:var(--soft);line-height:1.3}
+.act .ac{font-weight:800;font-size:13px;color:var(--acc)}
+.act[aria-disabled=true]{opacity:.42;cursor:default}
+.act.sel{border-color:var(--acc);background:var(--accbg)}
+.pend{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accbg);border:1px solid var(--acc);border-radius:99px;padding:3px 4px 3px 12px;font-weight:800;font-size:14px}
+.chip button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:#fff;font-size:14px}
+.ev{border-radius:14px;padding:10px 12px;background:var(--accbg);border-left:6px solid var(--acc)}
+.ev h4{font-size:17px}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px}
+.rep .neg{color:var(--bad)}.rep .pos{color:var(--ok)}
+.rep .tot{border-top:1px solid var(--line);padding-top:4px;font-weight:800}
+.say{border-radius:14px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.meters{display:grid;gap:10px}
+.meter .lab{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
+.meter .tr{height:12px;border-radius:99px;background:var(--bg);border:1px solid var(--line);overflow:hidden;position:relative}
+.meter .fi{height:100%;border-radius:99px;background:var(--acc2)}
+.meter.lim .fi{background:var(--warn)}.meter.over .fi{background:var(--bad)}
+.chart svg{width:100%;height:150px}
+/* intro e fine */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero svg{width:100%;height:auto}
+.lvls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.lvl{all:unset;cursor:pointer;border-radius:14px;border:2px solid var(--line);padding:10px 12px;background:var(--bg);display:grid;gap:2px}
+.lvl:hover,.lvl:focus-visible{border-color:var(--acc)}
+.lvl b{font-family:"Baloo 2",sans-serif;font-size:20px}
+.lvl span{font-size:13px;color:var(--soft)}
+.big{font-family:"Baloo 2",sans-serif;font-size:56px;font-weight:800;line-height:1;color:var(--acc)}
+.stars{display:flex;gap:6px}.stars svg{width:40px;height:40px}
+.crit{display:grid;gap:8px}
+.crit div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);border-left:6px solid var(--ok)}
+.crit div.no{border-left-color:var(--bad)}
+.crit .ic{grid-row:span 2;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px}
+.quiz{display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.opt:hover:not([aria-disabled=true]){border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.opt[aria-disabled=true]{cursor:default}
+dialog{border:none;border-radius:20px;padding:0;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,15,.55)}
+dialog .in{padding:20px;display:grid;gap:12px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th:first-child,td:first-child{text-align:start;font-weight:700}
+td.c{background:color-mix(in srgb,var(--bad) 18%,var(--card));font-weight:800;color:var(--bad)}
+.prose{max-width:800px}
+.prose h2{font-size:32px;margin:8px 0 12px}
+.prose h3{font-size:22px;margin:24px 0 8px}
+.prose li{margin-bottom:4px}
+dl.gl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:8px 16px}
+dl.gl dt{font-weight:800}dl.gl dd{margin:0}
+@media(max-width:600px){dl.gl{grid-template-columns:minmax(0,1fr)}}
+/* stampa */
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.pc{border:2px solid var(--acc2);border-radius:14px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:6px;break-inside:avoid}
+.pc.e{border-color:var(--acc)}
+.pc .t{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;align-self:start;color:#fff;background:var(--acc2)}
+.pc.e .t{background:var(--acc)}
+.pc h3{font-size:20px}.pc p{margin:0;font-size:13px}
+.board{border:2px solid var(--ink);border-radius:16px;padding:12px;display:grid;gap:10px;break-inside:avoid;background:var(--card)}
+.board .ln{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.board .bx{border:2px solid var(--line);border-radius:12px;padding:8px;min-height:150px;display:grid;align-content:start;gap:4px;font-size:12px}
+.board .bx b{font-family:"Baloo 2",sans-serif;font-size:16px}
+.board .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:4px}
+.board .slots span{aspect-ratio:1;border:1.5px dashed var(--soft);border-radius:6px}
+.board .rob{border:1.5px dashed var(--soft);border-radius:8px;padding:4px;text-align:center;font-size:11px;margin-top:4px}
+.track{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));font-size:12px}
+.track span{border:1px solid var(--line);padding:4px;text-align:center}
+.print-only{display:none}
+@media print{
+  header,nav,.noprint{display:none!important}
+  body{background:#fff;color:#000;--card:#fff;--line:#aaa;--bg:#fff;--soft:#444;font-size:11px}
+  main{padding:0;max-width:none}
+  .sheet{grid-template-columns:repeat(3,1fr)}
+  .print-only{display:block}
+  .pbreak{break-before:page}
+  .scroll{overflow:visible}
+  table{font-size:10px}th,td{padding:3px 4px}
+}
+body.stampa section{display:block!important}
+body.stampa #gioca{display:none!important}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>La fabbrica che cresce</h1>
+      <div class="sub">MC-SIS-3-01 · Sistemi economici e processi produttivi · prototipo della meccanica “Motore produttivo”</div>
+    </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#plancia" id="t-plancia">Plancia e carte</a>
+    <a href="#guida" id="t-guida">Parole della fabbrica</a>
+  </nav>
+</header>
+<main>
+  <div class="print-only" style="margin-bottom:10px"><h1 style="font-size:30px">La fabbrica che cresce</h1><div>MC-SIS-3-01 · Sistemi economici e processi produttivi · regole, plancia e carte per la classe · ProfTecnologIA</div></div>
+  <section id="gioca"></section>
+  <section id="classe" hidden><div class="prose" id="rules"></div></section>
+  <section id="plancia" hidden><div id="board"></div></section>
+  <section id="guida" hidden><div class="prose pbreak" id="gloss"></div></section>
+</main>
+<dialog id="dlg"><div class="in" id="dlgin"></div></dialog>
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION · La fabbrica che cresce (MC-SIS-3-01) · motore e numeri del gioco.
+   Questo file è incollato dentro index.html tra i marcatori ENGINE; i test lo caricano da qui. */
+/* ===== NUMERI DEL GIOCO (per un'altra MC si cambiano stazioni, azioni ed eventi) ===== */
+const CFG={
+  mc:'MC-SIS-3-01',
+  turni:10, cassa:1500, prezzo:180, materiale:70, stipendio:40, assunzione:80, maxOp:4,
+  energiaBase:20, co2Base:2,
+  stazioni:[
+    {id:'tel',nome:'Telaio',lungo:'Taglio e saldatura del telaio',capOp:3,op:2,auto:{costo:450,cap:6,energia:40,co2:3}},
+    {id:'ver',nome:'Verniciatura',lungo:'Verniciatura del telaio',capOp:4,op:1,auto:{costo:450,cap:8,energia:40,co2:3}},
+    {id:'mon',nome:'Montaggio',lungo:'Montaggio di ruote, freni e sella',capOp:2,op:2,auto:{costo:450,cap:6,energia:40,co2:3,difetti:0.08}},
+    {id:'imb',nome:'Imballaggio',lungo:'Imballaggio e spedizione',capOp:6,op:1,auto:{costo:450,cap:10,energia:40,co2:3}}
+  ],
+  qc:{nome:'Controllo qualità',costo:200,capOp:7,dopo:'mon'},
+  difettiBase:0.18, difettiMin:0.03,
+  formazione:{costo:150,riduce:0.06,max:2},
+  solare:{costo:500,fattore:0.5},
+  manutenzione:{costo:200},
+  domanda:{base:6,crescita:1.5},
+  rep:{start:100,min:40,max:120,perReso:-5,perTurnoOk:2},
+  azioniPerTurno:2,
+  livelli:[
+    {nome:'Livello 1',sotto:'La bottega cresce',obiettivo:75,utile:1000,co2Max:45,scartiMax:12,eventi:[]},
+    {nome:'Livello 2',sotto:'Arrivano gli imprevisti',obiettivo:85,utile:1000,co2Max:40,scartiMax:10,eventi:[[3,'guasto'],[5,'urgente'],[8,'acciaio']]},
+    {nome:'Livello 3',sotto:'Regole più severe',obiettivo:90,utile:1000,co2Max:35,scartiMax:8,eventi:[[2,'guasto'],[4,'urgente'],[6,'norma'],[8,'acciaio']]}
+  ],
+  eventi:{
+    guasto:{titolo:'Guasto alla verniciatura',testo:'Il forno di verniciatura si rompe: per questo turno la stazione lavora a metà. Con il contratto di manutenzione il tecnico arriva subito.'},
+    urgente:{titolo:'Ordine urgente',testo:'Un negozio di città vuole 6 bici in più questo turno, se le hai in magazzino.',extra:6},
+    acciaio:{titolo:'Sale il prezzo dell’acciaio',testo:'Da questo turno il materiale per una bici costa 20 € in più.',piu:20},
+    norma:{titolo:'Nuova norma sulle emissioni',testo:'Da questo turno chi supera 5 unità di CO₂ in un turno paga una multa di 150 €.',soglia:5,multa:150}
+  }
+};
+
+/* ===== MOTORE (funzioni pure: stato in ingresso, nuovo stato in uscita) ===== */
+function nuovoStato(liv){
+  return {liv,t:0,op:CFG.stazioni.map(s=>s.op),auto:CFG.stazioni.map(()=>false),qc:0,form:0,solare:false,manut:false,
+    buf:{},stock:0,cassa:CFG.cassa,rep:CFG.rep.start,co2:0,venduti:0,scarti:0,resi:0,dcarry:0,materiale:CFG.materiale,norma:false,storia:[],fatte:[]};
+}
+/** Linea attuale: elenco delle stazioni attive con la loro capacità. */
+function linea(S,guasto){
+  const L=[];
+  CFG.stazioni.forEach((s,i)=>{
+    let cap=S.op[i]*s.capOp+(S.auto[i]?s.auto.cap:0);
+    if(guasto&&s.id==='ver'&&!S.manut)cap=Math.floor(cap/2);
+    L.push({id:s.id,nome:s.nome,cap,i});
+    if(s.id===CFG.qc.dopo&&S.qc>0)L.push({id:'qc',nome:CFG.qc.nome,cap:S.qc*CFG.qc.capOp,i:-1});
+  });
+  return L;
+}
+function tassoDifetti(S){
+  const m=CFG.stazioni.findIndex(s=>s.id==='mon');
+  return Math.max(CFG.difettiMin,CFG.difettiBase-S.form*CFG.formazione.riduce-(S.auto[m]?CFG.stazioni[m].auto.difetti:0));
+}
+function eventoAl(S,t){const e=CFG.livelli[S.liv].eventi.find(x=>x[0]===t);return e?e[1]:null}
+function domanda(S,ev){return Math.round((CFG.domanda.base+CFG.domanda.crescita*S.t)*S.rep/100)+(ev==='urgente'?CFG.eventi.urgente.extra:0)}
+/** Azioni disponibili, con costo e controllo di fattibilità. */
+function azioni(S){
+  const A=[];
+  CFG.stazioni.forEach((s,i)=>{
+    A.push({k:'op',i,nome:`Un operaio in più · ${s.nome}`,costo:CFG.assunzione,ok:S.op[i]<CFG.maxOp,eff:`+${s.capOp} bici a turno in ${s.nome}, ${CFG.stipendio} € di stipendio a turno`});
+  });
+  CFG.stazioni.forEach((s,i)=>{
+    A.push({k:'auto',i,nome:`Automatizza · ${s.nome}`,costo:s.auto.costo,ok:!S.auto[i],eff:`+${s.auto.cap} bici a turno, +${s.auto.energia} € di energia e +${s.auto.co2} CO₂ a turno${s.auto.difetti?', meno difetti':''}`});
+  });
+  A.push({k:'qc',nome:S.qc?'Un controllore in più':'Apri il controllo qualità',costo:CFG.qc.costo,ok:S.qc<CFG.maxOp,eff:S.qc?`+${CFG.qc.capOp} bici controllate a turno`:`Le bici difettose si scartano prima di spedirle. Controlla ${CFG.qc.capOp} bici a turno: può rallentare la linea`});
+  A.push({k:'form',nome:'Formazione dei montatori',costo:CFG.formazione.costo,ok:S.form<CFG.formazione.max,eff:`Difetti dal ${Math.round(tassoDifetti(S)*100)}% al ${Math.round(Math.max(CFG.difettiMin,tassoDifetti(S)-CFG.formazione.riduce)*100)}%`});
+  A.push({k:'sol',nome:'Pannelli solari sul tetto',costo:CFG.solare.costo,ok:!S.solare,eff:'Energia e CO₂ dimezzate da questo turno'});
+  A.push({k:'man',nome:'Contratto di manutenzione',costo:CFG.manutenzione.costo,ok:!S.manut,eff:'I guasti non fermano più le macchine'});
+  return A.map(a=>({...a,id:a.k+(a.i??''),max:!a.ok,soldi:S.cassa>=a.costo,ok:a.ok&&S.cassa>=a.costo}));
+}
+function applica(S,id){
+  const a=azioni(S).find(x=>x.id===id);if(!a||!a.ok)return false;
+  S.cassa-=a.costo;
+  if(a.k==='op')S.op[a.i]++;else if(a.k==='auto')S.auto[a.i]=true;else if(a.k==='qc')S.qc++;
+  else if(a.k==='form')S.form++;else if(a.k==='sol')S.solare=true;else if(a.k==='man')S.manut=true;
+  S.fatte.push(id);return true;
+}
+/** Un turno di produzione. Ritorna il resoconto del turno. */
+function turno(S){
+  const ev=eventoAl(S,S.t);
+  if(ev==='acciaio')S.materiale+=CFG.eventi.acciaio.piu;
+  if(ev==='norma')S.norma=true;
+  const L=linea(S,ev==='guasto');
+  const prima={...S.buf};
+  const out=[];let prev=0;
+  L.forEach((st,j)=>{
+    let o;
+    if(j===0)o=st.cap;else{const inp=(S.buf[st.id]||0)+prev;o=Math.min(st.cap,inp);S.buf[st.id]=inp-o}
+    out.push(o);prev=o;
+  });
+  const m=L.findIndex(s=>s.id==='mon');
+  const montate=out[m];
+  const costoMat=montate*S.materiale;
+  /* difetti: scoperti dal controllo qualità o, senza controllo, dai clienti */
+  const rate=tassoDifetti(S);
+  let scartate=0,difettose=0;
+  if(S.qc>0){const q=L.findIndex(s=>s.id==='qc');S.dcarry+=out[q]*rate;scartate=Math.floor(S.dcarry);S.dcarry-=scartate;S.scarti+=scartate}
+  const finite=out[out.length-1]-0;
+  /* le scartate escono dalla linea dopo il controllo: tolte dalle finite (mai sotto zero) */
+  const pronte=Math.max(0,finite-scartate);
+  S.stock+=pronte;
+  const dom=domanda(S,ev);
+  const vendute=Math.min(S.stock,dom);S.stock-=vendute;S.venduti+=vendute;
+  if(S.qc===0){S.dcarry+=vendute*rate;difettose=Math.floor(S.dcarry);S.dcarry-=difettose;S.resi+=difettose}
+  const ricavi=vendute*CFG.prezzo-difettose*CFG.prezzo;
+  const operai=S.op.reduce((a,b)=>a+b,0)+S.qc;
+  const f=S.solare?CFG.solare.fattore:1;
+  const energia=Math.round((CFG.energiaBase+CFG.stazioni.reduce((a,s,i)=>a+(S.auto[i]?s.auto.energia:0),0))*f);
+  const co2=+((CFG.co2Base+CFG.stazioni.reduce((a,s,i)=>a+(S.auto[i]?s.auto.co2:0),0))*f).toFixed(1);
+  const multa=S.norma&&co2>CFG.eventi.norma.soglia?CFG.eventi.norma.multa:0;
+  const costi=operai*CFG.stipendio+energia+costoMat+multa;
+  S.cassa+=ricavi-costi;S.co2=+(S.co2+co2).toFixed(1);
+  S.rep=Math.max(CFG.rep.min,Math.min(CFG.rep.max,S.rep+(difettose?difettose*CFG.rep.perReso:CFG.rep.perTurnoOk)));
+  /* collo di bottiglia: la stazione (dopo la prima) con capacità minima */
+  let collo=0;L.forEach((s,j)=>{if(s.cap<L[collo].cap)collo=j});
+  const r={t:S.t,ev,linea:L.map((s,j)=>({...s,out:out[j],coda:S.buf[s.id]||0,codaPrima:prima[s.id]||0})),collo:L[collo].id,
+    montate,pronte,scartate,difettose,dom,vendute,ricavi,costoMat,stipendi:operai*CFG.stipendio,energia,co2,multa,cassa:S.cassa,stock:S.stock,rep:S.rep,azioni:S.fatte.slice()};
+  S.storia.push(r);S.fatte=[];S.t++;
+  return r;
+}
+function esito(S){
+  const lv=CFG.livelli[S.liv];
+  const c=[
+    {k:'prod',nome:'Produzione',ok:S.venduti>=lv.obiettivo,val:`${S.venduti} bici vendute`,obi:`obiettivo ${lv.obiettivo}`},
+    {k:'conti',nome:'Conti',ok:S.cassa-CFG.cassa>=lv.utile,val:`${Math.round(S.cassa-CFG.cassa)} € di utile`,obi:`almeno ${lv.utile} € di utile`},
+    {k:'amb',nome:'Impatto',ok:S.co2<=lv.co2Max&&(S.scarti+S.resi)<=lv.scartiMax,val:`${S.co2} CO₂ · ${S.scarti+S.resi} bici sprecate`,obi:`al massimo ${lv.co2Max} CO₂ e ${lv.scartiMax} bici sprecate`}
+  ];
+  return {crit:c,stelle:c.filter(x=>x.ok).length};
+}
+if(typeof module!=='undefined')module.exports={CFG,nuovoStato,linea,azioni,applica,turno,esito,tassoDifetti,eventoAl,domanda};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const eur=n=>`${Math.round(n).toLocaleString('it-IT')} €`;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const COL={tel:'var(--st0)',ver:'var(--st1)',mon:'var(--st2)',qc:'var(--stqc)',imb:'var(--st3)'};
+const person=c=>`<svg viewBox="0 0 22 30" aria-hidden="true"><circle cx="11" cy="7" r="5" fill="${c}"/><path d="M2 29c0-9 4-13 9-13s9 4 9 13z" fill="${c}"/><rect x="5" y="2" width="12" height="3" rx="1.5" fill="#f2c230"/></svg>`;
+const robot=c=>`<svg viewBox="0 0 34 30" style="width:34px" aria-hidden="true"><rect x="2" y="24" width="14" height="5" rx="2" fill="${c}"/><path d="M9 24V14l12-8 7 6" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="14" r="3" fill="#f2c230"/><circle cx="21" cy="6" r="3" fill="#f2c230"/><path d="M28 12l4 4M28 12l-2 5" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`;
+const bike=(c='currentColor')=>`<svg viewBox="0 0 56 36" aria-hidden="true"><circle cx="12" cy="24" r="9" fill="none" stroke="${c}" stroke-width="3"/><circle cx="44" cy="24" r="9" fill="none" stroke="${c}" stroke-width="3"/><path d="M12 24l9-14h16l7 14M21 10l7 14 9-14M18 6h8M37 10l-2-5h5" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function pile(n,c){/* pila di telai in attesa */
+  const k=Math.min(n,8);let g='';for(let i=0;i<k;i++){const x=6+(i%4)*12,y=46-Math.floor(i/4)*14;g+=`<path d="M${x} ${y}l6-10h8l-4 10z" fill="${c}" opacity=".85"/>`}
+  return `<svg viewBox="0 0 56 56">${g}<path d="M4 50h48" stroke="var(--soft)" stroke-width="2"/></svg>`;
+}
+const star=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" fill="${f?'var(--gold)':'none'}" stroke="var(--gold)" stroke-width="1.6"/></svg>`;
+
+/* ===== PITTOGRAMMI (disegnati in codice) ===== */
+const MAC={/* macchine delle stazioni, viewBox 0 0 64 48 */
+  tel:`<path d="M6 40l14-24h22l8 24M20 16l12 24 10-24" fill="none" stroke="var(--st0)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 8l12-6 4 6-12 6z" fill="#5b6470"/><path d="M48 12l-4 4" stroke="#5b6470" stroke-width="3"/><g stroke="#f2a20c" stroke-width="2.4" stroke-linecap="round"><path d="M42 18l-6 2M42 18l-2 6M42 18l-7-3"/></g><circle cx="42" cy="18" r="3" fill="#ffd24a"/>`,
+  ver:`<path d="M30 14h16a4 4 0 0 1 4 4v6H30z" fill="#5b6470"/><path d="M36 24v14h6V24" fill="#5b6470"/><rect x="40" y="6" width="8" height="8" rx="2" fill="#5b6470"/><path d="M30 17H24" stroke="#5b6470" stroke-width="4" stroke-linecap="round"/><g fill="var(--st1)"><circle cx="16" cy="12" r="4"/><circle cx="10" cy="20" r="5"/><circle cx="18" cy="24" r="3"/><circle cx="8" cy="10" r="2.5"/><circle cx="6" cy="28" r="2"/></g><path d="M4 42h40" stroke="var(--st1)" stroke-width="4" stroke-linecap="round"/>`,
+  mon:`<circle cx="20" cy="26" r="15" fill="none" stroke="var(--st2)" stroke-width="4"/><circle cx="20" cy="26" r="3" fill="var(--st2)"/><path d="M20 11v30M5 26h30M9 15l22 22M31 15L9 37" stroke="var(--st2)" stroke-width="1.6"/><path d="M40 40l14-14" stroke="#5b6470" stroke-width="5" stroke-linecap="round"/><path d="M52 18a7 7 0 1 0 6 8l-5 0-2-4z" fill="#5b6470"/>`,
+  qc:`<circle cx="26" cy="22" r="14" fill="var(--card)" stroke="var(--stqc)" stroke-width="5"/><path d="M19 22l5 5 9-10" fill="none" stroke="var(--stqc)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 32l14 12" stroke="var(--stqc)" stroke-width="7" stroke-linecap="round"/>`,
+  imb:`<path d="M8 18l24-10 24 10v22L32 46 8 40z" fill="#c8915a"/><path d="M8 18l24 10 24-10M32 28v18" fill="none" stroke="#8d5f33" stroke-width="2.5"/><path d="M20 13l24 10v8" fill="none" stroke="#e9d3a8" stroke-width="5"/><path d="M14 30l10 4" stroke="var(--st3)" stroke-width="3" stroke-linecap="round"/>`
+};
+const mac=id=>`<svg class="mac" viewBox="0 0 64 48" aria-hidden="true">${MAC[id]}</svg>`;
+const AIC={/* investimenti, viewBox 0 0 32 32 */
+  op:`<circle cx="16" cy="9" r="5" fill="currentColor"/><path d="M6 30c0-9 4-13 10-13s10 4 10 13z" fill="currentColor"/><rect x="10" y="3" width="12" height="3" rx="1.5" fill="#f2c230"/><path d="M26 4v8M22 8h8" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>`,
+  auto:`<rect x="3" y="25" width="14" height="5" rx="2" fill="currentColor"/><path d="M10 25V15l11-7 6 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="15" r="3" fill="#f2c230"/><circle cx="21" cy="8" r="3" fill="#f2c230"/><path d="M27 13l3 4M27 13l-2 5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`,
+  qc:`<circle cx="13" cy="13" r="9" fill="none" stroke="currentColor" stroke-width="4"/><path d="M9 13l3 3 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 20l9 9" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`,
+  form:`<path d="M2 12l14-7 14 7-14 7z" fill="currentColor"/><path d="M8 15v7c0 3 16 3 16 0v-7" fill="currentColor" opacity=".7"/><path d="M28 13v9" stroke="currentColor" stroke-width="2.5"/><circle cx="28" cy="23" r="2" fill="#f2c230"/>`,
+  sol:`<circle cx="25" cy="7" r="4" fill="#f2c230"/><path d="M25 0v2M30 2l-1 2M32 7h-2" stroke="#f2c230" stroke-width="2" stroke-linecap="round"/><path d="M3 26l6-14h16l-6 14z" fill="currentColor"/><path d="M6 19h16M14 12l-5 14M20 12l-5 14" stroke="var(--card)" stroke-width="1.5"/><path d="M11 26v4M8 30h6" stroke="currentColor" stroke-width="2.5"/>`,
+  man:`<path d="M20 4a7 7 0 0 0-6 10L4 24l4 4 10-10a7 7 0 0 0 10-6l-4 4-4-1-1-4z" fill="currentColor"/>`
+};
+const aic=k=>`<svg viewBox="0 0 32 32" aria-hidden="true">${AIC[k]||''}</svg>`;
+const EIC={/* imprevisti, viewBox 0 0 48 48 */
+  guasto:`<circle cx="22" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="6 4"/><circle cx="22" cy="24" r="4" fill="currentColor"/><path d="M36 4l-8 14h8l-6 14" fill="none" stroke="#f2a20c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  urgente:`<circle cx="24" cy="26" r="17" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 15v12l8 5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M18 4h12M24 4v5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><text x="40" y="14" font-size="16" font-weight="800" fill="#f2a20c" font-family="Baloo 2,sans-serif">!</text>`,
+  acciaio:`<path d="M4 36h28v6H4zM8 30h20v6H8zM12 24h12v6H12z" fill="#7d8794"/><path d="M38 40V10M30 18l8-8 8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  norma:`<rect x="6" y="4" width="26" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="4"/><path d="M12 14h14M12 21h14M12 28h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="34" r="10" fill="#7d8794"/><text x="34" y="38" font-size="10" font-weight="800" text-anchor="middle" fill="#fff" font-family="Nunito Sans,sans-serif">CO₂</text>`
+};
+const eic=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${EIC[k]||''}</svg>`;
+const MIC={/* bilanci, viewBox 0 0 24 24 */
+  prod:`<circle cx="6" cy="16" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="16" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 16l4-8h7l1 8M10 8l3 8 4-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>`,
+  conti:`<circle cx="12" cy="12" r="10" fill="#f2c230" stroke="#b07d05" stroke-width="2"/><path d="M15 8.5a4.5 4.5 0 1 0 0 7M7 11h6M7 13.5h6" fill="none" stroke="#8a5a00" stroke-width="1.8" stroke-linecap="round"/>`,
+  co2:`<path d="M6 19a5 5 0 0 1 0-10 6 6 0 0 1 11-1 5 5 0 0 1 1 11z" fill="#9aa4ad"/><text x="12" y="16.5" font-size="6.5" font-weight="800" text-anchor="middle" fill="#fff" font-family="Nunito Sans,sans-serif">CO₂</text>`,
+  scarti:`<path d="M5 7h14l-1.5 14h-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 7h18M9 7V4h6v3M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`
+};
+const mic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${MIC[k]}</svg>`;
+function scaffale(n){/* magazzino: bici impacchettate sugli scaffali */
+  const k=Math.min(n,12);let g='';for(let i=0;i<k;i++){const x=6+(i%4)*24,y=10+Math.floor(i/4)*22;g+=`<rect x="${x}" y="${y}" width="20" height="16" rx="2" fill="#c8915a"/><path d="M${x} ${y+5}h20" stroke="#8d5f33" stroke-width="1.5"/>`}
+  for(let r=0;r<3;r++)g+=`<path d="M2 ${27+r*22}h100" stroke="var(--soft)" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 0 104 78" aria-hidden="true" style="width:100%;max-width:110px">${g}</svg>`;
+}
+
+let S=null,base=null,pend=[],ultimo=null,quizFatto=false,quizOk=false;
+const lv=()=>CFG.livelli[S.liv];
+function vista(){const V=clone(base);pend.forEach(id=>applica(V,id));return V}
+
+function stats(V){
+  if(!V){$('#stats').innerHTML='';return}
+  $('#stats').innerHTML=`<div>Turno<b>${Math.min(V.t+1,CFG.turni)}/${CFG.turni}</b></div><div>Cassa<b>${eur(V.cassa)}</b></div><div>Vendute<b>${V.venduti}/${CFG.livelli[V.liv].obiettivo}</b></div><div>Reputazione<b>${V.rep}</b></div>`;
+}
+
+function intro(){
+  S=null;stats();
+  $('#gioca').innerHTML=`<div class="panel"><div class="hero"><div>
+    <div class="kick">Sei la nuova direttrice o il nuovo direttore</div>
+    <h2 style="font-size:34px;margin:4px 0 10px">Da bottega a fabbrica</h2>
+    <p>La bottega di biciclette della tua famiglia diventa una fabbrica. Il lavoro è già diviso in quattro stazioni: ognuno fa una sola fase, è la <b>divisione del lavoro</b>. Gli ordini crescono a ogni turno. Hai ${CFG.turni} turni e ${eur(CFG.cassa)} per far crescere la fabbrica.</p>
+    <p>A ogni turno puoi fare fino a ${CFG.azioniPerTurno} investimenti: assumere, automatizzare una stazione, controllare la qualità, ridurre l’impatto. Poi avvii la produzione e guardi che cosa succede lungo la linea.</p>
+    <p><b>Vinci su tre bilanci</b>: bici vendute, utile, impatto sull’ambiente. Una stella per ognuno.</p>
+    <div class="kick" style="margin:12px 0 6px">Scegli il livello</div>
+    <div class="lvls">${CFG.livelli.map((l,i)=>`<button class="lvl" data-l="${i}"><b>${l.nome}</b><span>${l.sotto}</span><span>Obiettivo ${l.obiettivo} bici · ${l.eventi.length?l.eventi.length+' imprevisti':'nessun imprevisto'}</span></button>`).join('')}</div>
+  </div>
+  <svg viewBox="0 0 360 250" aria-hidden="true">
+    <rect width="360" height="250" rx="22" fill="var(--bg)"/>
+    <path d="M30 200V110l50-30v30l50-30v30l50-30v120z" fill="var(--band)"/><rect x="190" y="60" width="22" height="140" fill="var(--band)"/>
+    <path d="M196 54c-6-14 10-18 6-32M206 54c4-10-6-14 2-26" stroke="var(--soft)" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>
+    <rect x="212" y="120" width="120" height="80" fill="var(--acc2)"/><path d="M212 120l60-26 60 26z" fill="var(--acc2)" opacity=".75"/>
+    ${[0,1,2,3].map(i=>`<rect x="${44+i*36}" y="${140}" width="22" height="22" rx="3" fill="#f2c230" opacity=".9"/>`).join('')}
+    <rect x="230" y="138" width="34" height="62" fill="var(--card)"/><rect x="280" y="138" width="36" height="26" fill="#f2c230" opacity=".9"/>
+    <path d="M10 214h340" stroke="var(--soft)" stroke-width="3"/>
+    <g transform="translate(250 204) scale(1.1)" style="color:var(--acc)">${bike('var(--acc)')}</g>
+    <g transform="translate(40 204) scale(.8)">${bike('var(--soft)')}</g>
+  </svg></div></div>`;
+  document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>inizia(+b.dataset.l));
+}
+function inizia(l){S=nuovoStato(l);base=clone(S);pend=[];ultimo=null;quizFatto=false;quizOk=false;render()}
+
+function lineaHTML(V){
+  const ev=eventoAl(V,V.t);
+  const L=linea(V,ev==='guasto');
+  const r=ultimo;
+  const ref=r?Object.fromEntries(r.linea.map(s=>[s.id,s])):{};
+  const mostraCollo=quizFatto&&r;
+  let h='';
+  L.forEach((s,j)=>{
+    if(j>0){const c=ref[s.id]?ref[s.id].coda:(V.buf[s.id]||0);h+=`<div class="q${c>=4?' hot':''}" title="Pezzi in attesa davanti a ${s.nome}">${pile(c,COL[L[j-1].id])}<span class="n">${c}</span>in coda<div class="belt"></div></div>`}
+    const idx=s.i;const crew=s.id==='qc'?Array.from({length:V.qc},()=>person(COL.qc)).join(''):Array.from({length:V.op[idx]},()=>person(COL[s.id])).join('')+(V.auto[idx]?robot(COL[s.id]):'');
+    const collo=mostraCollo&&r.collo===s.id;
+    h+=`<div class="st${collo?' collo':''}">${collo?'<span class="flag">collo di bottiglia</span>':''}<div class="bar" style="background:${COL[s.id]}"></div>${mac(s.id)}<div class="nm">${s.nome}</div><div class="crew">${crew}</div><div class="cap"><b>${s.cap}</b> bici/turno</div><div class="made">${ref[s.id]?`ultimo turno: ${ref[s.id].out}`:'&nbsp;'}</div><div class="belt"></div></div>`;
+  });
+  h+=`<div class="q">${bike('var(--soft)')}</div><div class="store"><span class="kick">Magazzino</span>${scaffale(V.stock)}<b>${V.stock}</b><span class="muted">bici pronte</span></div>`;
+  return `<div class="line">${h}</div>`;
+}
+
+function render(){
+  const V=vista();stats(V);
+  const fine=V.t>=CFG.turni;
+  if(fine){return finale()}
+  const ev=eventoAl(V,V.t);
+  const A=azioni(V);const byId=Object.fromEntries(A.map(a=>[a.id,a]));
+  const full=pend.length>=CFG.azioniPerTurno;
+  const btn=a=>{const dis=!a.ok||full;return `<button class="act" data-a="${a.id}" ${dis?'aria-disabled="true"':''}>${aic(a.k)}<span class="an">${a.nome}</span><span class="ae">${a.max?'Già al massimo':a.soldi?a.eff:a.eff+' · <b>cassa insufficiente</b>'}</span><span class="ac">${eur(a.costo)}</span></button>`};
+  const grp=(t,ids)=>`<div class="grp"><h4>${t}</h4><div class="btns">${ids.map(i=>byId[i]).filter(Boolean).map(btn).join('')}</div></div>`;
+  const nOp=CFG.stazioni.map((_,i)=>'op'+i),nAu=CFG.stazioni.map((_,i)=>'auto'+i);
+  const dom=domanda(V,ev);
+  const r=ultimo;
+  const L=lv();
+  const m=(lab,val,max,txt,inv,ic)=>{const p=Math.min(100,val/max*100);const cls=inv?(val>max?' over':val>max*.8?' lim':''):'';return `<div class="meter${cls}"><div class="lab"><span>${ic?mic(ic):''}${lab}</span><span>${txt}</span></div><div class="tr"><div class="fi" style="width:${p}%"></div></div></div>`};
+  $('#gioca').innerHTML=`<div class="panel">
+    <div class="row" style="justify-content:space-between"><div><div class="kick">${L.nome} · ${L.sotto} · turno ${V.t+1} di ${CFG.turni}</div><h3>La linea di produzione</h3></div>
+    <div class="muted">Domanda di questo turno: <b style="color:var(--ink)">${dom} bici</b></div></div>
+    ${lineaHTML(V)}
+    ${r?`<div class="say">${racconto(r)}</div>`:`<div class="say">I telai partono a sinistra e passano da una stazione all’altra. Ogni stazione lavora al massimo le bici della sua capacità. Avvia il primo turno e guarda dove si fermano i pezzi.</div>`}
+  </div>
+  <div class="grid2">
+    <div class="panel"><div class="row" style="justify-content:space-between"><h3>Investimenti</h3><span class="muted">${pend.length}/${CFG.azioniPerTurno} questo turno</span></div>
+      ${pend.length?`<div class="pend">${pend.map((id,k)=>`<span class="chip">${(azioni(base).find(a=>a.id===id)||{nome:id}).nome}<button data-u="${k}" aria-label="Annulla">✕</button></span>`).join('')}</div>`:''}
+      <div class="acts">${grp('Persone',[...nOp,'qc'])}${grp('Macchine',nAu)}${grp('Qualità e ambiente',['form','sol','man'])}</div>
+      <button class="b p mob-go" id="go2">Avvia la produzione del turno ${V.t+1}</button>
+    </div>
+    <div class="panel">
+      ${ev?`<div class="ev">${eic(ev)}<div class="kick">Imprevisto in questo turno</div><h4>${CFG.eventi[ev].titolo}</h4><div style="font-size:14px">${CFG.eventi[ev].testo}</div></div>`:''}
+      ${(()=>{const nx=eventoAl(V,V.t+1);return nx?`<div class="muted">In arrivo al prossimo turno: <b>${CFG.eventi[nx].titolo}</b></div>`:''})()}
+      <button class="b p" id="go">Avvia la produzione del turno ${V.t+1}</button>
+      <h3 style="font-size:19px">I tre bilanci</h3>
+      <div class="meters">
+        ${m('Produzione',V.venduti,L.obiettivo,`${V.venduti} / ${L.obiettivo} bici vendute`,false,'prod')}
+        ${m('Conti',Math.max(0,V.cassa-CFG.cassa),L.utile,`${eur(V.cassa-CFG.cassa)} di utile / ${eur(L.utile)}`,false,'conti')}
+        ${m('CO₂',V.co2,L.co2Max,`${V.co2} / ${L.co2Max}`,true,'co2')}
+        ${m('Bici sprecate',V.scarti+V.resi,L.scartiMax,`${V.scarti+V.resi} / ${L.scartiMax}`,true,'scarti')}
+      </div>
+      ${r?`<h3 style="font-size:19px">Il conto del turno ${r.t+1}</h3><div class="rep">
+        <span>Vendute ${r.vendute} bici × ${CFG.prezzo} €</span><span class="pos">+${eur(r.vendute*CFG.prezzo)}</span>
+        ${r.difettose?`<span>Rimborsi per ${r.difettose} bici difettose</span><span class="neg">−${eur(r.difettose*CFG.prezzo)}</span>`:''}
+        <span>Materiali (${r.montate} bici montate)</span><span class="neg">−${eur(r.costoMat)}</span>
+        <span>Stipendi</span><span class="neg">−${eur(r.stipendi)}</span>
+        <span>Energia</span><span class="neg">−${eur(r.energia)}</span>
+        ${r.multa?`<span>Multa per le emissioni</span><span class="neg">−${eur(r.multa)}</span>`:''}
+        <span class="tot">Risultato del turno</span><span class="tot ${r.ricavi-r.costoMat-r.stipendi-r.energia-r.multa>=0?'pos':'neg'}">${eur(r.ricavi-r.costoMat-r.stipendi-r.energia-r.multa)}</span></div>`:''}
+      <div class="chart">${grafico(V.storia)}</div>
+    </div>
+  </div>`;
+  document.querySelectorAll('.act').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled'))return;pend.push(b.dataset.a);render();const nb=document.querySelector(`.act[data-a="${b.dataset.a}"]`);(nb&&!nb.getAttribute('aria-disabled')?nb:$('#go')).focus()});
+  document.querySelectorAll('.chip button').forEach(b=>b.onclick=()=>{pend.splice(+b.dataset.u,1);render()});
+  $('#go').onclick=avanza;$('#go2').onclick=avanza;
+}
+function racconto(r){
+  const L=r.linea;const c=L.find(s=>s.id===r.collo);
+  const coda=L.reduce((a,s)=>s.coda>(a?a.coda:0)?s:a,null);
+  let t=`Turno ${r.t+1}: dalla linea sono uscite <b>${r.pronte} bici</b> pronte`;
+  t+=r.dom>r.vendute?`, ma i clienti ne volevano ${r.dom}: ne hai vendute ${r.vendute}.`:`; ne hai vendute ${r.vendute} su ${r.dom} richieste.`;
+  if(coda&&coda.coda>0)t+=` Davanti a ${coda.nome} aspettano ${coda.coda} pezzi.`;
+  if(quizFatto&&c)t+=` Il collo di bottiglia è <b>${c.nome}</b> (${c.cap} bici/turno): finché non cresce lei, non cresce la fabbrica.`;
+  if(r.scartate)t+=` Il controllo qualità ha scartato ${r.scartate} bici difettose.`;
+  if(r.difettose)t+=` <b>${r.difettose} bici difettose sono tornate indietro</b>: rimborso e reputazione in calo.`;
+  if(r.multa)t+=` Hai superato il limite di emissioni: multa.`;
+  return t;
+}
+function grafico(st){
+  const W=460,H=150,pad=26;const n=CFG.turni;const mx=Math.max(10,...st.map(r=>Math.max(r.dom,r.pronte)));
+  const x=i=>pad+i*(W-pad-8)/n,y=v=>H-20-(v/mx)*(H-36);
+  let g=`<text x="0" y="12" font-size="11" fill="var(--soft)" font-family="Nunito Sans">bici per turno</text>`;
+  st.forEach((r,i)=>{const bw=(W-pad-8)/n*.6;g+=`<rect x="${x(i)}" y="${y(r.vendute)}" width="${bw}" height="${H-20-y(r.vendute)}" rx="3" fill="var(--acc2)"/><text x="${x(i)+bw/2}" y="${H-6}" font-size="10" text-anchor="middle" fill="var(--soft)" font-family="Nunito Sans">${i+1}</text>`});
+  if(st.length)g+=`<polyline points="${st.map((r,i)=>`${x(i)+(W-pad-8)/n*.3},${y(r.dom)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+  g+=`<g font-size="11" font-family="Nunito Sans" fill="var(--soft)"><rect x="${W-170}" y="4" width="10" height="10" fill="var(--acc2)"/><text x="${W-156}" y="13">vendute</text><path d="M${W-100} 9h16" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${W-80}" y="13">domanda</text></g>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bici vendute e domanda per turno">${g}</svg>`;
+}
+function avanza(){
+  S=vista();ultimo=turno(S);base=clone(S);pend=[];
+  if(!quizFatto&&S.t===2)return domandaCaporeparto();
+  render();window.scrollTo({top:0,behavior:'smooth'});
+}
+function domandaCaporeparto(){
+  const r=ultimo;const L=r.linea;
+  const d=$('#dlg');
+  $('#dlgin').innerHTML=`<div class="kick">La domanda della caporeparto</div><h3 style="font-size:24px">Quale stazione decide quante bici escono dalla fabbrica?</h3>
+    <p class="muted" style="margin:0">Guarda le capacità e i pezzi in coda dell’ultimo turno.</p>
+    <div class="quiz">${L.map(s=>`<button class="opt" data-s="${s.id}">${s.nome} · ${s.cap} bici/turno${s.coda?` · ${s.coda} in coda davanti`:''}</button>`).join('')}</div><div id="qafter"></div>`;
+  d.showModal();
+  document.querySelectorAll('#dlgin .opt').forEach(b=>b.onclick=()=>{
+    if(b.getAttribute('aria-disabled'))return;
+    quizOk=b.dataset.s===r.collo;quizFatto=true;
+    document.querySelectorAll('#dlgin .opt').forEach(x=>{x.setAttribute('aria-disabled','true');if(x.dataset.s===r.collo)x.classList.add('ok');else if(x===b)x.classList.add('ko')});
+    const c=L.find(s=>s.id===r.collo);
+    $('#qafter').innerHTML=`<p><b>${quizOk?'Esatto.':'Non è questa.'}</b> È <b>${c.nome}</b>, la stazione con la capacità più bassa (${c.cap} bici/turno): è il <b>collo di bottiglia</b>. Le stazioni prima di lei producono pezzi che restano in coda, quelle dopo restano ferme ad aspettare. Investire altrove non fa uscire una bici in più.</p><p class="muted">Da ora la linea ti segnala il collo di bottiglia: a ogni investimento può spostarsi.</p><button class="b p" id="qok">Torna alla fabbrica</button>`;
+    $('#qok').focus();$('#qok').onclick=()=>{d.close();render()};
+  });
+  d.querySelector('.opt').focus();
+}
+function finale(){
+  const e=esito(S);stats(S);
+  const cnt={};S.storia.forEach(r=>cnt[r.collo]=(cnt[r.collo]||0)+1);
+  const nomeDi=id=>id==='qc'?CFG.qc.nome:CFG.stazioni.find(s=>s.id===id).nome;
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  const ids=[...new Set(S.storia.flatMap(r=>r.linea.map(s=>s.id)))];
+  const ordine=['tel','ver','mon','qc','imb'].filter(i=>ids.includes(i));
+  $('#gioca').innerHTML=`<div class="panel"><div class="hero" style="align-items:start"><div>
+    <div class="kick">${lv().nome} · fine dei ${CFG.turni} turni</div>
+    <div class="row" style="gap:16px;margin:6px 0"><div class="big">${S.venduti}<span style="font-size:22px;color:var(--soft)"> bici vendute</span></div><div class="stars" aria-label="${e.stelle} stelle su 3">${[0,1,2].map(i=>star(i<e.stelle)).join('')}</div></div>
+    <div class="crit">${e.crit.map(c=>`<div class="${c.ok?'':'no'}"><span class="ic" style="color:${c.ok?'var(--ok)':'var(--bad)'}">${c.ok?'✓':'✗'}</span><b>${c.nome}: ${c.val}</b><span class="muted">${c.obi}</span></div>`).join('')}</div>
+  </div><div>
+    <h3 style="font-size:24px;margin-bottom:6px">Che cosa ha frenato la tua fabbrica</h3>
+    <p>Per <b>${top[1]} turni su ${CFG.turni}</b> il collo di bottiglia è stato <b>${nomeDi(top[0])}</b>. ${S.resi?`Senza controllo qualità ${S.resi} bici difettose sono arrivate ai clienti.`:''} ${S.scarti?`Il controllo qualità ha fermato ${S.scarti} bici difettose prima della spedizione.`:''}</p>
+    <p><b>Per la prossima partita.</b> ${consiglio(e)}</p>
+    <div class="row"><button class="b p" id="again">Gioca ancora</button><button class="b" id="lvl">Cambia livello</button></div>
+  </div></div>
+  <h3 style="font-size:22px">La capacità delle stazioni turno per turno</h3>
+  <div class="scroll"><table><thead><tr><th>Stazione</th>${S.storia.map(r=>`<th>${r.t+1}</th>`).join('')}</tr></thead><tbody>
+  ${ordine.map(id=>`<tr><td>${nomeDi(id)}</td>${S.storia.map(r=>{const s=r.linea.find(x=>x.id===id);return s?`<td class="${r.collo===id?'c':''}">${s.cap}</td>`:'<td>–</td>'}).join('')}</tr>`).join('')}
+  <tr><td>Bici vendute</td>${S.storia.map(r=>`<td><b>${r.vendute}</b></td>`).join('')}</tr><tr><td>Domanda</td>${S.storia.map(r=>`<td>${r.dom}</td>`).join('')}</tr></tbody></table></div>
+  <p class="muted" style="margin:0">In rosso il collo di bottiglia di ogni turno: la stazione con la capacità più bassa.</p>
+  <div class="chart">${grafico(S.storia)}</div></div>`;
+  $('#again').onclick=()=>inizia(S.liv);$('#lvl').onclick=intro;
+}
+function consiglio(e){
+  const [p,c,a]=e.crit.map(x=>x.ok);
+  if(p&&c&&a)return S.liv<2?'Tre stelle: prova il livello successivo, con imprevisti e regole più severe.':'Tre stelle al livello più difficile: ora prova con meno investimenti possibili.';
+  if(!p)return 'Prima di ogni investimento chiediti quale stazione è il collo di bottiglia: un operaio in più altrove non fa uscire bici in più.';
+  if(!a)return S.scarti+S.resi>lv().scartiMax?'Troppe bici sprecate: la formazione dei montatori riduce i difetti, il controllo qualità li ferma prima dei clienti.':'Troppa CO₂: ogni stazione automatizzata consuma energia. Automatizza solo il collo di bottiglia, e i pannelli solari dimezzano l’impatto.';
+  return 'L’utile è basso: ogni operaio costa ogni turno. Un investimento serve se fa vendere più bici di quanto costa.';
+}
+
+/* ===== versione per la classe ===== */
+function regole(){
+  const s=CFG.stazioni;
+  $('#rules').innerHTML=`<h2>In classe: squadre di fabbriche</h2>
+  <p>Ogni squadra (3-4 studenti) dirige una fabbrica sulla sua plancia. Il docente fa da banca e legge gli imprevisti. Tutte le squadre partono uguali e giocano 8-10 turni. Durata: 60-90 minuti.</p>
+  <h3>Che cosa serve</h3><ul><li>Una plancia per squadra (nella scheda “Plancia e carte” o nel PDF), segnalini per operai e macchine (tappi, cubetti o pezzetti di carta), una matita.</li><li>Le carte investimento appese alla lavagna e le carte imprevisto nel mazzo del docente.</li><li>Il foglio dei conti, uno per squadra.</li></ul>
+  <h3>Ruoli nella squadra</h3><ul><li><b>Direttore di produzione</b>: calcola quante bici escono a ogni turno.</li><li><b>Contabile</b>: tiene il foglio dei conti.</li><li><b>Responsabile qualità e ambiente</b>: segna difetti e CO₂.</li><li>Con 4 studenti, il <b>venditore</b> annota la domanda e le vendite.</li></ul>
+  <h3>Partenza</h3><p>${s.map(x=>`${x.nome}: ${x.op} operai (${x.capOp} bici a operaio)`).join(' · ')}. Cassa ${eur(CFG.cassa)}. Reputazione 100.</p>
+  <h3>Un turno</h3><ol>
+   <li><b>Investimenti</b> (2 minuti): al massimo ${CFG.azioniPerTurno}. Il contabile paga la banca. Operaio: ${eur(CFG.assunzione)} più ${CFG.stipendio} € a turno, al massimo ${CFG.maxOp} per stazione. Macchina automatica: ${eur(s[0].auto.costo)}. Controllo qualità: ${eur(CFG.qc.costo)}. Formazione: ${eur(CFG.formazione.costo)}. Pannelli solari: ${eur(CFG.solare.costo)}. Manutenzione: ${eur(CFG.manutenzione.costo)}.</li>
+   <li><b>Produzione</b>: si scrive la capacità di ogni stazione (operai × bici a operaio, più la macchina). Le bici che escono dalla linea sono quelle della stazione <b>più lenta</b>. I pezzi in più restano in coda e si segnano sulla plancia.</li>
+   <li><b>Imprevisto</b>: il docente gira una carta, che vale per tutte le squadre (dal secondo giro).</li>
+   <li><b>Vendite</b>: il docente annuncia la domanda del turno (${CFG.domanda.base} bici al turno 1, poi ${String(CFG.domanda.crescita).replace('.',',')} in più a ogni turno, arrotondando). Si vende al massimo la domanda, a ${CFG.prezzo} € a bici.</li>
+   <li><b>Conti</b>: ricavi meno materiali (${CFG.materiale} € a bici montata), stipendi (${CFG.stipendio} € a operaio) ed energia (${CFG.energiaBase} € più ${s[0].auto.energia} € per ogni macchina). CO₂: ${CFG.co2Base} a turno più ${s[0].auto.co2} per ogni macchina; con i pannelli solari energia e CO₂ si dimezzano.</li>
+   <li><b>Qualità</b>: senza controllo qualità, ogni 5 bici vendute una torna indietro difettosa (si rimborsa e la reputazione scende di 5). Con il controllo, le difettose si scartano prima. La formazione fa scendere i difetti.</li></ol>
+  <h3>Chi vince</h3><p>Alla fine si confrontano i tre bilanci: bici vendute, utile, impatto (CO₂ e bici sprecate). Ogni bilancio dà una stella; non conta solo chi ha prodotto di più. Aiuto per chi resta indietro: la squadra ultima nelle vendite può fare un investimento in più nel turno successivo.</p>
+  <h3>Domande per il debriefing</h3><ul><li>Quale stazione è stata il collo di bottiglia, e quando si è spostata?</li><li>Che differenza c’è tra un operaio in più e una macchina automatica, nei conti e nell’ambiente?</li><li>Che cosa cambia tra la bottega artigiana, dove una persona fa tutta la bici, e la vostra linea?</li><li>Dove si crea più valore in una bici: nei materiali, nel lavoro, nel controllo, nella vendita?</li></ul>`;
+}
+function plancia(){
+  const s=CFG.stazioni;
+  const box=(t,sub,col,n,rob)=>`<div class="bx" style="border-top:8px solid ${col}"><b>${t}</b><span>${sub}</span><div class="slots">${Array.from({length:n},()=>'<span></span>').join('')}</div>${rob?`<div class="rob">macchina automatica +${rob}</div>`:''}<span>capacità: ____</span><span>in coda: ____</span></div>`;
+  const ev=Object.values(CFG.eventi);
+  const inv=[['Operaio in più',`${eur(CFG.assunzione)} + ${CFG.stipendio} € a turno`,'La sua stazione fa più bici a ogni turno.','op'],
+    ['Macchina automatica',eur(s[0].auto.costo),`Una stazione fa molte più bici; +${s[0].auto.energia} € di energia e +${s[0].auto.co2} CO₂ a turno. In montaggio riduce anche i difetti.`],
+    ['Controllo qualità',eur(CFG.qc.costo),`Ferma le bici difettose prima dei clienti. Un controllore controlla ${CFG.qc.capOp} bici a turno.`],
+    ['Formazione dei montatori',eur(CFG.formazione.costo),'Meno bici difettose. Si può fare due volte.','auto','qc','form'],
+    ['Pannelli solari',eur(CFG.solare.costo),'Energia e CO₂ dimezzate per il resto della partita.','sol'],
+    ['Contratto di manutenzione',eur(CFG.manutenzione.costo),'I guasti non fermano più le macchine.','man']];
+  $('#board').innerHTML=`<div class="prose noprint"><h2>Plancia e carte da stampare</h2><p>Una plancia per squadra, le carte investimento per la lavagna, le carte imprevisto per il docente e il foglio dei conti. I numeri sono gli stessi della versione da soli.</p></div>
+  <div class="board pbreak"><div class="row" style="justify-content:space-between"><h3>Fabbrica di biciclette della squadra ____________</h3><span>Cassa iniziale ${eur(CFG.cassa)}</span></div>
+   <div class="ln">${box(s[0].nome,`${s[0].capOp} bici a operaio`,COL.tel,4,s[0].auto.cap)}${box(s[1].nome,`${s[1].capOp} bici a operaio`,COL.ver,4,s[1].auto.cap)}${box(s[2].nome,`${s[2].capOp} bici a operaio`,COL.mon,4,s[2].auto.cap)}${box(CFG.qc.nome,`${CFG.qc.capOp} bici a controllore`,COL.qc,4,0)}${box(s[3].nome,`${s[3].capOp} bici a operaio`,COL.imb,4,s[3].auto.cap)}</div>
+   <div><b>Reputazione</b><div class="track">${[40,50,60,70,80,90,100,105,110,115,120].map(v=>`<span>${v}</span>`).join('')}</div></div>
+   <div><b>CO₂ totale</b><div class="track">${Array.from({length:11},(_,i)=>`<span>${i*5}</span>`).join('')}</div></div></div>
+  <h3 class="pbreak" style="margin:16px 0 8px;font-size:22px">Carte investimento</h3>
+  <div class="sheet">${inv.map(i=>`<div class="pc"><span class="t">Investimento</span><svg class="pic" viewBox="0 0 32 32">${AIC[i[3]]}</svg><h3>${i[0]}</h3><p><b>${i[1]}</b></p><p>${i[2]}</p></div>`).join('')}</div>
+  <h3 style="margin:16px 0 8px;font-size:22px">Carte imprevisto</h3>
+  <div class="sheet">${Object.entries(CFG.eventi).map(([k,e])=>`<div class="pc e"><span class="t">Imprevisto</span><svg class="pic" viewBox="0 0 48 48">${EIC[k]}</svg><h3>${e.titolo}</h3><p>${e.testo}</p></div>`).join('')}</div>
+  <h3 class="pbreak" style="margin:16px 0 8px;font-size:22px">Foglio dei conti</h3>
+  <div class="scroll"><table><thead><tr><th>Turno</th><th>Investimenti</th><th>Bici prodotte</th><th>Domanda</th><th>Vendute</th><th>Ricavi</th><th>Materiali</th><th>Stipendi</th><th>Energia</th><th>Risultato</th><th>Cassa</th><th>CO₂</th><th>Difettose</th></tr></thead>
+  <tbody>${Array.from({length:CFG.turni},(_,i)=>`<tr><td>${i+1}</td>${'<td style="height:30px"></td>'.repeat(12)}</tr>`).join('')}</tbody></table></div>`;
+}
+function glossario(){
+  $('#gloss').innerHTML=`<h2>Le parole della fabbrica</h2><dl class="gl">
+  <dt>Processo produttivo</dt><dd>La sequenza di lavorazioni che trasforma le materie prime in un prodotto finito: qui tubi d’acciaio, vernice e componenti diventano una bicicletta.</dd>
+  <dt>Divisione del lavoro</dt><dd>Ogni persona fa una sola fase invece di tutto il prodotto. Si diventa più rapidi e precisi, ma ogni fase dipende dalle altre.</dd>
+  <dt>Linea di produzione</dt><dd>Stazioni in fila: il pezzo passa dall’una all’altra. È il modello dell’industria, diverso dalla bottega artigiana.</dd>
+  <dt>Capacità</dt><dd>Quanti pezzi una stazione può lavorare in un turno.</dd>
+  <dt>Collo di bottiglia</dt><dd>La stazione con la capacità più bassa. Decide quanto produce tutta la linea: davanti a lei i pezzi fanno la coda.</dd>
+  <dt>Semilavorato</dt><dd>Un pezzo già lavorato in parte, che aspetta la fase successiva. Le code sono semilavorati fermi: soldi spesi che ancora non rendono.</dd>
+  <dt>Automazione</dt><dd>Una macchina fa il lavoro al posto delle persone: produce di più e sbaglia meno, ma costa e consuma energia.</dd>
+  <dt>Controllo qualità</dt><dd>La verifica dei prodotti prima della vendita. Scartare in fabbrica costa meno che rimborsare un cliente e perdere reputazione.</dd>
+  <dt>Costi fissi e variabili</dt><dd>Gli stipendi si pagano anche se si produce poco (fissi); i materiali crescono con le bici montate (variabili).</dd>
+  <dt>Investimento</dt><dd>Una spesa fatta oggi per guadagnare di più domani. Si ripaga se fa vendere più di quanto costa.</dd>
+  <dt>Utile</dt><dd>Quanto resta dei ricavi dopo aver pagato tutti i costi.</dd>
+  <dt>Catena del valore</dt><dd>Le attività che aggiungono valore al prodotto, dalla materia prima al cliente. Ogni stazione aggiunge valore alla bici.</dd>
+  </dl>`;
+}
+
+const TABS=['gioca','classe','plancia','guida'];
+function show(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';
+  TABS.forEach(x=>{$('#'+x).hidden=x!==t;const a=$('#t-'+x);if(x===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+addEventListener('hashchange',show);
+regole();plancia();glossario();intro();show();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+}
+</script>
+</body>
+</html>
