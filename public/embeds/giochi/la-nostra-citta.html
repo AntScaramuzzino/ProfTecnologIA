@@ -58,6 +58,7 @@ button.b:disabled{opacity:.45;cursor:default}
 .opt[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
 .opt[aria-disabled=true]{opacity:.45;cursor:default}
 .opt b{font-size:17px}
+.voti{display:grid;gap:6px;margin:8px 0}.voto{display:grid;grid-template-columns:1fr auto 2.2em auto;gap:6px;align-items:center;font-weight:700}.voto b{text-align:center;font-size:20px}.voto .b{padding:4px 12px}
 .eff{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:800}
 .eff span{border-radius:8px;padding:1px 8px;background:var(--line)}
 .eff .up{background:color-mix(in srgb,var(--ok) 20%,var(--card))}.eff .dn{background:color-mix(in srgb,var(--bad) 18%,var(--card))}
@@ -94,7 +95,7 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 <header>
   <div class="top">
     <div><h1>La nostra <span>città</span></h1>
-    <div class="sub">MC-AMB-2-03 · Città, servizi urbani e pianificazione · prototipo della meccanica “Campagna persistente”</div></div>
+    <div class="sub">MC-AMB-2-03 · Città, servizi urbani e pianificazione · prototipo della meccanica “Campagna persistente” · P09, P16, B05, B08</div></div>
     <div class="stats" id="stats"></div>
   </div>
   <nav aria-label="Sezioni">
@@ -119,7 +120,7 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
   <ol><li>Il sindaco di turno apre una busta a scelta e la legge ad alta voce.</li>
   <li>Ogni assessorato dice in 2 minuti che cosa succede al suo indicatore con le tre proposte (le frecce sulla busta aiutano).</li>
   <li>Se la proposta va su un luogo, si prova con il righello delle 3 caselle: quante case arrivano a piedi al nuovo servizio?</li>
-  <li>Si vota. La decisione si incolla sulla mappa, il bilancio si aggiorna, gli indicatori si ricalcolano.</li>
+  <li>Si vota per alzata di mano, una mano a testa per una sola proposta. Vince la proposta con più voti; <b>in caso di pareggio vince quella che costa meno</b>, e se costano uguale si rivota solo tra le due. Sul dispositivo la scheda «Votazione della classe» applica la stessa regola. La decisione si incolla sulla mappa, il bilancio si aggiorna, gli indicatori si ricalcolano.</li>
   <li>Un gruppo scrive l’articolo del giornale di Borgoverde: che cosa ha deciso il consiglio e chi è contento o arrabbiato.</li></ol>
   <h3>Come si contano i servizi</h3>
   <p>Una casa ha un servizio «a portata» se il servizio è a 3 caselle o meno, contando solo in orizzontale e in verticale (circa 10 minuti a piedi). Per ogni tipo di servizio (scuola, salute, verde, fermata del bus, raccolta rifiuti) contate le case servite e dividete per il totale delle case. La media dei cinque tipi è l’indicatore dei servizi.</p>
@@ -252,6 +253,8 @@ function stato(dec){
   return {g,amb,traf,bil,servizi,cov,qual,pen,houses};
 }
 let _case=null;function case_(){if(_case)return _case;_case=[];MAPPA.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='H'||ch==='C')_case.push([r,c]);}));return _case;}
+function frase(g){return g.piu||g.meno?`${g.piu} ${g.piu===1?'casa guadagna':'case guadagnano'} un servizio a portata di piedi${g.meno?`, ${g.meno} ne ${g.meno===1?'perde':'perdono'} uno`:''}. Le altre restano come prima.`:'Nessuna casa guadagna un servizio a portata: il luogo è lontano dalle case.';}
+function guadagni(S1,S0){let piu=0,meno=0;for(const [r,c] of case_()){const d=serviziCasa(S1,r,c)-serviziCasa(S0,r,c);if(d>0)piu++;if(d<0)meno++;}return {piu,meno};}
 function serviziCasa(S,hr,hc){return TIPI.filter(t=>S.g.some((row,r)=>row.some((x,c)=>x.ed&&ED[x.ed].srv===t.k&&Math.abs(hr-r)+Math.abs(hc-c)<=RAGGIO))).length;}
 
 // ===================== disegni =====================
@@ -285,6 +288,7 @@ function mapSvg(S,opts={}){
     const k=x.ed||(['H','C','I','F'].includes(x.base)?x.base:null);
     if(x.ed&&x.base==='F')h+=`<rect x="${X}" y="${Y}" width="${T}" height="${T}" fill="#cfe6b4"/>`;
     if(k)h+=icona(k,X,Y);
+    if(opts.diff&&(x.base==='H'||x.base==='C')){const dn=serviziCasa(S,r,c)-serviziCasa(opts.diff,r,c);if(dn){h+=`<rect x="${X+4}" y="${Y+4}" width="${T-8}" height="${T-8}" rx="8" fill="${dn>0?'#1a8a57':'#c2362b'}" opacity=".85"/><text x="${X+T/2}" y="${Y+T/2+7}" text-anchor="middle" font-size="19" font-weight="800" fill="#fff" font-family="Baloo 2">${dn>0?'+':''}${dn}</text>`;}}
     if(opts.cov&&(x.base==='H'||x.base==='C')){const n=serviziCasa(S,r,c);const cl=['#c2362b','#e0662b','#e6a623','#a8b52a','#4fa24a','#1a8a57'][n];h+=`<rect x="${X+2}" y="${Y+2}" width="${T-4}" height="${T-4}" rx="6" fill="${cl}" opacity=".72"/><text x="${X+T/2}" y="${Y+T/2+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="Baloo 2">${n}</text>`;}
   }));
   if(opts.siti)opts.siti.forEach((s,i)=>{const pts=s.f||[s];pts.forEach(([r,c])=>{const sel=opts.sel===i;
@@ -297,7 +301,7 @@ function bustaSvg(col,open){return `<svg viewBox="0 0 64 46" aria-hidden="true">
 
 // ===================== interfaccia =====================
 const app=document.getElementById('app');
-let UI={vista:'mappa',busta:null,opt:null,sito:null,cov:false,conferma:false};
+let UI={vista:'mappa',busta:null,opt:null,sito:null,cov:false,conferma:false,voti:{},vmsg:''};
 function stats(S){document.getElementById('stats').innerHTML=`<div>Sedute<b>${SV.decisioni.length}/6</b></div><div>Bilancio<b>${S.bil} cr</b></div><div>Qualità della vita<b>${S.qual}</b></div>`;}
 function render(){const S=stato(SV.decisioni);stats(S);if(UI.busta)return renderBusta(S);if(SV.decisioni.length===6&&UI.vista!=='mappa')return renderFine(S);renderMappa(S);}
 function indic(S){return `<div class="ind"><div><small>Servizi a portata di casa</small><b>${S.servizi}</b><div class="bar"><i style="width:${S.servizi}%"></i></div></div>
@@ -318,7 +322,7 @@ function renderMappa(S){
   ${giornale()}
   <div class="row" style="margin-top:12px"><button class="b" id="reset">Nuova città da capo</button><span class="muted" id="rmsg"></span></div>`;
   app.querySelector('#v1').onclick=()=>{UI.cov=false;render();};app.querySelector('#v2').onclick=()=>{UI.cov=true;render();};
-  app.querySelectorAll('.busta').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;UI={...UI,busta:b.dataset.b,opt:null,sito:null,conferma:false};render();window.scrollTo(0,0);});
+  app.querySelectorAll('.busta').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;UI={...UI,busta:b.dataset.b,opt:null,sito:null,conferma:false,voti:{},vmsg:''};render();window.scrollTo(0,0);});
   const f=app.querySelector('#fine');if(f)f.onclick=()=>{UI.vista='fine';render();};
   const r=app.querySelector('#reset');r.onclick=()=>{if(r.dataset.ok){SV={decisioni:[]};save();UI={vista:'mappa',busta:null,cov:false};render();}else{r.dataset.ok=1;r.textContent='Sicuro? Tocca di nuovo';app.querySelector('#rmsg').textContent='Cancella tutte le decisioni di Borgoverde su questo dispositivo.';}};
 }
@@ -346,6 +350,11 @@ function renderBusta(S){
     <div class="map" id="bmap">${mapSvg(S,O&&O.place?{siti:sl,sel:UI.sito}:{})}</div>
     ${O&&O.k==='bus'?`<div class="row">${O.linee.map((l,i)=>`<button class="b ${UI.sito===i?'p':''}" data-l="${i}">${l.n}</button>`).join('')}</div>`:''}
     ${O&&O.place&&UI.sito!=null&&O.k!=='bus'&&(O.k==='orti'||O.k==='scuola')&&sl[UI.sito][0]===7?'<div class="muted">Il prato a sud va comprato: 5 crediti in più.</div>':''}</div>
+   <div class="panel"><div class="kick">Votazione della classe</div>
+    <div class="muted" style="font-size:14px">Contate le mani per ogni proposta. In caso di pareggio vince la proposta che costa meno; se costano uguale, si rivota solo tra quelle due.</div>
+    <div class="voti">${B.opz.map(o=>{const no=costoTot(o,null)>S.bil;return `<div class="voto"><span>${o.n}</span><button class="b" data-vm="${o.k}" aria-label="Un voto in meno" ${no?'disabled':''}>−</button><b>${UI.voti[o.k]||0}</b><button class="b" data-vp="${o.k}" aria-label="Un voto in più" ${no?'disabled':''}>+</button></div>`}).join('')}</div>
+    <div class="row"><button class="b" id="vinci" ${Object.values(UI.voti).some(v=>v>0)?'':'disabled'}>Scegli la proposta votata</button><span class="muted" id="vmsg">${UI.vmsg||''}</span></div></div>
+   ${prev&&O.place?`<div class="panel"><div class="kick">Chi ci guadagna</div><div class="map">${mapSvg(prev,{diff:S})}</div><div class="muted">${frase(guadagni(prev,S))}</div></div>`:''}
    <div class="panel">${prev?`<div class="kick">Se firmate questa delibera</div>${indic(prev)}${prev.bil<0?'<div class="warn">Il bilancio andrebbe sotto zero.</div>':''}`:'<div class="muted">Scegli una proposta per vedere che cosa cambierebbe.</div>'}
     <div class="row"><button class="b p" id="firma" ${chosen&&prev&&prev.bil>=0?'':'disabled'}>${UI.conferma?'Confermo: è definitivo':'Firma la delibera'}</button><button class="b" id="chiudi">Richiudi la busta</button></div>
     ${UI.conferma?'<div class="warn">Una delibera firmata non si cancella: resta sulla mappa per tutto il mandato.</div>':''}</div></div></div>`;
@@ -353,9 +362,23 @@ function renderBusta(S){
   app.querySelectorAll('#bmap .site').forEach(g=>{const f=()=>{UI.sito=+g.dataset.i;UI.conferma=false;render();};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};});
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{UI.sito=+b.dataset.l;UI.conferma=false;render();});
   app.querySelector('#chiudi').onclick=()=>{UI.busta=null;render();};
+  app.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{UI.voti[b.dataset.vp]=(UI.voti[b.dataset.vp]||0)+1;UI.vmsg='';render();});
+  app.querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>{UI.voti[b.dataset.vm]=Math.max(0,(UI.voti[b.dataset.vm]||0)-1);UI.vmsg='';render();});
+  app.querySelector('#vinci').onclick=()=>{const v=votoVincente(B,S);UI.vmsg=v.msg;if(v.k){UI.opt=v.k;UI.sito=null;UI.conferma=false;}render();};
   app.querySelector('#firma').onclick=()=>{if(!UI.conferma){UI.conferma=true;render();return;}SV.decisioni.push(mkDec(B,O,sl));save();UI={vista:'mappa',busta:null,cov:false};render();window.scrollTo(0,0);};
 }
+/* Regola del voto: vince chi ha più voti; a pari voti vince la proposta che costa meno; a pari costo si rivota tra le due. */
+function votoVincente(B,S){
+  const ok=B.opz.filter(o=>costoTot(o,null)<=S.bil);const max=Math.max(...ok.map(o=>UI.voti[o.k]||0));
+  const top=ok.filter(o=>(UI.voti[o.k]||0)===max);
+  if(top.length===1)return {k:top[0].k,msg:`Vince «${top[0].n}» con ${max} voti.`};
+  const cmin=Math.min(...top.map(o=>costoTot(o,null)));const low=top.filter(o=>costoTot(o,null)===cmin);
+  if(low.length===1)return {k:low[0].k,msg:`Pareggio a ${max} voti: vince «${low[0].n}», che costa meno.`};
+  return {k:null,msg:`Pareggio a ${max} voti con lo stesso costo: rivotate solo tra ${low.map(o=>'«'+o.n+'»').join(' e ')}.`};
+}
 function mkDec(B,O,sl){const d={busta:B.id,opt:O.k};if(O.k==='bus')d.linea=UI.sito;else if(O.place){const s=sl[UI.sito];d.sito=[s[0],s[1]];if((O.k==='orti'||O.k==='scuola')&&s[0]===7)d.extra=5;}return d;}
+/* le due delibere che hanno spostato di più la qualità della vita (in valore assoluto) */
+function decisive(){const out=[];for(let i=0;i<SV.decisioni.length;i++){const a=stato(SV.decisioni.slice(0,i)),b=stato(SV.decisioni.slice(0,i+1));const d=SV.decisioni[i],B=BUSTE.find(x=>x.id===d.busta),O=B.opz.find(o=>o.k===d.opt);out.push({n:i+1,nome:O.n,dq:b.qual-a.qual});}return out.sort((x,y)=>Math.abs(y.dq)-Math.abs(x.dq)).slice(0,2).sort((x,y)=>x.n-y.n);}
 function renderFine(S){
   const S0=stato([]);const st=S.qual>=54?3:S.qual>=46?2:S.qual>=38?1:0;
   const worst=S.houses.map(([r,c])=>({r,c,n:serviziCasa(S,r,c)})).sort((a,b)=>a.n-b.n)[0];
@@ -370,6 +393,7 @@ function renderFine(S){
   <div class="wrap"><div class="map">${mapSvg(S,{cov:true})}</div><div style="display:grid;gap:10px;align-content:start">
    <div class="dato"><b>Servizio per servizio.</b> ${TIPI.map(t=>`${t.n}: ${Math.round(S.cov[t.k]*100)}% delle case`).join(' · ')}.</div>
    <div class="warn"><b>Chi è rimasto indietro?</b> La casa in ${cella(worst.r,worst.c)} ha solo ${worst.n} servizi su 5 a portata di piedi. Che cosa le servirebbe?</div>
+   <div class="dato"><b>Le due scelte che hanno deciso il mandato.</b> ${decisive().map(x=>`Seduta ${x.n} · ${x.nome}: qualità della vita ${x.dq>0?'+':''}${x.dq}.`).join(' ')}</div>
    <div><b>Per discutere.</b> Quale decisione rifareste in modo diverso? Quale ha aiutato una parte della città e danneggiato un’altra? Nel quartiere della vostra scuola, quali servizi ci sono a 10 minuti a piedi?</div>
    <div class="row"><button class="b p" id="mappa">Torna alla mappa</button></div></div></div></div>${giornale()}`;
   app.querySelector('#mappa').onclick=()=>{UI.vista='mappa';render();};

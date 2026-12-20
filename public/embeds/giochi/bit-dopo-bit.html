@@ -115,13 +115,15 @@ th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
   .sheet{grid-template-columns:repeat(4,1fr)}.gloss{grid-template-columns:repeat(2,1fr)}.gloss .panel{break-inside:avoid}
 }
 body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+.msgsonda{margin-top:14px;padding:12px 14px;border-radius:12px;background:#14205a;color:#fff}.msgsonda .kick{color:#ffc928}.msgsonda p{margin:6px 0 0;font-size:18px;font-weight:700;line-height:1.6}.msgsonda .lock{color:#5a67a8;letter-spacing:1px}.msgsonda .ok{color:#fff6d2}
+.refl{background:var(--bg,#f3f4fa);border:1px solid #d6dbea;padding:10px 12px;border-radius:10px}
 </style>
 </head>
 <body>
 <header class="band">
   <div class="top">
     <div><h1>Bit dopo <span>bit</span></h1>
-    <div class="sub">MC-INF-1-01 · Il linguaggio binario: bit, byte e rappresentazione dei dati · prototipo della meccanica “Progressione a livelli”</div></div>
+    <div class="sub">MC-INF-1-01 · Il linguaggio binario: bit, byte e rappresentazione dei dati · prototipo della meccanica “Progressione a livelli” · P14, R03, R05, B07</div></div>
     <div class="stats" id="stats"></div>
   </div>
   <nav aria-label="Sezioni">
@@ -170,10 +172,13 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 // ===================== dati =====================
 const KEY='bit-dopo-bit-v1';
 const LIV=[
- {n:1,nome:'Numeri',c:'--l1',desc:'Contare con due sole cifre'},
- {n:2,nome:'Testo',c:'--l2',desc:'Ogni lettera è un numero'},
- {n:3,nome:'Immagini',c:'--l3',desc:'Pixel, colori e peso dei file'},
+ {n:1,nome:'Numeri',c:'--l1',desc:'Contare con due sole cifre',missione:'La sonda manda numeri di stato: impara a leggerli.',rifl:'Con 5 carte dei bit arrivi al massimo a 31. Perché? E con 8 carte?'},
+ {n:2,nome:'Testo',c:'--l2',desc:'Ogni lettera è un numero',missione:'Arrivano i primi messaggi da decifrare.',rifl:'Un messaggio di 10 lettere pesa 10 byte. Perché un’emoji ne occupa di più?'},
+ {n:3,nome:'Immagini',c:'--l3',desc:'Pixel, colori e peso dei file',missione:'La sonda manda la sua prima foto: ricostruiscila.',rifl:'Perché una foto a colori pesa 24 volte una in bianco e nero con gli stessi pixel?'},
 ];
+/* Finzione che lega le tappe: ogni tappa con almeno una stella decifra un pezzo del messaggio della sonda Lince. */
+const MESSAGGIO=['Ciao Terra,','sono la sonda Lince.','Conto le stelle','in binario','e vi scrivo','lettera per lettera.','Ecco la mia prima foto','a colori:','bit dopo bit.'];
+function messaggioHTML(){return `<div class="msgsonda" aria-label="Messaggio della sonda"><div class="kick">Messaggio della sonda Lince · ${TAPPE.filter(t=>stelle(t.id)>0).length} pezzi su ${TAPPE.length}</div><p>${TAPPE.map((t,k)=>stelle(t.id)>0?`<span class="ok">${MESSAGGIO[k]}</span>`:`<span class="lock">${'▒'.repeat(Math.max(4,Math.round(MESSAGGIO[k].length*0.6)))}</span>`).join(' ')}</p></div>`;}
 const ASCII={};for(let i=65;i<=90;i++)ASCII[String.fromCharCode(i)]=i;ASCII[' ']=32;ASCII['!']=33;
 const bin=(n,w)=>n.toString(2).padStart(w,'0');
 const IMGS={
@@ -252,10 +257,11 @@ function heroSvg(){
 function renderMap(){
   const tot=totStelle();
   app.innerHTML=`<div class="panel"><div class="intro"><div><div class="kick">Tre livelli, nove tappe</div><h2>Il computer conosce solo 0 e 1</h2>
-  <p>Eppure scrive numeri, lettere, foto. In questo gioco scopri come, una tappa alla volta. Ogni tappa vale fino a 3 stelle: senza errori e senza aiuti 3, con un aiuto o qualche errore meno. Con almeno una stella si sblocca la tappa dopo; gli errori tornano come ripasso la volta successiva.</p>
-  <div class="row muted">${tot?`Hai ${tot} stelle su ${TAPPE.length*3}. I progressi restano su questo dispositivo.`:'Parti dalla prima tappa: circa 3-5 minuti l’una.'}</div></div><div class="hero">${heroSvg()}</div></div></div>
+  <p>Il radiotelescopio della scuola riceve segnali da una sonda lontana, la <b>Lince</b>. Parla solo in 0 e 1, eppure manda numeri, messaggi e una foto. Ogni tappa superata decifra un pezzo del suo messaggio.</p>
+  <p>Ogni tappa vale fino a 3 stelle: senza errori 3, con qualche errore meno. <b>Il primo aiuto di ogni tappa è gratis</b>: dal secondo in poi toglie la terza stella. Con almeno una stella si sblocca la tappa dopo; gli errori tornano come ripasso la volta successiva.</p>
+  <div class="row muted">${tot?`Hai ${tot} stelle su ${TAPPE.length*3}. I progressi restano su questo dispositivo.`:'Parti dalla prima tappa: circa 3-5 minuti l’una.'}</div></div><div class="hero">${heroSvg()}</div></div>${messaggioHTML()}<div class="row muted" style="margin-top:8px">Tappe padroneggiate (3 stelle): <b style="margin-left:4px">${TAPPE.filter(t=>stelle(t.id)===3).length} su ${TAPPE.length}</b></div></div>
   <div class="lvls" style="margin-top:16px">${LIV.map((L,li)=>{const ts=TAPPE.map((t,i)=>({t,i})).filter(x=>x.t.l===L.n);const st=ts.reduce((a,x)=>a+stelle(x.t.id),0);
-   return `<div class="lv" style="--c:var(${L.c})"><h3>${ICL[li]}<span>Livello ${L.n} · ${L.nome}<br><small class="muted" style="font-family:Nunito Sans;font-size:14px">${L.desc}</small></span></h3>
+   return `<div class="lv" style="--c:var(${L.c})"><h3>${ICL[li]}<span>Livello ${L.n} · ${L.nome}<br><small class="muted" style="font-family:Nunito Sans;font-size:14px">${L.desc}. ${L.missione}</small></span></h3>
    <div class="mast"><div class="row" style="justify-content:space-between;font-size:13px;font-weight:800"><span>Maestria</span><span>${st}/9</span></div><div class="mbar"><i style="width:${st/9*100}%"></i></div></div>
    ${ts.map(({t,i})=>{const lock=!sbloccata(i);const rip=(SV.ripasso[t.id]||[]).length;return `<button class="tap" data-i="${i}" aria-disabled="${lock}" ${lock?'tabindex="-1"':''}><span class="n">${t.id.replace('-','.')}</span><span><b>${t.nome}</b><small>${lock?'si sblocca con una stella nella tappa prima':rip?`${rip} ${rip===1?'prova':'prove'} da ripassare`:t.items.length+' prove'}</small></span><span class="stars" aria-label="${stelle(t.id)} stelle">${'★'.repeat(stelle(t.id))}<i>${'★'.repeat(3-stelle(t.id))}</i></span></button>`}).join('')}</div>`}).join('')}</div>
   <div class="row" style="margin-top:12px"><button class="b" id="reset">Ricomincia da zero</button><span class="muted" id="rmsg"></span></div>`;
@@ -285,6 +291,7 @@ function renderStage(){
   drawTask();
   body.querySelector('#check').onclick=check;
   body.querySelector('#next').onclick=()=>{G.pos++;renderStage();};
+  const hb=body.querySelector('#help');hb.textContent=G.aiuti?'Aiuto':'Aiuto (gratis)';
   body.querySelector('#help').onclick=()=>{G.helped=true;G.aiuti++;const h=body.querySelector('#hint');h.hidden=false;h.innerHTML=hintFor(it);body.querySelector('#help').disabled=true;};
 }
 function bitButtons(w,state,opts={}){
@@ -364,13 +371,16 @@ function check(){
 }
 function renderStageEnd(){
   const T=G.T;const n=G.order.length;
-  let st=G.err===0?3:G.err<=2?2:G.err<=n/2?1:0;if(G.aiuti&&st===3)st=2;
+  let st=G.err===0?3:G.err<=2?2:G.err<=n/2?1:0;if(G.aiuti>1&&st===3)st=2; /* il primo aiuto è gratis */
   const prima=stelle(T.id);if(st>prima)SV.stelle[T.id]=st;
   SV.ripasso[T.id]=[...new Set(G.wrong)];save();stats();
   const i=G.i,next=TAPPE[i+1];
   document.getElementById('body').innerHTML=`<div style="display:grid;gap:10px;justify-items:start"><div class="stars" style="font-size:48px">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
   <h3 style="font-size:26px">${st===3?'Perfetto!':st?'Tappa superata':'Ancora un giro'}</h3>
-  <div>${n-G.err} prove giuste su ${n}${G.aiuti?`, ${G.aiuti} ${G.aiuti===1?'aiuto':'aiuti'}`:''}. ${G.wrong.length?`Le ${G.wrong.length} prove sbagliate torneranno per prime la prossima volta.`:'Nessuna prova da ripassare.'} ${st===0?'Serve almeno una stella per sbloccare la tappa dopo.':''}</div>
+  <div>${n-G.err} prove giuste su ${n}${G.aiuti?`, ${G.aiuti} ${G.aiuti===1?'aiuto':'aiuti'}`:''}. ${G.wrong.length?(G.wrong.length===1?'La prova sbagliata tornerà per prima la prossima volta.':`Le ${G.wrong.length} prove sbagliate torneranno per prime la prossima volta.`):'Nessuna prova da ripassare.'} ${st===0?'Serve almeno una stella per sbloccare la tappa dopo.':''}</div>
+  ${st&&prima===0?`<div class="msgsonda"><div class="kick">Nuovo pezzo del messaggio</div><p><span class="ok">${MESSAGGIO[i]}</span></p></div>`:''}
+  ${G.wrong.length?`<div><b>Da rivedere:</b> ${[...new Set(G.wrong)].slice(0,2).map(k=>hintFor(T.items[k])).join(' ')}</div>`:''}
+  <div class="refl"><b>Per riflettere:</b> ${LIV[T.l-1].rifl}</div>
   <div class="row">${st&&next?`<button class="b p" id="go">Tappa ${next.id.replace('-','.')}: ${next.nome}</button>`:''}<button class="b" id="again">Rigioca la tappa</button><button class="b" id="map2">Mappa dei livelli</button></div></div>`;
   const g=document.getElementById('go');if(g)g.onclick=()=>startStage(i+1);
   document.getElementById('again').onclick=()=>startStage(i);

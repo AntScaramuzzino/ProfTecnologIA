@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -111,7 +112,7 @@ th:first-child,td:first-child{text-align:start;font-weight:700}
   <div class="top">
     <div>
       <h1>Il pezzo misterioso</h1>
-      <div class="sub">MC-DIS-2-01 · Proiezioni ortogonali e sezioni · prototipo della meccanica “Cooperativo asimmetrico”</div>
+      <div class="sub">MC-DIS-2-01 · Proiezioni ortogonali e sezioni · meccaniche P06, P15, B09, R03 (glossario della guida)</div>
     </div>
     <div class="stats" id="stats"></div>
   </div>
@@ -351,7 +352,12 @@ function disegna(){
   stats();const el=$('gioca');
   if(S.fase==='fine'){
     const max=G.round.length*3;
-    el.innerHTML=`<div class="end"><div class="panel"><div class="muted">${S.vite<=0?'Vite finite: partita chiusa.':'Partita completata.'}</div><div class="big">${S.punti} <span style="font-size:24px;color:var(--soft)">su ${max}</span></div><p>Nei round <b>riconosci</b> valgono 3 punti se basta una vista, 2 con due viste, 1 con tutte e tre. Nei round <b>costruisci</b> valgono 3 punti se il primo collaudo passa, poi 2 e 1.</p><div class="row"><button class="b p" id="again">Nuova partita</button></div></div>
+    const q=S.punti/max;let ns=[.45,.65,.85].filter(x=>q>=x).length;if(ns===3&&S.vite<G.vite)ns=2;if(S.vite<=0)ns=Math.min(ns,1);
+    const STAR=on=>`<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?'#f4c542':'none'}" stroke="${on?'#c99a12':'var(--soft)'}" stroke-width="1.6"/></svg>`;
+    const peggio=S.log.map((l,i)=>({...l,i})).sort((a,b)=>a.pt-b.pt).slice(0,2).filter(l=>l.pt<3);
+    el.innerHTML=`<div class="end"><div class="panel"><div class="muted">${S.vite<=0?'Vite finite: partita chiusa.':'Partita completata.'}</div><div style="display:flex;gap:6px" aria-label="${ns} stelle su 3">${[0,1,2].map(i=>STAR(i<ns)).join('')}</div><div class="big">${S.punti} <span style="font-size:24px;color:var(--soft)">su ${max}</span></div>
+    ${peggio.length?`<div><b>I round da rivedere:</b> ${peggio.map(l=>`round ${l.i+1} (${esc(l.txt)})`).join('; ')}.</div>`:''}
+    <div class="muted"><b>Domanda per riflettere:</b> quale vista ti ha aiutato di più a riconoscere i pezzi, e perché da sola non basta?</div><p>Nei round <b>riconosci</b> valgono 3 punti se basta una vista, 2 con due viste, 1 con tutte e tre. Nei round <b>costruisci</b> valgono 3 punti se il primo collaudo passa, poi 2 e 1.</p><div class="row"><button class="b p" id="again">Nuova partita</button></div></div>
     <h3>I tuoi round</h3><div class="log">${S.log.map(l=>`<div><span>${esc(l.txt)}</span><b>+${l.pt}</b></div>`).join('')}</div></div>`;
     $('again').onclick=nuova;return;
   }
@@ -398,7 +404,7 @@ function disegna(){
 
 /* ===== SQUADRA SU UN DISPOSITIVO ===== */
 let timer=null,peekT=null;
-function nuovaSquadra(li){const L=G.livelli[li];Q={li,target:genera(L),build:vuota(L),tent:0,ultimo:null,fine:false,t0:Date.now(),peek:null};salva();squadra()}
+function nuovaSquadra(li){const L=G.livelli[li];Q={li,target:genera(L),build:vuota(L),tent:0,ultimo:null,fine:false,t0:Date.now(),peek:null,err:{},tempo:Q?Q.tempo:false,giro:(Q&&Q.giro||0)+1};salva();squadra()}
 function squadra(){
   const el=$('squadra');
   if(!Q){
@@ -413,21 +419,23 @@ function squadra(){
     <div class="muted">Mostra ${r.mostra}. Frasi utili:</div><ul>${r.parole.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`};
   const sec=Math.floor(((Q.fine||Date.now())-Q.t0)/1000);
   const cos=G.ruoli.cos;
-  el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><div class="kick">${L.nome} · squadra</div><h2 style="font-size:28px">Il pezzo misterioso</h2></div><div class="row"><span class="big" style="font-size:36px" id="clock">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span><button class="b" id="qnew">Nuovo pezzo</button><button class="b" id="qlv">Cambia livello</button></div></div>
+  el.innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><div><div class="kick">${L.nome} · squadra</div><h2 style="font-size:28px">Il pezzo misterioso</h2></div><div class="row">${Q.tempo?`<span class="big" style="font-size:36px" id="clock">${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}</span>`:''}<button class="b" id="qtime" aria-pressed="${Q.tempo}">${Q.tempo?'Nascondi il tempo':'Mostra il tempo'}</button><button class="b" id="qnew">Nuovo pezzo</button><button class="b" id="qlv">Cambia livello</button></div></div>
+  ${Q.giro>1&&!Q.tent?`<div class="res r" style="margin-bottom:12px"><h4>Pezzo ${Q.giro}: ruotate i ruoli</h4><div>Chi aveva il prospetto prende la pianta, la pianta passa al fianco, il fianco costruisce, il costruttore prende il prospetto. In quattro pezzi ognuno ha provato tutte le viste.</div></div>`:''}
   <div class="roles">${KINDS.map(role).join('')}</div>
   <div class="panel" style="margin-top:16px;border-color:${cos.col}"><div class="row" style="justify-content:space-between"><h3 style="color:${cos.col}">Costruttore</h3><span class="muted">${cos.chi}: chiede e monta</span></div>
     <div class="build">${gridHTML(Q.build,L,'qg')}<div class="iso">${iso(Q.build,0,'costruzione della squadra')}</div></div>
     ${Q.ultimo&&!Q.fine?`<div class="res r"><h4>Collaudo ${Q.tent} di 3: non ancora</h4><div class="checks">${KINDS.map(k=>`<span class="chk ${Q.ultimo[k]?'':'no'}">${G.ruoli[k].nome} ${Q.ultimo[k]?'✓':'✗'}</span>`).join('')}</div><p class="muted" style="margin:6px 0 0">Chi ha una vista con la ✗ deve rispiegarla meglio.</p></div>`:''}
-    ${Q.fine?`<div class="res ${Q.ok?'':'x'}"><h4>${Q.ok?`Pezzo collaudato in ${Math.floor(sec/60)} min ${sec%60} s con ${Q.tent} ${Q.tent===1?'collaudo':'collaudi'}`:'Tre collaudi falliti'}</h4><div>${Q.ok?'Le tre viste del vostro pezzo sono uguali a quelle del pezzo misterioso.':diffTxt(Q.ultimo)}</div></div><div class="build"><div><div class="kick">Il vostro pezzo</div><div class="iso">${iso(Q.build,0)}</div></div><div><div class="kick">Il pezzo misterioso</div><div class="iso">${iso(Q.target,1)}</div></div></div><div class="sheetview">${tavola(Q.target)}</div>`
+    ${Q.fine?`<div class="res ${Q.ok?'':'x'}"><h4>${Q.ok?`Pezzo collaudato con ${Q.tent} ${Q.tent===1?'collaudo':'collaudi'}${Q.tempo?` in ${Math.floor(sec/60)} min ${sec%60} s`:''}`:'Tre collaudi falliti'}</h4><div>${Q.ok?'Le tre viste del vostro pezzo sono uguali a quelle del pezzo misterioso.':diffTxt(Q.ultimo)}</div>${Object.keys(Q.err).length?`<div style="margin-top:6px"><b>Viste da spiegare meglio:</b> ${KINDS.filter(k=>Q.err[k]).map(k=>`${G.ruoli[k].nome} (non tornava in ${Q.err[k]} ${Q.err[k]===1?'collaudo':'collaudi'})`).join(', ')}. Chi aveva quella vista che cosa poteva dire in più?</div>`:'<div style="margin-top:6px">Tutte le viste sono state spiegate bene al primo colpo.</div>'}</div><div class="build"><div><div class="kick">Il vostro pezzo</div><div class="iso">${iso(Q.build,0)}</div></div><div><div class="kick">Il pezzo misterioso</div><div class="iso">${iso(Q.target,1)}</div></div></div><div class="sheetview">${tavola(Q.target)}</div>`
       :`<div class="row"><button class="b p" id="qcol">Collauda (${3-Q.tent} ${3-Q.tent===1?'rimasto':'rimasti'})</button><button class="b" id="qclr">Svuota</button></div>`}
   </div>`;
   el.querySelectorAll('[data-peek]').forEach(b=>b.onclick=()=>{const k=b.dataset.peek;clearTimeout(peekT);Q.peek=Q.peek===k?null:k;if(Q.peek)peekT=setTimeout(()=>{Q.peek=null;squadra()},5000);squadra()});
   bindGrid('qg',Q.build,L,()=>{salva();squadra()});
-  const qc=$('qcol');if(qc)qc.onclick=()=>{const c=confronta(Q.build,Q.target),ok=KINDS.every(k=>c[k]);Q.tent++;Q.ultimo=c;if(ok||Q.tent>=3){Q.fine=Date.now();Q.ok=ok;Q.peek=null}salva();squadra()};
+  const qt=$('qtime');if(qt)qt.onclick=()=>{Q.tempo=!Q.tempo;salva();squadra()};
+  const qc=$('qcol');if(qc)qc.onclick=()=>{const c=confronta(Q.build,Q.target),ok=KINDS.every(k=>c[k]);Q.tent++;Q.ultimo=c;Q.err=Q.err||{};KINDS.forEach(k=>{if(!c[k])Q.err[k]=(Q.err[k]||0)+1});if(ok||Q.tent>=3){Q.fine=Date.now();Q.ok=ok;Q.peek=null}salva();squadra()};
   const qx=$('qclr');if(qx)qx.onclick=()=>{Q.build=vuota(L);salva();squadra()};
   $('qnew').onclick=()=>nuovaSquadra(Q.li);
   $('qlv').onclick=()=>{Q=null;salva();squadra()};
-  clearInterval(timer);if(!Q.fine)timer=setInterval(()=>{const c=$('clock');if(!c||!Q||Q.fine)return clearInterval(timer);const s=Math.floor((Date.now()-Q.t0)/1000);c.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
+  clearInterval(timer);if(!Q.fine&&Q.tempo)timer=setInterval(()=>{const c=$('clock');if(!c||!Q||Q.fine)return clearInterval(timer);const s=Math.floor((Date.now()-Q.t0)/1000);c.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},1000);
 }
 
 /* ===== CARTE DA STAMPARE E REGOLE ===== */
@@ -458,8 +466,9 @@ function regole(){
   <li>A turno, ogni giocatore descrive la sua vista con le parole del glossario. Non si mostrano le carte e non si usano le mani.</li>
   <li>Il costruttore fa domande e monta il pezzo sul banco, con il fronte rivolto verso il prospetto.</li>
   <li>Quando la squadra è pronta chiama il docente per il collaudo. Il docente dice solo quali viste tornano e quali no.</li>
-  <li>Dopo il collaudo superato, tutti girano le carte e verificano insieme le corrispondenze tra le viste.</li></ol>
-  <h3>Punteggio</h3><p>3 punti se il primo collaudo passa, 2 al secondo, 1 al terzo. +1 se la squadra finisce entro 8 minuti. Dopo tre collaudi falliti si girano le carte e si cerca insieme l'errore: è la parte più utile del gioco.</p>
+  <li>Dopo il collaudo superato, tutti girano le carte e verificano insieme le corrispondenze tra le viste.</li>
+  <li>Al pezzo successivo i ruoli ruotano: prospetto → pianta → fianco → costruttore → prospetto. In quattro pezzi ognuno ha provato tutte le viste.</li></ol>
+  <h3>Punteggio</h3><p>3 punti se il primo collaudo passa, 2 al secondo, 1 al terzo. Variante facoltativa a tempo: +1 se la squadra finisce entro 8 minuti (sconsigliata le prime volte: conta capire le viste, non la velocità). Dopo tre collaudi falliti si girano le carte e si cerca insieme l'errore: è la parte più utile del gioco.</p>
   <h3>Versione senza cubetti</h3><p>Al posto dei cubetti il costruttore ha il foglio dei candidati e deve indicare il numero giusto. Un solo tentativo: 3 punti.</p>
   <h3>Soluzioni</h3>
   <div class="scroll"><table><thead><tr><th>Pezzo</th><th>Livello</th><th>Cubetti</th><th>Candidato giusto</th></tr></thead><tbody>${G.pezzi.map(p=>`<tr><td>Pezzo ${p.id}</td><td>${G.livelli[p.liv].nome}</td><td>${cub(p.h)}</td><td>${CAND[p.id].giusto}</td></tr>`).join('')}</tbody></table></div>

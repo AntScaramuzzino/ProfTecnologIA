@@ -133,13 +133,15 @@ th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
 }
 body.stampa section{display:block!important}
 body.stampa #gioca{display:none!important}
+.ipo{display:grid;gap:6px;margin:4px 0 8px}.ipo>div{border-left:4px solid var(--line,#ccc);padding:6px 10px;border-radius:8px;background:var(--bg,#f6f6f6)}.ipo>.si{border-left-color:#1a8a57}.ipo>.no{border-left-color:#c2362b}
+.refl{border:1px solid var(--line,#ddd);padding:10px 12px;border-radius:10px;margin:6px 0}
 </style>
 </head>
 <body>
 <header class="band">
   <div class="top">
     <div><h1>Casa <span>passiva</span></h1>
-    <div class="sub">MC-AMB-2-04 · Architettura bioclimatica ed efficienza energetica degli edifici · prototipo della meccanica “Sandbox di progetto”</div></div>
+    <div class="sub">MC-AMB-2-04 · Architettura bioclimatica ed efficienza energetica degli edifici · prototipo della meccanica “Sandbox di progetto” · P08, P17, B04, R03, R04</div></div>
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
   <nav aria-label="Sezioni">
@@ -173,6 +175,13 @@ body.stampa #gioca{display:none!important}
     </ol>
     <h3>Punti</h3>
     <p>Il punteggio del miglior collaudo, più 5 punti per ogni collaudo che migliora il precedente. Un bonus di 5 punti alla squadra la cui ipotesi di revisione, letta ad alta voce, viene confermata dal collaudo successivo.</p>
+    <h3>Variante: committenti diversi e revisione tra pari</h3>
+    <ol>
+      <li>Ogni squadra riceve un committente diverso (Torino, Palermo, Roma; con più squadre lo stesso committente va a due squadre lontane).</li>
+      <li>Dopo i tre collaudi ogni squadra presenta in 3 minuti il suo progetto: il clima, le due scelte che hanno deciso il risultato e l’ipotesi che il collaudo ha smentito.</li>
+      <li>Una squadra con un altro committente fa da revisore con la scheda: una cosa che funziona e perché, una domanda, un consiglio che nel suo clima non varrebbe. La squadra presentata risponde.</li>
+      <li>Alla fine la classe confronta i tre climi: quali scelte cambiano e quali valgono ovunque?</li>
+    </ol>
     <h3>Da dire agli studenti</h3>
     <ul>
       <li>Il collaudo è un modello a punteggio: semplifica la fisica per farla vedere. Un ingegnere farebbe calcoli molto più completi. È un buon tema da discutere: che cosa il modello lascia fuori?</li>
@@ -705,6 +714,9 @@ function summary(){
   const box=app.querySelector('#res');box.hidden=false;
   box.innerHTML=`<div class="kick">Riepilogo · ${c.nome}</div><div class="score"><div class="big">${pt}</div><div><b>punti</b><div class="muted">miglior collaudo ${bestT} + ${migl} miglioramenti × 5 + ${conf} ipotesi confermate × 3</div></div>
   <div style="margin-left:auto;font-size:34px;color:var(--gold)" aria-label="${stars} stelle su 3">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div></div>
+  ${T.length>1?`<div class="kick" style="margin-top:8px">Le tue ipotesi alla prova</div><div class="ipo">${T.slice(1).map((t,i)=>{const a=T[i].r.pti[t.rev?t.rev.crit:'inverno'],b=t.r.pti[t.rev?t.rev.crit:'inverno'];const dt=t.r.totale-T[i].r.totale;
+    return `<div class="${t.rev&&b>a?'si':'no'}"><b>Collaudo ${i+2}.</b> ${t.rev?`Volevi migliorare <b>${CRIT[t.rev.crit].n.toLowerCase()}</b> perché «${t.rev.causa.toLowerCase()}». È successo: ${CRIT[t.rev.crit].n.toLowerCase()} ${a} → ${b}, ${dt===0?'totale invariato':`totale ${dt>0?'+':''}${dt}`}. ${b>a?'Ipotesi confermata.':'Ipotesi smentita: la causa era un’altra.'}`:'Nessuna ipotesi scritta.'} ${t.diff.length?`<span class="muted">Hai cambiato: ${t.diff.join(', ')}.</span>`:''}</div>`}).join('')}</div>`:''}
+  <div class="refl"><b>Per riflettere:</b> quale ipotesi il collaudo ha smentito, e che cosa ti ha fatto capire dell’edificio come sistema? La stessa scelta funzionerebbe con un altro clima?</div>
   <div>${bestT>=c.obiettivo?`Hai superato l’obiettivo del committente (${c.obiettivo}).`:`L’obiettivo del committente era ${c.obiettivo}: riprova, oppure prova un altro clima e torna dopo.`}</div>
   <div class="row"><button class="b p" id="other">Un altro committente</button><button class="b" id="retry">Riprova ${c.citta}</button></div>`;
   box.querySelector('#other').onclick=()=>{S.fase='scelta';render();};

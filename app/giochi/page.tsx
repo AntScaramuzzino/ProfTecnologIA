@@ -124,6 +124,16 @@ export default function GiochiPage() {
               sono nello stesso file.
             </p>
           </div>
+          <div className="lg:col-span-3">
+            <h3 className="font-bold text-slate-900">Per capire se il gioco ha funzionato</h3>
+            <p className="mt-1 text-sm leading-6 text-slate-700">
+              Il{" "}
+              <a href={`${BASE}/embeds/giochi/kit-valutazione-giochi.pdf`} target="_blank" rel="noopener noreferrer" className="font-bold text-amber-800 underline underline-offset-4">
+                kit di valutazione (PDF)
+              </a>{" "}
+              ha cinque domande prima e dopo per ogni gioco, le chiavi e una scheda di osservazione per il docente.
+            </p>
+          </div>
         </section>
       </div>
     </div>

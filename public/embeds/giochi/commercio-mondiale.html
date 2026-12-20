@@ -178,6 +178,10 @@ const ANNI=6;
 function nuovo(){return {anno:1,fase:'prod',monete:12,mag:{cibo:2,energia:2,materie:2,tec:0},soc:50,amb:50,squadre:{campi:1,rinn:1,miniera:1,fabbrica:1},salari:'dignitosi',
  stock:{},pazienza:{},scambi:[],sel:null,give:{k:'materie',q:1},get:{k:'cibo',q:1},reply:null,storia:[],imp:{},prod:{cibo:0,energia:0,materie:0,tec:0},mancanze:0,salariBassi:0};}
 let S=nuovo();let started=false;
+/* salvataggio: la partita dura sei anni e può superare una lezione */
+const SAVE='proftecnologia-commercio-mondiale-v1';
+function salva(){if(!started)return;try{if(S.anno<=ANNI)localStorage.setItem(SAVE,JSON.stringify(S));else localStorage.removeItem(SAVE);}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.anno>=1&&d.anno<=ANNI&&d.mag?d:null;}catch(e){return null;}}
 function ev(){return EVENTI[S.anno-1];}
 function val(P,k){if(k==='monete')return 1;const b=BENI[k].p;return k===P.vende?b*.8:P.vuole.includes(k)?b*1.3:b;}
 function avid(P){const e=ev();return P.avid*(e&&e.eff&&e.eff[P.k]||1);}
@@ -260,13 +264,15 @@ function stats(){document.getElementById('stats').innerHTML=started?`<div>Anno<b
 function bilanci(){return `<div class="bil"><div style="--c:var(--eco)"><small>Economico</small><b>${ecoScore()}</b><div class="bar"><i style="width:${ecoScore()}%"></i></div></div><div style="--c:var(--soc)"><small>Sociale</small><b>${S.soc}</b><div class="bar"><i style="width:${S.soc}%"></i></div></div><div style="--c:var(--amb)"><small>Ambientale</small><b>${S.amb}</b><div class="bar"><i style="width:${S.amb}%"></i></div></div></div>`;}
 function magazzino(){const fab=k=>(k==='tec'&&S.anno<3)?0:(FABB[k]||0);
   return `<div class="stock">${BK.map(k=>{const f=fab(k);return `<div>${ICON[k]}<b>${S.mag[k]}</b><span class="muted" style="font-size:12px;font-weight:800">${BENI[k].n}</span>${f?`<span class="need ${S.mag[k]>=f?'ok':'no'}">ne servono ${f}</span>`:'<span class="need">—</span>'}</div>`}).join('')}</div><div class="row" style="font-weight:800">${ICON.monete.replace('<svg ','<svg width="28" height="28" ')} ${S.monete} monete</div>`;}
-function render(){stats();if(!started)return renderIntro();if(S.anno>ANNI)return renderFine();if(S.fase==='prod')return renderProd();if(S.fase==='mercato')return renderMercato();renderConsumo();}
+function render(){stats();salva();if(!started)return renderIntro();if(S.anno>ANNI)return renderFine();if(S.fase==='prod')return renderProd();if(S.fase==='mercato')return renderMercato();renderConsumo();}
 function renderIntro(){
   app.innerHTML=`<div class="panel"><div class="intro"><div><div class="kick">Sei anni, cinque paesi</div><h2>Nessun paese ha tutto quello che gli serve</h2>
   <p>Sei a capo di <b>Valdoria</b>. Ogni anno la tua gente ha bisogno di cibo ed energia (e dal terzo anno di tecnologia per scuole e ospedali). Puoi produrre un po’ di tutto, ma per il resto devi commerciare con quattro paesi che trattano sui prezzi: nessuno ti dice quanto vale davvero una cosa.</p>
   <p>Alla fine conteranno <b>tre bilanci</b>: quanto si è arricchita Valdoria, come vive la sua gente, come sta il suo ambiente. E scoprirai da chi dipendi.</p>
-  <button class="b p" id="go">Comincia il primo anno</button></div><div class="world">${mondo()}</div></div></div>`;
-  app.querySelector('#go').onclick=()=>{started=true;render();};
+  <p class="muted">Paesi, prezzi ed effetti sono inventati e semplificati: servono a far vedere i meccanismi del commercio, non a descrivere paesi reali.</p>
+  ${salvata()?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="b p" id="resume">Riprendi dall’anno ${salvata().anno}</button><button class="b" id="go">Nuova partita</button></div>`:'<button class="b p" id="go">Comincia il primo anno</button>'}</div><div class="world">${mondo()}</div></div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;render();};
+  const rs=app.querySelector('#resume');if(rs)rs.onclick=()=>{S=salvata();started=true;render();};
 }
 function head(t){const e=ev();return `<div class="row" style="justify-content:space-between"><div><div class="kick">Anno ${S.anno} di ${ANNI}</div><h2 style="font-size:30px">${t}</h2></div></div>${e?`<div class="event">${EVIC[e.k]}<div><b>Evento: ${e.t}.</b> ${e.d}</div></div>`:''}`;}
 function renderProd(){
@@ -317,7 +323,7 @@ function renderMercato(){
 function k2(k){return k==='monete'?S.monete:S.mag[k];}
 function renderConsumo(){
   const c=S.cons;
-  S.storia[S.anno-1]={eco:ecoScore(),soc:S.soc,amb:S.amb};
+  S.storia[S.anno-1]={eco:ecoScore(),soc:S.soc,amb:S.amb,manca:c.manca,salari:S.salari,debito:S.monete<0,scambi:S.scambi.filter(x=>x.anno===S.anno).length};
   app.innerHTML=`<div class="panel">${head('Fine dell’anno')}
    <div class="stock">${Object.entries(c.r).map(([k,v])=>`<div>${ICON[k]}<b>${v.ok}/${v.serve}</b><span class="muted" style="font-size:12px;font-weight:800">${BENI[k].n} consumato</span>${v.serve?`<span class="need ${v.ok>=v.serve?'ok':'no'}">${v.ok>=v.serve?'bastava':'mancava '+(v.serve-v.ok)}</span>`:'<span class="need">non serve ancora</span>'}</div>`).join('')}</div>
    ${c.manca?`<div class="event" style="border-color:var(--bad)">${EVIC.siccita.replace('#e6a623','#c2362b')}<div><b>Mancano ${c.manca} ${c.manca===1?'unità':'unità'} di beni essenziali.</b> Il bilancio sociale scende di ${5*c.manca}.</div></div>`:'<div class="muted">Tutta la popolazione ha avuto quello che le serviva.</div>'}
@@ -341,10 +347,33 @@ function renderFine(){
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Dietro le quinte</div>
    <div>I prezzi «veri» di riferimento erano: ${prezzi} monete. Ogni paese pagava di più quello che gli serviva e chiedeva di più quando un evento lo rendeva forte.</div>
    <div>Hai fatto ${S.scambi.length} scambi. Anni con salari bassi: ${S.salariBassi}. Beni essenziali mancati: ${S.mancanze}.</div>
-   <table><thead><tr><th>Anno</th><th>Economico</th><th>Sociale</th><th>Ambientale</th></tr></thead><tbody>${S.storia.map((s,i)=>`<tr><td>${i+1}${EVENTI[i]?' · '+EVENTI[i].t:''}</td><td>${s.eco}</td><td>${s.soc}</td><td>${s.amb}</td></tr>`).join('')}</tbody></table>
+   <div class="kick">I tre bilanci anno per anno</div>${grafico()}
+   ${decisive()}
    <div><b>Per discutere.</b> Quale bilancio hai sacrificato e perché? Chi ha pagato i salari bassi? Quali beni conviene produrre in casa anche se costa di più?</div>
    <button class="b p" id="again">Gioca di nuovo</button></div></div></div>`;
   app.querySelector('#again').onclick=()=>{S=nuovo();started=true;render();window.scrollTo(0,0);};
+  try{localStorage.removeItem(SAVE);}catch(e){}
+}
+
+/* grafico a linee dei tre bilanci (anno 0 = partenza 50) */
+function grafico(){
+  const W=520,H=230,l=36,r=30,t=14,b=34,serie=[['eco','Economico','var(--eco)'],['soc','Sociale','var(--soc)'],['amb','Ambientale','var(--amb)']];
+  const pts=[{eco:50,soc:50,amb:50},...S.storia.filter(Boolean)];
+  const X=i=>l+i*(W-l-r)/ANNI,Y=v=>t+(100-v)*(H-t-b)/100;
+  const grid=[0,25,50,75,100].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--soft)">${v}</text>`).join('');
+  const ax=Array.from({length:ANNI+1},(_,i)=>`<text x="${X(i)}" y="${H-14}" text-anchor="middle" font-size="11" fill="var(--soft)">${i?'anno '+i:'inizio'}</text>`).join('');
+  const lines=serie.map(([k,n,c])=>`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+','+Y(p[k])).join(' ')}"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[k])}" r="3.5" fill="${c}"/>`).join('')}`).join('');
+  const leg=serie.map(([k,n,c])=>`<span style="color:${c}">■ ${n}</span>`).join('');
+  const desc=S.storia.map((s,i)=>s?`anno ${i+1}: economico ${s.eco}, sociale ${s.soc}, ambientale ${s.amb}`:'').filter(Boolean).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bilanci anno per anno. ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${grid}${ax}${lines}</svg><div class="legend muted" style="display:flex;gap:4px 12px;font-weight:800;flex-wrap:wrap">${leg}</div>`;
+}
+/* le due annate che hanno deciso la partita: il calo più forte di un bilancio, con le cause registrate */
+function decisive(){
+  const nomi={eco:'economico',soc:'sociale',amb:'ambientale'};const prev=[{eco:50,soc:50,amb:50},...S.storia];
+  const cali=S.storia.map((s,i)=>{if(!s)return null;const p=prev[i];const d=Object.keys(nomi).map(k=>[k,s[k]-p[k]]).sort((a,b)=>a[1]-b[1])[0];return{i,k:d[0],d:d[1],s};}).filter(x=>x&&x.d<0).sort((a,b)=>a.d-b.d).slice(0,2);
+  if(!cali.length)return '<div class="muted">Nessun bilancio è mai sceso da un anno all’altro.</div>';
+  const cause=c=>{const s=c.s,v=[];if(s.salari==='bassi')v.push('salari bassi (sociale −6)');if(s.manca)v.push(`${s.manca} beni essenziali mancanti (sociale −${5*s.manca})`);if(s.debito)v.push('debito (sociale −5)');if(c.k==='amb')v.push('produzione di energia o materie inquinanti');if(c.k==='eco')v.push(s.scambi?`${s.scambi} scambi a prezzi sfavorevoli o produzione costosa`:'nessuno scambio e costi di produzione');if(EVENTI[c.i])v.push('evento: '+EVENTI[c.i].t.toLowerCase());return v.join(', ');};
+  return `<div><div class="kick">Le scelte che hanno deciso la partita</div>${cali.map(c=>`<div class="event" style="display:block"><div><b>Anno ${c.i+1}: bilancio ${nomi[c.k]} ${c.d}.</b> Pesavano: ${cause(c)}.</div></div>`).join('')}</div>`;
 }
 
 // ===================== stampa e glossario =====================

@@ -151,6 +151,7 @@ export const GIOCHI: Gioco[] = [
     pitch:
       "Guidi per una giornata la rete elettrica di una piccola città piena di pannelli e pale eoliche. Tieni in pari energia prodotta e consumata fino all'alba: se la frequenza esce troppo da 50 Hz, è blackout.",
     file: "rete-in-equilibrio.html",
+    pdf: "rete-in-equilibrio-scheda.pdf",
     copertina: "rete-in-equilibrio.webp",
     modalita: [
       { nome: "Da soli", chi: "1 studente", durata: "15-20 minuti", descrizione: "Una giornata di 24 ore in 12 turni da 2 ore, con una guida che accompagna il primo minuto." },
@@ -602,6 +603,56 @@ export const GIOCHI: Gioco[] = [
       "Il giudizio finale guarda il bilancio più basso, non la media: è il modo più semplice per spiegare lo sviluppo sostenibile.",
     ],
     comandi: "Mouse, tocco o tastiera (Tab e Invio). Le controproposte si accettano o si rifiutano con i pulsanti sotto la risposta del paese.",
+  },
+  {
+    slug: "isola-senza-discarica",
+    titolo: "L'isola senza discarica",
+    mcId: "MC-MAT-1-04",
+    mcTitolo: "Rifiuti, riciclaggio e smaltimento",
+    classe: 1,
+    area: "MAT",
+    meccanica: "Mazzo di carte e risorse limitate",
+    pitch:
+      "Sull'isola di Scoglio Lungo la nave dei rifiuti passa solo la domenica. Da lunedì a sabato scegli come affrontare tre situazioni al giorno con le 5R: più il gradino è alto, meno rifiuti, ma più gettoni d'impegno. Il bidone non deve traboccare.",
+    file: "isola-senza-discarica.html",
+    pdf: "isola-senza-discarica-carte-e-regole.pdf",
+    copertina: "isola-senza-discarica.webp",
+    modalita: [
+      { nome: "Da soli", chi: "1 studente", durata: "10-15 minuti", descrizione: "Una settimana sull'isola: 18 situazioni pescate da un mazzo di 28, eventi annunciati la sera prima, tre stelle a domenica." },
+      { nome: "In classe con le carte", chi: "squadre da 3-4 e il docente", durata: "40 minuti + 10 di discussione", descrizione: "Tutte le squadre vivono la stessa settimana letta dal docente; ognuna paga i gettoni e sposta la pedina sulla plancia del bidone." },
+    ],
+    impari: [
+      "mettere in ordine le 5R: Rifiuta, Riduci, Riusa, Ricicla, Recupera",
+      "capire perché ridurre e riusare vengono prima del riciclo",
+      "riconoscere i rifiuti pericolosi e i RAEE che vanno nei contenitori dedicati",
+      "scegliere dove l'impegno toglie più rifiuti, con risorse limitate",
+    ],
+    comeSiGioca: [
+      "Ogni giorno arrivano tre situazioni: la merenda, il pacco online, le pile scariche, la festa.",
+      "Per ognuna scegli una risposta: ogni risposta sta su un gradino delle 5R, costa gettoni d'impegno e mette unità nel bidone.",
+      "Ogni mattina 4 gettoni nuovi; se ne tengono da parte al massimo 3.",
+      "La sera vedi l'evento di domani: festa, ospiti, mercatino del riuso, mareggiata, giornata ecologica.",
+      "Domenica arriva la nave: una stella se il bidone non è traboccato, una per almeno 10 situazioni risolte prima di riciclare, una per il bidone a 18 o meno.",
+    ],
+    materiali: [
+      "Da soli: un dispositivo con il browser.",
+      "In classe: carte situazione ed evento, scala delle 5R, plancia del bidone e gettoni stampati dal PDF.",
+    ],
+    inClasse: [
+      { fase: "Prima", testo: "Ognuno elenca che cosa ha buttato ieri. Dove sarebbe finito, su un'isola senza discarica?" },
+      { fase: "Durante", testo: "Sei giorni da 5-6 minuti: tre situazioni lette dal docente, un minuto per decidere, evento della sera." },
+      { fase: "Dopo", testo: "Confronto dei bidoni tra squadre, poi il compito di realtà: osservare per un giorno la raccolta della scuola e proporre un'azione per ogni gradino delle 5R." },
+    ],
+    osservare: [
+      "Sceglie il gradino alto dove toglie più rifiuti, non a caso.",
+      "Tiene da parte gettoni quando la sera annuncia una festa o gli ospiti.",
+      "Spiega perché riciclare tutto non basta.",
+    ],
+    consigli: [
+      "Chi ricicla sempre arriva quasi sempre a domenica con una sola stella: è il momento giusto per discutere perché ridurre viene prima.",
+      "Le regole della raccolta differenziata cambiano da comune a comune: confrontatele con quelle del vostro.",
+    ],
+    comandi: "Mouse, tocco o tastiera (Tab e Invio).",
   },
 ];
 
