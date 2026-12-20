@@ -124,6 +124,7 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
   <li>Un gruppo scrive l’articolo del giornale di Borgoverde: che cosa ha deciso il consiglio e chi è contento o arrabbiato.</li></ol>
   <h3>Come si contano i servizi</h3>
   <p>Una casa ha un servizio «a portata» se il servizio è a 3 caselle o meno, contando solo in orizzontale e in verticale (circa 10 minuti a piedi). Per ogni tipo di servizio (scuola, salute, verde, fermata del bus, raccolta rifiuti) contate le case servite e dividete per il totale delle case. La media dei cinque tipi è l’indicatore dei servizi.</p>
+  <p>Se il bilancio non basta per nessuna proposta di una busta, la seduta si chiude senza delibera: il problema resta aperto e a fine mandato la qualità della vita perde 4 punti.</p>
   <h3>Alla fine</h3>
   <p>Confrontate la città di partenza con quella finale: che cosa è migliorato, che cosa è peggiorato, chi ci ha guadagnato e chi ci ha perso? Poi guardate il quartiere vero della scuola con una mappa: quali servizi ci sono a 10 minuti a piedi?</p>
 </div></section>
@@ -226,13 +227,18 @@ const START={amb:45,traf:70,bil:75};
 const KEY='la-nostra-citta-v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}}
+/* seduta senza delibera: si usa solo quando nessuna proposta della busta è pagabile */
+const RINVIO={k:'rinvio',n:'Seduta senza delibera',costo:0,news:['Seduta chiusa senza delibera: mancano i fondi','«Il problema resta aperto», scrivono i cittadini. Chi spende tutto nelle prime sedute resta senza scelta nelle ultime.']};
+function opz(B,k){return k==='rinvio'?RINVIO:B.opz.find(o=>o.k===k);}
 let SV=load()||{decisioni:[]};// {busta, opt, sito|linea}
 
 // ===================== calcolo =====================
 function stato(dec){
   const g=MAPPA.map(r=>r.split('').map(ch=>({base:ch,ed:ch==='S'?'S':ch==='A'?'A':null})));
   let amb=START.amb,traf=START.traf,bil=START.bil,serv=0;const pen=[];const fatto={};
-  for(const d of dec){const B=BUSTE.find(b=>b.id===d.busta),O=B.opz.find(o=>o.k===d.opt);fatto[O.k]=d;
+  for(const d of dec){const B=BUSTE.find(b=>b.id===d.busta),O=opz(B,d.opt);
+    if(O===RINVIO){pen.push([`${B.n}: problema rimasto senza delibera`,4]);continue;}
+    fatto[O.k]=d;
     bil-=O.costo+(d.extra||0);bil+=(O.rendita||0);amb+=O.amb||0;traf+=O.traf||0;serv+=O.serv||0;
     if(O.k==='bus')O.linee[d.linea].f.forEach(([r,c])=>g[r][c].ed='fermata');
     else if(O.place&&d.sito){const [r,c]=d.sito;g[r][c].ed=O.place;}
@@ -317,7 +323,7 @@ function renderMappa(S){
   <div class="wrap"><div class="panel"><div class="row" style="justify-content:space-between"><h2 style="font-size:28px">Borgoverde</h2><div class="toggle"><button class="b ${UI.cov?'':'p'}" id="v1">Mappa</button><button class="b ${UI.cov?'p':''}" id="v2">Servizi per casa</button></div></div>
    <div class="map">${mapSvg(S,{cov:UI.cov})}</div>${UI.cov?`<div class="muted">Il numero su ogni casa dice quanti dei 5 servizi (scuola, salute, verde, bus, raccolta rifiuti) ha a 3 caselle o meno: circa 10 minuti a piedi.</div>`:legend()}</div>
    <div style="display:grid;gap:16px"><div class="panel">${indic(S)}</div>
-   <div class="panel"><div class="kick">Le buste</div><div class="buste">${BUSTE.map(B=>{const d=SV.decisioni.find(x=>x.busta===B.id);return `<button class="busta ${d?'done':''}" data-b="${B.id}" ${d?'aria-disabled="true"':''}>${bustaSvg(B.col,!!d)}${B.n}<small>${d?B.opz.find(o=>o.k===d.opt).n:'da aprire'}</small></button>`}).join('')}</div>
+   <div class="panel"><div class="kick">Le buste</div><div class="buste">${BUSTE.map(B=>{const d=SV.decisioni.find(x=>x.busta===B.id);return `<button class="busta ${d?'done':''}" data-b="${B.id}" ${d?'aria-disabled="true"':''}>${bustaSvg(B.col,!!d)}${B.n}<small>${d?opz(B,d.opt).n:'da aprire'}</small></button>`}).join('')}</div>
    ${n===6?'<button class="b p" id="fine">Bilancio di fine mandato</button>':''}</div></div></div>
   ${giornale()}
   <div class="row" style="margin-top:12px"><button class="b" id="reset">Nuova città da capo</button><span class="muted" id="rmsg"></span></div>`;
@@ -328,7 +334,7 @@ function renderMappa(S){
 }
 function giornale(){
   if(!SV.decisioni.length)return '';
-  return `<div class="gior" style="margin-top:16px"><div class="test">Il Corriere di Borgoverde</div>${SV.decisioni.slice().reverse().map((d,k)=>{const B=BUSTE.find(b=>b.id===d.busta),O=B.opz.find(o=>o.k===d.opt);return `<div class="${k?'art':''}"><i>Seduta n. ${SV.decisioni.length-k} · ${B.n}</i><h4>${O.news[0]}</h4><div>${O.news[1]}</div></div>`}).join('')}</div>`;
+  return `<div class="gior" style="margin-top:16px"><div class="test">Il Corriere di Borgoverde</div>${SV.decisioni.slice().reverse().map((d,k)=>{const B=BUSTE.find(b=>b.id===d.busta),O=opz(B,d.opt);return `<div class="${k?'art':''}"><i>Seduta n. ${SV.decisioni.length-k} · ${B.n}</i><h4>${O.news[0]}</h4><div>${O.news[1]}</div></div>`}).join('')}</div>`;
 }
 function fmtEff(O,d){const e=[];const a=(v,n,inv)=>{if(!v)return;const good=inv?v<0:v>0;e.push(`<span class="${good?'up':'dn'}">${n} ${v>0?'↑':'↓'}</span>`);};
   a(O.traf,'traffico',true);a(O.amb,'ambiente');if(O.serv)e.push(`<span class="up">servizi ↑</span>`);if(O.place&&ED[O.place].srv)e.push(`<span class="up">${TIPI.find(t=>t.k===ED[O.place].srv).n} sulla mappa</span>`);if(O.risolve)e.push('<span class="up">niente allagamenti</span>');
@@ -345,7 +351,8 @@ function renderBusta(S){
   let prev=null;if(chosen){prev=stato([...SV.decisioni,mkDec(B,O,sl)]);}
   app.innerHTML=`<div class="wrap"><div class="panel"><div class="row bsvg" style="gap:12px">${bustaSvg(B.col,true)}<div><div class="kick">Seduta n. ${SV.decisioni.length+1} · busta aperta</div><h2 style="font-size:30px">${B.n}</h2></div></div>
    <div style="font-size:17px">${B.testo}</div><div class="dato"><b>Il dato.</b> ${B.dato}</div>
-   <div class="kick">Le tre proposte</div><div style="display:grid;gap:8px">${B.opz.map(o=>{const c=costoTot(o,null);const no=c>S.bil;return `<button class="opt" data-k="${o.k}" aria-pressed="${UI.opt===o.k}" ${no?'aria-disabled="true"':''}><b>${o.n}</b><span>${o.d}</span>${fmtEff(o)}${no?'<span class="muted">Non ci sono abbastanza crediti.</span>':''}</button>`}).join('')}</div></div>
+   <div class="kick">Le tre proposte</div><div style="display:grid;gap:8px">${B.opz.map(o=>{const c=costoTot(o,null);const no=c>S.bil;return `<button class="opt" data-k="${o.k}" aria-pressed="${UI.opt===o.k}" ${no?'aria-disabled="true"':''}><b>${o.n}</b><span>${o.d}</span>${fmtEff(o)}${no?'<span class="muted">Non ci sono abbastanza crediti.</span>':''}</button>`}).join('')}</div>
+   ${B.opz.every(o=>costoTot(o,null)>S.bil)?`<div class="warn"><b>Il bilancio non basta per nessuna proposta.</b> Restano ${S.bil} crediti. Potete chiudere la seduta senza delibera: il problema resta aperto e a fine mandato la qualità della vita perde 4 punti.</div><div class="row"><button class="b p" id="rinvia">Chiudi la seduta senza delibera</button></div>`:''}</div>
    <div style="display:grid;gap:16px"><div class="panel">${O&&O.place?`<div class="kick">${needSite?(O.k==='bus'?'Scegli il percorso: tocca una fermata':'Scegli il luogo sulla mappa'):'Il luogo'}</div>`:'<div class="kick">La mappa</div>'}
     <div class="map" id="bmap">${mapSvg(S,O&&O.place?{siti:sl,sel:UI.sito}:{})}</div>
     ${O&&O.k==='bus'?`<div class="row">${O.linee.map((l,i)=>`<button class="b ${UI.sito===i?'p':''}" data-l="${i}">${l.n}</button>`).join('')}</div>`:''}
@@ -362,6 +369,7 @@ function renderBusta(S){
   app.querySelectorAll('#bmap .site').forEach(g=>{const f=()=>{UI.sito=+g.dataset.i;UI.conferma=false;render();};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};});
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{UI.sito=+b.dataset.l;UI.conferma=false;render();});
   app.querySelector('#chiudi').onclick=()=>{UI.busta=null;render();};
+  const rv=app.querySelector('#rinvia');if(rv)rv.onclick=()=>{SV.decisioni.push({busta:B.id,opt:'rinvio'});save();UI={vista:'mappa',busta:null,cov:false};render();window.scrollTo(0,0);};
   app.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{UI.voti[b.dataset.vp]=(UI.voti[b.dataset.vp]||0)+1;UI.vmsg='';render();});
   app.querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>{UI.voti[b.dataset.vm]=Math.max(0,(UI.voti[b.dataset.vm]||0)-1);UI.vmsg='';render();});
   app.querySelector('#vinci').onclick=()=>{const v=votoVincente(B,S);UI.vmsg=v.msg;if(v.k){UI.opt=v.k;UI.sito=null;UI.conferma=false;}render();};
@@ -378,7 +386,7 @@ function votoVincente(B,S){
 }
 function mkDec(B,O,sl){const d={busta:B.id,opt:O.k};if(O.k==='bus')d.linea=UI.sito;else if(O.place){const s=sl[UI.sito];d.sito=[s[0],s[1]];if((O.k==='orti'||O.k==='scuola')&&s[0]===7)d.extra=5;}return d;}
 /* le due delibere che hanno spostato di più la qualità della vita (in valore assoluto) */
-function decisive(){const out=[];for(let i=0;i<SV.decisioni.length;i++){const a=stato(SV.decisioni.slice(0,i)),b=stato(SV.decisioni.slice(0,i+1));const d=SV.decisioni[i],B=BUSTE.find(x=>x.id===d.busta),O=B.opz.find(o=>o.k===d.opt);out.push({n:i+1,nome:O.n,dq:b.qual-a.qual});}return out.sort((x,y)=>Math.abs(y.dq)-Math.abs(x.dq)).slice(0,2).sort((x,y)=>x.n-y.n);}
+function decisive(){const out=[];for(let i=0;i<SV.decisioni.length;i++){const a=stato(SV.decisioni.slice(0,i)),b=stato(SV.decisioni.slice(0,i+1));const d=SV.decisioni[i],B=BUSTE.find(x=>x.id===d.busta),O=opz(B,d.opt);out.push({n:i+1,nome:O.n,dq:b.qual-a.qual});}return out.sort((x,y)=>Math.abs(y.dq)-Math.abs(x.dq)).slice(0,2).sort((x,y)=>x.n-y.n);}
 function renderFine(S){
   const S0=stato([]);const st=S.qual>=54?3:S.qual>=46?2:S.qual>=38?1:0;
   const worst=S.houses.map(([r,c])=>({r,c,n:serviziCasa(S,r,c)})).sort((a,b)=>a.n-b.n)[0];
