@@ -161,7 +161,7 @@ body.stampa #gioca{display:none!important}
     <ul>
       <li>La scheda del committente e il listino dei componenti per ogni squadra (nel PDF).</li>
       <li>La scheda progetto e la scheda revisione, una per squadra.</li>
-      <li>Questo gioco aperto sulla LIM nella modalità «Collaudo per la classe»: il docente inserisce il progetto di ogni squadra.</li>
+      <li>Questo gioco aperto sulla LIM: attivate «Collaudo per la classe», poi scegliete il committente. Il docente inserisce il progetto di ogni squadra.</li>
     </ul>
     <h3>Come si gioca (60-90 minuti)</h3>
     <ol>
@@ -567,9 +567,9 @@ function renderChoice(){
     <div class="kick">${c.citta} · zona climatica ${c.zona}</div><h3>${c.nome}</h3><div style="font-size:14px">${c.clima}. Budget ${eur(c.budget)}.</div>
     ${Object.entries(c.pesi).map(([k,v])=>`<div class="wbar"><span>${CRIT[k].n.split(' ')[0]}</span><i><b style="width:${v*2}%;background:${CRIT[k].c}"></b></i><span>${v}%</span></div>`).join('')}
     <div class="row" style="justify-content:space-between"><span class="muted">obiettivo ${c.obiettivo} punti</span>${S.punti[c.id]!=null?`<span class="done-badge">fatto: ${S.punti[c.id]} punti</span>`:b[c.id]?`<span class="muted">record ${b[c.id]}</span>`:''}</div></button>`).join('')}</div>
-  <div class="row">${Object.keys(S.punti).length?`<button class="b p" id="end">Concludi e vedi il risultato</button>`:''}<button class="b" id="free">Collaudo per la classe (modalità libera)</button><span class="muted">Collaudi senza limite, per inserire alla LIM i progetti delle squadre.</span></div></div>`;
-  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>startClient(b.dataset.c,false));
-  app.querySelector('#free').onclick=()=>startClient('torino',true);
+  <div class="row">${Object.keys(S.punti).length?`<button class="b p" id="end">Concludi e vedi il risultato</button>`:''}<button class="b ${S.modoLibero?'p':''}" id="free" aria-pressed="${!!S.modoLibero}">Collaudo per la classe (modalità libera): ${S.modoLibero?'attivo':'spento'}</button><span class="muted">${S.modoLibero?'Ora tocca il committente: i collaudi sono senza limite, per inserire alla LIM i progetti delle squadre.':'Collaudi senza limite, per inserire alla LIM i progetti delle squadre.'}</span></div></div>`;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>startClient(b.dataset.c,!!S.modoLibero));
+  app.querySelector('#free').onclick=()=>{S.modoLibero=!S.modoLibero;render();};
   const e=app.querySelector('#end');if(e)e.onclick=()=>{S.fase='fine';render();};
 }
 function startClient(id,libero){
@@ -708,7 +708,7 @@ function summary(){
   <div>${bestT>=c.obiettivo?`Hai superato l’obiettivo del committente (${c.obiettivo}).`:`L’obiettivo del committente era ${c.obiettivo}: riprova, oppure prova un altro clima e torna dopo.`}</div>
   <div class="row"><button class="b p" id="other">Un altro committente</button><button class="b" id="retry">Riprova ${c.citta}</button></div>`;
   box.querySelector('#other').onclick=()=>{S.fase='scelta';render();};
-  box.querySelector('#retry').onclick=()=>startClient(c.id,false);
+  box.querySelector('#retry').onclick=()=>startClient(c.id,!!S.libero);
   stats();
   box.scrollIntoView({behavior:'smooth',block:'start'});
 }

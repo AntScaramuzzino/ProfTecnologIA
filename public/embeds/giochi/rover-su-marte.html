@@ -651,7 +651,7 @@ function renderMission(){
   pal.innerHTML=L.carte.map(k=>cardHtml(k==='C'?['C',2,'F']:[k],{btn:true,attr:`data-k="${k}"`,aria:`Aggiungi ${ROVER.carte[k].nome}: ${ROVER.carte[k].breve}`})).join('');
   pal.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>addCard(b.dataset.k));
   app.querySelector('#send').onclick=send;
-  app.querySelector('#clear').onclick=()=>{if(S.playing)return;S.prog=[];S.fn=[];S.sel=null;drawProg();};
+  app.querySelector('#clear').onclick=()=>{if(S.playing||S.result||S.showSol)return;S.prog=[];S.fn=[];S.sel=null;drawProg();};
   if(hasF){app.querySelector('#tmain').onclick=()=>{S.tgt='main';S.sel=null;renderMission();};app.querySelector('#tfn').onclick=()=>{S.tgt='fn';S.sel=null;renderMission();};}
   placeRovers(simulate(m,[]).frames[0],true);
   drawProg();
@@ -660,7 +660,7 @@ function renderMission(){
 function progOf(t){return t==='fn'?S.fn:S.prog;}
 function memOf(t){const m=mission();return t==='fn'?m.memoriaF:m.memoria;}
 function addCard(k){
-  if(S.playing||S.result&&S.result.esito)return;
+  if(S.playing||S.result||S.showSol)return;
   const t=S.tgt,p=progOf(t);
   if(p.length>=memOf(t)){flashMsg(`Memoria piena: ${memOf(t)} istruzioni. Usa un ciclo o togli una carta.`);return;}
   if(t==='fn'&&k==='X'){flashMsg('La funzione non può richiamare se stessa.');return;}
@@ -678,7 +678,7 @@ function drawProg(){
     let h=p.map((c,i)=>cardHtml(c,{btn:true,n:i+1,cls:S.sel&&S.sel.t===t&&S.sel.i===i?'sel':'',attr:`data-t="${t}" data-i="${i}"`,aria:`Istruzione ${i+1}: ${cardLabel(c)}. Tocca per modificarla`})).join('');
     for(let i=p.length;i<mem;i++)h+=`<div class="slot">${i+1}</div>`;
     box.innerHTML=h;
-    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(S.playing)return;S.sel={t:b.dataset.t,i:+b.dataset.i};S.tgt=b.dataset.t;drawProg();});
+    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(S.playing||S.result||S.showSol)return;S.sel={t:b.dataset.t,i:+b.dataset.i};S.tgt=b.dataset.t;drawProg();});
     const lab=app.querySelector(t==='main'?'#memA':'#memF');if(lab)lab.textContent=`${p.length}/${mem} istruzioni`;
   }
   app.querySelector('#pmain').classList.toggle('tgt',S.tgt==='main'&&!!app.querySelector('#pfn'));
@@ -687,7 +687,7 @@ function drawProg(){
 }
 function drawTools(){
   const tb=app.querySelector('#tools');const L=level(mission());
-  if(!S.sel||S.playing){tb.hidden=true;return;}
+  if(!S.sel||S.playing||S.result){tb.hidden=true;return;}
   const p=progOf(S.sel.t),c=p[S.sel.i];if(!c){tb.hidden=true;S.sel=null;return;}
   tb.hidden=false;
   let h=`<b style="padding:0 6px">${S.sel.i+1}. ${cardLabel(c)}</b><button data-a="l" aria-label="Sposta a sinistra">←</button><button data-a="r" aria-label="Sposta a destra">→</button><button data-a="x" aria-label="Togli">✕ togli</button>`;
@@ -720,7 +720,7 @@ function edits(){if(!S.base)return 0;return editDistance(S.base.prog,S.prog)+edi
 function drawDbg(){
   const d=app.querySelector('#dbg'),btn=app.querySelector('#send');if(!d)return;
   if(S.playing){btn.disabled=true;d.hidden=true;return;}
-  if(S.result&&S.result.esito){btn.disabled=true;d.hidden=true;return;}
+  if(S.result){btn.disabled=true;d.hidden=true;return;}
   if(S.showSol){btn.disabled=true;d.hidden=true;return;}
   if(S.base){
     const e=edits();d.hidden=false;
@@ -763,13 +763,14 @@ const EVT={
 function send(){
   if(S.playing)return;
   const m=mission();
-  if(S.prog.length===0)return;
+  if(S.prog.length===0||S.result||S.showSol||S.tent>3)return;
+  if(S.base&&edits()!==1)return;
   S.sel=null;
   S.sent={prog:clone(S.prog),fn:clone(S.fn)};
   S.result=simulate(m,S.prog,S.fn);
   play(S.result);
 }
-function play(res){
+function play(res,replay){
   const m=mission();S.playing=true;S.frame=0;
   app.querySelector('#out').hidden=true;app.querySelector('#log').innerHTML='';
   const dust=document.getElementById('dust');if(dust)dust.style.opacity=0;
@@ -780,7 +781,7 @@ function play(res){
   let i=0;
   const step=()=>{
     i++;
-    if(i>=fr.length){finish();return;}
+    if(i>=fr.length){finish(replay);return;}
     const f=fr[i];S.frame=f.t;placeRovers(f);
     document.querySelectorAll('.card.run').forEach(c=>c.classList.remove('run'));
     const a=mapA[f.t-1];if(a){const box=a.f!=null?app.querySelector('#cfn'):app.querySelector('#cmain');const el=box&&box.querySelector(`[data-i="${a.f!=null?a.f:a.i}"]`);if(el)el.classList.add('run');
@@ -798,11 +799,11 @@ function play(res){
   };
   S.timer=setTimeout(step,350);
 }
-function finish(){
+function finish(replay){
   const m=mission(),r=S.result;S.playing=false;
   document.querySelectorAll('.card.run').forEach(c=>c.classList.remove('run'));
   if(r.motivo==='tempesta'||(!r.esito&&r.passi>m.tempesta)){const d=document.getElementById('dust');if(d)d.style.opacity=.75;}
-  if(!S.showSol){
+  if(!S.showSol&&!replay){
     if(r.esito){
       let pt=ROVER.punti.tentativo[S.tent-1]||0;const comp=slotsUsed(S.prog,S.fn)<=m.par;if(comp)pt+=ROVER.punti.compatto;
       S.gained=pt;S.compatto=comp;S.punti+=pt;S.storia.push({m:m.titolo,tent:S.tent,pt,comp,ok:true});
@@ -834,7 +835,7 @@ function showOutcome(){
   }
   const q=s=>o.querySelector(s);
   if(q('#next'))q('#next').onclick=()=>{if(last){S.fase='fine';render();}else startMission(S.mi+1);};
-  if(q('#replay'))q('#replay').onclick=()=>play(S.result);
+  if(q('#replay'))q('#replay').onclick=()=>play(S.result,true);
   if(q('#debug'))q('#debug').onclick=()=>{S.base={prog:clone(S.sent.prog),fn:clone(S.sent.fn)};S.prog=clone(S.sent.prog);S.fn=clone(S.sent.fn);S.tent++;S.result=null;S.frame=0;o.hidden=true;placeRovers(simulate(m,[]).frames[0],true);const d=document.getElementById('dust');if(d)d.style.opacity=0;drawProg();};
   if(q('#sol'))q('#sol').onclick=()=>{S.showSol=true;S.prog=clone(m.soluzione);S.fn=clone(m.soluzioneF||[]);drawProg();S.result=simulate(m,m.soluzione,m.soluzioneF);play(S.result);};
 }
