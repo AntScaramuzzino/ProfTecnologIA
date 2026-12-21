@@ -65,6 +65,8 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .msg{min-height:24px;font-weight:700}
 .fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--card));display:grid;gap:6px}
+.aiuto{border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--sun) 10%,var(--card));display:grid;gap:4px}
+.aiuto b.t{font-family:"Baloo 2",sans-serif;font-size:18px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 .opts{display:grid;gap:10px}
 .opt{all:unset;cursor:pointer;display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
@@ -76,7 +78,7 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .plan{display:grid;gap:4px;justify-content:center}
 .cell{font:800 22px "Baloo 2",sans-serif;width:56px;height:56px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .cell.h1{background:color-mix(in srgb,var(--fsu) 45%,var(--card))}.cell.h2{background:color-mix(in srgb,var(--ffr) 55%,var(--card))}.cell.h3{background:color-mix(in srgb,var(--fdx) 70%,var(--card))}
-.cell.err{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.cell.err{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad);outline:3px dashed var(--bad);outline-offset:3px}
 .cell.ro{cursor:default}
 .lab{font-size:13px;font-weight:800;color:var(--soft);text-align:center;text-transform:uppercase;letter-spacing:.05em}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
@@ -117,6 +119,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .panel{border-color:#e5d9cc}
 }
 @page{size:A4;margin:12mm}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -230,6 +235,23 @@ const TAPPE = [
  {id: 'rifugio', liv: 4, tipo: 'disegna', m: 'cav', t: 'Il rifugio', d: 'Un muro alto dietro; davanti, un blocco basso a sinistra e un posto vuoto a destra.', hm: [[3, 3], [1, 0]], griglie: ['iso', 'cav', 'cav1']},
  {id: 'nascosta', liv: 4, tipo: 'leggi', m: 'cav', t: 'La torre nascosta', d: 'Il muro davanti copre qualcosa. Sai quanti cubetti ci sono in tutto: ricostruisci la pianta.', hm: [[2, 2, 1], [3, 3, 1]], conta: true}
 ];
+
+/** Aiuto che si ritira (modalità da soli), diverso dagli aiuti dei livelli: dopo 2 controlli di fila con lo stesso
+    tipo di errore (anche in tappe diverse) compare il riquadro «Aiuto» (gradino 1); al terzo diventa più esplicito
+    (gradino 2). Sparisce quando quel tipo di errore non c'è più. Non disegna la soluzione e non cambia le stelle. */
+const AIUTO_ERRORI = {
+  soglia: 2,
+  griglia: ['Griglia', ['Ogni assonometria ha due regole: l’angolo degli assi e come si misura la profondità. Leggi i due dati di ogni griglia e confrontali con l’assonometria chiesta.',
+            'Isometrica: assi a 30° e 30° dall’orizzontale, tutte le misure vere. Cavaliera: la faccia davanti è vera, la profondità va a 45° ed è ridotta a metà.']],
+  nascosti: ['Spigoli nascosti', ['Disegna il solido come lo vede chi lo guarda, non come se fosse di vetro: gli spigoli che stanno dietro le facce piene non si tracciano.',
+            'Da questo punto di vista si vedono tre facce: davanti, di lato e di sopra. Traccia solo i contorni di queste facce. Se una linea passa dietro una di esse, è nascosta.']],
+  fuori: ['Misure sugli assi', ['Ogni tratto deve stare su uno spigolo del solido. Prima di tracciare, conta sulla pianta quotata quanti cubetti ci sono lungo ogni asse.',
+            'Parti dall’angolo davanti in basso a sinistra. Larghezza = colonne della pianta, profondità = righe, altezza = il numero più grande. In cavaliera un cubetto di profondità è mezzo passo a 45°.']],
+  mancano: ['Spigoli dimenticati', ['Manca qualche spigolo che si vede. Ripassa il contorno di ogni faccia visibile: ogni faccia è chiusa da tutti i suoi lati.',
+            'Controlla asse per asse: il messaggio dice su quale asse mancano tratti. Dove una colonna è più alta della vicina servono anche i suoi spigoli verticali e il contorno della sua cima.']],
+  pianta: ['Leggere il disegno', ['Ogni faccia di sopra nel disegno è la cima di una colonna. Contane l’altezza seguendo gli spigoli verticali.',
+            'Lavora una colonna alla volta, dal fronte verso il retro: conta i cubetti della colonna davanti, poi guarda che cosa spunta sopra da dietro. Se il totale è dato, i cubetti nascosti sono il totale meno quelli che vedi.']]
+};
 
 </script>
 <script>
@@ -520,8 +542,16 @@ const app=document.getElementById('app');
 const A_CACHE={};function an(i){return A_CACHE[i]||(A_CACHE[i]=M.analizza(TAPPE[i].hm,TAPPE[i].m));}
 const aiuti=t=>CFG.livelli[t.liv-1].aiuti;
 
+/* ===================== aiuto che si ritira (testi in AIUTO_ERRORI, dati.js) ===================== */
+/* tipi: lista dei tipi di errore controllati in questo momento; presenti: quelli trovati. */
+function registraErrori(tipi,presenti){const e=S.err||(S.err={});tipi.forEach(k=>{e[k]=presenti.includes(k)?(e[k]||0)+1:0;});}
+function boxAiuto(tipi){const e=S.err||{};const k=tipi.find(x=>e[x]>=AIUTO_ERRORI.soglia);if(!k)return '';
+  const n=e[k],liv=n>AIUTO_ERRORI.soglia?1:0,[tit,tx]=AIUTO_ERRORI[k];
+  return `<div class="aiuto" role="status"><b class="t">Aiuto${liv?' (secondo passo)':''} · ${esc(tit)}</b><div>${esc(tx[liv])}</div><div class="muted">Compare dopo ${AIUTO_ERRORI.soglia} errori dello stesso tipo di fila e sparisce quando non lo ripeti. Non toglie stelle.</div></div>`;}
+const TIPI_DIS=['nascosti','fuori','mancano'];
+
 /* ===================== stato ===================== */
-function nuova(){return {fase:'intro',i:0,ris:[],cur:null};}
+function nuova(){return {fase:'intro',i:0,ris:[],cur:null,err:{}};}
 function nuovaTappa(i){const t=TAPPE[i],{W,D}=M.dims(t.hm);
   return {step:t.tipo==='disegna'?'griglia':'lavoro',griglia:null,grigliaSbagliata:false,segni:[],storia:[],sel:null,pianta:Array.from({length:D},()=>Array(W).fill(0)),controlli:0,fb:null,esito:null,msg:''};}
 let S=nuova(),started=false;
@@ -594,8 +624,8 @@ function foglioSVG(i,cur,{soluzione=false,errori=null}={}){
   if(!soluzione){
     for(const k of cur.segni){const [a,b]=tr(k),ax=M.asseT(m,k);
       const er=errori&&errori.inPiu.find(e=>e.k===k);
-      s+=`<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="${er?'var(--bad)':L.assi?COLA[ax]:'var(--ink)'}" stroke-width="${er?.09:.075}" stroke-linecap="round" ${er&&er.perche==='nascosto'?'stroke-dasharray=".14 .1"':''}/>`;}
-    if(errori&&cur.controlli>=2)for(const k of errori.mancano){const [a,b]=tr(k);s+=`<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="var(--miss)" stroke-width=".07" stroke-dasharray=".08 .08" stroke-linecap="round"/>`;}
+      s+=`<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="${er?'var(--bad)':L.assi?COLA[ax]:'var(--ink)'}" stroke-width="${er?.09:.075}" stroke-linecap="round" ${er&&er.perche==='nascosto'?'stroke-dasharray=".14 .1"':er?'stroke-dasharray=".01 .13"':''}/>`;}
+    if(errori&&cur.controlli>=2)for(const k of errori.mancano){const [a,b]=tr(k);s+=`<line x1="${f2(a[0])}" y1="${f2(a[1])}" x2="${f2(b[0])}" y2="${f2(b[1])}" stroke="var(--miss)" stroke-width=".07" stroke-dasharray=".3 .1 .02 .1" stroke-linecap="round"/>`;}
   }
   // punti
   const orig=M.kp(M.lat(m,[0,0,0]));
@@ -708,6 +738,7 @@ function lavoroDisegno(t,c,L,A,primo){
   if(c.step==='griglia'){
     const scelta=c.griglia;
     return `<div class="kick">Passo 1 · prepara il foglio</div><h3 style="font-size:24px">Quale griglia serve per l’assonometria ${NOMEM[t.m]}?</h3>
+     ${!scelta||scelta!==t.m?boxAiuto(['griglia']):''}
      ${primo&&!scelta?`<div class="hint"><b>Primo passo.</b> Ogni assonometria ha i suoi assi. Guarda gli angoli e come si misura la profondità.</div>`:''}
      <div class="opts" role="group" aria-label="Griglie">${t.griglie.map(g=>{const st=scelta?(g===t.m?'si':g===scelta?'no':''):'';
        return `<button class="opt ${L.figure?'':'solo'} ${st}" data-g="${g}" ${scelta?'aria-disabled="true"':''}>${L.figure?miniCubo(g):''}<span>${esc(GRIGLIE[g].n)}</span></button>`;}).join('')}</div>
@@ -728,7 +759,8 @@ function lavoroDisegno(t,c,L,A,primo){
    <div class="sheet big">${foglioSVG(S.i,c,{soluzione:!!fatto,errori:er})}</div>
    <div class="msg" role="status" aria-live="polite">${esc(c.msg||'')}</div>
    ${fatto?esitoBox(t,c):`<div class="row"><button class="b" id="undo" ${c.storia.length?'':'disabled'}>Annulla</button><button class="b" id="clear" ${c.segni.length?'':'disabled'}>Cancella tutto</button><button class="b p" id="check" ${c.segni.length?'':'disabled'}>Controlla (${CFG.controlliMax-c.controlli} rimasti)</button>${c.controlli?'<button class="b" id="give">Mostra la soluzione</button>':''}</div>`}
-   ${c.fb&&!fatto?feedbackBox(t,c):''}`;
+   ${c.fb&&!fatto?feedbackBox(t,c):''}
+   ${c.fb&&!fatto?boxAiuto(TIPI_DIS.filter(k=>tipiDisegno(c.fb.r).includes(k))):''}`;
 }
 function feedbackBox(t,c){
   const f=c.fb;if(!f)return '';
@@ -736,9 +768,9 @@ function feedbackBox(t,c){
   const r=f.r,nas=r.inPiu.filter(e=>e.perche==='nascosto').length,fuori=r.inPiu.length-nas;
   const righe=[];
   if(nas)righe.push(`<b>${nas} ${nas===1?'tratto è uno spigolo nascosto':'tratti sono spigoli nascosti'}</b> (rossi tratteggiati): stanno dietro al solido e da qui non si vedono. Nel disegno non si tracciano.`);
-  if(fuori)righe.push(`<b>${fuori} ${fuori===1?'tratto non è':'tratti non sono'} uno spigolo del solido</b> (rossi). ${t.m==='cav'&&r.inPiu.some(e=>e.perche==='fuori'&&M.asseT('cav',e.k)===1)?'Controlla la profondità: in cavaliera si dimezza, un cubetto di profondità è mezzo passo.':'Conta i cubetti lungo ogni asse sulla pianta quotata.'}`);
+  if(fuori)righe.push(`<b>${fuori} ${fuori===1?'tratto non è':'tratti non sono'} uno spigolo del solido</b> (rossi, a puntini). ${t.m==='cav'&&r.inPiu.some(e=>e.perche==='fuori'&&M.asseT('cav',e.k)===1)?'Controlla la profondità: in cavaliera si dimezza, un cubetto di profondità è mezzo passo.':'Conta i cubetti lungo ogni asse sulla pianta quotata.'}`);
   if(r.mancano.length){const pa=r.mancanoPerAsse.map((n,k)=>n?`${n} in ${ASSE[k]}`:'').filter(Boolean).join(', ');
-    righe.push(`<b>Mancano ${r.mancano.length} ${r.mancano.length===1?'tratto':'tratti'}</b> di spigoli che si vedono: ${pa}.${c.controlli>=2?' Ora sono segnati in arancione tratteggiato.':''}`);}
+    righe.push(`<b>Mancano ${r.mancano.length} ${r.mancano.length===1?'tratto':'tratti'}</b> di spigoli che si vedono: ${pa}.${c.controlli>=2?' Ora sono segnati in arancione, a tratto e punto.':''}`);}
   if(nas&&!r.mancano.length&&!fuori)righe.push('Hai disegnato il solido «in fil di ferro», come se fosse trasparente. Cancella gli spigoli nascosti.');
   return `<div class="fb" role="status" style="--c:var(--bad)"><div class="kick" style="color:var(--bad)">Controllo ${c.controlli} di ${CFG.controlliMax}: non ancora</div>${righe.map(x=>`<div>${x}</div>`).join('')}</div>`;
 }
@@ -750,7 +782,7 @@ function esitoBox(t,c){
    :`In cavaliera la faccia davanti è in vera grandezza; i ${M.dims(t.hm).D} cubetti di profondità diventano ${M.dims(t.hm).D/2===1?'un passo intero':M.dims(t.hm).D/2+' passi'} a 45°: la profondità è ridotta a metà.`;
   const nota=t.tipo==='disegna'&&A.parz.size?' Nella cavaliera qualche spigolo si vede solo in parte: la parte coperta non si disegna.':'';
   const fac=e.facoltativi?` Le ${e.facoltativi} linee tra cubetti sulla stessa faccia non erano errori, ma nel disegno tecnico non si tracciano.`:'';
-  return `<div class="fb" role="status" style="--c:${e.ok?'var(--ok)':'var(--miss)'}"><div class="row" style="justify-content:space-between"><b style="font-size:20px;font-family:'Baloo 2'">${e.ok?(c.controlli===1?'Giusto al primo controllo!':'Giusto!'):'Ecco la soluzione'}</b><span class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></span></div>
+  return `<div class="fb" role="status" style="--c:${e.ok?'var(--ok)':'var(--miss)'}"><div class="row" style="justify-content:space-between"><b style="font-size:20px;font-family:'Baloo 2'">${e.ok?(c.controlli===1?'Giusto al primo controllo!':'Giusto!'):'Ecco la soluzione'}</b><span class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></span></div>
     <div>${esc(spieg+nota+fac)}</div>
     <div class="row"><button class="b p" id="next">${S.i+1>=NT?'Vedi il risultato':TAPPE[S.i+1].liv!==t.liv?`Vai al livello ${TAPPE[S.i+1].liv}`:'Tappa successiva'}</button></div></div>`;
 }
@@ -770,7 +802,7 @@ function lavoroLettura(t,c,L,primo){
     <div>${L.anteprima||c.controlli||fatto?`<div class="lab">${fatto&&!fatto.ok?'il solido giusto':'il tuo solido, disegnato così'}</div><div class="sheet">${fatto&&!fatto.ok?solidoBox(t.hm,t.m,'Il solido giusto',{colori:true,cuciture:true}):mio}</div>`:`<div class="muted">L’anteprima del tuo solido è sparita: immaginalo tu.</div>`}</div></div>
    <div class="msg" role="status" aria-live="polite">${esc(c.msg||'')}</div>
    ${fatto?esitoBox(t,c):`<div class="row"><button class="b p" id="check" ${tot?'':'disabled'}>Controlla (${CFG.controlliMax-c.controlli} rimasti)</button>${c.controlli?'<button class="b" id="give">Mostra la soluzione</button>':''}</div>`}
-   ${c.fb&&!fatto&&c.fb.tipo==='errore'?feedbackLettura(t,c):''}`;
+   ${c.fb&&!fatto&&c.fb.tipo==='errore'?feedbackLettura(t,c)+boxAiuto(['pianta']):''}`;
 }
 function feedbackLettura(t,c){
   const r=c.fb.r,n=r.errate.length,righe=[];
@@ -778,14 +810,14 @@ function feedbackLettura(t,c){
   if(t.conta&&r.cubiMiei!==r.cubiGiusti)righe.push(`Nella tua pianta ci sono ${r.cubiMiei} cubetti, nel solido ${r.cubiGiusti}: ${r.cubiMiei<r.cubiGiusti?'ne mancano alcuni nascosti dietro il muro':'ne hai messi troppi'}.`);
   else if(t.conta)righe.push('Il numero di cubetti è giusto, ma sono nel posto sbagliato: quelli che si vedono devono avere la cima dove la mostra il disegno.');
   else righe.push(`Ogni faccia di sopra è la cima di una colonna: contala in altezza, seguendo gli spigoli verticali. ${t.m==='cav'?'In cavaliera le colonne di dietro sono spostate in alto a destra di mezzo passo.':'In isometrica le colonne di dietro sono spostate in alto a destra.'}`);
-  if(c.controlli>=2)righe.push('Le colonne sbagliate ora sono bordate di rosso.');
+  if(c.controlli>=2)righe.push('Le colonne sbagliate ora hanno un bordo rosso tratteggiato.');
   return `<div class="fb" role="status" style="--c:var(--bad)"><div class="kick" style="color:var(--bad)">Controllo ${c.controlli} di ${CFG.controlliMax}: non ancora</div>${righe.map(x=>`<div>${x}</div>`).join('')}</div>`;
 }
 
 /* ---------- eventi ---------- */
 function bind(t,c){
   const $=s=>app.querySelector(s);
-  app.querySelectorAll('.opt[data-g]').forEach(b=>b.onclick=()=>{if(c.griglia)return;c.griglia=b.dataset.g;if(c.griglia!==t.m)c.grigliaSbagliata=true;render();const n=$('#tofoglio');n&&n.focus();});
+  app.querySelectorAll('.opt[data-g]').forEach(b=>b.onclick=()=>{if(c.griglia)return;c.griglia=b.dataset.g;if(c.griglia!==t.m)c.grigliaSbagliata=true;registraErrori(['griglia'],c.grigliaSbagliata?['griglia']:[]);render();const n=$('#tofoglio');n&&n.focus();});
   if($('#tofoglio'))$('#tofoglio').onclick=()=>{c.step='lavoro';render();const p=app.querySelector('.pt');p&&p.focus({preventScroll:true});};
   app.querySelectorAll('.pt').forEach(p=>{p.addEventListener('click',()=>tocca(t,c,p.dataset.k));
     p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tocca(t,c,p.dataset.k);}else if(e.key.startsWith('Arrow')){e.preventDefault();muovi(p,e.key);}else if(e.key==='Escape'){c.sel=null;render();}});});
@@ -831,18 +863,21 @@ function controlla(t,c){
   c.controlli++;
   if(t.tipo==='disegna'){
     const r=M.controllaDisegno(t.hm,t.m,c.segni,an(S.i));
+    registraErrori(TIPI_DIS,r.ok?[]:tipiDisegno(r));
     if(r.ok){c.esito={ok:true,spost:r.spostamento,facoltativi:r.facoltativi.length};c.fb=null;c.sel=null;c.msg='';chiudi(t,c,null);}
     else{c.fb={tipo:'errore',r};
       c.nota=r.inPiu.some(e=>e.perche==='nascosto')?`${r.inPiu.filter(e=>e.perche==='nascosto').length} spigoli nascosti disegnati come se il solido fosse trasparente`:r.inPiu.length?`${r.inPiu.length} tratti fuori dal solido${t.m==='cav'?' (la profondità si dimezza?)':''}`:`${r.mancano.length} tratti di spigoli visibili dimenticati`;
       if(c.controlli>=CFG.controlliMax)return soluzione(t,c);}
   }else{
     const r=M.controllaPianta(t.hm,c.pianta);
+    registraErrori(['pianta'],r.ok?[]:['pianta']);
     if(r.ok){c.esito={ok:true};c.fb=null;c.msg='';chiudi(t,c,null);}
     else{c.fb={tipo:'errore',r};c.nota=t.conta&&r.cubiMiei<r.cubiGiusti?'cubetti nascosti dietro il muro dimenticati':`${r.errate.length} colonne lette con l’altezza sbagliata`;
       if(c.controlli>=CFG.controlliMax)return soluzione(t,c);}
   }
   render();
 }
+function tipiDisegno(r){const o=[];if(r.inPiu.some(e=>e.perche==='nascosto'))o.push('nascosti');if(r.inPiu.some(e=>e.perche!=='nascosto'))o.push('fuori');if(r.mancano.length)o.push('mancano');return o;}
 function soluzione(t,c){
   c.esito={ok:false,spost:t.m==='iso'?[0,0]:[0,0,0]};c.fb=null;c.sel=null;c.msg='';
   if(t.tipo==='leggi')c.pianta=t.hm.map(r=>r.slice());
@@ -869,8 +904,8 @@ function renderFine(){
     `Senza aiuti: ${ob[2][1]} ${ob[2][1]===1?'tappa':'tappe'} su ${ob[2][2]} del livello 4 ${ob[2][1]===1?'giusta':'giuste'} al primo controllo (servivano tutte).`];
   const dec=decisive();
   app.innerHTML=`<div class="panel"><div class="kick">Fine del percorso · 12 tappe</div><h2 style="font-size:34px">Le tue torri di cubetti</h2>
-   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map((o,k)=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${testi[k]}</span></div>`).join('')}</div>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map((o,k)=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">${o[0]?'★':'☆'}</b><span>${o[0]?'':'<b class="muted">Non ancora:</b> '}${testi[k]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Stelle tappa per tappa</div>${grafico()}
      ${riepilogoMetodi()}</div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
@@ -889,7 +924,7 @@ function decisiva(i){
   let txt;
   if(st===3)txt=`giusto al primo controllo. ${t.tipo==='disegna'?(t.m==='cav'?'Hai dimezzato la profondità e lasciato fuori gli spigoli nascosti.':'Tre assi in vera grandezza, solo gli spigoli che si vedono.'):'Hai letto anche quello che il disegno non mostra.'}`;
   else txt=`${r.soluzione?'soluzione chiesta':`giusto al controllo ${r.controlli}`}${r.nota?': '+r.nota:''}. ${t.tipo==='disegna'?(t.m==='cav'?'Ricorda: in cavaliera la faccia davanti è vera, la profondità va a 45° e si dimezza.':'Ricorda: in isometrica tutto è in vera grandezza, e gli spigoli dietro non si vedono.'):'Ricorda: ogni faccia di sopra è la cima di una colonna; ciò che non si vede si ricava dal totale.'}`;
-  return `<div class="dec" style="--c:${col}"><b>Tappa ${i+1} · ${esc(t.t)}</b> <span class="muted">(${t.tipo==='disegna'?'disegna':'leggi'}, ${NOMEM[t.m]})</span><span class="stars" style="font-size:18px;margin-left:6px" aria-label="${st} stelle">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></span><div>${esc(txt)}</div></div>`;
+  return `<div class="dec" style="--c:${col}"><b>Tappa ${i+1} · ${esc(t.t)}</b> <span class="muted">(${t.tipo==='disegna'?'disegna':'leggi'}, ${NOMEM[t.m]})</span><span class="stars" style="font-size:18px;margin-left:6px" aria-label="${st} stelle">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></span><div>${esc(txt)}</div></div>`;
 }
 function grafico(){
   const w=24,gap=6,H=72;

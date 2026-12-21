@@ -99,6 +99,8 @@ details.memo summary{cursor:pointer;font-weight:800}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.aiuto{border:2px dashed var(--sun);border-radius:14px;padding:8px 12px;background:color-mix(in srgb,var(--sun) 10%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
 .obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
 .obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
 .prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
@@ -128,6 +130,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .prose{max-width:none}
  .gloss .panel{break-inside:avoid}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -182,7 +187,22 @@ const CFG = {
   stella2F: 7,                   // stella «suolo sano»: fertilità media finale almeno 7 (si parte da 6) ...
   stella2P: 2,                   // ... parassiti medi finali al massimo 2 ...
   stella2B: 6,                   // ... e biodiversità finale almeno 6 (il suolo è vivo)
-  stella3Acqua: 36               // stella «acqua risparmiata»: acqua presa dall'invaso in 8 anni al massimo 34
+  stella3Acqua: 36               // stella «acqua risparmiata»: acqua presa dall'invaso in 8 anni al massimo 36
+};
+/* Aiuti della modalità da soli (domanda 6 del controllo di qualità): se lo stesso campo perde raccolto per la
+   stessa causa (N nutrienti, A acqua, P parassiti) due anni di fila, alla semina dopo compare il primo gradino;
+   dal terzo anno il secondo, più esplicito. Suggeriscono il concetto, non la scelta; spariscono l'anno in cui
+   quella perdita non c'è. La gelata non conta: non si può evitare. Non cambiano il modello né le stelle. */
+const AIUTI = {
+  N: {t: 'i nutrienti del suolo', l: [
+    'Due anni di fila questo campo ha perso raccolto per i nutrienti. Cereali e ortaggi consumano la fertilità; leguminose e sovescio la rimettono, ma l\'effetto si vede l\'anno dopo.',
+    'Confronta la fertilità del campo con i nutrienti che chiede la coltura (nel promemoria). Se non bastano, quest\'anno serve un concime; per gli anni dopo alterna con una leguminosa o con un anno di sovescio.']},
+  A: {t: 'l\'acqua dell\'invaso', l: [
+    'Due anni di fila in questo campo le piante hanno avuto sete. Sotto il campo, la riga «Acqua» dice quanti secchi servono oltre la pioggia: senza irrigazione non arrivano. L\'invaso però è uno solo per tutti i campi, e la pioggia ne spreca metà.',
+    'Prima di seminare guarda «Ne userai» accanto all\'invaso: se supera i secchi che ci sono, qualche campo resta a secco. La goccia porta alle radici la stessa acqua prendendone la metà; nelle annate piovose si può non irrigare.']},
+  P: {t: 'i parassiti', l: [
+    'Due anni di fila i parassiti hanno mangiato parte del raccolto di questo campo. Si moltiplicano quando trovano ogni anno la stessa pianta.',
+    'Cambiare coltura dimezza i parassiti del campo. La lotta integrata ne ferma di più se la biodiversità è alta; l\'insetticida perde forza ogni anno di fila, perché i parassiti diventano resistenti.']}
 };
 /* colture: semi = costo, resa = monete se tutto va bene, fab = nutrienti che servono,
    tN = monete perse per ogni nutriente che manca, sete = secchi d'acqua da dare oltre la pioggia
@@ -391,7 +411,15 @@ function heroSvg(){
 }
 
 /* ===================== stato ===================== */
-function nuovo(seed){seed=seed??((Date.now()%1e9)|0);return {G:nuovaPartita(seed),fase:'anno',rep:null};}
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);return {G:nuovaPartita(seed),fase:'anno',rep:null,aiuti:{}};}
+/* aiuto che si ritira: per ogni campo e causa conta gli anni di fila con una perdita; zero l'anno in cui non c'è */
+function contaAiuti(rep){U.aiuti=U.aiuti||{};rep.righe.forEach(r=>['N','A','P'].forEach(x=>{const k=r.i+x;if(r.tagli[x]>0)U.aiuti[k]=(U.aiuti[k]||0)+1;else delete U.aiuti[k];}));}
+function causaAiuto(i){const a=U.aiuti||{};return ['N','A','P'].filter(x=>(a[i+x]||0)>=2).sort((p,q)=>a[i+q]-a[i+p])[0];}
+/* un riquadro per causa, sul primo campo che ne ha bisogno, con l'elenco dei campi a cui vale (meno testo ripetuto) */
+function aiutoCampo(i){const a=U.aiuti||{},x=causaAiuto(i);if(!x)return '';
+  const campi=CFG.campi.map((_,j)=>j).filter(j=>causaAiuto(j)===x);if(campi[0]!==i)return `<div class="muted" style="font-weight:800">Aiuto: vedi il riquadro su ${esc(CFG.campi[campi[0]])}.</div>`;
+  const A=AIUTI[x],g=campi.some(j=>a[j+x]>=3)?1:0;
+  return `<div class="aiuto" role="status" id="aiuto-${i}"><div class="kick">Aiuto · ${esc(A.t)}${g?' (più preciso)':''}</div><div>${esc(A.l[g])}</div>${campi.length>1?`<div><b>Vale per:</b> ${campi.map(j=>esc(CFG.campi[j])).join(', ')}.</div>`:''}<div class="muted">Compare dopo due anni di fila con la stessa perdita e sparisce quando il campo non la ha più.</div></div>`;}
 let U=nuovo(),started=false;
 const app=document.getElementById('app');
 function salva(){try{if(!started)return;if(U.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify(U));}catch(e){}}
@@ -436,7 +464,7 @@ function renderIntro(){
    <div class="muted">Modello a punteggio: monete, secchi e livelli da 0 a 10 servono a confrontare le scelte, non sono misure reali.</div>
   </div><div class="hero">${heroSvg()}</div></div>`;
   app.querySelector('#go').onclick=()=>{U=nuovo();started=true;render();window.scrollTo(0,0);};
-  if(sv)app.querySelector('#resume').onclick=()=>{U=sv;started=true;render();window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{U=sv;U.aiuti=U.aiuti||{};started=true;render();window.scrollTo(0,0);};
 }
 
 /* ===================== anno: le scelte ===================== */
@@ -466,6 +494,7 @@ function renderAnno(){
       <div class="chead">${campoSvg(s.c,c.F,c.P,s.i,`${CFG.campi[i]}: ${C.n}, fertilità ${c.F}, parassiti ${c.P}`)}<div style="display:grid;gap:3px"><h3>${esc(CFG.campi[i])}</h3><div class="muted">${esc(storia)}${c.goccia?' · goccia installata':''}</div>
         ${meter('Fertilità',c.F,CFG.max.F,'var(--soil)','Nutrienti e humus nel suolo, da 0 a 10')}${meter('Parassiti',c.P,CFG.max.P,'var(--bad)','Parassiti nel campo, da 0 a 10')}</div></div>
       ${gruppo(i,'c','Coltura',KC,COLT)}${gruppo(i,'k','Concime',KK,CONC)}${gruppo(i,'i','Irrigazione',KI,IRR,k=>k==='goc'&&!c.goccia?'impianto +'+IRR.goc.impianto:'')}${gruppo(i,'d','Difesa',KD,DIF)}
+      ${aiutoCampo(i)}
       <div class="prev" aria-live="polite">${prevN}${prevA}${prevP}${r.tagli.G?`<span>Gelata <b class="no">−${r.tagli.G}</b></span>`:''}</div>
       <div class="row" style="justify-content:space-between"><span><b>Raccolto previsto: ${r.resa}</b> <span class="muted">di ${C.resa}</span></span><span class="muted">spesa ${r.costo} ${pl(r.costo,'moneta','monete')}</span></div>
     </div>`}).join('');
@@ -489,7 +518,7 @@ function renderAnno(){
     <div class="panel"><details class="memo"><summary>Promemoria: che cosa lascia ogni scelta</summary>${memo()}</details></div>
   </div></div>`;
   app.querySelectorAll('input[type=radio]').forEach(inp=>inp.onchange=()=>{const [,i,tipo]=inp.id.split('-');S().scelte[+i][tipo]=inp.value;render(inp.id);});
-  app.querySelector('#semina').onclick=()=>{if(costoTotale(S(),S().scelte)>S().M)return;U.rep=risolviAnno(S(),S().scelte);U.fase='raccolto';render('avanti');window.scrollTo(0,0);};
+  app.querySelector('#semina').onclick=()=>{if(costoTotale(S(),S().scelte)>S().M)return;U.rep=risolviAnno(S(),S().scelte);contaAiuti(U.rep);U.fase='raccolto';render('avanti');window.scrollTo(0,0);};
 }
 function invasoSvg(A,uso){
   const W=96,H=96,top=14,bot=86,h=bot-top,u=h/CFG.max.A,yA=bot-A*u,yU=bot-Math.max(0,A-uso)*u;
@@ -603,7 +632,7 @@ function renderFine(){
   const mono=g.storia.some(h=>h.righe.some(r=>r.streak>=3));
   app.innerHTML=`<div class="panel"><div class="kick">Fine dell’anno ${CFG.anni} · il bilancio del podere</div><h2 style="font-size:34px">Il tuo podere dopo ${CFG.anni} anni</h2>
    <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><b>${o[0]?'Raggiunto':'Non raggiunto'}.</b> ${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Monete guadagnate ogni anno</div>${g1}
      <div class="kick">Il suolo anno per anno</div>${g2}
      <div class="kick">Le tue scelte in ${CFG.anni} anni</div><div class="row">${KC.filter(k=>conta[k]).map(k=>`<span class="tag" style="--c:${COLT[k].col}">${COLT[k].n}</span><b>${conta[k]}</b>`).join(' ')}<span class="muted">· goccia ${nGoc}, pioggia ${nPio}</span></div>

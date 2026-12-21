@@ -106,6 +106,7 @@ mark{background:color-mix(in srgb,var(--sun) 40%,transparent);color:var(--ink);p
 .clues .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--c,var(--soft))}
 .clues small{display:block;font-weight:800;color:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
 .fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 10%,var(--card));display:grid;gap:8px}
+.aiuto{border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 .side{display:grid;gap:14px}
 .big{font:800 30px "Baloo 2",sans-serif;line-height:1}
@@ -157,6 +158,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .pbreak{break-before:page}
  .panel{border-color:#cfe2de;background:#fff}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -625,7 +629,22 @@ const MOTORE = (() => {
   }
   return {risultati, pagina, valuta, correggi, citabiliIn, citabiliTot, stelle};
 })();
-if (typeof module !== 'undefined') module.exports = {CFG, STRUMENTI, SEGNALI, RICERCHE, MOTORE};
+/* Aiuto che si ritira (modalità da soli): ogni informazione sbagliata dello stesso tipo conta 1. Da 2 compare il primo
+   gradino, da 3 il secondo, più esplicito. Una ricerca consegnata senza quell'errore azzera il contatore e il riquadro sparisce.
+   Non cambia punti, minuti né stelle. */
+const AIUTI = {
+  falsa: {t: 'Informazioni false nel quaderno',
+    l: ['Nel quaderno sono finite informazioni false più di una volta. Una pagina può sembrare seria e non esserlo. Prima di prendere un’informazione, quale controllo ti dice di chi è il sito e perché esiste?',
+        'Parti dall’indirizzo: dice di chi è il sito, e un indirizzo che imita un nome noto è un allarme. Se il dubbio resta, la lettura laterale guarda fuori dalla pagina: che cosa dicono gli altri di quel sito? Autore, data e fonti si possono copiare.']},
+  citabile: {t: 'Informazioni vere ma da non citare',
+    l: ['Più di una volta hai preso informazioni che non si possono citare o che non rispondono alla domanda. Rileggi la domanda della prof e chiediti: chi è responsabile di questa pagina?',
+        'Una fonte citabile ha un autore o un ente che risponde di quello che scrive e vuole informare: enciclopedie, musei, osservatori, università. Un blog personale può dire cose vere, ma per la scuola non basta. Le pagine fuori tema non rispondono alla domanda.']},
+  parole: {t: 'Poche fonti buone in prima pagina',
+    l: ['Anche questa volta la prima ricerca ha portato poche fonti citabili in prima pagina. Le parole decidono che cosa ti mostra il motore: quali parole tolgono le pagine che non c’entrano?',
+        'Gli operatori lavorano per te: il meno davanti a una parola toglie le pagine che la contengono, le virgolette cercano più parole attaccate. Le parole «a effetto» richiamano pagine a effetto.']}
+};
+const AIUTO_ORDINE = ['falsa', 'citabile', 'parole'];
+if (typeof module !== 'undefined') module.exports = {AIUTI, AIUTO_ORDINE, CFG, STRUMENTI, SEGNALI, RICERCHE, MOTORE};
 
 </script>
 <script>
@@ -777,7 +796,7 @@ function renderRic(){
   else body=`<div class="muted">Scegli le parole e premi Cerca.</div>`;
   app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">Ricerca ${S.ir+1} di 3 · ${Rr.materia} · livello ${Rr.livello}</div>
    <div class="prof">${IC.prof}<div><b>La prof chiede.</b> ${esc(Rr.domanda)}</div></div>
-   <div class="solo-m">${guida()}</div>${t.vista?'':eng}${body}</div>
+   ${boxAiuto()}<div class="solo-m">${guida()}</div>${t.vista?'':eng}${body}</div>
    <div class="side"><div class="panel"><div class="kick">Il tuo tempo</div><div class="big">${t.min} min</div><div class="meter" aria-hidden="true"><i style="width:${t.min/CFG.minuti*100}%"></i></div>
     <div class="muted">Avanzati finora nelle ricerche consegnate: ${S.ric.slice(0,S.ir).reduce((a,x)=>a+x.min,0)}. Per la terza stella ne servono almeno ${CFG.stellaMinuti} in tutto.</div></div>
     <div class="solo-d">${guida()}</div>${quaderno()}${regole()}</div></div>`;
@@ -817,7 +836,18 @@ function cerca(){const t=T();if(!spendi(C.cerca))return;t.cerche.push(t.sel.slic
 function apri(id){const t=T();if(!t.aperte[id]){if(!spendi(C.apri))return;t.aperte[id]=true;}t.vista=id;vai('#prendi');}
 function strumento(k){const t=T(),id=t.vista;t.usati[id]=t.usati[id]||{};if(t.usati[id][k])return;if(!spendi(C[k]))return;t.usati[id][k]=true;render();const li=app.querySelectorAll('.clues li');if(li.length)li[li.length-1].scrollIntoView({block:'nearest'});const nx=app.querySelector('.tool:not([aria-disabled=true])');if(nx)nx.focus({preventScroll:true});}
 function prendi(id){const t=T(),i=t.q.indexOf(id);if(i>=0)t.q.splice(i,1);else if(t.q.length<CFG.infoPerRicerca)t.q.push(id);render();}
-function consegna(scaduto){const t=T();chiedi=false;t.scaduto=scaduto;t.corr=M.correggi(R(),t.q);t.vista=null;S.fase='corr';vai('#avanti');}
+/* aiuto che si ritira: errori dello stesso tipo sommati di ricerca in ricerca, azzerati da una ricerca senza quell'errore */
+function aggiornaAiuto(t){
+  const a=S.aiuto||(S.aiuto={}),c=t.corr,Rr=R(),pr=t.cerche[0];
+  const n={falsa:c.false,citabile:c.vere+c.fuori,parole:pr&&M.citabiliIn(Rr,M.risultati(Rr,pr,S.rum))<M.citabiliTot(Rr)?1:0};
+  AIUTO_ORDINE.forEach(k=>{if(k==='parole'&&!pr)return;a[k]=n[k]?(a[k]||0)+Math.min(2,n[k]):0;});
+}
+function boxAiuto(){
+  const a=S.aiuto||{},k=AIUTO_ORDINE.find(x=>(a[x]||0)>=2);if(!k)return '';
+  const liv=a[k]>=3?2:1,A=AIUTI[k];
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto${liv===2?' · secondo suggerimento':''}</div><b>${esc(A.t)}</b><div>${esc(A.l[liv-1])}</div><div class="muted">Questo riquadro compare quando lo stesso errore si ripete e sparisce quando consegni una ricerca senza quell’errore.</div></div>`;
+}
+function consegna(scaduto){const t=T();chiedi=false;t.scaduto=scaduto;t.corr=M.correggi(R(),t.q);aggiornaAiuto(t);t.vista=null;S.fase='corr';vai('#avanti');}
 
 /* ---------- correzione ---------- */
 function oggi(){const d=new Date();return d.toLocaleDateString('it-IT');}
@@ -827,7 +857,8 @@ function renderCorr(){
     let extra='';
     if(v.tipo==='citabile')extra=`<div class="cita"><b>Così si cita:</b> ${esc(p.cita)}, consultato il ${oggi()}.</div>`;
     else{const ind=STRUMENTI.filter(s=>p.ind[s.id]&&p.ind[s.id][0]!=='ok');
-      extra=`<div><b>Gli indizi c’erano:</b></div><ul class="clues">${ind.map(s=>`<li style="--c:${COL[p.ind[s.id][0]]}"><span class="ic" aria-hidden="true">${ICS[p.ind[s.id][0]]}</span><span><small>${esc(s.nome)} · ${u[s.id]?'l’avevi guardato':'non l’avevi guardato'}</small>${esc(p.ind[s.id][1])}</span></li>`).join('')}</ul>`;}
+      extra=`<div><b>Gli indizi c’erano:</b></div><ul class="clues">${ind.map(s=>`<li style="--c:${COL[p.ind[s.id][0]]}"><span class="ic" aria-hidden="true">${ICS[p.ind[s.id][0]]}</span><span><small>${esc(s.nome)} · ${u[s.id]?'l’avevi guardato':'non l’avevi guardato'}</small>${esc(p.ind[s.id][1])}</span></li>`).join('')}</ul>
+      <div><b>Da provare:</b> ${v.tipo==='falsa'?'prima di mettere un’informazione nel quaderno, fai almeno uno di questi controlli, a partire dall’indirizzo.':v.tipo==='fuori'?'rileggi la domanda della prof e prendi solo ciò che le risponde.':'cerca la stessa informazione su una fonte con un autore o un ente responsabile.'}</div>`;}
     return `<div class="voce" style="--c:${colr}"><div class="esito">${lab} · ${v.punti>0?'+':''}${v.punti} punti</div><div><b>${esc(p.info.t)}</b> <span class="muted">da ${esc(p.sito)}</span></div><div>${esc(p.perche)}</div>${extra}</div>`;}).join('');
   const manca=CFG.infoPerRicerca-t.q.length;
   // trappole evitate: pagine false aperte e non prese
@@ -838,7 +869,7 @@ function renderCorr(){
   const ult=S.ir===RICERCHE.length-1,next=RICERCHE[S.ir+1];
   app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">La prof corregge · ricerca ${S.ir+1} di 3</div>
    <h2 class="tt">${esc(Rr.titolo)}: ${c.punti} punti</h2>
-   ${t.scaduto?`<div class="fb" style="--c:var(--bad)" role="status"><b>Tempo finito: la prof ha ritirato il quaderno così com’era.</b></div>`:''}
+   ${t.scaduto?`<div class="fb" style="--c:var(--bad)" role="status"><b>Tempo finito: la prof ha ritirato il quaderno così com’era.</b> I minuti sono andati in ricerche e controlli. <b>Da provare:</b> parole più precise per avere meno pagine da scartare, e i controlli lunghi solo sulle pagine in dubbio.</div>`:''}
    ${voci}
    ${manca>0?`<div class="voce" style="--c:var(--soft)"><div class="esito">${manca} ${manca===1?'informazione mancante':'informazioni mancanti'} · 0 punti</div><div>Con meno verifiche sulle pagine sbagliate e parole più precise ci sarebbe stato tempo.</div></div>`:''}
    ${evit.length?`<div class="fb" style="--c:var(--ok)"><b>Trappole evitate:</b> ${evit.map(id=>`«${esc(pag(id).info.t)}» (${esc(pag(id).sito)})`).join('; ')}. Le hai lette e non le hai prese.</div>`:''}

@@ -163,6 +163,10 @@ dl.gl dt{font-weight:800}dl.gl dd{margin:0}
 }
 body.stampa section{display:block!important}
 body.stampa #gioca{display:none!important}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.aiuto{border:2px dashed var(--acc2);border-radius:14px;padding:10px 14px;background:var(--bg);margin:8px 0}.aiuto p{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -211,6 +215,14 @@ const CFG={
   domanda:{base:6,crescita:1.5},
   rep:{start:100,min:40,max:120,perReso:-5,perTurnoOk:2},
   azioniPerTurno:2,
+  /* testi (non cambiano i numeri): cosa dimostra ogni stella e aiuto che si ritira.
+     Aiuto: dopo 2 investimenti che non alzano la capacità della linea compare il gradino 1, dal terzo il gradino 2;
+     un investimento che alza la capacità della linea lo fa sparire e azzera il contatore. */
+  stelleNomi:{prod:'Hai trovato e allargato il collo di bottiglia',conti:'Hai investito dove rendeva più di quanto costava',amb:'Hai fatto crescere la fabbrica con poco impatto sull’ambiente'},
+  aiuti:{
+    spreco:['Due investimenti non hanno fatto uscire bici in più. La linea va alla velocità della sua stazione più lenta: prima di spendere, cerca la stazione che frena le altre. Un indizio: i pezzi si accumulano in coda davanti a lei.',
+      'Più preciso: confronta i numeri «bici/turno» delle stazioni. La più bassa è il collo di bottiglia: un operaio o una macchina lì fa uscire bici in più, altrove no. Dopo ogni investimento ricontrolla: il collo di bottiglia può spostarsi su un’altra stazione.']
+  },
   livelli:[
     {nome:'Livello 1',sotto:'La bottega cresce',obiettivo:75,utile:1000,co2Max:45,scartiMax:12,eventi:[]},
     {nome:'Livello 2',sotto:'Arrivano gli imprevisti',obiettivo:85,utile:1000,co2Max:40,scartiMax:10,eventi:[[3,'guasto'],[5,'urgente'],[8,'acciaio']]},
@@ -376,7 +388,22 @@ function scaffale(n){/* magazzino: bici impacchettate sugli scaffali */
   return `<svg viewBox="0 0 104 78" aria-hidden="true" style="width:100%;max-width:110px">${g}</svg>`;
 }
 
-let S=null,base=null,pend=[],ultimo=null,quizFatto=false,quizOk=false;
+let S=null,base=null,pend=[],ultimo=null,quizFatto=false,quizOk=false,errSpreco=0;
+const minCap=V=>Math.min(...linea(V,eventoAl(V,V.t)==='guasto').map(s=>s.cap));
+/* investimenti di capacità del turno che non alzano la capacità della linea (stesso controllo delle scelte decisive) */
+function sprechiDelTurno(){
+  const V=vista(),con=minCap(V),out=[];let buoni=0;
+  pend.forEach((id,k)=>{
+    if(!/^(op|auto)\d$/.test(id))return;
+    const W=clone(base);pend.forEach((x,j)=>{if(j!==k)applica(W,x)});
+    if(minCap(W)<con)buoni++;else{const i=+id.slice(-1);out.push(CFG.stazioni[i].nome)}
+  });
+  return {buoni,sprechi:out};
+}
+function aiutoBox(){
+  if(errSpreco<2)return'';
+  return `<div class="aiuto" role="status"><b>Aiuto</b><p>${CFG.aiuti.spreco[errSpreco>=3?1:0]}</p><p class="muted">Compare perché è successo più volte. Sparisce quando un investimento fa uscire bici in più.</p></div>`;
+}
 const lv=()=>CFG.livelli[S.liv];
 function vista(){const V=clone(base);pend.forEach(id=>applica(V,id));return V}
 
@@ -410,7 +437,7 @@ function intro(){
   </svg></div></div>`;
   document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>inizia(+b.dataset.l));
 }
-function inizia(l){S=nuovoStato(l);base=clone(S);pend=[];ultimo=null;quizFatto=false;quizOk=false;render()}
+function inizia(l){S=nuovoStato(l);base=clone(S);pend=[];ultimo=null;quizFatto=false;quizOk=false;errSpreco=0;render()}
 
 function lineaHTML(V){
   const ev=eventoAl(V,V.t);
@@ -451,7 +478,8 @@ function render(){
   </div>
   <div class="grid2">
     <div class="panel"><div class="row" style="justify-content:space-between"><h3>Investimenti</h3><span class="muted">${pend.length}/${CFG.azioniPerTurno} questo turno</span></div>
-      ${pend.length?`<div class="pend">${pend.map((id,k)=>`<span class="chip">${(azioni(base).find(a=>a.id===id)||{nome:id}).nome}<button data-u="${k}" aria-label="Annulla">✕</button></span>`).join('')}</div>`:''}
+      ${pend.length?`<div class="pend">${pend.map((id,k)=>`<span class="chip">${(azioni(base).find(a=>a.id===id)||{nome:id}).nome}<button data-u="${k}" aria-label="Annulla: ${(azioni(base).find(a=>a.id===id)||{nome:id}).nome}">✕</button></span>`).join('')}</div>`:''}
+      ${aiutoBox()}
       <div class="acts">${grp('Persone',[...nOp,'qc'])}${grp('Macchine',nAu)}${grp('Qualità e ambiente',['form','sol','man'])}</div>
       <button class="b p mob-go" id="go2">Avvia la produzione del turno ${V.t+1}</button>
     </div>
@@ -490,7 +518,8 @@ function racconto(r){
   if(quizFatto&&c)t+=` Il collo di bottiglia è <b>${c.nome}</b> (${c.cap} bici/turno): finché non cresce lei, non cresce la fabbrica.`;
   if(r.scartate)t+=` Il controllo qualità ha scartato ${r.scartate} bici difettose.`;
   if(r.difettose)t+=` <b>${r.difettose} bici difettose sono tornate indietro</b>: rimborso e reputazione in calo.`;
-  if(r.multa)t+=` Hai superato il limite di emissioni: multa.`;
+  if(r.multa)t+=` Hai superato il limite di emissioni (${CFG.eventi.norma.soglia} CO₂ a turno): multa. Meno macchine automatiche o i pannelli solari abbassano le emissioni.`;
+  if(r.sprechi&&r.sprechi.length)t+=` L’investimento in <b>${r.sprechi.join(' e in ')}</b> non ha fatto uscire bici in più: ${quizFatto&&c?`il freno era ${c.nome}`:'un’altra stazione frenava la linea'}. La prossima volta investi sulla stazione con meno bici/turno.`;
   return t;
 }
 function grafico(st){
@@ -503,7 +532,9 @@ function grafico(st){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bici vendute e domanda per turno">${g}</svg>`;
 }
 function avanza(){
-  S=vista();ultimo=turno(S);base=clone(S);pend=[];
+  const sp=sprechiDelTurno();
+  if(sp.buoni)errSpreco=0;else if(sp.sprechi.length)errSpreco+=sp.sprechi.length;
+  S=vista();ultimo=turno(S);ultimo.sprechi=sp.sprechi;base=clone(S);pend=[];
   if(!quizFatto&&S.t===2)return domandaCaporeparto();
   render();window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -534,7 +565,7 @@ function finale(){
   $('#gioca').innerHTML=`<div class="panel"><div class="hero" style="align-items:start"><div>
     <div class="kick">${lv().nome} · fine dei ${CFG.turni} turni</div>
     <div class="row" style="gap:16px;margin:6px 0"><div class="big">${S.venduti}<span style="font-size:22px;color:var(--soft)"> bici vendute</span></div><div class="stars" aria-label="${e.stelle} stelle su 3">${[0,1,2].map(i=>star(i<e.stelle)).join('')}</div></div>
-    <div class="crit">${e.crit.map(c=>`<div class="${c.ok?'':'no'}"><span class="ic" style="color:${c.ok?'var(--ok)':'var(--bad)'}">${c.ok?'✓':'✗'}</span><b>${c.nome}: ${c.val}</b><span class="muted">${c.obi}</span></div>`).join('')}</div>
+    <div class="crit">${e.crit.map(c=>`<div class="${c.ok?'':'no'}"><span class="ic" style="color:${c.ok?'var(--ok)':'var(--bad)'}">${c.ok?'✓':'✗'}</span><b>${c.ok?`${CFG.stelleNomi[c.k]}: ${c.val}`:`${c.nome}: ${c.val}`}</b><span class="muted">${c.ok?'stella: ':'serviva: '}${c.obi}</span></div>`).join('')}</div>
   </div><div>
     <h3 style="font-size:24px;margin-bottom:6px">Che cosa ha frenato la tua fabbrica</h3>
     <p>Per <b>${top[1]} turni su ${CFG.turni}</b> il collo di bottiglia è stato <b>${nomeDi(top[0])}</b>. ${S.resi?`Senza controllo qualità ${S.resi} bici difettose sono arrivate ai clienti.`:''} ${S.scarti?`Il controllo qualità ha fermato ${S.scarti} bici difettose prima della spedizione.`:''}</p>
@@ -546,9 +577,9 @@ function finale(){
   </div></div>
   <h3 style="font-size:22px">La capacità delle stazioni turno per turno</h3>
   <div class="scroll"><table><thead><tr><th>Stazione</th>${S.storia.map(r=>`<th>${r.t+1}</th>`).join('')}</tr></thead><tbody>
-  ${ordine.map(id=>`<tr><td>${nomeDi(id)}</td>${S.storia.map(r=>{const s=r.linea.find(x=>x.id===id);return s?`<td class="${r.collo===id?'c':''}">${s.cap}</td>`:'<td>–</td>'}).join('')}</tr>`).join('')}
+  ${ordine.map(id=>`<tr><td>${nomeDi(id)}</td>${S.storia.map(r=>{const s=r.linea.find(x=>x.id===id);return s?`<td class="${r.collo===id?'c':''}">${s.cap}${r.collo===id?'*':''}</td>`:'<td>–</td>'}).join('')}</tr>`).join('')}
   <tr><td>Bici vendute</td>${S.storia.map(r=>`<td><b>${r.vendute}</b></td>`).join('')}</tr><tr><td>Domanda</td>${S.storia.map(r=>`<td>${r.dom}</td>`).join('')}</tr></tbody></table></div>
-  <p class="muted" style="margin:0">In rosso il collo di bottiglia di ogni turno: la stazione con la capacità più bassa.</p>
+  <p class="muted" style="margin:0">In rosso e con l’asterisco (*) il collo di bottiglia di ogni turno: la stazione con la capacità più bassa.</p>
   <div class="chart">${grafico(S.storia)}</div></div>`;
   $('#again').onclick=()=>inizia(S.liv);$('#lvl').onclick=intro;
 }

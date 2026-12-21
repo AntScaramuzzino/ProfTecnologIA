@@ -58,6 +58,8 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .event svg{width:52px;height:52px}
 .prossime{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
 .prossime span{display:inline-flex;gap:5px;align-items:center}.prossime svg{width:22px;height:22px}
+.aiuto{border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
+.aiuto .kick{margin:0}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 /* il ciclo */
 ol.ciclo{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 26px;counter-reset:f}
@@ -152,6 +154,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .prose{max-width:none}
  .gloss .panel{break-inside:avoid}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -373,7 +378,25 @@ function stelle(S) {
   ];
   return {ob, n: ob.filter(o => o.ok).length};
 }
-if (typeof module !== 'undefined') module.exports = {CFG, TRATTI, DOPO_CANTIERE, AZ, EVENTI, MAZZO_EVENTI, rngFrom, mescola, clamp, nuovaPartita, vuote, perdite, attivo, costo, valide, domanda, risolviSettimana, stelle};
+/* Aiuto che si ritira (modalità da soli): dopo 2 settimane di fila con lo stesso problema compare il primo
+   gradino, dalla terza il secondo, più esplicito. Sparisce appena il problema non si ripete. Non cambia i numeri del gioco. */
+const AIUTI = {
+  acqua: {t: 'Le case restano senza acqua',
+    l: ['Le case sono rimaste senza acqua per la seconda settimana. Segui lo schema del ciclo dall’invaso alle case: in quale passaggio si perde più acqua prima di arrivare ai rubinetti?',
+        'Guarda il passaggio 4, Distribuzione: quasi metà dell’acqua che parte dal serbatoio si perde nei tubi, e il potabilizzatore e l’invaso devono produrla lo stesso. Le opere sulla rete rendono dopo 2 settimane; per questa settimana servono azioni che valgono subito (colonna «Quando» del promemoria).']},
+  sporco: {t: 'Acqua sporca nel fiume',
+    l: ['È la seconda settimana con fogna non depurata nel fiume. Al passaggio 7 confronta quanta acqua arriva al depuratore e quanta ne può pulire. Che cosa fa arrivare più acqua del solito nella fognatura?',
+        'La fognatura del paese è mista: quando piove porta al depuratore anche l’acqua delle strade. Guarda nelle previsioni quando arriva un temporale e conta quante settimane servono per ingrandire il depuratore.']},
+  fiume: {t: 'Il fiume riceve poca acqua',
+    l: ['Per la seconda settimana il fiume ha ricevuto meno acqua di quella che gli serve. Al passaggio 8 guarda da dove arriva l’acqua che torna al fiume.',
+        'Al fiume tornano l’acqua depurata e il rilascio minimo dall’invaso. L’acqua depurata che va ai campi con il riuso non arriva al fiume, e con il caldo il fiume ne vuole di più: puoi decidere ogni settimana dove mandarla.']},
+  perdite: {t: 'I tubi perdono ancora tanto',
+    l: ['Sono passate due settimane e la rete perde ancora tanto. Ogni goccia persa è stata già presa dall’invaso e resa potabile. Che cosa succede all’invaso se i tubi perdono così per tutta l’estate?',
+        'Nella mappa della rete ogni tratto mostra quanto perde. Un cantiere aperto adesso fa risparmiare acqua in tutte le settimane che restano: più tardi lo apri, meno acqua risparmi.']}
+};
+const AIUTO_ORDINE = ['acqua', 'sporco', 'perdite', 'fiume'];
+
+if (typeof module !== 'undefined') module.exports = {AIUTI, AIUTO_ORDINE, CFG, TRATTI, DOPO_CANTIERE, AZ, EVENTI, MAZZO_EVENTI, rngFrom, mescola, clamp, nuovaPartita, vuote, perdite, attivo, costo, valide, domanda, risolviSettimana, stelle};
 
 </script>
 <script>
@@ -571,6 +594,7 @@ function renderSett(){
     <div class="prossime"><b>Previsioni:</b>${g.eventi.slice(w+1,w+4).map((e,i)=>`<span>${IC[e]} sett. ${w+i+2}: ${esc(EVENTI[e].n.toLowerCase())}</span>`).join('')||'<span>è l’ultima settimana</span>'}</div>
     ${primo?`<div class="hint"><b>Prima settimana: guarda lo schema qui sotto.</b> L’acqua parte dall’invaso e fa otto passaggi. Al punto 4 vedi quanta se ne perde nei tubi: quasi metà! Prova a <b>riparare il Borgo vecchio</b> (il tratto che perde di più) e guarda come cambiano i numeri. Ricorda: il cantiere dura 2 settimane, il risparmio arriva dopo.</div>`:''}
     ${w===1?`<div class="hint">Guarda la riga «Così basta per circa…»: dice per quante settimane basta l’invaso se continui così. Se è meno delle settimane che mancano, devi far scendere il consumo <b>prima</b> che l’invaso si svuoti.</div>`:''}
+    ${boxAiuto()}
     ${ciclo(pr,g,false)}
     <div class="kick">La rete del paese · tocca un tratto per ripararlo</div>
     <div class="mappa">${mappaSvg(g,sc)}</div>
@@ -595,7 +619,18 @@ function renderSett(){
   // la mappa: un clic su un tratto lo seleziona
   const svg=app.querySelector('.mappa svg');
   svg.querySelectorAll(':scope > g').forEach((el,i)=>{el.style.cursor='pointer';el.addEventListener('click',()=>{const inp=app.querySelector('#a-ripara-'+i);if(inp&&!inp.disabled){inp.checked=!inp.checked;inp.dispatchEvent(new Event('change'));}});});
-  app.querySelector('#passa').onclick=()=>{if(!valide(S(),S().scelte))return;U.rep=risolviSettimana(S(),S().scelte);U.fase='report';render('avanti');window.scrollTo(0,0);};
+  app.querySelector('#passa').onclick=()=>{if(!valide(S(),S().scelte))return;U.rep=risolviSettimana(S(),S().scelte);aggiornaAiuto(U.rep);U.fase='report';render('avanti');window.scrollTo(0,0);};
+}
+/* aiuto che si ritira: contatori per tipo di problema, azzerati appena il problema non si ripete */
+function aggiornaAiuto(r){
+  const a=U.aiuto||(U.aiuto={}),g=S();
+  const err={acqua:r.giorni>0,sporco:r.sporca>0,fiume:!!(r.secca||r.nonDmv),perdite:g.tratti.every(t=>t.pronto===null)};
+  AIUTO_ORDINE.forEach(k=>{a[k]=err[k]?(a[k]||0)+1:0;});
+}
+function boxAiuto(){
+  const a=U.aiuto||{},k=AIUTO_ORDINE.find(x=>(a[x]||0)>=2);if(!k)return '';
+  const liv=a[k]>=3?2:1,A=AIUTI[k];
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto ${liv===2?'· secondo suggerimento':''}</div><b>${esc(A.t)}</b><div>${esc(A.l[liv-1])}</div><div class="muted">Questo riquadro compare quando lo stesso problema si ripete e sparisce quando lo risolvi.</div></div>`;
 }
 function memo(){
   return `<table class="tabmemo"><tr><th>Azione</th><th>Costo</th><th>Quando</th><th>Effetto</th></tr>
@@ -608,12 +643,12 @@ function perche(r){
   const ev=EVENTI[r.ev],out=[];
   if(r.finiti.length)out.push(`<b>Cantiere finito:</b> ${r.finiti.map(i=>TRATTI[i].n).join(', ')} ora ${pl(r.finiti.length,'perde','perdono')} solo il ${DOPO_CANTIERE}%. Le perdite della rete sono scese ${alp(r.L)}.`);
   if(r.giorni){
-    if(r.invasoVuoto)out.push(`<b>${r.giorni} ${pl(r.giorni,'giorno','giorni')} senza acqua: l’invaso era quasi vuoto.</b> Restavano ${r.invaso0} unità: tolto il rilascio minimo al fiume, il potabilizzatore ha avuto solo ${r.prod} unità. Con perdite ${alp(r.L)}, per dare ${r.rete} unità a case e laboratori bisognava farne partire ${r.serv}.`);
-    else out.push(`<b>${r.giorni} ${pl(r.giorni,'giorno','giorni')} senza acqua: il potabilizzatore non bastava.</b> Può rendere potabili al massimo ${CFG.potabilizzatore} unità; con perdite ${alp(r.L)} ne dovevano partire ${r.serv}, e il serbatoio pensile non aveva abbastanza riserva. Con meno perdite la stessa acqua sarebbe bastata.`);
+    if(r.invasoVuoto)out.push(`<b>${r.giorni} ${pl(r.giorni,'giorno','giorni')} senza acqua: l’invaso era quasi vuoto.</b> Restavano ${r.invaso0} unità: tolto il rilascio minimo al fiume, il potabilizzatore ha avuto solo ${r.prod} unità. Con perdite ${alp(r.L)}, per dare ${r.rete} unità a case e laboratori bisognava farne partire ${r.serv}. <i>Da provare:</i> far uscire meno acqua dall’invaso (perdite, campi, consumi) nelle settimane prima che si svuoti.`);
+    else out.push(`<b>${r.giorni} ${pl(r.giorni,'giorno','giorni')} senza acqua: il potabilizzatore non bastava.</b> Può rendere potabili al massimo ${CFG.potabilizzatore} unità; con perdite ${alp(r.L)} ne dovevano partire ${r.serv}, e il serbatoio pensile non aveva abbastanza riserva. Con meno perdite la stessa acqua sarebbe bastata. <i>Da provare:</i> ridurre le perdite della rete o la richiesta delle case prima della prossima settimana critica.`);
   }else if(r.rete)out.push(`<b>Acqua in tutte le case${r.sc.turni?', ma a orari (turnazione)':''}.</b> Sono partite ${r.rilascio} unità dal serbatoio per farne arrivare ${r.arrivata}${r.auto?`, più ${r.auto} con l’autobotte`:''}.`);
   if(r.perse)out.push(`<b>${r.perse} ${pl(r.perse,'unità persa','unità perse')} nei tubi.</b> Erano già state captate e rese potabili: ${r.L>=30?'una perdita così è vicina alla media italiana.':'la rete riparata ne perde poche.'}`);
-  if(r.sporca)out.push(`<b>${r.sporca} unità di fogna non depurate sono finite nel fiume</b>: al depuratore ne arrivavano ${r.fogna}${ev.pioggiaFogna?` (con ${ev.pioggiaFogna} di pioggia: in una fognatura mista il temporale porta l’acqua delle strade al depuratore)`:''}, ma ne può pulire ${r.capDep}. Salute del fiume −${r.dSporco}.`);
-  if(r.secca)out.push(`<b>Il fiume ha ricevuto poca acqua</b>: ${r.alFiume} unità, ne servivano ${r.minimo}${ev.caldo?' con il caldo':''}.${r.riuso?` ${r.riuso} unità depurate sono andate ai campi invece che al fiume.`:''}${r.nonDmv?' L’invaso era così vuoto che non ha potuto lasciare il rilascio minimo.':''}`);
+  if(r.sporca)out.push(`<b>${r.sporca} unità di fogna non depurate sono finite nel fiume</b>: al depuratore ne arrivavano ${r.fogna}${ev.pioggiaFogna?` (con ${ev.pioggiaFogna} di pioggia: in una fognatura mista il temporale porta l’acqua delle strade al depuratore)`:''}, ma ne può pulire ${r.capDep}. Salute del fiume −${r.dSporco}. <i>Da provare:</i> guardare nelle previsioni quando arriva un temporale e preparare il depuratore in tempo.`);
+  if(r.secca)out.push(`<b>Il fiume ha ricevuto poca acqua</b>: ${r.alFiume} unità, ne servivano ${r.minimo}${ev.caldo?' con il caldo':''}.${r.riuso?` ${r.riuso} unità depurate sono andate ai campi invece che al fiume.`:''}${r.nonDmv?' L’invaso era così vuoto che non ha potuto lasciare il rilascio minimo.':''}${r.riuso?' <i>Da provare:</i> nelle settimane di caldo, spegnere il riuso e lasciare l’acqua depurata al fiume.':''}`);
   if(!r.sporca&&!r.secca&&!r.nonDmv)out.push(r.ripresa?'<b>Il fiume si riprende</b>: acqua pulita e abbastanza. Salute +1.':'<b>Il fiume regge</b>, ma con il caldo non si riprende.');
   if(r.riuso&&!r.secca)out.push(`<b>Riuso:</b> ${r.riuso} unità depurate (filtrate e disinfettate ancora) hanno irrigato i campi: altrettanta acqua è rimasta nell’invaso.`);
   if(r.campiManca)out.push(`<b>Campi a secco:</b> mancavano ${r.campiManca} unità per irrigare. L’acqua per bere ha la precedenza.`);

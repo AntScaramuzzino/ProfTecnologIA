@@ -63,6 +63,8 @@ button.b:disabled{opacity:.45;cursor:default}
 .eff span{border-radius:8px;padding:1px 8px;background:var(--line)}
 .eff .up{background:color-mix(in srgb,var(--ok) 20%,var(--card))}.eff .dn{background:color-mix(in srgb,var(--bad) 18%,var(--card))}
 .dato{border-left:5px solid #3d8fd1;padding:8px 12px;background:color-mix(in srgb,#3d8fd1 10%,var(--card));border-radius:0 12px 12px 0;font-size:15px}
+.aiuto{border-radius:14px;padding:10px 14px;background:color-mix(in srgb,#3d8fd1 10%,var(--card));border:2px dashed #3d8fd1;font-weight:700;font-size:15px}
+.aiuto b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 .warn{border-left:5px solid var(--acc);padding:8px 12px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border-radius:0 12px 12px 0;font-size:15px}
 .gior{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-family:Georgia,"Times New Roman",serif}
 .gior h4{font-family:Georgia,serif;font-size:20px;margin:2px 0 4px}
@@ -89,6 +91,9 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);pad
   .gloss{grid-template-columns:repeat(2,1fr)}.gloss .panel{break-inside:avoid}
 }
 body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -224,6 +229,24 @@ const BUSTE=[
     news:['Buche segnalate, buche riparate','In un mese i cittadini hanno inviato centinaia di segnalazioni. Anche i ragazzi della scuola.']}]},
 ];
 const START={amb:45,traf:70,bil:75};
+/* Aiuto che si ritira (controllo di qualità, dic 2026): dopo 2 delibere di fila che abbassano la qualità della vita
+   compare il gradino 1; alla terza il gradino 2, che nomina la parte della qualità della vita scesa di più.
+   Sparisce quando una delibera la fa salire (e il conto si azzera). Non cambia calcoli, costi né soglie delle stelle. */
+const AIUTO_DOPO=2;
+const AIUTI={
+ base:'La qualità della vita mette insieme tre cose: servizi vicini alle case, traffico e ambiente. Prima di firmare, confrontate il riquadro «Se firmate questa delibera» con i numeri di adesso.',
+ servizi:'Nelle ultime delibere sono scesi soprattutto i servizi a portata di casa. Un servizio conta solo se sta a 3 caselle o meno dalle case: guardate «Chi ci guadagna» prima di scegliere il luogo.',
+ traffico:'Nelle ultime delibere è salito soprattutto il traffico. Parcheggi e centri commerciali attirano auto; bus, piste ciclabili e semafori intelligenti lo riducono.',
+ ambiente:'Nelle ultime delibere è sceso soprattutto l’ambiente. Le proposte che costano poco o portano crediti spesso lo pagano con inquinamento: cercate quelle con «ambiente ↑».',
+ penalita:'Nelle ultime delibere la qualità della vita è scesa per una penalità: un problema rimandato o rimasto aperto, oppure un impianto vicino alle case. Leggete le penalità sotto «Qualità della vita».',
+};
+function causaCalo(a,b){const pa=a.pen.reduce((x,p)=>x+p[1],0),pb=b.pen.reduce((x,p)=>x+p[1],0);
+  const c={servizi:.4*(b.servizi-a.servizi),traffico:-.3*(b.traf-a.traf),ambiente:.3*(b.amb-a.amb),penalita:-(pb-pa)};
+  return Object.keys(c).sort((x,y)=>c[x]-c[y])[0];}
+function contaAiuto(prima,dopo){const A=SV.aiuto||{n:0};
+  SV.aiuto=dopo.qual<prima.qual?{n:A.n+1,causa:causaCalo(prima,dopo)}:{n:0};}
+function aiutoHtml(){const A=SV.aiuto;if(!A||A.n<AIUTO_DOPO)return '';const g=A.n>AIUTO_DOPO;
+  return `<div class="aiuto" role="status"><b>Aiuto${g?' · secondo suggerimento':''}</b>${A.n} delibere di fila hanno abbassato la qualità della vita. ${g?AIUTI[A.causa]:AIUTI.base}</div>`;}
 const KEY='la-nostra-citta-v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||null}catch(e){return null}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}}
@@ -322,7 +345,7 @@ function renderMappa(S){
   <div>Ogni busta è un problema vero della città: acqua, energia, trasporti, rifiuti, verde e servizi, tecnologia. Aprile nell’ordine che volete. <b>Ogni decisione è definitiva</b> e resta sulla mappa: le scelte di oggi cambiano quelle di domani. Il bilancio è di 75 crediti per tutte e sei. La città resta salvata su questo dispositivo: potete fare una busta per lezione.</div></div>`:''}
   <div class="wrap"><div class="panel"><div class="row" style="justify-content:space-between"><h2 style="font-size:28px">Borgoverde</h2><div class="toggle"><button class="b ${UI.cov?'':'p'}" id="v1">Mappa</button><button class="b ${UI.cov?'p':''}" id="v2">Servizi per casa</button></div></div>
    <div class="map">${mapSvg(S,{cov:UI.cov})}</div>${UI.cov?`<div class="muted">Il numero su ogni casa dice quanti dei 5 servizi (scuola, salute, verde, bus, raccolta rifiuti) ha a 3 caselle o meno: circa 10 minuti a piedi.</div>`:legend()}</div>
-   <div style="display:grid;gap:16px"><div class="panel">${indic(S)}</div>
+   <div style="display:grid;gap:16px">${n<6?aiutoHtml():''}<div class="panel">${indic(S)}</div>
    <div class="panel"><div class="kick">Le buste</div><div class="buste">${BUSTE.map(B=>{const d=SV.decisioni.find(x=>x.busta===B.id);return `<button class="busta ${d?'done':''}" data-b="${B.id}" ${d?'aria-disabled="true"':''}>${bustaSvg(B.col,!!d)}${B.n}<small>${d?opz(B,d.opt).n:'da aprire'}</small></button>`}).join('')}</div>
    ${n===6?'<button class="b p" id="fine">Bilancio di fine mandato</button>':''}</div></div></div>
   ${giornale()}
@@ -330,7 +353,7 @@ function renderMappa(S){
   app.querySelector('#v1').onclick=()=>{UI.cov=false;render();};app.querySelector('#v2').onclick=()=>{UI.cov=true;render();};
   app.querySelectorAll('.busta').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;UI={...UI,busta:b.dataset.b,opt:null,sito:null,conferma:false,voti:{},vmsg:''};render();window.scrollTo(0,0);});
   const f=app.querySelector('#fine');if(f)f.onclick=()=>{UI.vista='fine';render();};
-  const r=app.querySelector('#reset');r.onclick=()=>{if(r.dataset.ok){SV={decisioni:[]};save();UI={vista:'mappa',busta:null,cov:false};render();}else{r.dataset.ok=1;r.textContent='Sicuro? Tocca di nuovo';app.querySelector('#rmsg').textContent='Cancella tutte le decisioni di Borgoverde su questo dispositivo.';}};
+  const r=app.querySelector('#reset');r.onclick=()=>{if(r.dataset.ok){SV={decisioni:[],aiuto:{n:0}};save();UI={vista:'mappa',busta:null,cov:false};render();}else{r.dataset.ok=1;r.textContent='Sicuro? Tocca di nuovo';app.querySelector('#rmsg').textContent='Cancella tutte le decisioni di Borgoverde su questo dispositivo.';}};
 }
 function giornale(){
   if(!SV.decisioni.length)return '';
@@ -350,6 +373,7 @@ function renderBusta(S){
   // anteprima: stato con questa decisione
   let prev=null;if(chosen){prev=stato([...SV.decisioni,mkDec(B,O,sl)]);}
   app.innerHTML=`<div class="wrap"><div class="panel"><div class="row bsvg" style="gap:12px">${bustaSvg(B.col,true)}<div><div class="kick">Seduta n. ${SV.decisioni.length+1} · busta aperta</div><h2 style="font-size:30px">${B.n}</h2></div></div>
+   ${aiutoHtml()}
    <div style="font-size:17px">${B.testo}</div><div class="dato"><b>Il dato.</b> ${B.dato}</div>
    <div class="kick">Le tre proposte</div><div style="display:grid;gap:8px">${B.opz.map(o=>{const c=costoTot(o,null);const no=c>S.bil;return `<button class="opt" data-k="${o.k}" aria-pressed="${UI.opt===o.k}" ${no?'aria-disabled="true"':''}><b>${o.n}</b><span>${o.d}</span>${fmtEff(o)}${no?'<span class="muted">Non ci sono abbastanza crediti.</span>':''}</button>`}).join('')}</div>
    ${B.opz.every(o=>costoTot(o,null)>S.bil)?`<div class="warn"><b>Il bilancio non basta per nessuna proposta.</b> Restano ${S.bil} crediti. Potete chiudere la seduta senza delibera: il problema resta aperto e a fine mandato la qualità della vita perde 4 punti.</div><div class="row"><button class="b p" id="rinvia">Chiudi la seduta senza delibera</button></div>`:''}</div>
@@ -369,11 +393,11 @@ function renderBusta(S){
   app.querySelectorAll('#bmap .site').forEach(g=>{const f=()=>{UI.sito=+g.dataset.i;UI.conferma=false;render();};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};});
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{UI.sito=+b.dataset.l;UI.conferma=false;render();});
   app.querySelector('#chiudi').onclick=()=>{UI.busta=null;render();};
-  const rv=app.querySelector('#rinvia');if(rv)rv.onclick=()=>{SV.decisioni.push({busta:B.id,opt:'rinvio'});save();UI={vista:'mappa',busta:null,cov:false};render();window.scrollTo(0,0);};
+  const rv=app.querySelector('#rinvia');if(rv)rv.onclick=()=>{SV.decisioni.push({busta:B.id,opt:'rinvio'});contaAiuto(S,stato(SV.decisioni));save();UI={vista:'mappa',busta:null,cov:false};render();window.scrollTo(0,0);};
   app.querySelectorAll('[data-vp]').forEach(b=>b.onclick=()=>{UI.voti[b.dataset.vp]=(UI.voti[b.dataset.vp]||0)+1;UI.vmsg='';render();});
   app.querySelectorAll('[data-vm]').forEach(b=>b.onclick=()=>{UI.voti[b.dataset.vm]=Math.max(0,(UI.voti[b.dataset.vm]||0)-1);UI.vmsg='';render();});
   app.querySelector('#vinci').onclick=()=>{const v=votoVincente(B,S);UI.vmsg=v.msg;if(v.k){UI.opt=v.k;UI.sito=null;UI.conferma=false;}render();};
-  app.querySelector('#firma').onclick=()=>{if(!UI.conferma){UI.conferma=true;render();return;}SV.decisioni.push(mkDec(B,O,sl));save();UI={vista:'mappa',busta:null,cov:false};render();window.scrollTo(0,0);};
+  app.querySelector('#firma').onclick=()=>{if(!UI.conferma){UI.conferma=true;render();return;}SV.decisioni.push(mkDec(B,O,sl));contaAiuto(S,stato(SV.decisioni));save();UI={vista:'mappa',busta:null,cov:false};render();window.scrollTo(0,0);};
 }
 /* Regola del voto: vince chi ha più voti; a pari voti vince la proposta che costa meno; a pari costo si rivota tra le due. */
 function votoVincente(B,S){
@@ -391,7 +415,11 @@ function renderFine(S){
   const S0=stato([]);const st=S.qual>=50?3:S.qual>=46?2:S.qual>=38?1:0;
   const worst=S.houses.map(([r,c])=>({r,c,n:serviziCasa(S,r,c)})).sort((a,b)=>a.n-b.n)[0];
   const d=(a,b,inv)=>{const x=b-a;return x===0?'=':((inv?x<0:x>0)?'<span class="ok">':'<span class="ko">')+(x>0?'+':'')+x+'</span>';};
-  app.innerHTML=`<div class="panel"><div class="kick">Fine del mandato</div><h2 style="font-size:34px">Borgoverde dopo sei sedute ${'★'.repeat(st)}${'☆'.repeat(3-st)}</h2>
+  app.innerHTML=`<div class="panel"><div class="kick">Fine del mandato</div><h2 style="font-size:34px">Borgoverde dopo sei sedute <span aria-label="${st} stelle su 3">${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></h2>
+  <div style="font-weight:800">${['Nessuna stella: la qualità della vita è sotto 38. Guardate qui sotto le due scelte che hanno deciso il mandato.',
+   'Una stella: con le vostre sei delibere la qualità della vita è arrivata ad almeno 38.',
+   'Due stelle: avete bilanciato servizi, traffico e ambiente fino a una qualità della vita di almeno 46.',
+   'Tre stelle: avete messo i servizi a portata di casa senza far crescere traffico e inquinamento, con una qualità della vita di almeno 50.'][st]}</div>
   <table><thead><tr><th>Indicatore</th><th>All’inizio</th><th>Adesso</th><th>Differenza</th></tr></thead><tbody>
   <tr><td>Servizi a portata di casa</td><td>${S0.servizi}</td><td>${S.servizi}</td><td>${d(S0.servizi,S.servizi)}</td></tr>
   <tr><td>Traffico</td><td>${S0.traf}</td><td>${S.traf}</td><td>${d(S0.traf,S.traf,true)}</td></tr>

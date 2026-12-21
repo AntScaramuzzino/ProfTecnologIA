@@ -77,6 +77,7 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .res{border-left:5px solid var(--c,var(--soft));padding:8px 12px;background:color-mix(in srgb,var(--c,var(--soft)) 10%,var(--card));border-radius:0 12px 12px 0;font-size:15px}
 .res b{display:block}
 .dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.aiuto{border:2px dashed var(--soft);border-radius:14px;padding:10px 14px;background:var(--card);display:grid;gap:4px}
 .hint{border-left:5px solid var(--evid);padding:8px 12px;background:color-mix(in srgb,var(--evid) 14%,var(--card));border-radius:0 12px 12px 0}
 .fb{border-radius:14px;padding:10px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--card));display:grid;gap:4px}
 .side{display:grid;gap:14px}
@@ -139,6 +140,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .prose h2{font-size:24px}.prose h3{font-size:17px;margin:10px 0 4px}
  .gloss{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.gloss .panel{padding:8px;gap:4px;font-size:11px}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -454,7 +458,22 @@ const REGOLE = (() => {
   return { TUTTI, item, rnd, mescola, nuova, prepara, controlla, puoCorreggere, decidi, chiudiEdizione, accusa, esito, risultato, puntoDebole, attuale };
 })();
 
-if (typeof module !== 'undefined') module.exports = { CFG, CONTROLLI, ORDINE_CONTROLLI, TEC, REDATTORI, VERI, ERRORI, TRUCCHI, GLOSS, REGOLE };
+/* Aiuto che si ritira (modalità da soli): a fine edizione ogni errore dello stesso tipo conta 1. Da 2 compare il primo
+   gradino nell'edizione dopo, da 3 il secondo, più esplicito. Un'edizione senza quell'errore azzera il contatore e il
+   riquadro sparisce. Non cambia fiducia, lettori, troll né stelle. */
+const AIUTI = {
+  falso: {t: 'Falsi arrivati in pagina',
+    l: ['Più di un contenuto falso è uscito sul giornale. Prima di pubblicare guarda i segnali: quale dubbio ti fa venire questo contenuto, e quale controllo risponde proprio a quel dubbio?',
+        'Ogni segnale ha il suo controllo: un numero senza base si verifica con «Controlla il dato», un link per comprare con «Chi ci guadagna?», una foto o una notizia che sembra vecchia con «Da dove viene?», un account sconosciuto con «Chi lo dice?». Un coinvolgimento altissimo misura le emozioni, non la verità.']},
+  vera: {t: 'Notizie vere scartate',
+    l: ['Più di una notizia vera è stata scartata. Un segnale fa venire un dubbio, ma non dimostra che la notizia è falsa. Che cosa ti serve per esserne sicuro?',
+        'Prima di scartare fai il controllo che risponde al tuo dubbio: se il risultato è innocuo, la notizia si può pubblicare. Una pubblicità dichiarata o un account nuovo ma ufficiale non sono trucchi.']},
+  prova: {t: 'Trucchi fermati senza prove',
+    l: ['Più volte hai scartato un trucco senza scoprirlo con un controllo. Il giornale è salvo, ma sulla lavagna non resta niente. Come fai a dimostrare chi è il troll alla riunione?',
+        'Una prova nasce solo quando un controllo scopre il trucco: prima di scartare un contenuto sospetto, spendi qualche minuto sul controllo giusto. Alla riunione servono almeno due prove di trucchi fatti apposta.']}
+};
+const AIUTO_ORDINE = ['falso', 'vera', 'prova'];
+if (typeof module !== 'undefined') module.exports = { AIUTI, AIUTO_ORDINE, CFG, CONTROLLI, ORDINE_CONTROLLI, TEC, REDATTORI, VERI, ERRORI, TRUCCHI, GLOSS, REGOLE };
 
 </script>
 <script>
@@ -561,8 +580,8 @@ function heroSvg(){
 }
 
 /* ===================== edizione ===================== */
-function settimana(){return `<div class="week" aria-label="Edizioni della settimana">${GIORNI.map((g,i)=>`<div class="${i<S.ed?'done':i===S.ed?'cur':''}">${g}</div>`).join('')}</div>`;}
-function inbox(){return `<div class="inbox" aria-label="Contenuti di oggi">${S.cur.map((c,i)=>{const it=R.item(c.id);const cl=i===S.i?'cur':c.dec==='scarta'?'sca':c.dec?'pub':'';return `<div class="${cl}">${av(c.red,20)}${TIPI[it.tipo].split(' ')[0]}</div>`}).join('')}</div>`;}
+function settimana(){return `<div class="week" aria-label="Edizioni della settimana">${GIORNI.map((g,i)=>`<div class="${i<S.ed?'done':i===S.ed?'cur':''}"${i===S.ed?' aria-current="step"':''}>${i<S.ed?'✓ ':''}${g}</div>`).join('')}</div>`;}
+function inbox(){return `<div class="inbox" aria-label="Contenuti di oggi">${S.cur.map((c,i)=>{const it=R.item(c.id);const cl=i===S.i?'cur':c.dec==='scarta'?'sca':c.dec?'pub':'';const seg={cur:'▸ ',sca:'✗ ',pub:'✓ '}[cl]||'';const st={cur:'in esame',sca:'scartato',pub:'pubblicato'}[cl]||'da decidere';return `<div class="${cl}" aria-label="Contenuto ${i+1}: ${st}"><span aria-hidden="true">${seg}</span>${av(c.red,20)}${TIPI[it.tipo].split(' ')[0]}</div>`}).join('')}</div>`;}
 function lavagna(){
   return `<div class="panel"><div class="kick">La lavagna della redazione</div>
   <div class="muted">Le prove nascono quando un controllo scopre un trucco.</div>
@@ -573,8 +592,8 @@ function lavagna(){
 function abitudini(){
   const max=Math.max(1,...ORDINE_CONTROLLI.map(k=>S.uso[k]));const deb=R.puntoDebole(S);
   return `<div class="panel"><div class="kick">I tuoi controlli (li vede anche il troll)</div>
-  <div class="bars">${ORDINE_CONTROLLI.map(k=>`<div class="${deb.includes(k)?'weak':''}"><span>${CONTROLLI[k].n}</span><span class="bar"><i style="width:${100*S.uso[k]/max}%;background:${CCOL[k]}"></i></span><b>${S.uso[k]}</b></div>`).join('')}</div>
-  <div class="muted">In rosso il controllo che usi meno: il troll preferisce le tecniche che si scoprono proprio lì.</div></div>`;
+  <div class="bars">${ORDINE_CONTROLLI.map(k=>`<div class="${deb.includes(k)?'weak':''}"><span>${deb.includes(k)?'◂ ':''}${CONTROLLI[k].n}</span><span class="bar"><i style="width:${100*S.uso[k]/max}%;background:${CCOL[k]}"></i></span><b>${S.uso[k]}</b></div>`).join('')}</div>
+  <div class="muted">Con la freccia ◂ il controllo che usi meno: il troll preferisce le tecniche che si scoprono proprio lì.</div></div>`;
 }
 function regoleBreve(){
   return `<details class="rules panel"><summary>Regole e controlli</summary><ul>
@@ -592,6 +611,7 @@ function renderEd(){
    ${settimana()}
    <div class="kick">Edizione di ${GIORNI_L[S.ed]} · contenuto ${S.i+1} di ${S.cur.length} · ${clock(S.min,CFG.minuti-S.min)} ${S.min} minuti</div>
    ${inbox()}
+   ${boxAiuto()}
    ${primo?`<div class="hint"><b>Primo contenuto.</b> Prima di controllare, guarda i segnali: chi lo firma? il titolo urla? c’è un numero senza base? un link per comprare? un account nuovo? Poi scegli il controllo che risponde a quel dubbio. I minuti non bastano per controllare tutto.</div>`:''}
    <article class="news" aria-label="Contenuto proposto">
     <div class="tp"><span class="tag">${TIPI[it.tipo]}</span><span style="display:inline-flex;gap:6px;align-items:center">${av(c.red,24)} proposto da ${REDATTORI[c.red].n}</span></div>
@@ -623,10 +643,21 @@ const DOVE={fonte:'Chi lo dice?',leggi:'Leggi tutto',guadagno:'Chi ci guadagna?'
 function rigaEsito(L){
   const it=R.item(L.id),T=L.tec&&TEC[L.tec],nm=REDATTORI[L.red].n;
   if(L.esito==='falsoPubblicato')return `<div class="fb" style="--c:var(--bad)"><b>«${esc(it.tit)}» · ${esc(T.n)}</b><span>Ha portato ${L.lett} lettori in un’ora, poi i lettori se ne sono accorti: fiducia ${CFG.fiducia.falsoPubblicato}. ${esc(T.d)}</span><span class="muted">Lo avrebbe scoperto il controllo «${DOVE[T.k]}». L’aveva proposto ${nm}.</span></div>`;
-  if(L.esito==='veraPersa')return `<div class="fb" style="--c:var(--evid)"><b>«${esc(it.tit)}» era vera</b><span>L’hai scartata: i lettori non hanno saputo una cosa utile. ${it.cue?`Il segnale che ti ha insospettito era innocuo: ${esc(R.risultato(it,it.cue))}`:'Un controllo lo avrebbe confermato.'}</span></div>`;
+  if(L.esito==='veraPersa')return `<div class="fb" style="--c:var(--evid)"><b>«${esc(it.tit)}» era vera</b><span>L’hai scartata: i lettori non hanno saputo una cosa utile. ${it.cue?`Il segnale che ti ha insospettito era innocuo: ${esc(R.risultato(it,it.cue))}`:'Un controllo lo avrebbe confermato.'}</span><span class="muted">Da provare: prima di scartare, fai il controllo che risponde al tuo dubbio.</span></div>`;
   if(L.esito==='corretto')return `<div class="fb" style="--c:var(--ok)"><b>«${esc(it.tit)}» · corretto</b><span>${esc(T.n)}: hai scelto «${esc(T.fix)}». Il contenuto è uscito onesto.</span></div>`;
-  if(L.esito==='fermato')return `<div class="fb" style="--c:var(--ok)"><b>«${esc(it.tit)}» · fermato</b><span>${L.scoperto?`${esc(T.n)}: ${esc(T.d)}`:`Era davvero un trucco (${esc(T.n)}), ma l’hai scartato senza controllare: nessuna prova contro chi l’ha proposto.`}</span></div>`;
+  if(L.esito==='fermato')return `<div class="fb" style="--c:var(--ok)"><b>«${esc(it.tit)}» · fermato</b><span>${L.scoperto?`${esc(T.n)}: ${esc(T.d)}`:`Era davvero un trucco (${esc(T.n)}), ma l’hai scartato senza controllare: nessuna prova contro chi l’ha proposto. Da provare: il controllo «${DOVE[T.k]}» l’avrebbe scoperto e trasformato in una prova.`}</span></div>`;
   return '';
+}
+/* aiuto che si ritira: errori dello stesso tipo sommati di edizione in edizione, azzerati da un'edizione senza quell'errore */
+function aggiornaAiuto(){
+  const a=S.aiuto||(S.aiuto={}),log=S.log.filter(L=>L.ed===S.ed);
+  const n={falso:log.filter(L=>L.esito==='falsoPubblicato').length,vera:log.filter(L=>L.esito==='veraPersa').length,prova:log.filter(L=>L.esito==='fermato'&&!L.scoperto).length};
+  AIUTO_ORDINE.forEach(k=>{a[k]=n[k]?(a[k]||0)+Math.min(2,n[k]):0;});
+}
+function boxAiuto(){
+  const a=S.aiuto||{},k=AIUTO_ORDINE.find(x=>(a[x]||0)>=2);if(!k)return '';
+  const liv=a[k]>=3?2:1,A=AIUTI[k];
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto${liv===2?' · secondo suggerimento':''}</div><b>${esc(A.t)}</b><div>${esc(A.l[liv-1])}</div><div class="muted">Questo riquadro compare quando lo stesso errore si ripete e sparisce dopo un’edizione senza quell’errore.</div></div>`;
 }
 function renderReport(){
   const log=S.log.filter(L=>L.ed===S.ed);
@@ -643,7 +674,7 @@ function renderReport(){
    ${ultimo?`<div class="hint"><b>Domani mattina riunione di redazione.</b> È il momento di dire chi è il troll, con le prove sulla lavagna.</div>`:`<div class="hint"><b>Domani:</b> il troll ha guardato i tuoi controlli. ${deb?`${dk.length>1?'Quelli che usi meno sono':'Quello che usi meno è'} ${deb}: domani cercherà di colpire lì.`:(S.uso.fonte?'Li usi tutti allo stesso modo: non ha un punto debole e sceglierà un trucco qualsiasi.':'Oggi non hai usato nessun controllo: può scegliere il trucco che vuole.')}</div>`}
    <div class="row"><button class="b p" id="next">${ultimo?'Vai alla riunione di redazione':'Prepara l’edizione di '+GIORNI_L[S.ed+1]}</button></div>
   </div>`;
-  app.querySelector('#next').onclick=()=>{R.chiudiEdizione(S);render();window.scrollTo(0,0);};
+  app.querySelector('#next').onclick=()=>{aggiornaAiuto();R.chiudiEdizione(S);render();window.scrollTo(0,0);};
   app.querySelector('#next').focus({preventScroll:true});
 }
 

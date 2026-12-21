@@ -67,7 +67,9 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .rtabs button{font:inherit;font-weight:800;font-size:14px;min-height:40px;padding:4px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .rtabs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 .rtabs i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line)}
-.rtabs i.on{background:var(--ok)}
+.rtabs i.on{background:var(--ok);width:auto;height:auto;border-radius:6px;padding:0 4px;color:#fff;font-style:normal;font-size:11px;line-height:1.4}
+.rtabs i.on::before{content:"ok"}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .trow{display:grid;gap:6px;padding:10px;border:2px solid var(--line);border-radius:14px;border-left:6px solid var(--c)}
 .trow label{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:700}
 .trow select{font:inherit;font-size:15px;min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px;width:100%}
@@ -91,6 +93,8 @@ details.regole-g ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-s
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.aiuto{border:2px dashed var(--sun);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--sun) 10%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
 .obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
 .obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
 .prose{max-width:840px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
@@ -228,6 +232,24 @@ const FRASI = {
    msg: da = router di partenza, host = computer del mittente, a = rete di arrivo, ah = computer del destinatario.
    varianti: n = parole di ogni messaggio; guasto = collegamento che si interrompe e passo. record = miglior tempo
    trovato dalla ricerca in bilanciamento.js (node bilanciamento.js --record). */
+/* Aiuti della modalità da soli (domanda 6 del controllo di qualità): dopo 2 invii falliti per la stessa causa
+   compare il primo gradino, dal terzo il secondo, più esplicito. Suggeriscono il concetto, non la tabella giusta;
+   spariscono al primo invio riuscito. Non cambiano la simulazione né le stelle. Chiavi = cause di analizza(). */
+const AIUTI = {
+  riga: {t: 'ogni router sulla strada', l: [
+    'Un router conosce solo i suoi vicini, non tutta la strada. Segui il percorso dei pacchetti: ogni router che toccano deve avere una riga per la rete di destinazione.',
+    'Parti dal mittente e scrivi la riga router dopo router fino al destinatario. Se c\'è una seconda strada, anche i router di quella strada devono sapere dove mandare i pacchetti. Dopo l\'invio il router che ha scartato i pacchetti è cerchiato in rosso.']},
+  giro: {t: 'le frecce non devono tornare indietro', l: [
+    'Due router che si passano i pacchetti a vicenda creano un anello. Per ogni rete, le frecce di quel colore devono andare sempre avanti, verso la destinazione.',
+    'Segui le frecce del colore del messaggio partendo dal mittente: se passi due volte dallo stesso router hai trovato l\'anello. In quel router scegli un vicino più vicino alla rete di destinazione.']},
+  guasto: {t: 'la strada di riserva si prepara prima', l: [
+    'Un cavo a rischio può rompersi durante l\'invio. La ridondanza si scrive prima del guasto: nel router che sta prima del cavo tratteggiato serve una seconda strada «se guasto».',
+    'Per ogni messaggio che passa su un cavo tratteggiato: nel router a monte metti una seconda strada che eviti quel cavo, e controlla che i router di quella strada abbiano la riga per la destinazione. La frana può colpire l\'uno o l\'altro cavo a rischio.']},
+  tardi: {t: 'la coda sul cavo', l: [
+    'Un cavo porta 1 pacchetto per passo (la fibra 2): se più messaggi usano lo stesso cavo si forma una coda. Prima di inviare conta quanti pacchetti passano su ogni cavo.',
+    'Dopo l\'invio il cavo con la coda più lunga è segnato sulla mappa: lì bisogna togliere traffico. Manda uno dei messaggi da un\'altra strada, anche se è più lunga; quando è sbloccata, la seconda strada «a turno» divide i pacchetti tra due cavi.']}
+};
+
 const RETI = [
  {id:'r1', titolo:'Il primo messaggio', scadenza:8,
   brief:'Il Monte deve avvisare il Lago. Il messaggio è diviso in pacchetti numerati: scrivi nelle tabelle dei router la strada verso la rete 4.',
@@ -355,7 +377,7 @@ const NET = {
   }
 };
 
-if (typeof module !== 'undefined') module.exports = {CFG, FRASI, RETI, NET};
+if (typeof module !== 'undefined') module.exports = {CFG, FRASI, RETI, NET, AIUTI};
 
 </script>
 <script>
@@ -376,9 +398,13 @@ function nuovo(seed){
   const liv=RETI.map(rt=>{const vi=Math.floor(r()*rt.varianti.length),v=rt.varianti[vi];
     const parole=v.n.map(n=>{const f=shuffle(FRASI[n],r).find(x=>!usate.has(x))||FRASI[n][0];usate.add(f);return f.split(' ');});
     return {vi,parole};});
-  return {seed,liv,l:0,invio:1,tab:{},sel:null,fase:'intro',ris:[],esito:null};
+  return {seed,liv,l:0,invio:1,tab:{},sel:null,fase:'intro',ris:[],esito:null,aiuti:{}};
 }
 let S=nuovo(),started=false;
+/* aiuto che si ritira: contatori per causa di fallimento, azzerati al primo invio riuscito */
+function aiutoHtml(){const a=S.aiuti||{};const k=Object.keys(AIUTI).filter(x=>(a[x]||0)>=2).sort((x,y)=>a[y]-a[x])[0];if(!k)return '';
+  const A=AIUTI[k],g=a[k]>=3?1:0;
+  return `<div class="aiuto" role="status" id="aiuto"><div class="kick">Aiuto · ${esc(A.t)}${g?' (più preciso)':''}</div><div>${esc(A.l[g])}</div><div class="muted">Compare dopo due invii falliti per lo stesso motivo e sparisce al primo invio riuscito.</div></div>`;}
 const app=document.getElementById('app');
 
 const RT=()=>RETI[S.l];
@@ -483,12 +509,12 @@ function renderIntro(){
    <div class="row"><button class="b p" id="go">Comincia dalla prima rete</button>${sv?`<button class="b" id="resume">Riprendi dalla rete ${sv.l+1}</button>`:''}</div>
   </div><div class="hero">${heroSvg()}</div></div>`;
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;entraRete();};
-  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;S.fase='prog';render();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;S.aiuti=S.aiuti||{};started=true;S.fase='prog';render();};
 }
 function entraRete(){S.tab={};S.invio=1;S.esito=null;S.fase='prog';S.sel=RT().msg[0].da;render();window.scrollTo(0,0);}
 
 function livelliBar(){
-  return `<div class="livelli" aria-label="Reti della partita">${RETI.map((r,i)=>{const x=S.ris[i];return `<div class="${i===S.l&&S.fase!=='fine'?'cur':x?(x.ok?'done':'ko'):''}">Rete ${i+1}</div>`}).join('')}</div>`;
+  return `<div class="livelli" aria-label="Reti della partita">${RETI.map((r,i)=>{const x=S.ris[i];return `<div class="${i===S.l&&S.fase!=='fine'?'cur':x?(x.ok?'done':'ko'):''}">Rete ${i+1}${x&&!(i===S.l&&S.fase!=='fine')?(x.ok?' ✓':' ✗'):''}<span class="sr">${x?(x.ok?', consegnata':', non riuscita'):''}</span></div>`}).join('')}</div>`;
 }
 function messaggiHtml(conParole){
   const rt=RT(),v=VAR();
@@ -514,7 +540,7 @@ function renderProg(){
     <div class="legenda" aria-hidden="true"><span>→ freccia piena: invia verso</span>${sbl('riserva')?'<span>⇢ freccia tratteggiata: seconda strada se guasto (a turno: piena)</span>':''}<span>cavo spesso: fibra, 2 pacchetti per passo</span><span>«2 passi»: cavo lungo</span></div>
     <div class="row"><button class="b p" id="invia">Invia tutti i pacchetti</button><span class="muted">Scadenza: passo ${rt.scadenza} · tempo da battere: ${v.record} passi</span></div>
   </div>
-  <div class="side"><div id="hint"></div><div class="panel" id="editor"></div>${regoleHtml()}</div></div>`;
+  <div class="side">${aiutoHtml()}<div id="hint"></div><div class="panel" id="editor"></div>${regoleHtml()}</div></div>`;
   disegnaMappa();disegnaEditor();disegnaHint();
   app.querySelector('#invia').onclick=invia;
 }
@@ -530,7 +556,7 @@ function disegnaEditor(){
   const opt=(val,cur,txt)=>`<option value="${val}" ${val===cur?'selected':''}>${esc(txt)}</option>`;
   const vn=id=>{const l=NET.linkDi(rt,n.id,id);return `${nodo(id).nome}${l.cap>1?' (fibra)':''}${l.len>1?' (2 passi)':''}${l.rischio?' (a rischio)':''}`;};
   el.innerHTML=`<div class="kick">Tabelle dei router</div>
-   <div class="rtabs" role="group" aria-label="Scegli il router">${rt.nodi.map(x=>`<button data-r="${x.id}" aria-pressed="${x.id===S.sel}"><i class="${righeComplete(x.id)?'on':''}" aria-hidden="true"></i>${x.nome}</button>`).join('')}</div>
+   <div class="rtabs" role="group" aria-label="Scegli il router">${rt.nodi.map(x=>`<button data-r="${x.id}" aria-pressed="${x.id===S.sel}"><i class="${righeComplete(x.id)?'on':''}" aria-hidden="true"></i>${x.nome}<span class="sr">${righeComplete(x.id)?', tabella completa':', righe da completare'}</span></button>`).join('')}</div>
    <h3 style="font-size:22px">Router ${n.nome} · rete ${n.rete}</h3>
    <div class="muted">Vicini: ${vic.map(id=>nodo(id).nome).join(', ')}.</div>
    ${NET.destinazioni(rt).map(d=>{const mi=msgDi(d),row=(S.tab[n.id]||{})[d]||{};
@@ -664,7 +690,8 @@ function mostraEsito(){
   const cause=analizza(res);
   const prec=S.ris[S.l];
   const tent={ok:res.ok,invio:S.invio,tempo:res.tempo,record:v.record,cause:cause.map(c=>c.k),tab:JSON.parse(JSON.stringify(S.tab))};
-  if(!E.registrato){E.registrato=true;S.storico=S.storico||{};(S.storico[S.l]=S.storico[S.l]||[]).push(tent);}
+  if(!E.registrato){E.registrato=true;S.storico=S.storico||{};(S.storico[S.l]=S.storico[S.l]||[]).push(tent);
+    S.aiuti=S.aiuti||{};if(res.ok)S.aiuti={};else [...new Set(tent.cause)].forEach(k=>{S.aiuti[k]=(S.aiuti[k]||0)+1;});}
   const veloce=res.ok&&res.tempo<=v.record+CFG.margine;
   // segni sulla mappa: coda più lunga e router che hanno scartato
   const c0=cause.find(c=>c.k==='tardi');
@@ -685,6 +712,7 @@ function mostraEsito(){
     const ultimo=S.invio>=CFG.invii;
     html=`<div class="fb" style="--c:var(--bad)" role="status"><b style="font-size:20px">${res.persi.length?`${res.persi.length} ${res.persi.length===1?'pacchetto perso':'pacchetti persi'}: il messaggio non si ricompone.`:'Il messaggio è arrivato tardi.'}</b>
      <ul>${cause.map(c=>`<li>${c.txt}</li>`).join('')}</ul>
+     ${aiutoHtml()}
      ${res.persi.length?'<div class="muted">Nella rete vera il destinatario si accorge del numero mancante e chiede di rispedire il pacchetto: si salva il messaggio, ma si perde tempo.</div>':''}
      <div class="row">${ultimo?(prec&&prec.ok?`<button class="b p" id="next">${S.l+1<RETI.length?'Passa alla rete '+(S.l+2):'Vedi com’è andata'}</button>`:`<button class="b" id="sol">Mostra una soluzione</button><button class="b p" id="next">${S.l+1<RETI.length?'Passa alla rete '+(S.l+2):'Vedi com’è andata'}</button>`):`<button class="b p" id="fix">Correggi le tabelle (invio ${S.invio+1} di ${CFG.invii})</button>`}</div></div>`;
     if(ultimo&&!(prec&&prec.ok))S.ris[S.l]={ok:false,invio:S.invio,tempo:res.tempo,record:v.record};
@@ -742,7 +770,7 @@ function renderFine(){
   const st=ob.filter(o=>o[0]).length;const dec=decisive();
   app.innerHTML=`<div class="panel"><div class="kick">Fine della partita</div><h2 style="font-size:34px">La tua rete della valle</h2>
    <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><b>${o[0]?'Raggiunto':'Non raggiunto'}.</b> ${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Rete per rete: il passo di consegna</div>${grafico()}</div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
      ${dec.map(d=>`<div class="dec" style="--c:${d.ok?'var(--ok)':'var(--bad)'}"><b>${d.txt}</b> <span class="muted">${d.lez}</span></div>`).join('')||'<div class="muted">Nessuna rete giocata fino in fondo.</div>'}

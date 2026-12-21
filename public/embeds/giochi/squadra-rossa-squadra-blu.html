@@ -159,6 +159,10 @@ th.mine{background:var(--blubg);color:var(--blu)}
 }
 body.stampa section{display:block!important}
 body.stampa #gioca{display:none!important}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.aiuto{border:2px dashed var(--blu);border-radius:14px;padding:10px 14px;background:var(--bg)}.aiuto p{margin:4px 0 0}
 </style>
 </head>
 <body>
@@ -203,6 +207,15 @@ const G={
   sequenza:[1,1,1,2,2,2,3,3],
   punti:{blo:3,att:1,pas:0,segnale:1},
   stelle:[10,18,26],
+  /* cosa dimostra ogni stella (le soglie restano quelle sopra) */
+  stelleNomi:['Sai riconoscere quali difese fermano un attacco','Sai scegliere le difese in anticipo e riconoscere i segnali d’allarme','Hai bloccato quasi tutti gli attacchi e letto i segnali come un esperto di sicurezza'],
+  /* aiuto che si ritira: 2 errori dello stesso tipo = gradino 1, dal terzo = gradino 2; sparisce quando lo studente riesce */
+  aiuti:{
+    dif:['Due attacchi di fila non sono stati bloccati. Leggi bene l’indizio e chiediti: da dove arriva l’attacco e che cosa vuole? Ogni difesa ferma solo gli attacchi che passano da quella strada.',
+      'Più preciso: una domanda di indagine costa 1 gettone ma ti dice molto. Se l’attacco punta a una password o a un codice, servono difese sugli account (verifica in due passaggi, gestore di password). Se ha bisogno di un tuo clic, serve il controllo di mittente e link. Le difese restano attive: conviene comprare presto quelle che fermano più attacchi.'],
+    seg:['Il segnale d’allarme è il dettaglio che non torna: chi scrive davvero, dove porta il link, che cosa ti chiede. Scarta i dettagli normali.',
+      'Più preciso: cerca l’opzione che parla del mittente, del link, di una richiesta di password o codice, o di qualcosa che non aspettavi. Le altre due descrivono cose che succedono anche nei messaggi veri, come l’ora, la lingua o la gentilezza.']
+  },
   domande:[
     {k:'msg',  t:'Arriva con un messaggio, un’email o una telefonata?'},
     {k:'soldi',t:'Vuole soldi o i dati di pagamento?'},
@@ -387,7 +400,7 @@ let S;
 function nuovaPartita(){
   const pool=l=>shuffle(G.attacchi.filter(a=>a.liv===l));
   const p={1:pool(1),2:pool(2),3:pool(3)};
-  S={r:0,punti:0,gettoni:0,vite:G.vite,dif:new Set(),seq:G.sequenza.map(l=>p[l].pop()),fase:'intro',chieste:{},log:[]};
+  S={r:0,punti:0,gettoni:0,vite:G.vite,dif:new Set(),seq:G.sequenza.map(l=>p[l].pop()),fase:'intro',chieste:{},log:[],err:{dif:0,seg:0}};
 }
 function stats(){
   if(!S||S.fase==='intro'){$('#stats').innerHTML='';return}
@@ -396,6 +409,11 @@ function stats(){
 const att=()=>S.seq[S.r];
 function esito(a){return a.ferma.some(d=>S.dif.has(d))?'blo':a.attenua.some(d=>S.dif.has(d))?'att':'pas'}
 const NOMI={blo:'Attacco bloccato',att:'Danno ridotto',pas:'Attacco riuscito'};
+/* riquadro Aiuto (partita da soli) */
+function aiutoBox(k){
+  const n=S.err[k]||0;if(n<2)return'';
+  return `<div class="aiuto" role="status"><b>Aiuto</b><p>${esc(G.aiuti[k][n>=3?1:0])}</p><p class="muted">Compare perché qui hai sbagliato più volte. Sparisce quando ci riesci.</p></div>`;
+}
 
 function intro(){
   $('#gioca').innerHTML=`<div class="panel"><div class="hero"><div>
@@ -426,8 +444,9 @@ function defList(locked){
     const on=S.dif.has(d.id),can=!on&&!locked&&S.gettoni>=d.costo;
     const a=locked?att():null;
     const cl=on?(locked&&a.ferma.includes(d.id)?' hit':locked&&a.attenua.includes(d.id)?' half':''):'';
-    return `<button class="def${on?' on':''}${cl}" data-d="${d.id}" ${(!can&&!on)||locked||on?'aria-disabled="true"':''} aria-label="${esc(d.nome)}, costo ${d.costo} gettoni${on?', attiva':''}">
-      ${icon(d.ic)}<h4>${d.nome}</h4><p>${d.cosa}</p>${on?'<span class="tag">Attiva</span>':`<span class="price" aria-hidden="true">${coins(d.costo)} costo ${d.costo}</span>`}</button>`}).join('')}</div>`;
+    const fx=cl===' hit'?'Ha fermato l’attacco':cl===' half'?'Ha ridotto il danno':'';
+    return `<button class="def${on?' on':''}${cl}" data-d="${d.id}" ${(!can&&!on)||locked||on?'aria-disabled="true"':''} aria-label="${esc(d.nome)}, costo ${d.costo} gettoni${on?', attiva':''}${fx?', '+fx.toLowerCase():''}">
+      ${icon(d.ic)}<h4>${d.nome}</h4><p>${d.cosa}</p>${on?`<span class="tag">${fx?'Attiva · '+fx:'Attiva'}</span>`:`<span class="price" aria-hidden="true">${coins(d.costo)} costo ${d.costo}</span>`}</button>`}).join('')}</div>`;
 }
 
 function round(){
@@ -450,6 +469,7 @@ function render(){
     <div class="panel">
       <div class="row" style="justify-content:space-between"><h3>Le tue difese</h3><div class="coins">${coins(Math.min(S.gettoni,12))}<span>${S.gettoni} ${S.gettoni===1?'gettone':'gettoni'}</span></div></div>
       <p class="muted" style="margin:0">Tocca una difesa per comprarla. Resta attiva fino alla fine.</p>
+      ${aiutoBox('dif')}
       ${defList(false)}
       <div class="row"><button class="b rp" id="attacca">Aspetta l’attacco</button><span class="muted">I gettoni che non spendi restano per il round dopo.</span></div>
     </div></div>`;
@@ -474,11 +494,12 @@ function device(a){
 function rivela(){
   const a=att();const e=esito(a);S.fase='reveal';
   S.punti+=G.punti[e];if(e==='pas')S.vite--;
+  S.err=S.err||{dif:0,seg:0};S.err.dif=e==='blo'?0:S.err.dif+1;
   const by=e==='blo'?a.ferma.filter(d=>S.dif.has(d)):e==='att'?a.attenua.filter(d=>S.dif.has(d)):[];
   const would=a.ferma.map(d=>D[d].nome);
   S.log.push({a,e,by,seg:null});
   const nomi=l=>l.map(d=>`«${D[d]?D[d].nome:d}»`).join(' e ');
-  const testo=e==='blo'?`Ti ha salvato ${nomi(by)}.`:e==='att'?`${nomi(by)} ha limitato il danno. Lo avrebbe fermato ${nomi(a.ferma)}.`:`Nessuna delle tue difese serviva. Lo avrebbe fermato ${nomi(a.ferma)}.`;
+  const testo=e==='blo'?`Ti ha salvato ${nomi(by)}.`:e==='att'?`${nomi(by)} ha limitato il danno. Lo avrebbe fermato ${nomi(a.ferma)}.`:`${S.dif.size?'Nessuna delle tue difese serviva contro questo attacco.':'Non avevi ancora difese attive.'} Lo avrebbe fermato ${nomi(a.ferma)}.`;
   const opts=shuffle([a.segnale,...a.distr]);
   stats();
   $('#gioca').innerHTML=`<div class="arena">
@@ -490,6 +511,7 @@ function rivela(){
     </div>
     <div class="panel">
       <h3>${a.dom}</h3>
+      ${aiutoBox('seg')}
       <div class="opts" id="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>
       <div id="after"></div>
       <div class="kick" style="margin-top:6px">Le tue difese in questo round</div>
@@ -499,9 +521,10 @@ function rivela(){
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(b.getAttribute('aria-disabled'))return;
     const ok=opts[+b.dataset.i]===a.segnale;S.log[S.log.length-1].seg=ok;if(ok)S.punti+=G.punti.segnale;stats();
+    S.err.seg=ok?0:S.err.seg+1;
     document.querySelectorAll('.opt').forEach(x=>{x.setAttribute('aria-disabled','true');if(opts[+x.dataset.i]===a.segnale)x.classList.add('ok');else if(x===b)x.classList.add('ko')});
     const fine=S.vite<=0||S.r+1>=G.round;
-    $('#after').innerHTML=`<p style="margin:4px 0"><b>${ok?'Giusto, +1 punto.':'Non era questo.'}</b> ${ok?'':`Il segnale era: ${a.segnale.toLowerCase()}.`}</p><button class="b p" id="next">${fine?'Vedi il risultato':'Prossimo round'}</button>`;
+    $('#after').innerHTML=`<p style="margin:4px 0"><b>${ok?'Giusto, +1 punto.':'Non era questo.'}</b> ${ok?'':`Il segnale era: ${a.segnale.toLowerCase()}. La risposta che hai scelto descrive un dettaglio che si trova anche nei messaggi veri: la prossima volta cerca il dettaglio che non torna.`}</p><button class="b p" id="next">${fine?'Vedi il risultato':'Prossimo round'}</button>`;
     $('#next').focus();
     $('#next').onclick=()=>{if(fine){S.fase='end';fineGioco()}else{S.r++;S.gettoni+=G.gettoniPerRound;round()}};
   });
@@ -525,6 +548,7 @@ function fineGioco(){
   $('#gioca').innerHTML=`<div class="panel"><div class="hero" style="align-items:start"><div>
     <div class="kick">${morto?'Il tuo profilo è stato violato':'Partita finita'}</div>
     <div class="row" style="gap:16px;margin:6px 0"><div class="big">${S.punti}<span style="font-size:24px;color:var(--soft)"> / ${max}</span></div><div class="stars" aria-label="${n} stelle su 3">${[0,1,2].map(i=>star(i<n)).join('')}</div></div>
+    ${n?`<ul style="margin:0 0 8px">${G.stelleNomi.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p style="margin:0 0 8px">Nessuna stella questa volta: guarda le due scelte decisive e riprova.</p>'}
     <p>Hai bloccato <b>${nb}</b> attacchi su ${S.log.length} e riconosciuto <b>${S.log.filter(l=>l.seg).length}</b> segnali d’allarme.${morto?' Tre attacchi riusciti: la squadra rossa ha preso il controllo dei tuoi account.':''}</p>
     <div class="log">${S.log.map((l,i)=>`<div><span class="row" style="flex-wrap:nowrap">${ill(l.a.id,'lg')}<span class="pill ${l.e}">${NOMI[l.e]}</span></span><span>${i+1}. ${l.a.nome}${l.by.length?` <span class="muted">· ${l.by.map(d=>D[d].nome).join(', ')}</span>`:''}</span><span>${l.seg?'✓ segnale':''}</span></div>`).join('')}</div>
   </div><div>

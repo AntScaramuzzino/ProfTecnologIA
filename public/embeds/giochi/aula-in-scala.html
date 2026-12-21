@@ -16,6 +16,7 @@
 --paper:light-dark(#fffefa,#1b2433);--grid:light-dark(#d4e3f1,#2b3b55);--wall:light-dark(#1b2433,#dfe6f2);--blue:light-dark(#1d3a6e,#8fb4ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
@@ -58,6 +59,8 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .ctrl{display:grid;gap:8px;border:2px solid var(--acc);border-radius:16px;padding:10px 12px}
 .pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:4px}
 .pad button{font:inherit;font-weight:800;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.aiuto{border:2px dashed var(--blue);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--blue) 8%,var(--card))}
+.aiuto b.t{display:block;font-family:"Baloo 2",sans-serif;font-size:18px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 .brief li{margin:2px 0}
 table.sg{width:100%;border-collapse:collapse;font-size:14px}
@@ -109,6 +112,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .panel{border-color:#ddd;background:#fff}
  .pp{border:none;padding:0;margin:0 0 6mm}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -241,6 +247,28 @@ const CAUSE = {
   passaggi:['Le file sono troppo vicine', 'Un mobile chiude la strada verso la porta', 'Ho convertito male la larghezza del passaggio', 'Lo spazio d’uso di un mobile è occupato'],
   distanze:['Ho messo i mobili troppo vicini (o lontani) dalla parete', 'Ho convertito male la distanza in millimetri'],
   quote:   ['Ho scritto i millimetri del disegno invece dei centimetri veri', 'Ho sbagliato la moltiplicazione per la scala', 'Ho misurato il disegno sbagliato']
+};
+
+/* Aiuto che si ritira (modalità da soli). Dopo 2 collaudi di fila non pieni sullo stesso criterio compare
+   il riquadro «Aiuto» (gradino 1); al terzo diventa più esplicito (gradino 2). Sparisce quando il criterio
+   torna pieno. Non dà la soluzione e non cambia il collaudo. Segnaposti: {s} scala, {m} mm sul disegno per 1 m vero,
+   {p} passaggio in cm, {pmm} passaggio in mm sul disegno, {q} cm veri di un quadretto da 5 mm. */
+const AIUTI = {
+  soglia: 2,   // errori sullo stesso criterio prima del primo aiuto
+  scala: ['La scala giusta è la più grande che fa entrare il laboratorio nel riquadro. Se il disegno è troppo piccolo, sagome e quote non si leggono.',
+          'Prova le scale una per una: 12 m = 12 000 mm, diviso il numero della scala. Tieni la scala più grande che dà al massimo 180 mm per 12 m e 120 mm per 8 m.'],
+  sceltaScala: ['Per ogni scala calcola quanto diventano i 12 m del laboratorio sul disegno: 12 000 mm diviso il numero della scala. Il risultato deve stare entro 180 mm.',
+          'Più è grande il numero dopo i due punti, più il disegno è piccolo. Se 1:N esce dal foglio, prova una scala con un numero più grande.'],
+  sagome: ['Una sagoma è il mobile vero rimpicciolito. Prima porta la misura vera in millimetri (× 10), poi dividi per il numero della scala. Controlla in quale dei due passi c’è l’errore.',
+          'Fai il conto in due righe per ogni misura. Esempio in scala 1:{s}: 100 cm → 1000 mm → 1000 : {s} = {m} mm. Se il mobile viene dal catalogo, prima trova la misura vera moltiplicando per la scala del catalogo.'],
+  arredi: ['Il costruttore usa le misure vere, non le tue sagome. Se una sagoma è più piccola del vero, due mobili che sul disegno si sfiorano nell’aula vera si toccano. Controlla le sagome e conta i mobili del brief.',
+          'Guarda i mobili con il bordo rosso: sporgono o si toccano. Lascia tra loro almeno un quadretto (5 mm = {q} cm veri) e controlla nel riquadro 2 che ci siano tutti.'],
+  passaggi: ['Un passaggio di {p} cm sul disegno è largo {pmm} mm. Il tratteggio di ogni mobile deve restare libero e toccare un corridoio largo così, che arriva fino alla porta.',
+          'Sulla pianta il verde mostra dove passa una persona, il rosso gli spazi chiusi. Allarga di {pmm} mm la fila vicina a una zona rossa, oppure apri un corridoio dritto dalla porta verso il fondo.'],
+  distanze: ['La distanza del brief è in centimetri veri. Trasformala in millimetri del disegno (× 10, poi : {s}) e misura dal muro al bordo del mobile più vicino.',
+          'In scala 1:{s}, 1 m vero è {m} mm sul disegno. Seleziona il mobile: i numeri «dal muro» sono in mm del disegno. Confrontali con la distanza del brief convertita.'],
+  quote: ['La cifra di quota dice la misura vera, in centimetri. Il disegno è piccolo, ma la cifra no.',
+          'Per ogni quota: mm sul disegno × {s} = mm veri, poi : 10 = cm veri. Esempio: 10 mm sul disegno in scala 1:{s} sono {s} cm veri.']
 };
 
 /* ===================== funzioni del collaudo (pure: le usa anche bilanciamento.js) ===================== */
@@ -428,7 +456,7 @@ function stelle(esiti){ // esiti: [{coll:[res...]}]
   return {s1, s2, s3, primo, n:(s1?1:0)+(s2?1:0)+(s3?1:0)};
 }
 
-if (typeof module !== 'undefined') module.exports = {CFG, AULE, CRIT, CAUSE, LATI, cmMm, sagomaGiusta, tipoDi, scalaMigliore, entraNelFoglio, impronta, latoRuotato, strisce, sovrapp, distParete, rettDisegno, quoteGeo, numero, diagnosiSagoma, collaudo, stelle};
+if (typeof module !== 'undefined') module.exports = {CFG, AULE, CRIT, CAUSE, AIUTI, LATI, cmMm, sagomaGiusta, tipoDi, scalaMigliore, entraNelFoglio, impronta, latoRuotato, strisce, sovrapp, distParete, rettDisegno, quoteGeo, numero, diagnosiSagoma, collaudo, stelle};
 
 </script>
 <script>
@@ -441,7 +469,7 @@ const colore=t=>COL[t]||'#666';
 
 /* ===== stato ===== */
 function nuovaAula(A){return {scala:A.scala,sag:{},pezzi:[],quote:{},coll:[],rev:null,locked:false,provate:[],consegnata:false};}
-function nuovo(){return {fase:'intro',a:0,aule:AULE.map(nuovaAula),sel:null};}
+function nuovo(){return {fase:'intro',a:0,aule:AULE.map(nuovaAula),sel:null,aiuto:{}};}
 let S=nuovo(),started=false;
 const app=document.getElementById('app');
 const A=()=>AULE[S.a], U=()=>S.aule[S.a];
@@ -505,6 +533,7 @@ function heroSvg(){
 }
 
 /* ===== laboratorio: scelta della scala ===== */
+function fuoriDiFila(a,u){let n=0;for(let i=u.provate.length-1;i>=0&&!entraNelFoglio(a,u.provate[i]);i--)n++;return n;}
 function renderScala(){
   const a=A(),u=U(),last=u.provate[u.provate.length-1];
   const fw=CFG.foglioA4.w,fh=CFG.foglioA4.h;
@@ -521,6 +550,7 @@ function renderScala(){
    <div class="hint"><b>Come si sceglie.</b> Per ogni scala calcola quanto diventano 12 m e 8 m sul disegno. Deve entrare nel riquadro, ma più il disegno è grande più si leggono sagome e quote.</div>
    <div class="scale4" role="group" aria-label="Scale">${a.scale.map(s=>`<button class="b${last===s?' p':''}" data-s="${s}" aria-label="Scala 1 a ${s}">1:${s}</button>`).join('')}</div>
    ${anteprima}
+   ${boxAiuto('sceltaScala',fuoriDiFila(a,u),a,100,'Scegliere la scala')}
    ${last&&entraNelFoglio(a,last)?`<div class="row"><button class="b p" id="conf">Disegno in scala 1:${last}</button></div>`:''}
   </div><div class="side"><div class="panel"><div class="kick">Il foglio</div><p>Foglio A4 orizzontale: tolti i margini e il cartiglio resta un riquadro di <b>${fw} × ${fh} mm</b>. Le quote vanno fuori dalla pianta, quindi lascia un po’ di spazio intorno.</p>
    <p class="muted">Promemoria: in scala 1:N, 1 mm del disegno vale N mm veri.</p></div></div></div>`;
@@ -537,7 +567,7 @@ function renderAula(){
   const a=A(),u=U();
   if(a.scale&&!u.scala){S.fase='scala';return render();}
   app.innerHTML=`<div class="play"><div style="display:grid;gap:14px"><div class="panel">
-    <div class="steps" aria-label="Commesse">${AULE.map((x,i)=>`<div class="${i<S.a?'done':i===S.a?'cur':''}">${esc(x.nome.replace(/^L’|^Il /,''))}</div>`).join('')}</div>
+    <div class="steps" aria-label="Commesse">${AULE.map((x,i)=>`<div class="${i<S.a?'done':i===S.a?'cur':''}"${i===S.a?' aria-current="step"':''}>${i<S.a?'✓ ':i===S.a?'▸ ':''}${esc(x.nome.replace(/^L’|^Il /,''))}${i<S.a?'<span class="sr"> (consegnata)</span>':''}</div>`).join('')}</div>
     <div class="kick">Commessa ${S.a+1} di ${AULE.length} · pianta in scala 1:${u.scala}</div>
     <h2 style="font-size:30px">${esc(a.nome)}</h2><div>${esc(a.storia)}</div>
     <div class="sheet" id="sheet"></div>
@@ -710,7 +740,7 @@ function drawSag(){
   el.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.cut,w=numero(el.querySelector('#sw-'+id).value),d=numero(el.querySelector('#sd-'+id).value);
     const msg=el.querySelector('#sagmsg');
-    if(!(w>0&&d>0&&w<=400&&d<=400)){msg.innerHTML='<div class="fb" style="--c:var(--bad)">Scrivi due numeri in millimetri, tra 0 e 400.</div>';return;}
+    if(!(w>0&&d>0&&w<=400&&d<=400)){msg.innerHTML='<div class="fb" style="--c:var(--bad)">Manca una misura, oppure non è un numero tra 0 e 400. La sagoma vuole larghezza e profondità in millimetri del disegno: scrivile tutte e due, poi «Ritaglia».</div>';return;}
     u.sag[id]={w,d};
     // i pezzi già in pianta cambiano misura: restano dentro i muri
     u.pezzi.forEach(p=>{if(p.t===id){const L=limiti(p);p.x=Math.min(p.x,Math.floor(L.maxX));p.y=Math.min(p.y,Math.floor(L.maxY));}});
@@ -758,10 +788,20 @@ function runTest(){
   const u=U();if(u.locked||u.coll.length>=CFG.collaudi)return;
   const st=JSON.parse(chiave(u));u.coll.push({st,rev:u.rev});u.rev=null;
   const r=esito(S.a,u.coll.length-1);
+  contaErrori(r);
   u.locked=!r.ok&&u.coll.length<CFG.collaudi;S.sel=null;
   drawAll();
   const box=app.querySelector('#res');box.scrollIntoView({behavior:'smooth',block:'start'});
 }
+/* ===== aiuto che si ritira: errori di fila sullo stesso criterio (testi in AIUTI, dati.js) ===== */
+function contaErrori(r){const ai=S.aiuto||(S.aiuto={});Object.keys(r.crit).forEach(k=>{ai[k]=r.crit[k]<1?(ai[k]||0)+1:0;});}
+function testoAiuto(k,liv,a,s){const c=cmMm(s);const val={s,m:fmt(100/c),p:a.passaggio,pmm:fmt(a.passaggio/c),q:fmt(5*c)};
+  return AIUTI[k][liv].replace(/\{(\w+)\}/g,(x,n)=>val[n]!=null?esc(String(val[n])):x);}
+function boxAiuto(k,n,a,s,titolo){if(!(n>=AIUTI.soglia))return '';const liv=n>AIUTI.soglia?1:0;
+  return `<div class="aiuto" role="status"><b class="t">Aiuto${liv?' (secondo passo)':''} · ${esc(titolo)}</b>${testoAiuto(k,liv,a,s)}<div class="muted">L’aiuto compare dopo ${AIUTI.soglia} errori di fila sullo stesso punto e sparisce quando ci riesci.</div></div>`;}
+function aiutoCollaudo(r){const ai=S.aiuto||{},a=A(),u=U();
+  const k=['scala','sagome','arredi','passaggi','distanze','quote'].find(x=>r.crit[x]!=null&&r.crit[x]<1&&ai[x]>=AIUTI.soglia);
+  return k?boxAiuto(k,ai[k],a,u.scala,CRIT[k].n):'';}
 function consegna(){
   const u=U();u.consegnata=true;u.locked=false;S.sel=null;
   if(S.a<AULE.length-1){S.a++;S.fase=AULE[S.a].scale&&!S.aule[S.a].scala?'scala':'aula';}else S.fase='fine';
@@ -818,6 +858,7 @@ function drawRes(){
   box.innerHTML=`<div class="kick">Collaudo ${k+1} di ${CFG.collaudi}</div>
    <div class="score"><div class="big" style="color:${r.ok?'var(--ok)':'var(--ink)'}">${r.punti}</div><div><b>punti su 100</b><div class="muted">${r.ok?'Approvato: il costruttore può arredare.':'Da rivedere: guarda i criteri non pieni.'}${prev?` · ${r.punti-prev.punti>=0?'+':''}${r.punti-prev.punti} rispetto a prima`:''}</div></div></div>
    ${fb}
+   ${!r.ok&&k===u.coll.length-1?aiutoCollaudo(r):''}
    <div class="crit">${Object.keys(r.crit).map(c=>{const v=Math.round(r.crit[c]*100);const L=ex[c]||[];return `<div class="cr"><div class="h"><span>${CRIT[c].n}</span><span style="color:${v>=100?'var(--ok)':'var(--ink)'}">${v}/100</span></div><div class="meter"><i style="width:${v}%;background:${CRIT[c].c}"></i></div>${L.length?`<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`:v>=100?'<div class="muted">Tutto a posto.</div>':''}</div>`}).join('')}</div>
    <div id="lock"></div>`;
   drawLock();
@@ -892,8 +933,8 @@ function renderFine(){
     [st.s3,`Disegno da consegnare: tutte le quote giuste e ${st.primo} ${st.primo===1?'commessa approvata':'commesse approvate'} al primo collaudo (ne servivano ${CFG.primoColpo}).`]];
   const dec=momenti();
   app.innerHTML=`<div class="panel"><div class="kick">Fine delle commesse</div><h2 style="font-size:34px">Il tuo studio di progettazione</h2>
-   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'☆'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">${o[0]?'★':'☆'}</b><span>${o[0]?'':'<b class="muted">Non ancora:</b> '}${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">I collaudi di ogni commessa</div>${grafico()}
      <div class="muted">Una colonna per collaudo: in verde quelli approvati.</div></div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>

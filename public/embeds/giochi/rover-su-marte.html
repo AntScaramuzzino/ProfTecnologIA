@@ -96,6 +96,9 @@ button.b:disabled{opacity:.45;cursor:default}
 .palette .card:hover{transform:translateY(-2px)}
 .dbg{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--gold) 16%,var(--card));border:2px solid var(--gold);font-weight:700}
 .dbg[hidden]{display:none}
+.aiuto{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--mv) 12%,var(--card));border:2px dashed var(--mv);font-weight:700}
+.aiuto[hidden]{display:none}
+.aiuto b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 .out{border-radius:16px;padding:14px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:start}
 .out[hidden]{display:none}
 .out>svg{width:52px;height:52px;grid-row:span 3}
@@ -143,6 +146,9 @@ th{background:color-mix(in srgb,var(--mars) 10%,var(--card))}
 body.stampa section{display:block!important}
 body.stampa #gioca{display:none!important}
 .invii{display:grid;gap:6px}.invii>div{display:grid;grid-template-columns:minmax(0,16em) auto 9em;justify-content:start;gap:10px;align-items:center}.invii .bars{display:flex;gap:4px}.invii i{width:22px;height:22px;border-radius:5px;background:var(--line,#ddd);display:inline-block}.invii i.ko{background:#c2362b}.invii i.ok{background:#1a8a57}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -221,6 +227,9 @@ body.stampa #gioca{display:none!important}
 const ROVER = {
   // direzioni: 0 = nord (su), 1 = est, 2 = sud, 3 = ovest
   punti: { tentativo: [3, 2, 1], compatto: 1 },
+  // Aiuto che si ritira (controllo di qualità, dic 2026): dopo 2 invii falliti nella stessa missione
+  // compare il gradino 1 di «aiuto», dopo 3 il gradino 2. Non cambia punti né regole.
+  aiutoDopo: 2,
   carte: {
     F: { nome: 'Avanti', breve: 'Avanti di una casella' },
     L: { nome: 'Gira a sinistra', breve: 'Ruota di 90° a sinistra, sul posto' },
@@ -242,6 +251,8 @@ const ROVER = {
   // mappa: '.' sabbia, '#' roccia, '*' campione, 'A' tuo rover, 'B' rover arancione
   missioni: [
     { id: 'm1', livello: 1, titolo: 'Il primo campione',
+      aiuto: ['Guarda la scia arancione: in quali passi il rover arancione attraversa la riga di un tuo campione? Conta i tuoi passi e i suoi, uno accanto all’altro.',
+        'Il campione in basso è sulla riga della scia. Se entri in quella riga quando il rover arancione è già passato, o subito dietro di lui, non vi bloccate. Poi sali verso l’altro campione.'],
       brief: 'Raccogli i 2 campioni. Il rover arancione attraversa la pianura: guarda la sua scia e decidi da che parte passare.',
       mappa: [
         '.......',
@@ -255,6 +266,8 @@ const ROVER = {
       bot: [['F'], ['F'], ['F'], ['F'], ['F'], ['F']],
       soluzione: [['F'], ['R'], ['F'], ['F'], ['P'], ['L'], ['F'], ['F'], ['F'], ['F'], ['P']] },
     { id: 'm2', livello: 1, titolo: 'L’incrocio',
+      aiuto: ['Scrivi accanto a ogni tuo passo dove sarà il rover arancione nello stesso passo. Il blocco nasce quando volete la stessa casella nello stesso momento.',
+        'Il rover arancione passa sull’incrocio al passo 3. Una carta Aspetta, messa nel punto giusto, ti fa entrare nell’incrocio un passo dopo di lui.'],
       brief: 'Il campione è oltre l’incrocio e la tempesta arriva presto. Se tu e il rover arancione volete la stessa casella nello stesso passo, vi bloccate tutti e due.',
       mappa: [
         '...*...',
@@ -268,6 +281,8 @@ const ROVER = {
       bot: [['F'], ['F'], ['F'], ['F'], ['F'], ['F']],
       soluzione: [['F'], ['F'], ['W'], ['F'], ['F'], ['F'], ['F'], ['P']] },
     { id: 'm3', livello: 2, titolo: 'Il canyon lungo',
+      aiuto: ['La memoria è piccola. Nel tuo programma c’è una carta ripetuta più volte di fila? Quella ripetizione può diventare un ciclo.',
+        'Il lato del canyon è lungo 6 caselle: una sola carta «Ripeti 6 volte Avanti» lo percorre tutto. Così ti restano carte per Preleva e per girare.'],
       brief: 'I campioni sono agli angoli del canyon e la memoria del rover tiene solo 6 istruzioni. Usa i cicli.',
       mappa: [
         '*.....*',
@@ -281,6 +296,8 @@ const ROVER = {
       bot: [['C', 6, 'F']],
       soluzione: [['C', 6, 'F'], ['P'], ['R'], ['C', 6, 'F'], ['P']] },
     { id: 'm4', livello: 2, titolo: 'Chi arriva prima',
+      aiuto: ['Il rover arancione prende i campioni che trova sulla sua strada. Segui il suo programma con il dito: quale campione raggiunge, e a che passo?',
+        'Il campione a destra lo prende lui al passo 5. Quello a sinistra lo raggiunge solo al passo 13: vai prima lì, poi al campione in alto.'],
       brief: 'Anche il rover arancione raccoglie campioni. A te ne servono 2 su 3: leggi il suo programma e scegli l’ordine giusto.',
       mappa: [
         '...*..B',
@@ -294,6 +311,8 @@ const ROVER = {
       bot: [['C', 4, 'F'], ['P'], ['R'], ['C', 6, 'F'], ['P']],
       soluzione: [['C', 2, 'F'], ['L'], ['C', 3, 'F'], ['P'], ['R'], ['C', 4, 'F'], ['R'], ['C', 3, 'F'], ['P']] },
     { id: 'm5', livello: 3, titolo: 'Il campo di rocce',
+      aiuto: ['Guarda la scala di rocce: ogni gradino si sale con le stesse mosse. Scrivi quelle mosse una volta sola, nella funzione F.',
+        'Un gradino è: avanti, gira a destra, avanti, gira a sinistra. Mettilo in F. Poi conta quanti gradini ci sono tra un campione e l’altro.'],
       brief: 'Le rocce formano una scala. Scrivi un gradino nella funzione F e richiamala: 6 istruzioni nel programma, 4 nella funzione.',
       mappa: [
         '....#.*',
@@ -308,6 +327,8 @@ const ROVER = {
       soluzione: [['C', 2, 'X'], ['P'], ['C', 2, 'X'], ['P'], ['C', 2, 'X'], ['P']],
       soluzioneF: [['F'], ['R'], ['F'], ['L']] },
     { id: 'm6', livello: 3, titolo: 'Tempesta in arrivo',
+      aiuto: ['Il rover arancione segue il bordo con il sensore. Segui il suo percorso passo per passo: dove siete vicini nello stesso momento?',
+        'Sul bordo di sinistra il rover arancione ti passa davanti e ti blocca per un passo. Nel passo bloccato non avanzi: il tuo ciclo deve contarlo.'],
       brief: 'Il rover arancione usa il sensore: se trova un ostacolo davanti gira a destra, altrimenti avanza. Ti servono 2 campioni prima della tempesta.',
       mappa: [
         '*......',
@@ -322,6 +343,8 @@ const ROVER = {
       soluzione: [['C', 3, 'F'], ['P'], ['R'], ['C', 7, 'F'], ['P']] },
     // Missione libera finale (P08): nessun obiettivo minimo oltre a un campione, punti = campioni raccolti.
     { id: 'm7', livello: 3, libera: true, titolo: 'Esplorazione libera',
+      aiuto: ['Scegli prima i campioni più vicini e conta i passi: la tempesta arriva al passo 31. Guarda anche dove va il rover arancione con il sensore.',
+        'Segui con il dito il percorso, casella per casella, prima di scrivere le carte. Ogni volta che il rover deve cambiare direzione serve una carta Gira.'],
       brief: 'Missione libera: cinque campioni sparsi e una memoria più grande. Decidi tu quali raccogliere e in che ordine. Ogni campione vale un punto; il rover arancione esplora con il sensore.',
       mappa: [
         '*.....*',
@@ -503,7 +526,7 @@ function level(m){return ROVER.livelli[m.livello-1];}
 function startMission(i){
   S.mi=i;const m=mission();
   S.coppia=false;S.botProg=null;S.botFn=null;S.svelato=false;
-  S.prog=[];S.fn=[];S.tgt='main';S.sel=null;S.tent=1;S.base=null;S.result=null;S.playing=false;S.frame=0;S.showSol=false;
+  S.prog=[];S.fn=[];S.tgt='main';S.sel=null;S.tent=1;S.errori=0;S.base=null;S.result=null;S.playing=false;S.frame=0;S.showSol=false;
   S.fase='missione';render();
 }
 
@@ -663,6 +686,7 @@ function renderMission(){
     <div class="prog ${S.tgt==='main'&&hasF?'tgt':''}" id="pmain"><div class="ph"><span>${S.coppia&&!S.botProg?`Programma del rover arancione <span class="muted">· parte verso ${DIRN[m.dirB]}</span>`:`Il tuo programma <span class="muted">· parti verso ${DIRN[m.dirA]}</span>`}</span><span class="muted" id="memA"></span></div><div class="cards" id="cmain"></div></div>
     ${hasF?`<div class="prog fn ${S.tgt==='fn'?'tgt':''}" id="pfn"><div class="ph"><span>Funzione F</span><span class="muted" id="memF"></span></div><div class="cards" id="cfn"></div></div>`:''}
     ${hasF?`<div class="row"><span class="muted">Le carte nuove vanno in:</span><button class="b" id="tmain" aria-pressed="${S.tgt==='main'}">Programma</button><button class="b" id="tfn" aria-pressed="${S.tgt==='fn'}" style="border-color:var(--fn)">Funzione F</button></div>`:''}
+    <div class="aiuto" id="aiuto" role="status" hidden></div>
     <div class="tools" id="tools" hidden></div>
     <div><div class="kick" style="margin-bottom:6px">Carte disponibili · tocca per aggiungere</div><div class="cards palette" id="pal"></div></div>
     <div class="dbg" id="dbg" hidden></div>
@@ -706,7 +730,7 @@ function drawProg(){
   }
   app.querySelector('#pmain').classList.toggle('tgt',S.tgt==='main'&&!!app.querySelector('#pfn'));
   const pf=app.querySelector('#pfn');if(pf)pf.classList.toggle('tgt',S.tgt==='fn');
-  drawTools();drawTimeline();drawDbg();
+  drawTools();drawTimeline();drawDbg();drawAiuto();
 }
 function drawTools(){
   const tb=app.querySelector('#tools');const L=level(mission());
@@ -738,6 +762,15 @@ function drawTimeline(){
   let h='';for(let i=1;i<=tot;i++){const cls=i>m.tempesta?'over':(S.playing||S.result)&&i<=S.frame?'done':i<=n?'plan':'';h+=`<i class="${cls}" title="passo ${i}"></i>`;if(i===m.tempesta)h+=IC.storm;}
   app.querySelector('#tl').innerHTML=h;
   app.querySelector('#tlinfo').textContent=`il programma dura ${n} passi · la tempesta arriva al passo ${m.tempesta+1}`;
+}
+/* Aiuto che si ritira: dopo ROVER.aiutoDopo invii falliti nella stessa missione compare il gradino 1,
+   dopo un altro invio fallito il gradino 2. Sparisce quando la missione riesce (e il contatore torna a 0). */
+function drawAiuto(){
+  const d=app.querySelector('#aiuto');if(!d)return;const m=mission();
+  if(S.showSol||S.coppia||!m.aiuto||S.errori<ROVER.aiutoDopo){d.hidden=true;return;}
+  const g=S.errori>ROVER.aiutoDopo?1:0;
+  d.hidden=false;
+  d.innerHTML=`<b>Aiuto${g?' · secondo suggerimento':''}</b>${m.aiuto[g]}`;
 }
 function edits(){if(!S.base)return 0;return editDistance(S.base.prog,S.prog)+editDistance(S.base.fn,S.fn);}
 function drawDbg(){
@@ -833,6 +866,7 @@ function finish(replay){
       let pt=ROVER.punti.tentativo[S.tent-1]||0;const comp=slotsUsed(S.prog,S.fn)<=m.par;if(comp)pt+=ROVER.punti.compatto;
       S.gained=pt;S.compatto=comp;S.punti+=pt;S.storia.push({m:m.titolo,tent:S.tent,pt,comp,ok:true});
     }else if(S.tent>=3){S.storia.push({m:m.titolo,tent:3,pt:0,ok:false});}
+    S.errori=r.esito?0:(S.errori||0)+1;
   }
   stats();drawProg();showOutcome();
 }
@@ -875,6 +909,8 @@ function renderEnd(){
   <h3 style="margin-top:12px">Quanti invii per missione</h3>
   <div class="invii">${S.storia.map(s=>`<div><span>${s.m}</span><span class="bars">${[1,2,3].map(k=>`<i class="${k<=s.tent?(s.ok&&k===s.tent?'ok':'ko'):''}"></i>`).join('')}</span><span class="muted">${s.ok?(s.tent===1?'al primo invio':`${s.tent-1} debug`):'non riuscita'}</span></div>`).join('')}</div>
   <p class="muted" style="margin:4px 0 0">Ogni quadratino è un invio: in rosso quelli falliti, in verde quello riuscito. Meno invii vuol dire un programma pensato meglio prima, o un debug più preciso.</p>
+  ${(()=>{const giocate=S.storia.filter(s=>!s.libera);if(!giocate.length)return'';const dura=giocate.reduce((a,s)=>s.tent>a.tent?s:a,giocate[0]);
+    return dura.tent>1?`<p><b>La tua missione più lunga da correggere è stata «${dura.m}»: ${dura.tent} invii.</b> Ogni invio fallito era un bug da trovare. Il debug funziona quando cambi una cosa sola e guardi che cosa cambia nel comportamento del rover.</p>`:`<p><b>Hai risolto ogni missione al primo invio.</b> Vuol dire che hai eseguito il programma nella testa, passo per passo, prima di inviarlo: è questo che fa un buon programmatore.</p>`;})()}
   <h3 style="margin-top:12px">Per ripensarci</h3>
   <ul><li>In quale missione il bug era nell’<b>interazione</b> con l’altro rover e non in una tua istruzione?</li>
   <li>Quando un ciclo o una funzione ti hanno fatto risparmiare memoria? Quando invece hanno reso il debug più difficile?</li>

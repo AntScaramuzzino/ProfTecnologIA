@@ -57,6 +57,7 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .msgs li{border-left:5px solid var(--c,var(--line));padding:6px 10px;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--c,var(--line)) 9%,var(--card));font-size:15px}
 .msgs li.ok{--c:var(--ok)}.msgs li.bad{--c:var(--bad)}.msgs li.arr{--c:var(--acc)}.msgs li.info{--c:var(--soft)}
 .why{font-size:14px;color:var(--ink);margin-top:2px}
+.aiuto{border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tab{font:inherit;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:14px;position:relative;min-height:64px}
@@ -129,6 +130,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .panel{border-color:#dcd5f0;background:#fff;color:#1d1733}
  .prose{max-width:none}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -268,6 +272,31 @@ const GLOSS = [
  ['Avvio (boot)', 'Accensione, controllo dell’hardware, caricamento del kernel, servizi, schermata di accesso: poi il sistema operativo è pronto a ricevere richieste.']
 ];
 
+/* Aiuto che si ritira (modalità da soli): ogni errore dello stesso tipo conta 1. Da 2 compare il primo gradino,
+   da 3 il secondo, più esplicito. Quando fai la mossa giusta in quella situazione il contatore si azzera e il
+   riquadro sparisce. Non cambia regole, tempi né stelle. */
+const AIUTI = {
+  idle: {t: 'La CPU resta ferma',
+    l: ['La CPU è rimasta ferma più volte mentre qualcuno era pronto. Chi decide chi lavora nel prossimo tempo? Guarda il numero sulla vista CPU prima di andare avanti.',
+        'Lo scheduler deve scegliere sempre qualcuno: prima di premere «Avanti», apri la vista CPU e scegli un programma pronto. Il programma che aspetta l’utente non conta: in quel tempo non gli serve la CPU.']},
+  scatto: {t: 'Il primo piano si blocca',
+    l: ['Il programma in primo piano si è bloccato più volte. L’utente lo sta usando: che cosa gli serve per rispondere subito, e chi glielo sta togliendo?',
+        'Con il multitasking il primo piano riceve turni brevi e frequenti: dopo ogni tempo in cui aspetta l’utente, torna a lui. Se il blocco nasce dalla memoria o dal disco, dagli la precedenza anche lì.']},
+  lasciato: {t: 'Memoria occupata da programmi chiusi',
+    l: ['Più volte un programma chiuso è rimasto in memoria. A chi servono quei blocchi di RAM ora che il programma ha finito?',
+        'Quando un programma ha finito, la sua memoria va recuperata subito: nella vista Memoria, la lista «Chiusi: blocchi da liberare» mostra chi tiene RAM senza usarla.']},
+  conflitto: {t: 'Stampe mescolate',
+    l: ['Di nuovo due documenti alla stampante insieme. Una periferica può lavorare per due programmi nello stesso momento?',
+        'La stampante fa un documento alla volta: gli altri aspettano nella coda di stampa e partono quando lei è libera. «Stampa subito» con la stampante occupata rovina tutti e due i documenti.']},
+  ritardo: {t: 'Richieste in ritardo',
+    l: ['Più richieste sono finite in ritardo. Guarda la colonna delle richieste: chi ha la scadenza più vicina?',
+        'Chi ha una scadenza vicina va servito prima, in tutte le code: memoria, disco e CPU. Un programma che può aspettare, aspetta.']},
+  ram: {t: 'Non c’è posto in memoria',
+    l: ['Hai provato più volte a dare memoria senza blocchi liberi. Da dove si può recuperare spazio nella RAM?',
+        'La RAM si libera in due modi: togliendo i programmi chiusi («Libera») o spostando sul disco un programma pronto ma fermo (memoria virtuale). Poi il nuovo programma entra.']}
+};
+const AIUTO_ORDINE = ['scatto', 'ritardo', 'idle', 'ram', 'lasciato', 'conflitto'];
+
 </script>
 <script>
 /* PROTOTYPE - NOT FOR PRODUCTION
@@ -331,7 +360,7 @@ const M = (() => {
   function swapIn(s, id) {
     const p = P(s, id); if (!p || p.stato !== 'swap') return {ok: false};
     if (!p.swapOk) return {ok: false, x: 'Il disco non ha ancora finito di scrivere questo programma.'};
-    if (libere(s) < p.mem) return {ok: false, x: `Servono ${bl(p.mem)} liberi.`};
+    if (libere(s) < p.mem) return {ok: false, x: `Servono ${bl(p.mem)} liberi e ce ne sono ${libere(s)}. Libera la memoria dei programmi chiusi o sposta sul disco un programma fermo.`};
     p.stato = 'ricarica'; s.disco.push({id: s.opn++, op: 'swapin', pid: id, n: 1, tot: 1});
     return {ok: true};
   }
@@ -341,7 +370,7 @@ const M = (() => {
   function stampa(s, jid, subito) {
     const j = s.coda.find(x => x.id === jid); if (!j) return {ok: false};
     if (!s.driverOk) return {ok: false, x: 'Manca ancora il driver della stampante: il disco deve caricarlo.'};
-    if (s.prn && !subito) return {ok: false, x: 'La stampante è occupata.'};
+    if (s.prn && !subito) return {ok: false, x: 'La stampante è occupata: il documento resta nella coda di stampa e parte quando lei è libera.'};
     if (s.prn) {
       const a = s.prn; s.st.conflitti++; s.st.fogli += (a.tot - a.n);
       errore(s, 'conflitto', `Hai mandato «${P(s, j.pid).nome}» alla stampante mentre stampava «${P(s, a.pid).nome}»: pagine mescolate, tutte e due da rifare.`, 2);
@@ -663,6 +692,7 @@ function renderGioco(){
    ${S.ultimi.length||errT.length?`<ul class="msgs" aria-live="polite">${S.ultimi.map(m=>`<li class="${m.c}">${esc(m.x)}</li>`).join('')}${[...new Set(errT)].map(t=>`<li class="bad"><b>Perché è un problema.</b> <span class="why">${esc(SPIEGA[t])}</span></li>`).join('')}</ul>`:`<div>${esc(SESSIONI[S.k].d)}</div>`}
    ${g?`<div class="hint">${g}</div>`:''}
    ${nota?`<div class="hint" role="alert">${esc(nota)}</div>`:''}
+   ${boxAiuto()}
    <div class="tabs" role="group" aria-label="Viste del sistema operativo">${VISTE.map(x=>{const b=badge(x.k);return `<button class="tab" style="--c:${x.c}" data-v="${x.k}" aria-pressed="${S.vista===x.k}" aria-label="Vista ${x.n}${b.n?`, ${b.n} in coda`:''}${b.u?', serve una decisione':''}">${IC[x.ic]}<span>${x.n}</span>${b.n||b.u?`<span class="n${b.u?' u':''}" aria-hidden="true">${b.u&&!b.n?'!':b.n}</span>`:''}</button>`}).join('')}</div>
    <div class="view" style="--c:${v.c}" id="vista">${vista(S.vista)}</div>
    <div class="row"><button class="b p" id="avanti">Avanti di un tempo ▸</button><button class="b" id="rg">Le regole</button><span class="muted">${cpuFerma(s)&&s.procs.some(p=>p.stato==='pronto')?'Attenzione: la CPU nel prossimo tempo resta ferma.':''}</span></div>
@@ -736,18 +766,34 @@ function legaVista(){
   const s=S.s,q=(sel,f)=>app.querySelectorAll(sel).forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true'&&!b.dataset.dai&&!b.dataset.in)return;f(b);});
   const rifocus=(sel)=>{const e=app.querySelector(sel);if(e)e.focus();else{const v=app.querySelector('#vista button');(v||app.querySelector('#avanti')).focus();}};
   q('[data-cpu]',b=>{if(b.getAttribute('aria-disabled')==='true'){nota='In questo tempo aspetta l’utente: non può usare la CPU.';render();return;}azione(M.cpu(s,+b.dataset.cpu));rifocus(`[data-cpu="${b.dataset.cpu}"]`);});
-  q('[data-dai]',b=>{azione(M.dai(s,+b.dataset.dai));rifocus('#vista button');});
-  q('[data-lib]',b=>{azione(M.libera(s,+b.dataset.lib));rifocus('#vista button');});
+  q('[data-dai]',b=>{const r=M.dai(s,+b.dataset.dai);if(r.ok)riesce('ram');else if(r.x)sbaglia('ram');azione(r);rifocus('#vista button');});
+  q('[data-lib]',b=>{const r=M.libera(s,+b.dataset.lib);if(r.ok)riesce('lasciato');azione(r);rifocus('#vista button');});
   q('[data-out]',b=>{azione(M.swapOut(s,+b.dataset.out));rifocus('#vista button');});
   q('[data-in]',b=>{azione(M.swapIn(s,+b.dataset.in));rifocus('#vista button');});
   q('[data-dsk]',b=>{azione(M.disco(s,+b.dataset.dsk));rifocus(`[data-dsk="${b.dataset.dsk}"]`);});
-  q('[data-prn]',b=>{if(b.getAttribute('aria-disabled')==='true'){nota='Manca ancora il driver della stampante: il disco deve caricarlo.';render();return;}azione(M.stampa(s,+b.dataset.prn,false));rifocus('#vista button');});
-  q('[data-sub]',b=>{azione(M.stampa(s,+b.dataset.sub,true));S.ultimi=S.s.msg.slice();S.errT=['conflitto'];render();rifocus('#vista button');});
+  q('[data-prn]',b=>{if(b.getAttribute('aria-disabled')==='true'){nota='Manca ancora il driver della stampante: il disco deve caricarlo.';render();return;}const r=M.stampa(s,+b.dataset.prn,false);if(r.ok)riesce('conflitto');azione(r);rifocus('#vista button');});
+  q('[data-sub]',b=>{sbaglia('conflitto');azione(M.stampa(s,+b.dataset.sub,true));S.ultimi=S.s.msg.slice();S.errT=['conflitto'];render();rifocus('#vista button');});
+}
+/* aiuto che si ritira: un contatore per tipo di errore, azzerato quando fai la mossa giusta in quella situazione */
+const gruppo=t=>t.startsWith('scatto')?'scatto':t;
+function sbaglia(k,n=1){const a=S.aiuto||(S.aiuto={});a[k]=(a[k]||0)+n;}
+function riesce(k){const a=S.aiuto||(S.aiuto={});a[k]=0;}
+function boxAiuto(){
+  const a=S.aiuto||{},k=AIUTO_ORDINE.find(x=>(a[x]||0)>=2);if(!k)return '';
+  const liv=a[k]>=3?2:1,A=AIUTI[k];
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto${liv===2?' · secondo suggerimento':''}</div><b>${esc(A.t)}</b><div>${esc(A.l[liv-1])}</div><div class="muted">Questo riquadro compare quando lo stesso errore si ripete e sparisce quando fai la mossa giusta.</div></div>`;
 }
 function avanti(){
   const s=S.s,n0=s.err.length;nota='';
+  const fg=s.procs.find(p=>p.fg&&!p.fine&&p.stato!=='futuro'),fin0=s.procs.filter(p=>p.fine&&!p.late).length;
   M.avanti(s);
   S.ultimi=s.msg.slice();S.errT=s.err.slice(n0).map(e=>e.tipo);
+  const nuovi={};S.errT.forEach(t=>{const g=gruppo(t);nuovi[g]=(nuovi[g]||0)+1;});
+  Object.keys(nuovi).forEach(k=>sbaglia(k,nuovi[k]));
+  const ult=s.gantt[s.gantt.length-1];
+  if(!nuovi.idle&&ult!==null&&ult!==undefined)riesce('idle');
+  if(!nuovi.scatto&&fg&&ult===fg.id)riesce('scatto');
+  if(!nuovi.ritardo&&s.procs.filter(p=>p.fine&&!p.late).length>fin0)riesce('ritardo');
   if(s.finita){S.ris.push(s);S.fase='pausa';render();window.scrollTo(0,0);app.querySelector('#next').focus();return;}
   render();app.querySelector('#avanti').focus();
 }

@@ -11,81 +11,18 @@
   html, body { margin: 0; height: 100%; background: #10222e; overflow: hidden; }
   body { font-variant-numeric: tabular-nums; }
   canvas { display: block; margin: 0 auto; touch-action: manipulation; }
+  canvas:focus-visible { outline: 3px solid #5cc3f0; outline-offset: -3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas>
-<script>
-// PROTOTYPE - NOT FOR PRODUCTION
-// Question: tenere in equilibrio produzione e domanda con un effetto ritardato è un rompicapo che fa capire perché servono gli accumuli e la smart grid?
-// Date: 2026-12-18
-// Every tuning value lives here, each with value, min, max and step. The game reads them live
-// through tune.<name> (index.html); the tweak panel, an add-on, writes them back here.
-window.CONFIG = {
-  seed: 1, // every gameplay random call reads rng(), seeded from this (or ?seed= in the address)
-  volume: { value: 0.5, min: 0, max: 1, step: 0.05 },
-
-  // --- La giornata ---
-  turns: { value: 12, min: 6, max: 12, step: 1 },              // turni da 2 ore (12 = 24 ore)
-  startHour: { value: 6, min: 0, max: 22, step: 2 },           // ora di inizio (06:00)
-  actionsPerTurn: { value: 2, min: 1, max: 4, step: 1 },       // azioni per turno
-
-  // --- Produzione e domanda (MW) ---
-  demandScale: { value: 1, min: 0.7, max: 1.3, step: 0.05 },   // moltiplica il profilo della domanda
-  solarPeak: { value: 90, min: 40, max: 160, step: 5 },        // MW del fotovoltaico a mezzogiorno
-  windScale: { value: 1, min: 0.5, max: 2, step: 0.05 },       // moltiplica il profilo del vento
-  hydro: { value: 30, min: 0, max: 60, step: 5 },              // MW idroelettrico fisso, sempre acceso
-  gasUnit: { value: 20, min: 10, max: 40, step: 5 },           // MW di ogni gruppo a gas
-  gasMax: { value: 4, min: 2, max: 6, step: 1 },               // gruppi a gas disponibili
-  gasStart: { value: 1, min: 0, max: 4, step: 1 },             // gruppi accesi alle 06:00
-
-  // --- Batteria ---
-  batCap: { value: 100, min: 40, max: 200, step: 10 },         // MWh di capacità
-  batPower: { value: 25, min: 10, max: 50, step: 5 },          // MW massimi in carica o scarica
-  batStart: { value: 30, min: 0, max: 100, step: 5 },          // MWh alle 06:00
-  batEff: { value: 0.9, min: 0.6, max: 1, step: 0.05 },        // rendimento di carica (90%)
-
-  // --- Smart grid ---
-  drShift: { value: 20, min: 5, max: 40, step: 5 },            // MW spostati da "sposta consumi"
-  drDelay: { value: 2, min: 1, max: 3, step: 1 },              // turni dopo cui i consumi tornano
-  drUses: { value: 3, min: 1, max: 6, step: 1 },               // volte al giorno
-  curtailStep: { value: 20, min: 10, max: 40, step: 5 },       // MW tagliati a ogni "taglia rinnovabili"
-  curtailMax: { value: 2, min: 1, max: 4, step: 1 },           // tagli per turno
-
-  // --- Frequenza (simulata, oscillazioni ingrandite) ---
-  freqK: { value: 0.006, min: 0.002, max: 0.012, step: 0.001 },// Hz per MW di squilibrio
-  freqDecay: { value: 0.4, min: 0, max: 0.8, step: 0.05 },     // quanto dello scarto resta al turno dopo
-  greenBand: { value: 0.15, min: 0.05, max: 0.3, step: 0.01 }, // Hz: fascia verde intorno a 50
-  blackoutBand: { value: 0.5, min: 0.3, max: 1, step: 0.05 },  // Hz: oltre è blackout
-
-  // --- Eventi (turno in cui avvengono, annunciati il turno prima) ---
-  cloudTurn: { value: 4, min: 1, max: 11, step: 1 },           // nuvole (14:00)
-  cloudFactor: { value: 0.4, min: 0, max: 1, step: 0.05 },     // quota di sole che resta
-  heatTurn: { value: 7, min: 1, max: 11, step: 1 },            // ondata di caldo serale (20:00)
-  heatExtra: { value: 15, min: 0, max: 40, step: 5 },          // MW in più di domanda
-  calmTurn: { value: 8, min: 1, max: 11, step: 1 },            // calma di vento (22:00)
-  calmFactor: { value: 0.3, min: 0, max: 1, step: 0.05 },      // quota di vento che resta
-  gustTurn: { value: 10, min: 1, max: 11, step: 1 },           // vento forte di notte (02:00)
-  gustExtra: { value: 30, min: 0, max: 60, step: 5 },          // MW in più di eolico
-
-  // --- Bilancio e stelle ---
-  co2PerMWh: { value: 0.4, min: 0.2, max: 1, step: 0.05 },     // t di CO2 per MWh a gas
-  starCO2: { value: 300, min: 100, max: 600, step: 10 },       // t: soglia per la stella CO2
-  starWaste: { value: 40, min: 0, max: 200, step: 10 },        // MWh: soglia per la stella "niente spreco"
-
-  // --- Animazione ---
-  advanceTime: { value: 1.2, min: 0.3, max: 3, step: 0.1 },    // secondi di animazione per turno
-};
-
-// Profili della giornata, uno per turno a partire dalle 06:00 (MW o fattore 0-1).
-// Non sono cursori: il tweak panel non li tocca.
-window.PROFILE = {
-  demand: [80, 100, 110, 115, 110, 105, 130, 140, 115, 85, 70, 70],
-  solar: [0.1, 0.45, 0.75, 0.9, 0.8, 0.5, 0.15, 0, 0, 0, 0, 0],
-  wind: [20, 20, 15, 15, 20, 25, 25, 30, 35, 45, 50, 40],
-};
-
-</script>
+<canvas id="game" tabindex="0" role="application" aria-roledescription="gioco" aria-label="Rete in equilibrio: tieni in pari produzione e domanda di energia per 24 ore" aria-describedby="comandi"></canvas>
+<p id="comandi" class="sr">Si gioca anche da tastiera. Nella schermata iniziale: tasti 1, 2 e 3 per scegliere la giornata, C per giocare da solo o in classe, H per la guida, Invio per iniziare. Durante la partita: tasti da 1 a 7 per le azioni (1 accendi centrale, 2 spegni centrale, 3 carica batteria, 4 ferma batteria, 5 scarica batteria, 6 sposta consumi, 7 taglia rinnovabili), Invio per avanzare di 2 ore, Backspace per annullare, G per il glossario, M per l'audio. A fine partita: Invio per ricominciare.</p>
+<div id="annuncio" class="sr" aria-live="polite"></div>
+<script src="config.js"></script>
 <script>
 'use strict';
 // Rete in equilibrio — MC-ENE-3-06 "Accumulo energetico e smart grid".
@@ -348,6 +285,7 @@ function advance() {
   state.msg = explain(f, t);
   state.flash = eventAt(state.turn) ? 3.5 : 0;
   const b = band(state.df);
+  if (b === 'green') { aiuto.manca = 0; aiuto.avanza = 0; } else aiuto[f.imb < 0 ? 'manca' : 'avanza']++;
   events.push({ type: 'turn', turn: state.turn, df: state.df });
   if (b === 'red') { state.ending = 'blackout'; sfx.blackout(); }
   else if (state.turn >= tune.turns) { state.ending = 'win'; }
@@ -357,10 +295,10 @@ function explain(f, t) {
   const hz = fmt(50 + f.df, 2);
   const span = `${hh(hourOf(t))}–${hh(hourOf(t) + 2)}`;
   const b = band(f.df);
-  if (b === 'red') return `${span}: ${f.imb < 0 ? 'mancavano' : 'avanzavano'} ${fmt(Math.abs(f.imb))} MW. La frequenza è arrivata a ${hz} Hz: le protezioni staccano la rete.`;
+  if (b === 'red') return `${span}: ${f.imb < 0 ? 'mancavano' : 'avanzavano'} ${fmt(Math.abs(f.imb))} MW. La frequenza è arrivata a ${hz} Hz: le protezioni staccano la rete. Prova a ${f.imb < 0 ? 'preparare energia un turno prima' : 'mettere da parte l’energia in più'}.`;
   if (Math.abs(f.imb) < 3) return `${span}: rete in pari. Frequenza ${hz} Hz, perfetto.`;
   const dir = f.imb > 0 ? `${fmt(f.imb)} MW in più: la frequenza sale a ${hz} Hz.` : `${fmt(-f.imb)} MW in meno: la frequenza scende a ${hz} Hz.`;
-  return `${span}: ${dir}${b === 'yellow' ? ' Fuori dalla fascia verde: correggi subito.' : ''}`;
+  return `${span}: ${dir}${b === 'yellow' ? (f.imb > 0 ? ' Fuori fascia: prova a caricare la batteria o a spegnere il gas.' : ' Fuori fascia: prova a scaricare la batteria o a spostare i consumi.') : ''}`;
 }
 let toastMsg = '', toastT = 0;
 function toast(s) { toastMsg = s; toastT = 2.2; }
@@ -378,6 +316,22 @@ function currentTip() {
   const tp = TIPS.find(x => x.turn === state.turn);
   if (!tp || state.tipDismissed[tp.turn] || (tp.done && tp.done(state))) return null;
   return tp;
+}
+
+// ---- Aiuto che si ritira ---------------------------------------------------------------
+// Dopo 2 turni fuori dalla fascia verde per lo stesso motivo (energia che manca o che avanza)
+// compare il riquadro Aiuto; dal terzo diventa più preciso. Un turno nella fascia verde lo fa sparire
+// e azzera i contatori. Non cambia nessun numero del gioco.
+const AIUTI = {
+  manca: ['Per due volte è mancata energia. Una centrale a gas parte solo 2 ore dopo che la accendi: guarda le previsioni del turno dopo e preparati prima che il sole cali.',
+    'Più preciso: quando la domanda delle previsioni supera sole + vento + idro, accendi una centrale un turno prima e tieni la batteria carica per la sera. Nel turno critico scaricala o sposta i consumi.'],
+  avanza: ['Per due volte è avanzata energia. L’energia in più va messa da parte oppure non prodotta: pensa a un accumulo.',
+    'Più preciso: quando c’è tanto sole o vento metti la batteria in carica e spegni le centrali a gas, che si spengono subito. Tagliare le rinnovabili funziona, ma spreca energia pulita.'],
+};
+const aiuto = { manca: 0, avanza: 0 }; // resta tra una partita e l'altra: conta lo stesso tipo di errore
+function aiutoAttivo() {
+  const k = aiuto.manca >= aiuto.avanza ? 'manca' : 'avanza';
+  return aiuto[k] >= 2 ? { k, text: AIUTI[k][aiuto[k] >= 3 ? 1 : 0] } : null;
 }
 
 // ---- Glossario ------------------------------------------------------------------------
@@ -454,6 +408,8 @@ const scenes = {
       for (const c of clicks) { if (c === 'start') startGame(); if (c === 'guide') guidePref = !guidePref; if (c === 'classe') classePref = !classePref; if (c.startsWith('scen')) { scenIdx = +c.slice(4); applyScenario(); } }
       if (pressed('Enter') || pressed('Space')) startGame();
       if (pressed('KeyH')) guidePref = !guidePref;
+      if (pressed('KeyC')) classePref = !classePref;
+      SCENARI.forEach((_, i) => { if (pressed('Digit' + (i + 1)) || pressed('Numpad' + (i + 1))) { scenIdx = i; applyScenario(); } });
     },
     draw() { drawTitle(); },
   },
@@ -933,6 +889,7 @@ function drawPlay() {
     const hi = s.history[i], cur = i === s.turn && s.turn < tune.turns;
     const x = tx0 + i * 26;
     ctx.fillStyle = hi ? bandColor(band(hi.df)) : cur ? UI.blue : UI.card2; rrect(x, 38, 22, 8, 4); ctx.fill();
+    if (hi && band(hi.df) !== 'green') text('!', x + 11, 30, 12, bandColor(band(hi.df)), 'center', 800); // segno oltre al colore
     if (eventAt(i) && !hi) { ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(x + 11, 32, 2.5, 0, 7); ctx.fill(); }
   }
   const shownHour = s.anim > 0 ? hourOf(s.turn - 1) + 2 * (1 - s.anim / tune.advanceTime) : hourOf(Math.min(s.turn, tune.turns - 1));
@@ -940,7 +897,7 @@ function drawPlay() {
   const tShown = Math.min(s.turn, tune.turns - 1);
   text(s.turn >= tune.turns ? 'Alba: giornata finita' : `Turno ${s.turn + 1} di ${tune.turns} · ${hh(hourOf(tShown))}–${hh(hourOf(tShown) + 2)}`, tx0, 18, 16, UI.ink, 'left', 800);
   // indicatori
-  const chip = (x, w, label, val, ok) => { ctx.fillStyle = UI.card; rrect(x, 12, w, 34, 17); ctx.fill(); ctx.strokeStyle = ok ? '#2f6b4c' : '#7a3a32'; ctx.stroke(); text(label, x + 14, 29, 13, UI.mute, 'left', 600); text(val, x + w - 14, 29, 15, ok ? '#7fe0a8' : '#ff9a8a', 'right', 800); };
+  const chip = (x, w, label, val, ok) => { ctx.fillStyle = UI.card; rrect(x, 12, w, 34, 17); ctx.fill(); ctx.strokeStyle = ok ? '#2f6b4c' : '#c4503f'; if (!ok) { ctx.setLineDash([5, 3]); ctx.lineWidth = 2; } ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1; /* oltre la soglia: bordo tratteggiato, non solo colore */ text(label, x + 14, 29, 13, UI.mute, 'left', 600); text(val, x + w - 14, 29, 15, ok ? '#7fe0a8' : '#ff9a8a', 'right', 800); };
   chip(806, 118, 'CO₂', `${fmt(s.co2)} t`, s.co2 <= tune.starCO2);
   chip(932, 140, 'Spreco', `${fmt(s.waste)} MWh`, s.waste <= tune.starWaste);
   const small = (id, x, w, label, on) => { const hov = addButton(id, x, 12, w, 34); ctx.fillStyle = hov ? '#24506a' : UI.card2; rrect(x, 12, w, 34, 17); ctx.fill(); ctx.strokeStyle = on ? UI.blue : UI.line; ctx.stroke(); text(label, x + w / 2, 29, 13, UI.ink, 'center', 700); };
@@ -952,11 +909,12 @@ function drawPlay() {
   drawScene(16, 60, 760, 416, { view: v });
   // messaggio del turno sulla scena
   if (s.msg && !tip) {
-    ctx.font = `600 14px ${FONT}`; const mw = Math.min(728, ctx.measureText(s.msg).width + 40);
-    ctx.fillStyle = 'rgba(14,30,41,0.85)'; rrect(32, 438, mw, 28, 14); ctx.fill();
+    ctx.font = `600 14px ${FONT}`; const tw0 = ctx.measureText(s.msg).width, two = tw0 > 688;
+    const mw = two ? 728 : tw0 + 40, my = two ? 418 : 438, mh = two ? 48 : 28;
+    ctx.fillStyle = 'rgba(14,30,41,0.85)'; rrect(32, my, mw, mh, 14); ctx.fill();
     const last = s.history[s.history.length - 1];
-    ctx.fillStyle = last ? bandColor(band(last.df)) : UI.blue; ctx.beginPath(); ctx.arc(48, 452, 5, 0, 7); ctx.fill();
-    text(s.msg, 60, 453, 14, '#fff', 'left', 600);
+    ctx.fillStyle = last ? bandColor(band(last.df)) : UI.blue; ctx.beginPath(); ctx.arc(48, my + 14, 5, 0, 7); ctx.fill();
+    if (two) wrap(s.msg, 60, my + 15, 680, 14, '#fff', 1.25, 'left', 600); else text(s.msg, 60, 453, 14, '#fff', 'left', 600);
   }
   // evento del turno appena iniziato
   if (s.flash > 0 && s.anim === 0) {
@@ -1053,6 +1011,9 @@ function drawPlay() {
   drawChart(806, 524, 446, 172, tip && tip.target === 'chart');
 
   if (tip) drawTip(tip);
+  const ai = s.anim === 0 ? aiutoAttivo() : null;
+  if (ai) drawAiuto(ai, tip ? 222 : (s.flash > 0 && eventAt(s.turn) ? 168 : 76)); // sotto l'avviso dell'evento, se c'è
+  annuncia([s.msg, ai ? 'Aiuto: ' + ai.text : '', tip ? 'Guida: ' + tip.text : '', toastT > 0 ? toastMsg : ''].filter(Boolean).join(' '));
   if (toastT > 0) { ctx.globalAlpha = Math.min(1, toastT * 2); ctx.font = `700 15px ${FONT}`; const tw = ctx.measureText(toastMsg).width + 30; ctx.fillStyle = '#ffefe9'; rrect(396 - tw / 2, 394, tw, 34, 17); ctx.fill(); ctx.strokeStyle = C.red; ctx.stroke(); text(toastMsg, 396, 411, 15, '#8a2416'); ctx.globalAlpha = 1; }
   if (s.glossary) drawGlossary();
 }
@@ -1160,6 +1121,20 @@ function drawTip(tp) {
   const hov = addButton('tipok', x + w - 74, y + 10, 60, 28);
   ctx.fillStyle = hov ? C.navy : C.blueD; rrect(x + w - 74, y + 10, 60, 28, 14); ctx.fill(); text('Ok', x + w - 44, y + 25, 14, '#fff', 'center', 800);
 }
+function drawAiuto(ai, y) {
+  const x = 32, w = 390;
+  ctx.font = `500 14px ${FONT}`;
+  const nota = 'Compare perché è successo più volte. Sparisce con un turno nella fascia verde.';
+  const th = wrap(ai.text, -9999, -9999, w - 32, 14, 'rgba(0,0,0,0)', 1.3), nh = wrap(nota, -9999, -9999, w - 32, 12, 'rgba(0,0,0,0)', 1.25, 'left', 600);
+  const hgt = th + nh + 56;
+  ctx.fillStyle = '#eef7fd'; rrect(x, y, w, hgt, 16); ctx.fill();
+  ctx.setLineDash([7, 5]); ctx.strokeStyle = C.blueD; ctx.lineWidth = 2.5; ctx.stroke(); ctx.setLineDash([]);
+  text('Aiuto', x + 16, y + 22, 15, C.navy, 'left', 800);
+  wrap(ai.text, x + 16, y + 46, w - 32, 14, C.ink, 1.3);
+  wrap(nota, x + 16, y + 46 + th + 4, w - 32, 12, '#4b6170', 1.25, 'left', 600);
+}
+let annuncioPrec = '';
+function annuncia(t) { if (t === annuncioPrec) return; annuncioPrec = t; const el = document.getElementById('annuncio'); if (el) el.textContent = t; }
 function drawGlossary() {
   ctx.fillStyle = 'rgba(5,12,18,0.7)'; ctx.fillRect(0, 0, W, H);
   const x = 190, y = 70, w = 900, h = 580;
@@ -1237,7 +1212,7 @@ function drawTitle() {
   text(TITLE, x + 88, y + 54, 46, '#fff', 'left', 800);
   text('MC-ENE-3-06 · Accumulo energetico e smart grid · P02, B10, R03', x + 40, y + 100, 15, '#7fc4f5', 'left', 700);
   wrap('Sei al centro di controllo di una piccola città piena di pannelli e pale eoliche. Per 24 ore tieni in pari l’energia prodotta e quella consumata: se la frequenza della rete esce troppo da 50 Hz, è blackout.', x + 40, y + 134, w - 80, 16, UI.ink, 1.4);
-  text('Scegli la giornata', x + 40, y + 232, 14, UI.mute, 'left', 700);
+  text('Scegli la giornata (tasti 1, 2, 3)', x + 40, y + 232, 14, UI.mute, 'left', 700);
   SCENARI.forEach((sc, i) => {
     const sx = x + 40 + i * 164, sy = y + 246, on = i === scenIdx;
     const hv = addButton('scen' + i, sx, sy, 152, 66);
@@ -1264,14 +1239,15 @@ function drawTitle() {
     ctx.beginPath(); ctx.arc(x + 336, ty + 17, 7, 0, 7); ctx.fillStyle = on ? '#45c07a' : '#45525c'; ctx.fill();
     text(label, x + 350, ty + 18, 13, UI.ink, 'left', 700);
   };
-  toggle('guide', y + 476, guidePref, guidePref ? 'Guida attiva' : 'Guida spenta');
-  toggle('classe', y + 516, classePref, classePref ? 'In classe: 3 ruoli' : 'Da solo');
+  toggle('guide', y + 476, guidePref, guidePref ? 'Guida attiva (H)' : 'Guida spenta (H)');
+  toggle('classe', y + 516, classePref, classePref ? 'In classe: 3 ruoli (C)' : 'Da solo (C)');
   text(classePref ? 'Tre studenti, un gruppo di azioni a testa: i ruoli ruotano a ogni turno.' : 'Mouse o tocco · tasti 1-7 azioni · Invio avanza', x + 40, y + 570, 13, UI.mute, 'left', 500);
   text(classePref ? 'Due squadre sulla stessa giornata confrontano stelle, CO₂ e spreco.' : 'Backspace annulla · G glossario · H guida · M audio', x + 40, y + 590, 13, UI.mute, 'left', 500);
 }
 function drawEnd(win) {
   buttons = [];
   const s = state;
+  annuncia(win ? `Alba raggiunta, ${s.stars} ${s.stars === 1 ? 'stella' : 'stelle'}. CO₂ ${fmt(s.co2)} t, spreco ${fmt(s.waste)} MWh. ${(s.critici || []).map(c => c.cause).join(' ')} Invio per giocare ancora.` : `Blackout alle ${hh(hourOf(s.turn - 1) + 2)}. ${(s.critici || []).map(c => c.cause).join(' ')} Invio per ricominciare.`);
   ctx.fillStyle = 'rgba(5,12,18,0.72)'; ctx.fillRect(0, 0, W, H);
   const x = 120, y = 36, w = 1040, h = 648;
   ctx.fillStyle = UI.card; rrect(x, y, w, h, 24); ctx.fill(); ctx.strokeStyle = UI.line; ctx.stroke();
@@ -1279,7 +1255,7 @@ function drawEnd(win) {
   if (win) {
     text('Alba raggiunta!', x + 40, y + 58, 32, '#7fe0a8', 'left', 800);
     for (let i = 0; i < 3; i++) drawStar(x + 70 + i * 64, y + 114, 26, i < s.stars);
-    const rows = [['Giornata senza blackout', true, ''], [`CO₂ emessa: ${fmt(s.co2)} t`, s.co2 <= tune.starCO2, `stella sotto ${tune.starCO2} t`], [`Energia pulita sprecata: ${fmt(s.waste)} MWh`, s.waste <= tune.starWaste, `stella sotto ${tune.starWaste} MWh`]];
+    const rows = [['Hai tenuto la rete in equilibrio fino all’alba', true, 'stella: nessun blackout'], [s.co2 <= tune.starCO2 ? `Hai usato poco gas: ${fmt(s.co2)} t di CO₂` : `CO₂ emessa: ${fmt(s.co2)} t`, s.co2 <= tune.starCO2, `stella sotto ${tune.starCO2} t`], [s.waste <= tune.starWaste ? `Hai sprecato poca energia pulita: ${fmt(s.waste)} MWh` : `Energia pulita sprecata: ${fmt(s.waste)} MWh`, s.waste <= tune.starWaste, `stella sotto ${tune.starWaste} MWh`]];
     rows.forEach(([l, ok, th], i) => { drawCheck(x + 52, y + 170 + i * 40, ok); text(l, x + 74, y + 164 + i * 40, 17, UI.ink, 'left', 700); if (th) text(th, x + 74, y + 182 + i * 40, 13, UI.mute, 'left', 500); });
   } else {
     text(`Blackout alle ${hh(hourOf(s.turn - 1) + 2)}`, x + 40, y + 58, 32, '#ff8a7a', 'left', 800);
