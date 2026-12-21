@@ -82,6 +82,9 @@ button.b:disabled{opacity:.45;cursor:default}
 .lock{border-radius:14px;padding:12px;background:color-mix(in srgb,var(--gold) 15%,var(--card));border:2px solid var(--gold);display:grid;gap:8px}
 .lock[hidden]{display:none}
 .lock h4{font-size:18px}
+.aiuto{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--cold) 12%,var(--card));border:2px dashed var(--cold);font-weight:700}
+.aiuto[hidden]{display:none}
+.aiuto b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 .locked .grp{opacity:.5;pointer-events:none}
 /* risultati */
 .res{display:grid;gap:12px}
@@ -135,6 +138,9 @@ body.stampa section{display:block!important}
 body.stampa #gioca{display:none!important}
 .ipo{display:grid;gap:6px;margin:4px 0 8px}.ipo>div{border-left:4px solid var(--line,#ccc);padding:6px 10px;border-radius:8px;background:var(--bg,#f6f6f6)}.ipo>.si{border-left-color:#1a8a57}.ipo>.no{border-left-color:#c2362b}
 .refl{border:1px solid var(--line,#ddd);padding:10px 12px;border-radius:10px;margin:6px 0}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -278,6 +284,20 @@ const CASA = {
       pesi: { inverno: 25, estate: 25, luce: 35, costo: 15 } },
   ],
   collaudi: 3,
+  // Aiuto che si ritira (controllo di qualità, dic 2026). Se per 2 collaudi di fila, sotto l'obiettivo,
+  // il punto più debole è lo stesso criterio, compare il gradino 1; al terzo il gradino 2.
+  // Sparisce quando il criterio non è più il più debole o il progetto raggiunge l'obiettivo. Non cambia i punti.
+  aiutoDopo: 2,
+  aiuti: {
+    inverno: ['D’inverno il calore esce dall’involucro: pareti, tetto, pavimento e finestre. Da dove esce di più nella tua casa? E da quale lato potrebbe entrare il sole basso di dicembre?',
+      'Più isolante e vetri doppi o tripli abbassano la trasmittanza: esce meno calore. Poi conta le finestre a sud: d’inverno il sole entra soprattutto da lì.'],
+    estate: ['D’estate il caldo entra con il sole sui vetri e sul tetto. Quali superfici prendono più sole nelle ore calde? E come si libera la casa del calore durante la notte?',
+      'Le finestre a ovest prendono il sole del pomeriggio: proteggile o riducile. Aiutano anche finestre su due lati opposti, per l’aria fresca della notte, e pareti massicce che smorzano i picchi.'],
+    luce: ['La luce naturale dipende da quanta superficie di finestre c’è rispetto al pavimento. Confronta il tuo rapporto con il minimo di 1/8.',
+      'Ogni finestra misura 2,4 m² e il pavimento 100 m²: per arrivare a 1/8 servono almeno 6 finestre. Le schermature tolgono un po’ di luce.'],
+    costo: ['Ogni scelta ha un prezzo e il committente ha un budget. Quale scelta costa molto e porta pochi punti nei criteri che a lui interessano di più?',
+      'Guarda i pesi del committente: spendi dove il peso è alto. Il vetro si paga a finestra, quindi molte finestre con vetro triplo costano tanto; i frangisole sono la schermatura più cara.'],
+  },
 };
 
 const LATI = ['N', 'E', 'S', 'O'];
@@ -414,7 +434,12 @@ const CAUSE = {
   ],
 };
 
-if (typeof module !== 'undefined') module.exports = { CASA, osservazioni, CAUSE, collaudo, costo, progettoIniziale, differenze, latiLunghi, maxFinestre, LATI };
+// criterio con la perdita pesata più grande (lo stesso ordine usato dal collaudatore)
+function puntoDebole(r, cli) {
+  return Object.keys(r.pti).sort((a, b) => (100 - r.pti[b]) * cli.pesi[b] - (100 - r.pti[a]) * cli.pesi[a])[0];
+}
+
+if (typeof module !== 'undefined') module.exports = { puntoDebole, CASA, osservazioni, CAUSE, collaudo, costo, progettoIniziale, differenze, latiLunghi, maxFinestre, LATI };
 
 </script>
 <script>
@@ -443,7 +468,7 @@ const fmt1=n=>n.toLocaleString('it-IT',{maximumFractionDigits:1});
 // ===================== stato =====================
 const app=document.getElementById('app');
 const BEST='casa-passiva-best';
-let S={fase:'intro',punti:{},libero:false};
+let S={fase:'intro',punti:{},libero:false,aiuto:{}};
 function best(){try{return JSON.parse(localStorage.getItem(BEST))||{}}catch(e){return {}}}
 function cli(){return CASA.committenti.find(c=>c.id===S.cli);}
 function stats(){
@@ -601,6 +626,7 @@ function renderDesign(){
     <div class="res" id="res" hidden></div>
   </div>
   <div class="panel" id="ctrl">
+    <div class="aiuto" id="aiuto" role="status" hidden></div>
     <div class="lock" id="lock" hidden></div>
     <div id="groups" style="display:grid;gap:14px"></div>
     <div class="budget"><div class="row" style="justify-content:space-between;font-weight:800"><span>Costo delle scelte</span><span id="cost"></span></div><div class="bud" id="bud"><i></i></div></div>
@@ -609,7 +635,7 @@ function renderDesign(){
   </div></div>`;
   app.querySelector('#back').onclick=()=>{S.fase='scelta';render();};
   app.querySelector('#test').onclick=runTest;
-  drawGroups();drawViews();drawResults();drawLock();drawHist();
+  drawGroups();drawViews();drawResults();drawLock();drawHist();drawAiuto();
 }
 function drawViews(){
   app.querySelector('#plan').innerHTML=planSvg(S.p);
@@ -632,7 +658,7 @@ function drawGroups(){
 function changed(){drawGroups();drawViews();drawTestBtn();}
 function drawCost(){
   const c=cli(),e=costo(S.p);
-  app.querySelector('#cost').innerHTML=`${eur(e)} su ${eur(c.budget)}`;
+  app.querySelector('#cost').innerHTML=`${eur(e)} su ${eur(c.budget)}${e>c.budget?' · oltre il budget':''}`;
   const bd=app.querySelector('#bud');bd.classList.toggle('over',e>c.budget);bd.querySelector('i').style.width=Math.min(100,e/c.budget*100)+'%';
   drawTestBtn();
 }
@@ -653,7 +679,8 @@ function runTest(){
   S.tent.push({p,r,rev:S.rev,diff:prev?differenze(prev.p,p):[]});
   S.res=r;S.resP=JSON.stringify(p);S.rev=null;
   S.locked=!S.libero&&S.tent.length<CASA.collaudi;
-  stats();drawGroups();drawViews();drawResults();drawLock();drawHist();
+  contaAiuto(r,c);
+  stats();drawGroups();drawViews();drawResults();drawLock();drawHist();drawAiuto();
   app.querySelector('#res').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function critCard(k,r){
@@ -681,6 +708,20 @@ function drawResults(){
   <div class="crit">${['inverno','estate','luce','costo'].map(k=>critCard(k,r)).join('')}</div>
   <div class="chart"><div class="kick">I dodici mesi</div>${chartSvg(r,c)}</div>
   <div class="obs"><div class="kick">Il collaudatore osserva</div>${osservazioni(T.p,r,c).map(o=>`<div>${IC.eye}<span>${o}</span></div>`).join('')}</div>`;
+}
+/* Aiuto che si ritira: il contatore vale per committente (resta anche se riprovi la stessa città). */
+function contaAiuto(r,c){
+  if(S.libero)return;
+  const A=S.aiuto[c.id]||{crit:null,n:0};
+  if(r.totale>=c.obiettivo){S.aiuto[c.id]={crit:null,n:0};return;}
+  const k=puntoDebole(r,c);
+  S.aiuto[c.id]=k===A.crit?{crit:k,n:A.n+1}:{crit:k,n:1};
+}
+function drawAiuto(){
+  const d=app.querySelector('#aiuto');if(!d)return;const A=S.libero?null:S.aiuto[S.cli];
+  if(!A||!A.crit||A.n<CASA.aiutoDopo){d.hidden=true;return;}
+  const g=A.n>CASA.aiutoDopo?1:0;d.hidden=false;
+  d.innerHTML=`<b>Aiuto · ${CRIT[A.crit].n.toLowerCase()}${g?' · secondo suggerimento':''}</b>Per ${A.n} collaudi di fila il punto più debole è stato ${({inverno:'l’inverno',estate:'l’estate',luce:'la luce naturale',costo:'il costo'})[A.crit]}. ${CASA.aiuti[A.crit][g]}`;
 }
 function drawLock(){
   const L=app.querySelector('#lock');
@@ -711,9 +752,14 @@ function summary(){
   S.punti[c.id]=pt;
   const b=best();if(!b[c.id]||pt>b[c.id]){b[c.id]=pt;localStorage.setItem(BEST,JSON.stringify(b));}
   const stars=bestT>=c.obiettivo+8?3:bestT>=c.obiettivo?2:bestT>=c.obiettivo-15?1:0;
+  const starTxt=['Nessuna stella: il progetto è ancora lontano dalle richieste del committente.',
+    `Una stella: hai avvicinato il progetto alle richieste di ${c.nome}, a meno di 15 punti dall’obiettivo.`,
+    `Due stelle: hai progettato una casa che soddisfa i criteri pesati di ${c.nome} nel clima di ${c.citta}.`,
+    `Tre stelle: hai bilanciato inverno, estate, luce e costo con 8 punti oltre l’obiettivo di ${c.nome}.`][stars];
   const box=app.querySelector('#res');box.hidden=false;
   box.innerHTML=`<div class="kick">Riepilogo · ${c.nome}</div><div class="score"><div class="big">${pt}</div><div><b>punti</b><div class="muted">miglior collaudo ${bestT} + ${migl} miglioramenti × 5 + ${conf} ipotesi confermate × 3</div></div>
   <div style="margin-left:auto;font-size:34px;color:var(--gold)" aria-label="${stars} stelle su 3">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div></div>
+  <div style="font-weight:800">${starTxt}</div>
   ${T.length>1?`<div class="kick" style="margin-top:8px">Le tue ipotesi alla prova</div><div class="ipo">${T.slice(1).map((t,i)=>{const a=T[i].r.pti[t.rev?t.rev.crit:'inverno'],b=t.r.pti[t.rev?t.rev.crit:'inverno'];const dt=t.r.totale-T[i].r.totale;
     return `<div class="${t.rev&&b>a?'si':'no'}"><b>Collaudo ${i+2}.</b> ${t.rev?`Volevi migliorare <b>${CRIT[t.rev.crit].n.toLowerCase()}</b> perché «${t.rev.causa.toLowerCase()}». È successo: ${CRIT[t.rev.crit].n.toLowerCase()} ${a} → ${b}, ${dt===0?'totale invariato':`totale ${dt>0?'+':''}${dt}`}. ${b>a?'Ipotesi confermata.':'Ipotesi smentita: la causa era un’altra.'}`:'Nessuna ipotesi scritta.'} ${t.diff.length?`<span class="muted">Hai cambiato: ${t.diff.join(', ')}.</span>`:''}</div>`}).join('')}</div>`:''}
   <div class="refl"><b>Per riflettere:</b> quale ipotesi il collaudo ha smentito, e che cosa ti ha fatto capire dell’edificio come sistema? La stessa scelta funzionerebbe con un altro clima?</div>

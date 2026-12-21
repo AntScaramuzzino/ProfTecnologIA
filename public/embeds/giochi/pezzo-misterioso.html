@@ -68,6 +68,7 @@ button.b:disabled{opacity:.45;cursor:default}
 .res{border-radius:14px;padding:12px 14px;background:var(--bg);border-left:6px solid var(--ok)}
 .res.r{border-left-color:var(--warn)}.res.x{border-left-color:var(--acc)}
 .res h4{margin:0 0 4px;font-size:18px}
+.aiuto{border:2px dashed var(--acc2);border-radius:14px;padding:10px 14px;background:var(--bg)}.aiuto p{margin:4px 0 0}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .chk{padding:4px 10px;border-radius:99px;font-weight:800;font-size:14px;background:var(--bg);border:2px solid var(--ok);color:var(--ok)}
 .chk.no{border-color:var(--acc);color:var(--acc)}
@@ -105,6 +106,9 @@ table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
 th,td{border:1px solid var(--line);padding:8px;text-align:center}
 th:first-child,td:first-child{text-align:start;font-weight:700}
 @media print{header,nav,.noprint{display:none!important}body{background:#fff;color:#000;--draw:#000;--ref:#999;--card:#fff;--line:#bbb}main{padding:0}.pc{min-height:0}.sheet{grid-template-columns:repeat(3,1fr)}}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -147,6 +151,20 @@ const G={
   /* sequenza della partita da soli: ric = riconosci tra i candidati, cos = costruisci e collauda */
   round:[['ric',0],['ric',0],['cos',0],['ric',1],['cos',1],['ric',2],['cos',2],['cos',2]],
   puntiRic:[3,2,1], puntiCos:[3,2,1],
+  /* cosa dimostra ogni stella (le soglie 45%, 65%, 85% restano invariate) */
+  stelleNomi:['Sai collegare le viste ortogonali a un pezzo nello spazio','Sai leggere prospetto, pianta e fianco insieme per riconoscere e costruire un pezzo','Hai letto tutte le viste senza perdere vite, spesso con poche viste o al primo collaudo'],
+  /* consiglio dopo un errore (compito, non persona) */
+  prova:{
+    ric:'Prova così: prendi la vista che hai e controlla un candidato alla volta. Se ha uno spigolo in più o in meno, escludilo prima di scegliere.',
+    cos:'Prova così: rileggi la vista con la ✗ e confronta i suoi spigoli con la tua costruzione, una colonna alla volta.'
+  },
+  /* aiuto che si ritira: 2 errori sullo stesso punto = gradino 1, dal terzo = gradino 2; sparisce quando lo studente riesce */
+  aiuti:{
+    ric:['Prima di scegliere, usa la vista come un filtro: ha la stessa larghezza? La parte più alta è nello stesso posto? Escludi chi non torna.','Più preciso: conta i cubetti di larghezza e di altezza nella vista, poi guarda nei candidati dove cambia l’altezza. Ogni linea della vista è uno spigolo. Se restano due candidati, mostrare un’altra vista costa 1 punto ma ti dà gli indizi che mancano.'],
+    pro:['Il prospetto è la vista di fronte: mostra larghezza e altezza. Guarda colonna per colonna, da sinistra a destra, quanto è alto il pezzo.','Più preciso: in ogni colonna della griglia (da sinistra a destra) la casella più alta, tra fronte e retro, deve avere l’altezza disegnata nel prospetto.'],
+    pia:['La pianta è la vista dall’alto: in alto c’è il retro, in basso il fronte. Dove non c’è disegno non c’è nessun cubetto.','Più preciso: la forma esterna della pianta dice quali caselle hanno almeno un cubetto e quali restano vuote. Ogni linea interna separa due caselle di altezza diversa.'],
+    fia:['Il fianco è la vista da sinistra: nel disegno il fronte è a destra e il retro a sinistra. Mostra profondità e altezza.','Più preciso: in ogni riga della griglia, dal retro al fronte, la casella più alta deve avere l’altezza del fianco letto da sinistra (retro) a destra (fronte).']
+  },
   ruoli:{
     pro:{nome:'Prospetto',chi:'vista di fronte',col:'var(--pro)',mostra:'larghezza e altezza',
       parole:['Il pezzo è largo … cubetti e alto …','La parte più alta è a sinistra / al centro / a destra','Una linea verticale è uno spigolo: lì cambia qualcosa','Una linea tratteggiata è uno spigolo nascosto dietro']},
@@ -313,7 +331,7 @@ function preparaRound(){
     S.viste=[KINDS[ri(0,2)]];
   }else{S.build=vuota(L);S.viste=KINDS.slice()}
 }
-function nuova(){S={r:0,punti:0,vite:G.vite,log:[]};preparaRound();salva();disegna()}
+function nuova(){S={r:0,punti:0,vite:G.vite,log:[],err:{}};preparaRound();salva();disegna()}
 function stats(){
   if(!S)return;
   $('stats').innerHTML=`<div>Round<b>${Math.min(S.r+1,G.round.length)}/${G.round.length}</b></div><div>Punti<b>${S.punti}</b></div><div><span class="lives" aria-label="${S.vite} vite">${Array.from({length:G.vite},(_,i)=>HEART(i<S.vite)).join('')}</span></div>`;
@@ -322,12 +340,14 @@ function confronta(a,b){const A=viste(a),B=viste(b);return Object.fromEntries(KI
 function scegli(){
   const ok=S.sel===S.giusto,pt=ok?G.puntiRic[S.viste.length-1]:0;
   if(!ok)S.vite--;S.punti+=pt;
+  S.err=S.err||{};S.err.ric=ok?0:(S.err.ric||0)+1;
   S.esito={ok,pt,diff:ok?null:confronta(S.cand[S.sel],S.target)};
   S.log.push({txt:`${G.livelli[S.li].nome} · riconosci con ${S.viste.length} ${S.viste.length===1?'vista':'viste'}`,pt});
   S.fase='esito';salva();disegna();
 }
 function collauda(){
   const c=confronta(S.build,S.target),ok=KINDS.every(k=>c[k]);S.tent++;S.ultimo=c;
+  S.err=S.err||{};KINDS.forEach(k=>{S.err[k]=c[k]?0:(S.err[k]||0)+1});
   if(ok||S.tent>=3){
     const pt=ok?G.puntiCos[S.tent-1]:0;if(!ok)S.vite--;S.punti+=pt;
     S.esito={ok,pt,diff:c};S.log.push({txt:`${G.livelli[S.li].nome} · costruisci (${S.tent} ${S.tent===1?'collaudo':'collaudi'})`,pt});S.fase='esito';
@@ -343,10 +363,17 @@ function bindGrid(id,h,L,after){
   $(id)?.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,j=+b.dataset.j;h[i][j]=(h[i][j]+1)%(L.H+1);after()});
 }
 const nomeV=k=>G.ruoli[k].nome.toLowerCase();
+/* riquadro Aiuto (solo partita da soli) */
+function aiutoBox(chiavi){
+  const v=chiavi.filter(c=>(S.err?.[c]||0)>=2).slice(0,1);/* una vista alla volta: meno testo sullo schermo */
+  if(!v.length)return'';
+  return`<div class="aiuto" role="status"><b>Aiuto</b>${v.map(c=>`<p>${c==='ric'?'':`<b>${esc(G.ruoli[c].nome)}:</b> `}${esc(G.aiuti[c][S.err[c]>=3?1:0])}</p>`).join('')}<p class="muted">Compare perché qui hai sbagliato più volte. Sparisce quando ci riesci.</p></div>`;
+}
 function diffTxt(d){
   const no=KINDS.filter(k=>!d[k]),si=KINDS.filter(k=>d[k]);
   if(!no.length)return 'Tutte e tre le viste corrispondono.';
-  return (si.length?`${si.map(nomeV).join(' e ')}: uguali. `:'')+`${no.map(nomeV).join(' e ')}: ${no.length>1?'diversi':'diverso'}.`;
+  const t=(si.length?`${si.map(nomeV).join(' e ')}: ${si.length>1?'uguali':'uguale'}. `:'')+`${no.map(nomeV).join(', ').replace(/, ([^,]*)$/,' e $1')}: ${no.length>1?'diversi':'diverso'}.`;
+  return t[0].toUpperCase()+t.slice(1);
 }
 function disegna(){
   stats();const el=$('gioca');
@@ -355,7 +382,7 @@ function disegna(){
     const q=S.punti/max;let ns=[.45,.65,.85].filter(x=>q>=x).length;if(ns===3&&S.vite<G.vite)ns=2;if(S.vite<=0)ns=Math.min(ns,1);
     const STAR=on=>`<svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?'#f4c542':'none'}" stroke="${on?'#c99a12':'var(--soft)'}" stroke-width="1.6"/></svg>`;
     const peggio=S.log.map((l,i)=>({...l,i})).sort((a,b)=>a.pt-b.pt).slice(0,2).filter(l=>l.pt<3);
-    el.innerHTML=`<div class="end"><div class="panel"><div class="muted">${S.vite<=0?'Vite finite: partita chiusa.':'Partita completata.'}</div><div style="display:flex;gap:6px" aria-label="${ns} stelle su 3">${[0,1,2].map(i=>STAR(i<ns)).join('')}</div><div class="big">${S.punti} <span style="font-size:24px;color:var(--soft)">su ${max}</span></div>
+    el.innerHTML=`<div class="end"><div class="panel"><div class="muted">${S.vite<=0?'Vite finite: partita chiusa.':'Partita completata.'}</div><div style="display:flex;gap:6px" aria-label="${ns} stelle su 3">${[0,1,2].map(i=>STAR(i<ns)).join('')}</div>${ns?`<ul>${G.stelleNomi.slice(0,ns).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>Nessuna stella questa volta: rivedi i round qui sotto e riprova.</p>'}<div class="big">${S.punti} <span style="font-size:24px;color:var(--soft)">su ${max}</span></div>
     ${peggio.length?`<div><b>I round da rivedere:</b> ${peggio.map(l=>`round ${l.i+1} (${esc(l.txt)})`).join('; ')}.</div>`:''}
     <div class="muted"><b>Domanda per riflettere:</b> quale vista ti ha aiutato di più a riconoscere i pezzi, e perché da sola non basta?</div><p>Nei round <b>riconosci</b> valgono 3 punti se basta una vista, 2 con due viste, 1 con tutte e tre. Nei round <b>costruisci</b> valgono 3 punti se il primo collaudo passa, poi 2 e 1.</p><div class="row"><button class="b p" id="again">Nuova partita</button></div></div>
     <h3>I tuoi round</h3><div class="log">${S.log.map(l=>`<div><span>${esc(l.txt)}</span><b>+${l.pt}</b></div>`).join('')}</div></div>`;
@@ -365,27 +392,27 @@ function disegna(){
   if(S.tipo==='ric'){
     left=`<div class="panel"><div class="kick">Round ${S.r+1} · ${L.nome} · Riconosci</div><h3>Quale pezzo è disegnato in queste viste?</h3><div class="sheetview">${tavola(S.target,S.fase==='esito'?KINDS:S.viste)}</div>
       ${S.fase==='gioca'?`<div class="muted">Viste usate: ${S.viste.length} di 3. Se scegli adesso e indovini prendi ${G.puntiRic[S.viste.length-1]} punti.</div><div class="vbtns">${KINDS.filter(k=>!S.viste.includes(k)).map(k=>`<button class="vb" data-v="${k}" style="color:${G.ruoli[k].col}">Mostra ${k==='pia'?'la':'il'} ${nomeV(k)} (−1 punto)</button>`).join('')}</div>`:''}</div>`;
-    const cands=S.cand.map((c,i)=>`<button class="cand ${S.out.includes(i)?'out':''} ${S.fase==='esito'&&i===S.giusto?'good':''}" data-i="${i}" aria-pressed="${S.sel===i}" aria-label="Candidato ${i+1}">${iso(c,i===S.sel?0:1)}<span class="n">${i+1}</span></button>`).join('');
+    const cands=S.cand.map((c,i)=>`<button class="cand ${S.out.includes(i)?'out':''} ${S.fase==='esito'&&i===S.giusto?'good':''}" data-i="${i}" aria-pressed="${S.sel===i}" aria-label="Candidato ${i+1}${S.out.includes(i)?', escluso':''}${S.fase==='esito'&&i===S.giusto?', il pezzo giusto':''}">${iso(c,i===S.sel?0:1)}<span class="n">${i+1}</span></button>`).join('');
     if(S.fase==='gioca'){
-      right=`<div class="panel"><h3>I candidati</h3><p class="muted">Tocca un pezzo per selezionarlo. Puoi escludere quelli che non tornano con le viste: è gratis.</p><div class="cands">${cands}</div>
+      right=`<div class="panel"><h3>I candidati</h3><p class="muted">Tocca un pezzo per selezionarlo. Puoi escludere quelli che non tornano con le viste: è gratis.</p>${aiutoBox(['ric'])}<div class="cands">${cands}</div>
       <div class="row"><button class="b p" id="ok" ${S.sel===null?'disabled':''}>È questo</button><button class="b" id="ex" ${S.sel===null?'disabled':''}>${S.sel!==null&&S.out.includes(S.sel)?'Riammetti':'Escludi'}</button></div></div>`;
     }else{
       const e=S.esito;
-      right=`<div class="panel"><div class="res ${e.ok?'':'x'}"><h4>${e.ok?`Giusto: +${e.pt} punti`:`Non è il pezzo giusto: perdi una vita`}</h4><div>${e.ok?`L'hai riconosciuto con ${S.viste.length} ${S.viste.length===1?'vista':'viste'}.`:`Il pezzo giusto è il numero ${S.giusto+1}. Confronta il tuo con le viste: ${diffTxt(e.diff)}`}</div></div>
+      right=`<div class="panel"><div class="res ${e.ok?'':'x'}"><h4>${e.ok?`Giusto: +${e.pt} punti`:`Non è il pezzo giusto: perdi una vita`}</h4><div>${e.ok?`L'hai riconosciuto con ${S.viste.length} ${S.viste.length===1?'vista':'viste'}.`:`Il pezzo giusto è il numero ${S.giusto+1}. Ecco il pezzo che hai scelto, confrontato con le viste. ${diffTxt(e.diff)}`}</div>${e.ok?'':`<p style="margin:6px 0 0">${esc(G.prova.ric)}</p>`}</div>
       <div class="cands">${cands}</div>
       ${e.ok?'':`<p class="muted">Ecco le viste del pezzo che hai scelto: cerca la linea che non torna.</p><div class="sheetview">${tavola(S.cand[S.sel])}</div>`}
       <div class="row"><button class="b p" id="next">${S.r+1>=G.round.length||S.vite<=0?'Vedi il risultato':'Prossimo round'}</button></div></div>`;
     }
   }else{
     left=`<div class="panel"><div class="kick">Round ${S.r+1} · ${L.nome} · Costruisci</div><h3>Monta il pezzo che corrisponde a queste viste</h3><div class="sheetview">${tavola(S.target)}</div><p class="muted">Metodo europeo: il prospetto in alto a sinistra, la pianta sotto, il fianco (vista da sinistra) a destra. Le linee tratteggiate sono spigoli nascosti.</p></div>`;
-    const fb=S.ultimo&&S.fase==='gioca'?`<div class="res r"><h4>Collaudo ${S.tent} di 3: non ancora</h4><div class="checks">${KINDS.map(k=>`<span class="chk ${S.ultimo[k]?'':'no'}">${G.ruoli[k].nome} ${S.ultimo[k]?'✓':'✗'}</span>`).join('')}</div><p class="muted" style="margin:6px 0 0">Controlla le corrispondenze: ogni spigolo di una vista deve ritrovarsi nelle altre.</p></div>`:'';
+    const fb=S.ultimo&&S.fase==='gioca'?`<div class="res r"><h4>Collaudo ${S.tent} di 3: non ancora</h4><div class="checks">${KINDS.map(k=>`<span class="chk ${S.ultimo[k]?'':'no'}">${G.ruoli[k].nome} ${S.ultimo[k]?'✓':'✗'}</span>`).join('')}</div><p class="muted" style="margin:6px 0 0">Le viste con la ✗ non corrispondono al pezzo misterioso. ${esc(G.prova.cos)}</p></div>`:'';
     if(S.fase==='gioca'){
       right=`<div class="panel"><h3>La tua costruzione</h3><p class="muted">Ogni casella è una colonna di cubetti: toccala per aggiungerne uno (arriva a ${L.H}, poi torna a zero).</p>
       <div class="build">${gridHTML(S.build,L,'bg')}<div class="iso">${iso(S.build,0,'la tua costruzione')}</div></div>
-      ${fb}<div class="row"><button class="b p" id="col">Collauda (${3-S.tent} ${3-S.tent===1?'rimasto':'rimasti'})</button><button class="b" id="clr">Svuota</button></div></div>`;
+      ${fb}${aiutoBox(KINDS)}<div class="row"><button class="b p" id="col">Collauda (${3-S.tent} ${3-S.tent===1?'rimasto':'rimasti'})</button><button class="b" id="clr">Svuota</button></div></div>`;
     }else{
       const e=S.esito;
-      right=`<div class="panel"><div class="res ${e.ok?'':'x'}"><h4>${e.ok?`Collaudo superato: +${e.pt} punti`:'Tre collaudi falliti: perdi una vita'}</h4><div>${e.ok?'Il tuo pezzo ha le stesse tre viste del pezzo misterioso.':diffTxt(e.diff)}</div></div>
+      right=`<div class="panel"><div class="res ${e.ok?'':'x'}"><h4>${e.ok?`Collaudo superato: +${e.pt} punti`:'Tre collaudi falliti: perdi una vita'}</h4><div>${e.ok?'Il tuo pezzo ha le stesse tre viste del pezzo misterioso.':diffTxt(e.diff)+' Confronta qui sotto i due pezzi: cerca la colonna con un’altezza diversa.'}</div></div>
       <div class="build"><div><div class="kick">Il tuo pezzo</div><div class="iso">${iso(S.build,0)}</div></div><div><div class="kick">Il pezzo misterioso</div><div class="iso">${iso(S.target,1)}</div></div></div>
       ${e.ok?'':`<p class="muted">Le viste del tuo pezzo:</p><div class="sheetview">${tavola(S.build)}</div>`}
       <div class="row"><button class="b p" id="next">${S.r+1>=G.round.length||S.vite<=0?'Vedi il risultato':'Prossimo round'}</button></div></div>`;

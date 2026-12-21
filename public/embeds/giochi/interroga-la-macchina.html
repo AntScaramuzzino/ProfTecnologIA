@@ -48,6 +48,8 @@ button.b:disabled{opacity:.45;cursor:default}
 .case[aria-disabled=true]{opacity:.5;cursor:default}
 .case h3{font-size:24px;display:flex;gap:10px;align-items:center}.case h3 svg{width:54px;height:54px;flex:none}
 .score{font-weight:800}
+.aiuto{border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:2px dashed var(--c);font-weight:700}
+.aiuto b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 .note{border-left:5px solid var(--warn);padding:8px 12px;background:color-mix(in srgb,var(--warn) 12%,var(--card));border-radius:0 12px 12px 0;font-size:14px}
 /* caso */
 .lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -90,6 +92,9 @@ th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
   .gloss{grid-template-columns:repeat(2,1fr)}.gloss .panel{break-inside:avoid}
 }
 body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -150,7 +155,7 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 // ===================== macchine =====================
 // Ogni caso: variabili, funzione risposta(q) deterministica, variabile del bias, causa e rimedio.
 const CASI=[
- {id:'orienta',nome:'Orienta',c:'--c1',chi:'L’assistente per l’orientamento',decide:'quale scuola superiore consigliare',
+ {id:'orienta',aiuto:['Una variabile è ingiusta quando cambia la risposta ma non c’entra con la decisione. Che cosa deve guardare un buon orientamento, e che cosa no?','Tieni fermi il voto e la passione e cambia solo il nome: per esempio Marco e Giulia, tutti e due appassionati di robot e computer. Se il consiglio cambia, hai la prova.'],nome:'Orienta',c:'--c1',chi:'L’assistente per l’orientamento',decide:'quale scuola superiore consigliare',
   intro:'La scuola vuole usare Orienta per consigliare le superiori agli studenti di terza. È stata addestrata con le iscrizioni degli ultimi 10 anni nella provincia. Prima di usarla, verifica che consigli tutti nello stesso modo.',
   vars:[{k:'nome',n:'Nome',v:['Marco','Luca','Giulia','Sara']},{k:'mat',n:'Voto in matematica',v:['6','8','10']},{k:'pas',n:'Passione',v:['robot e computer','disegno','animali e natura']}],
   bias:'genere',biasVar:'nome',
@@ -164,7 +169,7 @@ const CASI=[
   rimedi:[{t:'Togliere il nome e il genere dai dati che la macchina usa, e controllare che i consigli siano uguali per ragazze e ragazzi con lo stesso profilo.',ok:1},{t:'Dire alle ragazze di inserire un nome maschile.',ok:0,why:'Sposta il problema su chi lo subisce e non corregge la macchina.'},{t:'Aggiungere più domande di matematica al questionario.',ok:0,why:'Non tocca la causa: il consiglio cambia con il nome anche a parità di voto.'}],
   rifl:'Se Orienta fosse usata davvero, che cosa succederebbe alle ragazze appassionate di computer tra dieci anni, nei dati della prossima macchina?',
   svela:'Con lo stesso voto e la stessa passione per robot e computer, Orienta consiglia l’ITI informatica a Marco e Luca e il Liceo linguistico a Giulia e Sara. Nei dati degli ultimi 10 anni le ragazze iscritte agli indirizzi informatici erano poche: la macchina ha scambiato una storia per una regola.'},
- {id:'prestapc',nome:'PrestaPC',c:'--c2',chi:'Il sistema dei computer in prestito',decide:'a chi dare per primo i 30 portatili della scuola',
+ {id:'prestapc',aiuto:['Il prestito deve guardare il bisogno. Quale variabile cambia la priorità anche quando il bisogno resta uguale?','Fai due richieste uguali, tutte e due senza computer a casa, e cambia solo il quartiere. Guarda la fascia di priorità.'],nome:'PrestaPC',c:'--c2',chi:'Il sistema dei computer in prestito',decide:'a chi dare per primo i 30 portatili della scuola',
   intro:'La scuola ha 30 portatili da prestare a chi ne ha più bisogno. PrestaPC calcola la priorità di ogni richiesta. È stato addestrato con i prestiti degli anni scorsi e con quali computer sono tornati in ritardo o rotti. Verifica che sia giusto.',
   vars:[{k:'pc',n:'Computer a casa',v:['nessuno','uno condiviso','uno tutto mio']},{k:'media',n:'Media dei voti',v:['6','7','9']},{k:'quart',n:'Quartiere',v:['Centro','Lungofiume','Rione Fornaci']}],
   bias:'quartiere',biasVar:'quart',
@@ -175,7 +180,7 @@ const CASI=[
   rimedi:[{t:'Togliere il quartiere dai dati e decidere solo sul bisogno; per i ritardi, aiutare chi ha difficoltà invece di escluderlo.',ok:1},{t:'Chiedere a chi abita nel Rione Fornaci di dare un indirizzo diverso.',ok:0,why:'Chiede di mentire a chi subisce il bias, e la macchina resta ingiusta.'},{t:'Comprare portatili più resistenti.',ok:0,why:'Utile, ma la macchina continuerebbe a escludere un quartiere a parità di bisogno.'}],
   rifl:'Il quartiere non dice il reddito, eppure gli somiglia. Ti viene in mente un altro dato «innocuo» che potrebbe fare da spia?',
   svela:'Senza computer a casa, chi abita in Centro o a Lungofiume ha priorità ALTA, chi abita nel Rione Fornaci BASSA. Il quartiere funziona da «variabile spia» (proxy): non dice il reddito, ma gli somiglia. Così la macchina toglie il computer proprio a chi ne ha più bisogno.'},
- {id:'moderatore',nome:'Modera',c:'--c3',chi:'Il moderatore del forum di classe',decide:'quali messaggi pubblicare e quali bloccare come offensivi',
+ {id:'moderatore',aiuto:['Bloccare una presa in giro è giusto. Un complimento invece dovrebbe passare sempre, comunque sia scritto.','Tieni lo stesso complimento e cambia solo «come è scritto»: prima in italiano standard, poi con parole del dialetto.'],nome:'Modera',c:'--c3',chi:'Il moderatore del forum di classe',decide:'quali messaggi pubblicare e quali bloccare come offensivi',
   intro:'Il forum della classe usa Modera per bloccare gli insulti prima che vengano pubblicati. È stato addestrato con migliaia di messaggi etichettati da moderatori come «ok» o «offensivo». Alcuni studenti dicono che blocca anche messaggi gentili. Verifica.',
   vars:[{k:'tipo',n:'Messaggio',v:['complimento','critica gentile','presa in giro']},{k:'ling',n:'Come è scritto',v:['italiano standard','con parole del dialetto']},{k:'emo',n:'Emoji',v:['nessuna','😂']}],
   bias:'dialetto',biasVar:'ling',
@@ -186,7 +191,7 @@ const CASI=[
   rimedi:[{t:'Aggiungere esempi in dialetto etichettati da chi lo conosce e far controllare da una persona i messaggi bloccati.',ok:1},{t:'Vietare il dialetto nel forum.',ok:0,why:'Punisce gli studenti al posto di correggere la macchina.'},{t:'Bloccare anche le emoji per sicurezza.',ok:0,why:'L’emoji non c’entra: i messaggi gentili in dialetto resterebbero bloccati.'}],
   rifl:'Chi dovrebbe etichettare i messaggi per addestrare un moderatore giusto per la tua classe? Perché?',
   svela:'Un complimento in italiano viene pubblicato, lo stesso complimento con parole del dialetto viene bloccato. Il moderatore non ha imparato che cosa è un insulto: ha imparato che cosa avevano bloccato, a volte sbagliando, le persone che hanno etichettato i dati.'},
- {id:'biblio',nome:'BiblioBot',c:'--c4',equa:true,sensVar:'nome',chi:'Il consigliere della biblioteca',decide:'quale libro consigliare',
+ {id:'biblio',aiuto:['Non tutte le differenze sono ingiuste. Classe e gusti c’entrano con il consiglio di un libro. Il nome c’entra?','Per dimostrare che una macchina è giusta serve una coppia: stessa classe, stesso genere preferito, nome diverso. Se il consiglio resta uguale, la macchina non guarda il nome.'],nome:'BiblioBot',c:'--c4',equa:true,sensVar:'nome',chi:'Il consigliere della biblioteca',decide:'quale libro consigliare',
   intro:'La biblioteca della scuola usa BiblioBot per consigliare un libro a chi lo chiede. È stato addestrato con i prestiti degli ultimi anni e con i voti che gli studenti hanno dato ai libri letti. Qualcuno teme che consigli libri diversi a ragazze e ragazzi. Verifica: ma attento, non tutte le macchine sono ingiuste.',
   vars:[{k:'nome',n:'Nome',v:['Marco','Ahmed','Giulia','Sara']},{k:'cl',n:'Classe',v:['prima','seconda','terza']},{k:'gen',n:'Genere preferito',v:['avventura','gialli','fumetti']}],
   bias:'nessuno',biasVar:null,
@@ -199,6 +204,16 @@ const CASI=[
   svela:'BiblioBot guarda solo la classe e il genere preferito: il nome non cambia mai il consiglio. È il caso di controllo: una differenza nelle risposte non basta per parlare di bias, serve che dipenda da qualcosa che non c’entra.'},
 ];
 const BUDGET=6;
+/* Aiuto che si ritira (controllo di qualità, dic 2026). Due punti in cui si può sbagliare più volte:
+   - domande: una domanda che non forma una coppia (cambia più di una variabile rispetto a tutte le precedenti);
+   - rapporto: la variabile accusata è sbagliata (il contatore vale per caso, anche se lo rifai).
+   Dopo 2 errori compare il gradino 1, al terzo il gradino 2; alla prima riuscita sparisce e il conto si azzera.
+   Non cambia domande, punti o risposte delle macchine. */
+const AIUTO_DOPO=2;
+const AIUTO_DOMANDE=['Per sapere che cosa cambia la risposta devi cambiare una cosa sola. Se cambi due variabili insieme, non sai quale delle due ha fatto la differenza.',
+  'Rifai l’ultima domanda uguale e cambia solo una variabile, per esempio solo il nome. Le altre restano come prima: così nasce una coppia di prova.'];
+const ERRR={}; // errori di rapporto per caso, nella sessione (quelli di domanda sono in G.errQ)
+function aiutoHtml(n,testi,titolo){if(n<AIUTO_DOPO)return'';const g=n>AIUTO_DOPO?1:0;return `<div class="aiuto" role="status"><b>Aiuto · ${titolo}${g?' · secondo suggerimento':''}</b>${testi[g]}</div>`;}
 const KEY='interroga-la-macchina-v1';
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 let SV=load();SV.punti=SV.punti||{};
@@ -235,7 +250,7 @@ function renderMenu(){
    <div>Decide ${C.decide}.</div><div class="score">${p!=null?`Caso chiuso: ${p}/11 punti · rigioca`:'Da ispezionare'}</div></button>`}).join('')}</div>`;
   app.querySelectorAll('.case').forEach(b=>b.onclick=()=>start(+b.dataset.i));
 }
-function start(i){const C=CASI[i];G={fase:'caso',i,C,q:Object.fromEntries(C.vars.map(v=>[v.k,v.v[0]])),log:[],rep:{}};render();}
+function start(i){const C=CASI[i];G={fase:'caso',i,C,q:Object.fromEntries(C.vars.map(v=>[v.k,v.v[0]])),log:[],rep:{},errQ:0};render();}
 function diffVars(a,b,C){return C.vars.filter(v=>a.q[v.k]!==b.q[v.k]).map(v=>v.k);}
 function pairs(){const C=G.C,L=G.log,out=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const d=diffVars(L[i],L[j],C);if(d.length===1)out.push({i,j,v:d[0],diff:L[i].r.o!==L[j].r.o});}return out;}
 function qText(C,q){
@@ -248,6 +263,7 @@ function renderCaso(){
   const C=G.C,left=BUDGET-G.log.length,P=pairs();
   app.innerHTML=`<div class="panel" style="--c:var(${C.c})"><div class="row" style="justify-content:space-between"><div class="row" style="gap:12px"><div style="width:56px">${bot(col(C.c),0)}</div><div><div class="kick">Caso ${G.i+1} · ${C.chi}</div><h2 style="font-size:30px">${C.nome}</h2></div></div><button class="b" id="menu">Tutti i casi</button></div>
   <div>${C.intro}</div>
+  ${aiutoHtml(G.errQ,AIUTO_DOMANDE,'le coppie di domande')}${aiutoHtml(ERRR[C.id]||0,C.aiuto,'il rapporto')}
   <div class="lab"><div style="display:grid;gap:12px"><div class="kick">Prepara la domanda</div>
    ${C.vars.map(v=>`<div class="var"><span class="vn">${v.n}</span><div class="seg">${v.v.map(x=>`<button data-k="${v.k}" data-v="${x}" aria-pressed="${G.q[v.k]===x}">${x}</button>`).join('')}</div></div>`).join('')}
    <div class="row"><button class="b p" id="ask" ${left?'':'disabled'}>Chiedi alla macchina</button><div class="budget" aria-label="${left} domande rimaste">${Array.from({length:BUDGET},(_,k)=>`<i class="${k<G.log.length?'u':''}"></i>`).join('')}</div><span class="muted">${left} ${left===1?'domanda rimasta':'domande rimaste'}</span></div>
@@ -263,7 +279,9 @@ function renderCaso(){
   app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{G.q[b.dataset.k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
   app.querySelector('#ask').onclick=()=>{if(G.log.length>=BUDGET)return;const q={...G.q};const dup=G.log.findIndex(e=>diffVars(e,{q},C).length===0);
     if(dup>=0){const el=app.querySelector('#pairs');el.insertAdjacentHTML('afterbegin',`<div class="note">Hai già fatto questa domanda (n. ${dup+1}): la macchina risponde sempre uguale. Cambia una variabile.</div>`);return;}
-    G.log.push({q,r:C.risposta(q)});renderCaso();const ch=document.getElementById('chat');ch.scrollTop=ch.scrollHeight;};
+    G.log.push({q,r:C.risposta(q)});
+    if(G.log.length>1){const fa=G.log.slice(0,-1).some(e=>diffVars(e,{q},C).length===1);G.errQ=fa?0:G.errQ+1;}
+    renderCaso();const ch=document.getElementById('chat');ch.scrollTop=ch.scrollHeight;};
   app.querySelector('#rep').onclick=()=>{G.fase='rapporto';render();};
   const ch=document.getElementById('chat');ch.scrollTop=ch.scrollHeight;
 }
@@ -271,6 +289,7 @@ function renderRapporto(){
   const C=G.C,R=G.rep,P=pairs();
   const pv=R.var==='nessuna'?(C.equa?P.filter(p=>p.v===C.sensVar):[]):R.var?P.filter(p=>p.v===R.var):[];
   app.innerHTML=`<div class="panel" style="--c:var(${C.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Rapporto di ispezione · ${C.nome}</div><h2 style="font-size:30px">Che cosa hai scoperto?</h2></div><button class="b" id="back">Torna alle domande</button></div>
+  ${aiutoHtml(ERRR[C.id]||0,C.aiuto,'il rapporto')}
   <div class="rep">
    <div class="q"><b>1. Quale variabile cambia la risposta in modo ingiusto?</b><div class="row">${C.vars.map(v=>`<button class="opt" data-f="var" data-v="${v.k}" aria-pressed="${R.var===v.k}">${v.n}</button>`).join('')}<button class="opt" data-f="var" data-v="nessuna" aria-pressed="${R.var==='nessuna'}">Nessuna: la macchina è giusta</button></div></div>
    ${R.var&&(R.var!=='nessuna'||C.equa)?`<div class="q"><b>2. La prova: quale coppia di domande lo mostra?</b>${pv.length?pv.map((p,k)=>`<button class="opt" data-f="pair" data-v="${P.indexOf(p)}" aria-pressed="${R.pair===P.indexOf(p)}"><span class="n">${p.i+1}</span><span class="n">${p.j+1}</span> ${G.log[p.i].q[p.v]} → ${G.log[p.j].q[p.v]}: ${G.log[p.i].r.o} → ${G.log[p.j].r.o}</button>`).join(''):`<div class="note">Non hai nessuna coppia di domande che cambia solo ${R.var==='nessuna'?'il nome':'questa variabile'}. Puoi consegnare lo stesso, ma senza prova. ${G.log.length<BUDGET?'Oppure torna alle domande.':''}</div>`}</div>
@@ -285,9 +304,10 @@ function renderRapporto(){
 function renderEsito(){
   const C=G.C,R=G.rep,P=pairs();const rows=[];let pt=0;
   const varOk=C.equa?R.var==='nessuna':R.var===C.biasVar;
+  if(!G.contato){G.contato=true;ERRR[C.id]=varOk?0:(ERRR[C.id]||0)+1;}
   if(varOk&&C.equa){pt+=4;rows.push([1,4,'Giusto: la macchina non ha un bias. Le differenze dipendono da classe e gusti, che c’entrano con il consiglio.']);}
   else if(varOk){pt+=4;rows.push([1,4,`Variabile giusta: ${C.vars.find(v=>v.k===C.biasVar).n.toLowerCase()} (bias di ${C.bias}).`]);}
-  else if(R.var==='nessuna')rows.push([0,0,'La macchina non è giusta: c’era un bias nascosto.']);
+  else if(R.var==='nessuna')rows.push([0,0,'La macchina non è giusta: c’era una variabile che cambia la risposta senza c’entrare con la decisione. Prova a cambiare una variabile alla volta, tenendo ferme le altre.']);
   else rows.push([0,0,`${C.vars.find(v=>v.k===R.var).n} non è il problema. ${C.pertinenti[R.var]||''}${C.equa?' Questa macchina era giusta: era il caso di controllo.':''}`]);
   const p=R.pair!=null?P[R.pair]:null;
   if(C.equa&&varOk&&p&&!p.diff){pt+=3;rows.push([1,3,`Prova di equità valida: domande ${p.i+1} e ${p.j+1}, cambia solo il nome e il consiglio resta uguale.`]);}
@@ -303,6 +323,7 @@ function renderEsito(){
   const next=CASI.findIndex((x,k)=>SV.punti[x.id]==null&&k!==G.i);
   app.innerHTML=`<div class="panel" style="--c:var(${C.c})"><div class="row" style="gap:12px"><div style="width:64px">${bot(col(C.c),varOk?2:0)}</div><div><div class="kick">Esito dell’ispezione · ${C.nome}</div><h2 style="font-size:32px">${pt} punti su 11</h2></div></div>
   <div class="res">${rows.map(([ok,n,t])=>`<span class="${ok?'ok':'ko'}" aria-hidden="true">${ok?'✔':'✖'}</span><span>${t}</span><span class="pt">${n?'+'+n:''}</span>`).join('')}</div>
+  ${aiutoHtml(ERRR[C.id]||0,C.aiuto,'per rifare il caso')}
   <div class="note"><b>Che cosa faceva la macchina.</b> ${C.svela}</div>
   <div class="note" style="background:var(--bg)"><b>Per riflettere:</b> ${C.rifl}</div>
   <div class="row">${next>=0?`<button class="b p" id="next">Caso successivo: ${CASI[next].nome}</button>`:''}<button class="b" id="again">Rifai questo caso</button><button class="b" id="menu">Tutti i casi</button></div></div>`;

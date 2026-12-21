@@ -65,6 +65,8 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .chip.pay{background:color-mix(in srgb,var(--sun) 40%,var(--card))}
 .chip.tipo{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
 .off .go{justify-self:start;font-weight:800;color:var(--acc)}
+.aiuto{border:2px dashed var(--ink);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--sun) 10%,var(--card));display:grid;gap:4px}
+.aiuto b.t{font-family:"Baloo 2",sans-serif;font-size:18px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 fieldset{border:1px solid var(--line);border-radius:14px;padding:8px 12px 12px;margin:0;display:grid;gap:8px}
 legend{font-weight:800;padding:0 6px}
@@ -131,6 +133,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .panel{border-color:#ddd5c4;background:#fff;color:#1d262b}
  .prose{max-width:none}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -328,6 +333,20 @@ function esegui(S, id, cfg) {
   S.log.push(L); S.storia.push(S.cassa); S.turno++;
   return L;
 }
+/* Aiuto che si ritira (modalità da soli). Dopo 2 commesse di fila con lo stesso problema (forza che non basta,
+   corsa della mano troppo lunga, ritardo) compare il riquadro «Aiuto» in bacheca e in cantiere (gradino 1); alla terza
+   diventa più esplicito (gradino 2). Sparisce appena una commessa non ha più quel problema. Non cambia paghe né stelle. */
+const AIUTI = {
+  soglia: 2,
+  forza: ['La forza non basta', ['Prima di accettare un lavoro fai il conto: VM che serve = P : forza della squadra. Se nessuna macchina che hai, o che puoi comprare, arriva a quel VM, scegli l’altro lavoro.',
+          'Il metodo in tre passi: P in newton = kg × 10; VM minimo = P : (operai × 250 N); poi cerca un VM uguale o più grande. Gru e verricello si moltiplicano: paranco a 4 tratti × verricello piccolo = 4 × 4 = 16.']],
+  tempo: ['Troppo lenti', ['Più VM vuol dire più strada per la forza, e quindi più minuti. Non serve il VM più grande: serve quello che basta.',
+          'Strada della forza = h × VM, tempo = strada : 6 m/min. Il VM deve stare tra un minimo (P : forza della squadra) e un massimo (minuti del cliente × 6 : h). Scegli una macchina in mezzo, oppure aggiungi un operaio per abbassare il minimo.']],
+  corsa: ['La mano non arriva', ['Con la leva, più vantaggio in forza vuol dire più strada per la mano. Qui la mano può spostarsi poco: guarda la corsa massima.',
+          'Strada della mano = altezza × VM, con VM = bF : bR. Deve restare sotto la corsa permessa e sopra P : forza della squadra. Sposta fulcro, carico o forza di un passo alla volta e guarda come cambiano bF e bR.']]
+};
+/** Tipo di problema di una commessa eseguita (per l'aiuto): null se è andata bene. */
+const problema = L => !L.r.okF ? 'forza' : !L.r.okCorsa ? 'corsa' : L.r.esito === 'tardi' ? 'tempo' : null;
 /** Tre obiettivi di fine partita. */
 function stelle(S) {
   const su = S.log.filter(L => L.r.su).length, inTempo = S.log.filter(L => L.r.esito === 'ok').length;
@@ -338,7 +357,7 @@ function stelle(S) {
   ];
   return {ob, n: ob.filter(o => o.ok).length};
 }
-if (typeof module !== 'undefined') module.exports = {CFG, MACCHINE, INIZIALI, NEGOZIO, COMMESSE, COM, TIPI, rngFrom, mescola, nuovaPartita, forzaSquadra, peso, bracci, calcola, opzioni, usate, compra, esegui, stelle};
+if (typeof module !== 'undefined') module.exports = {CFG, AIUTI, problema, MACCHINE, INIZIALI, NEGOZIO, COMMESSE, COM, TIPI, rngFrom, mescola, nuovaPartita, forzaSquadra, peso, bracci, calcola, opzioni, usate, compra, esegui, stelle};
 
 </script>
 <script>
@@ -401,7 +420,7 @@ function stats(){
   el.innerHTML=`<div>Commessa<b>${Math.min(S.turno+1,CFG.turni)} / ${CFG.turni}</b></div><div>Cassa<b>${S.cassa} monete</b></div><div>Squadra<b>${S.operai} · ${Fsq()} N</b></div>`;
 }
 function turni(){
-  return `<div class="turni" aria-label="Commesse: ${S.log.length} fatte su ${CFG.turni}">${Array.from({length:CFG.turni},(_,i)=>{const L=S.log[i];return `<div class="${L?L.r.esito:i===S.turno?'cur':''}" title="${L?esc(COM[L.id].t):''}">${i+1}</div>`}).join('')}</div>`;
+  return `<div class="turni" aria-label="Commesse: ${S.log.length} fatte su ${CFG.turni}">${Array.from({length:CFG.turni},(_,i)=>{const L=S.log[i];return `<div class="${L?L.r.esito:i===S.turno?'cur':''}" title="${L?esc(COM[L.id].t):''}">${i+1}${L?`<span aria-hidden="true">${{ok:'✓',tardi:'½',fallita:'✗'}[L.r.esito]}</span>`:''}</div>`}).join('')}</div>`;
 }
 function chips(c){
   const P=peso(c);
@@ -580,6 +599,11 @@ function heroSvg(){
   <rect y="292" width="480" height="28" fill="light-dark(#cbbf9f,#3a3428)"/>
   </svg>`;
 }
+/* aiuto che si ritira: testi in AIUTI (dati.js), conteggio dalle ultime commesse del registro */
+function boxAiuto(){const n0=S.log.length;if(!n0)return '';const k=problema(S.log[n0-1]);if(!k)return '';
+  let n=0;for(let i=n0-1;i>=0&&problema(S.log[i])===k;i--)n++;if(n<AIUTI.soglia)return '';
+  const liv=n>AIUTI.soglia?1:0,[tit,tx]=AIUTI[k];
+  return `<div class="aiuto" role="status"><b class="t">Aiuto${liv?' (secondo passo)':''} · ${esc(tit)}</b><div>${esc(tx[liv])}</div><div class="muted">Compare dopo ${AIUTI.soglia} commesse di fila con lo stesso problema e sparisce quando una commessa va meglio. Non cambia paghe né stelle.</div></div>`;}
 function renderBacheca(){
   const ids=S.turni[S.turno],primo=S.turno===0;
   app.innerHTML=`<div class="play"><div class="panel">
@@ -587,6 +611,7 @@ function renderBacheca(){
    <div class="kick">Commessa ${S.turno+1} di ${CFG.turni} · la bacheca del cantiere</div>
    <h2 style="font-size:28px">Quale lavoro accetti?</h2>
    ${primo?`<div class="hint"><b>Primo lavoro.</b> Fai il conto prima di accettare: la squadra tira ${Fsq()} N. Se il peso P è più grande, ti serve un vantaggio meccanico almeno <b>VM = P : ${Fsq()}</b>. La malta pesa 50 kg, cioè 500 N: basta la carrucola fissa che hai già. I sacchi di cemento pesano 1000 N: VM almeno 2.</div>`:`<div class="muted">Una volta accettato, il lavoro va fatto. Prima controlla: che VM serve con la tua squadra? Ce l’hai, o puoi comprarlo con ${S.cassa} monete?</div>`}
+   ${boxAiuto()}
    <div class="offerte">${ids.map(id=>{const c=COM[id];return `<button class="off" data-id="${id}" aria-label="${esc(`Accetta: ${c.t}. ${TIPI[c.tipo].n}. ${c.kg} chili, peso ${peso(c)} newton, ${c.tipo==='leva'?'da alzare di '+num(c.h*100)+' centimetri, corsa massima della mano '+num(c.corsa*100)+' centimetri':'altezza '+num(c.h)+' metri, tempo massimo '+c.scad+' minuti'}. Paga ${c.paga} monete.`)}">
      <h3>${ICM(c.ic)}${esc(c.t)}</h3><div>${esc(c.d)}</div>${chips(c)}<div class="muted">${esc(TIPI[c.tipo].d)}</div><span class="go">Accetta questo lavoro →</span></button>`}).join('')}</div>
   </div>
@@ -639,6 +664,7 @@ function renderCantiere(){
    <div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center"><span style="width:52px;color:var(--steel)">${ICM(c.ic)}</span><div style="display:grid;gap:6px"><h2 style="font-size:26px">${esc(c.t)}</h2>${chips(c)}</div></div>
    <div class="scene">${scena(c,cfg,r,0)}</div>
    ${primo?`<div class="hint"><b>Guarda la tabella.</b> Ogni volta che cambi macchina, i conti si rifanno: la forza che serve scende, ma la strada della forza sale. Il <b>lavoro</b> (forza × strada) resta sempre uguale: le macchine non lo regalano.</div>`:''}
+   ${boxAiuto()}
    <h3 style="font-size:20px">Monta la macchina</h3>
    ${scelteMontaggio(c)}
   </div>
@@ -716,12 +742,14 @@ function grafico(){
   const X=i=>l+i*(W-l-rr)/CFG.turni,Y=v=>t+(mx-v)*(H-t-b)/(mx-mn);
   const pts=st.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
   const grid=[0,CFG.stelle.cassa].map(v=>`<line x1="${l}" x2="${W-rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'var(--sun)':'var(--line)'}" stroke-dasharray="${v?'5 4':''}" stroke-width="2"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`).join('');
-  const dots=S.log.map((L,i)=>`<circle cx="${X(i+1)}" cy="${Y(st[i+1])}" r="6" fill="${{ok:'var(--ok)',tardi:'var(--late)',fallita:'var(--bad)'}[L.r.esito]}" stroke="var(--ink)" stroke-width="1.5"/>`).join('');
+  /* forme diverse per esito, non solo colori: cerchio in tempo, rombo in ritardo, croce non salito */
+  const dots=S.log.map((L,i)=>{const x=X(i+1),y=Y(st[i+1]),e=L.r.esito,col={ok:'var(--ok)',tardi:'var(--late)',fallita:'var(--bad)'}[e];
+    return e==='ok'?`<circle cx="${x}" cy="${y}" r="6" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/>`:e==='tardi'?`<path d="M${x} ${y-8}l8 8-8 8-8-8z" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/>`:`<path d="M${x-6} ${y-6}l12 12M${x+6} ${y-6}l-12 12" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;}).join('');
   const buys=S.acquisti.map(a=>`<text x="${X(a.turno)+4}" y="${H-b+16}" font-size="12" fill="var(--acc)" font-weight="800">▲</text>`).join('');
   const ax=Array.from({length:CFG.turni+1},(_,i)=>`<text x="${X(i)}" y="${H-10+ (i?0:0)}" text-anchor="middle" font-size="12" fill="var(--soft)">${i?i:'via'}</text>`).join('');
-  const desc=st.map((v,i)=>`${i?'dopo la commessa '+i:'all’inizio'} ${v}`).join(', ');
+  const desc=st.map((v,i)=>`${i?'dopo la commessa '+i+' ('+{ok:'in tempo',tardi:'in ritardo',fallita:'non salita'}[S.log[i-1].r.esito]+')':'all’inizio'} ${v}`).join(', ');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cassa commessa per commessa: ${desc}." style="width:100%;height:auto;background:var(--card);border-radius:12px">${grid}<polyline fill="none" stroke="var(--ink)" stroke-width="3" points="${pts}"/>${dots}${ax}</svg>
-  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">● in tempo</span><span style="color:var(--late)">● in ritardo</span><span style="color:var(--bad)">● non salito</span><span style="color:var(--sun)">- - obiettivo ${CFG.stelle.cassa}</span></div>`;
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">● in tempo</span><span style="color:var(--late)">◆ in ritardo</span><span style="color:var(--bad)">✗ non salito</span><span style="color:var(--sun)">- - obiettivo ${CFG.stelle.cassa}</span></div>`;
 }
 /** Le due scelte che hanno deciso la partita: l'acquisto che ha reso di più e l'errore che è costato di più. */
 function decisive(){
@@ -746,10 +774,10 @@ function renderFine(){
   const st=stelle(S),[o1,o2,o3]=st.ob;
   const ob=[[o1.ok,`Tutti i carichi su: ${o1.v} commesse su ${CFG.turni} portate a termine (ne servivano ${CFG.stelle.sollevati}).`],
     [o2.ok,`Puntuale: ${o2.v} commesse consegnate in tempo (almeno ${CFG.stelle.inTempo}). Il VM giusto, non il più grande.`],
-    [o3.ok,`Impresa che cresce: ${S.cassa} monete in cassa (almeno ${CFG.stelle.cassa}).`]];
+    [o3.ok,`Macchine che rendono: ${S.cassa} monete in cassa (almeno ${CFG.stelle.cassa}). Ci si arriva comprando in tempo le macchine con il VM che serve per i lavori grandi.`]];
   app.innerHTML=`<div class="panel"><div class="kick">Fine dei lavori · ${CFG.turni} commesse</div><h2 style="font-size:34px">Il tuo cantiere</h2>
    <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="sr">${o[0]?'Ottenuta: ':'Mancata: '}</span>${o[1]}</span></div>`).join('')}</div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><b>${o[0]?'Raggiunto':'Non raggiunto'}.</b> ${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">La cassa commessa per commessa</div>${grafico()}
      <div class="kick">Il tuo magazzino finale</div><div class="row">${S.ho.map(k=>`<span class="chip">${esc(MACCHINE[k].n)}</span>`).join('')}</div></div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>

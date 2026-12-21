@@ -62,6 +62,8 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .ref svg{width:28px;height:28px;color:var(--c)}
 .tk{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sun);border:2px solid light-dark(#b07800,#ffd77a);vertical-align:-2px;margin-left:2px}
 .tk.vuoto{background:transparent;border-style:dashed;opacity:.6}
+.aiuto{border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
+.aiuto b.t{font-family:"Baloo 2",sans-serif;font-size:18px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 /* tabella che si sfoltisce */
 .tab{display:grid;gap:6px}
@@ -134,6 +136,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .panel{border-color:#e3d8c6;background:#fff;color:#231c14}
  .pc,.panel,tr{break-inside:avoid}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -335,6 +340,17 @@ const GUIDA = {
   consegna: 'Quando resta un solo materiale, consegnalo. Puoi anche consegnare prima per risparmiare gettoni, ma se sbagli il campione non conta.'
 };
 
+/* Aiuto che si ritira (modalità da soli). Dopo 2 campioni di fila con lo stesso tipo di errore (riconoscimento
+   sbagliato, oppure uso o motivazione sbagliati) compare il riquadro «Aiuto» (gradino 1); al terzo diventa più
+   esplicito (gradino 2). Sparisce quando quel passo riesce. Non dice il materiale e non costa gettoni. */
+const AIUTI = {
+  soglia: 2,
+  riconosci: ['Prima di consegnare, controlla che il materiale che scegli torni con tutti i referti. Se ne restano due o più, fai un test che li separa: consegnare a caso costa un campione.',
+              'Guarda le righe dei materiali rimasti nella tabella. Cerca un test non ancora fatto che con loro dà risultati diversi: è quello che li separa. Escludi solo i materiali che danno un risultato diverso dal referto.'],
+  uso:       ['Un uso è adatto se una proprietà del materiale serve proprio a quel lavoro. Per ogni uso chiediti: che cosa deve fare l’oggetto? Isolare, far passare la luce, piegarsi, condurre?',
+              'Rileggi i referti del campione. Escludi gli usi che una proprietà rende impossibili (un materiale opaco non fa passare la luce, un isolante non porta la corrente). Poi come «perché» scegli la proprietà che serve all’uso rimasto, non una proprietà qualsiasi del materiale.']
+};
+
 /* ===================== funzioni pure condivise (pagina, bilanciamento.js, test-casi.js) ===================== */
 const MATK = Object.fromEntries(MAT.map(m=>[m.k,m]));
 const TESTK = Object.fromEntries(TEST.map(t=>[t.k,t]));
@@ -387,7 +403,7 @@ function preparaPartita(seed){
     return {k,usi};
   });
 }
-if(typeof module!=='undefined')module.exports={CFG,TEST,RUOLI,MAT,USI,GUIDA,MATK,TESTK,compatibili,dividi,ottimo,percorsoMigliore,trappole,rngFrom,mescola,preparaPartita};
+if(typeof module!=='undefined')module.exports={CFG,AIUTI,TEST,RUOLI,MAT,USI,GUIDA,MATK,TESTK,compatibili,dividi,ottimo,percorsoMigliore,trappole,rngFrom,mescola,preparaPartita};
 
 </script>
 <script>
@@ -496,6 +512,11 @@ function heroSvg(){
   </svg>`;
 }
 
+/* ---------- aiuto che si ritira (testi in AIUTI, dati.js) ---------- */
+function diFila(sbaglia){let n=0;for(let i=S.log.length-1;i>=0&&sbaglia(S.log[i]);i--)n++;return n;}
+function boxAiuto(k,n){if(!(n>=AIUTI.soglia))return '';const liv=n>AIUTI.soglia?1:0;
+  return `<div class="aiuto" role="status"><b class="t">Aiuto${liv?' (secondo passo)':''}</b><div>${esc(AIUTI[k][liv])}</div><div class="muted">Compare dopo ${AIUTI.soglia} campioni di fila con lo stesso errore e sparisce quando ci riesci. Non costa gettoni.</div></div>`;}
+
 /* ---------- indagine ---------- */
 function guida(){
   if(S.i!==0)return '';
@@ -512,6 +533,7 @@ function renderIndagine(){
   app.innerHTML=`<div class="play"><div class="panel">
     <div class="camp">${scatola(S.i+1)}<div><div class="kick">Campione ${S.i+1} di ${CFG.campioni}</div><h2>Che materiale c’è nella scatola?</h2><div class="muted">Gettoni: ${tks(S.gettoni)} ${S.gettoni?S.gettoni:'finiti'}</div></div></div>
     ${guida()}
+    ${boxAiuto('riconosci',diFila(L=>!L.idOk))}
     <div class="kick">Scegli un test · 1 gettone</div>
     <div class="tests" role="group" aria-label="Test">${TEST.map(T=>{const f=fatti.includes(T.k),no=f||!S.gettoni;
       return `<button class="tb${f?' fatto':''}" style="--c:${COLT[T.k]}" data-t="${T.k}" ${no?'aria-disabled="true"':''} aria-label="${esc(T.n+': '+T.d+(f?' Già fatto.':!S.gettoni?' Gettoni finiti.':' Costa 1 gettone.'))}">${IT[T.k]}<span>${esc(T.n)}<small class="${f?'':'str'}">${f?'fatto':esc(T.str)}</small></span></button>`}).join('')}</div>
@@ -573,11 +595,12 @@ function renderUso(){
   </div>
   <div class="panel"><div class="kick">A che cosa può servire?</div>
     <div>Il magazzino propone tre usi per ${esc(v.n.toLowerCase())}. Uno solo è adatto.</div>
+    ${ver?'':boxAiuto('uso',diFila(L=>!(L.usoOk&&L.motOk)))}
     <div class="opz" role="group" aria-label="Usi proposti">${cam.usi.map((u,i)=>{const sel=S.sel.uso===i;const cls=ver?(u.ok?' giusto':sel?' sbagliato':''):'';
-      return `<button class="op${cls}" data-u="${i}" aria-pressed="${sel}" ${ver?'aria-disabled="true"':''}><span class="dot" aria-hidden="true"></span><span><b>${esc(usoTxt(u))}</b>${ver&&!u.ok?`<br><span class="muted">No. ${esc(MAIUSC(u.perche))}.</span>`:''}</span></button>`}).join('')}</div>
+      return `<button class="op${cls}" data-u="${i}" aria-pressed="${sel}" ${ver?'aria-disabled="true"':''}><span class="dot" aria-hidden="true"></span><span><b>${esc(usoTxt(u))}</b>${cls===' giusto'?' <b aria-hidden="true">✓</b><span class="sr">: giusto</span>':cls===' sbagliato'?' <b aria-hidden="true">✗</b><span class="sr">: sbagliato</span>':''}${ver&&!u.ok?`<br><span class="muted">No. ${esc(MAIUSC(u.perche))}.</span>`:''}</span></button>`}).join('')}</div>
     <div class="kick">Perché? La proprietà che lo spiega</div>
     <div class="opz" role="group" aria-label="Proprietà">${TEST.map(T=>{const val=v.p[T.k],sel=S.sel.mot===T.k,giusta=USI[c.k].mot.includes(T.k);const cls=ver?(giusta?' giusto':sel?' sbagliato':''):'';
-      return `<button class="op${cls}" style="--c:${COLT[T.k]}" data-m="${T.k}" aria-pressed="${sel}" ${ver?'aria-disabled="true"':''}>${IT[T.k]}<span>${esc(MAIUSC(outT(T.k,val).b))}</span></button>`}).join('')}</div>
+      return `<button class="op${cls}" style="--c:${COLT[T.k]}" data-m="${T.k}" aria-pressed="${sel}" ${ver?'aria-disabled="true"':''}>${IT[T.k]}<span>${esc(MAIUSC(outT(T.k,val).b))}${cls===' giusto'?' <b aria-hidden="true">✓</b><span class="sr">: giusto</span>':cls===' sbagliato'?' <b aria-hidden="true">✗</b><span class="sr">: sbagliato</span>':''}</span></button>`}).join('')}</div>
     ${ver?verdettoHTML(c):`<div class="row"><button class="b p" id="cons" ${S.sel.uso===null||S.sel.mot===null?'disabled':''}>Consegna il referto</button><span class="muted">Scegli un uso e una proprietà.</span></div>`}
   </div></div>`;
   if(!ver){
@@ -634,12 +657,12 @@ function grafico(){
   let g='';
   for(let v=0;v<=max;v++)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--soft)">${v}</text>`;
   S.log.forEach((L,i)=>{const x=X(i)+cw/2;
-    g+=`<rect x="${x-bw-2}" y="${Y(L.test.length)}" width="${bw}" height="${Y(0)-Y(L.test.length)}" fill="${L.idOk?'var(--acc)':'var(--bad)'}" rx="3"/>`;
+    g+=`<rect x="${x-bw-2}" y="${Y(L.test.length)}" width="${bw}" height="${Y(0)-Y(L.test.length)}" fill="${L.idOk?'var(--acc)':'var(--bad)'}" rx="3"/>${L.idOk?'':`<text x="${x-bw/2-2}" y="${Y(L.test.length)-4}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--bad)">✗</text>`}`;
     g+=`<rect x="${x+2}" y="${Y(L.best.length)}" width="${bw}" height="${Y(0)-Y(L.best.length)}" fill="var(--soft)" opacity=".5" rx="3"/>`;
     g+=`<text x="${x}" y="${H-24}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">${i+1}</text><text x="${x}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="var(--soft)">${esc(MATK[L.k].n.split(' ')[0])}</text>`;});
   const desc=S.log.map((L,i)=>`campione ${i+1}, ${MATK[L.k].n}: ${L.test.length} test, strategia migliore ${L.best.length}`).join('; ');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Test usati per ogni campione confrontati con la strategia migliore: ${esc(desc)}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${g}</svg>
-  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--acc)">■ i tuoi test</span><span style="color:var(--bad)">■ campione sbagliato</span><span>■ strategia migliore</span></div>`;
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--acc)">■ i tuoi test</span><span style="color:var(--bad)">■ ✗ campione sbagliato</span><span>■ strategia migliore</span></div>`;
 }
 function renderFine(){
   const st=stelle();
@@ -648,8 +671,8 @@ function renderFine(){
   const dec=(errori.length>=2?errori:[...errori,...S.log.filter(L=>!danno(L)).sort((a,b)=>a.test.length-b.test.length)]).slice(0,2);
   const conta={};S.log.forEach(L=>L.test.forEach(t=>conta[t]=(conta[t]||0)+1));
   app.innerHTML=`<div class="panel"><div class="kick">Fine turno in laboratorio</div><h2 style="font-size:34px">I tuoi ${CFG.campioni} campioni</h2>
-   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
-   <div style="display:grid;gap:6px">${st.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span>${o[0]?'':'<span class="sr">Non raggiunto: </span>'}${esc(o[1])}</span></div>`).join('')}</div>
+   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'☆'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${st.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">${o[0]?'★':'☆'}</b><span>${o[0]?'':'<b class="muted">Non ancora:</b> '}${esc(o[1])}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Test per campione</div>${grafico()}
      <div class="kick">I test che hai usato</div><div class="row">${TEST.filter(T=>conta[T.k]).map(T=>`<span class="cell" style="--c:${COLT[T.k]}">${esc(T.n)}: ${conta[T.k]}</span>`).join(' ')||'<span class="muted">nessuno</span>'}</div>
      ${(conta.dens||0)<S.log.length/2?'<div class="hint">La densità divide i 12 materiali in sei gruppi: spesso è il primo test più utile.</div>':''}</div>

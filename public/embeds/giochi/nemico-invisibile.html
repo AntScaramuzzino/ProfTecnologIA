@@ -65,6 +65,7 @@ button.b:disabled{opacity:.45;cursor:default}
 .res{border-radius:14px;padding:12px 14px;background:var(--bg);border-left:6px solid var(--ok)}
 .res.r{border-left-color:var(--warn)}.res.x{border-left-color:var(--acc)}
 .res h4{margin:0 0 4px;font-size:18px}
+.aiuto{border:2px dashed var(--acc2);border-radius:14px;padding:10px 14px;background:var(--bg)}.aiuto p{margin:4px 0 0}
 .pts{display:grid;grid-template-columns:auto auto;gap:2px 16px;font-size:15px;margin-top:8px;justify-content:start}
 .pts span:nth-child(even){font-weight:800;text-align:end}
 .muted{color:var(--soft);font-size:14px}
@@ -138,6 +139,25 @@ const G={
   ],
   /* stelle: quota minima dei punti massimi per 1, 2, 3 stelle (e nessuna cassa persa per la terza) */
   stelle:[0.45,0.65,0.85],
+  /* cosa dimostra ogni stella (le soglie restano quelle sopra) */
+  stelleNomi:['Sai scegliere tecniche che frenano i nemici degli alimenti','Sai scegliere la tecnica e spiegare il principio su cui si basa','Hai difeso tutti gli alimenti senza perdere casse, spiegando il perché'],
+  /* aiuto che si ritira: dopo 2 errori sullo stesso punto compare il gradino 1, al terzo il gradino 2; sparisce quando lo studente riesce */
+  aiuti:{
+    tec:{
+      bat:['I batteri hanno bisogno di acqua, di un calore tiepido e di un ambiente poco acido. Una tecnica che li ferma toglie loro una di queste cose.','Più preciso: il frigo e il fumo i batteri li rallentano soltanto. Per fermarli serve un calore alto, pochissima acqua, il gelo o un ambiente acido. Puoi controllare la colonna Batteri nella tabella delle Regole.'],
+      muf:['Le muffe crescono con umidità e aria. Pensa a come togliere una delle due.','Più preciso: le muffe si fermano togliendo l’acqua, togliendo l’aria, con il gelo o con un calore alto. Il frigo e il fumo le rallentano soltanto.'],
+      enz:['Gli enzimi non sono esseri vivi: non respirano e non mangiano. Pensa a una temperatura che blocchi le loro reazioni.','Più preciso: gli enzimi si bloccano con il gelo (−18 °C) o con un calore molto alto. Il frigo e il calore moderato li rallentano soltanto.'],
+      oss:['L’ossigeno arriva dall’aria. Una tecnica che lo ferma deve tenere l’aria lontana dall’alimento.','Più preciso: cerca una tecnica che tolga l’aria o la sostituisca con un altro gas. Il calore contro l’ossigeno non serve.']
+    },
+    pr:{
+      fre:['Questa tecnica lavora con una temperatura bassa. Che cosa fa il freddo ai microrganismi?','Più preciso: la risposta giusta parla del freddo che rallenta o ferma.'],
+      cal:['Questa tecnica scalda l’alimento. Che cosa succede ai microrganismi con il calore?','Più preciso: la risposta giusta parla del calore che uccide i microrganismi.'],
+      acq:['Questa tecnica toglie qualcosa all’alimento senza scaldarlo né raffreddarlo. Che cosa serve ai microrganismi per crescere?','Più preciso: la risposta giusta parla dell’acqua.'],
+      oss:['Questa tecnica cambia l’aria intorno all’alimento. Quale gas dell’aria fa danni?','Più preciso: la risposta giusta parla dell’ossigeno.'],
+      ami:['Questa tecnica usa esseri viventi utili. Che cosa producono?','Più preciso: la risposta giusta parla di microrganismi amici e di acidi.'],
+      fum:['Questa tecnica usa il fumo della legna. Che cosa contiene il fumo?','Più preciso: la risposta giusta parla dei composti del fumo.']
+    }
+  },
   glossario:[
     ['Microrganismi','Esseri viventi piccolissimi, come batteri, lieviti e muffe. Alcuni sono utili, altri guastano gli alimenti o fanno ammalare.'],
     ['Spore','Forme di resistenza di alcuni batteri e muffe: sopportano il calore moderato e tornano attive quando le condizioni migliorano.'],
@@ -151,10 +171,10 @@ const G={
     ['Catena del freddo','Il prodotto refrigerato o surgelato deve restare sempre al freddo, dalla fabbrica alla tavola.']
   ],
   nemici:{
-    bat:{nome:'Batteri',col:'var(--bat)',info:'Si moltiplicano dividendosi; alcuni producono tossine.'},
-    muf:{nome:'Muffe',col:'var(--muf)',info:'Crescono con umidità e aria, si vedono come peluria.'},
-    enz:{nome:'Enzimi',col:'var(--enz)',info:'Proteine dell’alimento che continuano a lavorare: imbruniscono e ammorbidiscono.'},
-    oss:{nome:'Ossigeno',col:'var(--oss)',info:'Reagisce con i grassi (irrancidimento) e degrada le vitamine.'}
+    bat:{nome:'Batteri',col:'var(--bat)',info:'Si moltiplicano dividendosi; alcuni producono tossine.',prova:'Prossima volta chiediti: questa tecnica toglie ai batteri il calore giusto, l’acqua o l’ambiente poco acido?'},
+    muf:{nome:'Muffe',col:'var(--muf)',info:'Crescono con umidità e aria, si vedono come peluria.',prova:'Prossima volta chiediti: questa tecnica toglie alle muffe l’acqua o l’aria?'},
+    enz:{nome:'Enzimi',col:'var(--enz)',info:'Proteine dell’alimento che continuano a lavorare: imbruniscono e ammorbidiscono.',prova:'Prossima volta chiediti: questa tecnica porta l’alimento a una temperatura che blocca le reazioni?'},
+    oss:{nome:'Ossigeno',col:'var(--oss)',info:'Reagisce con i grassi (irrancidimento) e degrada le vitamine.',prova:'Prossima volta chiediti: questa tecnica tiene l’aria lontana dall’alimento?'}
   },
   principi:{
     fre:'Il freddo rallenta o ferma microrganismi e reazioni',
@@ -244,7 +264,7 @@ function nuova(intro){
   const mazzo=shuf(G.tecniche.flatMap(t=>Array(G.copie).fill(t.id)));
   const giaDoppi=new Set(G.doppi.map(d=>d.al)),singoli=shuf(G.scenari.filter(x=>!giaDoppi.has(x.al))),doppi=shuf(G.doppi),seq=[];
   for(const lv of G.livelli)for(let i=0;i<lv.round;i++)seq.push(lv.doppi?doppi.shift():singoli.shift());
-  S={fase:intro?'intro':'scegli',r:0,punti:0,vite:G.vite,seq,mano:mazzo.splice(0,G.mano),mazzo,scelta:null,opz:null,esito:null,log:[]};
+  S={fase:intro?'intro':'scegli',r:0,punti:0,vite:G.vite,seq,mano:mazzo.splice(0,G.mano),mazzo,scelta:null,opz:null,esito:null,log:[],err:{}};
   salva();disegna();
 }
 function pesca(){if(!S.mazzo.length)S.mazzo=shuf(G.tecniche.flatMap(t=>Array(G.copie).fill(t.id)));return S.mazzo.shift()}
@@ -257,6 +277,10 @@ function principio(k){
   const sc=S.seq[S.r],tid=S.mano[S.scelta],t=T[tid],ef=effetto(t,sc);
   const p={eff:PUNTI[ef],pr:k===t.pr?1:0,re:tid===sc.reale?1:0};
   if(ef==='N')S.vite--;
+  /* contatori dell'aiuto: uno per nemico (tecnica che non lo ferma) e uno per principio (principio sbagliato) */
+  S.err=S.err||{};
+  for(const n of nemiciDi(sc)){const c='tec:'+n;S.err[c]=t.e[n]==='F'?0:(S.err[c]||0)+1}
+  {const c='pr:'+t.pr;S.err[c]=k===t.pr?0:(S.err[c]||0)+1}
   const tot=p.eff+p.pr+p.re;S.punti+=tot;
   S.esito={tid,ef,k,p,tot};
   S.log.push({al:sc.al,ne:nemiciDi(sc),tid,ef,tot,pr:p.pr,re:p.re,reale:sc.reale});
@@ -269,6 +293,12 @@ function stats(){
   $('stats').innerHTML=`<div>Ordine<b>${Math.min(S.r+1,G.round)}/${G.round}</b></div><div>Punti<b>${S.punti}</b></div><div><span class="lives" aria-label="${S.vite} casse di riserva">${Array.from({length:G.vite},(_,i)=>HEART(i<S.vite)).join('')}</span></div>`;
 }
 const efTxt={F:'ferma',R:'rallenta',N:'non ferma'};
+/* riquadro Aiuto: compare dopo 2 errori sullo stesso punto, al terzo diventa più preciso */
+function aiutoBox(voci){
+  const v=voci.filter(([c])=>(S.err?.[c]||0)>=2);
+  if(!v.length)return'';
+  return`<div class="aiuto" role="status"><b>Aiuto</b>${v.map(([c,testi,chi])=>`<p>${chi?`<b>${esc(chi)}:</b> `:''}${esc(testi[(S.err[c]>=3)?1:0])}</p>`).join('')}<p class="muted">Compare perché qui hai sbagliato più volte. Sparisce quando ci riesci.</p></div>`;
+}
 function disegna(){
   stats();
   const el=$('gioca');
@@ -289,18 +319,19 @@ function disegna(){
     <div class="ask">${nn.map(k=>esc(G.nemici[k].info)).join(' ')}${nn.length>1?' <b>La tecnica deve fermarli entrambi.</b>':''}${lv.aiuto&&S.fase==='scegli'?'<br><span class="muted">Aiuto del livello 1: pensa a che cosa serve al nemico per vivere (acqua, aria, calore giusto) e toglilo.</span>':''}</div></div>`;
   let pan='';
   if(S.fase==='scegli'){
-    pan=`<h3>Difendi con una carta tecnica</h3><div class="hand">${S.mano.map((id,i)=>`<button class="tc" data-i="${i}" aria-pressed="false"><span class="k">Tecnica</span><span class="n">${esc(T[id].nome)}</span><span class="i">${esc(T[id].info)}</span></button>`).join('')}</div>
+    pan=`<h3>Difendi con una carta tecnica</h3>${aiutoBox(nn.map(k=>['tec:'+k,G.aiuti.tec[k],G.nemici[k].nome]))}<div class="hand">${S.mano.map((id,i)=>`<button class="tc" data-i="${i}" aria-pressed="false"><span class="k">Tecnica</span><span class="n">${esc(T[id].nome)}</span><span class="i">${esc(T[id].info)}</span></button>`).join('')}</div>
     <div class="row"><button class="b" id="swap" ${S.punti<G.costoCambio?'disabled':''}>${S.cambio?'Tocca la carta da cambiare':'Cambia una carta (−'+G.costoCambio+' punto)'}</button><span class="muted">Mazzo: ${S.mazzo.length} carte</span></div>`;
   }else if(S.fase==='principio'){
     const t=T[S.mano[S.scelta]];
-    pan=`<h3>Hai giocato ${esc(t.nome)}. Perché funziona?</h3><p class="muted">Scegli il principio su cui si basa la tecnica: vale 1 punto.</p><div class="opts">${S.opz.map(k=>`<button data-k="${k}">${esc(G.principi[k])}</button>`).join('')}</div>`;
+    pan=`<h3>Hai giocato ${esc(t.nome)}. Perché funziona?</h3><p class="muted">Scegli il principio su cui si basa la tecnica: vale 1 punto.</p>${aiutoBox([['pr:'+t.pr,G.aiuti.pr[t.pr]]])}<div class="opts">${S.opz.map(k=>`<button data-k="${k}">${esc(G.principi[k])}</button>`).join('')}</div>`;
   }else{
     const e=S.esito,t=T[e.tid],rl=T[sc.reale],cls={F:'',R:'r',N:'x'}[e.ef];
     const nomi=nn.map(k=>G.nemici[k].nome.toLowerCase()).join(' e ');
-    const head={F:`${t.nome} ferma ${nomi}`,R:`${t.nome} rallenta ${nomi}, ma non basta da sola`,N:`${t.nome} non ferma ${nomi}: l'alimento si guasta e usi una cassa di riserva`}[e.ef];
+    const head={F:`${t.nome} ferma ${nomi}`,R:`${t.nome} rallenta ${nomi}, ma non basta a fermare l'attacco: l'alimento dura meno del previsto`,N:`${t.nome} non ferma ${nomi}: l'alimento si guasta e usi una cassa di riserva`}[e.ef];
     pan=`<div class="res ${cls}"><h4>${esc(head)}</h4><div>${esc(t.perche)}</div>
       <div class="pts"><span>Effetto sul nemico</span><span>+${e.p.eff}</span><span>Principio ${e.p.pr?'giusto':'sbagliato'}</span><span>+${e.p.pr}</span><span>Tecnica usata davvero</span><span>+${e.p.re}</span></div></div>
-      ${e.p.pr?'':`<p class="muted">Il principio giusto era: ${esc(G.principi[t.pr])}.</p>`}
+      ${e.ef==='F'?'':`<p><b>Cosa provare:</b> ${nn.filter(k=>t.e[k]!=='F').map(k=>esc(G.nemici[k].prova)).join(' ')}</p>`}
+      ${e.p.pr?'':`<p class="muted">Sul principio: ${esc(G.principi[e.k])} non è il modo in cui lavora ${esc(t.nome.toLowerCase())}. Il principio giusto era: ${esc(G.principi[t.pr])}.</p>`}
       <p class="muted">${esc(sc.al)}: nell'industria si usa ${esc(rl.nome.toLowerCase())} (${esc(rl.info)}).</p>
       <div class="row"><button class="b p" id="next">${S.r+1>=G.round||S.vite<=0?'Vedi il risultato':'Prossimo ordine'}</button></div>`;
   }
@@ -323,6 +354,7 @@ function fine(el){
   const per=Object.keys(G.nemici).map(k=>{const ls=S.log.filter(l=>l.ne.includes(k));return{k,n:ls.length,p:ls.reduce((a,l)=>a+l.tot,0)}}).filter(x=>x.n);
   el.innerHTML=`<div class="end"><div class="panel"><div class="muted">${S.vite<=0?'Casse di riserva finite dopo '+giocati+' ordini: il turno si chiude.':'Tutti gli ordini sono partiti.'}</div>
     <div class="stars" aria-label="${n} stelle su 3">${[0,1,2].map(i=>STAR(i<n)).join('')}</div>
+    ${n?`<ul class="steps">${G.stelleNomi.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>Nessuna stella questa volta: rileggi le scelte qui sotto e riprova.</p>'}
     <div class="big">${S.punti} <span style="font-size:24px;color:var(--soft)">su ${max}</span></div>
     <p class="muted">1 stella da ${Math.ceil(G.stelle[0]*max)} punti, 2 da ${Math.ceil(G.stelle[1]*max)}, 3 da ${Math.ceil(G.stelle[2]*max)} senza perdere casse. Ogni ordine vale fino a 4 punti: 2 se la tecnica ferma il nemico (1 se lo rallenta), 1 per il principio giusto, 1 se è la tecnica usata davvero.</p>
     <div class="row"><button class="b p" id="again">Nuova partita</button></div></div>

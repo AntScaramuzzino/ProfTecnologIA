@@ -60,7 +60,7 @@ input.in{font:inherit;font-size:22px;font-weight:800;min-height:48px;width:200px
 /* tappa */
 .stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
-.prog{display:flex;gap:4px}.prog i{flex:1;height:8px;border-radius:9px;background:var(--line)}.prog i.ok{background:var(--ok)}.prog i.ko{background:var(--bad)}.prog i.cur{background:var(--c)}
+.prog{display:flex;gap:4px}.prog i{flex:1;height:8px;border-radius:9px;background:var(--line)}.prog i.ok{background:var(--ok)}.prog i.ko{background:repeating-linear-gradient(45deg,var(--bad) 0 4px,color-mix(in srgb,var(--bad) 45%,var(--card)) 4px 8px)}.prog i.cur{background:var(--c)}
 .q{font-size:20px;font-weight:700}
 .bits{display:flex;flex-wrap:wrap;gap:8px}
 .bit{all:unset;cursor:pointer;width:76px;border-radius:14px;border:3px solid var(--line);background:var(--off);display:grid;justify-items:center;gap:4px;padding:8px 4px}
@@ -92,6 +92,9 @@ input.in{font:inherit;font-size:22px;font-weight:800;min-height:48px;width:200px
 .choices button:hover{border-color:var(--c)}
 .choices button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
 .choices button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.choices button.right::before{content:"✓ giusta: "}.choices button.wrong::before{content:"✗ scelta da te: "}
+.aiuto{border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:2px dashed var(--c);font-weight:700}
+.aiuto[hidden]{display:none}.aiuto b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:4px 6px;font-size:14px;text-align:left}
 th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
 .ascii{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:4px;font-size:14px}
@@ -117,6 +120,9 @@ th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
 body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
 .msgsonda{margin-top:14px;padding:12px 14px;border-radius:12px;background:#14205a;color:#fff}.msgsonda .kick{color:#ffc928}.msgsonda p{margin:6px 0 0;font-size:18px;font-weight:700;line-height:1.6}.msgsonda .lock{color:#5a67a8;letter-spacing:1px}.msgsonda .ok{color:#fff6d2}
 .refl{background:var(--bg,#f3f4fa);border:1px solid #d6dbea;padding:10px 12px;border-radius:10px}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -189,37 +195,70 @@ const IMGS={
 };
 // tappe: ogni tappa ha una lista di prove; t = tipo di prova
 const TAPPE=[
- {id:'1-1',l:1,nome:'Accendi le carte',aiuto:true,info:'Tocca le carte per accenderle: la somma dei puntini accesi deve fare il numero.',items:[
+ {id:'1-1',cap:'scrivere un numero in binario con le carte dei bit',l:1,nome:'Accendi le carte',aiuto:true,info:'Tocca le carte per accenderle: la somma dei puntini accesi deve fare il numero.',items:[
    {t:'cards',w:5,n:5},{t:'cards',w:5,n:12},{t:'cards',w:5,n:19},{t:'cards',w:5,n:26},{t:'cards',w:5,n:31}]},
- {id:'1-2',l:1,nome:'Leggi il codice',info:'Che numero è? Le carte ti ricordano quanto vale ogni posizione.',items:[
+ {id:'1-2',cap:'leggere un codice binario e tradurlo in numero',l:1,nome:'Leggi il codice',info:'Che numero è? Le carte ti ricordano quanto vale ogni posizione.',items:[
    {t:'read',w:5,n:9},{t:'read',w:5,n:22},{t:'read',w:6,n:37},{t:'read',w:6,n:50},{t:'read',w:6,n:63}]},
- {id:'1-3',l:1,nome:'Regole dei bit',info:'Senza carte. Pensa a come crescono i valori.',items:[
+ {id:'1-3',cap:'usare le regole dei bit e dei byte',l:1,nome:'Regole dei bit',info:'Senza carte. Pensa a come crescono i valori.',items:[
    {t:'choice',q:'Con 8 bit, qual è il numero più grande che puoi scrivere?',a:['255','256','128','99'],ok:0,why:'128+64+32+16+8+4+2+1 = 255. Con 8 bit i numeri sono 256, da 0 a 255.'},
    {t:'choice',q:'Che numero viene subito dopo 01111?',a:['10000','01112','11111','00000'],ok:0,why:'01111 vale 15; 16 si scrive 10000: come 0999 + 1 = 1000.'},
    {t:'choice',q:'Aggiungi un bit a sinistra. Quanti numeri in più puoi scrivere?',a:['Il doppio','Uno in più','Dieci in più','Gli stessi'],ok:0,why:'Ogni bit raddoppia le combinazioni: 5 bit 32, 6 bit 64, 7 bit 128.'},
    {t:'cards',w:8,n:200},
    {t:'choice',q:'Quanti bit ci sono in un byte?',a:['8','10','2','16'],ok:0,why:'Un byte è un gruppo di 8 bit: abbastanza per un numero da 0 a 255.'}]},
- {id:'2-1',l:2,nome:'Messaggio segreto',info:'Ogni lettera è un codice di 8 bit. Trasformalo in numero e cercalo nella tabella.',items:[
+ {id:'2-1',cap:'decifrare un messaggio scritto in ASCII',l:2,nome:'Messaggio segreto',info:'Ogni lettera è un codice di 8 bit. Trasformalo in numero e cercalo nella tabella.',items:[
    {t:'decode',w:'CIAO'},{t:'decode',w:'BIT'},{t:'decode',w:'ROBOT'}]},
- {id:'2-2',l:2,nome:'Scrivi in codice',info:'Ora al contrario: accendi i bit giusti per ogni lettera.',items:[
+ {id:'2-2',cap:'codificare una lettera in 8 bit',l:2,nome:'Scrivi in codice',info:'Ora al contrario: accendi i bit giusti per ogni lettera.',items:[
    {t:'encode',ch:'A'},{t:'encode',ch:'K'},{t:'encode',ch:'Z'},{t:'encode',ch:'M'}]},
- {id:'2-3',l:2,nome:'Contare i byte',info:'Una lettera in ASCII occupa 1 byte. Le emoji e molte lettere di altre lingue ne occupano di più.',items:[
+ {id:'2-3',cap:'calcolare quanti byte occupa un testo',l:2,nome:'Contare i byte',info:'Una lettera in ASCII occupa 1 byte. Le emoji e molte lettere di altre lingue ne occupano di più.',items:[
    {t:'choice',q:'Quanti byte servono per scrivere CIAO MONDO in ASCII?',a:['10','9','8','80'],ok:0,why:'Nove lettere più lo spazio: 10 caratteri, 1 byte ciascuno. Anche lo spazio ha il suo codice: 32.'},
    {t:'choice',q:'Un testo di 2000 caratteri in ASCII pesa circa…',a:['2 KB','2 MB','16 KB','200 byte'],ok:0,why:'2000 caratteri × 1 byte = 2000 byte, cioè circa 2 KB.'},
    {t:'choice',q:'Perché un’emoji occupa più di una lettera?',a:['Con 8 bit ci sono solo 256 codici: Unicode ne usa fino a 4 byte','Perché è colorata','Perché è un’immagine JPG','Non è vero: occupa 1 bit'],ok:0,why:'Unicode ha oltre 150 000 caratteri: non bastano 256 codici. In UTF-8 un’emoji usa di solito 4 byte.'},
    {t:'choice',q:'Che differenza c’è tra la A (65) e la a (97)?',a:['32: le minuscole stanno 32 posizioni dopo','Nessuna','1','Le minuscole non hanno codice'],ok:0,why:'97 − 65 = 32. In binario cambia un solo bit: 01000001 e 01100001.'}]},
- {id:'3-1',l:3,nome:'Pixel in bianco e nero',info:'Ogni riga di bit è una riga di pixel: 1 = nero, 0 = bianco. Colora la griglia.',items:[
+ {id:'3-1',cap:'ricostruire un’immagine dai suoi bit',l:3,nome:'Pixel in bianco e nero',info:'Ogni riga di bit è una riga di pixel: 1 = nero, 0 = bianco. Colora la griglia.',items:[
    {t:'paint',img:'cuore'},{t:'paint',img:'casa'},{t:'paint',img:'faccia'}]},
- {id:'3-2',l:3,nome:'Colori RGB',info:'Ogni colore è un miscuglio di rosso, verde e blu (luce). Ogni canale va da 0 a 255: un byte.',items:[
+ {id:'3-2',cap:'comporre un colore con i tre canali RGB',l:3,nome:'Colori RGB',info:'Ogni colore è un miscuglio di rosso, verde e blu (luce). Ogni canale va da 0 a 255: un byte.',items:[
    {t:'rgb',c:[255,0,0],n:'rosso'},{t:'rgb',c:[255,255,0],n:'giallo'},{t:'rgb',c:[0,128,255],n:'azzurro'},{t:'rgb',c:[128,0,128],n:'viola'},
    {t:'choice',q:'Quanti bit servono per un pixel a colori RGB con un byte per canale?',a:['24','8','3','255'],ok:0,why:'3 canali × 8 bit = 24 bit, cioè 3 byte per pixel: oltre 16 milioni di colori.'}]},
- {id:'3-3',l:3,nome:'Quanto pesa una foto',info:'Peso = pixel × bit per pixel ÷ 8 (byte). 1 KB ≈ 1000 byte, 1 MB ≈ 1000 KB.',items:[
+ {id:'3-3',cap:'calcolare il peso di un’immagine',l:3,nome:'Quanto pesa una foto',info:'Peso = pixel × bit per pixel ÷ 8 (byte). 1 KB ≈ 1000 byte, 1 MB ≈ 1000 KB.',items:[
    {t:'choice',q:'Un’icona di 8 × 8 pixel in bianco e nero (1 bit per pixel) pesa…',a:['8 byte','64 byte','8 bit','1 KB'],ok:0,why:'64 pixel × 1 bit = 64 bit = 8 byte.'},
    {t:'choice',q:'Un’immagine di 100 × 100 pixel a 24 bit pesa…',a:['30 000 byte (30 KB)','10 000 byte','240 byte','3 MB'],ok:0,why:'10 000 pixel × 3 byte = 30 000 byte ≈ 30 KB, senza compressione.'},
    {t:'choice',q:'Una foto di 1000 × 800 pixel a 24 bit, senza compressione, pesa…',a:['2,4 MB','800 KB','24 MB','240 KB'],ok:0,why:'800 000 pixel × 3 byte = 2 400 000 byte ≈ 2,4 MB.'},
    {t:'choice',q:'L’archivio della scuola ha 200 foto così. Quanto spazio serve?',a:['480 MB','48 MB','4,8 GB','2,4 GB'],ok:0,why:'200 × 2,4 MB = 480 MB: ci sta in una chiavetta da 1 GB.'},
    {t:'choice',q:'Perché la stessa foto in JPG pesa molto meno?',a:['È compressa: scarta dettagli che l’occhio quasi non vede','Ha meno pixel di sicuro','Usa solo il bianco e nero','Perché è su internet'],ok:0,why:'Il JPG comprime con perdita: lo stesso numero di pixel occupa spesso un decimo dello spazio.'}]},
 ];
+/* Aiuto che si ritira (controllo di qualità, dic 2026): dopo 2 errori sullo stesso tipo di prova
+   compare il gradino 1, al terzo il gradino 2. Una risposta giusta dello stesso tipo lo fa sparire e azzera il conto.
+   È gratis: non conta come aiuto chiesto e non cambia le stelle. Le domande a scelta hanno un tipo per livello. */
+const AIUTO_DOPO=2;
+const AIUTI={
+ cards:['Ogni carta vale il doppio di quella alla sua destra. Ogni numero si scrive in un modo solo, sommando carte diverse.',
+   'Metodo: accendi la carta più grande che non supera il numero e togli il suo valore. Ripeti con quello che resta, finché arrivi a 0.'],
+ read:['Ogni 1 vale il numero scritto sopra la sua posizione. Ogni 0 non vale niente.',
+   'Scrivi sotto ogni 1 il suo valore (… 16, 8, 4, 2, 1) e somma solo quelli. Controlla di non saltare nessuna posizione.'],
+ choice1:['Ogni bit in più raddoppia i numeri che puoi scrivere. Un byte è un gruppo di 8 bit.',
+   'Prova con pochi bit: con 2 bit hai 00, 01, 10, 11, cioè 4 numeri, da 0 a 3. Con 3 bit hai 8 numeri, da 0 a 7. Poi allarga la regola.'],
+ choice2:['In ASCII ogni carattere, anche lo spazio, occupa 1 byte. I caratteri che non stanno nei 256 codici ne usano di più.',
+   'Conta i caratteri uno per uno, spazi compresi: il numero di caratteri è il numero di byte. Mille byte sono circa 1 KB.'],
+ choice3:['Il peso di un’immagine dipende da quanti pixel ha e da quanti bit usa ogni pixel.',
+   'Calcola in tre passi: pixel = larghezza × altezza; bit = pixel × bit per pixel; byte = bit ÷ 8. In RGB ogni pixel occupa 3 byte.'],
+ decode:['Ogni gruppo di 8 bit è una lettera. Prima trasformalo in numero, poi cerca il numero nella tabella.',
+   'Le maiuscole iniziano tutte con 010, che vale 64. Somma 64 al valore degli ultimi 5 bit e cerca il risultato nella tabella.'],
+ encode:['Prima trova nella tabella il numero della lettera, poi scrivi quel numero con i bit.',
+   'Le maiuscole vanno da 65 a 90: accendi sempre il bit da 64, poi scrivi in binario quello che resta (numero − 64) con i bit più piccoli.'],
+ paint:['Ogni riga di 8 bit descrive una riga di pixel: 1 è nero, 0 è bianco.',
+   'Copia una riga alla volta: leggi il codice da sinistra a destra e colora solo dove c’è un 1. Controlla la riga prima di passare alla successiva.'],
+ rgb:['Sullo schermo i colori sono luce: rosso, verde e blu si sommano.',
+   'Rosso + verde = giallo, rosso + blu = viola, verde + blu = azzurro. 255 è il canale pieno, 128 è metà, 0 è spento.'],
+};
+const ERRT={}; // errori consecutivi per tipo di prova, nella sessione
+const tipoAiuto=it=>it.t==='choice'?'choice'+G.T.l:it.t;
+function drawAiuto(){
+  const d=document.getElementById('aiuto');if(!d)return;const it=cur();if(!it){d.hidden=true;return;}
+  const n=ERRT[tipoAiuto(it)]||0;
+  if(n<AIUTO_DOPO){d.hidden=true;return;}
+  const g=n>AIUTO_DOPO?1:0;d.hidden=false;
+  d.innerHTML=`<b>Aiuto${g?' · secondo suggerimento':''}</b>${AIUTI[tipoAiuto(it)][g]}`;
+}
 // ===================== salvataggio =====================
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}}
@@ -279,16 +318,16 @@ function renderStage(){
   const T=G.T,L=LIV[T.l-1],it=cur();
   const done=G.pos>=G.order.length;
   app.innerHTML=`<div class="panel" style="--c:var(${L.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Livello ${L.n} · ${L.nome} · tappa ${T.id.replace('-','.')}</div><h2 style="font-size:30px">${T.nome}</h2></div><button class="b" id="map">Mappa dei livelli</button></div>
-  <div class="prog">${G.order.map((_,k)=>`<i class="${k<G.pos?(G.res[k]?'ok':'ko'):k===G.pos?'cur':''}"></i>`).join('')}</div>
+  <div class="prog" role="img" aria-label="Prove: ${G.res.filter(Boolean).length} giuste, ${G.res.filter(x=>x===false).length} sbagliate, ${G.order.length-G.pos} da fare">${G.order.map((_,k)=>`<i class="${k<G.pos?(G.res[k]?'ok':'ko'):k===G.pos?'cur':''}"></i>`).join('')}</div>
   <div id="body"></div></div>`;
   app.querySelector('#map').onclick=()=>{G={fase:'mappa'};render();};
   if(done)return renderStageEnd();
   const body=app.querySelector('#body');
-  body.innerHTML=`<div class="stage"><div style="display:grid;gap:12px"><div class="muted" style="font-size:15px">${T.info}</div><div id="task"></div>
+  body.innerHTML=`<div class="stage"><div style="display:grid;gap:12px"><div class="muted" style="font-size:15px">${T.info}</div><div class="aiuto" id="aiuto" role="status" hidden></div><div id="task"></div>
   <div class="fb" id="fb" hidden></div><div class="row"><button class="b p" id="check">Controlla</button><button class="b" id="help">Aiuto</button><button class="b" id="next" hidden>Avanti</button></div>
   <div class="hint" id="hint" hidden></div></div><div id="side"></div></div>`;
   G.state=null;G.checked=false;G.helped=false;
-  drawTask();
+  drawTask();drawAiuto();
   body.querySelector('#check').onclick=check;
   body.querySelector('#next').onclick=()=>{G.pos++;renderStage();};
   const hb=body.querySelector('#help');hb.textContent=G.aiuti?'Aiuto':'Aiuto (gratis)';
@@ -366,6 +405,7 @@ function check(){
     if(!ok){G.state=want;document.querySelectorAll('.grid8 button').forEach((b,k)=>b.setAttribute('aria-pressed',!!want[k]));}}
   if(it.t==='rgb'){ok=G.state.every((v,k)=>v===it.c[k]);msg=ok?`${it.n}: (${it.c.join(', ')}), cioè ${it.c.map(v=>bin(v,8)).join(' ')}.`:`Il ${it.n} è (${it.c.join(', ')}).`;}
   G.checked=true;G.res[G.pos]=ok;if(!ok){G.err++;G.wrong.push(G.order[G.pos]);}
+  {const k=tipoAiuto(it);ERRT[k]=ok?0:(ERRT[k]||0)+1;drawAiuto();}
   fb.hidden=false;fb.className='fb '+(ok?'si':'no');fb.textContent=(ok?'Giusto! ':'Non ancora. ')+msg;
   document.getElementById('check').hidden=true;document.getElementById('help').hidden=true;const nx=document.getElementById('next');nx.hidden=false;nx.focus();
 }
@@ -376,8 +416,8 @@ function renderStageEnd(){
   SV.ripasso[T.id]=[...new Set(G.wrong)];save();stats();
   const i=G.i,next=TAPPE[i+1];
   document.getElementById('body').innerHTML=`<div style="display:grid;gap:10px;justify-items:start"><div class="stars" style="font-size:48px">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
-  <h3 style="font-size:26px">${st===3?'Perfetto!':st?'Tappa superata':'Ancora un giro'}</h3>
-  <div>${n-G.err} prove giuste su ${n}${G.aiuti?`, ${G.aiuti} ${G.aiuti===1?'aiuto':'aiuti'}`:''}. ${G.wrong.length?(G.wrong.length===1?'La prova sbagliata tornerà per prima la prossima volta.':`Le ${G.wrong.length} prove sbagliate torneranno per prime la prossima volta.`):'Nessuna prova da ripassare.'} ${st===0?'Serve almeno una stella per sbloccare la tappa dopo.':''}</div>
+  <h3 style="font-size:26px">${st===3?`Sai ${T.cap}: tutte le prove giuste`:st?`Tappa superata: sai ${T.cap}, con qualche errore`:`Ancora un giro per ${T.cap}`}</h3>
+  <div>${n-G.err} ${n-G.err===1?'prova giusta':'prove giuste'} su ${n}${G.aiuti?`, ${G.aiuti} ${G.aiuti===1?'aiuto':'aiuti'}`:''}. ${G.wrong.length?(G.wrong.length===1?'La prova sbagliata tornerà per prima la prossima volta.':`Le ${G.wrong.length} prove sbagliate torneranno per prime la prossima volta.`):'Nessuna prova da ripassare.'} ${st===0?'Serve almeno una stella per sbloccare la tappa dopo.':''}</div>
   ${st&&prima===0?`<div class="msgsonda"><div class="kick">Nuovo pezzo del messaggio</div><p><span class="ok">${MESSAGGIO[i]}</span></p></div>`:''}
   ${G.wrong.length?`<div><b>Da rivedere:</b> ${[...new Set(G.wrong)].slice(0,2).map(k=>hintFor(T.items[k])).join(' ')}</div>`:''}
   <div class="refl"><b>Per riflettere:</b> ${LIV[T.l-1].rifl}</div>

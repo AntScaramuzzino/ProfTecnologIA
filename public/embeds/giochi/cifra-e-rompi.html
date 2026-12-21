@@ -53,12 +53,16 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .steps .sh{display:none}@media(max-width:560px){.steps .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.steps .sh{display:inline}}
 .steps div.done{background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink)}
 .steps div.cur{background:var(--acc);color:var(--accink)}
+.steps div.done::before{content:"✓";margin-right:2px}.steps div.cur{text-decoration:underline;text-underline-offset:3px}
 h2.tt{font-size:28px}
 .busta{border:2px dashed var(--line);border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
 .busta svg{width:40px;height:40px}
 .cif{font:700 19px/1.9 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.08em;word-spacing:.35em;background:var(--tint);border-radius:14px;padding:10px 14px;overflow-wrap:anywhere}
 .cif.chiaro{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ink)}
 .cif .k0{color:var(--c0)}.cif .k1{color:var(--c1)}.cif .k2{color:var(--c2)}.cif .k3{color:var(--c3)}.cif .k4{color:var(--c4)}
+/* le colonne si distinguono anche senza colori: ogni colonna ha una sottolineatura diversa */
+.cif .k0{text-decoration:underline solid}.cif .k1{text-decoration:underline dotted}.cif .k2{text-decoration:underline dashed}.cif .k3{text-decoration:underline double}.cif .k4{text-decoration:underline wavy}
+.cif [class^=k]{text-underline-offset:4px}
 .words{display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--tint);border-radius:14px;padding:10px 12px}
 .word{display:flex;gap:1px}
 .cell{display:grid;justify-items:center;width:19px;font:700 16px/1.25 ui-monospace,Consolas,monospace}
@@ -82,6 +86,8 @@ h2.tt{font-size:28px}
 .rotor output{font:800 26px ui-monospace,Consolas,monospace}
 .rotor .row{gap:4px}
 .fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 10%,var(--card));display:grid;gap:8px}
+.aiuto{border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
+.aiuto b.t{font-family:"Baloo 2",sans-serif;font-size:18px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 .side{display:grid;gap:14px}
 .big{font:800 30px "Baloo 2",sans-serif;line-height:1}
@@ -114,6 +120,7 @@ input.key{font:800 22px ui-monospace,Consolas,monospace;letter-spacing:.12em;tex
 .opt[aria-disabled=true]{cursor:default;opacity:.5}
 .opt.giusta{opacity:1;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
 .opt.sbagliata{opacity:1;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.opt.giusta::before{content:"✓ ";font-weight:800}.opt.sbagliata::before{content:"✗ ";font-weight:800}
 .luc{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center}
 @media(max-width:700px){.luc{grid-template-columns:minmax(0,1fr)}.luc svg{max-width:240px;margin:auto}}
 .luc svg{width:100%;height:auto}
@@ -141,6 +148,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .pbreak{break-before:page}
  .panel{border-color:#dcd6ef;background:#fff}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -272,6 +282,19 @@ const LUCCHETTO = [
      {t:'Una copia della chiave a testa', ok:false, w:'Ogni copia della chiave è un rischio in più: se Luca la perde, chi la trova legge anche i messaggi di Marta.'}]}
 ];
 
+/* Aiuto che si ritira (modalità da soli). Dopo 2 tentativi sbagliati sullo stesso messaggio (o 2 messaggi di fila
+   letti dalle Volpi) compare il riquadro «Aiuto» (gradino 1); al terzo diventa più esplicito (gradino 2).
+   Sparisce quando il messaggio è letto (o quando un tuo messaggio resiste). Non dà la chiave e non costa minuti. */
+const AIUTI = {
+  soglia: 2,
+  cesare: ['La chiave giusta non si indovina: si deduce. Conta le lettere del messaggio cifrato, oppure cerca la firma VOLPI, e collega la lettera più frequente a una delle più usate in italiano.',
+           'Sul disco le lettere in chiaro sono fuori, quelle cifrate dentro. Gira il disco finché sotto la E c’è la lettera più frequente del messaggio, e prova quella chiave. Se non si legge, rifai lo stesso con la A, poi con la I e con la O.'],
+  vig:    ['Una chiave di più lettere non si indovina tutta insieme. Prima scopri quanto è lunga (cerca le ripetizioni), poi tratta ogni colonna come un piccolo Cesare.',
+           'Guarda l’ultima prova: le lettere di una colonna sbagliata non hanno senso, quelle delle colonne giuste sì. Cambia solo la rotella della colonna sbagliata: la sua lettera più frequente è probabilmente una E, A, I oppure O.'],
+  difesa: ['Le Volpi conoscono tutti i metodi: il segreto deve stare nella chiave. Una chiave lunga e non comune divide il messaggio in colonne corte, e le colonne corte non si rompono contando.',
+           'Dividi le lettere del messaggio per la lunghezza della chiave: se ogni colonna ha meno di 5 lettere, contare non aiuta le Volpi. Tieni abbastanza fatica per il messaggio che le Volpi attaccano più a lungo.']
+};
+
 /* ===================== regole condivise (gioco e bilanciamento) ===================== */
 const CRIPTO = (() => {
   const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -338,7 +361,7 @@ const CRIPTO = (() => {
   }
   return {A, n, ch, isL, lettere, cesare, vig, sost, specchio, contrario, conta, ordinaFreq, ordineSpost, colonne, chi, spia, spazio};
 })();
-if (typeof module !== 'undefined') module.exports = {CFG, FREQ_IT, PROBABILI, CHIAVI_COMUNI, ATT, DIF, LUCCHETTO, CRIPTO};
+if (typeof module !== 'undefined') module.exports = {CFG, AIUTI, FREQ_IT, PROBABILI, CHIAVI_COMUNI, ATT, DIF, LUCCHETTO, CRIPTO};
 
 </script>
 <script>
@@ -380,6 +403,10 @@ function stats(){
   el.innerHTML=att?`<div>Minuti<b>${S.min} / ${CFG.minuti}</b></div><div>Letti<b>${S.att.filter(m=>m.esito==='ok').length} / 3</b></div>`:`<div>Fatica<b>${S.fat} / ${CFG.fatica}</b></div><div>Al sicuro<b>${S.dif.filter(d=>d.res&&!d.res.rotto).length} / 3</b></div>`;
 }
 function spendi(c){if(S.min<c)return false;S.min-=c;S.att[S.ia].spesi+=c;return true;}
+/* aiuto che si ritira: testi in AIUTI (dati.js) */
+function boxAiuto(k,n){if(!(n>=AIUTI.soglia))return '';const liv=n>AIUTI.soglia?1:0;
+  return `<div class="aiuto" role="status"><b class="t">Aiuto${liv?' (secondo passo)':''}</b><div>${AIUTI[k][liv]}</div><div class="muted">Compare dopo ${AIUTI.soglia} tentativi andati male di fila e sparisce quando ce la fai. Non costa minuti.</div></div>`;}
+function rottiDiFila(){let n=0;for(let i=S.dif.length-1;i>=0;i--){const r=S.dif[i].res;if(!r)continue;if(r.rotto)n++;else break;}return n;}
 const minB=c=>`<span class="min">${c} min</span>`;
 
 /* ===================== disegni ===================== */
@@ -525,6 +552,7 @@ function attCesare(m,cif){
     <div class="dial"><button class="b s" id="km" aria-label="Chiave meno uno">−1</button><output id="kv" aria-live="polite">${m.k}</output><button class="b s" id="kp" aria-label="Chiave più uno">+1</button><span class="muted">A diventa ${A[m.k]}</span></div>
     <button class="b p" id="prova" ${S.min<CFG.costi.prova||m.k===0?'disabled':''}>Prova questa chiave${minB(CFG.costi.prova)}</button>
     ${m.k===0?'<div class="muted">Con la chiave 0 il messaggio non cambia: gira il disco.</div>':''}</div></div>
+   ${boxAiuto('cesare',m.prove.length)}
    ${ipot}${firma}${prove}
    <div class="kick">Strumenti</div><div class="tools">
     ${toolBtn('conta','Conta le lettere','Quante volte compare ogni lettera del messaggio cifrato.',CFG.costi.conta,m.usati.conta)}
@@ -553,7 +581,7 @@ function attVig(m,cif){
   const L=m.L,cols=X.colonne(cif,L);
   const last=m.prove.length?m.prove[m.prove.length-1]:null;
   const colorato=(t,key)=>{let j=0;return [...t].map(c=>{if(!X.isL(c))return esc(c);const s=`<span class="k${j%key.length%5}">${c}</span>`;j++;return s}).join('')};
-  const prova=last?`<div class="kick">Ultima prova: chiave ${last}</div><div class="cif" aria-label="Messaggio decifrato con la chiave ${last}">${colorato(X.vig(cif,last,-1),last)}</div><div class="muted">Ogni colore è una colonna, cioè una lettera della chiave. Se una colonna è sbagliata, le sue lettere non hanno senso: cambia solo quella rotella.</div>`:'';
+  const prova=last?`<div class="kick">Ultima prova: chiave ${last}</div><div class="cif" aria-label="Messaggio decifrato con la chiave ${last}">${colorato(X.vig(cif,last,-1),last)}</div><div class="muted">Ogni colore (e ogni sottolineatura) è una colonna, cioè una lettera della chiave. Se una colonna è sbagliata, le sue lettere non hanno senso: cambia solo quella rotella.</div>`:'';
   const col=m.cols&&m.cols.L===L?`<div class="fb"><div>Colonna per colonna: la lettera più frequente e la chiave che darebbe E, A, I, O.</div><div class="cols">${cols.map((cc,j)=>{const f=X.conta(cc),o=X.ordinaFreq(cc),ord=X.ordineSpost(cc).slice(0,4);
      return `<div class="col" style="--c:var(--c${j%5})"><b>Colonna ${j+1}</b><div class="muted">${cc.length} lettere · più frequenti: ${o.slice(0,3).map(x=>x+' '+f[x]).join(', ')}</div><div class="row">${ord.map((k,i)=>`<button class="b s" data-col="${j}" data-k="${k}" aria-label="Colonna ${j+1}: se ${o[0]} è la ${PROBABILI[i]}, rotella ${A[k]}">${o[0]}=${PROBABILI[i]} → ${A[k]}</button>`).join('')}</div></div>`}).join('')}</div><div class="muted">Questi pulsanti girano solo le rotelle. Provare la chiave costa ${CFG.costi.prova} minuto.</div></div>`:'';
   return `<div class="cif" aria-label="Messaggio cifrato">${esc(cif)}</div>
@@ -562,6 +590,7 @@ function attVig(m,cif){
    <div class="row"><span><b>Rotelle della chiave:</b></span>${[1,2,3,4,5].map(n=>`<button class="b s" data-len="${n}" aria-pressed="${n===L}" style="${n===L?'background:var(--acc);color:var(--accink)':''}">${n}</button>`).join('')}</div>
    <div class="rotors">${m.rot.map((v,j)=>`<div class="rotor" style="border-color:var(--c${j%5})"><span class="muted">${j+1}ª</span><output style="color:var(--c${j%5})" aria-label="Rotella ${j+1}: ${A[v]}">${A[v]}</output><div class="row"><button class="b s" data-rot="${j}" data-d="-1" aria-label="Rotella ${j+1} indietro">−</button><button class="b s" data-rot="${j}" data-d="1" aria-label="Rotella ${j+1} avanti">+</button></div></div>`).join('')}</div>
    <div class="row"><button class="b p" id="prova" ${S.min<CFG.costi.prova?'disabled':''}>Prova la chiave ${m.rot.map(v=>A[v]).join('')}${minB(CFG.costi.prova)}</button></div>
+   ${boxAiuto('vig',m.prove.length)}
    ${prova}${col}
    <div class="kick">Strumenti</div><div class="tools">
     ${toolBtn('lung','Cerca le ripetizioni','Gruppi di lettere che si ripetono rivelano la lunghezza della chiave.',CFG.costi.lunghezza,m.usati.lunghezza)}
@@ -641,6 +670,7 @@ function renderDif(){
   app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">Difesa ${S.idf+1} di 3 · ${esc(D.t)}</div>
    <div class="cif chiaro" aria-label="Il tuo messaggio in chiaro">${esc(D.testo)}</div>
    <div class="busta">${IC.volpe}<div><b>Le Volpi avranno ${D.spia} minuti.</b> ${esc(D.d)}</div></div>
+   ${boxAiuto('difesa',rottiDiFila())}
    ${S.idf===0&&!res?`<div class="hint"><b>Come si difende.</b> Le Volpi conoscono tutti i metodi. Il messaggio resiste solo se, con i loro strumenti, a loro servono <b>più di ${D.spia} minuti</b>. Una chiave più lunga richiede più tentativi, ma costa più fatica al tuo compagno: tieni dei punti per i messaggi che verranno.</div>`:''}
    ${res?'':`<div class="kick">Scegli il metodo</div><div class="met" role="group" aria-label="Metodo">${['segreto','cesare','vig'].map(k=>`<button data-met="${k}" aria-pressed="${d.metodo===k}"><b>${MET[k]}</b><span class="muted">${k==='segreto'?'Un trucco inventato da te':k==='cesare'?'Uno spostamento da 1 a 25':'Una parola chiave che sposta le lettere'}</span><span class="muted">Fatica ${k==='vig'?'= lettere della chiave':CFG.faticaMetodo[k]}</span></button>`).join('')}</div>
    ${conf}${prev}
@@ -744,8 +774,8 @@ function grafico(){
 function renderFine(){
   const e=esito(),st=e.stelle;
   app.innerHTML=`<div class="panel"><div class="kick">Fine della gara</div><h2 style="font-size:34px">${st===3?'Cifratore esperto':st===2?'Quasi imbattibile':st===1?'Il primo passo':'Le Volpi hanno vinto questa volta'}</h2>
-   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
-   <div style="display:grid;gap:6px">${e.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${e.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">${o[0]?'★':'☆'}</b><span>${o[0]?'':'<b class="muted">Non ancora:</b> '}${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">I tuoi messaggi contro le Volpi</div>${grafico()}
      <div class="kick">Minuti spesi per ogni messaggio delle Volpi</div><div class="row">${S.att.map(m=>`<span class="dec" style="--c:${m.esito==='ok'?'var(--ok)':'var(--bad)'}"><b>${TIPI[m.tipo].replace('Cifrario di ','')}</b> ${m.spesi} min${m.esito==='ok'?'':' · non letto'}</span>`).join('')}</div>
      <div class="muted">Il lucchetto: ${S.luc.err.length?`${S.luc.err.length} ${S.luc.err.length===1?'risposta da correggere':'risposte da correggere'}`:'tutto giusto al primo colpo'}.</div></div>

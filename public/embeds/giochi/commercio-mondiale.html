@@ -92,6 +92,12 @@ th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
   .gloss{grid-template-columns:repeat(2,1fr)}.gloss .panel{break-inside:avoid}
 }
 body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+
+/* Aiuto che si ritira: compare dopo 2 errori dello stesso tipo, sparisce quando lo scambio riesce */
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -173,36 +179,57 @@ const EVENTI=[
  {k:'energia',t:'Crisi dell’energia',d:'Una guerra lontana fa salire il prezzo dell’energia in tutto il mondo. Solgas lo sa.',eff:{solgas:1.6}},
 ];
 const ANNI=6;
+/* Aiuti della modalità da soli: dopo 2 errori dello stesso tipo il primo gradino, dal terzo il secondo, più esplicito.
+   Suggeriscono il concetto, non la mossa. Non cambiano i numeri del gioco. */
+const AIUTI={
+ prezzo:{t:'trattare il prezzo',l:['Ogni paese paga di più quello che gli serve e chiede di più quello che vende. Guarda la riga «Compra» del paese: offrire uno di quei beni vale più delle monete.',
+   'Un paese accetta quando quello che riceve vale per lui almeno quanto quello che dà. I beni che compra valgono per lui circa un terzo in più del prezzo di riferimento; il bene che vende, un po’ meno. Gli eventi lo rendono più esigente. Leggi la controproposta: ti dice quanto chiede.']},
+ bene:{t:'chi vende che cosa',l:['Ogni paese vende un solo bene e ne compra due. Prima di proporre, leggi la sua scheda: «Vende» e «Compra».',
+   'In «Tu ricevi» puoi scegliere solo il bene che quel paese vende, oppure monete. Se vuoi monete, in «Tu dai» metti uno dei beni scritti accanto a «Compra». Dare e ricevere la stessa cosa non è uno scambio.']},
+ quantita:{t:'le quantità',l:['Puoi dare solo quello che hai in magazzino, e un paese vende solo le scorte di quest’anno: il numero tra parentesi accanto a «Vende».',
+   'Controlla «Ne hai» sotto «Tu dai» e il numero tra parentesi accanto a «Vende». Con il pulsante meno abbassa le quantità finché stai dentro tutti e due.']},
+ clausola:{t:'la clausola sociale',l:['Quest’anno Agraria e Tecnopoli non commerciano con chi paga salari bassi: è un accordo per il lavoro dignitoso.',
+   'Con i salari bassi quest’anno puoi trattare solo con Solgas e Minera. Nella fase di produzione dell’anno dopo puoi scegliere salari dignitosi: costano monete, ma tutti i paesi tornano a trattare con te.']},
+ fabbisogno:{t:'il fabbisogno',l:['Per due anni alla tua gente sono mancati beni essenziali. Prima di chiudere il mercato guarda i riquadri «ne servono» del magazzino: quello che manca si produce o si compra.',
+   'Pianifica prima di produrre: conta quanto cibo, energia e (dal terzo anno) tecnologia servono. Metti lì le squadre, oppure tieni da parte monete o beni da scambiare. Se un evento colpisce un bene, come la siccità per il cibo, procuratelo da più di un paese.']}
+};
 
 // ===================== stato =====================
 function nuovo(){return {anno:1,fase:'prod',monete:12,mag:{cibo:2,energia:2,materie:2,tec:0},soc:50,amb:50,squadre:{campi:1,rinn:1,miniera:1,fabbrica:1},salari:'dignitosi',
- stock:{},pazienza:{},scambi:[],sel:null,give:{k:'materie',q:1},get:{k:'cibo',q:1},reply:null,storia:[],imp:{},prod:{cibo:0,energia:0,materie:0,tec:0},mancanze:0,salariBassi:0};}
+ stock:{},pazienza:{},scambi:[],sel:null,give:{k:'materie',q:1},get:{k:'cibo',q:1},reply:null,storia:[],imp:{},prod:{cibo:0,energia:0,materie:0,tec:0},mancanze:0,salariBassi:0,aiuti:{}};}
 let S=nuovo();let started=false;
 /* salvataggio: la partita dura sei anni e può superare una lezione */
 const SAVE='proftecnologia-commercio-mondiale-v1';
 function salva(){if(!started)return;try{if(S.anno<=ANNI)localStorage.setItem(SAVE,JSON.stringify(S));else localStorage.removeItem(SAVE);}catch(e){}}
 function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.anno>=1&&d.anno<=ANNI&&d.mag?d:null;}catch(e){return null;}}
 function ev(){return EVENTI[S.anno-1];}
+/* contatori degli errori per tipo: +1 a ogni errore, azzerati quando lo scambio (o l'anno) riesce */
+function sbaglia(k){S.aiuti=S.aiuti||{};S.aiuti[k]=(S.aiuti[k]||0)+1;}
+function riesce(ks){S.aiuti=S.aiuti||{};ks.forEach(k=>delete S.aiuti[k]);}
+const SCAMBIO=['prezzo','bene','quantita','clausola'];
+function aiutoHtml(ks){const a=S.aiuti||{};const k=ks.filter(x=>(a[x]||0)>=2).sort((x,y)=>a[y]-a[x])[0];if(!k)return '';
+  const A=AIUTI[k],g=a[k]>=3?1:0;
+  return `<div class="aiuto" role="status" id="aiuto"><div class="kick">Aiuto · ${A.t}${g?' (più preciso)':''}</div><div>${A.l[g]}</div><div class="muted">Compare dopo due tentativi non riusciti dello stesso tipo e sparisce quando ci riesci.</div></div>`;}
 function val(P,k){if(k==='monete')return 1;const b=BENI[k].p;return k===P.vende?b*.8:P.vuole.includes(k)?b*1.3:b;}
 function avid(P){const e=ev();return P.avid*(e&&e.eff&&e.eff[P.k]||1);}
 function apriMercato(){const e=ev();PARTNER.forEach(P=>{S.stock[P.k]=Math.floor(P.stock*(e&&e.stock&&e.stock[P.k]||1));S.pazienza[P.k]=3;});}
 function rifiuta(P){const e=ev();return e&&e.clausola&&e.clausola.includes(P.k)&&S.salari==='bassi';}
 // proposta: il giocatore dà give (bene o monete), riceve get (bene venduto dal partner o monete)
 function valuta(P,give,get){
-  if(rifiuta(P))return {esito:'no',msg:`Quest’anno non commerciamo con chi paga salari bassi. È la clausola sociale.`};
-  if(S.pazienza[P.k]<=0)return {esito:'no',msg:'Per quest’anno basta trattative. Ci vediamo l’anno prossimo.'};
-  if(give.k===get.k)return {esito:'no',msg:'Non ha senso scambiare una cosa con la stessa cosa.'};
-  if(get.k!=='monete'&&get.k!==P.vende)return {esito:'no',msg:`Noi vendiamo solo ${BENI[P.vende].n}.`};
-  if(get.k==='monete'&&!P.vuole.includes(give.k))return {esito:'no',msg:`Non ci serve ${BENI[give.k]?BENI[give.k].n:'denaro'}. Compriamo solo ${P.vuole.map(k=>BENI[k].n).join(' e ')}.`};
-  if(get.k===P.vende&&get.q>S.stock[P.k])return {esito:'no',msg:`Quest’anno ne abbiamo solo ${S.stock[P.k]} da vendere.`};
+  if(rifiuta(P))return {esito:'no',tipo:'clausola',msg:`Quest’anno non commerciamo con chi paga salari bassi. È la clausola sociale: prova con un paese che non l’ha firmata.`};
+  if(S.pazienza[P.k]<=0)return {esito:'no',msg:'Per quest’anno basta trattative: hai usato le tre proposte. Prova con un altro paese, o torna l’anno prossimo.'};
+  if(give.k===get.k)return {esito:'no',tipo:'bene',msg:'Non ha senso scambiare una cosa con la stessa cosa. Scegli due beni diversi in «Tu dai» e «Tu ricevi».'};
+  if(get.k!=='monete'&&get.k!==P.vende)return {esito:'no',tipo:'bene',msg:`Noi vendiamo solo ${BENI[P.vende].n}. In «Tu ricevi» scegli ${BENI[P.vende].n} oppure monete.`};
+  if(get.k==='monete'&&!P.vuole.includes(give.k))return {esito:'no',tipo:'bene',msg:`Non ci serve ${BENI[give.k]?BENI[give.k].n:'denaro'}. Compriamo solo ${P.vuole.map(k=>BENI[k].n).join(' e ')}: offrici uno di questi.`};
+  if(get.k===P.vende&&get.q>S.stock[P.k])return {esito:'no',tipo:'quantita',msg:`Quest’anno ne abbiamo solo ${S.stock[P.k]} da vendere. Chiedine di meno.`};
   const dazio=(ev()&&ev().dazio)||0;
   const vin=val(P,give.k)*give.q,vout=val(P,get.k)*get.q*avid(P);
   if(vin>=vout)return {esito:'si',msg:vin>vout*1.25?'Affare fatto! (Ci guadagniamo bene.)':'Affare fatto.',dazio};
   // controproposta: quanto potrebbero dare per quello che offri
   const q=Math.floor(vin/(val(P,get.k)*avid(P)));
-  if(q>=1&&q<get.q)return {esito:'contro',q,msg:`Troppo poco. Per ${give.q} ${nomeQ(give.k,give.q)} ti posso dare ${q} ${nomeQ(get.k,q)}.`,dazio};
+  if(q>=1&&q<get.q)return {esito:'contro',tipo:'prezzo',q,msg:`Troppo poco. Per ${give.q} ${nomeQ(give.k,give.q)} ti posso dare ${q} ${nomeQ(get.k,q)}.`,dazio};
   const need=Math.ceil(vout/val(P,give.k));
-  return {esito:'contro2',need,msg:`Troppo poco. Per ${get.q} ${nomeQ(get.k,get.q)} voglio almeno ${need} ${nomeQ(give.k,need)}.`,dazio};
+  return {esito:'contro2',tipo:'prezzo',need,msg:`Troppo poco. Per ${get.q} ${nomeQ(get.k,get.q)} voglio almeno ${need} ${nomeQ(give.k,need)}.`,dazio};
 }
 function nomeQ(k,q){return k==='monete'?(q===1?'moneta':'monete'):BENI[k].n;}
 function ha(k,q){return k==='monete'?S.monete>=q:S.mag[k]>=q;}
@@ -263,7 +290,7 @@ const app=document.getElementById('app');
 function stats(){document.getElementById('stats').innerHTML=started?`<div>Anno<b>${Math.min(S.anno,ANNI)}/${ANNI}</b></div><div>Monete<b>${S.monete}</b></div>`:'';}
 function bilanci(){return `<div class="bil"><div style="--c:var(--eco)"><small>Economico</small><b>${ecoScore()}</b><div class="bar"><i style="width:${ecoScore()}%"></i></div></div><div style="--c:var(--soc)"><small>Sociale</small><b>${S.soc}</b><div class="bar"><i style="width:${S.soc}%"></i></div></div><div style="--c:var(--amb)"><small>Ambientale</small><b>${S.amb}</b><div class="bar"><i style="width:${S.amb}%"></i></div></div></div>`;}
 function magazzino(){const fab=k=>(k==='tec'&&S.anno<3)?0:(FABB[k]||0);
-  return `<div class="stock">${BK.map(k=>{const f=fab(k);return `<div>${ICON[k]}<b>${S.mag[k]}</b><span class="muted" style="font-size:12px;font-weight:800">${BENI[k].n}</span>${f?`<span class="need ${S.mag[k]>=f?'ok':'no'}">ne servono ${f}</span>`:'<span class="need">—</span>'}</div>`}).join('')}</div><div class="row" style="font-weight:800">${ICON.monete.replace('<svg ','<svg width="28" height="28" ')} ${S.monete} monete</div>`;}
+  return `<div class="stock">${BK.map(k=>{const f=fab(k);return `<div>${ICON[k]}<b>${S.mag[k]}</b><span class="muted" style="font-size:12px;font-weight:800">${BENI[k].n}</span>${f?`<span class="need ${S.mag[k]>=f?'ok':'no'}">ne servono ${f}: ${S.mag[k]>=f?'bastano':'ne mancano '+(f-S.mag[k])}</span>`:'<span class="need">—</span>'}</div>`}).join('')}</div><div class="row" style="font-weight:800">${ICON.monete.replace('<svg ','<svg width="28" height="28" ')} ${S.monete} monete</div>`;}
 function render(){stats();salva();if(!started)return renderIntro();if(S.anno>ANNI)return renderFine();if(S.fase==='prod')return renderProd();if(S.fase==='mercato')return renderMercato();renderConsumo();}
 function renderIntro(){
   app.innerHTML=`<div class="panel"><div class="intro"><div><div class="kick">Sei anni, cinque paesi</div><h2>Nessun paese ha tutto quello che gli serve</h2>
@@ -272,7 +299,7 @@ function renderIntro(){
   <p class="muted">Paesi, prezzi ed effetti sono inventati e semplificati: servono a far vedere i meccanismi del commercio, non a descrivere paesi reali.</p>
   ${salvata()?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="b p" id="resume">Riprendi dall’anno ${salvata().anno}</button><button class="b" id="go">Nuova partita</button></div>`:'<button class="b p" id="go">Comincia il primo anno</button>'}</div><div class="world">${mondo()}</div></div></div>`;
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;render();};
-  const rs=app.querySelector('#resume');if(rs)rs.onclick=()=>{S=salvata();started=true;render();};
+  const rs=app.querySelector('#resume');if(rs)rs.onclick=()=>{S=salvata();S.aiuti=S.aiuti||{};started=true;render();};
 }
 function head(t){const e=ev();return `<div class="row" style="justify-content:space-between"><div><div class="kick">Anno ${S.anno} di ${ANNI}</div><h2 style="font-size:30px">${t}</h2></div></div>${e?`<div class="event">${EVIC[e.k]}<div><b>Evento: ${e.t}.</b> ${e.d}</div></div>`:''}`;}
 function renderProd(){
@@ -281,7 +308,7 @@ function renderProd(){
    <div>Hai <b>4 squadre di lavoro</b>. Decidi dove metterle. <span class="muted">Squadre assegnate: ${tot}/4</span></div>
    ${SETT.map(s=>`<div class="sett">${s.ic}<div><b>${s.n}</b><small>${s.d}</small></div><div class="step"><button data-s="${s.k}" data-d="-1" aria-label="Togli una squadra da ${s.n}">−</button><b>${S.squadre[s.k]}</b><button data-s="${s.k}" data-d="1" aria-label="Aggiungi una squadra a ${s.n}" ${tot>=4?'disabled':''}>+</button></div></div>`).join('')}
    <div class="kick">Salari</div><div class="seg"><button data-w="dignitosi" aria-pressed="${S.salari==='dignitosi'}">Dignitosi: costano 3 monete, sociale +4</button><button data-w="bassi" aria-pressed="${S.salari==='bassi'}">Bassi: gratis, sociale −6</button></div>
-   <button class="b p" id="prod" ${tot===4?'':'disabled'}>Produci e apri il mercato</button></div>
+   ${aiutoHtml(['fabbisogno'])}<button class="b p" id="prod" ${tot===4?'':'disabled'}>Produci e apri il mercato</button></div>
    <div style="display:grid;gap:16px"><div class="panel"><div class="kick">Magazzino di Valdoria</div>${magazzino()}</div><div class="panel"><div class="kick">I tre bilanci</div>${bilanci()}</div></div></div>`;
   app.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const k=b.dataset.s,d=+b.dataset.d;if(d<0&&S.squadre[k]===0)return;if(d>0&&tot>=4)return;S.squadre[k]+=d;render();});
   app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.salari=b.dataset.w;render();});
@@ -291,17 +318,17 @@ function renderMercato(){
   const P=S.sel?PARTNER.find(p=>p.k===S.sel):null;
   const gopts=['monete',...BK],ropts=P?[P.vende,'monete']:[];
   if(P&&!ropts.includes(S.get.k))S.get.k=P.vende;
-  const qbtn=(w)=>`<div class="step"><button data-q="${w}" data-d="-1" aria-label="Meno">−</button><b>${S[w].q}</b><button data-q="${w}" data-d="1" aria-label="Più">+</button></div>`;
+  const qbtn=(w)=>{const v=w==='give'?'che dai':'che ricevi';return `<div class="step"><button data-q="${w}" data-d="-1" aria-label="Uno in meno ${v}">−</button><b aria-live="polite">${S[w].q}</b><button data-q="${w}" data-d="1" aria-label="Uno in più ${v}">+</button></div>`;};
   const pr=S.ultimaProd;
   app.innerHTML=`<div class="grid2"><div style="display:grid;gap:16px"><div class="panel">${head('Mercato')}
    ${pr?`<div class="muted">Prodotto quest’anno: ${BK.filter(k=>pr.out[k]).map(k=>`${pr.out[k]} ${BENI[k].n}`).join(', ')||'niente'}. Ambiente ${pr.amb>=0?'+':''}${pr.amb}.</div>`:''}
-   <div class="kick">Magazzino</div>${magazzino()}<button class="b p" id="chiudi">Chiudi il mercato e consuma</button></div>
+   <div class="kick">Magazzino</div>${magazzino()}${aiutoHtml(['fabbisogno'])}<button class="b p" id="chiudi">Chiudi il mercato e consuma</button></div>
    <div class="panel"><div class="kick">I tre bilanci</div>${bilanci()}</div></div>
-   <div class="panel"><div class="kick">Con chi vuoi trattare?</div><div class="partners">${PARTNER.map(p=>`<button class="pt" data-p="${p.k}" aria-pressed="${S.sel===p.k}" style="--c:${p.c}"><h4><i></i>${p.n}</h4><div class="g">Vende ${ICON[p.vende]} ${BENI[p.vende].n} (${S.stock[p.k]})</div><div class="g">Compra ${p.vuole.map(k=>ICON[k]+' '+BENI[k].n).join(' ')}</div><span class="muted">${rifiuta(p)?'Non tratta con te: salari bassi.':S.pazienza[p.k]+' proposte rimaste'}</span></button>`).join('')}</div>
+   <div class="panel"><div class="kick">Con chi vuoi trattare?</div><div class="partners">${PARTNER.map(p=>`<button class="pt" data-p="${p.k}" aria-pressed="${S.sel===p.k}" style="--c:${p.c}"><h4><i></i>${p.n}</h4><div class="g">Vende ${ICON[p.vende]} ${BENI[p.vende].n} (${S.stock[p.k]})</div><div class="g">Compra ${p.vuole.map(k=>ICON[k]+' '+BENI[k].n).join(' ')}</div><span class="muted">${rifiuta(p)?'Non tratta con te: salari bassi.':(S.pazienza[p.k]===1?'1 proposta rimasta':S.pazienza[p.k]+' proposte rimaste')}</span></button>`).join('')}</div>
    ${P?`<div class="reply" style="--c:${P.c}">${faccia(P.c,P.faccia)}<div><b>${P.n}.</b> ${P.carattere}</div></div>
     <div class="deal"><div><b>Tu dai</b><div class="seg">${gopts.map(k=>`<button data-g="${k}" aria-pressed="${S.give.k===k}">${nomeQ(k,2)}</button>`).join('')}</div>${qbtn('give')}<span class="muted">Ne hai ${k2(S.give.k)}.</span></div>
     <div><b>Tu ricevi</b><div class="seg">${ropts.map(k=>`<button data-r="${k}" aria-pressed="${S.get.k===k}">${nomeQ(k,2)}</button>`).join('')}</div>${qbtn('get')}</div></div>
-    <div class="row"><button class="b p" id="prop" ${S.pazienza[P.k]>0&&!rifiuta(P)?'':'disabled'}>Proponi lo scambio</button>${ev()&&ev().dazio?'<span class="muted">Ogni scambio costa 1 moneta di trasporto.</span>':''}</div>
+    ${aiutoHtml(SCAMBIO)}<div class="row"><button class="b p" id="prop" ${S.pazienza[P.k]>0&&!rifiuta(P)?'':'disabled'}>Proponi lo scambio</button>${ev()&&ev().dazio?'<span class="muted">Ogni scambio costa 1 moneta di trasporto.</span>':''}</div>
     ${S.reply?`<div class="reply" style="--c:${P.c}">${faccia(P.c,S.reply.esito==='si'?1:P.faccia)}<div>${S.reply.msg}${S.reply.esito==='contro'||S.reply.esito==='contro2'?`<div class="row" style="margin-top:6px"><button class="b p" id="acc">Accetto</button><button class="b" id="rif">No grazie</button></div>`:''}</div></div>`:''}`:'<div class="muted">Scegli un paese: vedrai che cosa vende e che cosa compra.</div>'}
    ${S.scambi.filter(s=>s.anno===S.anno).length?`<div class="kick">Scambi di quest’anno</div><div class="log">${S.scambi.filter(s=>s.anno===S.anno).map(s=>`<div>Con ${PARTNER.find(p=>p.k===s.p).n}: dai ${s.give.q} ${nomeQ(s.give.k,s.give.q)}, ricevi ${s.get.q} ${nomeQ(s.get.k,s.get.q)}${s.dazio?' (+1 moneta di trasporto)':''}</div>`).join('')}</div>`:''}
    </div></div>`;
@@ -310,15 +337,16 @@ function renderMercato(){
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.get.k=b.dataset.r;S.reply=null;render();});
   app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const w=b.dataset.q;S[w].q=Math.max(1,Math.min(20,S[w].q+ +b.dataset.d));S.reply=null;render();});
   const pp=app.querySelector('#prop');if(pp)pp.onclick=()=>{
-    if(!ha(S.give.k,S.give.q)){S.reply={esito:'no',msg:`Non hai ${S.give.q} ${nomeQ(S.give.k,S.give.q)} da dare.`};return render();}
+    if(!ha(S.give.k,S.give.q)){sbaglia('quantita');S.reply={esito:'no',msg:`Non hai ${S.give.q} ${nomeQ(S.give.k,S.give.q)} da dare: ne hai ${k2(S.give.k)}. Abbassa la quantità o scegli un altro bene.`};return render();}
     const r=valuta(P,S.give,S.get);if(r.esito!=='no')S.pazienza[P.k]--;
+    if(r.esito==='si')riesce(SCAMBIO);else if(r.tipo)sbaglia(r.tipo);
     if(r.esito==='si'){if(!esegui(P,{...S.give},{...S.get},r.dazio))r.msg='Non hai abbastanza da dare.';}
     S.reply={...r,P:P.k,give:{...S.give},get:{...S.get}};render();};
   const acc=app.querySelector('#acc');if(acc)acc.onclick=()=>{const r=S.reply;let give={...r.give},get={...r.get};if(r.esito==='contro')get.q=r.q;else give.q=r.need;
-    if(!ha(give.k,give.q)){S.reply={esito:'no',msg:`Non hai ${give.q} ${nomeQ(give.k,give.q)}.`};return render();}
-    esegui(P,give,get,r.dazio);S.reply={esito:'si',msg:'Affare fatto.'};render();};
+    if(!ha(give.k,give.q)){sbaglia('quantita');S.reply={esito:'no',msg:`Non hai ${give.q} ${nomeQ(give.k,give.q)}: ne hai ${k2(give.k)}. Prova a chiedere meno in cambio.`};return render();}
+    esegui(P,give,get,r.dazio);riesce(SCAMBIO);S.reply={esito:'si',msg:'Affare fatto.'};render();};
   const rf=app.querySelector('#rif');if(rf)rf.onclick=()=>{S.reply=null;render();};
-  app.querySelector('#chiudi').onclick=()=>{S.cons=consuma();S.fase='consumo';render();};
+  app.querySelector('#chiudi').onclick=()=>{S.cons=consuma();if(S.cons.manca)sbaglia('fabbisogno');else riesce(['fabbisogno']);S.fase='consumo';render();};
 }
 function k2(k){return k==='monete'?S.monete:S.mag[k];}
 function renderConsumo(){
@@ -341,7 +369,7 @@ function renderFine(){
   const prezzi=BK.map(k=>`${BENI[k].n} ${BENI[k].p}`).join(', ');
   app.innerHTML=`<div class="panel"><div class="kick">Fine dei sei anni</div><h2 style="font-size:34px">Il bilancio di Valdoria</h2>${bilanci()}
   <div class="event" style="border-color:var(--ink)">${faccia('#e36414',min>=55?1:0)}<div><b>${giudizio}</b> Lo sviluppo sostenibile si misura sul bilancio più basso dei tre, non sulla media: qui è ${min}.</div></div>
-  <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Da chi dipendi</div>${dep.map(d=>`<div class="dep"><span>${ICON[d.k].replace('<svg ','<svg width="22" height="22" style="vertical-align:middle" ')} ${BENI[d.k].n}</span><div class="st" role="img" aria-label="${d.parts.map(p=>p[0]+' '+p[1]).join(', ')}">${d.parts.map(([n,q,c])=>`<i style="width:${q/d.t*100}%;background:${c}" title="${n}: ${q}"></i>`).join('')}</div></div>`).join('')}
+  <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Da chi dipendi</div>${dep.map(d=>`<div class="dep"><span>${ICON[d.k].replace('<svg ','<svg width="22" height="22" style="vertical-align:middle" ')} ${BENI[d.k].n}</span><div class="st" role="img" aria-label="${d.parts.map(p=>p[0]+' '+p[1]).join(', ')}">${d.parts.map(([n,q,c])=>`<i style="width:${q/d.t*100}%;background:${c}" title="${n}: ${q}"></i>`).join('')}</div><span></span><small class="muted">${d.parts.map(p=>p[0]+' '+p[1]).join(' · ')}</small></div>`).join('')}
    <div class="legend muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:#e36414">■ prodotto da Valdoria</span>${PARTNER.map(p=>`<span style="color:${p.c}">■ ${p.n}</span>`).join('')}</div>
    ${big?`<div class="event">${EVIC.trasporti}<div><b>Dipendenza.</b> Il ${Math.round(big.f*100)}% del tuo ${BENI[big.k].n} veniva da ${big.n}. Che cosa sarebbe successo se ${big.n} avesse smesso di vendere?</div></div>`:'<div class="muted">Nessun bene veniva per più di metà da un solo paese: dipendenze ben distribuite.</div>'}</div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Dietro le quinte</div>
@@ -357,13 +385,13 @@ function renderFine(){
 
 /* grafico a linee dei tre bilanci (anno 0 = partenza 50) */
 function grafico(){
-  const W=520,H=230,l=36,r=30,t=14,b=34,serie=[['eco','Economico','var(--eco)'],['soc','Sociale','var(--soc)'],['amb','Ambientale','var(--amb)']];
+  const W=520,H=230,l=36,r=30,t=14,b=34,serie=[['eco','Economico','var(--eco)',''],['soc','Sociale','var(--soc)','8 5'],['amb','Ambientale','var(--amb)','2 4']];
   const pts=[{eco:50,soc:50,amb:50},...S.storia.filter(Boolean)];
   const X=i=>l+i*(W-l-r)/ANNI,Y=v=>t+(100-v)*(H-t-b)/100;
   const grid=[0,25,50,75,100].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--soft)">${v}</text>`).join('');
   const ax=Array.from({length:ANNI+1},(_,i)=>`<text x="${X(i)}" y="${H-14}" text-anchor="middle" font-size="11" fill="var(--soft)">${i?'anno '+i:'inizio'}</text>`).join('');
-  const lines=serie.map(([k,n,c])=>`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+','+Y(p[k])).join(' ')}"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[k])}" r="3.5" fill="${c}"/>`).join('')}`).join('');
-  const leg=serie.map(([k,n,c])=>`<span style="color:${c}">■ ${n}</span>`).join('');
+  const lines=serie.map(([k,n,c,da])=>`<polyline fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="${da}" stroke-linejoin="round" points="${pts.map((p,i)=>X(i)+','+Y(p[k])).join(' ')}"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[k])}" r="3.5" fill="${c}"/>`).join('')}`).join('');
+  const leg=serie.map(([k,n,c,da])=>`<span style="color:${c}">${da==='8 5'?'– – –':da?'· · · ·':'———'} ${n}</span>`).join('');
   const desc=S.storia.map((s,i)=>s?`anno ${i+1}: economico ${s.eco}, sociale ${s.soc}, ambientale ${s.amb}`:'').filter(Boolean).join('; ');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bilanci anno per anno. ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${grid}${ax}${lines}</svg><div class="legend muted" style="display:flex;gap:4px 12px;font-weight:800;flex-wrap:wrap">${leg}</div>`;
 }

@@ -106,6 +106,9 @@ details.regole ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-siz
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.aiuto{border:2px dashed var(--sun);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--sun) 10%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
 .obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
 .obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
 .prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
@@ -140,6 +143,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .foglio{break-inside:avoid;margin:0}
  .gloss{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -339,6 +345,19 @@ const CASI = [
    d:'«Le tre luci della vetrina sono in parallelo. Due vanno benissimo, la terza è spenta.»',
    guasti:[{id:'L3', f:'bruciata', spiega:'aperto-ramo'}, {id:'f5', f:'interrotto', spiega:'aperto-ramo'}, {id:'f6', f:'interrotto', spiega:'aperto-ramo'}]}
 ];
+
+/* Aiuti della modalità da soli (domanda 6 del controllo di qualità): dopo 2 casi con lo stesso tipo di errore
+   compare il primo gradino, dal terzo il secondo, più esplicito. Suggeriscono il ragionamento, non il guasto;
+   spariscono quando lo studente riesce. Non cambiano misure, casi né stelle.
+   guasto = verdetto sbagliato o giusto ma non dimostrato; perche = spiegazione sbagliata. */
+const AIUTI = {
+  guasto: {t: 'escludere prima di dichiarare', l: [
+    'Un guasto è dimostrato quando le misure escludono tutti gli altri sospetti. Prima di dichiarare chiediti: c\u2019è un altro componente che darebbe gli stessi sintomi e le stesse letture?',
+    'Lavora per esclusione. Misura la pila; poi misura la tensione ai capi di un tratto che contiene metà dei sospetti: in una serie interrotta trovi 4,5 V solo ai capi del punto aperto, 0 V altrove. Sullo schema segna come esclusi i componenti fuori dal tratto e ripeti sulla metà rimasta finché resta un solo sospetto.']},
+  perche: {t: 'la spiegazione giusta', l: [
+    'Cerca la spiegazione che parla di percorsi e di tensione. In un circuito la corrente non si consuma: o passa in tutto il percorso chiuso, o non passa.',
+    'Scarta le frasi in cui la corrente «si consuma», una lampadina «ruba» corrente alle altre o la luce dipende dalla distanza dalla pila. In serie c\u2019è un solo percorso; in parallelo ogni ramo ha la tensione della pila e funziona da solo.']}
+};
 
 /* Il «perché»: una spiegazione giusta e due idee sbagliate (le confusioni più comuni).
    {c} = il componente guasto, per esempio «il filo C–D». */
@@ -705,9 +724,13 @@ function bancoSvg(caso,h0,o={}){
 function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function nuovo(seed){seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
-  return {seed,v:CASI.map(c=>Math.floor(r()*c.guasti.length)),n:0,fase:'intro',storia:[]};}
+  return {seed,v:CASI.map(c=>Math.floor(r()*c.guasti.length)),n:0,fase:'intro',storia:[],aiuti:{}};}
 function iniziaCaso(){Object.assign(S,{fase:'caso',vista:'banco',sw:{S1:true},modo:'V',rosso:null,nero:null,fatte:[],ultima:null,esclusi:[],sel:null,conf:null,ris:null});}
 let S=nuovo(),started=false,PREP=null;
+/* aiuto che si ritira: contatori per tipo di errore, azzerati quando lo studente riesce */
+function conta(k,ok){S.aiuti=S.aiuti||{};if(ok)delete S.aiuti[k];else S.aiuti[k]=(S.aiuti[k]||0)+1;}
+function aiutoHtml(k){const a=S.aiuti||{};if((a[k]||0)<2)return '';const A=AIUTI[k],g=a[k]>=3?1:0;
+  return `<div class="aiuto" role="status" id="aiuto"><div class="kick">Aiuto · ${esc(A.t)}${g?' (più preciso)':''}</div><div>${esc(A.l[g])}</div><div class="muted">Compare dopo due casi con lo stesso errore e sparisce quando ci riesci.</div></div>`;}
 const app=document.getElementById('app');
 const caso=()=>CASI[S.n],guasto=()=>caso().guasti[S.v[S.n]],h0=()=>M.guastoVero(caso(),guasto());
 function prep(){const k=S.n+':'+S.v[S.n];if(!PREP||PREP.k!==k){PREP=M.prepara(caso(),h0());PREP.k=k;}return PREP;}
@@ -719,7 +742,7 @@ function stats(){const el=document.getElementById('stats');
   const ok=S.storia.filter(x=>x.giusto).length;
   el.innerHTML=`<div>Caso<b>${Math.min(S.n+1,CASI.length)} / ${CASI.length}</b></div>${S.fase==='caso'?`<div>Misure<b>${S.fatte.length} / ${CFG.misureMax}</b></div>`:''}<div>Riparati<b>${ok}</b></div>`;}
 function tks(n,v){return '<span aria-hidden="true">'+'<i class="tk"></i>'.repeat(n)+'<i class="tk vuoto"></i>'.repeat(v)+'</span>';}
-function barraCasi(){return `<div class="casi" aria-label="Casi">${CASI.map((c,i)=>{const s=S.storia[i];return `<div class="${i===S.n&&S.fase!=='fine'?'cur':s?(s.giusto?'ok':'ko'):''}">${i+1}</div>`}).join('')}</div>`;}
+function barraCasi(){return `<div class="casi" aria-label="Casi">${CASI.map((c,i)=>{const s=S.storia[i];return `<div class="${i===S.n&&S.fase!=='fine'?'cur':s?(s.giusto?'ok':'ko'):''}">${i+1}${s?(s.giusto?' ✓':' ✗'):''}<span class="sr">${s?(s.giusto?', guasto trovato':', guasto sbagliato'):''}</span></div>`}).join('')}</div>`;}
 
 function render(){stats();salva();
   if(!started||S.fase==='intro')return renderIntro();
@@ -762,7 +785,7 @@ function renderIntro(){const sv=salvata();
    <div class="row"><button class="b p" id="go">Apri il laboratorio</button>${sv?`<button class="b" id="resume">Riprendi dal caso ${sv.n+1}</button>`:''}</div>
   </div><div class="hero">${heroSvg()}</div></div>`;
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;iniziaCaso();render();};
-  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;S.aiuti=S.aiuti||{};started=true;render();};
 }
 
 /* ---------- caso ---------- */
@@ -819,7 +842,7 @@ function renderCaso(){
   }
   app.innerHTML=`<div class="play"><div class="panel">${barraCasi()}
     <div class="caso">${IC[c.ic]}<div><div class="kick">Caso ${S.n+1} di ${CASI.length}</div><h2>${esc(c.t)}</h2><div>${esc(c.d)}</div></div></div>
-    ${suggerimento()}${tabs}<div class="vista" id="vista">${vista}</div>
+    ${suggerimento()}${aiutoHtml('guasto')}${tabs}<div class="vista" id="vista">${vista}</div>
     ${vistaB?`<div class="mbar"><span>${S.modo==='V'?'Tensione':'Resistenza'} · rosso ${S.rosso||'—'} · nero ${S.nero||'—'}${S.ultima?` → <b>${S.ultima.r}</b>`:''}</span><button class="b p small" id="mis2" ${S.rosso&&S.nero&&(rest>0||giaFatta())?'':'disabled'}>Misura</button></div>`:''}
     <div class="muted">${vistaB?'Tocca l’interruttore per aprirlo o chiuderlo. Tocca due morsetti per mettere i puntali.':'Lo schema mostra il circuito come <b>dovrebbe</b> essere. Le lettere sono le stesse del banco.'}</div>
   </div><div class="side">${side}</div></div>`;
@@ -881,6 +904,7 @@ function dichiara(d){
   S.ris={d,giusto,dimostrato:giusto&&rest.length===1,misure:S.fatte.length,min:P.min,
     altri:rest.filter(i=>i!==P.vera).map(i=>descrIp(c,P.H[i])),perche:percheNo(c,d,S.fatte),
     ord:shuffle([0,1,2],r),scelta:null};
+  conta('guasto',giusto&&rest.length===1);
   S.fase='esito';S.conf=null;render();window.scrollTo(0,0);
 }
 function renderEsito(){
@@ -899,6 +923,7 @@ function renderEsito(){
       :`<div>${esc(R.perche)}</div>`}
     <div class="muted">${misTxt}</div></div>
    <div class="kick">Perché il circuito si comportava così?</div>
+   ${aiutoHtml('perche')}
    <div class="opts" role="group" aria-label="Scegli la spiegazione">${R.ord.map(i=>{const fatto=R.scelta!==null;const cls=fatto?(i===0?' giusta':i===R.scelta?' sbagliata':''):'';
      return `<button class="opt${cls}" data-s="${i}" ${fatto?'aria-disabled="true"':''}>${esc(testi[i])}</button>`}).join('')}</div>
    ${R.scelta!==null?`<div class="fb" style="--c:${R.scelta===0?'var(--ok)':'var(--bad)'}" role="status"><div><b>${R.scelta===0?'Esatto.':'No: questa è un’idea sbagliata che capita spesso.'}</b> ${R.scelta===0?'':esc(testi[0])}</div>
@@ -906,7 +931,7 @@ function renderEsito(){
   </div><div class="side">
    <div class="panel"><div class="kick">Sul banco: il guasto</div><div class="vista">${bancoSvg(c,h0(),{sw:{S1:true},guasto:g.id,uid:'e'})}</div></div>
    <div class="panel"><div class="kick">Nello schema</div><div class="vista">${schemaSvg(c,{guasto:g.id,sw:{S1:true}})}</div></div></div></div>`;
-  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(R.scelta!==null)return;R.scelta=+b.dataset.s;render();rifocus('#next');});
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(R.scelta!==null)return;R.scelta=+b.dataset.s;conta('perche',R.scelta===0);render();rifocus('#next');});
   const nx=app.querySelector('#next');if(nx)nx.onclick=avanti;
 }
 function avanti(){
@@ -935,7 +960,7 @@ function grafico(){
     s+=`<rect x="${X(i)-bw/2}" y="${Y(x.misure)}" width="${bw}" height="${Math.max(2,Y(0)-Y(x.misure))}" fill="${col}" rx="3"/>
       <line x1="${X(i)-bw/2-5}" x2="${X(i)+bw/2+5}" y1="${Y(x.min)}" y2="${Y(x.min)}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 3"/>
       <text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--soft)">${i+1}</text>`;});
-  const desc=st.map((x,i)=>`caso ${i+1}: ${x.misure} misure, minimo ${x.min}`).join('; ');
+  const desc=st.map((x,i)=>`caso ${i+1}: ${!x.giusto?'sbagliato':x.dimostrato?'dimostrato':'indovinato'}, ${x.misure} misure, minimo ${x.min}`).join('; ');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Misure usate per caso, con il minimo tratteggiato: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${s}</svg>
   <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">■ dimostrato</span><span style="color:var(--warn)">■ indovinato</span><span style="color:var(--bad)">■ sbagliato</span><span>- - minimo</span></div>`;
 }
@@ -958,7 +983,7 @@ function renderFine(){
   const st=S.storia,{ob,stelle}=valuta(st),dec=decisive(st);
   app.innerHTML=`<div class="panel"><div class="kick">Fine turno · il laboratorio chiude</div><h2 style="font-size:34px">I tuoi otto guasti</h2>
    <div class="stars" aria-label="${stelle} stelle su 3">${'★'.repeat(stelle)}<i>${'★'.repeat(3-stelle)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><b>${o[0]?'Raggiunto':'Non raggiunto'}.</b> ${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Misure caso per caso</div>${grafico()}
      <div class="muted">La linea tratteggiata è il minimo di misure che garantisce di trovare il guasto, qualunque esso sia.</div></div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>

@@ -76,6 +76,8 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 @media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.aiuto{border:2px dashed var(--sun);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--sun) 10%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
 .obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
 .obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
 .prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
@@ -103,6 +105,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .pbreak{break-before:page}
  .panel{border-color:#cde2e1}
 }
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -304,6 +309,20 @@ const EXTRA = {
   {r:'butta',t:'Cibo pronto; vaschette nel bidone', b:5, w:'Vaschette e avanzi insieme: il bidone si riempie in fretta.'}]}
 };
 // eventi annunciati la sera prima (B10)
+/* Aiuti della modalità da soli (domanda 6 del controllo di qualità):
+   dopo 2 errori dello stesso tipo compare il primo gradino, dal terzo il secondo, più esplicito.
+   Suggeriscono il concetto, non la risposta; non cambiano costi, unità né stelle.
+   spreco = scelta che mette 2 o più unità in più di un'altra risposta che si poteva pagare;
+   trabocca = settimana persa per il bidone traboccato. */
+const AIUTI = {
+  spreco: {t: 'guarda il bidone, non solo i gettoni', l: [
+    'Prima di scegliere confronta i rettangoli: quale risposta che puoi pagare mette meno nel bidone? Nella scala delle 5R i gradini alti evitano che il rifiuto nasca.',
+    'Più volte hai scelto una risposta che metteva 2 o più unità in più di un\'altra che potevi pagare. Spendi i gettoni dove la differenza nel bidone è grande; dove è di 1 unità, ricicla e risparmia gettoni.']},
+  trabocca: {t: 'i gettoni sono pochi', l: [
+    'Il bidone è traboccato due volte. I gettoni non bastano per il gradino più alto ogni volta: tienili per le situazioni in cui salvano più unità.',
+    'Ogni sera conta quante unità restano fino a domenica (capienza meno bidone) e dividile per i giorni che mancano: è quanto puoi mettere al giorno. Se sei sopra, usa Rifiuta, Riduci o Riusa anche se costano. Puoi tenere da parte fino a 3 gettoni per il giorno dopo.']}
+};
+
 const EVENTI = [
  {k:'festa',  t:'Domani c\'è la festa in giardino', d:'Domani una situazione in più: la festa.', extra:'festa'},
  {k:'cena',   t:'Domani arrivano gli zii', d:'Domani una situazione in più: la cena con gli ospiti.', extra:'cena'},
@@ -358,11 +377,17 @@ function nuovo(seed){
   seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
   const deck=shuffle(SIT,r).slice(0,CFG.giorni*CFG.perGiorno).map(s=>s.id);
   const evs=[null,...shuffle(EVENTI,r).slice(0,CFG.giorni-1).map(e=>e.k)];
-  return {seed,deck,evs,g:0,i:0,tok:CFG.gettoniGiorno,bin:0,fase:'intro',log:[],storia:[],pending:null};
+  return {seed,deck,evs,g:0,i:0,tok:CFG.gettoniGiorno,bin:0,fase:'intro',log:[],storia:[],pending:null,aiuti:{}};
 }
 let S=nuovo(),started=false;
 const app=document.getElementById('app');
 
+/* aiuto che si ritira: contatori per tipo di errore, azzerati quando lo studente riesce */
+function sbaglia(k){S.aiuti=S.aiuti||{};S.aiuti[k]=(S.aiuti[k]||0)+1;}
+function riesce(k){if(S.aiuti)delete S.aiuti[k];}
+function aiutoHtml(){const a=S.aiuti||{};const k=['spreco','trabocca'].filter(x=>(a[x]||0)>=2).sort((x,y)=>a[y]-a[x])[0];if(!k)return '';
+  const A=AIUTI[k],g=a[k]>=3?1:0;
+  return `<div class="aiuto" role="status" id="aiuto"><div class="kick">Aiuto · ${esc(A.t)}${g?' (più preciso)':''}</div><div>${esc(A.l[g])}</div><div class="muted">Compare dopo due errori dello stesso tipo e sparisce quando ci riesci.</div></div>`;}
 function evOggi(){return S.evs[S.g]?EV[S.evs[S.g]]:null}
 function sitOggi(){const ids=S.deck.slice(S.g*CFG.perGiorno,(S.g+1)*CFG.perGiorno);const e=evOggi();if(e&&e.extra)ids.push(e.extra);return ids.map(id=>ALL[id]);}
 function costo(o,e=evOggi()){let c=R[o.r].c;if(e&&e.sconto===o.r)c=1;if(e&&e.rincaro===o.r)c=3;return c}
@@ -428,7 +453,7 @@ function renderIntro(){
    <div class="row"><button class="b p" id="go">Comincia lunedì</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI_L[sv.g]}</button>`:''}</div>
   </div><div class="hero">${heroSvg()}</div></div>`;
   app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='giorno';started=true;render();};
-  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;S.aiuti=S.aiuti||{};started=true;render();};
 }
 function heroSvg(){
   return `<svg viewBox="0 0 480 320" role="img" aria-label="Un’isola con un faro, le case e una nave che arriva">
@@ -454,6 +479,7 @@ function renderGiorno(){
     ${e&&(e.sconto||e.rincaro||e.bonus||e.extra)?`<div class="event">${evIcon(e.k)}<div><b>Oggi:</b> ${esc(e.d.replace(/^Domani\s*/,'').replace(/domani /,''))}</div></div>`:''}
     <div class="sit">${IC[s.ic]}<div><h2>${esc(s.t)}</h2><div>${esc(s.d)}</div></div></div>
     ${primo?`<div class="hint"><b>Come si sceglie.</b> A destra di ogni risposta vedi quanti gettoni costa (cerchi gialli) e quante unità mette nel bidone (rettangoli). Hai ${S.tok} gettoni per oggi: non bastano per scegliere sempre il gradino più alto.</div>`:''}
+    ${aiutoHtml()}
     <div class="opts" role="group" aria-label="Risposte">${s.o.map((o,k)=>{const c=costo(o),no=!pend&&c>S.tok;const sel=pend&&pend.k===k;
       return `<button class="opt${sel?' scelta':''}" style="--c:${R[o.r].col}" data-k="${k}" ${no||pend?'aria-disabled="true"':''} aria-label="${esc(R[o.r].n+': '+o.t+'. Costo '+c+' gettoni, '+o.b+' unità nel bidone'+(no?'. Gettoni insufficienti':''))}">
         ${badge(o.r)}<span>${esc(o.t)}</span><span class="cost"><span>${c?tks(c):'<span class="muted">gratis</span>'}</span><span>${uns(o.b)}</span></span></button>`}).join('')}</div>
@@ -468,16 +494,22 @@ function feedback(s,p){
   const o=s.o[p.k],best=s.o.reduce((a,x)=>R[x.r].rank>R[a.r].rank?x:a);
   const meglio=R[best.r].rank>R[o.r].rank;
   const over=S.bin>CFG.capienza;
+  const alt=p.alt!=null?s.o[p.alt]:null;
   return `<div class="fb" style="--c:${R[o.r].col}" role="status"><div>${badge(o.r)} <b>${o.b?`+${o.b} nel bidone.`:'Niente nel bidone.'}</b> ${esc(o.w)}</div>
+   ${alt?`<div><b>Prova la prossima volta:</b> con i gettoni che avevi potevi pagare anche ${badge(alt.r)} (${costo(alt)} gettoni): ${o.b-alt.b} unità in meno nel bidone.</div>`:''}
    ${meglio?`<div class="muted">Il gradino più alto qui era ${badge(best.r)} (${costo(best)} gettoni, ${best.b} unità): ${esc(best.t.charAt(0).toLowerCase()+best.t.slice(1))}.</div>`:o.r!=='butta'?'<div class="muted">Era il gradino più alto possibile per questa situazione.</div>':''}
    <div class="row"><button class="b p" id="avanti">${over?'Il bidone trabocca…':S.i+1<sitOggi().length?'Situazione successiva':'Arriva la sera'}</button></div></div>`;
 }
 function scegli(s,k){
   const o=s.o[k],c=costo(o);
+  // l'alternativa pagabile che metteva meno nel bidone (con i gettoni che c'erano prima della scelta)
+  let alt=null;s.o.forEach((x,j)=>{if(costo(x)<=S.tok&&(alt===null||x.b<s.o[alt].b))alt=j;});
+  const spreco=alt!==null?o.b-s.o[alt].b:0;
+  if(spreco>=2)sbaglia('spreco');else if(spreco===0)riesce('spreco');
   S.tok-=c;S.bin+=o.b;
   const minB=Math.min(...s.o.map(x=>x.b)),best=s.o.reduce((a,x)=>R[x.r].rank>R[a.r].rank?x:a);
   S.log.push({g:S.g,id:s.id,r:o.r,b:o.b,c,k,spreco:o.b-minB,best:best.r});
-  S.pending={k};render();
+  S.pending={k,alt:spreco>=2?alt:null};render();
 }
 function avanti(){
   S.pending=null;
@@ -518,7 +550,7 @@ function renderPersa(){
    <div><b>Prova così:</b> i gettoni non bastano per tutto. Usali dove il gradino alto toglie più unità dal bidone, e ricicla dove la differenza è piccola.</div>
    <div class="row"><button class="b p" id="again">Ricomincia la settimana</button></div></div>
    <div class="side"><div class="panel"><div class="kick">Il bidone di casa</div><div class="bin">${bidone()}<div><div style="font-size:28px;font-weight:800;font-family:'Baloo 2';color:var(--bad)">${S.bin} / ${CFG.capienza}</div></div></div></div></div></div>`;
-  app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='giorno';render();window.scrollTo(0,0);};
+  app.querySelector('#again').onclick=()=>{const a={...(S.aiuti||{})};a.trabocca=(a.trabocca||0)+1;S=nuovo();S.aiuti=a;S.fase='giorno';render();window.scrollTo(0,0);};
 }
 function grafico(){
   const W=520,H=220,l=34,r=14,t=14,b=30,cap=CFG.capienza;
@@ -542,7 +574,7 @@ function renderFine(){
   const dec=peggiori(2);
   app.innerHTML=`<div class="panel"><div class="kick">Domenica · arriva la nave</div><h2 style="font-size:34px">La tua settimana a Scoglio Lungo</h2>
    <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><b>${o[0]?'Raggiunto':'Non raggiunto'}.</b> ${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Il bidone giorno per giorno</div>${grafico()}
      <div class="kick">Le tue scelte</div><div class="row">${ORD.filter(k=>conta[k]).map(k=>`${badge(k)}<b>${conta[k]}</b>`).join(' ')}</div>
      ${solori>=tot/2&&prev<CFG.stelle2Prevenzione?'<div class="hint">Hai riciclato molto. Riciclare è giusto, ma il rifiuto intanto è stato prodotto: i gradini sopra lo evitano.</div>':''}</div>
