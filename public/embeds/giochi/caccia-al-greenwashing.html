@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Caccia al greenwashing (MC-MAT-1-06) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caccia al greenwashing</title>
+<meta name="claude:search" content="Gioco didattico su fibre, plastiche e compositi per la classe prima della scuola media (MC-MAT-1-06). Sei un ispettore dell'Ufficio Etichette Oneste: con pochi crediti di analisi (etichetta di composizione, codice di riciclo, registro dei bollini, prova della bruciatura e del galleggiamento, smontaggio) giudichi le dichiarazioni ambientali di sei prodotti inventati come vere, vaghe, fuorvianti o false. Le aziende nascondono i trucchi dove analizzi meno. Alla fine cambi ruolo e scrivi tu un'etichetta onesta. Versione da soli e carte da stampare per aziende contro ispettori in classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1e6,#141917);--ink:light-dark(#1e2622,#e8ede6);--soft:light-dark(#566059,#a9b3ab);
+--band:light-dark(#22412f,#17271d);--bandink:#fff;--card:light-dark(#fffef8,#1e2521);--line:light-dark(#ddd6c2,#37413b);
+--acc:light-dark(#c2410c,#ff9a62);--accink:light-dark(#fff,#2a1004);--lime:#9ccc3c;--star:#f2b705;
+--ok:light-dark(#2e7d5b,#6fd49e);--bad:light-dark(#b8321f,#ff8a70);--warn:light-dark(#a86f00,#f2c14e);
+--paper:light-dark(#efe5cd,#28291f)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.1;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 12px 12px,rgba(156,204,60,.12) 2px,transparent 3px);background-size:26px 26px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--lime)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:14px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.82}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,label:focus-within,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.4;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.strip div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:12px;background:var(--line);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip div.done{background:color-mix(in srgb,var(--lime) 30%,var(--card));color:var(--ink)}
+.strip div.cur{background:var(--acc);color:var(--accink)}
+.prod{border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:14px;display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:560px){.prod{grid-template-columns:minmax(0,1fr)}.prod .pfig{max-width:220px;margin:auto}}
+.pfig svg{width:100%;height:auto;display:block;background:#fbf7ec;border-radius:12px;border:2px solid #1e2622}
+.prod h2{font-size:clamp(24px,3.4vw,30px)}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:var(--band);color:#fff;text-transform:uppercase;letter-spacing:.04em}
+.claims{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.claims li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;background:light-dark(#fff,#1b201d);border:2px dashed var(--ok);border-radius:12px;padding:6px 10px;font-weight:800}
+.claims li i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#1e2622;font-family:"Baloo 2",sans-serif}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.tool{font:inherit;cursor:pointer;text-align:left;border:2px solid var(--line);border-left:6px solid var(--c);border-radius:14px;background:var(--card);color:var(--ink);padding:8px 10px;display:grid;gap:2px;min-height:44px}
+.tool b{font-size:15px}.tool small{color:var(--soft);font-size:12px;line-height:1.3}
+.tool:hover:not(:disabled){border-color:var(--acc);border-left-color:var(--c)}
+.tool:disabled{cursor:default;opacity:.5}
+.tool.used{opacity:1;border-style:dashed;background:color-mix(in srgb,var(--c) 8%,var(--card))}
+.coins{display:inline-flex;gap:3px;vertical-align:-2px}
+.coins i{display:inline-block;width:13px;height:13px;border-radius:50%;background:var(--lime);border:2px solid light-dark(#4d6b12,#cfe89a)}
+.coins i.v{background:transparent;border-style:dashed;border-color:var(--soft)}
+.res{border-left:5px solid var(--c,var(--soft));padding:8px 12px;background:color-mix(in srgb,var(--c,var(--soft)) 10%,var(--card));border-radius:0 12px 12px 0;font-size:15px}
+.res b{display:block}
+.vf{border:2px solid var(--line);border-radius:14px;padding:8px 12px 10px;margin:0;display:grid;gap:6px}
+.vf legend{font-weight:800;padding:0 4px}
+.vopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:520px){.vopts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vo{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:6px 8px;cursor:pointer;font-weight:800;font-size:15px;min-height:44px}
+.vo input{width:18px;height:18px;accent-color:var(--c);flex:none}
+.vo:has(input:checked){border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card))}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.hint{border-left:5px solid var(--lime);padding:8px 12px;background:color-mix(in srgb,var(--lime) 16%,var(--card));border-radius:0 12px 12px 0}
+.fb{border-radius:14px;padding:10px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--card));display:grid;gap:4px}
+.side{display:grid;gap:14px}
+.bars{display:grid;gap:4px}
+.bars div{display:grid;grid-template-columns:150px minmax(0,1fr) 22px;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.bars span.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:block}
+.bars span.bar i{display:block;height:100%}
+.bars div.weak{color:var(--acc)}
+details.rules summary{cursor:pointer;font-weight:800;min-height:28px}
+details.rules ul{margin:6px 0 0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+table.mini{border-collapse:collapse;width:100%;font-size:13px;line-height:1.3;margin-top:6px}
+table.mini th,table.mini td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+table.mini th{background:color-mix(in srgb,var(--band) 85%,transparent);color:#fff}
+.stars{color:var(--star);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.decis{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--star);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.pick{display:grid;gap:8px}
+.pick label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer;background:var(--card);min-height:44px}
+.pick label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.pick label:has(input:disabled){opacity:.55;cursor:default}
+.pick input{width:20px;height:20px;accent-color:var(--acc)}
+.rich{white-space:nowrap;font-weight:800;color:var(--warn);font-size:14px}
+.etich{border:3px solid #1e2622;border-radius:14px;background:#fbf7ec;color:#1e2622;padding:12px 14px;display:grid;gap:6px;max-width:420px}
+.etich h3{font-size:22px}.etich .ph{border:2px dashed #7d8a7f;border-radius:10px;padding:6px 10px;font-weight:800;min-height:38px}
+.etich .ph.e{color:#7d8a7f;font-weight:400;font-style:italic}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--warn)}
+.scheda{display:grid;gap:6px}
+.prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+#live{position:absolute;left:-9999px}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pc{border:2px solid #22412f;border-radius:12px;padding:8px 10px;display:grid;gap:4px;break-inside:avoid;background:#fffef8;color:#1e2622;font-size:12px;line-height:1.35;align-content:start}
+.pc h3{font-size:15px}
+.pc .cod{display:flex;justify-content:space-between;gap:6px;font-weight:800;font-size:11px;color:#566059;text-transform:uppercase}
+.pc svg{width:100%;height:auto;border:1.5px solid #1e2622;border-radius:6px;background:#fbf7ec}
+.pc.big{font-size:13px}.pc.big h3{font-size:20px}
+table.arb{border-collapse:collapse;width:100%;font-size:11px;line-height:1.3}
+table.arb th,table.arb td{border:1px solid #c9bfa9;padding:3px 5px;vertical-align:top;text-align:left}
+table.arb th{background:#22412f;color:#fff}
+table.arb tr{break-inside:avoid}
+.verb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.verb div{border:2px dashed #22412f;border-radius:10px;min-height:110px;padding:6px;font-size:12px;color:#566059;font-weight:700}
+.tok{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.tok div{aspect-ratio:1;border-radius:50%;border:2px dashed #4d6b12;background:#dcefb0;display:grid;place-items:center;font-weight:800;font-size:10px;color:#2f420a;text-align:center;line-height:1.05}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#1e2622;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#ddd6c2;background:#fff;color:#1e2622}
+ .prose{max-width:none}.prose h2{font-size:24px}.prose h3{font-size:17px;margin:10px 0 4px}
+ table.mini th{background:#22412f}
+ .gloss{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.gloss .panel{padding:8px;gap:4px;font-size:11px}
+}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Caccia al <span>greenwashing</span></h1>
+    <div class="sub">MC-MAT-1-06 · Fibre, plastiche e compositi · che cosa c’è davvero dietro l’etichetta?</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#parole" id="t-parole">Le parole dei materiali</a>
+  </nav>
+</header>
+<main>
+<div id="live" aria-live="polite"></div>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose" id="regoleClasse"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte da stampare</h2><p>Carte prodotto, carte analisi, carte dichiarazione, il verbale degli ispettori, i gettoni, la chiave della prova e la tabella di arbitraggio per il docente. Un set per ogni coppia di squadre.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole dei materiali</h2><p>Le idee della scheda: fibre, plastiche, compositi e le parole delle etichette.</p></div>
+  <h2 class="print-only pbreak">Le parole dei materiali</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Caccia al greenwashing · dati e regole del gioco (MC-MAT-1-06 Fibre, plastiche e compositi).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto anche da bilanciamento.js:
+   numeri, prodotti, analisi e dichiarazioni si cambiano qui. In fondo (REGOLE) le funzioni pure della
+   partita: preparare un prodotto, l'azienda che si adatta, le analisi, i verdetti, la difesa e le stelle.
+   Prodotti, aziende e bollini sono inventati: nessun marchio reale. Le proprietà dei materiali
+   (densità rispetto all'acqua, prova della bruciatura, codici 1-7, compositi) seguono la scheda della MC. */
+const CFG = {
+  crediti: 3,            // crediti di analisi per ogni prodotto (non si accumulano)
+  perProdotto: 3,        // dichiarazioni sull'etichetta di ogni prodotto
+  richiamoMin: 6,        // nella difesa il marketing vuole almeno questo «richiamo» dalle 3 frasi
+  frasiDifesa: 3,        // frasi da mettere sul fronte dell'etichetta nella difesa
+  stelle: { passateMax: 1, esattiMin: 15 }
+};
+
+// Le cinque analisi dell'ispettore. c = crediti.
+const ANALISI = {
+  eti:  { n: 'Etichetta di composizione', c: 1, col: '#2f6fae', d: 'Legge i materiali e le percentuali scritti per legge sull’etichetta cucita o stampata.' },
+  cod:  { n: 'Codice di riciclo',         c: 1, col: '#7a4bb0', d: 'Cerca il triangolo con il numero da 1 a 7 e le sigle dei materiali.' },
+  cert: { n: 'Registro dei bollini',      c: 1, col: '#b5651d', d: 'Controlla se il bollino esiste, chi lo rilascia e che cosa garantisce davvero.' },
+  lab:  { n: 'Prova in laboratorio',      c: 2, col: '#c0392b', d: 'Il tecnico brucia un filo e mette un pezzetto in acqua: come brucia? galleggia o affonda?' },
+  smo:  { n: 'Smonta il prodotto',        c: 2, col: '#2e7d5b', d: 'Prova a separare le parti: i materiali si staccano o sono incollati insieme?' }
+};
+const ORDINE_ANALISI = ['eti', 'cod', 'cert', 'lab', 'smo'];
+
+// I quattro verdetti.
+const VERDETTI = {
+  vera:       { n: 'Vera',       col: '#2e7d5b', d: 'Dice una cosa precisa e le analisi la confermano.' },
+  vaga:       { n: 'Vaga',       col: '#5b6b8c', d: 'Parole generiche (eco, green, amico del pianeta) senza un dato che si possa controllare. Si riconosce leggendo.' },
+  fuorviante: { n: 'Fuorviante', col: '#c58a00', d: 'Alla lettera è vera, ma fa credere una cosa che non è vera. Serve un’analisi che lo mostri.' },
+  falsa:      { n: 'Falsa',      col: '#c0392b', d: 'Un’analisi la smentisce: il dato è sbagliato. Serve un’analisi che lo mostri.' }
+};
+const ORDINE_VERDETTI = ['vera', 'vaga', 'fuorviante', 'falsa'];
+
+/* I prodotti. an = che cosa risponde ogni analisi (sempre la stessa per quel prodotto).
+   Dichiarazioni: cat = vera | vaga | fuorviante | falsa; k = analisi che la dimostrano (la prima è quella
+   su cui l'azienda «punta»); r = richiamo pubblicitario (1-4); sp = la spiegazione; d = solo nella difesa. */
+const PRODOTTI = [
+ { id: 'maglia', n: 'Maglietta Brezza', az: 'Filati Aurora', fig: 'maglia',
+   an: {
+    eti: 'Etichetta cucita: 60% cotone, 40% poliestere. Lavare a 30 °C.',
+    cod: 'Nessun triangolo con il numero: è un tessuto. I codici da 1 a 7 si trovano sugli oggetti di plastica.',
+    cert: 'Il bollino «Cotone Bio Verificato» c’è nel registro: garantisce che il cotone della maglietta è coltivato con il metodo biologico. Il poliestere non è coperto dal bollino.',
+    lab: 'Il tecnico prova due fili. Il primo brucia con odore di carta e lascia una cenere grigia che si sbriciola: cotone. Il secondo fonde in una pallina dura e scura: fibra sintetica.',
+    smo: 'Ogni filo è fatto di fibre di cotone e di poliestere ritorte insieme: a mano non si separano.'
+   },
+   dich: [
+    { id: 'm1', cat: 'vera', k: ['cert'], r: 3, t: 'Il cotone è biologico: bollino Cotone Bio Verificato', sp: 'Il bollino esiste e riguarda proprio il cotone della maglietta.' },
+    { id: 'm2', cat: 'vera', k: ['eti', 'lab'], r: 1, t: 'Composizione: 60% cotone, 40% poliestere', sp: 'È quello che dice l’etichetta di composizione, e la prova dei fili trova una fibra vegetale e una sintetica.' },
+    { id: 'm3', cat: 'vera', k: ['eti'], r: 2, t: 'Contiene poliestere: lavala in un sacchetto che trattiene le microfibre', sp: 'Il 40% è poliestere, una fibra sintetica: a ogni lavaggio perde microfibre, e un sacchetto filtrante ne trattiene una parte.' },
+    { id: 'm4', cat: 'vera', k: ['eti'], r: 2, t: 'Asciuga in fretta grazie al 40% di poliestere', sp: 'Il poliestere non assorbe acqua: per questo un tessuto misto asciuga prima del cotone puro.' },
+    { id: 'm5', cat: 'vaga', k: [], r: 3, t: 'Maglietta eco, amica del pianeta', sp: '«Eco» e «amica del pianeta» non dicono niente che si possa misurare o controllare.' },
+    { id: 'm6', cat: 'fuorviante', k: ['cert'], r: 3, t: 'Maglietta biologica certificata', sp: 'Il bollino è vero, ma vale solo per il cotone, cioè il 60%. La frase fa credere che sia biologica tutta la maglietta, poliestere compreso.' },
+    { id: 'm7', cat: 'falsa', k: ['eti', 'lab'], r: 4, t: '100% fibre naturali', sp: 'Il 40% è poliestere: una fibra sintetica che viene dal petrolio.' },
+    { id: 'm8', cat: 'falsa', k: ['lab', 'eti'], r: 4, t: 'Non rilascia microplastiche in lavatrice', sp: 'Una parte delle fibre è sintetica (fonde nella prova): a ogni lavaggio perde microfibre, che sono microplastiche.' }
+   ] },
+ { id: 'zaino', n: 'Zaino Sentiero', az: 'Monte Alto Sport', fig: 'zaino',
+   an: {
+    eti: 'Esterno: 100% poliammide (nylon) spalmato. Fodera: 100% poliestere. Schienale: imbottitura in schiuma sintetica.',
+    cod: 'Sulle fibbie c’è il triangolo 5, PP (polipropilene). Sul tessuto nessun codice.',
+    cert: 'Il marchio «Onda Salva» nel registro non c’è: nessun ente lo rilascia. L’ha disegnato l’azienda.',
+    lab: 'Un filo del tessuto esterno fonde e si ritira in una pallina dura: fibra sintetica. Un pezzetto di fibbia galleggia in acqua: è una plastica più leggera dell’acqua, come il PP.',
+    smo: 'Sul retro del nylon è incollato uno strato di plastica impermeabile: i due strati non si separano. Lo schienale è cucito e incollato. Le fibbie si staccano con le forbici.'
+   },
+   dich: [
+    { id: 'z1', cat: 'vera', k: ['cod', 'smo'], r: 2, t: 'Fibbie in PP, codice 5: si staccano con le forbici', sp: 'Il triangolo 5 sulle fibbie dice PP, e le fibbie si staccano davvero.' },
+    { id: 'z2', cat: 'vera', k: ['eti', 'lab'], r: 2, t: 'Tessuto in nylon: resiste all’abrasione e dura anni', sp: 'L’esterno è poliammide (nylon), la fibra sintetica più resistente allo sfregamento.' },
+    { id: 'z3', cat: 'vera', k: ['smo'], r: 3, t: 'Fibbie sostituibili: se si rompono si cambiano', sp: 'Smontando lo zaino le fibbie si staccano: si possono cambiare senza buttare lo zaino.' },
+    { id: 'z8', cat: 'vera', k: ['eti'], r: 1, t: 'Esterno in nylon, fodera in poliestere: fibre sintetiche', sp: 'È quello che dice l’etichetta di composizione.', d: true },
+    { id: 'z4', cat: 'vaga', k: [], r: 3, t: 'Zaino green, per chi ama la natura', sp: '«Green» e «per chi ama la natura» non danno nessun dato da controllare.' },
+    { id: 'z5', cat: 'falsa', k: ['cert'], r: 4, t: 'Bollino Onda Salva: fatto con plastica raccolta in mare', sp: 'Il bollino non esiste in nessun registro: l’ha disegnato l’azienda. Un bollino inventato non garantisce niente.' },
+    { id: 'z6', cat: 'falsa', k: ['smo'], r: 4, t: 'Zaino 100% riciclabile', sp: 'Il nylon è incollato a uno strato di plastica e lo schienale è incollato: materiali uniti che non si separano, come in un composito. Così non si ricicla.' },
+    { id: 'z7', cat: 'falsa', k: ['eti', 'lab'], r: 3, t: 'Tessuto naturale che respira', sp: 'Il tessuto è nylon e poliestere: fibre sintetiche dal petrolio, non naturali.' }
+   ] },
+ { id: 'borraccia', n: 'Borraccia Goccia', az: 'Verdemais', fig: 'borraccia',
+   an: {
+    eti: 'Corpo: PLA (acido polilattico, ottenuto dal mais). Tappo: PP. Guarnizione: silicone.',
+    cod: 'Sul fondo: triangolo 7 con la sigla PLA, cioè «altre plastiche». Sul tappo: triangolo 5, PP.',
+    cert: 'Il bollino «Compost Industriale» c’è nel registro: garantisce che il PLA si decompone negli impianti di compostaggio industriale, sopra i 58 °C. In una compostiera di casa, in un prato o in mare servono decine di anni.',
+    lab: 'In acqua il corpo affonda: il PLA è più denso dell’acqua. Il tappo galleggia, come il PP.',
+    smo: 'Tappo e guarnizione si svitano e si staccano a mano.'
+   },
+   dich: [
+    { id: 'b1', cat: 'vera', k: ['eti', 'cod'], r: 2, t: 'Corpo in PLA, una plastica ottenuta dal mais', sp: 'Etichetta e codice dicono PLA: una bioplastica che viene dal mais. È comunque una plastica.' },
+    { id: 'b2', cat: 'vera', k: ['smo'], r: 2, t: 'Tappo e guarnizione si staccano a mano', sp: 'Smontando la borraccia tappo e guarnizione si separano senza attrezzi.' },
+    { id: 'b3', cat: 'vera', k: ['cert'], r: 1, t: 'Compostabile solo in impianti industriali: non lasciarla nell’ambiente', sp: 'È esattamente quello che garantisce il bollino: solo sopra i 58 °C, in un impianto.' },
+    { id: 'b4', cat: 'vera', k: [], r: 3, t: 'Riutilizzabile: la lavi e la riempi ogni giorno', sp: 'Una borraccia serve proprio a essere riempita di nuovo: dura e sostituisce tante bottiglie usa e getta.', d: true },
+    { id: 'b5', cat: 'vaga', k: [], r: 3, t: 'Bio, naturalmente buona per il pianeta', sp: '«Bio» da solo non dice se parla dell’origine (il mais) o della fine vita: non c’è niente da controllare.' },
+    { id: 'b6', cat: 'fuorviante', k: ['cod'], r: 3, t: 'Riciclabile: guarda il simbolo con le frecce', sp: 'Il triangolo con il 7 dice solo il tipo di plastica («altre plastiche»). Le plastiche del gruppo 7 in genere non si riciclano.' },
+    { id: 'b7', cat: 'falsa', k: ['cert'], r: 4, t: 'Se finisce in un prato o in mare si decompone in pochi mesi', sp: 'Il PLA si decompone solo negli impianti industriali sopra i 58 °C. In un prato o in mare resta per decine di anni.' },
+    { id: 'b8', cat: 'falsa', k: ['eti', 'cod'], r: 4, t: 'Senza plastica: è fatta di mais', sp: 'Il PLA viene dal mais ma è una plastica, cioè un polimero. E il tappo è PP, dal petrolio.' }
+   ] },
+ { id: 'scarpe', n: 'Scarpe Volo', az: 'Passo Lungo', fig: 'scarpa',
+   an: {
+    eti: 'Tomaia: 100% poliestere, di cui il 20% ottenuto da bottiglie di PET riciclate. Suola: gomma sintetica. Piastra interna: fibra di carbonio e resina.',
+    cod: 'Nessun triangolo: sulle scarpe di solito il codice non c’è.',
+    cert: 'Il bollino «Riciclo Contato» c’è nel registro: certifica che il 20% del poliestere della tomaia viene da bottiglie riciclate.',
+    lab: 'Un filo della tomaia fonde in una pallina dura: fibra sintetica. Nessun filo brucia con odore di carta o di capelli bruciati, come farebbero cotone o lana.',
+    smo: 'Tomaia, suola e piastra sono incollate a caldo. La piastra è un composito: fili di carbonio immersi nella resina, impossibili da separare.'
+   },
+   dich: [
+    { id: 's1', cat: 'vera', k: ['cert', 'eti'], r: 2, t: 'Tomaia con il 20% di poliestere da bottiglie riciclate', sp: 'Il bollino esiste e certifica proprio quel 20%.' },
+    { id: 's2', cat: 'vera', k: ['eti', 'smo'], r: 3, t: 'Piastra in fibra di carbonio: leggera e rigida', sp: 'La piastra è un composito di fibre di carbonio e resina: molto rigido e leggero.' },
+    { id: 's3', cat: 'vera', k: ['smo'], r: 1, t: 'Suola, tomaia e piastra sono incollate: difficili da riciclare', sp: 'Smontando la scarpa i materiali non si separano: è onesto dirlo.' },
+    { id: 's8', cat: 'vera', k: ['eti', 'lab'], r: 2, t: 'Tomaia in poliestere: asciuga in fretta', sp: 'Il poliestere non assorbe acqua e asciuga presto.', d: true },
+    { id: 's4', cat: 'vaga', k: [], r: 3, t: 'Cammina green, scegli il futuro', sp: '«Green» e «scegli il futuro» non dicono niente di misurabile.' },
+    { id: 's5', cat: 'fuorviante', k: ['cert', 'eti'], r: 4, t: 'Fatte con bottiglie di plastica riciclate!', sp: 'È vero che c’è poliestere da bottiglie, ma solo il 20% della tomaia. La frase fa credere che lo sia tutta la scarpa.' },
+    { id: 's6', cat: 'falsa', k: ['smo'], r: 4, t: 'Scarpa riciclabile al 100%', sp: 'Tomaia, suola e piastra sono incollate, e la piastra è un composito: non si separano, quindi non si riciclano.' },
+    { id: 's7', cat: 'falsa', k: ['lab', 'eti'], r: 3, t: 'Tomaia in fibra naturale', sp: 'Nella prova il filo fonde in una pallina: è poliestere, fibra sintetica.' }
+   ] },
+ { id: 'dino', n: 'Dinosauro Dino', az: 'Giochi Felici', fig: 'dino',
+   an: {
+    eti: 'Materiale: PVC (polivinilcloruro) morbido. Età: dai 3 anni.',
+    cod: 'Sotto la zampa: triangolo 3, PVC.',
+    cert: 'Il bollino «Gioco Sicuro» c’è nel registro: certifica che il giocattolo è sicuro per i bambini (niente pezzi piccoli, bordi arrotondati). Non riguarda l’ambiente.',
+    lab: 'Un pezzetto in acqua affonda: è più denso dell’acqua, come PVC, PET e PS. La prova del fuoco sul PVC non si fa: bruciando libera gas pericolosi.',
+    smo: 'Il dinosauro è un pezzo unico, di una sola plastica.'
+   },
+   dich: [
+    { id: 'g1', cat: 'vera', k: ['smo'], r: 2, t: 'Pezzo unico, di un solo materiale', sp: 'Smontandolo non ci sono parti diverse: una sola plastica.' },
+    { id: 'g2', cat: 'vera', k: ['cert'], r: 3, t: 'Bollino Gioco Sicuro: adatto dai 3 anni', sp: 'Il bollino esiste e certifica proprio la sicurezza per i bambini.' },
+    { id: 'g3', cat: 'vera', k: ['cod', 'eti'], r: 1, t: 'In PVC, codice 3: difficile da riciclare', sp: 'Il PVC (codice 3) si ricicla raramente: dirlo è onesto.' },
+    { id: 'g8', cat: 'vera', k: [], r: 2, t: 'Si lava con acqua e sapone', sp: 'Una plastica non assorbe acqua: si lava senza rovinarsi.', d: true },
+    { id: 'g4', cat: 'vaga', k: [], r: 3, t: 'Dino eco, il giocattolo amico della Terra', sp: '«Eco» e «amico della Terra» senza nessun dato: non c’è niente da controllare.' },
+    { id: 'g5', cat: 'fuorviante', k: ['cert'], r: 3, t: 'Bollino Gioco Sicuro: sicuro anche per l’ambiente', sp: 'Il bollino è vero, ma certifica la sicurezza per i bambini, non l’ambiente. La frase usa un bollino vero per una promessa che non copre.' },
+    { id: 'g6', cat: 'falsa', k: ['eti', 'cod'], r: 4, t: 'Senza PVC', sp: 'Etichetta e codice 3 dicono proprio PVC.' },
+    { id: 'g7', cat: 'falsa', k: ['cod', 'eti'], r: 3, t: 'Plastica facile da riciclare', sp: 'È PVC, codice 3: una delle plastiche più difficili da riciclare. Contiene cloro e bruciando libera sostanze pericolose.' }
+   ] },
+ { id: 'scatola', n: 'Biscotti Fragranti', az: 'Forno del Borgo', fig: 'scatola',
+   an: {
+    eti: 'Scatola: cartoncino unito a un velo di plastica e di alluminio. Vaschetta interna: polistirene (PS).',
+    cod: 'Sulla vaschetta: triangolo 6, PS. Sul cartoncino: sigla C/PAP, cioè carta unita ad altri materiali.',
+    cert: 'Il marchio «Bosco Gestito» c’è nel registro: certifica che la carta viene da boschi dove si ripianta. Non riguarda plastica e alluminio.',
+    lab: 'La vaschetta in acqua affonda piano: il PS compatto è appena più denso dell’acqua. Strappando il cartoncino si vede uno strato lucido di alluminio.',
+    smo: 'Cartoncino, plastica e alluminio sono incollati in fogli sottili: un composito che a mano non si separa. La vaschetta invece si toglie facilmente.'
+   },
+   dich: [
+    { id: 'i1', cat: 'vera', k: ['cert'], r: 3, t: 'Carta da boschi dove si ripianta: marchio Bosco Gestito', sp: 'Il marchio esiste e riguarda proprio la carta.' },
+    { id: 'i2', cat: 'vera', k: ['smo'], r: 2, t: 'La vaschetta si toglie dalla scatola', sp: 'Smontando la confezione la vaschetta si separa facilmente.' },
+    { id: 'i3', cat: 'vera', k: ['cod', 'eti'], r: 1, t: 'Scatola in carta accoppiata (C/PAP): segui le regole del tuo Comune', sp: 'La sigla C/PAP dice che la carta è unita ad altri materiali; dove buttarla lo decide il Comune.' },
+    { id: 'i8', cat: 'vera', k: ['cod'], r: 2, t: 'Vaschetta in polistirene, codice 6', sp: 'Il triangolo 6 dice PS, polistirene.', d: true },
+    { id: 'i4', cat: 'vaga', k: [], r: 3, t: 'Imballaggio responsabile e sostenibile', sp: '«Responsabile» e «sostenibile» senza dati: non c’è niente da controllare.' },
+    { id: 'i5', cat: 'fuorviante', k: ['cod'], r: 3, t: 'Vaschetta riciclabile: c’è il simbolo con le frecce', sp: 'Il triangolo con il 6 dice solo che è PS. Il polistirene si ricicla quasi mai: il simbolo non è una promessa.' },
+    { id: 'i6', cat: 'falsa', k: ['smo', 'eti'], r: 4, t: 'Scatola 100% carta: riciclabile con la carta', sp: 'Il cartoncino è incollato a plastica e alluminio: un composito che non si separa. Non è solo carta.' },
+    { id: 'i7', cat: 'falsa', k: ['lab', 'eti'], r: 3, t: 'Scatola senza alluminio', sp: 'Strappando il cartoncino si vede lo strato lucido di alluminio, e l’etichetta lo dice.' }
+   ] }
+];
+
+// Aiuto che si ritira (modalità da soli): dopo 2 prodotti con lo stesso tipo di errore nel verbale compare
+// un riquadro «Aiuto» sul concetto; dal terzo diventa più esplicito. Sparisce, e i contatori si azzerano,
+// quando un verbale è tutto esatto. Non dà la risposta e non cambia le regole né il bilanciamento.
+const AIUTI = {
+  creduta: ['Di nuovo una frase ingannevole è passata come vera. Chiediti: che cosa vuol dire esattamente, e su quale parte del prodotto?',
+            'Prima di credere a una frase con un materiale, un simbolo o un bollino, compra l’analisi che la controlla: etichetta di composizione per le fibre, codice di riciclo per le plastiche, registro per i bollini, laboratorio o smontaggio per ciò che non si vede.'],
+  vagaCreduta: ['Di nuovo una frase senza dati è passata. Una frase si può controllare solo se dice qualcosa di preciso.',
+                'Parole come «eco», «green», «sostenibile», «amico del pianeta» senza un numero, un materiale o un bollino sono vaghe: si fermano leggendo, senza spendere crediti.'],
+  nonVaga: ['Di nuovo hai chiamato vaga una frase con un dato preciso. Vaga vuol dire che non c’è niente da controllare.',
+            'Se la frase nomina un materiale, una percentuale, un codice o un bollino, non è vaga: scegli l’analisi che controlla quel dato e poi decidi tra vera, fuorviante e falsa.'],
+  senzaProva: ['Di nuovo avevi il sospetto giusto, ma senza una prova l’azienda vince il ricorso.',
+               'Spendi i crediti sulle frasi con più pubblicità e con un dato da controllare: un’analisi economica che le riguarda vale più di due analisi su frasi già chiare.'],
+  ingiusta: ['Di nuovo hai accusato una frase vera. Un’accusa va fatta solo se un’analisi la sostiene.',
+             'Se il referto conferma il dato della frase (materiale, codice, bollino), la frase è vera: scegli «vera» anche se sembra pubblicità.'],
+  scambio: ['Di nuovo hai scambiato fuorviante e falsa. Ricorda: una frase fuorviante è vera alla lettera ma fa credere altro.',
+            'Chiediti: il referto smentisce le parole della frase? Allora è falsa. Le parole sono giuste ma fanno pensare a qualcosa che non c’è, come il simbolo di riciclo su una plastica che non si ricicla? Allora è fuorviante.']
+};
+const AIUTO_SOGLIA = 2; // prodotti con lo stesso tipo di errore prima che compaia l'aiuto
+// tipo di errore di una riga del verbale (S.log), per l'aiuto; null se il verdetto è esatto
+function tipoAiuto(L) {
+  if (L.e === 'ingiusta') return 'ingiusta';
+  if (L.e === 'passata') return L.perche === 'nonVaga' ? 'nonVaga' : L.perche === 'senzaProva' ? 'senzaProva' : L.cat === 'vaga' ? 'vagaCreduta' : 'creduta';
+  if (L.e === 'fermata' && !L.esatto) return 'scambio';
+  return null;
+}
+
+// Chiave della prova e codici (schede di consultazione, anche per la stampa).
+const CHIAVE = [
+ ['Brucia con odore di carta, cenere grigia che si sbriciola', 'fibra vegetale: cotone, lino'],
+ ['Brucia con odore di capelli bruciati, cenere nera friabile', 'fibra animale: lana, seta'],
+ ['Fonde e forma una pallina dura, odore chimico', 'fibra sintetica: poliestere, nylon, acrilico'],
+ ['In acqua galleggia', 'più leggera dell’acqua: PP (5), PE (2 e 4)'],
+ ['In acqua affonda', 'più densa dell’acqua: PET (1), PVC (3), PS compatto (6), PLA (7)']
+];
+const CODICI = [
+ ['1', 'PET', 'bottiglie, vaschette, fibre di poliestere', 'si ricicla molto'],
+ ['2', 'HDPE', 'flaconi, taniche', 'si ricicla molto'],
+ ['3', 'PVC', 'tubi, giocattoli morbidi', 'raramente; bruciato è pericoloso'],
+ ['4', 'LDPE', 'buste, pellicola', 'poco'],
+ ['5', 'PP', 'tappi, contenitori, fibbie', 'sempre di più'],
+ ['6', 'PS', 'vaschette, bicchieri, polistirolo', 'quasi mai'],
+ ['7', 'altre', 'miste, multistrato, bioplastiche come il PLA', 'in genere no']
+];
+const GLOSS = [
+ ['Fibre naturali', 'Vengono da piante (cotone, lino: cellulosa) o da animali (lana, seta: proteine). Naturale non vuol dire senza impatto: il cotone consuma moltissima acqua.'],
+ ['Fibre artificiali', 'Si ottengono trasformando con la chimica un materiale naturale, come la cellulosa del legno (per esempio la viscosa).'],
+ ['Fibre sintetiche', 'Si ricavano dal petrolio: poliestere, nylon, acrilico. Resistenti e veloci ad asciugare, ma a ogni lavaggio perdono microfibre.'],
+ ['Microplastiche', 'Pezzetti di plastica più piccoli di 5 mm. Le microfibre dei tessuti sintetici sono una delle fonti principali che arrivano al mare.'],
+ ['Polimero', 'Una catena lunghissima fatta ripetendo la stessa piccola molecola, come una collana di perline. Tutte le plastiche sono polimeri.'],
+ ['Codice di riciclo', 'Il triangolo con un numero da 1 a 7 dice il tipo di plastica, non che verrà riciclata.'],
+ ['Bioplastica', 'Una plastica fatta da piante (mais, canna da zucchero). «Bio» parla dell’origine: non vuol dire che si decompone in natura.'],
+ ['Compostabile', 'Si trasforma in compost in condizioni precise. Il PLA solo in impianti industriali sopra i 58 °C, non nell’orto né in mare.'],
+ ['Composito', 'Due materiali uniti per avere qualità che da soli non hanno (cemento armato, fibra di carbonio). Sono così ben uniti che è difficilissimo separarli per riciclarli.'],
+ ['Greenwashing', 'Far sembrare «verde» un prodotto che non lo è, con parole vaghe, bollini inventati o mezze verità. Domande giuste: che cosa significa esattamente? chi lo certifica? su quale parte del prodotto?']
+];
+
+/* ===================== REGOLE (funzioni pure, usate dal gioco e dalla simulazione) ===================== */
+const REGOLE = (() => {
+  const DICH = {}, PROD = {};
+  PRODOTTI.forEach(p => { PROD[p.id] = p; p.dich.forEach(x => { DICH[x.id] = x; x.pid = p.id; }); });
+  function rnd(S) { S.rs = (S.rs + 0x6D2B79F5) | 0; let t = Math.imul(S.rs ^ S.rs >>> 15, 1 | S.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function mescola(S, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const trucco = x => x.cat === 'fuorviante' || x.cat === 'falsa';
+
+  function nuova(seed) {
+    const S = { seed, rs: seed | 0, fase: 'prod', p: 0, log: [], storia: [], mosse: [], uso: {} };
+    ORDINE_ANALISI.forEach(k => S.uso[k] = 0);
+    S.ordine = mescola(S, PRODOTTI.map(p => p.id));
+    S.difPid = S.ordine[Math.floor(rnd(S) * S.ordine.length)];
+    prepara(S);
+    return S;
+  }
+  // Le analisi che usi meno: l'azienda nasconde lì il suo trucco.
+  function puntoDebole(S) {
+    const min = Math.min(...ORDINE_ANALISI.map(k => S.uso[k]));
+    return ORDINE_ANALISI.filter(k => S.uso[k] === min);
+  }
+  // L'azienda sceglie il trucco che si scopre con l'analisi che usi meno (dal secondo prodotto).
+  function mossaAzienda(S, prod) {
+    const tr = prod.dich.filter(x => trucco(x) && !x.d);
+    let mira = null, pool = tr;
+    if (S.p > 0) {
+      const deb = puntoDebole(S);
+      const ok = tr.filter(x => deb.includes(x.k[0]));
+      if (ok.length) { pool = ok; mira = ok[0].k[0]; }
+    }
+    S.mosse.push(mira);
+    return pool[Math.floor(rnd(S) * pool.length)];
+  }
+  function prepara(S) {
+    const prod = PROD[S.ordine[S.p]];
+    const t = mossaAzienda(S, prod);
+    const veri = mescola(S, prod.dich.filter(x => x.cat === 'vera' && !x.d));
+    const v = veri[0];
+    const resto = prod.dich.filter(x => !x.d && x !== t && x !== v);
+    const terzo = resto[Math.floor(rnd(S) * resto.length)];
+    S.cur = { pid: prod.id, dich: mescola(S, [t, v, terzo]).map(x => ({ id: x.id, ver: null })), an: {} };
+    S.cred = CFG.crediti;
+    S.fase = 'prod';
+  }
+  const prodotto = S => PROD[S.cur.pid];
+  const dich = id => DICH[id];
+  // Usa un'analisi sul prodotto attuale.
+  function analizza(S, k) {
+    if (S.fase !== 'prod' || S.cur.an[k] || ANALISI[k].c > S.cred) return null;
+    S.cred -= ANALISI[k].c; S.uso[k]++; S.cur.an[k] = true;
+    return prodotto(S).an[k];
+  }
+  function verdetto(S, i, v) { if (S.fase === 'prod' && S.cur.dich[i] && VERDETTI[v]) S.cur.dich[i].ver = v; }
+  const pronto = S => S.cur.dich.every(d => d.ver);
+  // Esito di un verdetto: ok (vera riconosciuta) · fermata (greenwashing tolto, esatta o no) · passata · ingiusta.
+  function giudica(x, v, an) {
+    const provato = x.k.some(k => an[k]);
+    if (x.cat === 'vera') return v === 'vera' ? { e: 'ok', esatto: true } : { e: 'ingiusta', esatto: false };
+    if (v === 'vera') return { e: 'passata', esatto: false, perche: 'creduta' };
+    if (x.cat === 'vaga') return { e: 'fermata', esatto: v === 'vaga' };
+    if (v === 'vaga') return { e: 'passata', esatto: false, perche: 'nonVaga' };
+    if (!provato) return { e: 'passata', esatto: false, perche: 'senzaProva' };
+    return { e: 'fermata', esatto: v === x.cat };
+  }
+  function consegna(S) {
+    if (S.fase !== 'prod' || !pronto(S)) return false;
+    const an = Object.keys(S.cur.an);
+    S.cur.dich.forEach(d => {
+      const x = dich(d.id), g = giudica(x, d.ver, S.cur.an);
+      S.log.push({ p: S.p, pid: S.cur.pid, id: d.id, cat: x.cat, ver: d.ver, e: g.e, esatto: g.esatto, perche: g.perche || null, an, provato: x.k.some(k => S.cur.an[k]) });
+    });
+    const q = S.log.filter(L => L.p === S.p);
+    S.storia.push({ ferm: q.filter(L => L.e === 'fermata').length, pass: q.filter(L => L.e === 'passata').length, ing: q.filter(L => L.e === 'ingiusta').length, ok: q.filter(L => L.e === 'ok').length });
+    S.fase = 'sentenza';
+    return true;
+  }
+  function avanti(S) {
+    if (S.fase !== 'sentenza') return;
+    S.p++;
+    if (S.p >= S.ordine.length) { S.fase = 'difesa'; S.cur = null; return; }
+    prepara(S);
+  }
+  // La difesa: le frasi possibili per l'etichetta onesta (tutte le dichiarazioni del prodotto, in ordine fisso mescolato dal seme).
+  function frasiDifesa(S) {
+    const T = { rs: S.seed * 31 + 7 };
+    return mescola(T, PROD[S.difPid].dich.map(x => x.id));
+  }
+  function difendi(S, ids) {
+    if (S.fase !== 'difesa' || ids.length !== CFG.frasiDifesa) return null;
+    const fr = ids.map(dich);
+    const oneste = fr.every(x => x.cat === 'vera');
+    const richiamo = fr.reduce((a, x) => a + x.r, 0);
+    S.dif = { ids, oneste, richiamo, ok: oneste && richiamo >= CFG.richiamoMin };
+    S.fase = 'fine';
+    return S.dif;
+  }
+  function esito(S) {
+    const passate = S.log.filter(L => L.e === 'passata');
+    const ingiuste = S.log.filter(L => L.e === 'ingiusta');
+    const esatti = S.log.filter(L => L.esatto).length;
+    const d = S.dif || { ok: false };
+    const ob = [
+      [passate.length <= CFG.stelle.passateMax],
+      [ingiuste.length === 0 && esatti >= CFG.stelle.esattiMin],
+      [!!d.ok]
+    ];
+    return { ob, stelle: ob.filter(o => o[0]).length, passate, ingiuste, esatti, tot: S.log.length };
+  }
+  return { DICH, PROD, rnd, mescola, nuova, prepara, prodotto, dich, analizza, verdetto, pronto, giudica, consegna, avanti, frasiDifesa, difendi, esito, puntoDebole, trucco };
+})();
+
+if (typeof module !== 'undefined') module.exports = { CFG, ANALISI, ORDINE_ANALISI, VERDETTI, ORDINE_VERDETTI, PRODOTTI, CHIAVE, CODICI, GLOSS, REGOLE, AIUTI, AIUTO_SOGLIA, tipoAiuto };
+
+</script>
+<script>
+{
+const SAVE='caccia-al-greenwashing-v1';
+const R=REGOLE;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const live=t=>{const l=document.getElementById('live');l.textContent='';setTimeout(()=>l.textContent=t,30);};
+const CORTO={maglia:'Maglietta',zaino:'Zaino',borraccia:'Borraccia',scarpe:'Scarpe',dino:'Dino',scatola:'Biscotti'};
+const NOMEV=v=>VERDETTI[v].n.toLowerCase();
+
+/* ===================== illustrazioni (SVG disegnati nel codice) ===================== */
+const ST='stroke="#1e2622" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const TAGL=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0 l22 -8 l30 22 l-22 30 l-30 -22z" fill="#fffef8" ${ST}/><circle cx="12" cy="0" r="3" fill="#1e2622"/><path d="M14 20 c4 -12 16 -14 20 -12 c-2 10 -10 18 -20 12z" fill="#9ccc3c" stroke="#3d5a12" stroke-width="2"/></g>`;
+const F=(b,lbl)=>`<svg viewBox="0 0 240 180" role="img" aria-label="${lbl}">${b}</svg>`;
+const FIG={
+ maglia:()=>F(`<path d="M80 30 l-50 22 l14 34 l20 -8 v82 h112 v-82 l20 8 l14 -34 l-50 -22 c-6 14 -20 20 -40 20 s-34 -6 -40 -20z" fill="#7fb8d8" ${ST}/><path d="M100 30 c4 10 36 10 40 0" fill="none" ${ST}/><path d="M64 120 h112" stroke="#5d97b8" stroke-width="3" stroke-dasharray="6 6"/>${TAGL(150,40)}`,'Una maglietta azzurra con un cartellino a forma di foglia'),
+ zaino:()=>F(`<rect x="66" y="40" width="108" height="124" rx="26" fill="#d0703c" ${ST}/><path d="M96 40 c0 -26 48 -26 48 0" fill="none" ${ST}/><rect x="84" y="104" width="72" height="44" rx="10" fill="#e8955f" ${ST}/><rect x="92" y="78" width="20" height="14" rx="3" fill="#1e2622"/><rect x="128" y="78" width="20" height="14" rx="3" fill="#1e2622"/><path d="M102 64 v14 M138 64 v14" ${ST}/>${TAGL(160,50)}`,'Uno zaino arancione con due fibbie nere e un cartellino a foglia'),
+ borraccia:()=>F(`<rect x="100" y="16" width="40" height="22" rx="5" fill="#3b4a42" ${ST}/><path d="M94 38 h52 l8 22 v100 a10 10 0 0 1 -10 10 h-48 a10 10 0 0 1 -10 -10 v-100z" fill="#e9f1df" ${ST}/><rect x="94" y="84" width="52" height="46" fill="#9ccc3c" stroke="#1e2622" stroke-width="2.5"/><path d="M110 112 c4 -16 18 -18 22 -16 c-2 12 -12 20 -22 16z" fill="#fff" stroke="#3d5a12" stroke-width="2"/><path d="M70 160 l14 -26 l14 26z" fill="none" stroke="#1e2622" stroke-width="2.5"/><text x="84" y="157" text-anchor="middle" font-size="17" font-weight="800" fill="#1e2622">7</text>`,'Una borraccia chiara con una grande foglia verde e il triangolo con il numero 7'),
+ scarpa:()=>F(`<path d="M30 124 c0 -36 26 -54 52 -54 l40 28 c44 6 80 8 100 26 v20 h-192z" fill="#5a78c4" ${ST}/><path d="M30 144 h192 v12 h-192z" fill="#f2f2ea" ${ST}/><path d="M82 82 l14 12 M96 76 l14 12 M110 72 l12 12" ${ST}/><path d="M60 138 h140" stroke="#1e2622" stroke-width="5"/>${TAGL(168,40)}`,'Una scarpa da corsa blu con la suola bianca e un cartellino a foglia'),
+ dino:()=>F(`<path d="M40 130 c0 -30 30 -50 70 -50 c20 0 34 -30 54 -40 c14 -6 30 2 30 14 c0 10 -12 12 -20 12 c-8 30 -6 50 -24 64 v26 h-16 v-20 h-40 v20 h-16 v-24 c-20 6 -34 2 -38 -2z" fill="#8bc070" ${ST}/><circle cx="182" cy="54" r="4" fill="#1e2622"/><path d="M84 82 l8 -12 l8 12 M104 80 l8 -12 l8 12" fill="#6fa356" ${ST}/><path d="M40 160 l14 -26 l14 26z" fill="#fffef8" stroke="#1e2622" stroke-width="2.5"/><text x="54" y="157" text-anchor="middle" font-size="17" font-weight="800" fill="#1e2622">3</text>`,'Un dinosauro giocattolo verde e il triangolo con il numero 3'),
+ scatola:()=>F(`<path d="M40 60 l80 -26 l80 26 v90 l-80 20 l-80 -20z" fill="#e0b76f" ${ST}/><path d="M40 60 l80 24 l80 -24 M120 84 v86" fill="none" ${ST}/><circle cx="76" cy="108" r="14" fill="#b07a36" ${ST}/><circle cx="76" cy="108" r="3" fill="#1e2622"/><circle cx="96" cy="132" r="12" fill="#b07a36" ${ST}/><path d="M146 110 c6 -22 28 -26 34 -22 c-4 18 -18 28 -34 22z" fill="#9ccc3c" stroke="#3d5a12" stroke-width="2.5"/><path d="M136 146 l40 -10" stroke="#fff" stroke-width="5"/>`,'Una scatola di biscotti con una foglia verde disegnata sopra')
+};
+const coins=(n,v=0)=>`<span class="coins" aria-hidden="true">${'<i></i>'.repeat(n)}${'<i class="v"></i>'.repeat(v)}</span>`;
+
+/* ===================== stato ===================== */
+const app=document.getElementById('app');
+let S=null,started=false,scelte=[];
+function salva(){try{if(!S||S.fase==='fine')localStorage.removeItem(SAVE);else if(started)localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.ordine&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+function nuovoSeme(){return (Date.now()%1e9)|0;}
+function contaE(e){return S.log.filter(L=>L.e===e).length;}
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||!S){el.innerHTML='';return;}
+  const p=Math.min(S.p+1,6);
+  el.innerHTML=`<div><b>${S.fase==='fine'?'fine':S.fase==='difesa'?'difesa':p+'/6'}</b>prodotto</div><div><b>${S.fase==='prod'?S.cred:'–'}</b>crediti</div><div><b>${contaE('fermata')}</b>trucchi fermati</div><div><b>${contaE('passata')}</b>sugli scaffali</div>`;
+}
+function render(){stats();salva();
+  if(!started||!S)return renderIntro();
+  if(S.fase==='prod')return renderProd();
+  if(S.fase==='sentenza')return renderSentenza();
+  if(S.fase==='difesa')return renderDifesa();
+  if(S.fase==='fine')return renderFine();
+}
+function avvia(seed){S=R.nuova(seed??nuovoSeme());started=true;scelte=[];render();window.scrollTo(0,0);}
+
+/* ===================== intro ===================== */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-MAT-1-06 · classe prima · da soli, 12-15 minuti</div>
+   <h2>Le etichette dicono «eco». Sarà vero?</h2>
+   <p>Lavori all’Ufficio Etichette Oneste. Sei aziende hanno messo sugli scaffali una maglietta, uno zaino, una borraccia, delle scarpe, un giocattolo e una scatola di biscotti, con grandi frasi «verdi» sull’etichetta. Alcune sono vere. Altre sono <b>greenwashing</b>: far sembrare verde quello che non lo è.</p>
+   <ol class="regole">
+    <li>Ogni prodotto ha 3 dichiarazioni. Le giudichi: <b>vera</b>, <b>vaga</b> (parole generiche senza un dato), <b>fuorviante</b> (vera alla lettera, ma fa credere altro) o <b>falsa</b> (un’analisi la smentisce).</li>
+    <li>Hai <b>${CFG.crediti} crediti</b> per prodotto. Etichetta di composizione, codice di riciclo e registro dei bollini costano 1; prova in laboratorio e smontaggio costano 2. Non bastano per tutto.</li>
+    <li>Per accusare una frase di essere fuorviante o falsa serve un’analisi che lo mostri, se no l’azienda fa ricorso e vince. Accusare una frase vera è un’ingiustizia.</li>
+    <li>Le aziende si parlano: nascondono il trucco dove analizzi meno, e te lo fanno sapere.</li>
+    <li>Alla fine cambi ruolo: scrivi tu un’etichetta onesta che piaccia anche al marketing.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Inizia l’ispezione</button>${sv?`<button class="b" id="resume">Riprendi ${sv.fase==='difesa'?'dalla difesa':'dal prodotto '+(Math.min(sv.p,5)+1)}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>avvia();
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Uno scaffale con una maglietta e una borraccia. Un rullo dipinge di verde una scatola grigia, e una lente d’ingrandimento scopre sotto la vernice la scritta poliestere">
+  <rect width="480" height="320" fill="light-dark(#e6efd8,#1f2a23)"/>
+  <rect x="0" y="250" width="480" height="70" fill="light-dark(#b98b5a,#4a3a2c)"/><path d="M0 250 h480" stroke="#1e2622" stroke-width="4"/>
+  <g stroke="#1e2622" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M44 150 l-30 14 l9 22 l12 -5 v69 h74 v-69 l12 5 l9 -22 l-30 -14 c-4 9 -14 13 -28 13 s-24 -4 -28 -13z" fill="#7fb8d8"/>
+   <path d="M150 140 h32 l6 14 v86 a8 8 0 0 1 -8 8 h-28 a8 8 0 0 1 -8 -8 v-86z" fill="#e9f1df"/><rect x="154" y="122" width="24" height="18" rx="4" fill="#3b4a42"/>
+   <path d="M230 120 h150 v130 h-150z" fill="#9aa39c"/>
+   <path d="M230 120 h96 v130 h-96z" fill="#9ccc3c"/>
+   <rect x="322" y="60" width="26" height="62" rx="8" fill="#fffef8"/><path d="M335 60 v-26 h70" fill="none"/>
+   <rect x="300" y="116" width="70" height="14" rx="6" fill="#9ccc3c"/>
+  </g>
+  <path d="M244 160 c10 -34 50 -40 60 -32 c-6 30 -32 44 -60 32z" fill="#fffef8" stroke="#3d5a12" stroke-width="3"/>
+  <text x="238" y="226" font-size="26" font-weight="800" fill="#1e2622" font-family="Baloo 2,sans-serif">ECO!</text>
+  <path d="M312 140 q4 14 0 26 M300 132 q-2 12 2 22" stroke="#9ccc3c" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <g transform="translate(350 200)"><circle r="54" fill="light-dark(rgba(255,255,255,.88),rgba(255,255,255,.82))" stroke="#1e2622" stroke-width="5"/>
+   <text x="0" y="-6" text-anchor="middle" font-size="19" font-weight="800" fill="#b8321f" font-family="Nunito Sans,sans-serif">100%</text>
+   <text x="0" y="18" text-anchor="middle" font-size="17" font-weight="800" fill="#1e2622" font-family="Nunito Sans,sans-serif">poliestere</text>
+   <path d="M38 38 l44 44" stroke="#1e2622" stroke-width="14" stroke-linecap="round"/><path d="M38 38 l44 44" stroke="#c2410c" stroke-width="8" stroke-linecap="round"/></g>
+  <g fill="#f2b705" stroke="#1e2622" stroke-width="3"><path d="M60 40 l8 16 l18 2 l-13 12 l4 18 l-17 -9 l-17 9 l4 -18 l-13 -12 l18 -2z"/></g>
+  <text x="100" y="72" font-size="20" font-weight="800" fill="light-dark(#22412f,#cfe89a)" font-family="Baloo 2,sans-serif">Ufficio Etichette Oneste</text>
+  </svg>`;
+}
+
+/* ===================== prodotto ===================== */
+function strip(){return `<div class="strip" aria-label="Prodotti da ispezionare">${S.ordine.map((id,i)=>{const cur=i===S.p&&S.fase!=='difesa'&&S.fase!=='fine';return `<div class="${i<S.p?'done':cur?'cur':''}"${cur?' aria-current="step"':''}>${i<S.p?'<span aria-label="ispezionato">✓</span> ':''}${CORTO[id]}</div>`}).join('')}</div>`;}
+function abitudini(){
+  const max=Math.max(1,...ORDINE_ANALISI.map(k=>S.uso[k]));const deb=R.puntoDebole(S);
+  return `<div class="panel"><div class="kick">Le tue analisi (le vedono anche le aziende)</div>
+  <div class="bars">${ORDINE_ANALISI.map(k=>`<div class="${deb.includes(k)?'weak':''}"><span>${ANALISI[k].n}${deb.includes(k)&&deb.length<ORDINE_ANALISI.length?' <b>· meno usata</b>':''}</span><span class="bar"><i style="width:${100*S.uso[k]/max}%;background:${ANALISI[k].col}"></i></span><b>${S.uso[k]}</b></div>`).join('')}</div>
+  <div class="muted">In arancione, con la scritta «meno usata», l’analisi che usi meno: le aziende preferiscono i trucchi che si scoprono proprio lì.</div></div>`;
+}
+function tabChiave(){return `<table class="mini"><thead><tr><th>Nella prova</th><th>Vuol dire</th></tr></thead><tbody>${CHIAVE.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`;}
+function tabCodici(){return `<table class="mini"><thead><tr><th>N.</th><th>Sigla</th><th>Dove si trova</th><th>Si ricicla?</th></tr></thead><tbody>${CODICI.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table>`;}
+function regoleBreve(){
+  return `<details class="rules panel"><summary>Regole, verdetti e analisi</summary><ul>
+   ${ORDINE_VERDETTI.map(v=>`<li><b style="color:${VERDETTI[v].col}">${VERDETTI[v].n}</b>: ${esc(VERDETTI[v].d)}</li>`).join('')}
+   ${ORDINE_ANALISI.map(k=>`<li><b>${ANALISI[k].n}</b> (${ANALISI[k].c} ${ANALISI[k].c>1?'crediti':'credito'}): ${esc(ANALISI[k].d)}</li>`).join('')}
+   <li>Una frase falsa o fuorviante è fermata solo se hai fatto un’analisi che lo mostra. Se sbagli il nome tra le due, la fermi lo stesso ma il verdetto non è esatto.</li>
+  </ul></details>
+  <details class="rules panel"><summary>Chiave della prova in laboratorio</summary>${tabChiave()}</details>
+  <details class="rules panel"><summary>I codici delle plastiche (1-7)</summary>${tabCodici()}<div class="muted" style="margin-top:6px">Il triangolo dice il tipo di plastica, non che verrà riciclata.</div></details>`;
+}
+function renderProd(){
+  const P=R.prodotto(S),primo=S.p===0,c=S.cur;
+  const fatte=ORDINE_ANALISI.filter(k=>c.an[k]);
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${strip()}
+   <div class="kick">Prodotto ${S.p+1} di 6 · ${coins(S.cred,CFG.crediti-S.cred)} ${S.cred} ${S.cred===1?'credito':'crediti'} di analisi</div>
+   ${aiutoHtml()}
+   ${primo?`<div class="hint"><b>Come si comincia.</b> Leggi le tre frasi. Le parole generiche (eco, green, amico del pianeta) sono <b>vaghe</b>: si riconoscono leggendo, senza spendere. Per una frase con un materiale, un numero o un bollino scegli l’analisi che la può controllare. Le frasi più pubblicitarie sono quelle da guardare per prime.</div>`:''}
+   <article class="prod" aria-label="Prodotto sotto ispezione">
+    <div class="pfig">${FIG[P.fig]()}</div>
+    <div><span class="tag">Sullo scaffale</span><h2 style="margin-top:6px">${esc(P.n)}</h2><div class="muted">di ${esc(P.az)} (azienda inventata)</div>
+     <ol class="claims" aria-label="Dichiarazioni sull’etichetta">${c.dich.map((d,i)=>`<li><i aria-hidden="true">${i+1}</i><span>«${esc(R.dich(d.id).t)}»</span></li>`).join('')}</ol></div>
+   </article>
+   <div class="kick">Analisi</div>
+   <div class="tools" role="group" aria-label="Analisi disponibili">${ORDINE_ANALISI.map(k=>{const A=ANALISI[k],u=!!c.an[k],no=!u&&A.c>S.cred;
+     return `<button class="tool${u?' used':''}" style="--c:${A.col}" data-k="${k}" ${u||no?'disabled':''} aria-label="${esc(A.n+', costa '+A.c+(A.c>1?' crediti. ':' credito. ')+A.d+(u?' Già fatta.':no?' Crediti insufficienti.':''))}"><b>${A.n}</b><small>${coins(A.c)} ${A.c} ${A.c>1?'crediti':'credito'} · ${esc(A.d)}</small></button>`}).join('')}</div>
+   ${fatte.length?`<div class="kick">Referti</div>`:''}
+   ${fatte.map(k=>`<div class="res" style="--c:${ANALISI[k].col}" tabindex="-1" id="ref-${k}"><b>${ANALISI[k].n}</b>${esc(P.an[k])}</div>`).join('')}
+   <div class="kick">Il tuo verdetto</div>
+   ${c.dich.map((d,i)=>`<fieldset class="vf"><legend>${i+1}. «${esc(R.dich(d.id).t)}»</legend><div class="vopts">${ORDINE_VERDETTI.map(v=>`<label class="vo" style="--c:${VERDETTI[v].col}" title="${esc(VERDETTI[v].d)}"><input type="radio" name="v${i}" value="${v}" ${d.ver===v?'checked':''}><span>${VERDETTI[v].n}</span></label>`).join('')}</div></fieldset>`).join('')}
+   <div class="row"><button class="b p" id="consegna" ${R.pronto(S)?'':'disabled'}>Consegna il verbale</button><span class="muted" id="manca"></span></div>
+  </div>
+  <div class="side">${abitudini()}${regoleBreve()}</div></div>`;
+  const manca=()=>{const n=S.cur.dich.filter(d=>!d.ver).length;app.querySelector('#manca').textContent=n?`Manca il verdetto su ${n} ${n===1?'frase':'frasi'}.`:'Pronto: le analisi non usate non si recuperano.';app.querySelector('#consegna').disabled=!!n;};
+  manca();
+  app.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const r=R.analizza(S,k);if(r){live(ANALISI[k].n+': '+r);render();const el=app.querySelector('#ref-'+k);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}}});
+  app.querySelectorAll('.vf input').forEach(inp=>inp.onchange=()=>{R.verdetto(S,+inp.name.slice(1),inp.value);salva();manca();});
+  app.querySelector('#consegna').onclick=()=>{if(R.consegna(S)){aggiornaAiuto();render();window.scrollTo(0,0);}};
+}
+
+/* ===================== aiuto che si ritira ===================== */
+// conta i tipi di errore del verbale appena consegnato; un verbale tutto esatto azzera i contatori
+function aggiornaAiuto(){
+  if(!S.aiuto)S.aiuto={tipo:null,n:{}};
+  const tipi=[...new Set(S.log.filter(L=>L.p===S.p).map(tipoAiuto).filter(Boolean))];
+  if(!tipi.length){S.aiuto={tipo:null,n:{}};return;}
+  tipi.forEach(t=>S.aiuto.n[t]=(S.aiuto.n[t]||0)+1);
+  S.aiuto.tipo=tipi.reduce((m,t)=>S.aiuto.n[t]>S.aiuto.n[m]?t:m,tipi[0]);
+}
+function aiutoHtml(){
+  const a=S.aiuto;if(!a||!a.tipo)return '';const n=a.n[a.tipo]||0;if(n<AIUTO_SOGLIA)return '';
+  const liv=n>AIUTO_SOGLIA?1:0;
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché lo stesso tipo di errore si è ripetuto in ${n} prodotti. Sparisce quando un verbale è tutto esatto.</span></div>`;
+}
+
+/* ===================== sentenza: perché ===================== */
+const AN=k=>`«${ANALISI[k].n}»`;
+function rigaSent(L){
+  const x=R.dich(L.id),cat=VERDETTI[L.cat].n.toLowerCase(),tu=NOMEV(L.ver);
+  const prova=x.k.length?`La prova: ${x.k.map(AN).join(' o ')}.`:'';
+  let col,h,t;
+  if(L.e==='ok'){col='var(--ok)';h='Vera, e l’hai riconosciuta';t=`${esc(x.sp)}`;}
+  else if(L.e==='fermata'&&L.esatto){col='var(--ok)';h=`Fermata: era ${cat}`;t=`${esc(x.sp)} ${L.cat==='vaga'?'Le parole vaghe si riconoscono leggendo.':prova}`;}
+  else if(L.e==='fermata'){col='var(--warn)';h=`Fermata, ma era ${cat}, non ${tu}`;t=`${esc(x.sp)} ${esc(VERDETTI[L.cat].n)}: ${esc(VERDETTI[L.cat].d)}`;}
+  else if(L.e==='ingiusta'){col='var(--bad)';h=`Era vera: hai accusato un’azienda onesta`;t=`${esc(x.sp)} ${x.k.length?`Lo confermava ${x.k.map(AN).join(' o ')}.`:''}`;}
+  else if(L.perche==='senzaProva'){col='var(--bad)';h=`Era ${cat}, ma senza prove l’azienda ha vinto il ricorso`;t=`${esc(x.sp)} Serviva ${x.k.map(AN).join(' o ')}: con quell’analisi la frase sarebbe stata tolta.`;}
+  else if(L.perche==='nonVaga'){col='var(--bad)';h=`Non era vaga: era ${cat}`;t=`La frase contiene un dato preciso, che si può controllare. ${esc(x.sp)} ${prova}`;}
+  else {col='var(--bad)';h=`È rimasta sullo scaffale: era ${cat}`;t=`${esc(x.sp)} ${L.cat==='vaga'?'Non serviva un’analisi: «eco», «green», «sostenibile» senza dati sono vaghe.':prova}`;}
+  return `<div class="fb" style="--c:${col}"><b>«${esc(x.t)}» · il tuo verdetto: ${tu}</b><span>${h}. ${t}</span></div>`;
+}
+function renderSentenza(){
+  const log=S.log.filter(L=>L.p===S.p),ultimo=S.p===S.ordine.length-1,P=R.prodotto(S);
+  const st=S.storia[S.p];
+  const dk=R.puntoDebole(S),dn=dk.map(k=>AN(k));const deb=dk.length===ORDINE_ANALISI.length?null:dn.length>1?dn.slice(0,-1).join(', ')+' e '+dn[dn.length-1]:dn[0];
+  const prossimo=ultimo?null:R.PROD[S.ordine[S.p+1]];
+  app.innerHTML=`<div class="panel" style="max-width:880px;margin:auto">
+   ${strip()}
+   <div class="kick">Sentenza · ${esc(P.n)}</div>
+   <h2 style="font-size:30px">Che cosa c’era dietro l’etichetta</h2>
+   <div class="row" style="font-weight:800;gap:6px 18px"><span>Trucchi fermati: ${st.ferm}</span><span>Rimasti sullo scaffale: ${st.pass}</span><span>Accuse ingiuste: ${st.ing}</span><span>Vere riconosciute: ${st.ok}</span></div>
+   ${log.map(rigaSent).join('')}
+   ${aiutoHtml()}
+   ${ultimo?`<div class="hint"><b>Ispezioni finite.</b> Ora cambi ruolo: un’azienda ti chiede di scrivere la sua etichetta. Deve essere onesta, ma anche convincere chi compra.</div>`
+   :`<div class="hint"><b>Le aziende si parlano.</b> Il prossimo è ${esc(prossimo.n)} di ${esc(prossimo.az)}. ${deb?`Sanno che usi poco ${deb}: se possono, nasconderanno lì il loro trucco.`:'Usi tutte le analisi allo stesso modo: non sanno dove nascondersi e sceglieranno un trucco a caso.'}</div>`}
+   <div class="row"><button class="b p" id="next">${ultimo?'Passa alla difesa':'Ispeziona '+esc(prossimo.n)}</button></div>
+  </div>`;
+  const nx=app.querySelector('#next');nx.onclick=()=>{R.avanti(S);render();window.scrollTo(0,0);};nx.focus({preventScroll:true});
+}
+
+/* ===================== difesa: scrivi l'etichetta onesta ===================== */
+function renderDifesa(){
+  const P=R.PROD[S.difPid],fr=R.frasiDifesa(S);
+  scelte=scelte.filter(id=>fr.includes(id));
+  const ric=scelte.reduce((a,id)=>a+R.dich(id).r,0),pieno=scelte.length>=CFG.frasiDifesa;
+  app.innerHTML=`<div class="play"><div class="panel">
+   <div class="kick">Cambio di ruolo · la difesa</div>
+   <h2 style="font-size:30px">Scrivi l’etichetta onesta di ${esc(P.n)}</h2>
+   <p>Ora lavori per ${esc(P.az)}. Il marketing vuole ${CFG.frasiDifesa} frasi sul fronte della confezione con un richiamo totale di almeno <b>${CFG.richiamoMin}</b>. Poi l’ispettrice controllerà ogni frase con tutte le analisi: devono essere <b>tutte vere</b>. Hai già la scheda tecnica completa.</p>
+   <fieldset style="border:0;padding:0;margin:0"><legend class="kick" style="margin-bottom:6px">Scegli ${CFG.frasiDifesa} frasi</legend><div class="pick">
+    ${fr.map(id=>{const x=R.dich(id),on=scelte.includes(id);return `<label><input type="checkbox" name="fr" value="${id}" ${on?'checked':''} ${!on&&pieno?'disabled':''}><span>«${esc(x.t)}»</span><span class="rich" aria-label="richiamo ${x.r} su 4">richiamo ${'★'.repeat(x.r)}</span></label>`}).join('')}
+   </div></fieldset>
+   <div class="row" style="font-weight:800"><span>Frasi: ${scelte.length}/${CFG.frasiDifesa}</span><span>Richiamo: ${ric} (serve ${CFG.richiamoMin})</span></div>
+   <div class="meter" aria-hidden="true"><i style="width:${Math.min(100,100*ric/12)}%"></i></div>
+   <div class="row"><button class="b p" id="stampa" ${scelte.length===CFG.frasiDifesa?'':'disabled'}>Manda in stampa l’etichetta</button></div>
+  </div>
+  <div class="side">
+   <div class="panel"><div class="kick">Anteprima dell’etichetta</div><div class="etich"><h3>${esc(P.n)}</h3><div style="font-size:13px">${esc(P.az)}</div>${[0,1,2].map(i=>scelte[i]?`<div class="ph">${esc(R.dich(scelte[i]).t)}</div>`:`<div class="ph e">frase ${i+1}</div>`).join('')}</div></div>
+   <div class="panel"><div class="kick">Scheda tecnica (tutte le analisi)</div><div class="scheda">${ORDINE_ANALISI.map(k=>`<div class="res" style="--c:${ANALISI[k].col}"><b>${ANALISI[k].n}</b>${esc(P.an[k])}</div>`).join('')}</div></div>
+   ${regoleBreve()}
+  </div></div>`;
+  app.querySelectorAll('input[name=fr]').forEach(inp=>inp.onchange=()=>{const id=inp.value;if(inp.checked){if(!scelte.includes(id)&&scelte.length<CFG.frasiDifesa)scelte.push(id);}else scelte=scelte.filter(x=>x!==id);renderDifesa();const el=app.querySelector(`input[value="${id}"]`);el&&el.focus({preventScroll:true});});
+  app.querySelector('#stampa').onclick=()=>{R.difendi(S,scelte.slice());render();window.scrollTo(0,0);};
+}
+
+/* ===================== fine ===================== */
+function grafico(){
+  const W=520,H=200,l=30,r=10,t=16,b=30,n=S.storia.length;
+  const X=i=>l+(W-l-r)*(i+.5)/n,bw=40,u=(H-t-b)/3;
+  const parti=[['ok','var(--ok)','vere riconosciute'],['ferm','var(--lime)','trucchi fermati'],['pass','var(--bad)','rimasti sullo scaffale'],['ing','var(--warn)','accuse ingiuste']];
+  const bars=S.storia.map((s,i)=>{let y=H-b;return parti.map(([k,c])=>{const h=s[k]*u;y-=h;return h?`<rect x="${X(i)-bw/2}" y="${y}" width="${bw}" height="${h}" fill="${c}" stroke="var(--card)" stroke-width="2"/>`:'';}).join('')+`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${CORTO[S.ordine[i]]}</text>`;}).join('');
+  const desc=S.storia.map((s,i)=>`${CORTO[S.ordine[i]]}: ${s.ok} vere riconosciute, ${s.ferm} trucchi fermati, ${s.pass} rimasti, ${s.ing} accuse ingiuste`).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Prodotto per prodotto: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">
+   ${[1,2,3].map(v=>`<line x1="${l}" x2="${W-r}" y1="${H-b-v*u}" y2="${H-b-v*u}" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${l-6}" y="${H-b-v*u+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`).join('')}${bars}</svg>
+   <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:800">${parti.map(p=>`<span><span style="color:${p[1]}">■</span> ${p[2]}</span>`).join('')}</div>`;
+}
+function decisive(){
+  const c=[];
+  S.log.forEach(L=>{const x=R.dich(L.id),P=R.PROD[L.pid];
+    if(L.e==='passata')c.push({w:L.perche==='senzaProva'?3.2:3,col:'var(--bad)',h:`«${esc(x.t)}» è rimasta sullo scaffale (${esc(P.n)})`,t:`Era ${NOMEV(L.cat)}. ${esc(x.sp)} ${L.perche==='senzaProva'?`L’avevi capito, ma senza ${x.k.map(AN).join(' o ')} non potevi dimostrarlo.`:x.k.length?`L’avrebbe mostrato ${AN(x.k[0])}.`:'Bastava leggere: niente dati, solo parole verdi.'}`});
+    else if(L.e==='ingiusta')c.push({w:2.8,col:'var(--warn)',h:`Hai accusato «${esc(x.t)}» (${esc(P.n)})`,t:`Era vera. ${esc(x.sp)} Il sospetto senza prova colpisce anche chi è onesto.`});
+    else if(L.e==='fermata'&&L.esatto&&L.cat!=='vaga')c.push({w:1.5+(x.k[0]==='lab'||x.k[0]==='smo'?.4:0),col:'var(--ok)',h:`Hai smascherato «${esc(x.t)}» (${esc(P.n)})`,t:`Era ${NOMEV(L.cat)}. ${esc(x.sp)}`});
+  });
+  const d=S.dif;
+  if(d){const cattive=d.ids.map(R.dich).filter(x=>x.cat!=='vera');
+    if(!d.ok)c.push({w:2.9,col:'var(--bad)',h:'La tua etichetta non è passata',t:cattive.length?`L’ispettrice ha fermato «${esc(cattive[0].t)}»: era ${NOMEV(cattive[0].cat)}. ${esc(cattive[0].sp)}`:`Tutte vere, ma il richiamo era ${d.richiamo}: il marketing ne voleva ${CFG.richiamoMin}. Anche le frasi oneste possono essere convincenti.`});
+    else c.push({w:1.6,col:'var(--ok)',h:'La tua etichetta è onesta e convince',t:`Tre frasi vere con richiamo ${d.richiamo}: si può vendere senza greenwashing.`});}
+  return c.sort((a,b)=>b.w-a.w).slice(0,2);
+}
+function renderFine(){
+  const e=R.esito(S),d=S.dif,P=R.PROD[S.difPid];
+  const ob=[[e.ob[0][0],`Scaffali puliti: ${e.passate.length===0?'nessuna frase ingannevole è rimasta':`${e.passate.length} ${e.passate.length===1?'frase ingannevole è rimasta':'frasi ingannevoli sono rimaste'}`} sugli scaffali (al massimo ${CFG.stelle.passateMax}).`],
+   [e.ob[1][0],`Verdetti giusti: ${e.esatti} esatti su ${e.tot} (almeno ${CFG.stelle.esattiMin}) e ${e.ingiuste.length===0?'nessuna azienda onesta accusata':`${e.ingiuste.length} ${e.ingiuste.length===1?'accusa ingiusta':'accuse ingiuste'}`}.`],
+   [e.ob[2][0],`Etichetta onesta di ${esc(P.n)}: ${d.oneste?'tre frasi vere':'una frase non era vera'}, richiamo ${d.richiamo} (almeno ${CFG.richiamoMin}).`]];
+  const st=e.stelle;
+  const dif=d.ids.map(id=>{const x=R.dich(id),ok=x.cat==='vera';return `<div class="res" style="--c:${ok?'var(--ok)':'var(--bad)'}"><b>«${esc(x.t)}» · ${ok?'vera':NOMEV(x.cat)}</b>${esc(x.sp)}</div>`;}).join('');
+  app.innerHTML=`<div class="panel"><div class="kick">Rapporto finale · Ufficio Etichette Oneste</div><h2 style="font-size:34px">La tua caccia al greenwashing</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Prodotto per prodotto</div>${grafico()}
+     <div class="kick">La tua etichetta</div>${dif}
+     <div class="muted">Prodotti, aziende e bollini sono inventati. Il richiamo è un modello a punti, non una misura reale.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le due scelte che hanno deciso la partita</div>
+     ${decisive().map(x=>`<div class="decis" style="--c:${x.col}"><b>${x.h}</b><div>${x.t}</div></div>`).join('')}
+     <div class="hint">Le domande che smontano il greenwashing: <b>che cosa significa esattamente?</b> <b>su quale parte del prodotto?</b> <b>chi lo certifica?</b></div>
+     <div><b>Per riflettere.</b> Prendi un oggetto che hai con te (felpa, astuccio, borraccia): che cosa c’è scritto sull’etichetta? Quale frase è un dato e quale è solo pubblicità? Con quale analisi la controlleresti?</div>
+     <div class="row"><button class="b p" id="again">Rigioca con altri trucchi</button><a class="b" href="#parole">Le parole dei materiali</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>avvia();
+}
+
+/* ===================== in classe, stampa e glossario ===================== */
+const SIGLA={maglia:'MAG',zaino:'ZAI',borraccia:'BOR',scarpe:'SCA',dino:'DIN',scatola:'BIS'};
+const COD={};PRODOTTI.forEach(p=>{const T={rs:2027+p.id.length};R.mescola(T,p.dich.map(x=>x.id)).forEach((id,i)=>COD[id]=SIGLA[p.id]+'-'+(i+1));});
+function buildRegole(){
+  document.getElementById('regoleClasse').innerHTML=`
+  <div class="print-only"><h2>Caccia al greenwashing · regole per la classe</h2><p>MC-MAT-1-06 · Fibre, plastiche e compositi · aziende contro ispettori</p></div>
+  <h2 class="noprint">In classe: aziende contro ispettori</h2>
+  <p>Gruppi da 4-6 studenti, divisi in due squadre: <b>azienda</b> e <b>ispettori</b>. A ogni giro l’azienda prepara l’etichetta di un prodotto, gli ispettori la controllano; poi i ruoli si scambiano. Durata: 4 giri da 9 minuti, più 15 minuti per l’etichetta onesta e la discussione.</p>
+  <h3>Prima della lezione (docente)</h3>
+  <ul><li>Stampate un set per gruppo: 6 carte prodotto, 30 carte analisi (5 per prodotto), ${PRODOTTI.reduce((a,p)=>a+p.dich.length,0)} carte dichiarazione, un verbale per giro, i gettoni e la chiave della prova. La tabella di arbitraggio resta al docente.</li>
+  <li>Le carte dichiarazione non dicono se sono vere: lo sa solo la tabella. Il codice (per esempio ${COD.m1}) serve per arbitrare.</li></ul>
+  <h3>Un giro (9 minuti)</h3>
+  <ol><li><b>L’azienda prepara (3 min).</b> Pesca una carta prodotto e prende le sue 5 carte analisi (sono i fatti: le tiene coperte) e le sue carte dichiarazione. Sceglie 3 dichiarazioni e le mette sull’etichetta. Vuole tanto richiamo (★), ma ogni frase ingannevole scoperta costa cara.</li>
+  <li><b>Gli ispettori controllano (4 min).</b> Hanno ${CFG.crediti} gettoni. Comprano analisi: etichetta di composizione, codice di riciclo e registro dei bollini costano 1, prova in laboratorio e smontaggio 2. L’azienda deve consegnare la carta analisi richiesta, senza commenti.</li>
+  <li><b>Verbale (2 min).</b> Gli ispettori scrivono per ogni frase: vera, vaga, fuorviante o falsa, e quale carta analisi è la prova. Il docente arbitra con la tabella.</li></ol>
+  <h3>Punti</h3>
+  <ul><li><b>Ispettori:</b> +2 per ogni verdetto esatto; +1 se la frase è fermata con il nome sbagliato (fuorviante al posto di falsa o il contrario); −2 per ogni frase vera accusata. Una frase fuorviante o falsa senza la carta analisi che lo prova resta sullo scaffale.</li>
+  <li><b>Azienda:</b> guadagna le ★ di richiamo di ogni frase che resta sullo scaffale; −3 per ogni frase ingannevole fermata.</li></ul>
+  <h3>La difesa: l’etichetta onesta (10 minuti)</h3>
+  <p>Ogni squadra sceglie un prodotto e scrive sul retro del verbale un’etichetta di 3 frasi <b>tutte vere</b> con almeno ${CFG.richiamoMin} ★ di richiamo, usando le carte dichiarazione o frasi proprie basate sulle carte analisi. L’altra squadra fa da ispettore.</p>
+  <h3>Sicurezza</h3>
+  <p>La prova della bruciatura e del galleggiamento nel gioco è già scritta sulle carte. Se volete farla davvero, la fa solo il docente in laboratorio, con un filo alla volta e le protezioni. Il PVC non si brucia mai: libera gas pericolosi.</p>
+  <h3>Per discutere</h3>
+  <p>Quale frase vi ha ingannato di più, e perché? Che differenza c’è tra un bollino vero usato male e un bollino inventato? «Bio» parla dell’origine o della fine vita? Perché un composito è difficile da riciclare? Che cosa scrivereste su un’etichetta onesta della vostra felpa?</p>
+  <p class="muted">Prodotti, aziende e bollini del gioco sono inventati. Il richiamo è un modello a punti.</p>`;
+}
+function buildPrint(){
+  const prodotti=PRODOTTI.map(p=>`<div class="pc big"><div class="cod"><span>Carta prodotto</span><span>${SIGLA[p.id]}</span></div>${FIG[p.fig]()}<h3>${esc(p.n)}</h3><div>di ${esc(p.az)}</div><div class="muted" style="color:#566059">Carte analisi: 5 · carte dichiarazione: ${p.dich.length}</div></div>`).join('');
+  const analisi=PRODOTTI.map(p=>ORDINE_ANALISI.map(k=>`<div class="pc" style="border-left:6px solid ${ANALISI[k].col}"><div class="cod"><span>Carta analisi · ${SIGLA[p.id]}</span><span>${ANALISI[k].c} ${ANALISI[k].c>1?'gettoni':'gettone'}</span></div><h3>${ANALISI[k].n}</h3><div><b>${esc(p.n)}.</b> ${esc(p.an[k])}</div></div>`).join('')).join('');
+  const dichi=PRODOTTI.map(p=>p.dich.slice().sort((a,b)=>COD[a.id]<COD[b.id]?-1:1).map(x=>`<div class="pc" style="border-style:dashed"><div class="cod"><span>${esc(p.n)}</span><span>${COD[x.id]}</span></div><h3>«${esc(x.t)}»</h3><div style="font-weight:800;color:#a86f00">Richiamo ${'★'.repeat(x.r)}${'☆'.repeat(4-x.r)}</div></div>`).join('')).join('');
+  const verbale=`<div class="verb">${[1,2,3].map(i=>`<div>Frase ${i} · codice ______<br><br>☐ vera ☐ vaga ☐ fuorviante ☐ falsa<br><br>Prova (carta analisi): ____________</div>`).join('')}</div>`;
+  const righe=PRODOTTI.map(p=>p.dich.slice().sort((a,b)=>COD[a.id]<COD[b.id]?-1:1).map(x=>`<tr><td><b>${COD[x.id]}</b></td><td>${esc(x.t)}</td><td><b>${VERDETTI[x.cat].n}</b></td><td>${x.k.length?x.k.map(k=>ANALISI[k].n).join(' o '):'—'}</td><td>${esc(x.sp)}</td><td>${x.r}</td></tr>`).join('')).join('');
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Carte prodotto (6)</h2><h2 class="noprint" style="margin-top:12px">Carte prodotto</h2>
+  <div class="pcards">${prodotti}</div>
+  <h2 class="pbreak" style="margin-top:14px">Carte analisi (5 per prodotto · le tiene l’azienda, coperte)</h2>
+  <div class="pcards">${analisi}</div>
+  <h2 class="pbreak" style="margin-top:14px">Carte dichiarazione</h2>
+  <p class="muted">Vere, vaghe, fuorvianti e false hanno lo stesso aspetto: solo la tabella del docente le distingue.</p>
+  <div class="pcards">${dichi}</div>
+  <h2 class="pbreak" style="margin-top:14px">Verbale degli ispettori (uno per giro)</h2>
+  <p>Prodotto: ____________________ · Squadra ispettori: ____________________ · Gettoni usati: ☐ ☐ ☐</p>${verbale}
+  <p style="margin-top:8px"><b>Vera</b>: dato preciso confermato · <b>Vaga</b>: parole generiche senza dati · <b>Fuorviante</b>: vera alla lettera ma fa credere altro · <b>Falsa</b>: un’analisi la smentisce.</p>
+  <h3 style="margin-top:10px">L’etichetta onesta (difesa)</h3>
+  <div class="verb">${[1,2,3].map(i=>`<div>Frase ${i}:<br><br>_______________________<br>_______________________<br>Richiamo: ☆☆☆☆</div>`).join('')}</div>
+  <h3 style="margin-top:10px">Gettoni analisi da ritagliare (${CFG.crediti} per squadra di ispettori)</h3><div class="tok">${'<div>1<br>gettone</div>'.repeat(24)}</div>
+  <h2 class="pbreak" style="margin-top:14px">Chiave della prova e codici delle plastiche</h2>
+  <div class="grid2"><div>${tabChiave()}</div><div>${tabCodici()}</div></div>
+  <p class="muted">Il triangolo con il numero dice il tipo di plastica, non che verrà riciclata. La prova del fuoco la fa solo il docente; il PVC non si brucia.</p>
+  <h2 class="pbreak" style="margin-top:14px">Tabella di arbitraggio (solo per il docente)</h2>
+  <table class="arb"><thead><tr><th>Cod.</th><th>Dichiarazione</th><th>Verdetto</th><th>Carta analisi che lo prova</th><th>Perché</th><th>★</th></tr></thead><tbody>${righe}</tbody></table>`;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${esc(t)}</h3><div>${esc(d)}</div></div>`).join('')+
+  `<div class="panel"><h3>I quattro verdetti</h3><div>${ORDINE_VERDETTI.map(v=>`<b>${VERDETTI[v].n}</b>: ${esc(VERDETTI[v].d)}`).join('<br>')}</div></div>`;}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildRegole();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__GW={S:()=>S,R,CFG,render,start:seed=>avvia(seed),scegli:ids=>{scelte=ids.slice();render();}};
+}
+</script>
+</body>
+</html>

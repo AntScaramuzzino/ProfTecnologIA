@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · La fonderia (MC-MAT-1-05) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La fonderia</title>
+<meta name="claude:search" content="Gioco didattico sui metalli per la classe prima della scuola media (MC-MAT-1-05). Guidi una piccola industria metallurgica: scegli il metallo giusto per le proprietà che chiede il cliente (acciaio, ghisa, alluminio, rame), la lavorazione (colata, laminazione, trafilatura, stampaggio, forgiatura), costruisci le linee dal minerale o dal rottame e risparmi energia con il riciclo. Versione da soli e carte da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5efe8,#16120f);--ink:light-dark(#231a15,#f2ebe4);--soft:light-dark(#655a52,#b5aaa0);
+--band:light-dark(#2b1d17,#0e0a08);--bandink:#fff;--card:light-dark(#fff,#211a16);--line:light-dark(#e2d5c8,#3d322b);
+--acc:light-dark(#b93d0c,#ff8a4c);--accink:light-dark(#fff,#2a0e00);--fuso:#ffb020;--ferro:light-dark(#4f7290,#8db2cf);
+--ok:light-dark(#1c7d4c,#62d39a);--bad:light-dark(#b8322a,#ff8378);--late:light-dark(#8a6100,#ffcf5c);--sky:light-dark(#efe3d6,#1f1915);
+--m-ghisa:light-dark(#5b5f66,#a5abb3);--m-acciaio:light-dark(#3f6787,#86b3d6);--m-alluminio:light-dark(#6f8794,#c3d3db);--m-rame:light-dark(#a4532c,#f0a477)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:repeating-linear-gradient(-45deg,transparent 0 22px,rgba(255,138,76,.08) 22px 44px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--fuso)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible+span,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+button.s{min-height:36px;padding:4px 12px;font-size:14px}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.play{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:920px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.turni{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.turni div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.turni div.ok{background:color-mix(in srgb,var(--ok) 30%,var(--card));color:var(--ink)}
+.turni div.parziale{background:color-mix(in srgb,var(--late) 35%,var(--card));color:var(--ink)}
+.turni div.rifiutato,.turni div.niente{background:color-mix(in srgb,var(--bad) 30%,var(--card));color:var(--ink)}
+.turni div.cur{background:var(--acc);color:var(--accink)}
+.evento{border-radius:14px;padding:10px 14px;border:2px solid var(--fuso);background:color-mix(in srgb,var(--fuso) 14%,var(--card));display:grid;gap:4px}
+.evento.dopo{border-style:dashed;background:transparent}
+.offerte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.off.ripiego{grid-column:1/-1;border-style:dashed}
+@media(max-width:640px){.offerte{grid-template-columns:minmax(0,1fr)}}
+.off{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:8px;align-content:start;padding:14px;border-radius:18px;border:2px solid var(--line);background:var(--card)}
+.off:hover,.off:focus-visible{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.off h3{font-size:21px;display:flex;gap:10px;align-items:center}
+.off h3 svg,.cm h3 svg{width:44px;height:44px;flex:none;color:var(--ferro)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:4px;align-items:center;font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--ferro) 16%,var(--card));white-space:nowrap}
+.chip.pay{background:color-mix(in srgb,var(--fuso) 40%,var(--card))}
+.chip.req{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.off .go{justify-self:start;font-weight:800;color:var(--acc)}
+.hint{border-left:5px solid var(--fuso);padding:8px 12px;background:color-mix(in srgb,var(--fuso) 14%,var(--card));border-radius:0 12px 12px 0}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:8px 12px 12px;margin:0;display:grid;gap:8px}
+legend{font-weight:800;padding:0 6px}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{position:relative;cursor:pointer}
+.radios input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.radios label>span{display:grid;gap:0;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.25}
+.radios label>span small{font-weight:700;color:var(--soft);font-size:12.5px}
+.radios span i.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.radios input:checked+span{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.radios input:disabled+span{opacity:.5;cursor:default}
+.buy{display:grid;gap:2px;min-height:44px;padding:6px 12px;border-radius:12px;border:2px dashed var(--ferro);font:inherit;font-weight:800;font-size:14px;line-height:1.25;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.buy small{font-weight:700;color:var(--soft);font-size:12.5px}
+.buy:disabled{opacity:.5;cursor:default}
+.stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stepper b{font-family:"Baloo 2";font-size:24px;min-width:56px;text-align:center}
+.scene svg{width:100%;max-width:600px;margin:auto;height:auto;display:block;border-radius:16px;background:var(--sky)}
+table.calc{width:100%;border-collapse:collapse;font-size:15px}
+table.calc th,table.calc td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.calc th{font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.03em}
+table.calc td.v{font-weight:800;white-space:nowrap;text-align:right}
+table.calc tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+table.calc tr.si td.v{color:var(--ok)}table.calc tr.no td.v{color:var(--bad)}table.calc tr.lt td.v{color:var(--late)}
+.verdict{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:6px}
+.scheda{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.scheda div{border-radius:10px;padding:6px 8px;background:color-mix(in srgb,var(--mc) 12%,var(--card));font-size:13px;line-height:1.3}
+.scheda b{display:block;font-size:16px;font-family:"Baloo 2"}
+.reqs{display:grid;gap:6px}
+.reqs div{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start}
+.reqs .y{color:var(--ok);font-weight:800}.reqs .n{color:var(--bad);font-weight:800}
+.mag{display:grid;gap:6px}
+.mag div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.mag svg{width:34px;height:34px;color:var(--ferro)}
+.mag .no{opacity:.72}
+.rot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.rot div{border-radius:12px;padding:6px 4px;background:color-mix(in srgb,var(--mc,var(--ferro)) 14%,var(--card));font-size:12.5px;font-weight:700;line-height:1.2}
+.rot b{display:block;font-family:"Baloo 2";font-size:22px}
+details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+table.mt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}@media(max-width:520px){table.mt{font-size:12px}table.mt th,table.mt td{padding:3px}}
+table.mt th,table.mt td{border-bottom:1px solid var(--line);padding:4px 5px;text-align:left}
+.stars{color:var(--fuso);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--fuso);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:840px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss .ico{width:64px;color:var(--ferro)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:520px){table.calc{font-size:14px}.rot b{font-size:19px}}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cm{border:2px solid var(--c,#b93d0c);border-radius:14px;padding:10px;display:grid;gap:5px;align-content:start;break-inside:avoid;background:#fff;color:#231a15;font-size:12.5px;line-height:1.35}
+.cm h3{font-size:17px;display:flex;gap:8px;align-items:center}.cm h3 svg{width:36px;height:36px;color:#3f6787}
+.cm .big{font-family:"Baloo 2";font-size:19px;font-weight:800}
+.cm .chip{background:#eef2f4;font-size:11.5px}.cm .chip.pay{background:#ffe3a3}.cm .chip.req{background:#fbdccc}
+table.pt{width:100%;border-collapse:collapse;font-size:12px;background:#fff;color:#231a15}
+table.pt th,table.pt td{border:1px solid #a89b90;padding:4px 5px;text-align:left;vertical-align:top}
+table.pt th{background:#f3ece4}
+table.pt.vuota{table-layout:fixed;font-size:10.5px}table.pt.vuota td{height:50px}table.pt.vuota th:first-child{width:24px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:#fff;color:#231a15;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#e2d5c8;background:#fff;color:#231a15;break-inside:avoid}
+ .prose{max-width:none}
+ .gloss .ico{width:44px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>La <span>fonderia</span></h1>
+    <div class="sub">MC-MAT-1-05 · I metalli: proprietà, lavorazione e riciclo · il metallo giusto, al costo giusto</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#parole" id="t-parole">I metalli</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+<section id="classe" hidden><div class="prose" id="regoleclasse"></div></section>
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte da stampare</h2><p>Carte ordine, schede dei metalli, carte impianto e lavorazione, la plancia della fabbrica e, per il docente, la tabella di arbitraggio. Si stampano in A4 da questa pagina o dal PDF.</p></div>
+  <div id="printcards"></div>
+</section>
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>I metalli</h2><p>I quattro metalli del gioco, le cinque lavorazioni e il riciclo.</p></div>
+  <h2 class="print-only pbreak">I metalli, le lavorazioni, il riciclo</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   La fonderia · dati e regole del gioco (MC-MAT-1-05 I metalli: proprietà, lavorazione e riciclo).
+   Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
+   Le stesse funzioni (nuovaPartita, inizioTurno, calcola, esegui, compra, stelle) le usa bilanciamento.js.
+   Dati dei metalli presi dalla scheda della MC (densità, resistenza, conducibilità, costo relativo, magnetismo, ruggine).
+   Energia: MODELLO A PUNTEGGIO in «unità di energia» per tonnellata. Dalla MC vengono solo i rapporti:
+   acciaio da rottame circa il 30 % dell'altoforno (10 → 3), alluminio rifuso 1/20 di quello dalla bauxite (40 → 2).
+   Per il rame la MC non dà un numero: nel gioco la rifusione costa «molta meno» energia (15 → 3, valore di gioco).
+   Monete, prezzi e capacità sono valori di gioco. */
+const CFG = {
+  turni: 8,                     // ordini da evadere, uno al mese
+  cassaIniziale: 120,           // monete
+  prezzoEnergia: 1,             // monete per unità di energia
+  prezzoEnergiaAlto: 2,         // nei mesi dell'energia cara
+  capacita: 3,                  // tonnellate al mese per ogni reparto di lavorazione
+  capacitaPotenziata: 6,
+  prezzoPotenziamento: 40,
+  rottamiIniziali: {fe: 2, al: 0, cu: 0, misti: 0},
+  raccoltaMese: 2,              // t di rottami misti al mese con il contratto di raccolta differenziata
+  // ogni mese: un ordine da ghisa o acciaio (livello a sinistra) e uno da alluminio o rame (livello a destra), in ordine casuale
+  livelliTurno: [[1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 4]],
+  primoTurno: ['tombini', 'recinzione'],
+  sogliaRipiego: 60,            // sotto questa cassa compare anche il lavoro di ripiego (getti di ghisa, sempre fattibile)
+  stelle: {giusti: 7, nonFerro: 3, energia: 150, cassa: 420}
+};
+/* I quattro metalli del gioco. Numeri dalla MC (tabelle «Leggero, forte o economico?» e «Confronto le proprietà»). */
+const METALLI = {
+  ghisa:     {n: 'Ghisa', col: '#5b5f66', densita: 7.2, resistenza: 180, condE: 1, condT: null, calamita: true, ruggine: true, costo: null,
+              d: 'Ferro con il 2-4,5 % di carbonio, esce dall’altoforno. Dura, regge bene la compressione, fluida da fusa: perfetta per la colata. Ma è fragile: si spezza di colpo, senza piegarsi.',
+              lav: ['colata'], linea: 'ferro', rottame: null},
+  acciaio:   {n: 'Acciaio', col: '#4f7290', densita: 7.8, resistenza: 400, condE: 10, condT: 50, calamita: true, ruggine: true, costo: 0.7,
+              d: 'Ferro con pochissimo carbonio. Forte, si piega prima di rompersi, economico. Pesante, arrugginisce se non è protetto; la calamita lo attira.',
+              lav: ['colata', 'laminazione', 'trafilatura', 'stampaggio', 'forgiatura'], linea: 'ferro', rottame: 'fe'},
+  alluminio: {n: 'Alluminio', col: '#8fa3ad', densita: 2.7, resistenza: 90, condE: 37, condT: 237, calamita: false, ruggine: false, costo: 1.8,
+              d: 'Leggero: pesa un terzo dell’acciaio. Non arrugginisce (lo protegge un velo di ossido), conduce bene, si lamina in fogli sottilissimi. Dalla bauxite serve tantissima elettricità.',
+              lav: ['colata', 'laminazione', 'trafilatura', 'stampaggio', 'forgiatura'], linea: 'alluminio', rottame: 'al'},
+  rame:      {n: 'Rame', col: '#b8643a', densita: 8.9, resistenza: 210, condE: 58, condT: 385, calamita: false, ruggine: false, costo: 8.5,
+              d: 'Il miglior conduttore che possiamo permetterci. Si tira in fili sottilissimi, non arrugginisce (fa la patina verde). Pesante e caro.',
+              lav: ['colata', 'laminazione', 'trafilatura', 'stampaggio', 'forgiatura'], linea: 'rame', rottame: 'cu'}
+};
+const ORDINE_METALLI = ['ghisa', 'acciaio', 'alluminio', 'rame'];
+/* Requisiti degli ordini: per ogni metallo se va bene e perché (testi dalla MC). */
+const REQ = {
+  duro: {n: 'Duro e robusto', breve: 'duro', d: 'Deve reggere il peso dei camion senza ammaccarsi.',
+    ok: {ghisa: 'la ghisa è dura e regge benissimo la compressione', acciaio: 'l’acciaio regge il peso senza ammaccarsi'},
+    no: {alluminio: 'l’alluminio puro è tenero: 90 MPa contro i 400 dell’acciaio', rame: 'il rame è più tenero dell’acciaio (210 MPa contro 400)'}},
+  economico: {n: 'Economico', breve: 'economico', d: 'Ne servono tante tonnellate: deve costare poco.',
+    ok: {ghisa: 'la ghisa è il metallo che costa meno', acciaio: 'l’acciaio costa circa 0,7 € al kg'},
+    no: {alluminio: 'l’alluminio costa più del doppio dell’acciaio (1,8 contro 0,7 € al kg)', rame: 'il rame costa 12 volte l’acciaio (8,5 contro 0,7 € al kg)'}},
+  forte: {n: 'Forte e tenace', breve: 'forte', d: 'Deve reggere grandi sforzi e piegarsi prima di rompersi, mai spezzarsi di colpo.',
+    ok: {acciaio: 'l’acciaio regge 400 MPa e si deforma prima di rompersi'},
+    no: {ghisa: 'la ghisa è fragile: si spezza di colpo, senza dare segnali', alluminio: 'l’alluminio puro regge solo 90 MPa: è troppo tenero', rame: 'il rame regge 210 MPa, la metà dell’acciaio, e costa molto di più'}},
+  leggero: {n: 'Leggero', breve: 'leggero', d: 'Ogni chilo in più è un problema: deve pesare poco.',
+    ok: {alluminio: 'l’alluminio ha densità 2,7 g/cm³: un terzo dell’acciaio'},
+    no: {ghisa: 'la ghisa pesa 7,2 g/cm³', acciaio: 'l’acciaio pesa 7,8 g/cm³, quasi tre volte l’alluminio', rame: 'il rame è il più pesante dei quattro: 8,9 g/cm³'}},
+  nonRuggine: {n: 'Non arrugginisce', breve: 'niente ruggine', d: 'Starà all’aperto o a contatto con l’acqua: non deve arrugginire.',
+    ok: {alluminio: 'l’alluminio si copre di un velo di ossido che lo protegge', rame: 'il rame non arrugginisce: fa la patina verde, che lo protegge'},
+    no: {ghisa: 'la ghisa contiene ferro: con acqua e ossigeno arrugginisce', acciaio: 'l’acciaio comune arrugginisce, e la ruggine porosa lo consuma fino in fondo'}},
+  condMax: {n: 'Conduce benissimo la corrente', breve: 'il miglior conduttore', d: 'Fili sottili dentro i muri o nei motori: serve il conduttore migliore.',
+    ok: {rame: 'il rame conduce 58 MS/m: il migliore dopo l’argento'},
+    no: {alluminio: 'l’alluminio conduce 37 MS/m, circa il 60 % del rame: a parità di filo scalda di più', acciaio: 'l’acciaio conduce 10 MS/m, sei volte meno del rame', ghisa: 'la ghisa conduce pochissimo: 1 MS/m'}},
+  conduce: {n: 'Conduce la corrente', breve: 'conduce', d: 'Deve portare la corrente elettrica.',
+    ok: {rame: 'il rame conduce 58 MS/m', alluminio: 'l’alluminio conduce 37 MS/m: bene'},
+    no: {acciaio: 'l’acciaio conduce 10 MS/m: troppo poco per un cavo', ghisa: 'la ghisa conduce pochissimo: 1 MS/m'}},
+  caldo: {n: 'Si scalda in fretta', breve: 'conduce il calore', d: 'Il calore del fornello deve passare in fretta e in modo uniforme.',
+    ok: {alluminio: 'l’alluminio conduce il calore quasi 5 volte più dell’acciaio (237 contro 50)', rame: 'il rame è il miglior conduttore di calore (385)'},
+    no: {acciaio: 'l’acciaio conduce poco il calore: 50, contro i 237 dell’alluminio', ghisa: 'la ghisa è fragile e pesante per una pentola che si stampa da una lamiera'}},
+  magnetico: {n: 'Attratto dalla calamita', breve: 'magnetico', d: 'Dentro un motore elettrico: deve essere attratto dalla calamita (ferromagnetico).',
+    ok: {acciaio: 'l’acciaio contiene ferro: è ferromagnetico', ghisa: 'la ghisa contiene ferro: è ferromagnetica'},
+    no: {alluminio: 'l’alluminio non è attratto dalla calamita', rame: 'il rame non è attratto dalla calamita'}},
+  nonMagnetico: {n: 'Non attratto dalla calamita', breve: 'non magnetico', d: 'Sta vicino all’ago di una bussola: non deve disturbarlo.',
+    ok: {alluminio: 'l’alluminio non è attratto dalla calamita', rame: 'il rame non è attratto dalla calamita'},
+    no: {acciaio: 'l’acciaio contiene ferro: la calamita lo attira e devia l’ago', ghisa: 'la ghisa contiene ferro: la calamita la attira e devia l’ago'}}
+};
+/* Lavorazioni: reparti che danno la forma al metallo. prezzo 0 = già in fabbrica. */
+const LAV = {
+  colata:      {n: 'Fusione e colata', ic: 'colata', prezzo: 0, energia: 1, forma: 'getti pieni e forme complicate',
+                d: 'Il metallo fuso si versa in uno stampo e, raffreddandosi, ne prende la forma. Tombini, basamenti, campane.'},
+  laminazione: {n: 'Laminazione', ic: 'laminazione', prezzo: 60, energia: 1, forma: 'lamiere, fogli, travi, rotaie',
+                d: 'Il metallo passa tra coppie di rulli che lo schiacciano: lamiere, fogli sottilissimi, nastri; con rulli sagomati travi e rotaie.'},
+  trafilatura: {n: 'Trafilatura', ic: 'trafilatura', prezzo: 50, energia: 1, forma: 'fili, cavi, tondini',
+                d: 'Il metallo è tirato attraverso fori sempre più piccoli (le filiere) e diventa un filo. Cavi elettrici, filo di ferro.'},
+  stampaggio:  {n: 'Stampaggio', ic: 'stampaggio', prezzo: 50, energia: 2, forma: 'lattine, pentole, portiere', serve: 'laminazione',
+                d: 'Una pressa schiaccia una lamiera dentro uno stampo e la piega a forma cava. Parte da una lamiera: serve anche il laminatoio.'},
+  forgiatura:  {n: 'Forgiatura', ic: 'forgiatura', prezzo: 50, energia: 2, forma: 'pezzi pieni robustissimi',
+                d: 'Il metallo caldo, ma solido, viene battuto con il maglio o schiacciato dalla pressa. Chiavi, ganci, alberi: i pezzi più resistenti.'}
+};
+const ORDINE_LAV = ['colata', 'laminazione', 'trafilatura', 'stampaggio', 'forgiatura'];
+/* Impianti che fanno il metallo: dal minerale (primari) o dal rottame (riciclo). energia per tonnellata di metallo. */
+const IMPIANTI = {
+  ferro:     {n: 'Altoforno e acciaieria', ic: 'altoforno', prezzo: 0, tipo: 'minerale', metalli: ['ghisa', 'acciaio'],
+              minerale: 'ematite', perT: '1,4 t di ematite', d: 'Minerale di ferro (ematite), coke e calcare nell’altoforno: esce la ghisa. In acciaieria si toglie quasi tutto il carbonio: acciaio.'},
+  alluminio: {n: 'Raffineria ed elettrolisi', ic: 'elettrolisi', prezzo: 120, tipo: 'minerale', metalli: ['alluminio'],
+              minerale: 'bauxite', perT: '4-5 t di bauxite', d: 'Dalla bauxite si ricava l’allumina; con l’elettrolisi, cioè tantissima corrente elettrica, l’allumina diventa alluminio.'},
+  rame:      {n: 'Fonderia del rame', ic: 'rame', prezzo: 100, tipo: 'minerale', metalli: ['rame'],
+              minerale: 'calcopirite', perT: '3,3 t di calcopirite', d: 'La calcopirite contiene circa il 30 % di rame: si fonde, si separano le scorie e si purifica il rame.'},
+  arco:      {n: 'Forno elettrico ad arco', ic: 'arco', prezzo: 70, tipo: 'rottame', metalli: ['acciaio'],
+              d: 'Fonde i rottami di ferro e acciaio con un arco elettrico e ne fa acciaio nuovo, con circa il 30 % dell’energia dell’altoforno.'},
+  rifusione: {n: 'Forno di rifusione', ic: 'rifusione', prezzo: 60, tipo: 'rottame', metalli: ['alluminio', 'rame'],
+              d: 'Rifonde i rottami di alluminio e di rame. L’alluminio rifuso richiede un ventesimo dell’energia della bauxite; anche il rame molta meno.'},
+  separatore:{n: 'Separatore magnetico', ic: 'calamita', prezzo: 30, tipo: 'servizio',
+              d: 'Un nastro con una grande calamita: tira su i rottami di ferro e acciaio e lascia passare l’alluminio. I rottami misti diventano utilizzabili.'},
+  raccolta:  {n: 'Contratto di raccolta', ic: 'raccolta', prezzo: 40, tipo: 'servizio',
+              d: 'Con il comune: ogni mese arrivano 2 t di metalli della raccolta differenziata (lattine, barattoli, scatolette), misti.'}
+};
+const NEGOZIO_IMP = ['alluminio', 'rame', 'arco', 'rifusione', 'separatore', 'raccolta'];
+/* Energia per tonnellata (unità di gioco) e costo del minerale (monete per tonnellata di metallo). */
+const ENERGIA = {
+  ghisa:     {minerale: 7,  rottame: null, costoMinerale: 3},
+  acciaio:   {minerale: 10, rottame: 3,    costoMinerale: 3},
+  alluminio: {minerale: 40, rottame: 2,    costoMinerale: 6},
+  rame:      {minerale: 15, rottame: 3,    costoMinerale: 8}
+};
+const ROTTAMI = {fe: 'ferro e acciaio', al: 'alluminio', cu: 'rame', misti: 'misti da separare'};
+/* Ordini dei clienti: lav = lavorazione giusta, t = tonnellate, deve = requisiti, paga in monete. Il metallo non è scritto: si deduce. */
+const ORDINI = [
+  {id: 'ripiego',    liv: 0, ic: 'basamento',t: 2, lav: 'colata',      deve: ['duro', 'economico'],     paga: 45,  n: 'Lavoro di ripiego: getti per un’altra fonderia', d: 'Pagano poco, ma si fa con quello che hai già. Contrappesi pesanti e massicci.'},
+  {id: 'tombini',    liv: 1, ic: 'tombino',  t: 2, lav: 'colata',      deve: ['duro', 'economico'],     paga: 60,  n: 'Tombini per la strada nuova', d: 'Venti chiusini da mettere sulla strada: ci passeranno sopra i camion.'},
+  {id: 'recinzione', liv: 1, ic: 'filo',     t: 2, lav: 'trafilatura', deve: ['forte', 'economico'],    paga: 64,  n: 'Filo per le recinzioni', d: 'Chilometri di filo per i campi: deve tenere tesa la rete senza spezzarsi.'},
+  {id: 'tettoia',    liv: 1, ic: 'trave',    t: 2, lav: 'laminazione', deve: ['forte', 'economico'],    paga: 70,  n: 'Travi per una tettoia', d: 'Le travi a doppia T della tettoia del mercato.'},
+  {id: 'basamento',  liv: 1, ic: 'basamento',t: 2, lav: 'colata',      deve: ['duro', 'economico'],     paga: 58,  n: 'Basamento di una pressa', d: 'Un blocco pesante e massiccio su cui poggia una macchina: deve stare fermo e reggere.'},
+  {id: 'chiodi',     liv: 1, ic: 'filo',     t: 2, lav: 'trafilatura', deve: ['forte', 'economico'],    paga: 62,  n: 'Filo per fare chiodi', d: 'Il chiodificio taglia e batte il filo: lo vuole robusto e a buon prezzo.'},
+  {id: 'pesi',       liv: 2, ic: 'peso',     t: 3, lav: 'colata',      deve: ['duro', 'economico'],     paga: 95,  n: 'Pesi per la palestra', d: 'Dischi pesanti e massicci: cadono a terra cento volte al giorno.'},
+  {id: 'lattine',    liv: 2, ic: 'lattina',  t: 3, lav: 'stampaggio',  deve: ['leggero', 'nonRuggine'], paga: 170, n: 'Lattine per l’acqua frizzante', d: 'Migliaia di lattine: leggere da trasportare e senza ruggine a contatto con la bibita.'},
+  {id: 'cavocasa',   liv: 2, ic: 'cavo',     t: 3, lav: 'trafilatura', deve: ['condMax'],               paga: 130, n: 'Cavi per l’impianto di casa', d: 'I fili che corrono nei muri di un quartiere nuovo.'},
+  {id: 'chiavi',     liv: 2, ic: 'chiave',   t: 3, lav: 'forgiatura',  deve: ['forte', 'economico'],    paga: 105, n: 'Chiavi inglesi', d: 'Attrezzi per le officine: non si devono mai spezzare quando si stringe un bullone.'},
+  {id: 'pentole',    liv: 2, ic: 'pentola',  t: 3, lav: 'stampaggio',  deve: ['leggero', 'caldo'],      paga: 165, n: 'Pentole leggere', d: 'Per le cucine dei rifugi in montagna: da portare a spalla e che si scaldino in fretta.'},
+  {id: 'lamierini',  liv: 2, ic: 'lamiera',  t: 3, lav: 'laminazione', deve: ['magnetico', 'economico'],paga: 100, n: 'Lamierini per motori elettrici', d: 'Fogli sottili da impilare dentro i motori: la calamita li deve attirare.'},
+  {id: 'bussole',    liv: 2, ic: 'bussola',  t: 3, lav: 'colata',      deve: ['nonMagnetico', 'nonRuggine'], paga: 140, n: 'Casse per bussole', d: 'Il guscio delle bussole da escursione: sta attaccato all’ago magnetico e prende la pioggia.'},
+  {id: 'cavoat',     liv: 3, ic: 'traliccio',t: 4, lav: 'trafilatura', deve: ['conduce', 'leggero'],    paga: 230, n: 'Cavi dell’alta tensione', d: 'Cavi appesi tra un traliccio e l’altro, per chilometri: ogni chilo in più tira giù i tralicci.'},
+  {id: 'portiere',   liv: 3, ic: 'auto',     t: 4, lav: 'stampaggio',  deve: ['forte', 'economico'],    paga: 150, n: 'Portiere delle auto', d: 'Lamiere piegate in forma: in un urto devono deformarsi, non spezzarsi.'},
+  {id: 'bobine',     liv: 3, ic: 'bobina',   t: 4, lav: 'trafilatura', deve: ['condMax'],               paga: 180, n: 'Filo per le bobine dei motori', d: 'Avvolgimenti dei motori elettrici: filo sottile, il miglior conduttore.'},
+  {id: 'ganci',      liv: 3, ic: 'gancio',   t: 4, lav: 'forgiatura',  deve: ['forte'],                 paga: 140, n: 'Ganci per le gru', d: 'Reggono tonnellate sospese sopra le persone: i pezzi più robusti che ci siano.'},
+  {id: 'rotaie',     liv: 3, ic: 'rotaia',   t: 4, lav: 'laminazione', deve: ['forte', 'economico'],    paga: 140, n: 'Rotaie del tram', d: 'Chilometri di binari: forti, tenaci e senza spendere troppo.'},
+  {id: 'tetto',      liv: 3, ic: 'tetto',    t: 4, lav: 'laminazione', deve: ['nonRuggine', 'leggero'], paga: 220, n: 'Lastre per il tetto dello stadio', d: 'Una copertura enorme, sotto la pioggia per decenni, appoggiata su una struttura sottile.'},
+  {id: 'capannone',  liv: 4, ic: 'trave',    t: 6, lav: 'laminazione', deve: ['forte', 'economico'],    paga: 200, n: 'Travi per un capannone', d: 'Lo scheletro di un capannone industriale.'},
+  {id: 'navi',       liv: 4, ic: 'lamiera',  t: 6, lav: 'laminazione', deve: ['forte', 'economico'],    paga: 210, n: 'Lamiere per le navi', d: 'Lastre grosse per lo scafo di un traghetto: in mare verranno verniciate.'},
+  {id: 'lattine2',   liv: 4, ic: 'lattina',  t: 6, lav: 'stampaggio',  deve: ['leggero', 'nonRuggine'], paga: 330, n: 'Lattine per il succo', d: 'Il più grande ordine di lattine dell’anno.'},
+  {id: 'fogli',      liv: 4, ic: 'foglio',   t: 5, lav: 'laminazione', deve: ['leggero', 'nonRuggine'], paga: 280, n: 'Fogli sottili per alimenti', d: 'Rotoli di foglio sottilissimo per incartare i cibi.'},
+  {id: 'ospedale',   liv: 4, ic: 'cavo',     t: 5, lav: 'trafilatura', deve: ['condMax'],               paga: 240, n: 'Cavi per il nuovo ospedale', d: 'Tutto l’impianto elettrico dell’ospedale.'},
+  {id: 'alberi',     liv: 4, ic: 'albero',   t: 5, lav: 'forgiatura',  deve: ['forte'],                 paga: 185, n: 'Alberi per le pale eoliche', d: 'L’asse che gira dentro ogni pala eolica: forze enormi, per vent’anni.'},
+  {id: 'linea',      liv: 4, ic: 'traliccio',t: 6, lav: 'trafilatura', deve: ['conduce', 'leggero'],    paga: 340, n: 'Cavi per la nuova linea elettrica', d: 'Una linea ad alta tensione tra due valli.'}
+];
+const ORD = {}; ORDINI.forEach(o => ORD[o.id] = o);
+/* Imprevisti annunciati un mese prima. turno = indice del mese (0 = primo). */
+const EVENTI = [
+  {turno: 2, id: 'lattine',  n: 'Campagna di raccolta delle lattine', d: 'Scuole e quartieri raccolgono lattine e barattoli: arrivano 4 t di rottami misti (alluminio e acciaio insieme).', rott: {misti: 4}},
+  {turno: 4, id: 'energia',  n: 'Energia cara', d: 'Per due mesi l’energia costa il doppio: 2 monete per unità.', energia: 2, durata: 2},
+  {turno: 6, id: 'demolizione', n: 'Demolizione di una vecchia fabbrica', d: 'Dallo smontaggio arrivano 3 t di rottami di acciaio e 2 t di cavi di rame.', rott: {fe: 3, cu: 2}}
+];
+
+function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mescola(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/** Prepara una partita: per ogni mese due ordini, uno per ciascun livello di CFG.livelliTurno. */
+function nuovaPartita(seed) {
+  const r = rngFrom(seed), usati = new Set(CFG.primoTurno), turni = [CFG.primoTurno.slice()];
+  const pesca = (l, ferro) => { const o = mescola(ORDINI.filter(x => x.liv === l && !usati.has(x.id) && ferroso(x) === ferro), r)[0]; usati.add(o.id); return o.id; };
+  for (let t = 1; t < CFG.turni; t++) {
+    const [lf, ln] = CFG.livelliTurno[t], coppia = [pesca(lf, true), pesca(ln, false)];
+    turni.push(r() < 0.5 ? coppia : coppia.reverse());
+  }
+  const S = {seed, turno: 0, cassa: CFG.cassaIniziale, ho: ['ferro', 'colata'], pot: [], rott: {...CFG.rottamiIniziali},
+    turni, log: [], storia: [CFG.cassaIniziale], acquisti: [], risparmio: 0, avvisi: [], iniziato: -1};
+  inizioTurno(S);
+  return S;
+}
+/** Gli ordini offerti questo mese: i due pescati, più il lavoro di ripiego se la cassa è bassa. */
+function offerte(S) { const o = S.turni[S.turno].slice(); if (S.cassa < CFG.sogliaRipiego) o.push('ripiego'); return o; }
+/** Un ordine si fa con ghisa o acciaio (true) oppure con alluminio o rame (false). */
+const ferroso = o => metalliGiusti(o).some(m => m === 'ghisa' || m === 'acciaio');
+/** Evento del mese t, se c'è. */
+const eventoDi = t => EVENTI.find(e => e.turno === t) || null;
+/** Prezzo dell'energia nel mese t. */
+function prezzoEnergia(t) {
+  const e = EVENTI.find(x => x.energia && t >= x.turno && t < x.turno + (x.durata || 1));
+  return e ? CFG.prezzoEnergiaAlto : CFG.prezzoEnergia;
+}
+/** Separatore: la calamita divide i rottami misti, metà ferrosi e metà alluminio (modello). */
+function separa(S) {
+  if (!S.ho.includes('separatore') || !S.rott.misti) return 0;
+  const m = S.rott.misti, fe = Math.floor(m / 2);
+  S.rott.fe += fe; S.rott.al += m - fe; S.rott.misti = 0;
+  return m;
+}
+/** Inizio del mese: arrivano i rottami della raccolta e dell'evento, il separatore li divide. Una sola volta per mese. */
+function inizioTurno(S) {
+  if (S.iniziato === S.turno || S.turno >= CFG.turni) return [];
+  S.iniziato = S.turno;
+  const av = [];
+  if (S.ho.includes('raccolta') && S.turno > 0) { S.rott.misti += CFG.raccoltaMese; av.push({k: 'raccolta', t: CFG.raccoltaMese}); }
+  const e = eventoDi(S.turno);
+  if (e && e.rott) for (const k in e.rott) S.rott[k] += e.rott[k];
+  const sep = separa(S);
+  if (sep) av.push({k: 'separatore', t: sep});
+  S.avvisi = av;
+  return av;
+}
+const capacita = (S, lav) => S.pot.includes(lav) ? CFG.capacitaPotenziata : CFG.capacita;
+/** Lavorazioni utilizzabili: possedute, e per lo stampaggio anche il laminatoio. */
+const lavPronta = (S, lav) => S.ho.includes(lav) && (!LAV[lav].serve || S.ho.includes(LAV[lav].serve));
+/** Il metallo va bene per l'ordine? Restituisce i requisiti con esito e motivo. */
+function giudicaMetallo(o, m) {
+  const det = o.deve.map(k => ({k, ok: !!REQ[k].ok[m], perche: REQ[k].ok[m] || REQ[k].no[m]}));
+  return {ok: det.every(x => x.ok), det};
+}
+/** Metalli che soddisfano l'ordine (per i consigli e l'arbitraggio). */
+const metalliGiusti = o => ORDINE_METALLI.filter(m => giudicaMetallo(o, m).ok && METALLI[m].lav.includes(o.lav));
+/** Quanto rottame di un metallo è disponibile (serve il forno giusto). */
+function rottameUsabile(S, m) {
+  const k = METALLI[m].rottame;
+  if (!k) return 0;
+  const forno = m === 'acciaio' ? 'arco' : 'rifusione';
+  return S.ho.includes(forno) ? S.rott[k] : 0;
+}
+/**
+ * Calcola la produzione per un ordine.
+ * scelta: {metallo, lav, rottame: tonnellate dal rottame richieste}
+ * Restituisce quantità, energia, costi, esito e i motivi. Non cambia lo stato.
+ */
+function calcola(S, id, scelta) {
+  const o = ORD[id], m = scelta.metallo, lav = scelta.lav, M = METALLI[m], E = ENERGIA[m];
+  const out = {id, metallo: m, lav, prezzo: prezzoEnergia(S.turno), t: o.t};
+  out.lavOk = lavPronta(S, lav);
+  out.lavMetallo = M.lav.includes(lav);
+  out.cap = out.lavOk ? capacita(S, lav) : 0;
+  const q = Math.min(o.t, out.cap);
+  out.rotMax = rottameUsabile(S, m);
+  out.rot = Math.max(0, Math.min(scelta.rottame || 0, out.rotMax, q));
+  out.primOk = S.ho.includes(M.linea);
+  out.prim = out.primOk ? q - out.rot : 0;
+  out.fatte = out.lavMetallo ? out.rot + out.prim : 0;
+  if (!out.lavMetallo) { out.rot = 0; out.prim = 0; }
+  out.eMetallo = out.prim * E.minerale + out.rot * (E.rottame || 0);
+  out.eLav = out.fatte * LAV[lav].energia;
+  out.energia = out.eMetallo + out.eLav;
+  out.costoEnergia = out.energia * out.prezzo;
+  out.costoMinerale = out.prim * E.costoMinerale;
+  out.costo = out.costoEnergia + out.costoMinerale;
+  out.risparmio = out.rot * (E.minerale - (E.rottame || 0));
+  out.giudizio = giudicaMetallo(o, m);
+  out.formaOk = lav === o.lav;
+  out.accettato = out.giudizio.ok && out.formaOk && out.fatte > 0;
+  out.incasso = out.accettato ? Math.round(o.paga * out.fatte / o.t) : 0;
+  out.intero = out.accettato && out.fatte >= o.t;
+  out.esito = !out.fatte ? 'niente' : !out.accettato ? 'rifiutato' : out.intero ? 'ok' : 'parziale';
+  return out;
+}
+/** Compra un impianto, una lavorazione o il potenziamento di una lavorazione (chiave 'pot:<lav>'). */
+function prezzoDi(k) { return k.startsWith('pot:') ? CFG.prezzoPotenziamento : (IMPIANTI[k] || LAV[k]).prezzo; }
+function compra(S, k) {
+  const p = prezzoDi(k);
+  if (S.cassa < p) return false;
+  if (k.startsWith('pot:')) { const l = k.slice(4); if (!S.ho.includes(l) || S.pot.includes(l)) return false; S.pot.push(l); }
+  else { if (S.ho.includes(k)) return false; S.ho.push(k); }
+  S.cassa -= p; S.acquisti.push({k, turno: S.turno, prezzo: p});
+  if (k === 'separatore') separa(S);
+  return true;
+}
+/** Produce e consegna l'ordine scelto. Un prodotto rifiutato torna in magazzino come rottame (il metallo si ricicla). */
+function esegui(S, id, scelta) {
+  const r = calcola(S, id, scelta), m = METALLI[scelta.metallo];
+  S.cassa += r.incasso - r.costo;
+  S.risparmio += r.risparmio;
+  if (r.rot) S.rott[m.rottame] -= r.rot;
+  if (r.esito === 'rifiutato' && m.rottame) S.rott[m.rottame] += r.fatte;
+  if (r.esito === 'rifiutato' && scelta.metallo === 'ghisa') S.rott.fe += r.fatte;
+  const alt = offerte(S).find(x => x !== id);
+  const L = {turno: S.turno, id, alt, scelta: {...scelta}, r, cassa: S.cassa};
+  S.log.push(L); S.storia.push(S.cassa); S.turno++;
+  inizioTurno(S);
+  return L;
+}
+/** Tre obiettivi di fine partita. */
+function stelle(S) {
+  const acc = S.log.filter(L => L.r.accettato), giusti = acc.length;
+  const nf = acc.filter(L => L.r.metallo === 'alluminio' || L.r.metallo === 'rame').length;
+  const ob = [
+    {k: 'giusti', ok: giusti >= CFG.stelle.giusti && nf >= CFG.stelle.nonFerro, v: giusti, nf},
+    {k: 'energia', ok: S.risparmio >= CFG.stelle.energia, v: S.risparmio},
+    {k: 'cassa', ok: S.cassa >= CFG.stelle.cassa, v: S.cassa}
+  ];
+  return {ob, n: ob.filter(o => o.ok).length};
+}
+if (typeof module !== 'undefined') module.exports = {CFG, METALLI, ORDINE_METALLI, REQ, LAV, ORDINE_LAV, IMPIANTI, NEGOZIO_IMP, ENERGIA, ROTTAMI, ORDINI, ORD, EVENTI,
+  rngFrom, mescola, nuovaPartita, offerte, ferroso, eventoDi, prezzoEnergia, separa, inizioTurno, capacita, lavPronta, giudicaMetallo, metalliGiusti, rottameUsabile, calcola, prezzoDi, compra, esegui, stelle};
+
+</script>
+<script>
+{
+const SAVE='la-fonderia-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(x,d=1)=>{const r=Math.round(x*10**d)/10**d;return r.toLocaleString('it-IT',{maximumFractionDigits:d});};
+const MC=m=>`var(--m-${m})`;
+const tt=x=>`${num(x)} t`;
+
+/* ===================== pittogrammi ===================== */
+const P=b=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ tombino:P('<ellipse cx="24" cy="26" rx="18" ry="10"/><path d="M10 22h28M8 27h32M12 32h24"/>'),
+ filo:P('<circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="4"/><path d="M40 24h6"/>'),
+ trave:P('<path d="M4 14h40M4 34h40M4 14v4h40v-4M4 34v-4h40v4M22 18h4v12h-4z"/>'),
+ basamento:P('<path d="M6 40h36l-4-14H10z"/><path d="M14 26v-8h20v8M20 18v-6h8v6"/>'),
+ lattina:P('<path d="M14 10h20l2 4v22l-2 4H14l-2-4V14z"/><path d="M12 16h24M12 34h24"/><path d="M20 8h8"/>'),
+ cavo:P('<path d="M6 34c8 0 8-20 16-20s8 20 16 20"/><circle cx="6" cy="34" r="3"/><path d="M38 34h6M41 31v6"/>'),
+ chiave:P('<path d="M10 38l18-18"/><path d="M26 22a8 8 0 1 0 6-14l-4 6-4-2 2-6a8 8 0 0 0-2 16"/><circle cx="10" cy="38" r="3"/>'),
+ pentola:P('<path d="M10 20h28v14c0 4-3 6-7 6H17c-4 0-7-2-7-6z"/><path d="M4 22h6M38 22h6M18 14h12"/>'),
+ lamiera:P('<path d="M6 30l14-14h22L28 30z"/><path d="M6 34l14-14M6 38l14-14h22"/>'),
+ bussola:P('<circle cx="24" cy="24" r="16"/><path d="M24 12l4 12-4 12-4-12z"/><circle cx="24" cy="24" r="2"/>'),
+ traliccio:P('<path d="M24 4L14 44M24 4l10 40M17 30h14M19 20h10M8 14h32"/><path d="M8 14v4M40 14v4"/>'),
+ auto:P('<path d="M6 30v-6l6-2 6-8h14l6 8 4 2v6z"/><circle cx="14" cy="32" r="4"/><circle cx="34" cy="32" r="4"/><path d="M20 22h16"/>'),
+ bobina:P('<rect x="12" y="8" width="24" height="32" rx="3"/><path d="M12 14h24M12 18h24M12 22h24M12 26h24M12 30h24M12 34h24"/>'),
+ gancio:P('<path d="M24 4v12"/><circle cx="24" cy="6" r="2"/><path d="M24 16c-8 0-12 6-12 12s5 12 12 12 10-6 10-10l-6 2"/>'),
+ rotaia:P('<path d="M16 6v36M32 6v36M10 12h28M10 22h28M10 32h28"/>'),
+ tetto:P('<path d="M4 30c10-14 30-14 40 0"/><path d="M8 30v10M40 30v10M24 18v22"/>'),
+ foglio:P('<circle cx="14" cy="24" r="8"/><circle cx="14" cy="24" r="3"/><path d="M14 16h28v16H14"/>'),
+ peso:P('<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="5"/><path d="M24 6v6M24 36v6"/>'),
+ albero:P('<path d="M6 24h36"/><rect x="14" y="18" width="20" height="12" rx="2"/><path d="M24 4v14M24 30v14"/>'),
+ altoforno:P('<path d="M16 42l2-30h12l2 30z"/><path d="M18 12l-2-6h16l-2 6"/><path d="M32 30h8v12"/><path d="M20 38h8"/>'),
+ elettrolisi:P('<rect x="8" y="18" width="32" height="22" rx="2"/><path d="M18 18V8M30 18V8M14 8h8M26 8h8"/><path d="M12 30h24"/>'),
+ rame:P('<path d="M10 40l4-20h20l4 20z"/><path d="M18 20v-8h12v8"/><circle cx="24" cy="30" r="4"/>'),
+ arco:P('<path d="M10 22h28v14c0 4-4 6-14 6s-14-2-14-6z"/><path d="M18 6v16M30 6v16"/><path d="M22 28l2 4 2-4"/>'),
+ rifusione:P('<path d="M8 18h26v14c0 4-4 6-13 6S8 36 8 32z"/><path d="M34 22l8-4"/><path d="M14 12c0-4 4-4 4-8M24 12c0-4 4-4 4-8"/>'),
+ calamita:P('<path d="M12 8v16a12 12 0 0 0 24 0V8h-8v16a4 4 0 0 1-8 0V8z"/><path d="M12 14h8M28 14h8"/>'),
+ raccolta:P('<path d="M12 14h24l-3 28H15z"/><path d="M8 14h32M20 8h8"/><path d="M20 22v14M28 22v14"/>'),
+ colata:P('<path d="M8 12h18l-4 10H12z"/><path d="M24 16c6 0 8 4 8 10"/><path d="M22 34h20v8H22z"/><path d="M32 30v4"/>'),
+ laminazione:P('<circle cx="24" cy="14" r="8"/><circle cx="24" cy="34" r="8"/><path d="M2 24h14M32 24h14"/><path d="M2 22v4"/>'),
+ trafilatura:P('<rect x="18" y="10" width="8" height="28"/><path d="M4 20h14M4 28h14M26 24h18"/>'),
+ stampaggio:P('<rect x="12" y="4" width="24" height="10"/><path d="M24 14v6"/><path d="M10 28h8v8h12v-8h8"/><path d="M14 22h20"/>'),
+ forgiatura:P('<path d="M8 36h28l4-6H12z"/><path d="M22 30v-4M18 8h16v8H18zM26 16v6"/><path d="M38 12l4-4"/>'),
+ minerale:P('<path d="M6 38l8-16 10-6 12 4 6 18z"/><path d="M14 22l6 8 8-2 8 10M24 16l4 12"/>'),
+ rottame:P('<path d="M6 40l6-10 8 4 6-12 8 6 8-4v16z"/><path d="M14 28l-2-8M30 22l2-8"/>')
+};
+const ICM=k=>IC[k]||IC.colata;
+
+/* ===================== stato ===================== */
+let S=null, U={fase:'intro'}, started=false;
+const app=document.getElementById('app');
+function salva(){try{if(!started||U.fase==='intro')return;if(U.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify({S,U}));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.S&&d.U&&d.U.fase!=='fine'&&d.U.fase!=='intro'?d:null;}catch(e){return null;}}
+function nuova(seed){S=nuovaPartita(seed??((Date.now()%1e9)|0));U={fase:'bacheca'};started=true;}
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||U.fase==='intro'){el.innerHTML='';return}
+  el.innerHTML=`<div>Mese<b>${Math.min(S.turno+1,CFG.turni)} / ${CFG.turni}</b></div><div>Cassa<b>${S.cassa} monete</b></div><div>Energia<b>${prezzoEnergia(Math.min(S.turno,CFG.turni-1))} mon./unità</b></div><div>Risparmiata col riciclo<b>${S.risparmio} unità</b></div>`;
+}
+function turni(){
+  return `<div class="turni" aria-label="Ordini: ${S.log.length} evasi su ${CFG.turni}">${Array.from({length:CFG.turni},(_,i)=>{const L=S.log[i];return `<div class="${L?L.r.esito:i===S.turno?'cur':''}" title="${L?esc(ORD[L.id].n):''}">${i+1}</div>`}).join('')}</div>`;
+}
+const reqChips=o=>o.deve.map(k=>`<span class="chip req">${esc(REQ[k].breve)}</span>`).join('');
+function chips(o){return `<div class="chips">${reqChips(o)}<span class="chip">${tt(o.t)}</span><span class="chip pay">paga ${o.paga}</span></div>`;}
+function tabMetalli(){
+  return `<div style="overflow-x:auto"><table class="mt"><thead><tr><th>Metallo</th><th>Densità g/cm³</th><th>Resist. MPa</th><th>Corrente MS/m</th><th>Cala­mita</th><th>Rug­gine</th></tr></thead><tbody>${ORDINE_METALLI.map(m=>{const M=METALLI[m];return `<tr><td><b style="color:${MC(m)}">${M.n}</b></td><td>${num(M.densita)}</td><td>${M.resistenza}</td><td>${M.condE}</td><td>${M.calamita?'attira':'no'}</td><td>${M.ruggine?'sì':'no'}</td></tr>`}).join('')}</tbody></table></div><div class="muted">Calore (W/m·K): alluminio 237, rame 385, acciaio 50. Costo: acciaio 0,7 €/kg, alluminio 1,8, rame 8,5; la ghisa costa meno di tutti. La ghisa si lavora solo con la colata: è fragile.</div>`;
+}
+function regoleBox(open){
+  return `<details class="reg"${open?' open':''}><summary>Regole e schede dei metalli</summary><ul>
+  <li>Il cliente scrive le <b>proprietà</b> che gli servono, non il metallo: sei tu a scegliere quello giusto. Anche la <b>forma</b> (filo, lamiera, getto, pezzo forgiato) decide la lavorazione.</li>
+  <li>Metallo sbagliato o lavorazione sbagliata: il cliente <b>rifiuta</b> e non paga. Il metallo prodotto torna in magazzino come rottame.</li>
+  <li>Il metallo si fa <b>dal minerale</b> (altoforno, elettrolisi, fonderia del rame) o <b>dal rottame</b> (forno ad arco, forno di rifusione). Dal rottame serve molta meno energia.</li>
+  <li>Ogni reparto lavora ${CFG.capacita} t al mese; potenziato ${CFG.capacitaPotenziata} t. Se non basta, consegni una parte e il cliente paga solo quella.</li>
+  <li>L’energia costa ${CFG.prezzoEnergia} moneta per unità (nei mesi di energia cara ${CFG.prezzoEnergiaAlto}). Le unità di energia sono un modello: contano i rapporti, non i numeri.</li>
+  </ul>${tabMetalli()}</details>`;
+}
+function magazzinoRottami(){
+  const cell=(k,m)=>`<div style="--mc:${m?MC(m):'var(--soft)'}"><b>${tt(S.rott[k])}</b>${esc(ROTTAMI[k])}</div>`;
+  return `<div class="rot">${cell('fe','acciaio')}${cell('al','alluminio')}${cell('cu','rame')}${cell('misti',null)}</div>`;
+}
+function impiantiBox(){
+  const tutti=['ferro','alluminio','rame','arco','rifusione','separatore','raccolta'];
+  return `<div class="mag">${tutti.map(k=>{const m=IMPIANTI[k],ho=S.ho.includes(k);return `<div class="${ho?'':'no'}">${ICM(m.ic)}<span><b>${esc(m.n)}</b></span><span class="muted">${ho?'tuo':m.prezzo+' mon.'}</span></div>`}).join('')}
+  ${ORDINE_LAV.map(k=>{const l=LAV[k],ho=S.ho.includes(k);return `<div class="${ho?'':'no'}">${ICM(l.ic)}<span><b>${esc(l.n)}</b>${ho?`<br><span class="muted">${capacita(S,k)} t al mese${S.pot.includes(k)?' (potenziato)':''}</span>`:''}</span><span class="muted">${ho?'tuo':l.prezzo+' mon.'}</span></div>`}).join('')}</div>`;
+}
+
+/* ===================== scena: la catena produttiva ===================== */
+/** Disegna la catena: materia prima → impianto → lavorazione → prodotto, nel colore del metallo. */
+function scena(o,sc,r,fatto){
+  const stretto=matchMedia('(max-width:560px)').matches;
+  // posizioni dei riquadri: largo (in fila) o stretto (in colonna, per i telefoni)
+  const Lay=stretto?{W:320,H:500,bw:146,bh:94,min:[8,8],rot:[166,8],imp:[8,126],forno:[166,126],lav:[87,262],prod:[95,382,130,112],
+      fr:[[81,102,81,124],[239,102,239,124]],cur:['M81 220 C 81 244, 160 236, 160 260','M239 220 C 239 244, 160 236, 160 260'],out:[160,356,160,380]}
+    :{W:600,H:230,bw:128,bh:94,min:[8,14],rot:[8,122],imp:[160,14],forno:[160,122],lav:[332,68],prod:[482,48,110,134],
+      fr:[[136,61,158,61],[136,169,158,169]],cur:['M290 61 C 320 61, 312 115, 330 115','M290 169 C 320 169, 312 115, 330 115'],out:[460,115,478,115]};
+  const {W,H,bw,bh}=Lay,m=sc.metallo,col=m?MC(m):'var(--soft)',M=m?METALLI[m]:null;
+  const box=([x,y],ic,t1,t2,on)=>`<g opacity="${on?1:.45}"><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="12" fill="var(--card)" stroke="${on?col:'var(--line)'}" stroke-width="3"/><g color="${on?col:'var(--soft)'}">${ICM(ic).replace('<svg ',`<svg x="${x+bw/2-20}" y="${y+8}" width="40" height="40" `)}</g><text x="${x+bw/2}" y="${y+66}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${esc(t1)}</text><text x="${x+bw/2}" y="${y+83}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--soft)">${esc(t2)}</text></g>`;
+  const arr=([x1,y1,x2,y2],on)=>{const c=on?col:'var(--line)',v=x1===x2;return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="${on?5:3}" stroke-linecap="round" ${on?'':'stroke-dasharray="6 6"'}/>`+(v?`<path d="M${x2-7} ${y2-9} L${x2} ${y2} L${x2+7} ${y2-9}" fill="none" stroke="${c}" stroke-width="3"/>`:`<path d="M${x2-9} ${y2-7} L${x2} ${y2} L${x2-9} ${y2+7}" fill="none" stroke="${c}" stroke-width="3"/>`);};
+  let g='';
+  const lin=M?IMPIANTI[M.linea]:null,forno=M&&M.rottame?IMPIANTI[m==='acciaio'?'arco':'rifusione']:null;
+  const prim=r?r.prim:0,rot=r?r.rot:0;
+  g+=box(Lay.min,'minerale',lin?lin.minerale:'minerale',r?tt(prim):'',prim>0);
+  g+=box(Lay.rot,'rottame','rottame',r?tt(rot):'',rot>0);
+  g+=box(Lay.imp,lin?lin.ic:'altoforno',lin?(m==='ghisa'?'altoforno':lin.n.split(' ')[0].toLowerCase()):'impianto',lin?(S.ho.includes(M.linea)?'tuo':'da comprare'):'',prim>0);
+  g+=box(Lay.forno,forno?forno.ic:'rifusione',forno?(m==='acciaio'?'forno ad arco':'rifusione'):'forno',forno?(S.ho.includes(m==='acciaio'?'arco':'rifusione')?'tuo':'da comprare'):(m==='ghisa'?'non per la ghisa':''),rot>0);
+  g+=arr(Lay.fr[0],prim>0)+arr(Lay.fr[1],rot>0);
+  const L=sc.lav?LAV[sc.lav]:null;
+  g+=`<path d="${Lay.cur[0]}" stroke="${prim>0?col:'var(--line)'}" stroke-width="${prim>0?5:3}" fill="none"/><path d="${Lay.cur[1]}" stroke="${rot>0?col:'var(--line)'}" stroke-width="${rot>0?5:3}" fill="none"/>`;
+  g+=box(Lay.lav,L?L.ic:'colata',L?L.n.split(' ')[0]:'lavorazione',r&&L?`${r.cap} t al mese`:'',!!L&&r&&r.fatte>0);
+  g+=arr(Lay.out,r&&r.fatte>0);
+  const esito=fatto?r.esito:null,ce=esito==='ok'?'var(--ok)':esito==='parziale'?'var(--late)':esito?'var(--bad)':col;
+  const [px,py,pw,ph]=Lay.prod,cx=px+pw/2;
+  g+=`<g><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="14" fill="var(--card)" stroke="${ce}" stroke-width="${fatto?4:3}" ${fatto?'':'stroke-dasharray="7 5"'}/><g color="${ce}">${ICM(o.ic).replace('<svg ',`<svg x="${cx-(stretto?18:24)}" y="${py+(stretto?8:12)}" width="${stretto?36:48}" height="${stretto?36:48}" `)}</g><text x="${cx}" y="${py+(stretto?62:84)}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${r?tt(r.fatte)+' su ':''}${tt(o.t)}</text><text x="${cx}" y="${py+(stretto?80:104)}" text-anchor="middle" font-size="13" font-weight="800" fill="${ce}">${M?esc(M.n.toLowerCase()):'metallo?'}</text>${fatto?`<text x="${cx}" y="${py+(stretto?98:124)}" text-anchor="middle" font-size="13" font-weight="800" fill="${ce}">${{ok:'consegnato',parziale:'in parte',rifiutato:'rifiutato',niente:'niente'}[esito]}</text>`:''}</g>`;
+  const lab=`Catena produttiva per ${o.n}: ${M?M.n:'metallo non scelto'}${r?', '+tt(prim)+' dal minerale e '+tt(rot)+' dal rottame':''}${L?', lavorazione: '+L.n:''}.${fatto?' Esito: '+{ok:'consegnato',parziale:'consegnato in parte',rifiutato:'rifiutato',niente:'niente prodotto'}[r.esito]+'.':''}`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab)}" style="${stretto?'max-width:340px':''}">${g}</svg>`;
+}
+
+/* ===================== tabella dei conti ===================== */
+function righeConti(o,r){
+  const E=ENERGIA[r.metallo],rows=[];
+  rows.push({t:'Tonnellate',f:`ordine ${tt(o.t)} · il reparto ne fa ${r.cap} al mese`,v:tt(r.fatte),ok:r.fatte>=o.t?'si':r.fatte?'lt':'no'});
+  if(r.rot)rows.push({t:'Dal rottame',f:`${tt(r.rot)} × ${E.rottame} unità`,v:num(r.rot*E.rottame)+' u'});
+  if(r.prim)rows.push({t:'Dal minerale',f:`${tt(r.prim)} × ${E.minerale} unità`,v:num(r.prim*E.minerale)+' u'});
+  rows.push({t:'Lavorazione',f:`${tt(r.fatte)} × ${LAV[r.lav].energia} unità`,v:num(r.eLav)+' u'});
+  rows.push({t:'Energia',f:`${num(r.energia)} unità × ${r.prezzo} ${r.prezzo>1?'monete (energia cara)':'moneta'}`,v:'−'+num(r.costoEnergia)});
+  if(r.prim)rows.push({t:'Minerale',f:`${tt(r.prim)} × ${E.costoMinerale} monete`,v:'−'+num(r.costoMinerale)});
+  rows.push({t:'Paga se il cliente accetta',f:`${o.paga} × ${tt(r.fatte)} : ${tt(o.t)}`,v:'+'+Math.round(o.paga*r.fatte/o.t),cls:'tot'});
+  if(r.risparmio)rows.push({t:'Energia risparmiata',f:`${tt(r.rot)} × (${E.minerale} − ${E.rottame})`,v:r.risparmio+' u',ok:'si'});
+  return rows;
+}
+function tabella(o,r){
+  return `<table class="calc"><caption class="kick" style="text-align:left;padding-bottom:4px">I conti dell’ordine</caption><tbody>${righeConti(o,r).map(x=>`<tr class="${x.ok||''} ${x.cls||''}"><td><b>${x.t}</b><div class="muted" style="font-size:13px">${esc(x.f)}</div></td><td class="v">${x.v}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ===================== schermate ===================== */
+function render(focusId){stats();salva();
+  if(!started||U.fase==='intro')renderIntro();
+  else if(U.fase==='bacheca')renderBacheca();
+  else if(U.fase==='officina')renderOfficina();
+  else if(U.fase==='esito')renderEsito();
+  else renderFine();
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus();}
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una fonderia: l'altoforno fuma, una siviera versa metallo fuso arancione in uno stampo, accanto una calamita solleva rottami da un mucchio e due rulli laminano una lamiera">
+  <rect width="480" height="320" fill="var(--sky)"/>
+  <g stroke="var(--ink)" stroke-width="3">
+   <path d="M40 290 L52 110 H104 L116 290Z" fill="light-dark(#6d5d52,#4a3d35)"/>
+   <path d="M52 110 L46 80 H110 L104 110" fill="light-dark(#8a786b,#5d4d43)"/>
+   <rect x="70" y="40" width="16" height="40" fill="light-dark(#8a786b,#5d4d43)"/>
+   <path d="M116 230 h40 v60" fill="none"/>
+  </g>
+  <g fill="light-dark(#cfc4ba,#5b524c)" opacity=".8"><circle cx="78" cy="30" r="12"/><circle cx="96" cy="16" r="10"/><circle cx="116" cy="8" r="8"/></g>
+  <path d="M60 270 h36 v20 h-36z" fill="var(--fuso)" stroke="var(--ink)" stroke-width="3"/>
+  <!-- siviera e colata -->
+  <g stroke="var(--ink)" stroke-width="3"><path d="M176 112 h60 l-8 50 h-44z" fill="light-dark(#5b5f66,#7d838c)"/><path d="M206 60 v52 M180 112 l26 -50 26 50" fill="none"/></g>
+  <path d="M232 150 C 250 160, 252 190, 250 232" stroke="var(--fuso)" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M232 150 C 250 160, 252 190, 250 232" stroke="#ff6a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <g stroke="var(--ink)" stroke-width="3"><rect x="206" y="232" width="92" height="58" fill="light-dark(#9c8f84,#4d443e)"/><path d="M222 246 h60 v20 h-60z" fill="var(--fuso)"/></g>
+  <!-- calamita e rottami -->
+  <g stroke="var(--ink)" stroke-width="3" fill="none"><path d="M360 20 v50"/><path d="M340 70 h40 v24 a20 20 0 0 1 -40 0z" fill="var(--bad)"/><path d="M340 82 h12 M368 82 h12" stroke="var(--card)" stroke-width="4"/></g>
+  <g stroke="var(--ink)" stroke-width="2.5"><rect x="346" y="126" width="12" height="18" fill="var(--m-acciaio)" transform="rotate(-12 352 135)"/><rect x="364" y="124" width="10" height="16" fill="var(--m-acciaio)" transform="rotate(10 369 132)"/></g>
+  <g stroke="var(--ink)" stroke-width="2.5"><path d="M318 290 l12 -34 l14 10 l12 -22 l18 16 l14 -8 l22 38z" fill="light-dark(#b7aca3,#5a514b)"/><rect x="384" y="262" width="12" height="20" rx="3" fill="var(--m-alluminio)"/><rect x="340" y="270" width="12" height="18" rx="3" fill="var(--m-alluminio)"/><path d="M406 270 c6 -4 10 4 16 0" stroke="var(--m-rame)" stroke-width="4" fill="none"/></g>
+  <!-- laminatoio -->
+  <g stroke="var(--ink)" stroke-width="3"><circle cx="420" cy="170" r="20" fill="var(--card)"/><circle cx="420" cy="214" r="20" fill="var(--card)"/></g>
+  <path d="M330 192 h66 M444 192 h40" stroke="var(--m-acciaio)" stroke-width="6"/>
+  <rect y="290" width="480" height="30" fill="light-dark(#cdbcac,#3a2f28)"/>
+  </svg>`;
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-MAT-1-05 · classe prima</div>
+   <h2>Una piccola fonderia, quattro metalli, otto clienti</h2>
+   <p>Hai ereditato una fabbrica con un altoforno e un reparto di colata. I clienti ordinano tombini, cavi, lattine, travi. Non ti dicono quale metallo: ti dicono che cosa deve saper fare.</p>
+   <ol class="regole">
+    <li>Ogni mese scegli un ordine su due. Leggi le <b>proprietà</b> che chiede (leggero, forte, conduce, non arrugginisce, attratto dalla calamita…) e scegli il metallo: <b>ghisa, acciaio, alluminio o rame</b>.</li>
+    <li>Scegli la <b>lavorazione</b> che dà la forma giusta: colata, laminazione, trafilatura, stampaggio o forgiatura.</li>
+    <li>Il metallo si fa <b>dal minerale</b> o <b>dal rottame</b>. Il rottame costa molta meno energia: l’alluminio rifuso ne chiede un ventesimo.</li>
+    <li>Con i guadagni compri impianti e reparti, potenzi le linee, raccogli e separi i rottami. Gli imprevisti si annunciano un mese prima.</li>
+    <li>Dopo ${CFG.turni} mesi, una stella per ogni obiettivo: almeno ${CFG.stelle.giusti} ordini accettati (di cui ${CFG.stelle.nonFerro} di alluminio o rame), almeno ${CFG.stelle.energia} unità di energia risparmiate col riciclo, almeno ${CFG.stelle.cassa} monete in cassa.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Accendi l’altoforno</button>${sv?`<button class="b" id="resume">Riprendi dal mese ${Math.min(sv.S.turno+1,CFG.turni)}</button>`:''}</div>
+   <div class="muted">I dati dei metalli vengono dalla scheda della MC. Energia, monete e capacità sono un modello di gioco.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{nuova();render();window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv.S;U=sv.U;started=true;render();};
+}
+function eventiBox(){
+  const e=eventoDi(S.turno),n=eventoDi(S.turno+1),h=[];
+  const av=(S.avvisi||[]).map(a=>a.k==='raccolta'?`la raccolta differenziata ha portato ${tt(a.t)} di rottami misti`:`il separatore magnetico ha diviso ${tt(a.t)} di misti: la calamita ha tirato su il ferro, l’alluminio è passato`);
+  if(e)h.push(`<div class="evento" role="status"><b>Questo mese: ${esc(e.n)}</b><span>${esc(e.d)}</span>${e.rott&&e.rott.misti&&!S.ho.includes('separatore')?'<span class="muted">Senza separatore magnetico i misti restano in magazzino: non sai quali sono di ferro e quali di alluminio.</span>':''}</div>`);
+  else if(prezzoEnergia(S.turno)>CFG.prezzoEnergia)h.push(`<div class="evento" role="status"><b>Energia ancora cara</b><span>Anche questo mese: ${CFG.prezzoEnergiaAlto} monete per unità.</span></div>`);
+  if(n&&S.turno+1<CFG.turni)h.push(`<div class="evento dopo"><b>Il mese prossimo: ${esc(n.n)}</b><span>${esc(n.d)}</span></div>`);
+  if(av.length)h.push(`<div class="muted">Inizio mese: ${av.join('; ')}.</div>`);
+  return h.join('');
+}
+function renderBacheca(){
+  const ids=offerte(S),primo=S.turno===0;
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Mese ${S.turno+1} di ${CFG.turni} · gli ordini dei clienti</div>
+   <h2 style="font-size:28px">Quale ordine accetti?</h2>
+   ${primo?`<div class="hint"><b>Primo mese.</b> Leggi le proprietà richieste. Per i tombini servono un metallo <b>duro</b> ed <b>economico</b>, in una forma piena e pesante: ce l’hai già, con l’altoforno e il reparto di colata. Il filo per le recinzioni chiede un metallo <b>forte</b> e una lavorazione che fa i fili: dovresti comprarla.</div>`:`<div class="muted">Un ordine accettato va evaso. Prima controlla: quale metallo ha quelle proprietà? Hai l’impianto e il reparto che servono, o puoi comprarli con ${S.cassa} monete?</div>`}
+   ${eventiBox()}
+   <div class="offerte">${ids.map(id=>{const o=ORD[id];return `<button class="off${id==='ripiego'?' ripiego':''}" data-id="${id}" aria-label="${esc(`Accetta: ${o.n}. ${o.d} Proprietà richieste: ${o.deve.map(k=>REQ[k].n).join(', ')}. ${num(o.t)} tonnellate. Paga ${o.paga} monete.`)}">
+     <h3>${ICM(o.ic)}${esc(o.n)}</h3><div>${esc(o.d)}</div>${chips(o)}<span class="go">Accetta questo ordine →</span></button>`}).join('')}</div>
+  </div>
+  <div class="side">
+   <div class="panel"><div class="kick">Rottami in magazzino</div>${magazzinoRottami()}</div>
+   <div class="panel"><div class="kick">La fabbrica · ${S.cassa} monete</div>${impiantiBox()}<div class="muted">Impianti e reparti si comprano in officina, dopo aver scelto l’ordine.</div></div>
+   ${regoleBox(false)}
+  </div></div>`;
+  app.querySelectorAll('.off').forEach(b=>b.onclick=()=>scegliOrdine(b.dataset.id));
+}
+function scegliOrdine(id){U={fase:'officina',id,sc:{metallo:null,lav:null,rottame:0}};render('top');window.scrollTo(0,0);}
+function radio(name,val,cur,label,sub,dis,sw){
+  return `<label><input type="radio" id="${name}-${val}" name="${name}" value="${val}" ${val===cur?'checked':''} ${dis?'disabled':''}><span>${sw?`<span><i class="sw" style="background:${sw}"></i>${label}</span>`:label}${sub?`<small>${sub}</small>`:''}</span></label>`;
+}
+function buy(k,txt){const p=prezzoDi(k),no=S.cassa<p;const nome=k.startsWith('pot:')?'Potenzia '+LAV[k.slice(4)].n.toLowerCase():(IMPIANTI[k]||LAV[k]).n;
+  return `<button class="buy" data-buy="${k}" ${no?'disabled':''} aria-label="${esc(`Compra: ${nome}, ${p} monete. ${txt||''}${no?' Non hai abbastanza monete.':''}`)}">${esc(nome)}<small>${esc(txt||'')} · ${p} monete</small></button>`;}
+function schedaMetallo(m){
+  const M=METALLI[m];
+  return `<div class="scheda" style="--mc:${MC(m)}" aria-label="Scheda tecnica: ${esc(M.n)}">
+   <div><b>${num(M.densita)} g/cm³</b>densità</div><div><b>${M.resistenza} MPa</b>resistenza</div><div><b>${M.condE} MS/m</b>conduce la corrente</div>
+   <div><b>${M.condT?M.condT+' W/m·K':'—'}</b>conduce il calore</div><div><b>${M.calamita?'la attira':'non la attira'}</b>la calamita</div><div><b>${M.ruggine?'sì':'no'}</b>arrugginisce</div></div>
+   <div class="muted">${esc(M.d)}</div>`;
+}
+/** Tonnellate di rottame che si possono usare davvero: magazzino, ordine e capacità del reparto scelto. */
+function maxRot(o){const m=U.sc.metallo;return Math.min(rottameUsabile(S,m),o.t,U.sc.lav&&lavPronta(S,U.sc.lav)?capacita(S,U.sc.lav):o.t);}
+function fontiBox(o){
+  const m=U.sc.metallo; if(!m)return `<div class="muted">Scegli prima il metallo.</div>`;
+  const M=METALLI[m],lin=M.linea,h=[];
+  h.push(`<div class="row">${S.ho.includes(lin)?`<span class="chip" style="white-space:normal">${ICM(IMPIANTI[lin].ic).replace('<svg','<svg style="width:22px;height:22px"')} ${esc(IMPIANTI[lin].n)}: tuo · ${IMPIANTI[lin].perT} per tonnellata</span>`:buy(lin,`${M.n} dal minerale (${IMPIANTI[lin].minerale})`)}</div>`);
+  if(M.rottame){
+    const forno=m==='acciaio'?'arco':'rifusione';
+    if(!S.ho.includes(forno))h.push(`<div class="row">${buy(forno,`${M.n} dal rottame`)}<span class="muted">In magazzino: ${tt(S.rott[M.rottame])} di rottami di ${ROTTAMI[M.rottame]}.</span></div>`);
+    else{const mx=maxRot(o);
+      h.push(`<div class="stepper"><span>Dal rottame:</span><button class="b s" id="rm" aria-label="Una tonnellata di rottame in meno" ${U.sc.rottame<=0?'disabled':''}>−</button><b aria-live="polite">${tt(Math.min(U.sc.rottame,mx))}</b><button class="b s" id="rp" aria-label="Una tonnellata di rottame in più" ${U.sc.rottame>=mx?'disabled':''}>+</button><span class="muted">disponibili ${tt(S.rott[M.rottame])} · il resto dal minerale</span></div>`);}
+    if(S.rott.misti&&(M.rottame==='fe'||M.rottame==='al')&&!S.ho.includes('separatore'))h.push(`<div class="row">${buy('separatore','divide i misti con la calamita')}<span class="muted">${tt(S.rott.misti)} di rottami misti aspettano.</span></div>`);
+  }else h.push(`<div class="muted">La ghisa esce solo dall’altoforno: non c’è un forno che la faccia dal rottame.</div>`);
+  if(!S.ho.includes('raccolta'))h.push(`<div class="row">${buy('raccolta','2 t di rottami misti al mese')}</div>`);
+  return h.join('');
+}
+function renderOfficina(){
+  const o=ORD[U.id],primo=S.turno===0;
+  if(U.sc.metallo&&U.sc.rottame>maxRot(o))U.sc.rottame=maxRot(o);
+  const sc=U.sc;
+  const r=sc.metallo&&sc.lav?calcola(S,U.id,sc):null;
+  const lavBtns=ORDINE_LAV.map(k=>{const L=LAV[k];if(!S.ho.includes(k))return buy(k,L.forma);const dis=!lavPronta(S,k);return radio('lav',k,sc.lav,L.n,dis?'serve il laminatoio':L.forma,dis);}).join('');
+  const potBtn=sc.lav&&S.ho.includes(sc.lav)&&!S.pot.includes(sc.lav)?buy('pot:'+sc.lav,`${CFG.capacita} → ${CFG.capacitaPotenziata} t al mese`):'';
+  const v=!r?{c:'var(--soft)',t:'Scegli il metallo e la lavorazione: i conti si fanno da soli.'}
+    :!r.lavOk?{c:'var(--bad)',t:'Il reparto scelto non è pronto.'}
+    :!r.lavMetallo?{c:'var(--bad)',t:`La ${LAV[r.lav].n.toLowerCase()} non funziona con la ghisa: è fragile, si lavora solo con la colata.`}
+    :!r.fatte?{c:'var(--bad)',t:`Non puoi produrre ${METALLI[r.metallo].n.toLowerCase()}: ti manca ${METALLI[r.metallo].rottame?'l’impianto dal minerale, o il forno e i rottami':'l’impianto'}.`}
+    :r.fatte<o.t?{c:'var(--late)',t:`Riesci a fare solo ${tt(r.fatte)} su ${tt(o.t)}: ${r.cap<o.t?'il reparto non basta (potenzialo)':'mancano metallo o impianti'}. Il cliente pagherebbe solo quelle.`}
+    :{c:'var(--ok)',t:`Puoi produrre ${tt(r.fatte)}. Se metallo e lavorazione sono quelli giusti, guadagni ${Math.round(o.paga-r.costo)} monete.`};
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Mese ${S.turno+1} di ${CFG.turni} · in officina</div>
+   <div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center"><span style="width:52px;color:var(--ferro)">${ICM(o.ic)}</span><div style="display:grid;gap:6px"><h2 style="font-size:26px">${esc(o.n)}</h2>${chips(o)}</div></div>
+   <div class="reqs" aria-label="Che cosa chiede il cliente">${o.deve.map(k=>`<div><span class="y" aria-hidden="true">●</span><span><b>${esc(REQ[k].n)}.</b> ${esc(REQ[k].d)}</span></div>`).join('')}<div><span class="y" aria-hidden="true">●</span><span><b>Forma.</b> ${esc(o.d)}</span></div></div>
+   <div class="scene">${scena(o,sc,r,false)}</div>
+   ${primo?`<div class="hint"><b>Come si fa.</b> 1) Scegli il metallo e guarda la sua scheda: ha le proprietà che chiede il cliente? 2) Scegli la lavorazione che dà quella forma. 3) Controlla i conti a destra e premi «Produci». Nessuno ti dice prima se il metallo è giusto: lo decide il cliente.</div>`:''}
+   <fieldset><legend>1 · Il metallo</legend><div class="radios">${ORDINE_METALLI.map(m=>radio('metallo',m,sc.metallo,METALLI[m].n,`${num(METALLI[m].densita)} g/cm³ · ${METALLI[m].calamita?'magnetico':'non magnetico'}`,false,MC(m))).join('')}</div>${sc.metallo?schedaMetallo(sc.metallo):''}</fieldset>
+   <fieldset><legend>2 · Da dove viene il metallo</legend>${fontiBox(o)}</fieldset>
+   <fieldset><legend>3 · La lavorazione</legend><div class="radios">${lavBtns}</div>${sc.lav?`<div class="muted">${esc(LAV[sc.lav].d)}</div>`:''}${potBtn?`<div class="row">${potBtn}<span class="muted">Questo reparto fa ${capacita(S,sc.lav)} t al mese; l’ordine è di ${tt(o.t)}.</span></div>`:''}</fieldset>
+  </div>
+  <div class="side">
+   <div class="panel">${r&&r.lavMetallo?tabella(o,r):'<div class="kick">I conti dell’ordine</div><div class="muted">Compaiono quando hai scelto metallo e lavorazione.</div>'}
+    <div class="verdict" style="--c:${v.c}" role="status"><b>${v.t}</b></div>
+    <div class="row"><button class="b p" id="produci" ${r?'':'disabled'}>Produci e consegna</button><span class="muted">${S.cassa} monete in cassa</span></div></div>
+   <div class="panel"><div class="kick">Rottami in magazzino</div>${magazzinoRottami()}</div>
+   ${regoleBox(primo)}
+  </div></div>`;
+  app.querySelectorAll('input[type=radio]').forEach(i=>i.onchange=()=>{
+    if(i.name==='metallo'){U.sc={...U.sc,metallo:i.value};U.sc.rottame=maxRot(o);}
+    else{U.sc={...U.sc,[i.name]:i.value};if(U.sc.metallo)U.sc.rottame=maxRot(o);}
+    render(i.id);});
+  const rm=app.querySelector('#rm'),rp=app.querySelector('#rp');
+  if(rm)rm.onclick=()=>{U.sc.rottame=Math.max(0,Math.min(U.sc.rottame,maxRot(o))-1);render(U.sc.rottame>0?'rm':'rp');};
+  if(rp)rp.onclick=()=>{U.sc.rottame=Math.min(U.sc.rottame+1,maxRot(o));render(U.sc.rottame<maxRot(o)?'rp':'rm');};
+  app.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy;if(!compra(S,k))return;
+    if(ORDINE_LAV.includes(k)&&lavPronta(S,k))U.sc.lav=k;
+    if(U.sc.metallo&&(k==='arco'||k==='rifusione'||k==='separatore'||k.startsWith('pot:')||ORDINE_LAV.includes(k)))U.sc.rottame=maxRot(o);
+    render(ORDINE_LAV.includes(k)&&lavPronta(S,k)?'lav-'+k:'produci');});
+  app.querySelector('#produci').onclick=produci;
+}
+function produci(){
+  if(!U.sc.metallo||!U.sc.lav)return;
+  const L=esegui(S,U.id,U.sc);
+  U={fase:'esito'};render('avanti');window.scrollTo(0,0);return L;
+}
+function perche(L){
+  const o=ORD[L.id],r=L.r,M=METALLI[r.metallo],giusti=metalliGiusti(o),h=[];
+  if(!r.fatte){h.push(`<b>Non hai prodotto niente.</b> ${!r.lavMetallo?'La ghisa è fragile: si lavora solo per colata.':`Ti mancava il modo di fare ${M.n.toLowerCase()}: l’impianto dal minerale oppure il forno con i rottami.`}`);}
+  h.push(`<div class="reqs">${r.giudizio.det.map(x=>`<div><span class="${x.ok?'y':'n'}" aria-hidden="true">${x.ok?'✓':'✗'}</span><span><span class="sr">${x.ok?'Va bene':'Non va bene'}: </span><b>${esc(REQ[x.k].n)}</b>: ${esc(x.perche)}.</span></div>`).join('')}
+   <div><span class="${r.formaOk?'y':'n'}" aria-hidden="true">${r.formaOk?'✓':'✗'}</span><span><span class="sr">${r.formaOk?'Va bene':'Non va bene'}: </span><b>Forma</b>: ${r.formaOk?`la ${LAV[r.lav].n.toLowerCase()} dà proprio ${esc(LAV[r.lav].forma)}.`:`con la ${LAV[r.lav].n.toLowerCase()} escono ${esc(LAV[r.lav].forma)}; qui serviva la <b>${LAV[o.lav].n.toLowerCase()}</b> (${esc(LAV[o.lav].forma)}).`}</span></div></div>`);
+  if(!r.giudizio.ok)h.push(`<div>Il metallo giusto era: <b>${giusti.map(m=>METALLI[m].n.toLowerCase()).join(' o ')}</b>.${r.fatte?` Le ${tt(r.fatte)} di ${M.n.toLowerCase()} tornano in magazzino come rottame: il metallo non si butta.`:''}</div>`);
+  if(r.esito==='parziale')h.push(`<div>Consegna parziale: ${tt(r.fatte)} su ${tt(o.t)}. ${r.cap<o.t?`Il reparto di ${LAV[r.lav].n.toLowerCase()} fa solo ${r.cap} t al mese: potenziarlo costava ${CFG.prezzoPotenziamento} monete.`:'Mancava metallo: rottami finiti e nessun impianto dal minerale.'}</div>`);
+  return h.join('');
+}
+function renderEsito(){
+  const L=S.log[S.log.length-1],o=ORD[L.id],r=L.r,ultimo=S.turno>=CFG.turni;
+  const tit={ok:'Consegnato: il cliente è contento',parziale:'Consegnato solo in parte',rifiutato:'Il cliente rifiuta la merce',niente:'Niente da consegnare'}[r.esito];
+  const col={ok:'var(--ok)',parziale:'var(--late)',rifiutato:'var(--bad)',niente:'var(--bad)'}[r.esito];
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Mese ${L.turno+1} di ${CFG.turni} · com’è andata</div>
+   <h2 style="font-size:30px;color:${col}">${tit}</h2>
+   <div class="scene">${scena(o,L.scelta,r,true)}</div>
+   <div class="verdict" style="--c:${col}" role="status">${perche(L)}</div>
+   ${r.rot?`<div class="hint"><b>Riciclo.</b> ${tt(r.rot)} di ${METALLI[r.metallo].n.toLowerCase()} dal rottame invece che dal minerale: ${r.risparmio} unità di energia risparmiate${r.metallo==='alluminio'?' (l’alluminio rifuso chiede un ventesimo dell’energia)':r.metallo==='acciaio'?' (dal rottame circa il 30 % dell’energia dell’altoforno)':''}, e niente miniera.</div>`:r.prim&&METALLI[r.metallo].rottame?`<div class="muted">Tutto dal minerale: con i rottami e il forno giusto avresti risparmiato ${r.prim*(ENERGIA[r.metallo].minerale-ENERGIA[r.metallo].rottame)} unità di energia.</div>`:''}
+   <div class="row"><button class="b p" id="avanti">${ultimo?'Chiudi l’anno':'Agli ordini: mese '+(S.turno+1)}</button></div>
+  </div>
+  <div class="side"><div class="panel">${r.lavMetallo?tabella(o,r):''}
+   <div>Paga del cliente: <b>${r.incasso}</b> monete${r.esito==='rifiutato'?` (su ${o.paga})`:''}</div>
+   <div>Energia e minerale: <b>−${num(r.costo)}</b> monete</div>
+   <div style="font-family:'Baloo 2';font-size:26px;font-weight:800">Cassa: ${S.cassa} monete</div></div>
+   <div class="panel"><div class="kick">Rottami in magazzino</div>${magazzinoRottami()}</div>
+   ${regoleBox(false)}</div></div>`;
+  app.querySelector('#avanti').onclick=()=>{U={fase:ultimo?'fine':'bacheca'};render(ultimo?'again':null);window.scrollTo(0,0);};
+}
+function grafico(){
+  const W=520,H=220,l=46,rr=14,t=14,b=30,st=S.storia,mx=Math.max(CFG.stelle.cassa+60,...st),mn=Math.min(0,...st);
+  const X=i=>l+i*(W-l-rr)/CFG.turni,Y=v=>t+(mx-v)*(H-t-b)/(mx-mn);
+  const pts=st.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+  const grid=[0,CFG.stelle.cassa].map(v=>`<line x1="${l}" x2="${W-rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'var(--fuso)':'var(--line)'}" stroke-dasharray="${v?'5 4':''}" stroke-width="2"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`).join('');
+  const dots=S.log.map((L,i)=>`<circle cx="${X(i+1)}" cy="${Y(st[i+1])}" r="6" fill="${{ok:'var(--ok)',parziale:'var(--late)',rifiutato:'var(--bad)',niente:'var(--bad)'}[L.r.esito]}" stroke="var(--ink)" stroke-width="1.5"/>`).join('');
+  const ax=Array.from({length:CFG.turni+1},(_,i)=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--soft)">${i?i:'via'}</text>`).join('');
+  const desc=st.map((v,i)=>`${i?'dopo il mese '+i:'all’inizio'} ${v}`).join(', ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cassa mese per mese: ${desc}." style="width:100%;height:auto;background:var(--card);border-radius:12px">${grid}<polyline fill="none" stroke="var(--ink)" stroke-width="3" points="${pts}"/>${dots}${ax}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">● consegnato</span><span style="color:var(--late)">● in parte</span><span style="color:var(--bad)">● rifiutato</span><span style="color:var(--fuso)">- - obiettivo ${CFG.stelle.cassa}</span></div>`;
+}
+/** Quanto ha reso un acquisto: paghe degli ordini che lo hanno usato. */
+function resa(a){
+  const k=a.k,usi=S.log.filter(L=>L.turno>=a.turno&&L.r.accettato&&(
+    k===L.r.lav||(k==='laminazione'&&L.r.lav==='stampaggio')||k.slice(4)===L.r.lav&&L.r.fatte>CFG.capacita||
+    (IMPIANTI[k]&&IMPIANTI[k].tipo==='minerale'&&METALLI[L.r.metallo].linea===k&&L.r.prim>0)||
+    (k==='arco'&&L.r.metallo==='acciaio'&&L.r.rot>0)||(k==='rifusione'&&L.r.rot>0&&L.r.metallo!=='acciaio')||
+    ((k==='raccolta'||k==='separatore')&&L.r.rot>0&&L.r.metallo!=='rame')));
+  return {usi,soldi:usi.reduce((t,L)=>t+L.r.incasso,0)};
+}
+const nomeAcq=k=>k.startsWith('pot:')?'il potenziamento della '+LAV[k.slice(4)].n.toLowerCase():(IMPIANTI[k]||LAV[k]).n.toLowerCase();
+/** Le due scelte che hanno deciso la partita: l'investimento che ha reso di più e l'errore che è costato di più. */
+function decisive(){
+  const out=[];
+  let best=null;
+  for(const a of S.acquisti){const x=resa(a);const netto=x.soldi-a.prezzo;if(x.usi.length&&(!best||netto>best.netto))best={a,...x,netto};}
+  if(best)out.push(`<div class="dec" style="--c:var(--ok)"><b>L’investimento: ${esc(nomeAcq(best.a.k))}</b>, comprato al mese ${best.a.turno+1} per ${best.a.prezzo} monete. È servito in ${best.usi.length} ${best.usi.length===1?'ordine':'ordini'} (${best.usi.map(L=>esc(ORD[L.id].n.toLowerCase())).join(', ')}) che hanno pagato ${best.soldi} monete.${S.risparmio?` <span class="muted">Col riciclo hai risparmiato ${S.risparmio} unità di energia.</span>`:''}</div>`);
+  else if(S.acquisti.length)out.push(`<div class="dec" style="--c:var(--late)"><b>Investimenti a vuoto:</b> hai comprato ${S.acquisti.map(a=>esc(nomeAcq(a.k))).join(', ')}, ma nessun ordine accettato li ha usati.</div>`);
+  else out.push(`<div class="dec" style="--c:var(--late)"><b>Nessun investimento.</b> Con il solo altoforno e la colata fai ghisa e acciaio in getti: lattine, cavi e travi restano fuori portata.</div>`);
+  const err=S.log.filter(L=>L.r.esito!=='ok').map(L=>({L,perso:ORD[L.id].paga-L.r.incasso})).sort((a,b)=>b.perso-a.perso)[0];
+  if(err){const {L,perso}=err,o=ORD[L.id],r=L.r;
+    const motivo=!r.giudizio.ok?`hai usato ${METALLI[r.metallo].n.toLowerCase()}, ma ${esc(r.giudizio.det.find(x=>!x.ok).perche)}. Serviva ${metalliGiusti(o).map(m=>METALLI[m].n.toLowerCase()).join(' o ')}`
+      :!r.formaOk?`il metallo andava bene, ma con la ${LAV[r.lav].n.toLowerCase()} escono ${esc(LAV[r.lav].forma)}: serviva la ${LAV[o.lav].n.toLowerCase()}`
+      :!r.fatte?`non avevi modo di produrre ${METALLI[r.metallo].n.toLowerCase()}`
+      :`hai consegnato solo ${tt(r.fatte)} su ${tt(o.t)}`;
+    out.push(`<div class="dec" style="--c:${r.esito==='parziale'?'var(--late)':'var(--bad)'}"><b>Mese ${L.turno+1} · ${esc(o.n)}:</b> ${motivo}. Hai perso ${perso} monete di paga.</div>`);
+  }else{
+    const minerale=S.log.filter(L=>L.r.prim>0&&METALLI[L.r.metallo].rottame).map(L=>({L,e:L.r.prim*(ENERGIA[L.r.metallo].minerale-ENERGIA[L.r.metallo].rottame)})).sort((a,b)=>b.e-a.e)[0];
+    if(minerale)out.push(`<div class="dec" style="--c:var(--acc)"><b>Mese ${minerale.L.turno+1} · ${esc(ORD[minerale.L.id].n)}:</b> tutti gli ordini accettati, ma qui ${tt(minerale.L.r.prim)} di ${METALLI[minerale.L.r.metallo].n.toLowerCase()} sono venute dal minerale. Dal rottame avresti risparmiato ${minerale.e} unità di energia.</div>`);
+    else out.push(`<div class="dec" style="--c:var(--acc)"><b>Tutti gli ordini accettati</b>, e il metallo riciclato dove si poteva. <span class="muted">Un’industria vera fa la stessa scelta: in Italia circa il 70 % dell’acciaio viene dal rottame.</span></div>`);
+  }
+  return out.join('');
+}
+function renderFine(){
+  const st=stelle(S),[o1,o2,o3]=st.ob;
+  const ob=[[o1.ok,`Il metallo giusto: ${o1.v} ordini su ${CFG.turni} accettati dai clienti, ${o1.nf} di alluminio o rame (ne servivano ${CFG.stelle.giusti}, di cui ${CFG.stelle.nonFerro} non di ferro).`],
+    [o2.ok,`Riciclo: ${o2.v} unità di energia risparmiate usando i rottami (almeno ${CFG.stelle.energia}).`],
+    [o3.ok,`Bilancio: ${S.cassa} monete in cassa (almeno ${CFG.stelle.cassa}).`]];
+  app.innerHTML=`<div class="panel"><div class="kick">Fine dell’anno · ${CFG.turni} ordini</div><h2 style="font-size:34px">La tua fonderia</h2>
+   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="sr">${o[0]?'Ottenuta: ':'Mancata: '}</span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">La cassa mese per mese</div>${grafico()}
+     <div class="kick">La tua fabbrica alla fine</div><div class="row">${S.ho.map(k=>`<span class="chip">${esc((IMPIANTI[k]||LAV[k]).n)}${S.pot.includes(k)?' (potenziato)':''}</span>`).join('')}</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${decisive()}
+     <div><b>Per riflettere.</b> Una lattina di alluminio buttata nell’indifferenziato e una messa nel bidone giusto: quanta energia c’è di differenza, secondo il gioco e secondo la scheda della MC? Scegli un oggetto di metallo di casa tua e scrivi: che metallo è, quale proprietà serve, come è stato lavorato.</div>
+     <div class="muted">Il modello è semplificato: le unità di energia, le monete e le capacità sono valori di gioco; i rapporti di energia del riciclo (acciaio circa il 30 %, alluminio un ventesimo) e i dati dei metalli vengono dalla scheda della MC.</div>
+     <div class="row"><button class="b p" id="again">Gioca un altro anno</button><a class="b" href="#parole">I metalli</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{nuova();render();window.scrollTo(0,0);};
+}
+
+/* ===================== in classe, stampa, glossario ===================== */
+function buildClasse(){
+  document.getElementById('regoleclasse').innerHTML=`
+  <div class="print-only"><h2>La fonderia · regole per la classe</h2><p>MC-MAT-1-05 · I metalli: proprietà, lavorazione e riciclo</p></div>
+  <h2 class="noprint">In classe: fonderie a squadre</h2>
+  <p>Ogni squadra (4 studenti) guida una fonderia con la sua plancia. Il docente scopre due ordini al mese e annuncia gli imprevisti; ogni squadra sceglie il suo ordine. Durata: circa 45 minuti per 6 mesi, più 10 di discussione.</p>
+  <h3>Ruoli (ruotano ogni mese)</h3>
+  <ul><li><b>Metallurgista</b>: sceglie il metallo e lo motiva con la scheda tecnica (densità, resistenza, conducibilità, calamita, ruggine).</li>
+  <li><b>Capo reparto</b>: sceglie la lavorazione e controlla che la fabbrica ce l’abbia e che basti la capacità.</li>
+  <li><b>Responsabile energia</b>: decide quanto metallo viene dal rottame e calcola l’energia.</li>
+  <li><b>Contabile</b>: compra impianti e reparti, tiene la cassa e il magazzino dei rottami.</li></ul>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: plancia della fabbrica, le quattro schede dei metalli, le carte impianto e lavorazione già possedute (altoforno e acciaieria, fusione e colata). Le altre carte stanno nel negozio sulla cattedra.</li>
+  <li>Per il docente: le carte ordine divise per livello, le carte imprevisto e la tabella di arbitraggio. Se possibile: una calamita e qualche campione (lattina, filo di rame, chiodo) per controllare le proprietà dal vero.</li></ul>
+  <h3>Un mese (6-7 minuti)</h3>
+  <ol><li><b>Ordini.</b> Il docente scopre due ordini: uno dal mazzo «ferro» (ordini da ghisa o acciaio) e uno dal mazzo «non ferro» (alluminio o rame), senza dire quale è quale. Livelli: mese 1 tombini e filo per recinzioni; mese 2: 1 e 2; mese 3: 2 e 2; mese 4: 2 e 3; mese 5: 3 e 3; mese 6: 3 e 4 e legge l’imprevisto del mese e quello del mese dopo.</li>
+  <li><b>Scelta e acquisti.</b> Ogni squadra sceglie un ordine, scrive il metallo con il motivo (una proprietà con il suo numero) e la lavorazione, e compra ciò che manca.</li>
+  <li><b>Conti.</b> Energia = tonnellate dal minerale × energia del minerale + tonnellate dal rottame × energia del rottame + tonnellate × energia della lavorazione. Costo = energia × prezzo + minerale.</li>
+  <li><b>Consegna.</b> Il docente controlla con la tabella di arbitraggio. Metallo o lavorazione sbagliati: il cliente rifiuta (paga 0) e il metallo torna rottame. Capacità insufficiente: paga solo per le tonnellate consegnate.</li></ol>
+  <p><b>Rottami.</b> Con il contratto di raccolta arrivano 2 t di misti al mese. I misti si usano solo dopo il separatore magnetico: metà diventano rottame di acciaio (la calamita li attira), metà di alluminio.</p>
+  <p><b>Fine.</b> Tre stelle: almeno 5 ordini accettati su 6 (di cui 2 di alluminio o rame), almeno 100 unità di energia risparmiate col riciclo, almeno 220 monete in cassa (soglie per 6 mesi). Con 6 mesi la demolizione della vecchia fabbrica non arriva.</p>
+  <h3>Prova dal vero (facoltativa, 10 minuti)</h3>
+  <p>Con una calamita: una lattina, un barattolo dei pelati, un chiodo, un filo di rame, una moneta. Quali attira? È il lavoro del separatore magnetico in un impianto di riciclo. Attenzione: alcuni acciai inox delle posate la calamita quasi non li attira.</p>
+  <p><b>Per discutere.</b> Perché i cavi dell’alta tensione sono di alluminio e quelli di casa di rame? Perché la ghisa va bene per un tombino e non per una trave? Perché conviene riciclare soprattutto l’alluminio?</p>
+  <p class="muted">Il modello è semplificato: le unità di energia, le monete e le capacità sono valori di gioco. I dati dei metalli e i rapporti di energia del riciclo vengono dalla scheda della MC.</p>`;
+}
+function cartaOrdine(o){
+  return `<div class="cm" style="--c:${['','#9c8f84','#3f6787','#b93d0c','#a4532c','#2b1d17'][o.liv]}"><h3>${ICM(o.ic)}${esc(o.n)}</h3><div>${esc(o.d)}</div>
+   <div><b>Il cliente vuole:</b> ${o.deve.map(k=>esc(REQ[k].n.toLowerCase())).join('; ')}.</div>
+   <div class="chips"><span class="chip">${tt(o.t)}</span><span class="chip">livello ${o.liv}</span><span class="chip pay">paga ${o.paga} monete</span></div>
+   <div>Metallo: ____________ perché ______________________</div><div>Lavorazione: ____________</div></div>`;
+}
+function cartaMetallo(m){
+  const M=METALLI[m],E=ENERGIA[m];
+  return `<div class="cm" style="--c:${M.col}"><h3><span style="width:22px;height:22px;border-radius:50%;background:${M.col};display:inline-block"></span>${esc(M.n)}</h3><div>${esc(M.d)}</div>
+   <table class="pt"><tr><td>Densità</td><td><b>${num(M.densita)} g/cm³</b></td></tr><tr><td>Resistenza</td><td><b>${M.resistenza} MPa</b></td></tr><tr><td>Conduce la corrente</td><td><b>${M.condE} MS/m</b></td></tr><tr><td>Conduce il calore</td><td><b>${M.condT?M.condT+' W/m·K':'—'}</b></td></tr><tr><td>Calamita</td><td><b>${M.calamita?'la attira':'non la attira'}</b></td></tr><tr><td>Arrugginisce</td><td><b>${M.ruggine?'sì':'no'}</b></td></tr><tr><td>Lavorazioni</td><td>${M.lav.length===1?'solo colata':'tutte'}</td></tr><tr><td>Energia per t</td><td>minerale ${E.minerale}${E.rottame?` · rottame ${E.rottame}`:''}</td></tr></table></div>`;
+}
+function cartaImpianto(k){
+  const I=IMPIANTI[k];
+  return `<div class="cm" style="--c:#3f6787"><h3>${ICM(I.ic)}${esc(I.n)}</h3><div>${esc(I.d)}</div><div class="chips"><span class="chip pay">${I.prezzo?I.prezzo+' monete':'in dotazione'}</span>${I.metalli?`<span class="chip">${I.metalli.map(m=>METALLI[m].n.toLowerCase()).join(', ')}</span>`:''}${I.perT?`<span class="chip">${I.perT} per t</span>`:''}</div></div>`;
+}
+function cartaLav(k){
+  const L=LAV[k];
+  return `<div class="cm" style="--c:#b93d0c"><h3>${ICM(L.ic)}${esc(L.n)}</h3><div>${esc(L.d)}</div><div class="chips"><span class="chip">${esc(L.forma)}</span><span class="chip">${CFG.capacita} t al mese</span><span class="chip">energia ${L.energia} per t</span><span class="chip pay">${L.prezzo?L.prezzo+' monete':'in dotazione'}</span></div></div>`;
+}
+function arbitro(o){
+  const g=metalliGiusti(o);
+  const costi=g.map(m=>{const E=ENERGIA[m],l=LAV[o.lav].energia;return `${METALLI[m].n}: minerale ${o.t*(E.minerale+E.costoMinerale+l)}${E.rottame?` · rottame ${o.t*(E.rottame+l)}`:''}`}).join('<br>');
+  const no=ORDINE_METALLI.filter(m=>!g.includes(m)).map(m=>{const x=giudicaMetallo(o,m).det.find(d=>!d.ok);return `<b>${METALLI[m].n}</b>: ${esc(x?x.perche:'si lavora solo per colata')}`}).join('<br>');
+  return `<tr><td><b>${esc(o.n)}</b><br>liv. ${o.liv} · ${tt(o.t)}</td><td><b>${g.map(m=>METALLI[m].n).join(' o ')}</b></td><td>${LAV[o.lav].n}</td><td>${costi}</td><td style="font-size:11px">${no}</td><td>${o.paga}</td></tr>`;
+}
+function buildPrint(){
+  const ord=ORDINI.filter(o=>o.liv>0).sort((a,b)=>a.liv-b.liv);
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">La fonderia · schede dei metalli (una serie per squadra)</h2>
+  <h2 class="noprint">Schede dei metalli</h2>
+  <div class="pcards" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ORDINE_METALLI.map(cartaMetallo).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Impianti e lavorazioni (il negozio)</h2>
+  <div class="pcards">${['ferro',...NEGOZIO_IMP].map(cartaImpianto).join('')}${ORDINE_LAV.map(cartaLav).join('')}
+   <div class="cm" style="--c:#b93d0c"><h3>${ICM('laminazione')}Potenziamento</h3><div>Un reparto di lavorazione passa da ${CFG.capacita} a ${CFG.capacitaPotenziata} t al mese.</div><div class="chips"><span class="chip pay">${CFG.prezzoPotenziamento} monete</span></div></div></div>
+  <h2 class="pbreak" style="margin-top:18px">Carte ordine (${ord.length}, per livello)</h2>
+  <p class="muted">Il metallo non è scritto: la squadra lo deduce dalle proprietà e lo motiva.</p>
+  <div class="pcards">${ord.map(cartaOrdine).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Carte imprevisto</h2>
+  <div class="pcards">${EVENTI.map(e=>`<div class="cm" style="--c:#ffb020"><h3>${ICM(e.id==='energia'?'arco':e.id==='lattine'?'raccolta':'rottame')}${esc(e.n)}</h3><div>${esc(e.d)}</div><div class="chips"><span class="chip">mese ${e.turno+1}</span></div></div>`).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Plancia della fonderia · squadra ______________________</h2>
+  <p>Cassa iniziale: <b>${CFG.cassaIniziale} monete</b>. In dotazione: altoforno e acciaieria, reparto di fusione e colata. Rottami: ${CFG.rottamiIniziali.fe} t di acciaio. Energia: ${CFG.prezzoEnergia} moneta per unità.</p>
+  <table class="pt vuota"><thead><tr><th>N.</th><th>Ordine</th><th>Metallo e perché</th><th>Lavorazione</th><th>t dal minerale</th><th>t dal rottame</th><th>Energia (unità)</th><th>Costo</th><th>Esito e paga</th><th>Energia risparmiata</th><th>Cassa</th></tr></thead>
+  <tbody>${Array.from({length:CFG.turni},(_,i)=>`<tr><td>${i+1}</td>${'<td></td>'.repeat(10)}</tr>`).join('')}</tbody></table>
+  <p><b>Magazzino rottami</b> (t): acciaio ____ · alluminio ____ · rame ____ · misti ____</p>
+  <h2 class="pbreak" style="margin-top:18px">Tabella di arbitraggio (per il docente)</h2>
+  <p class="muted">Costi in monete con energia a 1 moneta per unità, ordine completo, lavorazione compresa. «Rottame» vale se la squadra ha il forno e abbastanza rottami.</p>
+  <table class="pt"><thead><tr><th>Ordine</th><th>Metallo giusto</th><th>Lavorazione</th><th>Costo minerale / rottame</th><th>Perché gli altri no</th><th>Paga</th></tr></thead><tbody>${ord.map(arbitro).join('')}</tbody></table>`;
+}
+function buildGloss(){
+  const g=[];
+  ORDINE_METALLI.forEach(m=>{const M=METALLI[m];g.push(`<div class="panel"><div class="ico" style="color:${MC(m)}"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="14" width="36" height="20" rx="4" fill="currentColor"/></svg></div><h3>${M.n}</h3><div>${esc(M.d)}</div><div class="muted">Densità ${num(M.densita)} g/cm³ · ${M.resistenza} MPa · ${M.condE} MS/m · ${M.calamita?'attratto dalla calamita':'non attratto dalla calamita'}</div></div>`);});
+  ORDINE_LAV.forEach(k=>{const L=LAV[k];g.push(`<div class="panel"><div class="ico">${ICM(L.ic)}</div><h3>${L.n}</h3><div>${esc(L.d)}</div></div>`);});
+  g.push(`<div class="panel"><div class="ico">${ICM('minerale')}</div><h3>Minerale</h3><div>Una roccia che contiene abbastanza metallo da valere la pena di estrarlo. Ematite per il ferro (da 1 t circa 700 kg di ferro), bauxite per l’alluminio (4-5 t per 1 t), calcopirite per il rame (circa il 30 %). Una miniera cambia il paesaggio per sempre.</div></div>`);
+  g.push(`<div class="panel"><div class="ico">${ICM('altoforno')}</div><h3>Altoforno e acciaieria</h3><div>Nell’altoforno minerale, coke e calcare fino a 1.500 °C: esce la ghisa (2-4,5 % di carbonio). In acciaieria il carbonio scende sotto il 2 %: è acciaio.</div></div>`);
+  g.push(`<div class="panel"><div class="ico">${ICM('rifusione')}</div><h3>Riciclo</h3><div>I metalli si riciclano quasi all’infinito. L’acciaio dal rottame, nel forno elettrico ad arco, chiede circa il 30 % dell’energia dell’altoforno; l’alluminio rifuso solo il 5 %, un ventesimo. Una lattina nel bidone giusto può tornare sullo scaffale in circa due mesi.</div></div>`);
+  g.push(`<div class="panel"><div class="ico">${ICM('calamita')}</div><h3>Ferromagnetico</h3><div>Ferro, acciaio e ghisa sono attratti dalla calamita; alluminio, rame, ottone e zinco no. Negli impianti di riciclo un nastro con una calamita separa i barattoli di acciaio dalle lattine di alluminio.</div></div>`);
+  g.push(`<div class="panel"><div class="ico">${ICM('tetto')}</div><h3>Corrosione</h3><div>Con acqua e ossigeno il ferro arrugginisce, e la ruggine porosa lascia passare altra acqua. Alluminio e rame si coprono invece di uno strato che li protegge. Il ferro si difende con vernice, zincatura o leghe come l’inox.</div></div>`);
+  document.getElementById('gloss').innerHTML=g.join('');
+}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildClasse();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__FOND={S:()=>S,U:()=>U,CFG,render,start:seed=>{nuova(seed);render();},scegli:id=>scegliOrdine(id),
+  setSc:sc=>{U.sc={...U.sc,...sc};render();},compra:k=>{const ok=compra(S,k);render();return ok;},produci,avanti:()=>document.querySelector('#avanti').click()};
+}
+</script>
+</body>
+</html>
