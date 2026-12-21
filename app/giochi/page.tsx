@@ -3,7 +3,6 @@ import Link from "next/link";
 import Breadcrumb from "@/components/Breadcrumb";
 import { AREA_META } from "@/lib/mc-loader";
 import { GIOCHI, giocoCopertina, giocoSrc } from "@/lib/giochi";
-import { GIOCHI_3D } from "@/lib/giochi-3d";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -101,60 +100,6 @@ export default function GiochiPage() {
             );
           })}
         </ul>
-
-        <section id="giochi-3d" className="mt-14 scroll-mt-24" aria-labelledby="giochi-3d-titolo">
-          <h2 id="giochi-3d-titolo" className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
-            Giochi 3D
-          </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700 sm:text-base sm:leading-7">
-            Due simulazioni in 3D, ancora in prova. Si aprono su Google AI Studio, fuori dal Book: serve la connessione
-            e valgono le condizioni di quel servizio. Meglio un computer o la LIM che un telefono.
-          </p>
-          <ul className="mt-6 grid gap-6 md:grid-cols-2">
-            {GIOCHI_3D.map((g) => (
-              <li key={g.slug} className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <img
-                  src={`${BASE}/assets/giochi/${g.copertina}`}
-                  alt=""
-                  width={960}
-                  height={540}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-video w-full border-b border-slate-200 object-cover"
-                />
-                <div className="flex flex-1 flex-col p-6">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
-                    {g.mcId ? `${g.mcId} · ${g.ambito}` : g.ambito}
-                  </p>
-                  <h3 className="mt-2 text-2xl font-black tracking-tight text-slate-950">{g.titolo}</h3>
-                  <p className="mt-3 text-sm leading-6 text-slate-700">{g.pitch}</p>
-                  <p className="mt-3 text-sm leading-6 text-slate-700">
-                    <strong className="text-slate-900">In classe.</strong> {g.inClasse}
-                  </p>
-                  <div className="mt-auto flex flex-wrap gap-3 pt-6">
-                    <a
-                      href={g.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Gioca a ${g.titolo} su AI Studio (si apre in una nuova scheda)`}
-                      className="rounded-full bg-amber-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
-                    >
-                      Gioca su AI Studio ↗
-                    </a>
-                    {g.mcId && (
-                      <Link
-                        href={`/mc/${g.mcId}`}
-                        className="rounded-full border border-slate-300 px-5 py-2.5 text-sm font-bold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                      >
-                        Vai alla micro-competenza
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
 
         <section className="mt-12 grid gap-6 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 lg:grid-cols-3">
           <h2 className="text-xl font-black tracking-tight text-slate-950 lg:col-span-3">Come usarli</h2>
