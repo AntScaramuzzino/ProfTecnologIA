@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Comunità energetica (MC-ENE-3-03) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comunità energetica</title>
+<meta name="claude:search" content="Gioco didattico sulle fonti rinnovabili per la classe terza della scuola media (MC-ENE-3-03). In dieci anni il paese di Valfonda investe in fotovoltaico, mini-eolico, idroelettrico, biomasse, pompe di calore, solare termico e batterie: ogni fonte produce in stagioni e ore diverse, l'energia usata in paese vale più di quella venduta e i guadagni si reinvestono. Versione da soli e carte da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f1f5ee,#0e1613);--ink:light-dark(#17261f,#e9f1ec);--soft:light-dark(#53645b,#a5b8ad);
+--band:light-dark(#173b33,#09201b);--bandink:#fff;--card:light-dark(#fff,#16231e);--line:light-dark(#d3ddd3,#2d4038);
+--acc:light-dark(#0d7a64,#5cd6b8);--accink:light-dark(#fff,#04241c);--sun:#ffc21a;--leaf:light-dark(#3f8a4a,#79c784);
+--ok:light-dark(#1c7d4c,#62d39a);--bad:light-dark(#b8322a,#ff8378);--late:light-dark(#9a6a00,#ffcf5c);--sky:light-dark(#e2f0ea,#122520);
+--grid:light-dark(#9aa69f,#6d7d75)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 92% -40%,rgba(255,194,26,.2) 0 120px,transparent 121px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+button.s{min-height:38px;padding:4px 12px;font-size:14px}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);gap:16px;align-items:start}
+@media(max-width:960px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.turni{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.turni div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.turni div.alta{background:color-mix(in srgb,var(--ok) 32%,var(--card));color:var(--ink)}
+.turni div.media{background:color-mix(in srgb,var(--late) 34%,var(--card));color:var(--ink)}
+.turni div.bassa{background:color-mix(in srgb,var(--bad) 26%,var(--card));color:var(--ink)}
+.turni div.cur{background:var(--acc);color:var(--accink)}
+.evento{border:2px solid var(--sun);border-radius:16px;padding:10px 14px;background:color-mix(in srgb,var(--sun) 12%,var(--card));display:grid;gap:4px}
+.evento b{font-family:"Baloo 2";font-size:20px}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.mappa svg{width:100%;height:auto;display:block;border-radius:16px}
+.mappa .m{cursor:pointer}
+.siti{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:6px}
+.sito{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:12px;border:2px solid var(--line);font-size:14px;line-height:1.25;min-height:44px}
+.sito:hover{border-color:var(--acc)}
+.sito:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sito[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.sito .num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;border:2px solid var(--grid);background:var(--card)}
+.sito .num.pieno{color:#fff;border-color:transparent}
+.sito small{display:block;color:var(--soft);font-weight:700;font-size:12.5px}
+.opz{display:grid;gap:10px}
+.op{border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+.op h3{font-size:21px;display:flex;gap:10px;align-items:center}
+.op h3 svg,.cm h3 svg{width:40px;height:40px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:4px;align-items:center;font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--acc) 12%,var(--card));white-space:nowrap}
+.chip.pay{background:color-mix(in srgb,var(--sun) 40%,var(--card))}
+.chip.su{background:color-mix(in srgb,var(--ok) 20%,var(--card))}.chip.giu{background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.prof{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end;height:64px}
+.prof div{display:grid;align-content:end;justify-items:center;gap:2px;height:100%;font-size:12px;font-weight:800;color:var(--soft)}
+.prof i{display:block;width:70%;border-radius:6px 6px 0 0;background:var(--c)}
+.grafico svg{width:100%;height:auto;display:block;background:var(--card);border-radius:12px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:800}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px;border:1px solid var(--ink)}
+.leg span.rete::before{background:repeating-linear-gradient(45deg,var(--grid) 0 2px,transparent 2px 5px)}
+.leg span.dom::before{background:none;border:2px dashed var(--ink)}
+.leg span.nb::before{display:none}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.kpi{grid-template-columns:minmax(0,1fr)}}
+.kpi div{border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;gap:2px;font-size:13px;font-weight:700;color:var(--soft)}
+.kpi b{font-family:"Baloo 2";font-size:24px;color:var(--ink);line-height:1.05}
+.kpi div.si b{color:var(--ok)}
+.verdict{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:8px}
+table.conti{width:100%;border-collapse:collapse;font-size:15px}
+table.conti td{padding:5px 6px;border-bottom:1px solid var(--line)}
+table.conti td.v{text-align:right;font-weight:800;white-space:nowrap}
+table.conti tr.tot td{font-weight:800;border-bottom:0;font-size:16px}
+details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card)}
+details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss svg{width:56px;height:56px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cm{border:2px solid var(--c,#0d7a64);border-radius:14px;padding:10px;display:grid;gap:5px;align-content:start;break-inside:avoid;background:#fff;color:#17261f;font-size:12.5px;line-height:1.35}
+.cm h3{font-size:17px;display:flex;gap:8px;align-items:center}.cm h3 svg{width:34px;height:34px}
+.cm .big{font-family:"Baloo 2";font-size:19px;font-weight:800}
+.cm .chip{background:#e6f1ec;font-size:11.5px}.cm .chip.pay{background:#ffe9a8}
+table.pt{width:100%;border-collapse:collapse;font-size:12px;background:#fff;color:#17261f}
+table.pt th,table.pt td{border:1px solid #9aa69f;padding:4px 5px;text-align:left;vertical-align:top}
+table.pt th{background:#e6f1ec}
+table.pt td.n{text-align:right}
+table.pt.vuota td{height:30px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:#fff;color:#17261f;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#d3ddd3;background:#fff;color:#17261f;break-inside:avoid}
+ .prose{max-width:none}
+ .mappa svg{max-width:150mm;margin:auto}
+}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Comunità <span>energetica</span></h1>
+    <div class="sub">MC-ENE-3-03 · Fonti rinnovabili e transizione energetica · dieci anni per cambiare l’energia di un paese</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le fonti rinnovabili</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose" id="regoleclasse"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>La plancia del paese, le carte impianto e le carte evento, la scheda dei conti di una squadra e, per il docente, la tabella di arbitraggio. Si stampano in A4 da questa pagina o dal PDF.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le fonti rinnovabili</h2><p>Come funziona ogni impianto del gioco, quando produce e le parole della transizione energetica.</p></div>
+  <h2 class="print-only pbreak">Le fonti rinnovabili</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Comunità energetica · dati e regole del gioco (MC-ENE-3-03 Fonti rinnovabili e transizione energetica).
+   Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
+   Le stesse funzioni (nuovaPartita, costruisci, smonta, calcolaAnno, chiudiAnno, stelle) le usa bilanciamento.js.
+
+   È un MODELLO, dichiarato nel gioco. Paese, siti e numeri sono inventati ma di ordine di grandezza plausibile
+   per l'Italia centrale (fonti: la scheda della MC e valori medi di mercato, arrotondati):
+   - fotovoltaico: circa 1300 kWh all'anno per ogni kW di picco su un tetto a sud; un tetto a est-ovest ne fa circa il 15 % in meno;
+   - eolico: la potenza del vento cresce con il cubo della velocità: (5 : 6)³ ≈ 0,58, quindi a 5 m/s si produce poco più della metà che a 6 m/s;
+   - pompa di calore geotermica: COP 4 (1 kWh di corrente → 4 kWh di calore);
+   - prezzi: corrente comprata dalla rete 200 €/MWh, venduta alla rete 80 €/MWh, incentivo sull'energia condivisa 100 €/MWh,
+     calore dal gas 100 €/MWh, cippato 35 €/MWh. Costi degli impianti arrotondati.
+   Unità: energia in MWh (1 MWh = 1000 kWh), soldi in migliaia di euro (scritti «mila €»).
+   Stagioni: 0 inverno, 1 primavera, 2 estate, 3 autunno. Fasce: «giorno» (8-18) e «sera e notte». */
+const CFG = {
+  anni: 10,
+  cassaIniziale: 200,            // mila €: quote dei soci + contributo del Comune
+  maxCantieri: 2,                // impianti nuovi al massimo per anno
+  domanda: {
+    corrente: 500,               // MWh all'anno: case, scuola, botteghe, illuminazione
+    calore: 600,                 // MWh all'anno: riscaldamento e acqua calda degli edifici allacciati
+    stagCorrente: [0.29, 0.23, 0.24, 0.24],
+    stagCalore: [0.52, 0.17, 0.06, 0.25],
+    giornoCorrente: 0.45         // quota della corrente usata di giorno (8-18); il resto la sera e la notte
+  },
+  prezzi: {rete: 0.20, vendita: 0.08, incentivo: 0.10, gas: 0.10, cippato: 0.035},   // mila € per MWh
+  batteria: {giorni: 91, rendimento: 0.9},
+  variabilita: {vento: 0.15, acqua: 0.15, sole: 0.05},   // ± ogni anno, a caso
+  stelle: {quota: 0.67, condivisa: 0.80, condivisaMin: 2000, cassa: 250}
+};
+/* impianti: prezzo e manutenzione in mila €, prod = MWh all'anno con fattore sito 1, prof = quota per stagione,
+   giorno = quota prodotta di giorno (il resto di sera e notte). vettore: corrente | calore | accumulo */
+const IMPIANTI = {
+  fv:   {n: 'Fotovoltaico', breve: 'FV', vettore: 'corrente', fonte: 'sole', siti: 'tetto', prezzo: 100, manut: 1.5,
+         taglia: '80 kW di picco (circa 200 pannelli)', prod: 104, prof: [0.13, 0.30, 0.36, 0.21], giorno: 1,
+         col: '#e0a100', d: 'Le celle di silicio trasformano la luce in corrente. Produce solo di giorno, poco d’inverno, tanto d’estate.'},
+  eol:  {n: 'Mini-eolico', breve: 'Eolico', vettore: 'corrente', fonte: 'vento', siti: 'crinale', prezzo: 160, manut: 3,
+         taglia: 'una turbina da 60 kW', prod: 130, prof: [0.33, 0.26, 0.14, 0.27], giorno: 0.42,
+         col: '#2f8fb3', d: 'Le pale muovono un generatore. Il vento soffia di giorno e di notte, di più d’inverno. Conta moltissimo il posto.'},
+  idro: {n: 'Idroelettrico ad acqua fluente', breve: 'Idro', vettore: 'corrente', fonte: 'acqua', siti: 'torrente', prezzo: 220, manut: 4,
+         taglia: 'una turbina da 50 kW sul salto del torrente', prod: 200, prof: [0.22, 0.38, 0.13, 0.27], giorno: 0.42,
+         col: '#2e6fd0', d: 'L’acqua del torrente fa girare una turbina giorno e notte. Senza diga non si accumula: segue la portata, tanta in primavera con la neve che si scioglie, poca d’estate.'},
+  bio:  {n: 'Caldaia a biomasse', breve: 'Biomasse', vettore: 'calore', fonte: 'cippato', siti: 'segheria', prezzo: 120, manut: 3,
+         taglia: 'caldaia a cippato da 300 kW con teleriscaldamento', prod: 300, prof: null,
+         col: '#8a5a2b', d: 'Brucia il cippato degli scarti della segheria e della pulizia dei boschi. Si accende quando serve: è programmabile. Il cippato locale basta per 300 MWh di calore all’anno.'},
+  pdc:  {n: 'Pompa di calore geotermica', breve: 'Geotermia', vettore: 'calore', fonte: 'terreno', siti: 'giardino', prezzo: 70, manut: 1,
+         taglia: 'sonde nel terreno e pompa di calore', prod: 200, cop: 4, prof: null,
+         col: '#b54a7a', d: 'Prende il calore del sottosuolo, che a 100 m è sempre a circa 15 °C, e lo «alza» con un compressore. Usa 1 MWh di corrente per dare 4 MWh di calore.'},
+  st:   {n: 'Solare termico', breve: 'Sol. termico', vettore: 'calore', fonte: 'sole', siti: 'tetto', prezzo: 40, manut: 0.5,
+         taglia: '100 m² di collettori', prod: 55, prof: [0.12, 0.30, 0.34, 0.24],
+         col: '#d3612a', d: 'Non fa corrente: scalda l’acqua che passa nei tubi dei collettori. Va bene per l’acqua calda, poco per il riscaldamento d’inverno.'},
+  bat:  {n: 'Batteria di accumulo', breve: 'Batteria', vettore: 'accumulo', fonte: null, siti: 'cabina', prezzo: 90, manut: 1,
+         taglia: '250 kWh, come un piccolo container', kwh: 250, prof: null,
+         col: '#4d9b5b', d: 'Si carica con la corrente che avanza di giorno e la restituisce la sera. Una carica al giorno, con il 10 % di perdite. Non sposta l’energia dall’estate all’inverno.'}
+};
+/* siti sulla mappa del paese (x, y in un disegno 640 × 420). f = fattore di produzione del sito */
+const SITI = [
+  {id: 'scuola',   tipo: 'tetto',   n: 'Tetto della scuola',      f: 1,    nota: 'falde a sud', x: 300, y: 268},
+  {id: 'palestra', tipo: 'tetto',   n: 'Tetto della palestra',    f: 1,    nota: 'piano, pannelli verso sud', x: 382, y: 300},
+  {id: 'coop',     tipo: 'tetto',   n: 'Capannone della cooperativa', f: 0.85, nota: 'falde a est e a ovest', x: 520, y: 330},
+  {id: 'condominio', tipo: 'tetto', n: 'Condominio di via dei Tigli', f: 0.85, nota: 'falde a est e a ovest', x: 214, y: 312},
+  {id: 'municipio', tipo: 'tetto',  n: 'Tetto del municipio',     f: 0.6,  nota: 'falda a nord, in ombra del campanile', x: 270, y: 210},
+  {id: 'crinale',  tipo: 'crinale', n: 'Crinale del Monte Ventoso', f: 1,  nota: 'vento medio 6 m/s', vento: 6, x: 520, y: 70},
+  {id: 'colle',    tipo: 'crinale', n: 'Colle della Pieve',       f: 0.58, nota: 'vento medio 5 m/s', vento: 5, x: 120, y: 120},
+  {id: 'torrente', tipo: 'torrente', n: 'Salto del Rio Freddo',   f: 1,    nota: 'salto di 12 m, acqua tutto l’anno', x: 610, y: 210},
+  {id: 'segheria', tipo: 'segheria', n: 'Segheria del bosco comunale', f: 1, nota: 'scarti di legno e potature', x: 90, y: 250},
+  {id: 'giardino', tipo: 'giardino', n: 'Giardino della scuola',  f: 1,    nota: 'spazio per le sonde nel terreno', x: 340, y: 360},
+  {id: 'campo',    tipo: 'giardino', n: 'Campo sportivo',         f: 1,    nota: 'spazio per le sonde nel terreno', x: 450, y: 390},
+  {id: 'cabina1',  tipo: 'cabina',  n: 'Cabina elettrica nord',   f: 1,    nota: 'accanto alla linea del paese', x: 430, y: 180},
+  {id: 'cabina2',  tipo: 'cabina',  n: 'Cabina elettrica sud',    f: 1,    nota: 'accanto alla linea del paese', x: 150, y: 380}
+];
+const SITO = {}; SITI.forEach(s => SITO[s.id] = s);
+const TIPI_SITO = {tetto: ['fv', 'st'], crinale: ['eol'], torrente: ['idro'], segheria: ['bio'], giardino: ['pdc'], cabina: ['bat']};
+const STAGIONI = ['Inverno', 'Primavera', 'Estate', 'Autunno'];
+/* eventi annunciati a inizio anno. mod: moltiplicatori per fonte e stagione; costo: sovrapprezzo per un tipo di impianto;
+   sconto: riduzione di prezzo; prezzoRete: prezzo della corrente; domanda: aumento permanente (corrente, quota sera). */
+const EVENTI = [
+  {id: 'noVento', t: 'Inverno senza vento', d: 'Le previsioni annunciano un inverno di alta pressione: aria ferma per settimane. Le pale d’inverno produrranno un terzo del solito.',
+   mod: {vento: [0.33, 1, 1, 1]}},
+  {id: 'secca', t: 'Estate secca', d: 'Poca neve in montagna e niente pioggia: il Rio Freddo d’estate e d’autunno porterà pochissima acqua.',
+   mod: {acqua: [1, 0.8, 0.3, 0.6]}},
+  {id: 'contestazione', t: 'Contestazione per il paesaggio', d: 'Un comitato contesta le pale sui crinali: «rovinano il panorama». Quest’anno una turbina costa 50 mila € in più per lo studio di impatto paesaggistico e le assemblee pubbliche.',
+   costo: {eol: 50}},
+  {id: 'nuvole', t: 'Inverno grigio e nevoso', d: 'Nebbia in pianura e neve sui tetti: d’inverno i pannelli (fotovoltaici e termici) renderanno la metà.',
+   mod: {sole: [0.5, 1, 1, 1]}},
+  {id: 'bollette', t: 'Bollette alle stelle', d: 'Il prezzo della corrente sul mercato è salito: quest’anno costa 300 €/MWh comprarla e se ne ricavano 120 vendendola.',
+   prezzoRete: 0.30, prezzoVendita: 0.12},
+  {id: 'auto', t: 'Arrivano le auto elettriche', d: 'Venti famiglie hanno comprato un’auto elettrica e la ricaricano la sera. Da quest’anno servono 60 MWh di corrente in più, quasi tutti di sera.',
+   domanda: {corrente: 60, sera: 0.85}},
+  {id: 'bando', t: 'Bando regionale per l’accumulo', d: 'La Regione paga il 40 % delle batterie installate quest’anno.',
+   sconto: {bat: 0.4}},
+  {id: 'caldo', t: 'Estate rovente', d: 'Un’ondata di calore: d’estate i condizionatori accesi di giorno chiederanno 40 MWh di corrente in più.',
+   extra: {stagione: 2, giorno: 40}},
+  {id: 'tranquillo', t: 'Un anno tranquillo', d: 'Nessuna sorpresa annunciata: sole, vento e acqua nella media.'},
+  {id: 'botteghe', t: 'Nuova bottega artigiana', d: 'Apre un laboratorio di falegnameria che lavora di giorno. Da quest’anno servono 40 MWh di corrente in più, quasi tutti di giorno.',
+   domanda: {corrente: 40, sera: 0.2}}
+];
+const EV = {}; EVENTI.forEach(e => EV[e.id] = e);
+
+function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mescola(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/** Prepara una partita: l'anno 1 è tranquillo e guidato, poi 9 eventi pescati dal mazzo; un fattore meteo per ogni anno. */
+function nuovaPartita(seed) {
+  const r = rngFrom(seed);
+  const mazzo = mescola(EVENTI.filter(e => e.id !== 'tranquillo').map(e => e.id), r);
+  const eventi = ['tranquillo', ...mazzo.slice(0, CFG.anni - 2), 'tranquillo'];
+  // l'anno tranquillo extra va in una posizione a caso dopo il primo
+  const k = 1 + Math.floor(r() * (CFG.anni - 1)); eventi.splice(k, 0, eventi.pop());
+  const v = CFG.variabilita, meteo = [];
+  for (let a = 0; a < CFG.anni; a++) meteo.push({vento: 1 + (r() * 2 - 1) * v.vento, acqua: 1 + (r() * 2 - 1) * v.acqua, sole: 1 + (r() * 2 - 1) * v.sole});
+  meteo[0] = {vento: 1, acqua: 1, sole: 1};
+  return {seed, anno: 0, cassa: CFG.cassaIniziale, impianti: [], nuovi: [], eventi, meteo,
+          domandaExtra: {corrente: 0, sera: 0}, log: [], storia: [CFG.cassaIniziale]};
+}
+const evento = S => EV[S.eventi[S.anno]];
+/** Prezzo di un impianto quest'anno (eventi: sovrapprezzo o sconto). */
+function prezzo(S, tipo) {
+  const e = evento(S), p = IMPIANTI[tipo].prezzo;
+  if (e && e.costo && e.costo[tipo]) return p + e.costo[tipo];
+  if (e && e.sconto && e.sconto[tipo]) return Math.round(p * (1 - e.sconto[tipo]));
+  return p;
+}
+const occupato = (S, sito) => S.impianti.some(i => i.sito === sito);
+/** Si può costruire quel tipo su quel sito, adesso? Restituisce '' se sì, altrimenti il motivo. */
+function motivoNo(S, tipo, sito) {
+  if (!TIPI_SITO[SITO[sito].tipo].includes(tipo)) return 'Questo impianto non va in questo posto.';
+  if (occupato(S, sito)) return 'Il posto è già occupato.';
+  if (S.nuovi.length >= CFG.maxCantieri) return `Quest'anno hai già aperto ${CFG.maxCantieri} cantieri.`;
+  if (S.cassa < prezzo(S, tipo)) return 'Non bastano i soldi in cassa.';
+  return '';
+}
+function costruisci(S, tipo, sito) {
+  if (motivoNo(S, tipo, sito)) return false;
+  const p = prezzo(S, tipo);
+  S.cassa -= p; S.impianti.push({tipo, sito, anno: S.anno, pagato: p}); S.nuovi.push(sito);
+  return true;
+}
+/** Annulla un cantiere aperto quest'anno: rimborso pieno (l'anno non è ancora cominciato). */
+function smonta(S, sito) {
+  const i = S.impianti.findIndex(x => x.sito === sito && x.anno === S.anno);
+  if (i < 0) return false;
+  S.cassa += S.impianti[i].pagato; S.impianti.splice(i, 1); S.nuovi = S.nuovi.filter(x => x !== sito);
+  return true;
+}
+/**
+ * Bilancio energetico ed economico di un anno con gli impianti dati.
+ * meteo: fattori dell'anno ({vento, acqua, sole}); ev: evento dell'anno; extra: domanda aggiunta dagli anni passati.
+ * Per ogni stagione e fascia: produzione di corrente, domanda, energia condivisa (usata in paese), venduta, comprata;
+ * la batteria sposta il surplus del giorno alla sera. Per il calore: solare termico, poi pompe di calore, poi biomasse, poi gas.
+ */
+function calcolaAnno(impianti, meteo, ev, extra) {
+  const D = CFG.domanda, Pz = CFG.prezzi;
+  const pRete = ev && ev.prezzoRete || Pz.rete, pVend = ev && ev.prezzoVendita || Pz.vendita;
+  const mod = (fonte, s) => ev && ev.mod && ev.mod[fonte] ? ev.mod[fonte][s] : 1;
+  const fatt = {sole: meteo.sole, vento: meteo.vento, acqua: meteo.acqua};
+  const corrExtra = (extra ? extra.corrente : 0) + (ev && ev.domanda ? ev.domanda.corrente : 0);
+  const seraExtra = (extra ? extra.sera : 0) + (ev && ev.domanda ? ev.domanda.corrente * ev.domanda.sera : 0);
+  const st = [], perImp = impianti.map(() => ({corr: 0, cal: 0}));
+  let batKwh = 0; impianti.forEach(i => { if (i.tipo === 'bat') batKwh += IMPIANTI.bat.kwh; });
+  let bioResto = 0; impianti.forEach(i => { if (i.tipo === 'bio') bioResto += IMPIANTI.bio.prod; });
+  const pdcCap = impianti.filter(i => i.tipo === 'pdc').length * IMPIANTI.pdc.prod;
+  // il calore della biomassa va prima dove ne manca di più: inverno, autunno, primavera, estate
+  const ordineBio = [0, 3, 1, 2], calSt = [];
+  for (let s = 0; s < 4; s++) {
+    const domCal = D.calore * D.stagCalore[s];
+    let stc = 0;
+    impianti.forEach((i, k) => { if (i.tipo === 'st') { const m = IMPIANTI.st, q = m.prod * SITO[i.sito].f * m.prof[s] * fatt.sole * mod('sole', s); perImp[k].calTot = (perImp[k].calTot || 0) + q; stc += q; } });
+    const stUsato = Math.min(stc, domCal);
+    const pdc = Math.min(domCal - stUsato, pdcCap * D.stagCalore[s]);
+    calSt[s] = {domCal, stc, stUsato, pdc, bio: 0};
+  }
+  for (const s of ordineBio) { const c = calSt[s]; c.bio = Math.min(c.domCal - c.stUsato - c.pdc, bioResto); bioResto -= c.bio; c.gas = c.domCal - c.stUsato - c.pdc - c.bio; }
+  for (let s = 0; s < 4; s++) {
+    const c = calSt[s];
+    const pdcCorr = c.pdc / IMPIANTI.pdc.cop;
+    // la domanda extra (eventi) ha la sua divisione tra giorno e sera; la pompa di calore lavora di più la sera e la notte
+    let domG = D.corrente * D.stagCorrente[s] * D.giornoCorrente + (corrExtra - seraExtra) * 0.25 + pdcCorr * 0.4;
+    let domS = D.corrente * D.stagCorrente[s] * (1 - D.giornoCorrente) + seraExtra * 0.25 + pdcCorr * 0.6;
+    if (ev && ev.extra && ev.extra.stagione === s) domG += ev.extra.giorno;
+    const fonti = {G: {}, S: {}};
+    let prG = 0, prS = 0;
+    impianti.forEach((i, k) => {
+      const m = IMPIANTI[i.tipo];
+      if (m.vettore !== 'corrente') return;
+      const q = m.prod * SITO[i.sito].f * m.prof[s] * fatt[m.fonte] * mod(m.fonte, s);
+      fonti.G[i.tipo] = (fonti.G[i.tipo] || 0) + q * m.giorno; fonti.S[i.tipo] = (fonti.S[i.tipo] || 0) + q * (1 - m.giorno);
+      prG += q * m.giorno; prS += q * (1 - m.giorno); perImp[k].corr += q;
+    });
+    const condG = Math.min(prG, domG), surG = prG - condG;
+    let condS = Math.min(prS, domS), surS = prS - condS;
+    const capB = batKwh / 1000 * CFG.batteria.giorni;
+    const caricata = Math.min(capB, surG, (domS - condS) / CFG.batteria.rendimento);
+    const resa = caricata * CFG.batteria.rendimento;
+    st.push({s, domG, domS, prG, prS, fonti, condG, condS, bat: resa, caricata,
+      vendG: surG - caricata, vendS: surS, compG: domG - condG, compS: domS - condS - resa, pdcCorr, ...c});
+  }
+  const somma = k => st.reduce((t, x) => t + x[k], 0);
+  const prod = somma('prG') + somma('prS'), condivisa = somma('condG') + somma('condS') + somma('bat');
+  const venduta = somma('vendG') + somma('vendS'), comprata = somma('compG') + somma('compS');
+  const domCorr = somma('domG') + somma('domS'), pdcCorr = somma('pdcCorr');
+  const calRinn = somma('stUsato') + somma('pdc') + somma('bio'), gas = somma('gas'), domCal = somma('domCal');
+  const bio = somma('bio');
+  const manut = impianti.reduce((t, i) => t + IMPIANTI[i.tipo].manut, 0);
+  const fabbisogno = domCorr - pdcCorr + domCal;        // corrente per gli apparecchi + calore
+  const quota = 1 - (comprata + gas) / fabbisogno;       // tutto ciò che non arriva da rete e gas
+  const eco = {
+    condivisa: condivisa * (pRete + Pz.incentivo), venduta: venduta * pVend, calore: calRinn * Pz.gas,
+    pdc: -pdcCorr * pRete, cippato: -bio * Pz.cippato, manut: -manut
+  };
+  eco.totale = Object.values(eco).reduce((a, b) => a + b, 0);
+  // resa di ogni impianto (per il resoconto finale): valore medio della sua energia
+  const valCorr = prod > 0 ? (condivisa * (pRete + Pz.incentivo) + venduta * pVend) / prod : 0;
+  impianti.forEach((i, k) => {
+    const m = IMPIANTI[i.tipo];
+    let v = -m.manut;
+    if (m.vettore === 'corrente') v += perImp[k].corr * valCorr;
+    if (i.tipo === 'st') { const tot = somma('stc'); v += tot > 0 ? perImp[k].calTot / tot * somma('stUsato') * Pz.gas : 0; }
+    if (i.tipo === 'pdc') { const n = impianti.filter(x => x.tipo === 'pdc').length; v += (somma('pdc') * Pz.gas - pdcCorr * pRete) / n; }
+    if (i.tipo === 'bio') { const n = impianti.filter(x => x.tipo === 'bio').length; v += bio * (Pz.gas - Pz.cippato) / n; }
+    if (i.tipo === 'bat') { const n = impianti.filter(x => x.tipo === 'bat').length; v += somma('bat') * (pRete + Pz.incentivo - pVend) / n; }
+    perImp[k].valore = v;
+  });
+  return {st, prod, condivisa, venduta, comprata, domCorr, pdcCorr, calRinn, gas, domCal, fabbisogno, quota,
+          autoconsumo: prod > 0 ? condivisa / prod : 0, eco, perImp, pRete, pVend, sprecoTermico: somma('stc') - somma('stUsato')};
+}
+/** Previsione per l'anno in corso (meteo nella media, evento annunciato compreso). */
+const previsione = (S, impianti = S.impianti) => calcolaAnno(impianti, {vento: 1, acqua: 1, sole: 1}, evento(S), S.domandaExtra);
+/** Fa passare l'anno: meteo vero, incassi in cassa, registro. */
+function chiudiAnno(S) {
+  const ev = evento(S), r = calcolaAnno(S.impianti, S.meteo[S.anno], ev, S.domandaExtra);
+  S.cassa = Math.round((S.cassa + r.eco.totale) * 10) / 10;
+  const L = {anno: S.anno, ev: ev.id, nuovi: S.impianti.filter(i => i.anno === S.anno).map(i => ({tipo: i.tipo, sito: i.sito, pagato: i.pagato})), r, cassa: S.cassa, meteo: S.meteo[S.anno]};
+  S.log.push(L); S.storia.push(S.cassa);
+  if (ev.domanda) { S.domandaExtra.corrente += ev.domanda.corrente; S.domandaExtra.sera += ev.domanda.corrente * ev.domanda.sera; }
+  S.anno++; S.nuovi = [];
+  return L;
+}
+/** Tre obiettivi di fine partita. */
+function stelle(S) {
+  const ult = S.log[S.log.length - 1];
+  const prod = S.log.reduce((t, L) => t + L.r.prod, 0), cond = S.log.reduce((t, L) => t + L.r.condivisa, 0);
+  const quota = ult ? ult.r.quota : 0, frac = prod > 0 ? cond / prod : 0;
+  const ob = [
+    {k: 'quota', ok: quota >= CFG.stelle.quota - 1e-9, v: quota},
+    {k: 'condivisa', ok: cond >= CFG.stelle.condivisaMin && frac >= CFG.stelle.condivisa - 1e-9, v: cond, frac},
+    {k: 'cassa', ok: S.cassa >= CFG.stelle.cassa, v: S.cassa}
+  ];
+  return {ob, n: ob.filter(o => o.ok).length};
+}
+/* Aiuto che si ritira (modalità da soli): quando lo stesso problema torna per 2 anni di fila compare un riquadro
+   «Aiuto» sul concetto; dal terzo anno diventa più esplicito. Quando in un anno il problema non c'è più, il suo
+   contatore si azzera e il riquadro sparisce. Non cambia il modello né il bilanciamento. */
+const AIUTI = {
+  fermo: ['Un altro anno senza impianti. Un impianto restituisce ogni anno una parte del suo prezzo: prima lo costruisci, prima si ripaga.',
+          'Apri un posto sulla mappa e guarda nella scheda «si ripaga in circa … anni»: costruisci quello che si ripaga prima. Il guadagno torna in cassa e paga gli impianti dopo.'],
+  sera: ['Di nuovo manca corrente di sera e di notte. Quali fonti producono quando il sole è tramontato?',
+         'Il fotovoltaico produce solo di giorno. Per la sera servono vento e acqua, che lavorano anche al buio, oppure una batteria che sposta alla sera la corrente che avanza di giorno.'],
+  inverno: ['Di nuovo manca corrente d’inverno. Guarda nella scheda di ogni impianto la produzione per stagione.',
+            'D’inverno il sole rende circa un terzo che d’estate, mentre il vento soffia di più. Sul crinale a 6 m/s una pala rende quasi il doppio che sul colle a 5 m/s.'],
+  avanzo: ['Di nuovo tanta corrente è stata venduta alla rete a poco prezzo. Conta quando produci, non solo quanto.',
+           'Usata in paese la corrente vale quasi quattro volte quella venduta. Invece di un altro impianto uguale scegli una fonte che produce in un altro momento, o una batteria che porta alla sera la corrente del giorno.'],
+  calore: ['Di nuovo gran parte del calore arriva dal gas. Ricorda: il calore è più di metà dell’energia del paese.',
+           'Pannelli e pale fanno corrente, non scaldano le case. Per il calore servono la pompa di calore geotermica (giardini), la caldaia a cippato (segheria) o il solare termico (tetti).']
+};
+const AIUTO_SOGLIA = 2; // anni di fila con lo stesso problema prima che compaia l'aiuto
+/** I problemi di un anno chiuso (voce di S.log), per l'aiuto. impianti: quelli in funzione quell'anno. */
+function problemiAnno(L, impianti) {
+  const r = L.r;
+  if (!impianti.length) return ['fermo'];
+  const out = [];
+  if (r.st.some(x => x.compS > x.domS * 0.5)) out.push('sera');
+  if (r.st[0].compG > r.st[0].domG * 0.5) out.push('inverno');
+  if (r.prod > 0 && r.autoconsumo < CFG.stelle.condivisa) out.push('avanzo');
+  if (r.gas > r.domCal * 0.5) out.push('calore');
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = {CFG, IMPIANTI, SITI, SITO, TIPI_SITO, STAGIONI, EVENTI, EV, rngFrom, mescola, nuovaPartita, evento, prezzo, occupato, motivoNo, costruisci, smonta, calcolaAnno, previsione, chiudiAnno, stelle, AIUTI, AIUTO_SOGLIA, problemiAnno};
+
+</script>
+<script>
+{
+const SAVE='comunita-energetica-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/** Numero all'italiana con al massimo d decimali. */
+const num=(x,d=0)=>{const r=Math.round(x*10**d)/10**d;return (Object.is(r,-0)?0:r).toLocaleString('it-IT',{maximumFractionDigits:d});};
+const mwh=x=>num(x)+' MWh';
+const euro=x=>num(x,Math.abs(x)<10&&Math.round(x)!==x?1:0)+' mila €';
+const pct=x=>num(x*100)+' %';
+const QUOTA_T=CFG.stelle.quota;
+/** Schermo stretto (telefono): i grafici usano un disegno più piccolo, così le scritte restano leggibili. */
+const stretto=()=>innerWidth<600;
+
+/* ===================== pittogrammi ===================== */
+const P=(b,c='currentColor')=>`<svg viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const ICB={
+ fv:'<path d="M6 30l8-16h28l-8 16z"/><path d="M10 22h28M18 14l-4 16M28 14l-4 16"/><path d="M24 30v10M16 40h16"/>',
+ eol:'<path d="M24 22v22M19 44h10"/><circle cx="24" cy="20" r="2.5"/><path d="M24 18c-1-6 0-12 2-15 1 4 0 10-2 15M26 21c6 2 11 6 13 9-4 0-9-3-13-7M22 21c-5 4-11 6-14 6 2-3 8-6 14-8"/>',
+ idro:'<path d="M6 12c6 0 6 4 12 4M6 18c6 0 6 4 12 4"/><rect x="20" y="20" width="20" height="18" rx="2"/><circle cx="30" cy="29" r="5"/><path d="M30 24v10M25 29h10"/><path d="M4 42h40"/>',
+ bio:'<path d="M24 8c6 8 10 12 10 19a10 10 0 0 1-20 0c0-5 3-8 5-11 1 4 3 5 5 5-1-5-1-9 0-13z"/><path d="M10 42h28M14 38l20 8"/>',
+ pdc:'<path d="M8 22L24 10l16 12v10H8z"/><path d="M16 32v4M24 32v8M32 32v4"/><path d="M14 44h4M22 44h4M30 44h4" stroke-dasharray="1 4"/><path d="M20 24h8"/>',
+ st:'<path d="M6 30l8-16h28l-8 16z"/><path d="M14 18h24M12 22h24M10 26h24"/><path d="M38 34c0 3-2 5-4 5s-4-2-4-5 4-7 4-7 4 4 4 7z"/>',
+ bat:'<rect x="8" y="14" width="30" height="22" rx="3"/><path d="M38 21h4v8h-4"/><path d="M24 18l-5 8h6l-4 7"/>',
+ rete:'<path d="M24 4l-8 40M24 4l8 40M12 16h24M14 26h20M10 36h28"/>',
+ gas:'<path d="M24 8c6 8 10 12 10 19a10 10 0 0 1-20 0c0-7 6-11 10-19z"/><path d="M24 30c2 2 3 3 3 5a3 3 0 0 1-6 0c0-2 1-3 3-5z"/>',
+ paese:'<path d="M4 40V24l10-8 10 8v16M24 40V18l10-8 10 8v22M4 40h40"/><path d="M12 32h4v8h-4M30 26h4v4h-4"/>'
+};
+const IC=(k,c)=>P(ICB[k],c);
+const COLORE=t=>IMPIANTI[t]?IMPIANTI[t].col:t==='rete'||t==='gas'?'#8a949a':'#888';
+
+/* ===================== stato ===================== */
+let S=null;              // stato della partita (vedi nuovaPartita in dati.js)
+let U={fase:'intro'};    // interfaccia: fase, sito selezionato
+let started=false;
+const app=document.getElementById('app');
+function salva(){try{if(!started||U.fase==='intro')return;if(U.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify({S,U}));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.S&&d.U&&d.U.fase!=='fine'&&d.U.fase!=='intro'?d:null;}catch(e){return null;}}
+function nuova(seed){S=nuovaPartita(seed??((Date.now()%1e9)|0));U={fase:'anno',sito:'scuola'};started=true;}
+const ultimo=()=>S.log[S.log.length-1];
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||U.fase==='intro'){el.innerHTML='';return}
+  const L=ultimo();
+  el.innerHTML=`<div>Anno<b>${Math.min(S.anno+(U.fase==='esito'?0:1),CFG.anni)} / ${CFG.anni}</b></div><div>Cassa<b>${euro(S.cassa)}</b></div><div>Rinnovabile<b>${L?pct(L.r.quota):'0 %'}</b></div>`;
+}
+const classeQuota=q=>q>=QUOTA_T-1e-9?'alta':q>=0.4?'media':'bassa';
+function turni(){
+  return `<div class="turni" aria-label="Anni: ${S.log.length} passati su ${CFG.anni}">${Array.from({length:CFG.anni},(_,i)=>{const L=S.log[i];const q=L?classeQuota(L.r.quota):'';return `<div class="${L?q:i===S.anno?'cur':''}" title="${L?'Rinnovabile '+pct(L.r.quota):''}"${!L&&i===S.anno?' aria-current="step"':''}>${i+1}${L?`<span aria-hidden="true">${q==='alta'?' ✓':q==='media'?' ~':' ✗'}</span><span class="sr">: rinnovabile ${pct(L.r.quota)}</span>`:''}</div>`}).join('')}</div>`;
+}
+function regoleBox(open){
+  const Pz=CFG.prezzi;
+  return `<details class="reg"${open?' open':''}><summary>Regole e numeri del modello</summary><ul>
+  <li><b>Il paese</b> usa ogni anno ${CFG.domanda.corrente} MWh di <b>corrente</b> (più di sera e d’inverno) e ${CFG.domanda.calore} MWh di <b>calore</b> (quasi tutto d’inverno). Senza impianti la corrente arriva dalla rete e il calore dal gas.</li>
+  <li><b>Corrente condivisa</b>: quella prodotta in paese e usata nello stesso momento (stessa stagione, stessa fascia: giorno o sera). Vale ${num((Pz.rete+Pz.incentivo)*1000)} €/MWh: ${num(Pz.rete*1000)} risparmiati sulla bolletta + ${num(Pz.incentivo*1000)} di incentivo. Quella che avanza si <b>vende</b> alla rete a ${num(Pz.vendita*1000)} €/MWh.</li>
+  <li><b>Calore rinnovabile</b>: ogni MWh che non si compra come gas fa risparmiare ${num(Pz.gas*1000)} €. Il cippato costa ${num(Pz.cippato*1000)} €/MWh; la pompa di calore usa 1 MWh di corrente ogni 4 di calore.</li>
+  <li><b>Batteria</b>: una carica al giorno con la corrente che avanza di giorno, restituita la sera (perde il 10 %).</li>
+  <li><b>Quota rinnovabile</b> = parte del fabbisogno (corrente + calore) che non arriva da rete e gas. Per semplicità contiamo come non rinnovabile tutta la corrente comprata.</li>
+  <li>Al massimo ${CFG.maxCantieri} cantieri all’anno. Il guadagno dell’anno va in cassa e si reinveste. Un cantiere si può annullare finché l’anno non comincia.</li>
+  <li>È un modello: paese e numeri sono inventati, ma gli ordini di grandezza sono quelli veri dell’Italia centrale.</li></ul></details>`;
+}
+
+/* ===================== mappa ===================== */
+const NUM={};SITI.forEach((s,i)=>NUM[s.id]=i+1);
+const impDi=sito=>S.impianti.find(i=>i.sito===sito);
+function mappa(sel,stampa){
+  const marc=SITI.map(s=>{
+    const im=S?impDi(s.id):null,nuovo=im&&im.anno===S.anno&&U.fase==='anno',c=im?IMPIANTI[im.tipo].col:'var(--card)';
+    const ring=s.id===sel?`<circle r="27" fill="none" stroke="var(--acc)" stroke-width="5"/>`:'';
+    const inner=im?`<svg x="-14" y="-14" width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${ICB[im.tipo]}</svg>`:`<text y="8" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${NUM[s.id]}</text>`;
+    const lab=im?`<g transform="translate(16 -16)"><circle r="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">${NUM[s.id]}</text></g>`:'';
+    return `<g class="m" data-sito="${s.id}" transform="translate(${s.x} ${s.y}) scale(${stretto()?1.3:1})">${ring}${nuovo?'<circle r="24" fill="none" stroke="var(--sun)" stroke-width="4" stroke-dasharray="6 4"/>':''}<circle r="20" fill="${c}" stroke="var(--ink)" stroke-width="2.5" ${im?'':'stroke-dasharray="5 3"'}/>${inner}${lab}<title>${esc(NUM[s.id]+'. '+s.n+(im?': '+IMPIANTI[im.tipo].n:': libero'))}</title></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 640 420" role="img" aria-label="Mappa del paese di Valfonda con ${SITI.length} posti per gli impianti: tetti, crinali, torrente, segheria, giardini e cabine. La lista sotto la mappa ha gli stessi posti.">
+  <rect width="640" height="420" fill="var(--sky)"/>
+  <path d="M0 150 L70 95 L130 108 L190 70 L260 130 L330 95 L420 120 L520 48 L640 100 L640 0 L0 0Z" fill="light-dark(#cfe0d2,#1b3029)"/>
+  <path d="M0 165 L70 110 L130 123 L190 85 L260 145 L330 110 L420 135 L520 62 L600 105 L640 112 L640 175 L0 200Z" fill="light-dark(#a9cba5,#244034)"/>
+  <path d="M0 200 L640 175 L640 420 L0 420Z" fill="light-dark(#cfe3c4,#1a2d24)"/>
+  <g fill="light-dark(#4f8a55,#2f5b39)">${[[40,215],[62,235],[30,250],[55,265],[25,285],[70,290],[45,305]].map(([x,y])=>`<path d="M${x} ${y-18} l10 20 h-20z"/>`).join('')}</g>
+  <path d="M640 150 C610 180 625 200 600 230 C575 260 590 300 560 330 C535 360 560 395 540 420" fill="none" stroke="light-dark(#5aa0d8,#3b78ad)" stroke-width="12" stroke-linecap="round"/>
+  <g stroke="var(--ink)" stroke-width="2" fill="light-dark(#f3e9d8,#33433b)">
+   <rect x="280" y="250" width="70" height="40"/><path d="M276 252 L315 228 L354 252Z" fill="light-dark(#c86a4a,#8a4a35)"/>
+   <rect x="362" y="285" width="60" height="34"/>
+   <rect x="480" y="315" width="80" height="34"/><path d="M476 317 L520 300 L564 317Z" fill="light-dark(#b7b9b2,#59605a)"/>
+   <rect x="190" y="290" width="48" height="50"/><path d="M186 292 L214 276 L242 292Z" fill="light-dark(#c86a4a,#8a4a35)"/>
+   <rect x="245" y="200" width="50" height="34"/><path d="M241 202 L270 186 L299 202Z" fill="light-dark(#c86a4a,#8a4a35)"/>
+   <rect x="300" y="160" width="14" height="74"/><path d="M297 162 L307 146 L317 162Z"/>
+   <rect x="72" y="240" width="38" height="24"/>
+   <rect x="420" y="168" width="22" height="22"/><rect x="138" y="368" width="22" height="22"/>
+  </g>
+  <rect x="320" y="345" width="50" height="34" rx="6" fill="light-dark(#b9dcae,#2c4a36)" stroke="var(--ink)" stroke-width="1.5"/>
+  <rect x="410" y="372" width="90" height="40" rx="8" fill="light-dark(#9fd08a,#2f5a35)" stroke="var(--ink)" stroke-width="1.5"/>
+  <path d="M0 400 C120 380 200 410 330 385 S520 395 640 360" fill="none" stroke="light-dark(#cbbf9f,#4c4533)" stroke-width="6"/>
+  ${stampa?'':marc}${stampa?SITI.map(s=>`<g transform="translate(${s.x} ${s.y})"><circle r="20" fill="#fff" stroke="#17261f" stroke-width="2.5" stroke-dasharray="5 3"/><text y="8" text-anchor="middle" font-size="22" font-weight="800" fill="#17261f">${NUM[s.id]}</text></g>`).join(''):''}
+  </svg>`;
+}
+function listaSiti(sel){
+  return `<div class="siti" role="group" aria-label="Posti per gli impianti">${SITI.map(s=>{const im=impDi(s.id);
+    return `<button class="sito" data-sito="${s.id}" aria-pressed="${s.id===sel}"><span class="num ${im?'pieno':''}" style="${im?'background:'+IMPIANTI[im.tipo].col:''}" aria-hidden="true">${NUM[s.id]}</span><span>${esc(s.n)}<small>${im?esc(IMPIANTI[im.tipo].n)+(im.anno===S.anno&&U.fase==='anno'?' · nuovo':` · dal ${im.anno+1}° anno`):'libero · '+esc(s.nota)}</small></span></button>`}).join('')}</div>`;
+}
+
+/* ===================== grafici ===================== */
+const ORD=['fv','eol','idro'];
+/** Grafico della corrente: per stagione due colonne (giorno, sera), produzione impilata per fonte, consumi tratteggiati, rete a righe. */
+function graficoCorrente(r,id){
+  const W=stretto()?340:560,H=stretto()?270:250,l=36,t=24,b=40,gw=(W-l-8)/4,cw=gw*0.36;
+  const mx=Math.max(160,...r.st.map(x=>Math.max(x.prG,x.prS+x.bat,x.domG,x.domS)))*1.05;
+  const Y=v=>t+(H-t-b)*(1-v/mx),h=v=>(H-t-b)*v/mx;
+  let g='';
+  [0,50,100,150,200,250,300].filter(v=>v<=mx).forEach(v=>g+=`<line x1="${l}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`);
+  r.st.forEach((x,s)=>{
+    [['G',x.domG,x.fonti.G,0,x.caricata],['S',x.domS,x.fonti.S,x.bat,0]].forEach(([f,dom,fonti,bat,car],j)=>{
+      const x0=l+s*gw+gw*0.1+j*(cw+gw*0.08);let y=0;
+      ORD.forEach(k=>{const v=fonti[k]||0;if(v<=0)return;
+        const sotto=Math.max(0,Math.min(v,dom-y)),sopra=v-sotto;
+        if(sotto>0)g+=`<rect x="${x0}" y="${Y(y+sotto)}" width="${cw}" height="${h(sotto)}" fill="${IMPIANTI[k].col}"/>`;
+        if(sopra>0)g+=`<rect x="${x0}" y="${Y(y+v)}" width="${cw}" height="${h(sopra)}" fill="${IMPIANTI[k].col}" opacity=".38"/>`;
+        y+=v;});
+      if(bat>0){g+=`<rect x="${x0}" y="${Y(y+bat)}" width="${cw}" height="${h(bat)}" fill="${IMPIANTI.bat.col}"/>`;y+=bat;}
+      if(y<dom)g+=`<rect x="${x0}" y="${Y(dom)}" width="${cw}" height="${h(dom-y)}" fill="url(#righe${id})"/>`;
+      if(car>0)g+=`<rect x="${x0+2}" y="${Y(dom+car)}" width="${cw-4}" height="${h(car)}" fill="none" stroke="${IMPIANTI.bat.col}" stroke-width="3"/>`;
+      g+=`<rect x="${x0-2}" y="${Y(dom)}" width="${cw+4}" height="${h(dom)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/>`;
+      g+=`<text x="${x0+cw/2}" y="${H-b+16}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--soft)">${f==='G'?'☀':'☾'}</text>`;
+    });
+    g+=`<text x="${l+s*gw+gw/2}" y="${H-b+32}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${stretto()?STAGIONI[s].slice(0,3)+'.':STAGIONI[s]}</text>`;
+  });
+  const desc=r.st.map((x,s)=>`${STAGIONI[s]}: di giorno servono ${num(x.domG)} MWh e se ne producono ${num(x.prG)}; di sera servono ${num(x.domS)} e se ne producono ${num(x.prS)}${x.bat>0?` più ${num(x.bat)} dalla batteria`:''}`).join('. ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Corrente, MWh per stagione e fascia. ${esc(desc)}."><defs><pattern id="righe${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="color-mix(in srgb,var(--grid) 22%,transparent)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--grid)" stroke-width="2.5"/></pattern></defs>${g}<text x="4" y="13" font-size="12" fill="var(--soft)">MWh</text></svg>`;
+}
+function legCorrente(){return `<div class="leg"><span class="nb">☀ giorno · ☾ sera e notte</span>${ORD.map(k=>`<span style="--c:${IMPIANTI[k].col}">${IMPIANTI[k].breve}</span>`).join('')}<span style="--c:${IMPIANTI.bat.col}">dalla batteria</span><span class="rete">dalla rete</span><span class="dom">consumi</span></div><div class="muted">Sopra la linea tratteggiata, colore chiaro: corrente che avanza (venduta o, riquadro verde, messa in batteria).</div>`;}
+/** Grafico del calore: una colonna per stagione. */
+function graficoCalore(r,id){
+  const W=stretto()?340:560,H=stretto()?210:190,l=36,t=12,b=26,gw=(W-l-8)/4,cw=gw*0.5;
+  const mx=Math.max(330,...r.st.map(x=>Math.max(x.domCal,x.stc)))*1.05;
+  const Y=v=>t+(H-t-b)*(1-v/mx),h=v=>(H-t-b)*v/mx;
+  let g='';
+  [0,100,200,300].forEach(v=>g+=`<line x1="${l}" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`);
+  r.st.forEach((x,s)=>{const x0=l+s*gw+(gw-cw)/2;let y=0;
+    [['st',x.stUsato],['pdc',x.pdc],['bio',x.bio]].forEach(([k,v])=>{if(v>0){g+=`<rect x="${x0}" y="${Y(y+v)}" width="${cw}" height="${h(v)}" fill="${IMPIANTI[k].col}"/>`;y+=v;}});
+    if(x.stc>x.stUsato+0.01)g+=`<rect x="${x0}" y="${Y(y+x.stc-x.stUsato)}" width="${cw}" height="${h(x.stc-x.stUsato)}" fill="${IMPIANTI.st.col}" opacity=".35"/>`;
+    if(x.gas>0.01)g+=`<rect x="${x0}" y="${Y(x.domCal)}" width="${cw}" height="${h(x.gas)}" fill="url(#gas${id})"/>`;
+    g+=`<rect x="${x0-2}" y="${Y(x.domCal)}" width="${cw+4}" height="${h(x.domCal)}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 3"/>`;
+    g+=`<text x="${x0+cw/2}" y="${H-8}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${stretto()?STAGIONI[s].slice(0,3)+'.':STAGIONI[s]}</text>`;});
+  const desc=r.st.map((x,s)=>`${STAGIONI[s]}: servono ${num(x.domCal)} MWh, ${num(x.gas)} dal gas`).join('. ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Calore, MWh per stagione. ${esc(desc)}."><defs><pattern id="gas${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="color-mix(in srgb,var(--grid) 22%,transparent)"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--grid)" stroke-width="2.5"/></pattern></defs>${g}</svg>`;
+}
+function legCalore(){return `<div class="leg">${['st','pdc','bio'].map(k=>`<span style="--c:${IMPIANTI[k].col}">${IMPIANTI[k].breve}</span>`).join('')}<span class="rete">dal gas</span><span class="dom">consumi</span></div>`;}
+function kpi(r,prev){
+  return `<div class="kpi"><div class="${r.quota>=QUOTA_T-1e-9?'si':''}">${prev?'Rinnovabile prevista':'Quota rinnovabile'}<b>${pct(r.quota)}</b>obiettivo ${pct(QUOTA_T)}</div>
+  <div class="${r.prod>0&&r.autoconsumo>=CFG.stelle.condivisa?'si':''}">Corrente usata in paese<b>${r.prod>0?pct(r.autoconsumo):'—'}</b>${mwh(r.condivisa)} su ${mwh(r.prod)} prodotti</div>
+  <div>${prev?'Guadagno previsto':'Guadagno dell’anno'}<b>${euro(r.eco.totale)}</b>${prev?'va in cassa a fine anno':'è andato in cassa'}</div></div>`;
+}
+
+/* ===================== schermate ===================== */
+function render(focusId){stats();salva();
+  if(!started||U.fase==='intro')renderIntro();
+  else if(U.fase==='anno')renderAnno();
+  else if(U.fase==='esito')renderEsito();
+  else renderFine();
+  if(focusId){const el=document.getElementById(focusId)||document.querySelector(focusId);if(el)el.focus();}
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-ENE-3-03 · classe terza</div>
+   <h2>Dieci anni per cambiare l’energia di Valfonda</h2>
+   <p>Gli abitanti di Valfonda hanno fondato una comunità energetica e vi hanno affidato la cassa: ${euro(CFG.cassaIniziale)}. Oggi la corrente arriva tutta dalla rete e il calore dal gas. Sui tetti, sul crinale, lungo il torrente e in segheria ci sono i posti giusti per cambiare.</p>
+   <ol class="regole">
+    <li>Ogni anno scegli fino a ${CFG.maxCantieri} impianti e il posto dove costruirli: <b>fotovoltaico, mini-eolico, idroelettrico, biomasse, pompe di calore, solare termico, batterie</b>.</li>
+    <li>Ogni fonte produce in <b>stagioni e ore diverse</b>: il sole di giorno e d’estate, il vento soprattutto d’inverno, l’acqua in primavera. Il paese consuma di più la sera e d’inverno.</li>
+    <li>La corrente <b>usata in paese</b> nel momento in cui è prodotta vale ${num((CFG.prezzi.rete+CFG.prezzi.incentivo)*1000)} €/MWh; quella che avanza si vende alla rete a ${num(CFG.prezzi.vendita*1000)}. La batteria la sposta dal giorno alla sera.</li>
+    <li>Il guadagno di ogni anno torna in cassa: reinvestilo. Ogni anno si annuncia un imprevisto: vento che manca, estate secca, proteste.</li>
+    <li>Dopo ${CFG.anni} anni, una stella per obiettivo: almeno <b>${pct(QUOTA_T)} di energia rinnovabile</b> nell’ultimo anno, almeno l’${pct(CFG.stelle.condivisa)} della corrente prodotta <b>usata in paese</b> (e almeno ${num(CFG.stelle.condivisaMin)} MWh in tutto), almeno <b>${euro(CFG.stelle.cassa)}</b> in cassa.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Fonda la comunità</button>${sv?`<button class="b" id="resume">Riprendi dall’anno ${Math.min(sv.S.anno+1,CFG.anni)}</button>`:''}</div>
+   <div class="muted">È un modello: paese, posti e prezzi sono inventati, ma gli ordini di grandezza (produzione dei pannelli, vento, costi) sono quelli dell’Italia centrale.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{nuova();render('top');window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv.S;U=sv.U;started=true;render();};
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Il paese di Valfonda: pannelli solari sui tetti, una pala eolica sul crinale, una piccola centrale sul torrente, la segheria con la catasta di legna e il sole alto">
+  <rect width="480" height="320" fill="var(--sky)"/>
+  <circle cx="90" cy="62" r="30" fill="var(--sun)"/><g stroke="var(--sun)" stroke-width="4" stroke-linecap="round">${Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return `<line x1="${90+Math.cos(a)*40}" y1="${62+Math.sin(a)*40}" x2="${90+Math.cos(a)*50}" y2="${62+Math.sin(a)*50}"/>`}).join('')}</g>
+  <path d="M0 170 L90 120 L170 140 L280 70 L380 120 L480 95 L480 320 L0 320Z" fill="light-dark(#a9cba5,#244034)"/>
+  <path d="M0 215 L480 190 L480 320 L0 320Z" fill="light-dark(#cfe3c4,#1a2d24)"/>
+  <g transform="translate(280 72)" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"><line x1="0" y1="0" x2="0" y2="78"/><g fill="var(--card)"><path d="M0 0 L-6 -52 L4 -50Z"/><path d="M0 0 L46 22 L42 30Z"/><path d="M0 0 L-42 30 L-46 22Z"/></g><circle r="6" fill="var(--card)"/></g>
+  <path d="M480 150 C450 190 470 220 430 250 C400 275 420 300 400 320" fill="none" stroke="light-dark(#5aa0d8,#3b78ad)" stroke-width="14" stroke-linecap="round"/>
+  <g stroke="var(--ink)" stroke-width="3"><rect x="412" y="222" width="40" height="30" fill="var(--card)"/><circle cx="432" cy="237" r="8" fill="${IMPIANTI.idro.col}"/></g>
+  <g stroke="var(--ink)" stroke-width="3" fill="light-dark(#f3e9d8,#33433b)">
+   <rect x="120" y="230" width="90" height="60"/><path d="M112 232 L165 196 L218 232Z" fill="light-dark(#c86a4a,#8a4a35)"/>
+   <rect x="230" y="245" width="70" height="45"/><path d="M224 247 L265 222 L306 247Z" fill="light-dark(#c86a4a,#8a4a35)"/>
+   <rect x="318" y="258" width="60" height="32"/>
+   <rect x="30" y="250" width="56" height="40"/><path d="M24 252 L58 232 L92 252Z" fill="light-dark(#9a8a7a,#5a4f45)"/>
+  </g>
+  <g stroke="var(--ink)" stroke-width="2" fill="${IMPIANTI.fv.col}"><path d="M128 226 L150 211 L170 211 L148 226Z"/><path d="M152 226 L174 211 L194 211 L172 226Z"/><path d="M240 243 L256 233 L272 233 L256 243Z"/><path d="M262 243 L278 233 L294 233 L278 243Z"/><path d="M322 256 L330 248 L374 248 L366 256Z"/></g>
+  <g stroke="var(--ink)" stroke-width="2" fill="light-dark(#c99a5b,#8a6a3a)"><circle cx="40" cy="300" r="7"/><circle cx="55" cy="300" r="7"/><circle cx="70" cy="300" r="7"/><circle cx="48" cy="288" r="7"/><circle cx="63" cy="288" r="7"/></g>
+  <g transform="translate(344 230)"><rect x="-14" y="-12" width="28" height="22" rx="3" fill="${IMPIANTI.bat.col}" stroke="var(--ink)" stroke-width="2.5"/><path d="M2 -7 l-6 9 h6 l-4 7" stroke="#fff" stroke-width="2.5" fill="none"/></g>
+  <rect y="300" width="480" height="20" fill="light-dark(#cbbf9f,#3a3428)"/>
+  </svg>`;
+}
+/** Effetto di un impianto aggiunto, sulla previsione di quest'anno. */
+function effetto(tipo,sito){
+  const base=previsione(S),dopo=previsione(S,S.impianti.concat([{tipo,sito,anno:S.anno}]));
+  const dg=dopo.eco.totale-base.eco.totale,costo=prezzo(S,tipo);
+  return {base,dopo,dg,dq:dopo.quota-base.quota,rit:dg>0.5?costo/dg:null,dprod:dopo.prod-base.prod,dcal:dopo.calRinn-base.calRinn};
+}
+function profilo(tipo,sito){
+  const m=IMPIANTI[tipo],f=SITO[sito].f;
+  if(m.vettore==='accumulo')return '';
+  let v;
+  if(tipo==='bio')v=[0.52,0.17,0.06,0.25].map(x=>Math.min(1,x*1.6));
+  else if(tipo==='pdc')v=CFG.domanda.stagCalore;
+  else v=m.prof;
+  const mx=Math.max(...v);
+  return `<div><div class="muted" style="font-weight:800">${tipo==='bio'||tipo==='pdc'?'Calore: si accende quando serve':'Produzione per stagione'+(m.giorno===1?' (solo di giorno)':m.vettore==='corrente'?' (giorno e notte)':'')}</div><div class="prof" aria-hidden="true">${v.map((x,s)=>`<div style="--c:${m.col}"><i style="height:${Math.max(4,x/mx*44)}px"></i>${STAGIONI[s].slice(0,3)}</div>`).join('')}</div></div>`;
+}
+function opzione(tipo,sito){
+  const m=IMPIANTI[tipo],s=SITO[sito],no=motivoNo(S,tipo,sito),p=prezzo(S,tipo),e=effetto(tipo,sito);
+  const prodAnno=m.vettore==='accumulo'?`sposta fino a ${num(m.kwh/1000*CFG.batteria.giorni)} MWh a stagione dal giorno alla sera`:tipo==='pdc'?`fino a ${m.prod} MWh di calore con ${m.prod/m.cop} MWh di corrente`:tipo==='bio'?`fino a ${m.prod} MWh di calore (cippato locale)`:`${num(m.prod*s.f)} MWh all’anno ${s.f<1?`(qui × ${num(s.f,2)}: ${esc(s.nota)})`:''}`;
+  const pr=p!==m.prezzo?`<s>${m.prezzo}</s> ${p}`:p;
+  return `<div class="op" style="border-color:color-mix(in srgb,${m.col} 55%,var(--line))"><h3>${IC(tipo,m.col)}${esc(m.n)}</h3>
+   <div>${esc(m.d)}</div>
+   <div class="chips"><span class="chip pay">${pr} mila €</span><span class="chip">${esc(m.taglia)}</span><span class="chip">manutenzione ${num(m.manut,1)} mila €/anno</span></div>
+   <div class="muted"><b>${prodAnno}</b></div>
+   ${profilo(tipo,sito)}
+   <div class="chips" aria-label="Effetto previsto quest'anno"><span class="chip ${e.dq>0.004?'su':''}">rinnovabile ${e.dq>=0?'+':''}${num(e.dq*100)} punti</span><span class="chip ${e.dg>0?'su':'giu'}">guadagno ${e.dg>=0?'+':''}${euro(e.dg)}/anno</span><span class="chip">${e.rit?`si ripaga in circa ${num(e.rit)} anni`:'non si ripaga'}</span>${m.vettore==='corrente'&&e.dprod>0?`<span class="chip">usata in paese ${pct(Math.max(0,(e.dopo.condivisa-e.base.condivisa)/e.dprod))}</span>`:''}</div>
+   <div class="row"><button class="b p s" data-costruisci="${tipo}" ${no?'disabled':''} aria-label="${esc(`Costruisci ${m.n} su ${s.n}, ${p} mila euro${no?'. '+no:''}`)}">Costruisci</button>${no?`<span class="muted">${esc(no)}</span>`:''}</div></div>`;
+}
+function cantiere(){
+  const s=SITO[U.sito],im=impDi(s.id);
+  let corpo;
+  if(im&&im.anno===S.anno)corpo=`<div class="op"><h3>${IC(im.tipo,IMPIANTI[im.tipo].col)}${esc(IMPIANTI[im.tipo].n)} · cantiere aperto</h3><div>Pagato ${euro(im.pagato)}. Comincia a produrre quando avvii l’anno.</div><div class="row"><button class="b s" id="smonta">Annulla il cantiere (rimborso di ${euro(im.pagato)})</button></div></div>`;
+  else if(im){const L=ultimo(),k=S.impianti.indexOf(im),v=L&&L.r.perImp[k];
+    corpo=`<div class="op"><h3>${IC(im.tipo,IMPIANTI[im.tipo].col)}${esc(IMPIANTI[im.tipo].n)}</h3><div>In funzione dal ${im.anno+1}° anno, pagato ${euro(im.pagato)}.${v?` L’anno scorso ha ${IMPIANTI[im.tipo].vettore==='corrente'?`prodotto ${mwh(v.corr)} di corrente e `:''}fatto guadagnare circa ${euro(v.valore)}.`:''}</div></div>`;}
+  else corpo=TIPI_SITO[s.tipo].map(t=>opzione(t,s.id)).join('');
+  return `<div id="cantiere" style="display:grid;gap:10px"><div class="kick">Posto ${NUM[s.id]} · ${esc(s.n)}</div><div class="muted">${esc(s.nota)}${s.vento?` · la potenza del vento cresce con il cubo della velocità: (${s.vento} : 6)³ = ${num(s.f,2)}`:s.tipo==='tetto'&&s.f<1?` · qui il sole rende × ${num(s.f,2)}`:''}</div><div class="opz">${corpo}</div></div>`;
+}
+function renderAnno(){
+  const ev=evento(S),prev=previsione(S),primo=S.anno===0;
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Anno ${S.anno+1} di ${CFG.anni} · cantieri aperti ${S.nuovi.length} di ${CFG.maxCantieri}</div>
+   <h2 style="font-size:28px" tabindex="-1" id="top">Che cosa costruite quest’anno?</h2>
+   <div class="evento" role="note"><span class="kick">Annunciato per l’anno ${S.anno+1}</span><b>${esc(ev.t)}</b><span>${esc(ev.d)}</span></div>
+   ${aiutoHtml()}
+   ${primo?`<div class="hint"><b>Primo anno.</b> Nel pannello della previsione (a destra, o più in basso sul telefono) le colonne tratteggiate sono i consumi del paese per stagione, di giorno e di sera, e sono tutte a righe grigie, cioè comprate dalla rete. Tocca un posto sulla mappa (il tetto della scuola è già scelto), guarda quando produce ogni impianto e prova a costruire: le colonne si riempiono. Si può annullare finché non avvii l’anno.</div>`:''}
+   <div class="mappa">${mappa(U.sito)}</div>
+   ${listaSiti(U.sito)}
+   ${cantiere()}
+   <div class="row"><button class="b p" data-avvia>Avvia l’anno ${S.anno+1}</button><span class="muted">Prima guarda la previsione: ${pct(prev.quota)} rinnovabile, ${euro(prev.eco.totale)} di guadagno.</span></div>
+  </div>
+  <div class="side">
+   <div class="panel"><div class="kick">Previsione per l’anno ${S.anno+1} (tempo nella media)</div>
+    ${kpi(prev,true)}
+    <h3 style="font-size:19px">Corrente</h3><div class="grafico">${graficoCorrente(prev,'p')}</div>${legCorrente()}
+    <h3 style="font-size:19px">Calore</h3><div class="grafico">${graficoCalore(prev,'pc')}</div>${legCalore()}
+    <div class="row"><button class="b p" id="avvia">Avvia l’anno ${S.anno+1}</button><span class="muted">Cassa: ${euro(S.cassa)}</span></div>
+   </div>
+   ${regoleBox(false)}
+  </div></div>`;
+  const scegli=id=>{U.sito=id;render();const c=document.getElementById('cantiere');if(c&&innerWidth<960)c.scrollIntoView({block:'start'});const b=document.querySelector(`.sito[data-sito="${id}"]`);if(b)b.focus({preventScroll:innerWidth<960});};
+  app.querySelectorAll('[data-sito]').forEach(b=>b.onclick=()=>scegli(b.dataset.sito));
+  app.querySelectorAll('[data-costruisci]').forEach(b=>b.onclick=()=>{costruisci(S,b.dataset.costruisci,U.sito);render();const x=document.getElementById('smonta');if(x)x.focus();});
+  const sm=document.getElementById('smonta');if(sm)sm.onclick=()=>{smonta(S,U.sito);render();};
+  app.querySelectorAll('#avvia,[data-avvia]').forEach(b=>b.onclick=avvia);
+}
+function avvia(){const L=chiudiAnno(S);aggiornaAiuto(L);U={fase:'esito',sito:U.sito};render('avanti');window.scrollTo(0,0);}
+/* aiuto che si ritira: un contatore per problema; si azzera nell'anno in cui il problema non c'è più */
+function aggiornaAiuto(L){
+  const tipi=problemiAnno(L,impiantiAnno(L.anno)),n={};
+  const prima=(S.aiuto&&S.aiuto.n)||{};
+  tipi.forEach(t=>n[t]=(prima[t]||0)+1);
+  const tipo=tipi.length?tipi.reduce((m,t)=>n[t]>n[m]?t:m,tipi[0]):null;
+  S.aiuto={tipo,n};
+}
+function aiutoHtml(){
+  const a=S.aiuto;if(!a||!a.tipo)return '';const n=a.n[a.tipo]||0;if(n<AIUTO_SOGLIA)return '';
+  const liv=n>AIUTO_SOGLIA?1:0;
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché lo stesso problema è tornato per ${n} anni di fila. Sparisce nell’anno in cui il problema non c’è più.</span></div>`;
+}
+const FASCIA=['di giorno','di sera e di notte'];
+/** Il perché dell'anno: dove è mancata la corrente, dove è avanzata, il calore, l'evento. */
+function perche(L){
+  const r=L.r,o=[],ev=EV[L.ev];
+  const slot=[];r.st.forEach((x,s)=>{slot.push({s,f:0,comp:x.compG,vend:x.vendG,dom:x.domG});slot.push({s,f:1,comp:x.compS,vend:x.vendS,dom:x.domS});});
+  const buco=slot.slice().sort((a,b)=>b.comp-a.comp)[0],avanzo=slot.slice().sort((a,b)=>b.vend-a.vend)[0];
+  if(buco.comp>5){
+    let why;
+    if(buco.f===1&&!S.impianti.some(i=>['eol','idro'].includes(i.tipo)))why='Di sera e di notte il sole non c’è: il fotovoltaico non aiuta. Servono fonti che lavorano anche al buio, come vento e acqua, oppure una batteria che porti la corrente del giorno.';
+    else if(buco.f===1)why='Di sera il paese consuma di più che di giorno, e il sole è tramontato. Vento e acqua aiutano, una batteria sposta la corrente che avanza di giorno.';
+    else if(buco.s===0)why='D’inverno il sole è basso e le giornate sono corte: un pannello produce circa un terzo che d’estate. D’inverno aiutano di più vento e acqua.';
+    else why='La produzione di quella stagione non basta: guarda quali fonti producono di più in quel periodo.';
+    o.push(`<div><b>Dove è mancata la corrente.</b> ${STAGIONI[buco.s]}, ${FASCIA[buco.f]}: comprati dalla rete ${mwh(buco.comp)} su ${mwh(buco.dom)}. ${why}</div>`);
+  }
+  if(avanzo.vend>5)o.push(`<div><b>Dove è avanzata.</b> ${STAGIONI[avanzo.s]}, ${FASCIA[avanzo.f]}: ${mwh(avanzo.vend)} venduti alla rete a ${num(r.pVend*1000)} €/MWh, mentre usati in paese ne valevano ${num((r.pRete+CFG.prezzi.incentivo)*1000)}. ${avanzo.f===0?'Una batteria li porterebbe alla sera; un altro impianto uguale farebbe avanzare ancora di più.':'Di notte il paese consuma poco: la corrente in più di vento e acqua va in rete.'}</div>`);
+  if(r.gas>20)o.push(`<div><b>Il calore.</b> ${mwh(r.gas)} di calore sono arrivati ancora dal gas, ${r.st[0].gas>r.gas*0.4?'soprattutto d’inverno':'in tutto l’anno'}. Pannelli fotovoltaici e pale fanno corrente, non scaldano le case: per il calore servono pompe di calore, biomasse o solare termico.</div>`);
+  else if(r.sprecoTermico>5)o.push(`<div><b>Il calore.</b> ${mwh(r.sprecoTermico)} di acqua calda del solare termico sono andati sprecati d’estate: in quella stagione il paese ha bisogno di poco calore.</div>`);
+  if(!o.length)o.push(`<div><b>Un anno pieno.</b> La corrente prodotta è stata usata quasi tutta in paese e il calore non è arrivato dal gas.</div>`);
+  const m=L.meteo,note=[];
+  ['vento','acqua','sole'].forEach(k=>{const d=Math.round((m[k]-1)*100);if(Math.abs(d)>=6&&S.impianti.some(i=>IMPIANTI[i.tipo].fonte===k))note.push(`${k} ${d>0?'+':''}${d} % sulla media`);});
+  let evTxt='';
+  if(ev.mod)evTxt=`L’imprevisto «${esc(ev.t)}» ha tolto produzione: ${ev.mod.vento?'l’eolico non è programmabile, se il vento non c’è non si può accendere.':ev.mod.acqua?'una centrale ad acqua fluente non ha un bacino: se il torrente è in secca, produce poco.':'sotto la neve e la nebbia i pannelli rendono poco.'}`;
+  else if(ev.prezzoRete)evTxt='Con la corrente cara, ogni MWh usato in paese ha fatto risparmiare di più: chi produce e usa la propria energia è meno esposto ai prezzi.';
+  else if(ev.domanda||ev.extra)evTxt=`L’imprevisto «${esc(ev.t)}» ha fatto salire i consumi ${ev.extra||ev.domanda.sera<0.5?'di giorno, quando il sole c’è':'di sera, quando il sole non c’è'}.`;
+  if(evTxt||note.length)o.push(`<div class="muted">${evTxt}${note.length?` Meteo dell’anno: ${note.join(', ')}.`:''}</div>`);
+  return o.join('');
+}
+function renderEsito(){
+  const L=ultimo(),r=L.r,fine=S.anno>=CFG.anni,e=r.eco;
+  const tit=r.quota>=QUOTA_T?'Valfonda corre verso le rinnovabili':r.quota>=0.4?'La transizione è a metà strada':r.quota>0.05?'I primi passi':'Ancora tutto da rete e gas';
+  const col=r.quota>=QUOTA_T?'var(--ok)':r.quota>=0.4?'var(--late)':'var(--bad)';
+  const riga=(t,v,n)=>`<tr><td>${t}${n?`<div class="muted">${n}</div>`:''}</td><td class="v">${v>=0?'+':''}${euro(v)}</td></tr>`;
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Anno ${L.anno+1} di ${CFG.anni} · com’è andata · ${esc(EV[L.ev].t)}</div>
+   <h2 style="font-size:30px;color:${col}">${tit}</h2>
+   ${kpi(r,false)}
+   <div class="verdict" style="--c:${col}" role="status">${perche(L)}</div>
+   ${aiutoHtml()}
+   <h3 style="font-size:19px">Corrente dell’anno</h3><div class="grafico">${graficoCorrente(r,'e')}</div>${legCorrente()}
+   <h3 style="font-size:19px">Calore dell’anno</h3><div class="grafico">${graficoCalore(r,'ec')}</div>${legCalore()}
+  </div>
+  <div class="side"><div class="panel"><div class="kick">I conti dell’anno</div>
+   <table class="conti">
+    ${riga('Corrente usata in paese',e.condivisa,`${mwh(r.condivisa)} × ${num((r.pRete+CFG.prezzi.incentivo)*1000)} €`)}
+    ${riga('Corrente venduta alla rete',e.venduta,`${mwh(r.venduta)} × ${num(r.pVend*1000)} €`)}
+    ${riga('Gas risparmiato',e.calore,`${mwh(r.calRinn)} di calore rinnovabile × ${num(CFG.prezzi.gas*1000)} €`)}
+    ${e.pdc?riga('Corrente delle pompe di calore',e.pdc,`${mwh(r.pdcCorr)} × ${num(r.pRete*1000)} €`):''}
+    ${e.cippato?riga('Cippato',e.cippato):''}
+    ${e.manut?riga('Manutenzione',e.manut):''}
+    <tr class="tot"><td>Guadagno dell’anno</td><td class="v">${e.totale>=0?'+':''}${euro(e.totale)}</td></tr></table>
+   <div style="font-family:'Baloo 2';font-size:26px;font-weight:800">Cassa: ${euro(S.cassa)}</div>
+   <div class="muted">${mwh(r.comprata)} di corrente comprati dalla rete, ${mwh(r.gas)} di calore dal gas.</div>
+   <div class="row"><button class="b p" id="avanti">${fine?'Il bilancio dei dieci anni':'Anno '+(S.anno+1)+': nuovi cantieri'}</button></div></div>
+   ${regoleBox(false)}</div></div>`;
+  app.querySelector('#avanti').onclick=()=>{U={fase:fine?'fine':'anno',sito:U.sito};render(fine?'again':'top');window.scrollTo(0,0);};
+}
+function graficoFine(){
+  const W=stretto()?340:520,H=220,l=46,rr=40,t=14,b=30,n=S.log.length;
+  const X=i=>l+i*(W-l-rr)/CFG.anni,Yq=v=>t+(1-v)*(H-t-b);
+  const mxC=Math.max(CFG.stelle.cassa+100,...S.storia),mnC=Math.min(0,...S.storia),Yc=v=>t+(mxC-v)*(H-t-b)/(mxC-mnC);
+  let g=[0,0.5,1].map(v=>`<line x1="${l}" x2="${W-rr}" y1="${Yq(v)}" y2="${Yq(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Yq(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v*100} %</text>`).join('');
+  g+=`<line x1="${l}" x2="${W-rr}" y1="${Yq(QUOTA_T)}" y2="${Yq(QUOTA_T)}" stroke="var(--ok)" stroke-dasharray="5 4" stroke-width="2"/>`;
+  g+=S.log.map((L,i)=>`<rect x="${X(i+0.5)-12}" y="${Yq(L.r.quota)}" width="24" height="${Yq(0)-Yq(L.r.quota)}" rx="3" fill="color-mix(in srgb,var(--acc) 70%,transparent)"/>`).join('');
+  g+=`<polyline fill="none" stroke="var(--sun)" stroke-width="3" points="${S.storia.map((v,i)=>`${X(i)},${Yc(v)}`).join(' ')}"/>`;
+  g+=S.storia.map((v,i)=>`<circle cx="${X(i)}" cy="${Yc(v)}" r="4" fill="var(--sun)" stroke="var(--ink)" stroke-width="1.5"/>`).join('');
+  g+=[mnC,CFG.stelle.cassa,Math.round(mxC)].map(v=>`<text x="${W-rr+6}" y="${Yc(v)+4}" font-size="12" fill="var(--late)">${num(v)}</text>`).join('');
+  g+=Array.from({length:CFG.anni},(_,i)=>`<text x="${X(i+0.5)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--soft)">${i+1}</text>`).join('');
+  const desc=S.log.map((L,i)=>`anno ${i+1}: rinnovabile ${pct(L.r.quota)}, cassa ${euro(L.cassa)}`).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${g}</svg>
+  <div class="leg"><span style="--c:var(--acc)">quota rinnovabile (a sinistra)</span><span style="--c:var(--sun)">cassa, mila € (a destra)</span><span style="--c:var(--ok)">obiettivo ${pct(QUOTA_T)}</span></div>`;
+}
+/** Resa di ogni impianto in tutta la partita (somma del valore degli anni in cui ha lavorato, meno il prezzo). */
+function rese(){
+  return S.impianti.map(im=>{let v=0,corr=0;S.log.forEach(L=>{if(L.anno<im.anno)return;const imps=impiantiAnno(L.anno),k=imps.findIndex(x=>x.sito===im.sito);if(k>=0){v+=L.r.perImp[k].valore;corr+=L.r.perImp[k].corr;}});
+    return {im,v,corr,netto:v-im.pagato};});
+}
+const impiantiAnno=a=>S.impianti.filter(i=>i.anno<=a);
+function decisive(){
+  const out=[],R=rese(),L=ultimo(),r=L.r;
+  if(R.length){
+    const best=R.slice().sort((a,b)=>b.v/b.im.pagato-a.v/a.im.pagato)[0],m=IMPIANTI[best.im.tipo];
+    out.push(`<div class="dec" style="--c:var(--ok)"><b>L’investimento che ha reso di più: ${esc(m.n.toLowerCase())} su «${esc(SITO[best.im.sito].n)}»</b>, costruito nel ${best.im.anno+1}° anno per ${euro(best.im.pagato)}. In ${CFG.anni-best.im.anno} anni ha fatto guadagnare circa ${euro(best.v)}${best.netto>0?`: si è ripagato e ha lasciato ${euro(best.netto)} da reinvestire`:''}. <span class="muted">${best.im.anno<=2?'Costruito presto: il guadagno di ogni anno è tornato in cassa e ha pagato gli impianti dopo.':'Costruito tardi: lo stesso impianto, nei primi anni, avrebbe reso di più.'}</span></div>`);
+    const peggio=R.filter(x=>x!==best).sort((a,b)=>a.v/a.im.pagato-b.v/b.im.pagato)[0];
+    if(peggio&&SITO[peggio.im.sito].f<1)out.push(`<div class="dec" style="--c:var(--bad)"><b>Il posto sbagliato: ${esc(IMPIANTI[peggio.im.tipo].n.toLowerCase())} su «${esc(SITO[peggio.im.sito].n)}»</b> (${esc(SITO[peggio.im.sito].nota)}). Lì produce × ${num(SITO[peggio.im.sito].f,2)} rispetto al posto migliore${SITO[peggio.im.sito].vento?': con 1 m/s di vento in meno, l’energia scende quasi della metà':''}. Ha reso ${euro(peggio.v)} su ${euro(peggio.im.pagato)} spesi.</div>`);
+    else if(r.gas>r.domCal*0.35)out.push(`<div class="dec" style="--c:var(--bad)"><b>Il calore dimenticato.</b> Nell’ultimo anno ${mwh(r.gas)} di calore su ${mwh(r.domCal)} arrivavano ancora dal gas. Il calore è più della metà dell’energia del paese: senza pompe di calore, biomasse o solare termico la quota rinnovabile non sale.</div>`);
+    else if(r.autoconsumo<CFG.stelle.condivisa)out.push(`<div class="dec" style="--c:var(--late)"><b>Troppa corrente nello stesso momento.</b> Nell’ultimo anno ${mwh(r.venduta)} sono stati venduti alla rete a poco prezzo: tanti impianti che producono insieme (di giorno, d’estate) e pochi che producono quando il paese consuma. Una batteria o una fonte diversa li avrebbe tenuti in paese.</div>`);
+    else if(peggio)out.push(`<div class="dec" style="--c:var(--late)"><b>L’investimento più lento: ${esc(IMPIANTI[peggio.im.tipo].n.toLowerCase())} su «${esc(SITO[peggio.im.sito].n)}»</b>, ${euro(peggio.im.pagato)} nel ${peggio.im.anno+1}° anno, ha reso ${euro(peggio.v)}. <span class="muted">Non tutto deve ripagarsi presto: ${IMPIANTI[peggio.im.tipo].vettore==='corrente'?'conta anche quando produce':'il calore rinnovabile alza la quota anche se rende poco'}.</span></div>`);
+  }else out.push(`<div class="dec" style="--c:var(--bad)"><b>Nessun impianto.</b> In dieci anni la cassa è rimasta ferma e tutta l’energia è arrivata da rete e gas. Un impianto costruito il primo anno si sarebbe già ripagato.</div>`);
+  return out.join('');
+}
+function renderFine(){
+  const st=stelle(S),[o1,o2,o3]=st.ob;
+  const ob=[[o1.ok,`Paese rinnovabile: nell’ultimo anno ${pct(o1.v)} del fabbisogno di corrente e calore da fonti rinnovabili (almeno ${pct(QUOTA_T)}).`],
+    [o2.ok,`Energia condivisa: ${mwh(o2.v)} di corrente usata in paese in dieci anni, ${pct(o2.frac)} di quella prodotta (almeno ${num(CFG.stelle.condivisaMin)} MWh e l’${pct(CFG.stelle.condivisa)}).`],
+    [o3.ok,`Bilancio economico: ${euro(S.cassa)} in cassa dopo aver pagato tutti gli impianti (almeno ${euro(CFG.stelle.cassa)}).`]];
+  app.innerHTML=`<div class="panel"><div class="kick">Fine dei dieci anni · Valfonda</div><h2 style="font-size:34px" tabindex="-1" id="top">La vostra comunità energetica</h2>
+   <div class="stars" aria-label="${st.n===1?'1 stella':st.n+' stelle'} su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="sr">${o[0]?'Ottenuta: ':'Mancata: '}</span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Rinnovabile e cassa, anno per anno</div>${graficoFine()}
+     <div class="kick">Gli impianti del paese</div><div class="row">${S.impianti.map(i=>`<span class="chip" style="background:color-mix(in srgb,${IMPIANTI[i.tipo].col} 22%,var(--card))">${esc(IMPIANTI[i.tipo].breve)} · ${NUM[i.sito]}</span>`).join('')||'<span class="muted">nessuno</span>'}</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${decisive()}
+     <div><b>Per riflettere.</b> Valfonda consuma più energia d’inverno, ma il sole ne regala di più d’estate. Perché non basta aggiungere pannelli? Che cosa potrebbe spostare l’energia dall’estate all’inverno, e perché una batteria non ci riesce?</div>
+     <div class="muted">Il modello è semplificato: paese, posti e prezzi sono inventati; la corrente della rete conta tutta come non rinnovabile.</div>
+     <div class="row"><button class="b p" id="again">Ricomincia con una nuova comunità</button><a class="b" href="#parole">Le fonti rinnovabili</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{nuova();render('top');window.scrollTo(0,0);};
+}
+
+/* ===================== classe, stampa, glossario ===================== */
+/** Produzione arrotondata a 5 MWh di un impianto su un sito, per stagione e fascia (per la tabella di arbitraggio). */
+const r5=x=>Math.round(x/5)*5;
+function prodTab(tipo,sito){const m=IMPIANTI[tipo],f=SITO[sito].f;return m.prof.map(p=>[r5(m.prod*f*p*m.giorno),r5(m.prod*f*p*(1-m.giorno))]);}
+function buildClasse(){
+  const D=CFG.domanda,dom=[0,1,2,3].map(s=>[r5(D.corrente*D.stagCorrente[s]*D.giornoCorrente),r5(D.corrente*D.stagCorrente[s]*(1-D.giornoCorrente)),r5(D.calore*D.stagCalore[s])]);
+  document.getElementById('regoleclasse').innerHTML=`
+  <div class="print-only"><h2>Comunità energetica · regole per la classe</h2><p>MC-ENE-3-03 · Fonti rinnovabili e transizione energetica</p></div>
+  <h2 class="noprint">In classe: il consiglio della comunità</h2>
+  <p>Ogni squadra (4 studenti) è il consiglio di una comunità energetica di Valfonda, con la sua plancia e la sua cassa. Tutte le squadre vivono gli stessi anni e gli stessi imprevisti. Si gioca in <b>6 anni</b>, circa 45 minuti più 10 di discussione. I conti sono più semplici che nel gioco al computer: numeri arrotondati a 5 MWh, nessuna variazione del meteo.</p>
+  <h3>Ruoli (ruotano ogni anno)</h3>
+  <ul><li><b>Presidente</b>: guida la discussione e decide che cosa costruire.</li>
+  <li><b>Tesoriere</b>: tiene la cassa, paga gli impianti, scrive i conti dell’anno.</li>
+  <li><b>Tecnico della corrente</b>: per ogni stagione somma la produzione di giorno e di sera e la confronta con i consumi.</li>
+  <li><b>Tecnico del calore</b>: fa lo stesso per il calore e controlla la quota rinnovabile.</li></ul>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: la plancia del paese (mappa con i 13 posti), una serie di carte impianto e una scheda dei conti. Un segnalino o una crocetta per ogni impianto costruito.</li>
+  <li>Per il docente: il mazzo degli eventi e la tabella di arbitraggio. Una calcolatrice per squadra.</li></ul>
+  <h3>Un anno (6-7 minuti)</h3>
+  <ol><li><b>L’imprevisto.</b> Il docente scopre una carta evento e la legge: vale per tutto l’anno (primo anno: «Un anno tranquillo»).</li>
+  <li><b>I cantieri.</b> La squadra costruisce al massimo 2 impianti, ciascuno su un posto adatto e libero, pagandoli dalla cassa (si parte con ${CFG.cassaIniziale} mila €).</li>
+  <li><b>La corrente.</b> Per ogni stagione e fascia: produzione (dalla tabella) e consumi. <b>Condivisa</b> = il più piccolo dei due. Quello che avanza di giorno va in batteria (fino a 23 MWh per batteria a stagione, ne tornano 20 la sera) e il resto si vende.</li>
+  <li><b>Il calore.</b> Solare termico, poi pompe di calore (per impianto fino a 105 MWh d’inverno, 35 in primavera, 10 d’estate, 50 in autunno, e 1 MWh di corrente ogni 4 di calore), poi biomasse (300 MWh all’anno, prima d’inverno), il resto è gas.</li>
+  <li><b>I conti.</b> Guadagno = condivisa × 0,3 + venduta × 0,08 + calore rinnovabile × 0,1 − corrente delle pompe di calore × 0,2 − cippato (biomasse × 0,035) − manutenzione (mila €). Va in cassa. Il docente controlla con la tabella di arbitraggio.</li></ol>
+  <p><b>Fine.</b> Si contano le stelle: almeno ${pct(QUOTA_T)} di fabbisogno da rinnovabili nell’ultimo anno; almeno l’80 % della corrente prodotta usata in paese; cassa di almeno ${CFG.stelle.cassa-100} mila € (in 6 anni la soglia è più bassa).</p>
+  <h3>Consumi del paese (MWh, arrotondati)</h3>
+  <table class="pt"><tr><th></th>${STAGIONI.map(s=>`<th>${s}</th>`).join('')}</tr>
+   <tr><td>Corrente di giorno</td>${dom.map(d=>`<td class="n">${d[0]}</td>`).join('')}</tr>
+   <tr><td>Corrente di sera e notte</td>${dom.map(d=>`<td class="n">${d[1]}</td>`).join('')}</tr>
+   <tr><td>Calore</td>${dom.map(d=>`<td class="n">${d[2]}</td>`).join('')}</tr></table>
+  <h3>Per discutere</h3>
+  <p>Perché la squadra con più pannelli non ha per forza la quota rinnovabile più alta? Quale fonte vi è servita d’inverno e di sera? Il comitato contro le pale aveva ragione o torto? Come si potrebbe decidere insieme (a Samsø le pale sono dei cittadini, soci della cooperativa)? Nel vostro paese, dove mettereste ogni impianto?</p>
+  <p class="muted">Il modello è semplificato: paese e prezzi sono inventati; produzioni e costi hanno ordini di grandezza realistici per l’Italia centrale.</p>`;
+}
+function cartaImpianto(k){
+  const m=IMPIANTI[k];
+  const prod=m.vettore==='corrente'?`<table class="pt"><tr><th></th>${STAGIONI.map(s=>`<th>${s.slice(0,3)}</th>`).join('')}</tr><tr><td>giorno</td>${m.prof.map(p=>`<td class="n">${r5(m.prod*p*m.giorno)}</td>`).join('')}</tr><tr><td>sera</td>${m.prof.map(p=>`<td class="n">${r5(m.prod*p*(1-m.giorno))}</td>`).join('')}</tr></table><div>Su un posto con fattore minore di 1 si moltiplica (tabella del docente).</div>`
+   :k==='st'?`<div>Calore: ${m.prof.map((p,s)=>STAGIONI[s].slice(0,3)+' '+r5(m.prod*p)).join(' · ')} MWh</div>`
+   :k==='pdc'?`<div>Calore fino a ${m.prod} MWh all’anno, usando ${m.prod/m.cop} MWh di corrente (in gran parte di sera).</div>`
+   :k==='bio'?`<div>Calore fino a ${m.prod} MWh all’anno, dove serve. Cippato: 35 € ogni MWh.</div>`
+   :`<div>Sposta fino a 23 MWh a stagione dal giorno alla sera (ne tornano 20).</div>`;
+  return `<div class="cm" style="--c:${m.col}"><h3>${IC(k,m.col)}${esc(m.n)}</h3><div class="chips"><span class="chip pay">${m.prezzo} mila €</span><span class="chip">manut. ${num(m.manut,1)}/anno</span><span class="chip">posto: ${m.siti}</span></div><div>${esc(m.d)}</div>${prod}</div>`;
+}
+function buildPrint(){
+  const arb=SITI.flatMap(s=>TIPI_SITO[s.tipo].filter(t=>IMPIANTI[t].prof).map(t=>{const m=IMPIANTI[t];const p=t==='st'?m.prof.map(q=>[r5(m.prod*s.f*q)]):prodTab(t,s.id);return `<tr><td>${NUM[s.id]}. ${esc(s.n)}</td><td>${esc(m.breve)} × ${num(s.f,2)}${t==='st'?' (calore)':''}</td>${p.map(x=>`<td class="n">${x.join(' / ')}</td>`).join('')}<td class="n">${r5(m.prod*s.f)}</td></tr>`;})).join('');
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Comunità energetica · la plancia del paese di Valfonda</h2>
+  <h2 class="noprint">La plancia del paese</h2>
+  <div class="mappa">${mappa(null,true)}</div>
+  <table class="pt" style="margin-top:8px"><tr><th>N.</th><th>Posto</th><th>Che cosa ci va</th><th>Nota</th><th>Costruito (anno e impianto)</th></tr>${SITI.map(s=>`<tr><td>${NUM[s.id]}</td><td>${esc(s.n)}</td><td>${TIPI_SITO[s.tipo].map(t=>IMPIANTI[t].breve).join(' o ')}</td><td>${esc(s.nota)}${s.f<1?` (× ${num(s.f,2)})`:''}</td><td></td></tr>`).join('')}</table>
+  <h2 class="pbreak" style="margin-top:18px">Carte impianto (una serie per squadra)</h2>
+  <div class="pcards">${Object.keys(IMPIANTI).map(cartaImpianto).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Carte evento (mazzo del docente)</h2>
+  <div class="pcards">${EVENTI.map(e=>`<div class="cm" style="--c:#c79400"><h3>${esc(e.t)}</h3><div>${esc(e.d)}</div></div>`).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Scheda dei conti · squadra ______________________</h2>
+  <p>Ogni anno: produzione e consumi per stagione (MWh). Condivisa = il più piccolo tra produzione e consumi.</p>
+  <table class="pt vuota"><tr><th>Anno</th><th>Impianti nuovi</th><th>Inv. G / S</th><th>Pri. G / S</th><th>Est. G / S</th><th>Aut. G / S</th><th>Condivisa</th><th>Venduta</th><th>Calore rinn.</th><th>Gas</th><th>Guadagno</th><th>Cassa</th></tr>${Array.from({length:6},(_,i)=>`<tr><td>${i+1}</td>${'<td></td>'.repeat(11)}</tr>`).join('')}</table>
+  <p>Quota rinnovabile dell’ultimo anno = 1 − (corrente comprata + gas) : (${CFG.domanda.corrente} + ${CFG.domanda.calore}) = ____________</p>
+  <h2 class="pbreak" style="margin-top:18px">Tabella di arbitraggio (docente)</h2>
+  <p>Energia prodotta da un impianto, MWh arrotondati: corrente giorno / sera per stagione; per il solare termico, calore della stagione. Il fattore del posto è già applicato. Senza imprevisti.</p>
+  <table class="pt"><tr><th>Posto</th><th>Impianto</th>${STAGIONI.map(s=>`<th>${s}</th>`).join('')}<th>Anno</th></tr>${arb}</table>
+  <p>Imprevisti: inverno senza vento → eolico d’inverno × 1/3; estate secca → idro d’estate × 0,3 e d’autunno × 0,6; inverno grigio → fotovoltaico e solare termico d’inverno × 0,5; bollette alle stelle → condivisa vale 0,4 e venduta 0,12; auto elettriche → +15 MWh a stagione, quasi tutti di sera, per sempre; nuova bottega → +10 MWh a stagione di giorno, per sempre; estate rovente → +40 MWh d’estate di giorno; bando → batterie a 54 mila €; contestazione → eolico +50 mila €.</p>`;
+}
+const GLOSS=[
+ ['fv','Fotovoltaico','Celle di silicio: la luce mette in movimento gli elettroni e nasce una corrente continua; l’inverter la rende alternata. Un kW di picco su un tetto a sud fa circa 1300 kWh all’anno. Produce solo di giorno.'],
+ ['eol','Eolico','Le pale girano con il vento e muovono un generatore. La potenza cresce con il cubo della velocità: vento doppio, energia otto volte. Per questo il posto conta tantissimo.'],
+ ['idro','Idroelettrico','L’acqua che scende fa girare una turbina. Con un bacino è programmabile; ad acqua fluente segue la portata del torrente: tanta in primavera, poca in secca.'],
+ ['bio','Biomasse','Legna, scarti agricoli e potature. Bruciando liberano la CO₂ che le piante avevano assorbito crescendo: va bene se sono scarti locali, meno se si coltivano campi apposta.'],
+ ['pdc','Geotermia e pompe di calore','Il sottosuolo resta tiepido tutto l’anno. La pompa di calore ne prende il calore e lo alza di temperatura: con 1 kWh di corrente dà 3-5 kWh di calore.'],
+ ['st','Solare termico','Collettori che scaldano l’acqua, non fanno corrente. 4-6 m² coprono gran parte dell’acqua calda di una famiglia.'],
+ ['bat','Accumulo','Batterie, pompaggio, idrogeno: conservano l’energia per usarla dopo. Una batteria sposta la corrente dal giorno alla sera, non dall’estate all’inverno.'],
+ ['paese','Comunità energetica','Cittadini, Comune e imprese che producono e condividono energia rinnovabile nello stesso territorio. L’energia usata nello stesso momento in cui è prodotta si chiama condivisa e riceve un incentivo.'],
+ ['rete','Intermittente e programmabile','Sole e vento sono intermittenti: producono quando ci sono, non quando servono. Biomasse, idro con bacino e geotermia sono programmabili: si accendono quando serve.'],
+ ['gas','Transizione energetica','Passare dai combustibili fossili alle rinnovabili: non solo più pannelli, ma un mix di fonti, accumulo, una rete intelligente e consumi spostati nelle ore giuste.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([k,t,d])=>`<div class="panel">${IC(k,IMPIANTI[k]?IMPIANTI[k].col:'var(--acc)')}<h3>${t}</h3><div>${d}</div></div>`).join('')+`<div class="panel"><h3>Unità di misura</h3><div><b>kW</b> è una potenza (quanto in fretta), <b>kWh</b> un’energia (quanta in tutto): 1 kW per 1 ora = 1 kWh. 1 MWh = 1000 kWh, circa il consumo di corrente di una famiglia in 4 mesi.</div></div>`;}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+let eraStretto=stretto();addEventListener('resize',()=>{if(stretto()!==eraStretto){eraStretto=stretto();if(started&&U.fase!=='intro')render();}});
+buildClasse();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CE={S:()=>S,U:()=>U,render,start:(seed)=>{nuova(seed);render();},sito:id=>{U.sito=id;render();},costruisci:(t,s)=>{const ok=costruisci(S,t,s);render();return ok;},avvia,avanti:()=>document.querySelector('#avanti').click()};
+}
+</script>
+</body>
+</html>
