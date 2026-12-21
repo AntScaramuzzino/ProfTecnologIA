@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Laboratorio del futuro (MC-ALI-2-06) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio del futuro</title>
+<meta name="claude:search" content="Gioco didattico sull'innovazione alimentare per la classe seconda della scuola media (MC-ALI-2-06). Per otto trimestri lo studente guida un laboratorio che investe in un albero tecnologico: agricoltura di precisione, fattoria verticale, insetti, fermentazione moderna, carne coltivata, tracciabilità digitale, stampa 3D alimentare, meno spreco. Ogni prodotto rende solo se è sicuro, autorizzato, accettato e sostenibile. Versione da soli e carte da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f3ea,#16121b);--ink:light-dark(#2a1d2f,#f1eaf3);--soft:light-dark(#685a6c,#b9aabd);
+--band:light-dark(#3d2450,#1f1029);--bandink:#fff;--card:light-dark(#fff,#221b29);--line:light-dark(#e0d5d8,#3d3245);
+--acc:light-dark(#b23c12,#ff9d6c);--accink:light-dark(#fff,#2a0e02);--wheat:#f3c24a;--basil:light-dark(#3d7d33,#86cf6f);
+--ok:light-dark(#2d7a3a,#79d58a);--bad:light-dark(#b3262e,#ff8a8f);--wait:light-dark(#8a6200,#ffd166);--sky:light-dark(#f1e8f2,#271d30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 94% -30%,rgba(243,194,74,.22) 0 110px,transparent 111px),radial-gradient(circle at 80% 140%,rgba(134,207,111,.18) 0 90px,transparent 91px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--wheat)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.82}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;text-align:left}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+button.s{min-height:40px;padding:4px 12px;font-size:14.5px}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:960px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.turni{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.turni div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.turni div.su{background:color-mix(in srgb,var(--ok) 30%,var(--card));color:var(--ink)}
+.turni div.giu{background:color-mix(in srgb,var(--bad) 24%,var(--card));color:var(--ink)}
+.turni div.cur{background:var(--acc);color:var(--accink)}
+.eventi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media(max-width:600px){.eventi{grid-template-columns:minmax(0,1fr)}}
+.evento{border:2px solid var(--wheat);border-radius:16px;padding:10px 14px;background:color-mix(in srgb,var(--wheat) 12%,var(--card));display:grid;gap:4px;align-content:start}
+.evento.dopo{border-style:dashed;background:var(--card)}
+.evento b{font-family:"Baloo 2";font-size:19px;line-height:1.15}
+.evento .tag{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;background:var(--line);justify-self:start}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.hint{border-left:5px solid var(--wheat);padding:8px 12px;background:color-mix(in srgb,var(--wheat) 14%,var(--card));border-radius:0 12px 12px 0}
+/* albero */
+.albero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ramo{display:grid;gap:6px;align-content:start;border-radius:16px;padding:8px;background:var(--sky)}
+.ramo h3{font-size:17px;text-align:center}
+.nodi{display:grid;gap:6px}
+.freccia{text-align:center;color:var(--soft);font-weight:800;line-height:1;font-size:15px}
+@media(max-width:600px){.albero{grid-template-columns:minmax(0,1fr)}.nodi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.freccia{display:none}}
+.nodo{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 8px;align-items:center;padding:7px 8px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:14px;line-height:1.2;min-height:44px}
+.nodo:hover{border-color:var(--acc)}
+.nodo:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nodo[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.nodo svg{width:38px;height:38px}
+.nodo b{font-weight:800}
+.nodo small{display:block;color:var(--soft);font-weight:700;font-size:12.5px;margin-top:2px}
+.nodo.ric{border-color:color-mix(in srgb,var(--c) 70%,var(--line))}
+.nodo.vend{background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.nodo.bloc{opacity:.75}
+.semaforo{grid-column:1/-1;display:flex;gap:3px;flex-wrap:wrap}
+.semaforo span{font-size:12px;font-weight:800;border-radius:8px;padding:0 5px;border:1.5px solid var(--line);white-space:nowrap}
+.semaforo .si{border-color:var(--ok);color:var(--ok)}
+.semaforo .no{border-color:var(--bad);color:var(--bad)}
+.semaforo .at{border-color:var(--wait);color:var(--wait)}
+/* scheda */
+.scheda{display:grid;gap:10px;border:2px solid color-mix(in srgb,var(--c) 60%,var(--line));border-radius:18px;padding:12px}
+.scheda h3{font-size:23px;display:flex;gap:10px;align-items:center}
+.scheda h3 svg{width:46px;height:46px;flex:none}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media(max-width:600px){.pl{grid-template-columns:minmax(0,1fr)}}
+.pl div{border-radius:12px;padding:6px 10px;background:var(--sky);font-size:14.5px}
+.ctrl{display:grid;gap:6px}
+.cr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:start;border:1.5px solid var(--line);border-radius:12px;padding:8px}
+.cr svg{width:30px;height:30px}
+.cr.si{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.cr.no{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}
+.cr.at{border-color:color-mix(in srgb,var(--wait) 70%,var(--line))}
+.stato{font-weight:800}
+.stato.si{color:var(--ok)}.stato.no{color:var(--bad)}.stato.at{color:var(--wait)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:4px;align-items:center;font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--acc) 12%,var(--card));white-space:nowrap}
+.chip.pay{background:color-mix(in srgb,var(--wheat) 42%,var(--card))}
+.chip.verde{background:color-mix(in srgb,var(--basil) 22%,var(--card))}
+.warn{border-left:5px solid var(--bad);padding:6px 10px;background:color-mix(in srgb,var(--bad) 9%,var(--card));border-radius:0 10px 10px 0;font-size:14.5px}
+table.conti{width:100%;border-collapse:collapse;font-size:14.5px}
+table.conti th{text-align:left;font-size:12.5px;color:var(--soft);font-weight:800;padding:3px 6px}
+table.conti td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.conti td.v{text-align:right;font-weight:800;white-space:nowrap}
+table.conti tr.tot td{font-weight:800;border-bottom:0;font-size:16px}
+.pallini{display:inline-flex;gap:4px;vertical-align:middle}.pallini i{width:14px;height:14px;border-radius:50%;border:2px solid var(--acc);display:inline-block}.pallini i.on{background:var(--acc)}
+details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card)}
+details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+.fb{display:grid;gap:8px}
+.box{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0;display:grid;gap:3px}
+.box b.t{font-family:"Baloo 2";font-size:18px;line-height:1.15}
+.stars{color:var(--wheat);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--wheat);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.grafico svg{width:100%;height:auto;display:block;background:var(--card);border-radius:12px}
+.prose{max-width:880px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss svg{width:56px;height:56px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pcards.tre{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cm{border:2px solid var(--c,#b23c12);border-radius:14px;padding:10px;display:grid;gap:5px;align-content:start;break-inside:avoid;background:#fff;color:#2a1d2f;font-size:12.5px;line-height:1.35}
+.cm h3{font-size:17px;display:flex;gap:8px;align-items:center}.cm h3 svg{width:34px;height:34px;flex:none}
+.cm .big{font-family:"Baloo 2";font-size:18px;font-weight:800}
+.cm .chip{background:#f4ece6;font-size:11.5px}.cm .chip.pay{background:#fde7a8}
+.cm ul{margin:0;padding-left:16px}
+table.pt{width:100%;border-collapse:collapse;font-size:12px;background:#fff;color:#2a1d2f}
+table.pt th,table.pt td{border:1px solid #a59aa8;padding:4px 5px;text-align:left;vertical-align:top}
+table.pt th{background:#f4ece6}
+table.pt td.n{text-align:right}
+table.pt.vuota td{height:30px}
+.box4{display:inline-block;width:12px;height:12px;border:1.5px solid #2a1d2f;border-radius:3px;vertical-align:-2px;margin-right:3px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:#fff;color:#2a1d2f;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#e0d5d8;background:#fff;color:#2a1d2f;break-inside:avoid}
+ .prose{max-width:none}
+ .ramo{background:#f6f1f6}
+ .nodo{background:#fff;color:#2a1d2f}
+}
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.entra{animation:entra .35s ease-out}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Laboratorio <span>del futuro</span></h1>
+    <div class="sub">MC-ALI-2-06 · Innovazione alimentare e nuove tecnologie · otto trimestri per portare in tavola il cibo di domani</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le tecnologie</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose" id="regoleclasse"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>La plancia dell’albero tecnologico, le carte tecnologia e le carte imprevisto, la scheda dei conti di una squadra e, per il docente, la tabella di arbitraggio. Si stampano in A4 da questa pagina o dal PDF.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le tecnologie del cibo</h2><p>Che cosa fa ogni tecnologia del gioco, quale problema risolve, quale limite ha. E le parole per capire le regole del cibo nuovo.</p></div>
+  <h2 class="print-only pbreak">Le tecnologie del cibo</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Laboratorio del futuro · dati e regole del gioco (MC-ALI-2-06 Innovazione alimentare e nuove tecnologie).
+   Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
+   Le stesse funzioni (nuovaPartita, ricerca, prepara, lancia, previsione, chiudiTrimestre, stelle) le usa bilanciamento.js.
+
+   È un MODELLO A PUNTEGGIO, dichiarato nel gioco: crediti, ricavi, accettazione e punti ambiente sono valori di gioco.
+   I fatti vengono dalla scheda della MC (testo completo):
+   - irrigazione a goccia guidata da sensori: 30-50 % di acqua in meno; droni con telecamere multispettrali;
+   - vertical farming: circa il 95 % di acqua in meno, niente pesticidi, ma moltissima elettricità per i LED;
+     conviene solo per insalate, erbe aromatiche, fragole; se l'elettricità è fossile l'impatto può essere peggiore;
+   - fermentazione moderna: microrganismi in bioreattori producono proteine; un alimento nuovo per l'UE (novel food)
+     va autorizzato dopo la valutazione dell'EFSA (nel gioco l'attesa è accorciata: nella realtà servono anni);
+   - carne coltivata: in Italia la legge 172/2023 ne vieta produzione e vendita; nell'UE nessun prodotto è autorizzato;
+   - insetti: l'UE ha autorizzato 4 specie (2021-2024); l'etichetta deve dire chiaramente che c'è il grillo;
+     allergia crociata con crostacei e acari; la barriera è culturale: la farina «nascosta» in pasta e biscotti funziona;
+   - stampa 3D alimentare: pasti morbidi per chi ha difficoltà a deglutire (disfagia), nicchia costosa e lenta;
+   - tracciabilità digitale: QR code e registri non falsificabili raccontano il viaggio del cibo;
+   - spreco: circa un terzo del cibo prodotto si spreca; sprecare meno è la «tecnologia» più economica. */
+const CFG = {
+  trimestri: 8,
+  cassaIniziale: 100,       // crediti
+  azioni: 2,                // progetti per trimestre: una ricerca o un passo di preparazione ciascuno
+  sogliaAcc: 50,            // % di consumatori disposti a comprare: sotto questa soglia il prodotto «non è accettato»
+  bonusTracciabilita: 10,   // punti di accettazione in più per tutti i prodotti quando il laboratorio sa mostrare la filiera
+  ritiro: {costo: 15, accProdotto: 20, accAltri: 5},   // prodotto non sicuro: segnalazione, ritiro dal mercato, fiducia persa
+  stelle: {alimenti: 3, ambiente: 80, cassa: 230}
+};
+const CONTROLLI = [
+  {k: 'sic', n: 'Sicuro', d: 'Non fa male a chi lo mangia: analisi, allergie dichiarate, consistenza giusta.'},
+  {k: 'aut', n: 'Autorizzato', d: 'La legge permette di venderlo: un alimento nuovo (novel food) deve essere autorizzato dopo il parere dell’EFSA.'},
+  {k: 'acc', n: 'Accettato', d: `Almeno metà dei consumatori è disposta a comprarlo (${50} %).`},
+  {k: 'sost', n: 'Sostenibile', d: 'Rispetto al prodotto tradizionale risparmia acqua, suolo o CO2, e non ne consuma di più.'}
+];
+const RAMI = [
+  {k: 'campo', n: 'Dal campo'},
+  {k: 'proteine', n: 'Nuove proteine'},
+  {k: 'filiera', n: 'Filiera e digitale'}
+];
+/* Tecnologie dell'albero. costo = crediti della ricerca (1 progetto). Ogni tecnologia sblocca un prodotto o un servizio.
+   R = ricavo per trimestre se lo compra il 100 % dei consumatori; c = costi di produzione per trimestre;
+   a0 = accettazione iniziale (%); g = punti ambiente per trimestre di vendita (acqua, suolo, CO2 risparmiati).
+   passi: ciò che manca perché il prodotto superi i quattro controlli. Un passo = 1 progetto + i crediti indicati. */
+const TECH = {
+  prec: {n: 'Agricoltura di precisione', ramo: 'campo', req: null, costo: 25, col: '#3f8a3a',
+    d: 'Sensori nel terreno, droni con telecamere che vedono le piante stressate, irrigazione a goccia: acqua e concime solo dove servono.',
+    problema: 'Un campo non è tutto uguale: dare a tutto la stessa acqua spreca acqua, concime e pesticidi.',
+    limite: 'Serve un investimento in sensori e dati; rende di più sui grandi campi.',
+    p: {n: 'Sensori e droni per le aziende agricole', breve: 'Sensori nei campi', tipo: 'servizio', R: 14, c: 2, a0: 80, g: 2,
+        nota: 'Irrigazione a goccia guidata dai sensori: dal 30 al 50 % di acqua in meno.'}},
+  vert: {n: 'Fattoria verticale', ramo: 'campo', req: 'prec', costo: 45, col: '#2b9a8f',
+    d: 'Piante su scaffali a più piani, dentro un edificio, con luci LED e radici nell’acqua ricca di nutrienti (idroponica).',
+    problema: 'Coltivare in città, tutto l’anno, con pochissima acqua e senza pesticidi.',
+    limite: 'Le luci consumano moltissima elettricità; conviene solo per insalate, erbe aromatiche e fragole.',
+    p: {n: 'Insalata e basilico coltivati al chiuso', breve: 'Insalata indoor', tipo: 'alimento', R: 32, c: 4, a0: 70, g: -3, energia: 7,
+        nota: 'Circa il 95 % di acqua in meno. Ma se l’elettricità delle luci viene da fonti fossili, la CO2 può superare quella del campo.',
+        sost: {n: 'Elettricità rinnovabile per le luci', costo: 25, gDopo: 3, energiaDopo: 2,
+               d: 'Pannelli sul tetto e un contratto per energia verde: le luci LED non pesano più sul clima.'}}},
+  ins: {n: 'Insetti come proteine', ramo: 'proteine', req: null, costo: 25, col: '#b07a1c',
+    d: 'Grilli allevati al chiuso e macinati in farina. Per un chilo di proteine mangiano molto meno di un bovino e bevono pochissimo.',
+    problema: 'Le proteine animali consumano molta terra, acqua e mangime.',
+    limite: 'Molti europei non vogliono mangiare insetti: la barriera è l’abitudine, non la tecnica.',
+    p: {n: 'Pasta con farina di grillo', breve: 'Pasta al grillo', tipo: 'alimento', R: 30, c: 3, a0: 25, g: 3, aut: 'ok',
+        nota: 'Il grillo domestico è una delle 4 specie di insetti autorizzate dall’Unione europea.',
+        sic: {n: 'Etichetta: grillo e allergie', costo: 5,
+              d: 'L’etichetta dice chiaramente che c’è farina di grillo e avverte chi è allergico a crostacei e acari (allergia crociata).'},
+        acc: {n: 'Farina «nascosta» e assaggi', costo: 10, piu: 30,
+              d: 'La farina va dentro pasta e biscotti, dove non si vede, e si fanno assaggi: quasi nessuno sente la differenza.'}}},
+  ferm: {n: 'Fermentazione moderna', ramo: 'proteine', req: null, costo: 35, col: '#7a5bb0',
+    d: 'Microrganismi selezionati (funghi, lieviti) crescono in grandi vasche d’acciaio, i bioreattori, e producono proteine.',
+    problema: 'Fare proteine senza allevamenti, in poco spazio e tutto l’anno.',
+    limite: 'Un ceppo nuovo è un alimento nuovo: prima di venderlo servono dati di sicurezza e un’autorizzazione.',
+    p: {n: 'Burger di proteine da fermentazione', breve: 'Burger fermentato', tipo: 'alimento', R: 50, c: 5, a0: 45, g: 4, aut: 'dossier',
+        nota: 'Prodotto con un ceppo nuovo di fungo: per l’Unione europea è un «novel food».',
+        sic: {n: 'Analisi di sicurezza', costo: 15,
+              d: 'Analisi in laboratorio su tossine e allergie (chi è allergico a muffe e lieviti deve saperlo).'},
+        dossier: {n: 'Domanda di autorizzazione (novel food)', costo: 10, attesa: 2,
+              d: 'Si mandano i dati all’EFSA, l’autorità europea per la sicurezza alimentare. Senza i dati di sicurezza la domanda viene respinta.'},
+        acc: {n: 'Assaggi e racconto del prodotto', costo: 10, piu: 20,
+              d: 'Assaggi nei supermercati e un’etichetta che spiega come è fatto, senza promettere miracoli.'}}},
+  carne: {n: 'Carne coltivata', ramo: 'proteine', req: 'ferm', costo: 60, col: '#c0504d',
+    d: 'Poche cellule prese da un animale, senza ucciderlo, si moltiplicano in un bioreattore e diventano carne vera.',
+    problema: 'Gli allevamenti producono circa il 14,5 % dei gas serra del mondo.',
+    limite: 'Costa ancora moltissimo e somiglia alla carne macinata. In Italia la legge 172/2023 ne vieta produzione e vendita; nell’UE nessun prodotto è autorizzato.',
+    p: {n: 'Polpette di carne coltivata', breve: 'Carne coltivata', tipo: 'alimento', R: 45, c: 10, a0: 30, g: 2, aut: 'vietato',
+        nota: 'In Italia non si può vendere: la legge 172/2023 la vieta. A Singapore e negli Stati Uniti alcuni prodotti sono autorizzati.'}},
+  trac: {n: 'Tracciabilità digitale', ramo: 'filiera', req: null, costo: 20, col: '#2f6fb3',
+    d: 'Un QR code sulla confezione racconta il viaggio del cibo: chi l’ha prodotto, quando, come è stato trasportato. Un registro digitale lo rende non falsificabile.',
+    problema: 'Chi compra vuole sapere da dove viene il cibo, soprattutto quando è nuovo.',
+    limite: 'Non rende il cibo migliore: lo rende più trasparente.',
+    p: {n: 'Etichette QR per i produttori locali', breve: 'Etichette QR', tipo: 'servizio', R: 8, c: 1, a0: 75, g: 0,
+        nota: `Fiducia: finché il laboratorio sa mostrare la filiera, tutti i suoi prodotti guadagnano ${10} punti di accettazione.`}},
+  stampa: {n: 'Stampa 3D alimentare', ramo: 'filiera', req: 'trac', costo: 40, col: '#d0662a',
+    d: 'Una stampante deposita purea, impasti o cioccolato strato su strato, seguendo un modello digitale.',
+    problema: 'Chi fa fatica a deglutire (disfagia) riceve spesso pasti tutti uguali e poco invitanti.',
+    limite: 'È lenta e costosa: per ora è una nicchia, non una rivoluzione.',
+    p: {n: 'Pasti morbidi stampati per gli ospedali', breve: 'Pasti stampati', tipo: 'alimento', R: 26, c: 4, a0: 70, g: 0,
+        nota: 'Piatti dall’aspetto normale ma morbidi e omogenei, che si ingoiano senza rischio.',
+        sic: {n: 'Prova di consistenza', costo: 10,
+              d: 'Si controlla con i medici che ogni pasto abbia la consistenza giusta per chi deglutisce a fatica.'}}},
+  spreco: {n: 'Meno spreco', ramo: 'filiera', req: null, costo: 15, col: '#6f8a2a',
+    d: 'Il pane rimasto invenduto in giornata diventa cracker e pangrattato, invece di finire nei rifiuti.',
+    problema: 'Circa un terzo del cibo prodotto nel mondo viene sprecato.',
+    limite: 'Rende poco: è la «tecnologia» più economica, non la più redditizia.',
+    p: {n: 'Cracker dal pane invenduto', breve: 'Cracker salva-pane', tipo: 'servizio', R: 10, c: 1, a0: 65, g: 3,
+        nota: 'Ridurre lo spreco è la tecnologia più economica che abbiamo.'}}
+};
+const ORDINE = ['prec', 'vert', 'ins', 'ferm', 'carne', 'trac', 'stampa', 'spreco'];
+/* Imprevisti annunciati un trimestre prima. Ogni effetto è nelle funzioni sotto (effettoEvento, previsione, chiudiTrimestre). */
+const EVENTI = [
+  {id: 'tranquillo', tipo: 'Mercato', t: 'Un trimestre tranquillo', d: 'Nessuna novità annunciata: si vende come al solito.'},
+  {id: 'tv', tipo: 'Accettazione', t: 'Servizio in TV: «Il cibo del laboratorio fa paura»',
+   d: 'Un programma alimenta la diffidenza: pasta al grillo, burger fermentato e carne coltivata perdono 15 punti di accettazione, per sempre. Chi mostra la filiera con la tracciabilità ne perde solo 5.'},
+  {id: 'sondaggio', tipo: 'Accettazione', t: 'Sondaggio nelle scuole: «Il grillo non si sente»',
+   d: 'In un assaggio alla cieca quasi nessuno distingue la pasta con il 10 % di farina di grillo. La pasta al grillo guadagna 10 punti di accettazione, ma solo se la farina è già «nascosta» nella ricetta.'},
+  {id: 'moda', tipo: 'Accettazione', t: 'Moda passeggera: i dolci stampati in 3D',
+   d: 'Per un trimestre tutti vogliono dolci stampati in 3D: chi ha la stampante in vendita incassa 15 crediti in più. Il trimestre dopo la moda è già passata.'},
+  {id: 'siccita', tipo: 'Sostenibilità', t: 'Estate di siccità',
+   d: 'Poca acqua nei fiumi: le aziende agricole cercano l’irrigazione a goccia. Il servizio dei sensori incassa il doppio e vale 2 punti ambiente in più.'},
+  {id: 'energia', tipo: 'Sostenibilità', t: 'Bollette elettriche alle stelle',
+   d: 'L’elettricità costa il triplo per un trimestre: le luci della fattoria verticale pesano molto, a meno che non usino energia rinnovabile. Anche i bioreattori costano 4 crediti in più.'},
+  {id: 'efsa', tipo: 'Norme', t: 'L’EFSA chiede più dati',
+   d: 'L’autorità europea per la sicurezza alimentare ha molte domande da esaminare: ogni domanda di autorizzazione in attesa o presentata in questo trimestre aspetta un trimestre in più.'},
+  {id: 'bando', tipo: 'Norme', t: 'Bando europeo per le proteine alternative',
+   d: 'Un contributo di 20 crediti a chi ha in vendita una proteina alternativa (insetti o fermentazione) sicura, autorizzata e accettata.'},
+  {id: 'co2', tipo: 'Sostenibilità', t: 'Rapporto sulla CO2 del cibo',
+   d: 'I giornali pubblicano l’impatto dei prodotti. Chi è in vendita e risparmia acqua, suolo o CO2 guadagna 5 punti di accettazione; chi ne consuma più del prodotto tradizionale ne perde 15.'}
+];
+const EV = {}; EVENTI.forEach(e => EV[e.id] = e);
+
+function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mescola(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/** Prepara una partita: il primo trimestre è tranquillo e guidato, poi 7 imprevisti diversi pescati dal mazzo. */
+function nuovaPartita(seed) {
+  const r = rngFrom(seed);
+  const mazzo = mescola(EVENTI.filter(e => e.id !== 'tranquillo').map(e => e.id), r).slice(0, CFG.trimestri - 1);
+  const tech = {};
+  ORDINE.forEach(k => {
+    const p = TECH[k].p;
+    tech[k] = {ric: false, sic: !p.sic, aut: p.aut === 'dossier' ? 'no' : p.aut === 'vietato' ? 'vietato' : 'si', attesa: 0, dossierSenzaDati: false,
+               acc: p.a0, accFatto: !p.acc, sost: !p.sost, vendita: false, ritiri: 0, incasso: 0, verde: 0, quando: null};
+  });
+  return {seed, t: 0, cassa: CFG.cassaIniziale, azioni: CFG.azioni, tech, eventi: ['tranquillo', ...mazzo],
+          verde: 0, log: [], storia: [CFG.cassaIniziale], mosse: [], speso: {}};
+}
+const evento = (S, t = S.t) => EV[S.eventi[t]];
+const trac = S => S.tech.trac.ric;
+/** Accettazione effettiva (%) di un prodotto: la sua, più la fiducia data dalla tracciabilità. */
+function accEff(S, k) { return Math.max(0, Math.min(95, S.tech[k].acc + (trac(S) && k !== 'trac' ? CFG.bonusTracciabilita : 0))); }
+/** Punti ambiente per trimestre di un prodotto in vendita (con l'eventuale energia rinnovabile). */
+function verdeDi(S, k) { const p = TECH[k].p, T = S.tech[k]; return p.sost ? (T.sost ? p.sost.gDopo : p.g) : p.g; }
+/** Lo stato dei quattro controlli per un prodotto: {sic, aut, acc, sost} con ok e un testo breve. */
+function controlli(S, k) {
+  const T = S.tech[k], a = accEff(S, k);
+  return {
+    sic: {ok: T.sic, s: T.sic ? 'sì' : 'manca'},
+    aut: {ok: T.aut === 'si', s: T.aut === 'si' ? 'sì' : T.aut === 'attesa' ? `in attesa (${T.attesa} trim.)` : T.aut === 'vietato' ? 'vietato in Italia' : 'serve la domanda'},
+    acc: {ok: a >= CFG.sogliaAcc, s: `${a} %`},
+    sost: {ok: verdeDi(S, k) >= 0, s: verdeDi(S, k) > 0 ? `+${verdeDi(S, k)} punti` : verdeDi(S, k) === 0 ? 'neutro' : `${verdeDi(S, k)} punti`}
+  };
+}
+const tuttiOk = (S, k) => { const c = controlli(S, k); return c.sic.ok && c.aut.ok && c.acc.ok && c.sost.ok; };
+/** Si può ricercare la tecnologia k adesso? '' se sì, altrimenti il motivo. */
+function motivoNoRicerca(S, k) {
+  const t = TECH[k];
+  if (S.tech[k].ric) return 'Già ricercata.';
+  if (t.req && !S.tech[t.req].ric) return `Prima serve «${TECH[t.req].n}».`;
+  if (S.azioni < 1) return 'Hai già usato i progetti di questo trimestre.';
+  if (S.cassa < t.costo) return 'Non bastano i crediti.';
+  return '';
+}
+function ricerca(S, k) {
+  if (motivoNoRicerca(S, k)) return false;
+  S.cassa -= TECH[k].costo; S.azioni--; S.tech[k].ric = true; S.tech[k].quando = S.t;
+  S.mosse.push({t: S.t, k, a: 'ricerca', costo: TECH[k].costo});
+  return true;
+}
+/** I passi di preparazione di un prodotto (sic, dossier, acc, sost) ancora da fare. */
+function passi(S, k) {
+  const p = TECH[k].p, T = S.tech[k], o = [];
+  if (p.sic && !T.sic) o.push('sic');
+  if (p.dossier && (T.aut === 'no')) o.push('dossier');
+  if (p.acc && !T.accFatto) o.push('acc');
+  if (p.sost && !T.sost) o.push('sost');
+  return o;
+}
+function motivoNoPasso(S, k, passo) {
+  const p = TECH[k].p;
+  if (!S.tech[k].ric) return 'Prima va ricercata la tecnologia.';
+  if (!passi(S, k).includes(passo)) return 'Già fatto.';
+  if (S.azioni < 1) return 'Hai già usato i progetti di questo trimestre.';
+  if (S.cassa < p[passo].costo) return 'Non bastano i crediti.';
+  return '';
+}
+/** Un passo di preparazione: sicurezza, domanda di autorizzazione, accettazione, sostenibilità. */
+function prepara(S, k, passo) {
+  if (motivoNoPasso(S, k, passo)) return false;
+  const p = TECH[k].p, T = S.tech[k];
+  S.cassa -= p[passo].costo; S.azioni--;
+  if (passo === 'sic') T.sic = true;
+  if (passo === 'dossier') { T.aut = 'attesa'; T.attesa = p.dossier.attesa + (S.eventi[S.t] === 'efsa' ? 1 : 0); T.dossierSenzaDati = !T.sic; }
+  if (passo === 'acc') { T.accFatto = true; T.acc = Math.min(95, T.acc + p.acc.piu); }
+  if (passo === 'sost') T.sost = true;
+  S.mosse.push({t: S.t, k, a: passo, costo: p[passo].costo});
+  return true;
+}
+/** Si può mettere in vendita? Serve la ricerca e l'autorizzazione; gli altri controlli sono responsabilità del laboratorio. */
+function motivoNoVendita(S, k) {
+  const T = S.tech[k];
+  if (!T.ric) return 'Prima va ricercata la tecnologia.';
+  if (T.vendita) return 'È già in vendita.';
+  if (T.aut === 'vietato') return 'Vietato: in Italia la legge non permette di venderlo.';
+  if (T.aut !== 'si') return 'Senza autorizzazione non si può vendere.';
+  return '';
+}
+function lancia(S, k) {
+  if (motivoNoVendita(S, k)) return false;
+  S.tech[k].vendita = true; S.mosse.push({t: S.t, k, a: 'vendita', costo: 0});
+  return true;
+}
+function ritira(S, k) { if (!S.tech[k].vendita) return false; S.tech[k].vendita = false; S.mosse.push({t: S.t, k, a: 'ritira', costo: 0}); return true; }
+/** Conti di un prodotto in vendita in questo trimestre, con l'imprevisto in corso. */
+function contoProdotto(S, k, ev) {
+  const p = TECH[k].p, T = S.tech[k], a = accEff(S, k);
+  let ricavo = p.R * a / 100, costi = p.c, verde = Math.round(verdeDi(S, k) * a / 5) / 10, extra = 0;
+  if (p.energia != null) { const en = T.sost ? p.sost.energiaDopo : p.energia; costi += ev.id === 'energia' ? en * 3 : en; }
+  if (k === 'ferm' && ev.id === 'energia') costi += 4;
+  if (k === 'prec' && ev.id === 'siccita') { ricavo *= 2; verde += 2; }
+  if (k === 'stampa' && ev.id === 'moda') extra += 15;
+  return {k, a, ricavo: Math.round(ricavo + extra), costi, netto: Math.round(ricavo + extra) - costi, verde};
+}
+/** Previsione del trimestre in corso: che cosa incasseresti chiudendolo adesso. */
+function previsione(S) {
+  const ev = evento(S), righe = ORDINE.filter(k => S.tech[k].vendita).map(k => contoProdotto(S, k, ev));
+  const netto = righe.reduce((t, r) => t + r.netto, 0), verde = righe.reduce((t, r) => t + r.verde, 0);
+  const bando = ev.id === 'bando' && ['ins', 'ferm'].some(k => S.tech[k].vendita && S.tech[k].sic && S.tech[k].aut === 'si' && accEff(S, k) >= CFG.sogliaAcc) ? 20 : 0;
+  const nonSicuri = ORDINE.filter(k => S.tech[k].vendita && !S.tech[k].sic);
+  return {righe, netto: netto + bando, verde, bando, nonSicuri, ritiro: nonSicuri.length * CFG.ritiro.costo};
+}
+/** Effetti permanenti dell'imprevisto sull'accettazione, applicati quando il trimestre si chiude. */
+function effettoEvento(S, ev) {
+  const note = [];
+  if (ev.id === 'tv') ['ins', 'ferm', 'carne'].forEach(k => { const d = trac(S) ? 5 : 15; S.tech[k].acc = Math.max(0, S.tech[k].acc - d); if (S.tech[k].ric) note.push({k, d: -d}); });
+  if (ev.id === 'sondaggio' && S.tech.ins.accFatto) { S.tech.ins.acc = Math.min(95, S.tech.ins.acc + 10); note.push({k: 'ins', d: 10}); }
+  if (ev.id === 'co2') ORDINE.forEach(k => { if (!S.tech[k].vendita) return; const g = verdeDi(S, k); const d = g > 0 ? 5 : g < 0 ? -15 : 0; if (d) { S.tech[k].acc = Math.max(0, Math.min(95, S.tech[k].acc + d)); note.push({k, d}); } });
+  return note;
+}
+/** Chiude il trimestre: vendite, punti ambiente, ritiri dei prodotti non sicuri, domande di autorizzazione, imprevisto. */
+function chiudiTrimestre(S) {
+  const ev = evento(S), pr = previsione(S);
+  const L = {t: S.t, ev: ev.id, righe: pr.righe, bando: pr.bando, netto: pr.netto, verde: pr.verde, ritirati: [], autorizzati: [], respinti: [], acc: [], azioniUsate: CFG.azioni - S.azioni, mosse: S.mosse.filter(m => m.t === S.t)};
+  pr.righe.forEach(r => { S.tech[r.k].incasso += r.netto; S.tech[r.k].verde += r.verde; });
+  S.cassa += pr.netto; S.verde += pr.verde;
+  // un prodotto non sicuro viene segnalato e ritirato dopo il primo trimestre di vendita
+  pr.nonSicuri.forEach(k => {
+    const T = S.tech[k]; T.vendita = false; T.ritiri++; T.acc = Math.max(0, T.acc - CFG.ritiro.accProdotto); S.cassa -= CFG.ritiro.costo;
+    ORDINE.forEach(j => { if (j !== k && TECH[j].p.tipo === 'alimento') S.tech[j].acc = Math.max(0, S.tech[j].acc - CFG.ritiro.accAltri); });
+    L.ritirati.push(k);
+  });
+  // domande di autorizzazione
+  ORDINE.forEach(k => {
+    const T = S.tech[k];
+    if (T.aut !== 'attesa') return;
+    if (T.dossierSenzaDati) { T.aut = 'no'; T.attesa = 0; L.respinti.push(k); return; }
+    if (ev.id === 'efsa' && !L.mosse.some(m => m.k === k && m.a === 'dossier')) T.attesa++;
+    T.attesa--;
+    if (T.attesa <= 0) { T.aut = 'si'; L.autorizzati.push(k); }
+  });
+  L.acc = effettoEvento(S, ev);
+  L.cassa = S.cassa; L.verdeTot = S.verde;
+  L.inVendita = ORDINE.filter(k => S.tech[k].vendita);
+  L.basse = L.inVendita.filter(k => accEff(S, k) < CFG.sogliaAcc);
+  L.negativi = L.inVendita.filter(k => verdeDi(S, k) < 0);
+  S.log.push(L); S.storia.push(S.cassa);
+  S.t++; S.azioni = CFG.azioni;
+  return L;
+}
+const finita = S => S.t >= CFG.trimestri;
+/** Nuovi alimenti (non servizi) in vendita che superano tutti e quattro i controlli. */
+const alimentiCompleti = S => ORDINE.filter(k => TECH[k].p.tipo === 'alimento' && S.tech[k].vendita && tuttiOk(S, k));
+function stelle(S) {
+  const al = alimentiCompleti(S);
+  const ob = [
+    {k: 'alimenti', ok: al.length >= CFG.stelle.alimenti, v: al.length, lista: al},
+    {k: 'ambiente', ok: S.verde >= CFG.stelle.ambiente, v: S.verde},
+    {k: 'cassa', ok: S.cassa >= CFG.stelle.cassa, v: S.cassa}
+  ];
+  return {ob, n: ob.filter(o => o.ok).length};
+}
+/* Aiuto che si ritira (modalità da soli): quando lo stesso problema torna per 2 trimestri di fila compare un riquadro
+   «Aiuto» sul concetto; dal terzo diventa più esplicito. Quando in un trimestre il problema non c'è più, il suo
+   contatore si azzera e il riquadro sparisce. Non cambia il modello né il bilanciamento. */
+const AIUTI = {
+  fermo: ['Un altro trimestre senza novità. Un prodotto rende soltanto nei trimestri in cui è in vendita: prima arriva sul mercato, più a lungo guadagna.',
+          'Usa i due progetti del trimestre: ricerca una tecnologia che costa poco (sensori nei campi, meno spreco, insetti) e mettila subito in vendita. Il ricavo paga le ricerche più care.'],
+  ritiro: ['Di nuovo un prodotto ritirato dal mercato. Un alimento possibile non è ancora un alimento sicuro.',
+           'Prima di mettere in vendita guarda il controllo «Sicuro» nella scheda del prodotto: se manca, fai prima il passo indicato (etichetta, analisi, prova di consistenza).'],
+  diffidenza: ['Di nuovo un prodotto che pochi comprano. Se metà dei consumatori non si fida, la tecnica da sola non basta.',
+               'Guarda il controllo «Accettato»: per la pasta al grillo la farina va «nascosta» nella ricetta, per il burger servono assaggi. La tracciabilità aggiunge fiducia a tutti i prodotti.'],
+  impatto: ['Di nuovo un prodotto che consuma più CO2 di quello tradizionale. Risparmiare acqua non basta, se si spreca energia.',
+            'La fattoria verticale usa pochissima acqua ma moltissima elettricità per le luci: con «Elettricità rinnovabile» il controllo «Sostenibile» diventa verde e le bollette pesano meno.'],
+  respinto: ['La domanda di autorizzazione è stata respinta. L’autorità europea decide sui dati, non sulle promesse.',
+             'Per un alimento nuovo (novel food) l’ordine è: prima l’analisi di sicurezza, poi la domanda all’EFSA, poi l’attesa. Solo dopo si può vendere.']
+};
+const AIUTO_SOGLIA = 2; // trimestri di fila con lo stesso problema prima che compaia l'aiuto
+/** I problemi di un trimestre chiuso (voce di S.log), per l'aiuto. */
+function problemiTrimestre(L) {
+  const o = [];
+  if (L.azioniUsate === 0 && L.inVendita.length < 3) o.push('fermo');
+  if (L.ritirati.length) o.push('ritiro');
+  if (L.basse.length) o.push('diffidenza');
+  if (L.negativi.length) o.push('impatto');
+  if (L.respinti.length) o.push('respinto');
+  return o;
+}
+
+if (typeof module !== 'undefined') module.exports = {CFG, CONTROLLI, RAMI, TECH, ORDINE, EVENTI, EV, rngFrom, mescola, nuovaPartita, evento, accEff, verdeDi, controlli, tuttiOk,
+  motivoNoRicerca, ricerca, passi, motivoNoPasso, prepara, motivoNoVendita, lancia, ritira, contoProdotto, previsione, effettoEvento, chiudiTrimestre, finita, alimentiCompleti, stelle, AIUTI, AIUTO_SOGLIA, problemiTrimestre};
+
+</script>
+<script>
+{
+const SAVE='laboratorio-del-futuro-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(x,d=0)=>{const r=Math.round(x*10**d)/10**d;return (Object.is(r,-0)?0:r).toLocaleString('it-IT',{maximumFractionDigits:d});};
+const cr=x=>num(x)+' crediti';
+const segno=x=>(x>0?'+':x<0?'−':'')+num(Math.abs(x),1);
+const NOME=k=>TECH[k].p.n;
+
+/* ===================== pittogrammi ===================== */
+const P=(b,c='currentColor',sw=2.6)=>`<svg viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const ICB={
+ prec:'<path d="M8 40c6-3 10-3 16 0s10 3 16 0"/><path d="M14 34v-6M24 36v-8M34 34v-6"/><rect x="18" y="8" width="12" height="6" rx="2"/><path d="M12 10h6M30 10h6M10 7v6M38 7v6"/><path d="M24 14l-6 10M24 14l6 10" stroke-dasharray="2 3"/>',
+ vert:'<rect x="8" y="6" width="32" height="36" rx="2"/><path d="M8 18h32M8 30h32"/><path d="M14 18c0-4 3-6 5-6-0 3-2 5-5 6zM26 18c0-4 3-6 5-6 0 3-2 5-5 6zM14 30c0-4 3-6 5-6 0 3-2 5-5 6zM26 30c0-4 3-6 5-6 0 3-2 5-5 6z"/><path d="M12 9h24" stroke-dasharray="2 3"/>',
+ ins:'<ellipse cx="22" cy="26" rx="12" ry="6" transform="rotate(-15 22 26)"/><circle cx="36" cy="21" r="4"/><path d="M39 18c3-6 6-9 8-10M38 18c1-6 2-10 3-12"/><path d="M16 30l-6 10M22 31l-2 9M28 29l4 10M14 24l-10-4"/>',
+ ferm:'<path d="M14 6h20M16 6v6l-6 8v18a4 4 0 0 0 4 4h20a4 4 0 0 0 4-4V20l-6-8V6"/><path d="M10 26h28"/><circle cx="19" cy="33" r="2"/><circle cx="27" cy="36" r="1.6"/><circle cx="30" cy="30" r="2.4"/>',
+ carne:'<circle cx="24" cy="24" r="17"/><circle cx="17" cy="20" r="4"/><circle cx="29" cy="17" r="3"/><circle cx="28" cy="30" r="5"/><circle cx="17" cy="31" r="2.5"/>',
+ trac:'<rect x="6" y="6" width="14" height="14" rx="1"/><rect x="28" y="6" width="14" height="14" rx="1"/><rect x="6" y="28" width="14" height="14" rx="1"/><path d="M11 11h4v4h-4zM33 11h4v4h-4zM11 33h4v4h-4z"/><path d="M28 28h6v6M42 28v14h-8M28 38v4"/>',
+ stampa:'<path d="M6 8h36M10 8v30M38 8v30M6 38h36"/><rect x="18" y="12" width="12" height="8" rx="2"/><path d="M24 20v4l-2 2h4l-2-2"/><path d="M16 34h16M18 31h12M20 28h8"/>',
+ spreco:'<path d="M8 28c0-9 7-14 16-14s16 5 16 14v6H8z"/><path d="M16 22v4M24 20v6M32 22v4"/><path d="M14 42l20 0M18 38h12"/><path d="M36 6l-4 6M40 10l-6 3"/>',
+ sic:'<path d="M24 5l15 6v11c0 10-6 17-15 21C15 39 9 32 9 22V11z"/><path d="M17 24l5 5 9-10"/>',
+ aut:'<path d="M18 6h12v10l6 4v6H12v-6l6-4z"/><path d="M8 32h32v6H8z"/><path d="M12 44h24"/>',
+ acc:'<circle cx="24" cy="24" r="18"/><circle cx="18" cy="20" r="1.8"/><circle cx="30" cy="20" r="1.8"/><path d="M16 29c4 5 12 5 16 0"/>',
+ sost:'<path d="M10 38C10 20 22 10 40 8c0 18-10 30-28 30z"/><path d="M10 38L28 20"/>',
+ cassa:'<rect x="6" y="14" width="36" height="22" rx="4"/><circle cx="24" cy="25" r="5"/><path d="M12 20v10M36 20v10"/>'
+};
+const IC=(k,c,sw)=>P(ICB[k],c,sw);
+const ICC={sic:'sic',aut:'aut',acc:'acc',sost:'sost'};
+
+/* ===================== stato ===================== */
+let S=null;              // stato della partita (vedi nuovaPartita in dati.js)
+let U={fase:'intro'};    // interfaccia: fase, tecnologia selezionata, mosse da annullare
+let started=false;
+const app=document.getElementById('app');
+function salva(){try{if(!started||U.fase==='intro')return;if(U.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify({S,U:{...U,undo:[]}}));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.S&&d.U&&d.U.fase!=='fine'&&d.U.fase!=='intro'?d:null;}catch(e){return null;}}
+function nuova(seed){S=nuovaPartita(seed??((Date.now()%1e9)|0));U={fase:'trim',sel:'prec',undo:[]};started=true;}
+const ultimo=()=>S.log[S.log.length-1];
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||U.fase==='intro'){el.innerHTML='';return}
+  el.innerHTML=`<div>Trimestre<b>${Math.min(S.t+(U.fase==='esito'?0:1),CFG.trimestri)} / ${CFG.trimestri}</b></div><div>Crediti<b>${num(S.cassa)}</b></div><div>Ambiente<b>${num(S.verde)}</b></div><div>Alimenti completi<b>${alimentiCompleti(S).length}</b></div>`;
+}
+function turni(){
+  return `<div class="turni" aria-label="Trimestri: ${S.log.length} chiusi su ${CFG.trimestri}">${Array.from({length:CFG.trimestri},(_,i)=>{const L=S.log[i];const su=L&&L.netto>0&&!L.ritirati.length;
+    return `<div class="${L?(su?'su':'giu'):i===S.t?'cur':''}"${!L&&i===S.t?' aria-current="step"':''}>${i+1}${L?`<span aria-hidden="true">${su?' ✓':' ✗'}</span><span class="sr">: ${L.netto>=0?'guadagno':'perdita'} di ${num(Math.abs(L.netto))} crediti${L.ritirati.length?', un prodotto ritirato':''}</span>`:''}</div>`}).join('')}</div>`;
+}
+function regoleBox(open){
+  return `<details class="reg"${open?' open':''}><summary>Regole e numeri del modello</summary><ul>
+  <li><b>Ogni trimestre</b> hai ${CFG.azioni} progetti. Un progetto è una <b>ricerca</b> (sblocca una tecnologia e il suo prodotto) oppure un <b>passo di preparazione</b> di un prodotto. Ogni progetto costa crediti.</li>
+  <li><b>I quattro controlli.</b> Un cibo nuovo funziona solo se è <b>sicuro</b>, <b>autorizzato</b>, <b>accettato</b> (almeno ${CFG.sogliaAcc} % dei consumatori) e <b>sostenibile</b>. Senza autorizzazione non si può vendere.</li>
+  <li><b>Vendite</b>: a fine trimestre ogni prodotto in vendita incassa il suo ricavo × la quota di consumatori che lo comprano, meno i costi di produzione. I punti ambiente crescono con quanto si vende.</li>
+  <li><b>Non sicuro</b>: un prodotto venduto senza il controllo «Sicuro» viene segnalato e ritirato a fine trimestre: ${CFG.ritiro.costo} crediti di spese, −${CFG.ritiro.accProdotto} punti di accettazione per lui e −${CFG.ritiro.accAltri} per gli altri alimenti.</li>
+  <li><b>Novel food</b>: un alimento mai consumato prima nell’UE va autorizzato. Prima l’analisi di sicurezza, poi la domanda all’EFSA, poi l’attesa (nel gioco ${TECH.ferm.p.dossier.attesa} trimestri; nella realtà servono anni).</li>
+  <li><b>Tracciabilità</b>: mostrare da dove viene il cibo dà +${CFG.bonusTracciabilita} punti di accettazione a tutti i prodotti.</li>
+  <li><b>Imprevisti</b>: ogni trimestre vedi quello in corso e quello del trimestre dopo, per prepararti.</li>
+  <li>È un modello a punteggio: crediti, ricavi e punti sono inventati. Leggi, divieti e caratteristiche delle tecnologie sono quelli veri (scheda della MC).</li></ul></details>`;
+}
+
+/* ===================== albero e scheda ===================== */
+const CTRL_N={sic:'Sicuro',aut:'Autorizzato',acc:'Accettato',sost:'Sostenibile'};
+const CTRL_L={sic:'S',aut:'A',acc:'C',sost:'P'};
+function statoCtrl(c,k,key){if(key==='aut'&&S.tech[k].aut==='attesa')return 'at';return c[key].ok?'si':'no';}
+const SIMB={si:'✓',no:'✗',at:'…'};
+function semaforo(k){
+  const c=controlli(S,k);
+  return `<span class="semaforo" aria-hidden="true">${['sic','aut','acc','sost'].map(x=>{const s=statoCtrl(c,k,x);return `<span class="${s}" title="${CTRL_N[x]}: ${esc(c[x].s)}">${CTRL_N[x].slice(0,4)}. ${SIMB[s]}</span>`}).join('')}</span>`;
+}
+function statoNodo(k){
+  const T=S.tech[k],t=TECH[k];
+  if(T.vendita)return 'in vendita';
+  if(T.ric)return T.aut==='vietato'?'ricercata · vietata in Italia':'ricercata · non in vendita';
+  if(t.req&&!S.tech[t.req].ric)return `serve prima ${TECH[t.req].n.toLowerCase()}`;
+  return `ricerca: ${t.costo} crediti`;
+}
+function albero(){
+  return `<div class="albero" role="group" aria-label="Albero tecnologico">${RAMI.map(r=>`<div class="ramo"><h3>${r.n}</h3><div class="nodi">${ORDINE.filter(k=>TECH[k].ramo===r.k).map((k,i,a)=>{
+    const T=S.tech[k],t=TECH[k],bloc=t.req&&!S.tech[t.req].ric,c=controlli(S,k);
+    const ok=['sic','aut','acc','sost'].map(x=>`${CTRL_N[x]} ${statoCtrl(c,k,x)==='si'?'sì':statoCtrl(c,k,x)==='at'?'in attesa':'no'}`).join(', ');
+    const fr=i>0&&t.req===a[i-1]?'<div class="freccia" aria-hidden="true">↓ sblocca</div>':'';
+    return `${fr}<button class="nodo ${T.ric?'ric':''} ${T.vendita?'vend':''} ${bloc?'bloc':''}" style="--c:${t.col}" data-sel="${k}" aria-pressed="${U.sel===k}" aria-label="${esc(`${t.n}: ${statoNodo(k)}. Prodotto: ${NOME(k)}. ${ok}.`)}">${IC(k,t.col)}<span><b>${esc(t.n)}</b><small>${esc(statoNodo(k))}</small></span>${semaforo(k)}</button>`;}).join('')}</div></div>`).join('')}</div>`;
+}
+function passoBtn(k,passo){
+  const st=TECH[k].p[passo],no=motivoNoPasso(S,k,passo);
+  const avviso=passo==='dossier'&&!S.tech[k].sic?' Attenzione: senza i dati di sicurezza la domanda sarà respinta.':'';
+  return `<div class="row"><button class="b s" data-passo="${passo}" ${no?'disabled':''} aria-label="${esc(`${st.n}: ${st.costo} crediti, 1 progetto.${no?' '+no:''}${avviso}`)}">${esc(st.n)} · ${st.costo} cr · 1 progetto</button>${no&&no!=='Già fatto.'?`<span class="muted">${esc(no)}</span>`:''}</div>${avviso?`<div class="warn">${esc(avviso.trim())}</div>`:''}`;
+}
+function rigaCtrl(k,key){
+  const p=TECH[k].p,T=S.tech[k],c=controlli(S,k),s=statoCtrl(c,k,key);
+  let testo='',azione='';
+  if(key==='sic'){testo=p.sic?(T.sic?esc(p.sic.d):`Manca: ${esc(p.sic.d)}`):'Nessun rischio particolare: ingredienti già noti e senza pesticidi.';if(p.sic&&!T.sic&&T.ric)azione=passoBtn(k,'sic');}
+  if(key==='aut'){
+    if(T.aut==='vietato')testo='In Italia la legge 172/2023 ne vieta produzione e vendita; nell’Unione europea nessun prodotto è autorizzato. Nessun passo del laboratorio può cambiarlo.';
+    else if(p.aut==='dossier'){testo=T.aut==='si'?'Autorizzato dall’Unione europea dopo il parere dell’EFSA.':T.aut==='attesa'?`Domanda presentata all’EFSA: risposta tra ${T.attesa} trimestr${T.attesa===1?'e':'i'}.${T.dossierSenzaDati?' Ma mancano i dati di sicurezza…':''}`:esc(p.dossier.d);if(T.aut==='no'&&T.ric)azione=passoBtn(k,'dossier');}
+    else testo=p.aut==='ok'?esc(p.nota):'Ingredienti e metodi già ammessi: si può vendere.';
+  }
+  if(key==='acc'){const a=accEff(S,k);testo=`Lo comprerebbe il ${a} % dei consumatori${S.tech.trac.ric&&k!=='trac'?` (con +${CFG.bonusTracciabilita} di fiducia per la tracciabilità)`:''}. ${a<CFG.sogliaAcc?'Sotto metà: la diffidenza frena le vendite.':''}`;if(p.acc){testo+=T.accFatto?` Fatto: ${esc(p.acc.n.toLowerCase())}.`:` ${esc(p.acc.d)}`;if(!T.accFatto&&T.ric)azione=passoBtn(k,'acc');}}
+  if(key==='sost'){const g=verdeDi(S,k);testo=`${g>0?`Risparmia acqua, suolo o CO2: ${g} punti ambiente per trimestre (con metà dei consumatori).`:g===0?'Impatto simile al prodotto tradizionale: neutro.':`Consuma più CO2 del prodotto tradizionale: ${g} punti ambiente per trimestre.`} ${esc(p.nota)}`;if(p.sost&&!T.sost){testo+=` ${esc(p.sost.d)}`;if(T.ric)azione=passoBtn(k,'sost');}}
+  return `<div class="cr ${s}">${IC(ICC[key],s==='si'?'var(--ok)':s==='at'?'var(--wait)':'var(--bad)')}<div><div><b>${CTRL_N[key]}</b> · <span class="stato ${s}">${s==='si'?'✓ sì':s==='at'?'… in attesa':'✗ '+esc(c[key].s==='sì'?'no':c[key].s)}</span></div><div style="font-size:14.5px">${testo}</div>${azione}</div></div>`;
+}
+function scheda(){
+  const k=U.sel,t=TECH[k],p=t.p,T=S.tech[k],noR=motivoNoRicerca(S,k),noV=motivoNoVendita(S,k);
+  let azioni='';
+  if(!T.ric)azioni=`<div class="row"><button class="b p" id="ricerca" ${noR?'disabled':''} aria-label="${esc(`Ricerca ${t.n}: ${t.costo} crediti, 1 progetto.${noR?' '+noR:''}`)}">Ricerca · ${t.costo} crediti · 1 progetto</button>${noR?`<span class="muted">${esc(noR)}</span>`:''}</div>`;
+  else if(T.vendita)azioni=`<div class="row"><span class="chip verde">In vendita</span><button class="b s" id="ritira">Togli dalla vendita</button></div>`;
+  else{const c=controlli(S,k);const manca=['sic','acc','sost'].filter(x=>!c[x].ok).map(x=>CTRL_N[x].toLowerCase());
+    azioni=`${!noV&&!c.sic.ok?`<div class="warn"><b>Non ancora sicuro.</b> Se lo vendi così, a fine trimestre arriverà una segnalazione e sarà ritirato (−${CFG.ritiro.costo} crediti e fiducia persa).</div>`:''}
+    <div class="row"><button class="b p" id="vendi" ${noV?'disabled':''} aria-label="${esc(`Metti in vendita ${p.n}. Non costa progetti.${noV?' '+noV:manca.length?' Ancora da sistemare: '+manca.join(', ')+'.':''}`)}">Metti in vendita</button><span class="muted">${noV?esc(noV):manca.length?'Ancora da sistemare: '+esc(manca.join(', '))+'.':'Supera tutti e quattro i controlli.'} Non costa progetti.</span></div>`;}
+  return `<div class="scheda entra" id="scheda" style="--c:${t.col}">
+   <div class="kick">${esc(RAMI.find(r=>r.k===t.ramo).n)} · ${p.tipo==='alimento'?'nuovo alimento':'servizio'}</div>
+   <h3 tabindex="-1" id="scheda-tit">${IC(k,t.col)}${esc(t.n)}</h3>
+   <div>${esc(t.d)}</div>
+   <div class="pl"><div><b>Problema che risolve.</b> ${esc(t.problema)}</div><div><b>Limite.</b> ${esc(t.limite)}</div></div>
+   <div class="kick" style="margin-top:4px">Il prodotto: ${esc(p.n)}</div>
+   <div class="chips"><span class="chip pay">ricavo fino a ${p.R} crediti a trimestre</span><span class="chip">costi ${p.c+(p.energia!=null?(T.sost?p.sost.energiaDopo:p.energia):0)} crediti a trimestre${p.energia!=null?' (luci comprese)':''}</span></div>
+   <div class="ctrl">${['sic','aut','acc','sost'].map(x=>rigaCtrl(k,x)).join('')}</div>
+   ${azioni}</div>`;
+}
+
+/* ===================== conti ===================== */
+function contiTrimestre(){
+  const pr=previsione(S),ev=evento(S);
+  const righe=pr.righe.map(r=>`<tr><td>${esc(TECH[r.k].p.breve)}<div class="muted">${TECH[r.k].p.R} × ${r.a} %${r.ricavo!==Math.round(TECH[r.k].p.R*r.a/100)?' + imprevisto':''} − costi ${r.costi}</div></td><td class="v">${r.netto>=0?'+':'−'}${num(Math.abs(r.netto))}</td><td class="v">${segno(r.verde)}</td></tr>`).join('');
+  return `<table class="conti"><thead><tr><th>In vendita</th><th style="text-align:right">crediti</th><th style="text-align:right">ambiente</th></tr></thead><tbody>
+   ${righe||`<tr><td colspan="3" class="muted">Ancora niente in vendita: niente ricavi.</td></tr>`}
+   ${pr.bando?`<tr><td>Bando europeo</td><td class="v">+20</td><td></td></tr>`:''}
+   ${pr.ritiro?`<tr><td>Ritiro di ${pr.nonSicuri.map(k=>esc(TECH[k].p.breve)).join(', ')} (non sicuro)</td><td class="v">−${pr.ritiro}</td><td></td></tr>`:''}
+   <tr class="tot"><td>Fine trimestre</td><td class="v">${pr.netto-pr.ritiro>=0?'+':'−'}${num(Math.abs(pr.netto-pr.ritiro))}</td><td class="v">${segno(pr.verde)}</td></tr></tbody></table>
+   ${pr.nonSicuri.length?`<div class="warn">${pr.nonSicuri.map(k=>esc(TECH[k].p.n)).join(', ')}: in vendita senza il controllo «Sicuro». Sarà ritirato.</div>`:''}`;
+}
+function eventiHtml(){
+  const ev=evento(S),nx=S.t+1<CFG.trimestri?evento(S,S.t+1):null;
+  return `<div class="eventi"><div class="evento" role="note"><span class="kick">Adesso · trimestre ${S.t+1}</span><span class="tag">${esc(ev.tipo)}</span><b>${esc(ev.t)}</b><span>${esc(ev.d)}</span></div>
+   ${nx?`<div class="evento dopo" role="note"><span class="kick">Annunciato per il trimestre ${S.t+2}</span><span class="tag">${esc(nx.tipo)}</span><b>${esc(nx.t)}</b><span>${esc(nx.d)}</span></div>`:`<div class="evento dopo"><span class="kick">Ultimo trimestre</span><b>Dopo questo si fanno i conti</b><span>Le stelle guardano i prodotti in vendita alla fine, i punti ambiente e i crediti.</span></div>`}</div>`;
+}
+
+/* ===================== schermate ===================== */
+function render(focusId){stats();salva();
+  if(!started||U.fase==='intro')renderIntro();
+  else if(U.fase==='trim')renderTrim();
+  else if(U.fase==='esito')renderEsito();
+  else renderFine();
+  if(focusId){const el=document.getElementById(focusId)||document.querySelector(focusId);if(el)el.focus({preventScroll:focusId==='scheda-tit'&&innerWidth>=960});}
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-ALI-2-06 · classe seconda</div>
+   <h2>Il cibo di domani esce da questo laboratorio. Ma arriverà in tavola?</h2>
+   <p>Ti affidano un piccolo laboratorio di innovazione alimentare con ${cr(CFG.cassaIniziale)}. Sensori nei campi, insalate coltivate al chiuso, farina di grillo, proteine dai funghi, carne coltivata, stampanti 3D, QR code, pane salvato dallo spreco: tutto è <b>tecnicamente possibile</b>. Non tutto funziona davvero.</p>
+   <ol class="regole">
+    <li>Ogni trimestre hai <b>${CFG.azioni} progetti</b>: <b>ricerca</b> una tecnologia dell’albero oppure <b>prepara</b> un suo prodotto.</li>
+    <li>Un prodotto supera i <b>quattro controlli</b> se è <b>sicuro</b>, <b>autorizzato</b> dalla legge, <b>accettato</b> da almeno metà dei consumatori e <b>sostenibile</b> (acqua, suolo, CO2).</li>
+    <li>Quello che metti <b>in vendita</b> incassa ogni trimestre: reinvesti i crediti in nuove ricerche. Prima arriva sul mercato, più rende.</li>
+    <li>Ogni trimestre vedi l’<b>imprevisto</b> in corso e quello che arriva: norme, servizi in TV, mode passeggere, siccità, bollette.</li>
+    <li>Dopo ${CFG.trimestri} trimestri, una stella per obiettivo: almeno <b>${CFG.stelle.alimenti} nuovi alimenti</b> in vendita che superano tutti i controlli, almeno <b>${CFG.stelle.ambiente} punti ambiente</b>, almeno <b>${cr(CFG.stelle.cassa)}</b>.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Apri il laboratorio</button>${sv?`<button class="b" id="resume">Riprendi dal trimestre ${Math.min(sv.S.t+1,CFG.trimestri)}</button>`:''}</div>
+   <div class="muted">È un modello a punteggio: crediti e punti sono inventati. Le tecnologie, le leggi e i loro limiti sono quelli veri, presi dalla scheda della MC.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{nuova();render('top');window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv.S;U={...sv.U,undo:[]};started=true;render('top');};
+}
+function heroSvg(){
+  const t=TECH;
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Il laboratorio: una finestra sui campi con un drone, scaffali con insalate sotto le luci, un bioreattore con le bolle, un barattolo di farina di grillo, una stampante 3D e una confezione con il QR code sul bancone">
+  <rect width="480" height="320" fill="var(--sky)"/>
+  <rect x="24" y="24" width="170" height="120" rx="8" fill="light-dark(#dff0f7,#1d3340)" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M27 112 C70 96 120 104 191 90 L191 141 L27 141Z" fill="light-dark(#a9d18e,#2e5230)"/>
+  <g stroke="light-dark(#5f8f3e,#5d9a4a)" stroke-width="3">${[40,62,84,106,128,150,172].map(x=>`<path d="M${x} 136 v-12"/>`).join('')}</g>
+  <circle cx="160" cy="48" r="13" fill="var(--wheat)"/>
+  <g transform="translate(86 58)" stroke="var(--ink)" stroke-width="2.5" fill="var(--card)"><rect x="-14" y="-5" width="28" height="10" rx="3"/><path d="M-14 -2h-12M14 -2h12M-24 -7v8M24 -7v8"/><path d="M0 5 l-18 34 M0 5 l18 34" stroke="${t.prec.col}" stroke-dasharray="3 4"/></g>
+  <line x1="109" y1="24" x2="109" y2="144" stroke="var(--ink)" stroke-width="3"/>
+  <g transform="translate(214 26)">
+   <rect width="110" height="190" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+   ${[0,1,2].map(i=>`<rect x="8" y="${10+i*60}" width="94" height="6" rx="3" fill="light-dark(#e9b6ff,#a76bc9)"/><g stroke="light-dark(#e9b6ff,#a76bc9)" stroke-width="2" stroke-dasharray="2 4">${[20,40,60,80].map(x=>`<path d="M${x} ${18+i*60} v14"/>`).join('')}</g><rect x="6" y="${52+i*60}" width="98" height="8" fill="light-dark(#c9b9a6,#5b4b3d)" stroke="var(--ink)" stroke-width="2"/>${[18,38,58,78,94].map(x=>`<path d="M${x} ${52+i*60} c-8 -4 -10 -12 -6 -16 c4 2 6 8 6 16 c2 -8 8 -12 12 -12 c0 6 -6 10 -12 12" fill="${t.vert.col}" stroke="var(--ink)" stroke-width="1.5"/>`).join('')}`).join('')}
+  </g>
+  <rect x="0" y="216" width="480" height="104" fill="light-dark(#d9c2a6,#3c2f26)"/>
+  <rect x="0" y="212" width="480" height="12" fill="light-dark(#b98d63,#5c4330)" stroke="var(--ink)" stroke-width="2.5"/>
+  <g transform="translate(346 70)" stroke="var(--ink)" stroke-width="3">
+   <path d="M20 0h56M24 0v20l-14 20v96a8 8 0 0 0 8 8h60a8 8 0 0 0 8-8V40L72 20V0" fill="var(--card)"/>
+   <path d="M12 80h84v56a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8z" fill="${t.ferm.col}" opacity=".85"/>
+   <g fill="var(--card)" stroke-width="2"><circle cx="34" cy="110" r="6"/><circle cx="58" cy="124" r="4"/><circle cx="74" cy="100" r="7"/><circle cx="48" cy="94" r="3"/></g>
+   <path d="M96 60h20v40" fill="none"/><circle cx="116" cy="108" r="8" fill="var(--wheat)"/>
+  </g>
+  <g transform="translate(40 168)" stroke="var(--ink)" stroke-width="3">
+   <rect x="0" y="0" width="56" height="46" rx="6" fill="light-dark(#f3e4cf,#5a4a3a)"/><rect x="-4" y="-10" width="64" height="12" rx="4" fill="${t.ins.col}"/>
+   <g transform="translate(28 26) scale(.55)" fill="none" stroke="var(--ink)" stroke-width="3"><ellipse cx="0" cy="0" rx="18" ry="8" transform="rotate(-12)"/><circle cx="20" cy="-6" r="6"/><path d="M24 -10c6 -10 10 -14 14 -16M-8 6l-8 14M4 8l-2 12M14 4l6 14"/></g>
+  </g>
+  <g transform="translate(118 150)" stroke="var(--ink)" stroke-width="3">
+   <path d="M0 64V0h78v64" fill="none"/><path d="M-6 0h90" /><rect x="28" y="6" width="22" height="14" rx="3" fill="${t.stampa.col}"/><path d="M39 20v8"/>
+   <path d="M18 62h42M22 56h34M26 50h26M30 44h18" stroke="${t.stampa.col}" stroke-width="4"/>
+  </g>
+  <g transform="translate(240 170)" stroke="var(--ink)" stroke-width="2.5">
+   <path d="M0 42V8l10-8h60l10 8v34z" fill="var(--card)"/>
+   <g transform="translate(46 12)" fill="var(--ink)" stroke="none"><rect width="8" height="8"/><rect x="16" width="8" height="8"/><rect y="16" width="8" height="8"/><rect x="10" y="10" width="5" height="5"/><rect x="18" y="16" width="6" height="8"/></g>
+   <path d="M8 20h28M8 28h20" stroke="${t.trac.col}" stroke-width="3"/>
+  </g>
+  <g transform="translate(40 246)" stroke="var(--ink)" stroke-width="2.5" fill="light-dark(#e8c48d,#8a6a3a)"><path d="M0 30c0-16 12-24 30-24s30 8 30 24z"/><path d="M14 16v6M30 12v8M46 16v6" fill="none"/></g>
+  <g transform="translate(120 252)" stroke="var(--ink)" stroke-width="2" fill="light-dark(#f2dcb0,#7a6040)">${[0,1,2,3].map(i=>`<rect x="${i*22}" y="${i%2*4}" width="18" height="18" rx="3"/>`).join('')}</g>
+  <g transform="translate(250 252)"><rect width="200" height="44" rx="12" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>
+   ${['sic','aut','acc','sost'].map((x,i)=>`<g transform="translate(${10+i*48} 6)"><svg width="32" height="32" viewBox="0 0 48 48" fill="none" stroke="var(--ok)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${ICB[x]}</svg></g>`).join('')}</g>
+  </svg>`;
+}
+function renderTrim(){
+  const primo=S.t===0;
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Trimestre ${S.t+1} di ${CFG.trimestri} · progetti rimasti <span class="pallini" aria-hidden="true">${Array.from({length:CFG.azioni},(_,i)=>`<i class="${i<S.azioni?'on':''}"></i>`).join('')}</span> ${S.azioni} di ${CFG.azioni}</div>
+   <h2 style="font-size:28px" tabindex="-1" id="top">Che cosa fa il laboratorio questo trimestre?</h2>
+   ${eventiHtml()}
+   ${aiutoHtml()}
+   ${primo?`<div class="hint"><b>Primo trimestre.</b> Ogni tecnologia dell’albero ha sotto le quattro etichette dei controlli: <b>Sicuro, Autorizzato, Accettato, Sostenibile</b>, con ✓ o ✗. Comincia da «Agricoltura di precisione» (già aperta qui sotto): ricercala e mettila in vendita. Poi scegli una seconda tecnologia e guarda bene quali controlli le mancano. Puoi annullare una mossa finché non chiudi il trimestre.</div>`:''}
+   ${albero()}
+   ${scheda()}
+  </div>
+  <div class="side">
+   <div class="panel"><div class="kick">Conti previsti per il trimestre ${S.t+1}</div>
+    ${contiTrimestre()}
+    <div class="row"><span style="font-family:'Baloo 2';font-size:22px;font-weight:800">Crediti: ${num(S.cassa)}</span><span class="muted">Ambiente: ${num(S.verde)} punti</span></div>
+    <div class="row"><button class="b p" id="chiudi">Chiudi il trimestre ${S.t+1}</button>${U.undo.length?`<button class="b s" id="annulla">Annulla l’ultima mossa</button>`:''}</div>
+    ${S.azioni>0?`<div class="muted">Ti ${S.azioni===1?'resta 1 progetto':'restano '+S.azioni+' progetti'}: se chiudi adesso ${S.azioni===1?'va perso':'vanno persi'}.</div>`:''}
+   </div>
+   ${regoleBox(primo)}
+  </div></div>`;
+  app.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{U.sel=b.dataset.sel;render();const s=document.getElementById('scheda');if(s&&innerWidth<960)s.scrollIntoView({block:'start'});const n=document.querySelector(`.nodo[data-sel="${U.sel}"]`);if(n)n.focus({preventScroll:innerWidth<960});});
+  const mossa=(f,focus)=>{U.undo.push(JSON.stringify(S));if(f())render(focus);else U.undo.pop();};
+  const q=id=>app.querySelector(id);
+  if(q('#ricerca'))q('#ricerca').onclick=()=>mossa(()=>ricerca(S,U.sel),'#vendi');
+  app.querySelectorAll('[data-passo]').forEach(b=>b.onclick=()=>mossa(()=>prepara(S,U.sel,b.dataset.passo),'scheda-tit'));
+  if(q('#vendi'))q('#vendi').onclick=()=>mossa(()=>lancia(S,U.sel),'#ritira');
+  if(q('#ritira'))q('#ritira').onclick=()=>mossa(()=>ritira(S,U.sel),'#vendi');
+  if(q('#annulla'))q('#annulla').onclick=()=>{S=JSON.parse(U.undo.pop());render('#chiudi');};
+  q('#chiudi').onclick=chiudi;
+}
+function chiudi(){const L=chiudiTrimestre(S);aggiornaAiuto(L);U={fase:'esito',sel:U.sel,undo:[]};render('avanti');window.scrollTo(0,0);}
+/* aiuto che si ritira: un contatore per problema; si azzera nel trimestre in cui il problema non c'è più */
+function aggiornaAiuto(L){
+  const tipi=problemiTrimestre(L),n={},prima=(S.aiuto&&S.aiuto.n)||{};
+  tipi.forEach(t=>n[t]=(prima[t]||0)+1);
+  const tipo=tipi.length?tipi.reduce((m,t)=>n[t]>n[m]?t:m,tipi[0]):null;
+  S.aiuto={tipo,n};
+}
+function aiutoHtml(){
+  const a=S.aiuto;if(!a||!a.tipo)return '';const n=a.n[a.tipo]||0;if(n<AIUTO_SOGLIA)return '';
+  const liv=n>AIUTO_SOGLIA?1:0;
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché lo stesso problema è tornato per ${n} trimestri di fila. Sparisce quando il problema non c’è più.</span></div>`;
+}
+/** Il feedback del trimestre: che cosa è successo, perché, che cosa provare. */
+function feedback(L){
+  const o=[],box=(c,t,cosa,perche,prova)=>`<div class="box" style="--c:${c}"><b class="t">${t}</b><div><b>Che cosa.</b> ${cosa}</div><div><b>Perché.</b> ${perche}</div>${prova?`<div><b>Da provare.</b> ${prova}</div>`:''}</div>`;
+  L.ritirati.forEach(k=>{const p=TECH[k].p;o.push(box('var(--bad)',`${esc(p.n)}: ritirato`,`Dopo un trimestre di vendita è arrivata una segnalazione${k==='ins'?' di una persona allergica ai crostacei':k==='stampa'?' dall’ospedale: un pasto troppo duro da deglutire':''}. Il prodotto è stato ritirato: ${CFG.ritiro.costo} crediti di spese e meno fiducia per tutti i tuoi alimenti.`,`Era in vendita senza il controllo «Sicuro». Un cibo tecnicamente riuscito non è per forza un cibo sicuro.`,`Fai «${esc(p.sic.n)}» e poi rimettilo in vendita.`));});
+  L.respinti.forEach(k=>{const p=TECH[k].p;o.push(box('var(--bad)',`${esc(p.n)}: domanda respinta`,`L’EFSA ha respinto la domanda di autorizzazione: i ${p.dossier.costo} crediti sono persi.`,`Un alimento nuovo (novel food) viene autorizzato solo se i dati dimostrano che è sicuro. La domanda è partita senza l’analisi di sicurezza.`,`Prima «${esc(p.sic.n)}», poi una nuova domanda.`));});
+  L.autorizzati.forEach(k=>o.push(box('var(--ok)',`${esc(TECH[k].p.n)}: autorizzato`,`L’Unione europea ha autorizzato il nuovo alimento.`,`I dati di sicurezza erano completi e l’EFSA ha dato parere favorevole.`,`Adesso puoi metterlo in vendita${S.tech[k].accFatto?'':'; guarda anche il controllo «Accettato»'}.`)));
+  const carne=L.mosse.find(m=>m.k==='carne'&&m.a==='ricerca');
+  if(carne)o.push(box('var(--wait)','Carne coltivata: possibile, ma vietata',`Il laboratorio sa coltivare carne da poche cellule: ${TECH.carne.costo} crediti di ricerca.`,`In Italia la legge 172/2023 ne vieta produzione e vendita, e nell’Unione europea nessun prodotto è autorizzato. Un’innovazione tecnicamente possibile non arriva in tavola se la legge non lo permette.`,`Prima di investire, leggi il controllo «Autorizzato» nella scheda.`));
+  L.basse.forEach(k=>{const p=TECH[k].p,a=accEff(S,k);o.push(box('var(--wait)',`${esc(p.n)}: lo compra solo il ${a} %`,`Ha incassato meno della metà di quello che potrebbe.`,k==='ins'?'In Europa molte persone non vogliono mangiare insetti: la barriera è culturale, non tecnica.':'Davanti a un cibo nuovo molte persone sono diffidenti, soprattutto se non sanno come è fatto.',p.acc&&!S.tech[k].accFatto?`«${esc(p.acc.n)}»${S.tech.trac.ric?'':', oppure la tracciabilità digitale, che aggiunge fiducia a tutti i prodotti'}.`:S.tech.trac.ric?'Aspetta che la fiducia torni, oppure toglilo dalla vendita.':'La tracciabilità digitale aggiunge fiducia a tutti i prodotti.'));});
+  L.negativi.forEach(k=>{const p=TECH[k].p;o.push(box('var(--bad)',`${esc(p.n)}: più CO2 del campo`,`Ha tolto punti ambiente invece di aggiungerne.`,`Usa il 95 % di acqua in meno, ma le luci LED consumano moltissima elettricità: se viene da fonti fossili, la CO2 supera quella dell’insalata di campo.`,`«${esc(p.sost.n)}»: il controllo «Sostenibile» diventa verde e la bolletta pesa meno.`));});
+  if(L.azioniUsate===0&&L.inVendita.length<3)o.push(box('var(--wait)','Un trimestre fermo','Nessun progetto in questo trimestre.','Un prodotto guadagna solo nei trimestri in cui è in vendita: ogni trimestre perso è un ricavo in meno, per sempre.','Una ricerca che costa poco e si vende subito.'));
+  if(!o.length)o.push(box('var(--ok)','Un trimestre pulito',`${L.inVendita.length?`${L.inVendita.length===1?'Un prodotto in vendita':L.inVendita.length+' prodotti in vendita'}, nessun ritiro, nessun prodotto rifiutato dai consumatori.`:'Nessun problema, ma ancora niente in vendita.'}`,'Sicuri, autorizzati, accettati e sostenibili: è così che un’innovazione arriva in tavola e ci resta.',L.inVendita.length?'Reinvesti i crediti nella prossima tecnologia, guardando l’imprevisto annunciato.':'Metti in vendita qualcosa: rende solo ciò che arriva sul mercato.'));
+  return o.join('');
+}
+function renderEsito(){
+  const L=ultimo(),fine=finita(S),ev=EV[L.ev];
+  const righe=L.righe.map(r=>`<tr><td>${esc(TECH[r.k].p.breve)}<div class="muted">${TECH[r.k].p.R} × ${r.a} % − costi ${r.costi}</div></td><td class="v">${r.netto>=0?'+':'−'}${num(Math.abs(r.netto))}</td><td class="v">${segno(r.verde)}</td></tr>`).join('');
+  const accNote=L.acc.length?`<div class="muted"><b>Effetto dell’imprevisto sull’accettazione:</b> ${L.acc.map(x=>`${esc(TECH[x.k].p.breve)} ${x.d>0?'+':'−'}${Math.abs(x.d)}`).join(', ')}.</div>`:'';
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Trimestre ${L.t+1} di ${CFG.trimestri} · com’è andata · ${esc(ev.t)}</div>
+   <h2 style="font-size:30px" tabindex="-1">${L.netto-L.ritirati.length*CFG.ritiro.costo>0?'Il laboratorio cresce':'Un trimestre difficile'}</h2>
+   <div class="fb" role="status">${feedback(L)}</div>
+   ${accNote}
+   ${aiutoHtml()}
+  </div>
+  <div class="side"><div class="panel"><div class="kick">I conti del trimestre ${L.t+1}</div>
+   <table class="conti"><thead><tr><th>Prodotto</th><th style="text-align:right">crediti</th><th style="text-align:right">ambiente</th></tr></thead><tbody>
+   ${righe||`<tr><td colspan="3" class="muted">Niente in vendita.</td></tr>`}
+   ${L.bando?`<tr><td>Bando europeo per le proteine alternative</td><td class="v">+20</td><td></td></tr>`:''}
+   ${L.ritirati.length?`<tr><td>Ritiri dal mercato</td><td class="v">−${L.ritirati.length*CFG.ritiro.costo}</td><td></td></tr>`:''}
+   <tr class="tot"><td>Totale</td><td class="v">${L.netto-L.ritirati.length*CFG.ritiro.costo>=0?'+':'−'}${num(Math.abs(L.netto-L.ritirati.length*CFG.ritiro.costo))}</td><td class="v">${segno(L.verde)}</td></tr></tbody></table>
+   <div style="font-family:'Baloo 2';font-size:24px;font-weight:800">Crediti: ${num(S.cassa)} · Ambiente: ${num(S.verde)}</div>
+   <div class="muted">Nuovi alimenti che superano tutti e quattro i controlli: ${alimentiCompleti(S).length} (ne servono ${CFG.stelle.alimenti}).</div>
+   <div class="row"><button class="b p" id="avanti">${fine?'Il bilancio del laboratorio':'Trimestre '+(S.t+1)+': nuovi progetti'}</button></div></div>
+   ${regoleBox(false)}</div></div>`;
+  app.querySelector('#avanti').onclick=()=>{U={fase:fine?'fine':'trim',sel:U.sel,undo:[]};render(fine?'again':'top');window.scrollTo(0,0);};
+}
+function graficoFine(){
+  const W=520,H=230,l=40,r=40,t=18,b=34,n=S.storia.length,mx=Math.max(CFG.stelle.cassa*1.15,...S.storia),mn=Math.min(0,...S.storia);
+  const vs=[0];S.log.forEach(L=>vs.push(vs[vs.length-1]+L.verde));const mv=Math.max(CFG.stelle.ambiente*1.15,...vs);
+  const X=i=>l+(W-l-r)*i/(n-1),Y=v=>t+(H-t-b)*(1-(v-mn)/(mx-mn)),YV=v=>t+(H-t-b)*(1-v/mv);
+  let g=`<line x1="${l}" x2="${W-r}" y1="${Y(CFG.stelle.cassa)}" y2="${Y(CFG.stelle.cassa)}" stroke="var(--acc)" stroke-dasharray="6 4"/><text x="${l+4}" y="${Y(CFG.stelle.cassa)+(Y(CFG.stelle.cassa)>=YV(CFG.stelle.ambiente)?15:-5)}" font-size="12" fill="var(--acc)" font-weight="800" stroke="var(--card)" stroke-width="3" paint-order="stroke">obiettivo crediti ${CFG.stelle.cassa}</text>`;
+  g+=`<line x1="${l}" x2="${W-r}" y1="${YV(CFG.stelle.ambiente)}" y2="${YV(CFG.stelle.ambiente)}" stroke="var(--basil)" stroke-dasharray="2 4" stroke-width="2"/><text x="${l+4}" y="${YV(CFG.stelle.ambiente)+(Y(CFG.stelle.cassa)>=YV(CFG.stelle.ambiente)?-5:15)}" font-size="12" fill="var(--basil)" font-weight="800" stroke="var(--card)" stroke-width="3" paint-order="stroke">obiettivo ambiente ${CFG.stelle.ambiente}</text>`;
+  vs.forEach((v,i)=>{if(i)g+=`<rect x="${X(i)-9}" y="${YV(v)}" width="18" height="${H-b-YV(v)}" fill="var(--basil)" opacity=".45"/>`;});
+  g+=`<polyline points="${S.storia.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3.5"/>`;
+  S.storia.forEach((v,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="var(--acc)"/><text x="${X(i)}" y="${H-b+16}" text-anchor="middle" font-size="12" fill="var(--soft)">${i}</text>`;});
+  g+=`<text x="${l}" y="${H-4}" font-size="12" fill="var(--soft)">trimestri</text><line x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`;
+  const desc=`Crediti: ${S.storia.map(v=>num(v)).join(', ')}. Punti ambiente accumulati: ${vs.map(v=>num(v)).join(', ')}.`;
+  return `<div class="grafico"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}">${g}</svg></div><div class="row muted"><span><b style="color:var(--acc)">— linea</b>: crediti in cassa</span><span><b style="color:var(--basil)">▮ colonne</b>: punti ambiente accumulati</span></div>`;
+}
+/** Le due scelte che hanno deciso la partita. */
+function decisive(){
+  const out=[];
+  const migliore=ORDINE.filter(k=>S.tech[k].incasso>0).sort((a,b)=>S.tech[b].incasso-S.tech[a].incasso)[0];
+  if(migliore){const T=S.tech[migliore];out.push(`<div class="dec" style="--c:var(--ok)"><b>La scelta che ha reso di più:</b> ${esc(TECH[migliore].p.n)}. Ricercata nel trimestre ${T.quando+1}, ha portato ${cr(T.incasso)} netti e ${num(T.verde,1)} punti ambiente. ${T.quando<=1?'Arrivata presto sul mercato, ha guadagnato per molti trimestri: è il motore del laboratorio.':'Arrivata più tardi: prima sarebbe stata in vendita, più avrebbe reso.'}</div>`);}
+  else out.push(`<div class="dec" style="--c:var(--bad)"><b>Niente ha reso:</b> nessun prodotto è rimasto in vendita abbastanza da guadagnare. Un laboratorio vive dei prodotti che arrivano in tavola.</div>`);
+  const ritiri=ORDINE.filter(k=>S.tech[k].ritiri>0),neg=S.log.reduce((t,L)=>t+L.negativi.length,0),basse=S.log.reduce((t,L)=>t+L.basse.length,0),resp=S.log.reduce((t,L)=>t+L.respinti.length,0);
+  let e;
+  if(S.tech.carne.ric)e=`<b>L’investimento che non poteva arrivare in tavola:</b> ${TECH.carne.costo} crediti nella carne coltivata. È tecnicamente possibile, ma in Italia è vietata dalla legge 172/2023. Il controllo «Autorizzato» lo diceva prima della ricerca.`;
+  else if(ritiri.length)e=`<b>Il prodotto non sicuro:</b> ${ritiri.length>1?'questi prodotti sono stati ritirati':'questo prodotto è stato ritirato'} dal mercato: ${ritiri.map(k=>esc(TECH[k].p.n)).join(', ')} (${(n=>n===1?'una volta':n+' volte')(ritiri.reduce((t,k)=>t+S.tech[k].ritiri,0))}). Ogni ritiro è costato crediti e fiducia: il passo di sicurezza costava meno.`;
+  else if(resp)e=`<b>La domanda senza dati:</b> l’EFSA ha respinto una domanda di autorizzazione presentata senza l’analisi di sicurezza. Il tempo perso non torna.`;
+  else if(neg)e=`<b>Le luci accese con energia fossile:</b> la fattoria verticale ha tolto punti ambiente per ${neg} trimestr${neg===1?'e':'i'}. Pochissima acqua, ma tanta CO2: sostenibile vuol dire guardare tutti gli impatti.`;
+  else if(basse)e=`<b>La diffidenza dei consumatori:</b> ${basse===1?'una volta':'per '+basse+' volte'} un prodotto è stato venduto a meno di metà dei consumatori. Un cibo nuovo deve essere anche accettato: ricette familiari, assaggi e trasparenza.`;
+  else if(S.tech.ferm.ric&&!S.tech.ferm.vendita)e=`<b>La fermentazione rimasta a metà:</b> il burger fermentato non è arrivato in vendita. Un novel food chiede analisi, domanda e attesa: va cominciato presto.`;
+  else{const prep=S.mosse.find(m=>m.a==='ricerca'&&m.k==='trac');e=prep?`<b>La fiducia preparata:</b> la tracciabilità digitale (trimestre ${prep.t+1}) ha dato ${CFG.bonusTracciabilita} punti di accettazione a tutti i prodotti e ha attutito la diffidenza.`:`<b>Nessun errore grave:</b> ogni prodotto in vendita era sicuro, autorizzato e sostenibile.`;}
+  out.push(`<div class="dec" style="--c:var(--wait)">${e}</div>`);
+  return out.join('');
+}
+function renderFine(){
+  const st=stelle(S),[o1,o2,o3]=st.ob;
+  const ob=[[o1.ok,`<b>Porta in tavola innovazioni complete</b>: ${o1.v} nuov${o1.v===1?'o alimento':'i alimenti'} in vendita sicur${o1.v===1?'o':'i'}, autorizzat${o1.v===1?'o':'i'}, accettat${o1.v===1?'o':'i'} e sostenibil${o1.v===1?'e':'i'}${o1.lista.length?` (${o1.lista.map(k=>esc(TECH[k].p.breve)).join(', ')})`:''}. Ne servivano almeno ${CFG.stelle.alimenti}.`],
+    [o2.ok,`<b>Sceglie tecnologie sostenibili</b>: ${num(o2.v)} punti di acqua, suolo e CO2 risparmiati (almeno ${CFG.stelle.ambiente}).`],
+    [o3.ok,`<b>Fa rendere le ricerche</b>: ${cr(o3.v)} in cassa dopo tutte le ricerche (almeno ${CFG.stelle.cassa}).`]];
+  app.innerHTML=`<div class="panel"><div class="kick">Fine degli otto trimestri · il bilancio</div><h2 style="font-size:34px" tabindex="-1" id="top">Il vostro laboratorio del futuro</h2>
+   <div class="stars" aria-label="${st.n===1?'1 stella':st.n+' stelle'} su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="sr">${o[0]?'Ottenuta: ':'Mancata: '}</span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Crediti e ambiente, trimestre per trimestre</div>${graficoFine()}
+     <div class="kick">L’albero alla fine</div><div class="chips">${ORDINE.filter(k=>S.tech[k].ric).map(k=>`<span class="chip" style="background:color-mix(in srgb,${TECH[k].col} 22%,var(--card))">${esc(TECH[k].n)}${S.tech[k].vendita?' · in vendita':''}</span>`).join('')||'<span class="muted">nessuna ricerca</span>'}</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${decisive()}
+     <div><b>Per riflettere.</b> La carne coltivata si può fare, a Singapore si vende, in Italia è vietata; la farina di grillo è autorizzata, ma molti non la vogliono. Scegli una tecnologia del gioco: quale dei quattro controlli (sicura, autorizzata, accettata, sostenibile) è il più difficile da superare, e perché?</div>
+     <div class="muted">Il modello è semplificato: crediti, ricavi e punti sono inventati; i tempi dell’autorizzazione sono accorciati.</div>
+     <div class="row"><button class="b p" id="again">Ricomincia con un nuovo laboratorio</button><a class="b" href="#parole">Le tecnologie del cibo</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{nuova();render('top');window.scrollTo(0,0);};
+}
+
+/* ===================== classe, stampa, glossario ===================== */
+function buildClasse(){
+  document.getElementById('regoleclasse').innerHTML=`
+  <div class="print-only"><h2>Laboratorio del futuro · regole per la classe</h2><p>MC-ALI-2-06 · Innovazione alimentare e nuove tecnologie</p></div>
+  <h2 class="noprint">In classe: quattro esperti per un laboratorio</h2>
+  <p>Ogni squadra (4 studenti) guida un laboratorio con la sua plancia dell’albero, le sue carte tecnologia e ${CFG.cassaIniziale} crediti. Tutte le squadre vivono gli stessi imprevisti. Si gioca in <b>6 trimestri</b>, circa 45 minuti più 10 di discussione. Le regole sono quelle del gioco al computer; i conti si fanno con la tabella di arbitraggio.</p>
+  <h3>Ruoli: uno per controllo (ruotano ogni trimestre)</h3>
+  <ul><li><b>Direttore della ricerca</b>: propone le ricerche e tiene i crediti.</li>
+  <li><b>Responsabile sicurezza e norme</b>: controlla «Sicuro» e «Autorizzato» prima di ogni vendita.</li>
+  <li><b>Voce dei consumatori</b>: tiene l’accettazione di ogni prodotto e propone assaggi e ricette.</li>
+  <li><b>Custode dell’ambiente</b>: segna i punti ambiente e controlla «Sostenibile».</li></ul>
+  <p>Regola d’oro: un prodotto va in vendita solo dopo che tutti e quattro hanno detto la loro. Chi vuole venderlo comunque lo può fare, ma le conseguenze sono quelle del gioco.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: la plancia dell’albero, le 8 carte tecnologia, la scheda dei conti, una matita.</li>
+  <li>Per il docente: le carte imprevisto (si mescolano tenendo fuori «Un trimestre tranquillo», che apre la partita) e la tabella di arbitraggio.</li></ul>
+  <h3>Un trimestre (6-7 minuti)</h3>
+  <ol><li><b>Gli imprevisti.</b> Il docente scopre la carta del trimestre (già annunciata) e quella del trimestre dopo, e le legge.</li>
+  <li><b>Due progetti.</b> Ogni progetto è una ricerca (sulla plancia si colora la casella) o un passo di preparazione di un prodotto ricercato (si spunta sulla carta). Si pagano i crediti.</li>
+  <li><b>In vendita.</b> La squadra decide quali prodotti mettere o togliere dalla vendita. Senza autorizzazione non si vende.</li>
+  <li><b>I conti.</b> Per ogni prodotto in vendita: ricavo dalla tabella di arbitraggio (riga dell’accettazione), meno i costi; punti ambiente dalla stessa tabella. Si scrive tutto nella scheda dei conti.</li>
+  <li><b>Le conseguenze.</b> Prodotto non sicuro: ritirato, −${CFG.ritiro.costo} crediti, −${CFG.ritiro.accProdotto} di accettazione per lui e −${CFG.ritiro.accAltri} per gli altri alimenti. Domanda all’EFSA: autorizzazione dopo ${TECH.ferm.p.dossier.attesa} trimestri se c’era l’analisi di sicurezza, altrimenti respinta. Poi l’effetto della carta imprevisto.</li></ol>
+  <h3>Fine e stelle (versione di 6 trimestri)</h3>
+  <ul><li>★ Porta in tavola innovazioni complete: almeno <b>2</b> nuovi alimenti in vendita che superano tutti e quattro i controlli.</li>
+  <li>★ Sceglie tecnologie sostenibili: almeno <b>55</b> punti ambiente.</li>
+  <li>★ Fa rendere le ricerche: almeno <b>170</b> crediti.</li></ul>
+  <p class="muted">Le soglie per 6 trimestri vengono dalla stessa simulazione del gioco al computer, senza arrotondamenti: in classe valgono come orientamento.</p>
+  <h3>Dopo la partita (10 minuti)</h3>
+  <p>Ogni squadra legge la sua plancia: quale prodotto ha reso di più e perché? Chi ha ricercato la carne coltivata? Poi la domanda della MC: una tecnologia possibile è anche una tecnologia giusta? Il compito di realtà è la scheda per il blog della scuola su una tecnologia (cos’è, com’è oggi, quale problema risolve, che cosa non sappiamo ancora).</p>`;
+}
+const ACCS=[20,30,40,50,60,70,80,90];
+function buildPrint(){
+  const nodi=RAMI.map(r=>`<div class="ramo"><h3>${r.n}</h3>${ORDINE.filter(k=>TECH[k].ramo===r.k).map(k=>{const t=TECH[k];return `<div class="nodo" style="--c:${t.col};cursor:default;grid-template-columns:34px minmax(0,1fr)">${IC(k,t.col)}<span><b>${esc(t.n)}</b><small>ricerca: ${t.costo} crediti${t.req?` · dopo ${esc(TECH[t.req].n.toLowerCase())}`:''}</small></span><span class="semaforo" style="color:#2a1d2f"><span><i class="box4"></i>ricercata</span><span><i class="box4"></i>in vendita</span></span></div>`}).join('')}</div>`).join('');
+  const carta=k=>{const t=TECH[k],p=t.p,ps=['sic','dossier','acc','sost'].filter(x=>p[x]);
+    return `<div class="cm" style="--c:${t.col}"><h3>${IC(k,t.col)}${esc(t.n)}</h3><div>${esc(t.d)}</div>
+     <div class="chips"><span class="chip pay">ricerca ${t.costo}</span>${t.req?`<span class="chip">dopo: ${esc(TECH[t.req].n)}</span>`:''}<span class="chip">${p.tipo==='alimento'?'nuovo alimento':'servizio'}</span></div>
+     <div class="big">${esc(p.n)}</div>
+     <div>Ricavo fino a <b>${p.R}</b> · costi <b>${p.c}${p.energia!=null?` + luci ${p.energia} (${p.sost.energiaDopo} con rinnovabile)`:''}</b> · accettazione iniziale <b>${p.a0} %</b> · ambiente <b>${p.g>0?'+':''}${p.g}${p.sost?` (+${p.sost.gDopo} con rinnovabile)`:''}</b></div>
+     <div><b>Sicuro:</b> ${p.sic?`<i class="box4"></i>${esc(p.sic.n)} (${p.sic.costo})`:'sì'} · <b>Autorizzato:</b> ${p.aut==='vietato'?'<b>VIETATO in Italia</b> (legge 172/2023)':p.dossier?`<i class="box4"></i>${esc(p.dossier.n)} (${p.dossier.costo}), poi ${p.dossier.attesa} trimestri`:'sì'}</div>
+     ${ps.length?`<div><b>Passi</b> (1 progetto ciascuno): ${ps.map(x=>`${esc(p[x].n)} · ${p[x].costo}${p[x].piu?` (+${p[x].piu} accettazione)`:''}`).join('; ')}</div>`:''}
+     <div class="muted" style="color:#685a6c">${esc(t.limite)}</div></div>`;};
+  const evc=EVENTI.map(e=>`<div class="cm" style="--c:#c9952a"><div class="kick" style="color:#685a6c">Imprevisto · ${esc(e.tipo)}</div><h3>${esc(e.t)}</h3><div>${esc(e.d)}</div></div>`).join('');
+  const arb=ORDINE.filter(k=>TECH[k].p.aut!=='vietato').map(k=>{const p=TECH[k].p;return `<tr><td>${esc(p.breve)}</td>${ACCS.map(a=>`<td class="n">${Math.round(p.R*a/100)}</td>`).join('')}<td class="n">${p.c}${p.energia!=null?`+${p.energia}/${p.sost.energiaDopo}`:''}</td><td class="n">${p.sost?`${p.g} / +${p.sost.gDopo}`:(p.g>0?'+':'')+p.g}</td></tr>`;}).join('');
+  document.getElementById('printcards').innerHTML=`
+  <div class="pbreak print-only"></div><h2>Plancia: l’albero tecnologico del laboratorio</h2>
+  <p class="muted">Colorate la casella «ricercata» quando pagate la ricerca, «in vendita» quando il prodotto è sul mercato. Una tecnologia con una freccia si ricerca solo dopo quella sopra.</p>
+  <div class="albero">${nodi}</div>
+  <p style="margin-top:10px"><b>I quattro controlli</b>: ${CONTROLLI.map(c=>`<b>${c.n}</b>: ${esc(c.d.replace('50',CFG.sogliaAcc))}`).join(' · ')}</p>
+  <h2 class="pbreak">Le carte tecnologia</h2><div class="pcards">${ORDINE.map(carta).join('')}</div>
+  <h2 class="pbreak">Le carte imprevisto</h2><div class="pcards tre">${evc}</div>
+  <h2 class="pbreak">Tabella di arbitraggio (per il docente)</h2>
+  <p>Ricavo di un trimestre secondo l’accettazione (arrotondate alla decina più vicina, dopo aver aggiunto +${CFG.bonusTracciabilita} se la squadra ha la tracciabilità). Si sottraggono i costi. Punti ambiente = valore della carta × accettazione : 50 (con 50 % vale il numero della carta).</p>
+  <table class="pt"><thead><tr><th>Prodotto</th>${ACCS.map(a=>`<th>${a} %</th>`).join('')}<th>costi</th><th>ambiente</th></tr></thead><tbody>${arb}</tbody></table>
+  <p style="margin-top:8px"><b>Effetti degli imprevisti</b>: siccità → sensori ×2 e +2 ambiente; bollette → luci ×3 (fattoria verticale), +4 ai costi del burger fermentato; moda → +15 alla stampa 3D in vendita; servizio TV → −15 di accettazione a pasta al grillo, burger e carne coltivata (−5 con la tracciabilità); sondaggio → +10 alla pasta al grillo con la farina «nascosta»; rapporto CO2 → +5 ai prodotti in vendita che risparmiano, −15 a quelli che consumano di più; EFSA → +1 trimestre di attesa; bando → +20 crediti con insetti o fermentazione in vendita, sicuri, autorizzati e accettati.</p>
+  <h2 class="pbreak">Scheda dei conti della squadra</h2>
+  <p>Laboratorio: __________________________ · Crediti iniziali: ${CFG.cassaIniziale}</p>
+  <table class="pt vuota"><thead><tr><th>Trim.</th><th>Imprevisto</th><th>Progetto 1</th><th>Progetto 2</th><th>Spesa</th><th>In vendita (accettazione %)</th><th>Ricavi − costi</th><th>Ritiri / bandi</th><th>Crediti</th><th>Punti ambiente</th></tr></thead><tbody>${Array.from({length:6},(_,i)=>`<tr><td class="n">${i+1}</td>${'<td></td>'.repeat(9)}</tr>`).join('')}</tbody></table>
+  <p style="margin-top:10px">Alla fine: nuovi alimenti che superano tutti e quattro i controlli ____ (stella con 2) · punti ambiente ____ (stella con 55) · crediti ____ (stella con 170).</p>`;
+}
+const GLOSS=[
+ ['sic','Novel food (nuovo alimento)','Un alimento che nell’Unione europea non si mangiava prima del 1997, come gli insetti o una proteina da un fungo nuovo. Prima di venderlo serve un’autorizzazione europea.'],
+ ['aut','EFSA','L’Autorità europea per la sicurezza alimentare. Esamina i dati scientifici su un alimento nuovo e dà il suo parere; poi l’Unione europea decide se autorizzarlo.'],
+ ['ferm','Bioreattore','Una grande vasca d’acciaio sterile dove microrganismi o cellule crescono con temperatura, ossigeno e nutrienti controllati da sensori.'],
+ ['vert','Idroponica','Coltivare senza terra: le radici stanno in acqua ricca di nutrienti. Si usa nelle fattorie verticali, con luci LED al posto del sole.'],
+ ['ins','Allergia crociata','Chi è allergico a crostacei o acari della polvere può reagire anche alla farina di grillo, perché le proteine si somigliano. Per questo va scritto in etichetta.'],
+ ['stampa','Disfagia','Difficoltà a deglutire. I pasti stampati in 3D hanno l’aspetto di un piatto normale ma una consistenza morbida e uniforme.'],
+ ['trac','Tracciabilità','Poter seguire il viaggio di un alimento dal campo al piatto: chi l’ha prodotto, quando, come. Con un registro digitale i dati non si possono cambiare di nascosto.'],
+ ['acc','Accettazione sociale','Quanto le persone sono disposte a comprare e mangiare un cibo nuovo. Dipende da abitudini, cultura, fiducia e informazione, non solo dal sapore.'],
+ ['sost','Sostenibilità','Produrre cibo senza consumare più acqua, suolo ed energia di quanto la Terra possa sostenere. Va guardato tutto: un risparmio d’acqua può nascondere tanta CO2.'],
+ ['spreco','Spreco alimentare','Circa un terzo del cibo prodotto nel mondo non viene mangiato. Sprecare meno è la «tecnologia» più economica per nutrire 10 miliardi di persone.']
+];
+function buildGloss(){
+  document.getElementById('gloss').innerHTML=ORDINE.map(k=>{const t=TECH[k];return `<div class="panel">${IC(k,t.col)}<h3>${esc(t.n)}</h3><div>${esc(t.d)}</div><div><b>Problema:</b> ${esc(t.problema)}</div><div><b>Limite:</b> ${esc(t.limite)}</div></div>`;}).join('')
+   +GLOSS.map(([k,t,d])=>`<div class="panel">${IC(k,TECH[k]?TECH[k].col:'var(--acc)')}<h3>${t}</h3><div>${d}</div></div>`).join('');
+}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildClasse();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__LAB={S:()=>S,U:()=>U,render,start:(seed)=>{nuova(seed);render();},sel:k=>{U.sel=k;render();},
+  ricerca:k=>{U.sel=k;const ok=ricerca(S,k);render();return ok;},prepara:(k,p)=>{U.sel=k;const ok=prepara(S,k,p);render();return ok;},
+  lancia:k=>{U.sel=k;const ok=lancia(S,k);render();return ok;},chiudi,avanti:()=>document.querySelector('#avanti').click()};
+}
+</script>
+</body>
+</html>

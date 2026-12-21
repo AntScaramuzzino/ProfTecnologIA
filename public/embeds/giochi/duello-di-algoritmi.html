@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Duello di algoritmi (MC-DIG-2-01) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duello di algoritmi</title>
+<meta name="claude:search" content="Gioco didattico di coding a blocchi per la classe seconda della scuola media (MC-DIG-2-01). Programmi il bot Bit con blocchi da incastrare: evento quando inizia, ripeti, per sempre, se-allora-altrimenti con sensori (muro, trappola, gemma, avversario vicino) e la variabile energia. Il tuo programma gira in contemporanea a quello di un bot avversario in un'arena a griglia: raccogli gemme, evita trappole e scontri, fai il debug leggendo la traccia di esecuzione. Versione da soli e materiali da stampare per giocarlo in classe a squadre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#edf5f3,#0a1517);--ink:light-dark(#10292c,#e2f1ef);--soft:light-dark(#4c6a6d,#9dbcbd);
+--band:light-dark(#0f3d44,#0b2529);--bandink:#fff;--card:light-dark(#fff,#122428);--line:light-dark(#cfe1de,#27474b);
+--acc:light-dark(#0d7a72,#4fd8c8);--sun:#ffc145;--ok:light-dark(#1a7a3c,#62d68b);--bad:light-dark(#b8283a,#ff7d8c);
+--floor:light-dark(#f6fbfa,#16292d);--grid:light-dark(#d7e7e4,#284448);--wall:light-dark(#3d5457,#5b7a7e);
+--bit:light-dark(#1f5fd1,#78aaff);--avv:light-dark(#c4471a,#ff9a63);--gem:light-dark(#0aa39a,#4ff0dd);
+--c-ev:light-dark(#b02f6c,#ff86bd);--c-az:light-dark(#1f5fd1,#86b4ff);--c-ci:light-dark(#b35a00,#ffb366);--c-sc:light-dark(#5b3cb0,#bca8ff);--c-se:light-dark(#0b7a5e,#5fe0b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 90% -30%,rgba(79,216,200,.35),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#062a27)}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.livelli{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.livelli div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.livelli div.done{background:color-mix(in srgb,var(--ok) 25%,var(--card));color:var(--ink)}
+.livelli div.ko{background:color-mix(in srgb,var(--bad) 22%,var(--card));color:var(--ink)}
+.livelli div.cur{background:var(--acc);color:light-dark(#fff,#062a27)}
+.arena svg{width:100%;height:auto;display:block;max-height:62vh}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);font-weight:700}
+.avv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start;border:2px dashed var(--avv);border-radius:16px;padding:10px 12px}
+.avv details summary{cursor:pointer;font-weight:800;min-height:32px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* blocchi */
+.pal{display:flex;flex-wrap:wrap;gap:6px}
+.pal button{font:inherit;font-weight:800;font-size:14px;min-height:40px;padding:4px 12px;border-radius:10px 10px 10px 4px;border:0;color:#fff;cursor:pointer;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+:root .pal button,:root .blk>.h{color:light-dark(#fff,#0b1d20)}
+.pal button:disabled{opacity:.4;cursor:default}
+.c-ev{--c:var(--c-ev)}.c-az{--c:var(--c-az)}.c-ci{--c:var(--c-ci)}.c-sc{--c:var(--c-sc)}
+.prog{display:grid;gap:0;font-size:15px}
+.blk{position:relative;margin:2px 0}
+.blk>.h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--c);color:#fff;font-weight:800;padding:5px 8px 5px 12px;border-radius:8px;min-height:38px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.blk>.h::before{content:"";position:absolute;left:16px;top:-3px;width:18px;height:6px;border-radius:0 0 5px 5px;background:var(--c)}
+.blk.cont>.h{border-radius:8px 8px 8px 0}
+.blk .in{border-left:14px solid var(--c);padding:2px 0 2px 6px;min-height:20px}
+.blk .mid,.blk .ft{background:var(--c);color:#fff;font-weight:800;font-size:13px;padding:2px 10px;border-radius:0 8px 8px 0}
+:root .blk .mid{color:light-dark(#fff,#0b1d20)}
+.blk .ft{height:12px;border-radius:0 0 8px 8px;padding:0}
+.blk select{font:inherit;font-size:14px;font-weight:800;border-radius:8px;border:0;padding:2px 4px;min-height:30px;background:light-dark(#fff,#0b1d20);color:var(--ink)}
+.blk .sens{background:var(--c-se);color:light-dark(#fff,#0b1d20);border-radius:999px;padding:1px 8px}
+.blk .tools{margin-left:auto;display:flex;gap:2px}
+.blk .tools button{font:inherit;font-size:13px;font-weight:800;width:30px;height:30px;border-radius:8px;border:0;background:rgba(255,255,255,.25);color:inherit;cursor:pointer}
+.blk.hat>.h{border-radius:16px 16px 8px 8px}
+.blk.hat>.h::before{display:none}
+.blk.now>.h{outline:4px solid var(--sun);outline-offset:1px}
+.blk .ris{background:var(--card);color:var(--ink);border-radius:6px;padding:0 6px;font-size:13px}
+.slot{display:block;width:100%;font:inherit;font-size:12px;font-weight:800;color:var(--soft);background:transparent;border:2px dashed transparent;border-radius:8px;min-height:20px;padding:0 8px;cursor:pointer;text-align:left}
+.slot:hover{border-color:var(--line)}
+.slot[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));min-height:30px}
+.conta{font-weight:800}
+.conta.pieno{color:var(--bad)}
+details.regole-g{border:1px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--card)}
+details.regole-g summary{cursor:pointer;font-weight:800;min-height:32px}
+details.regole-g ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.orologio{font-family:"Baloo 2";font-weight:800;font-size:30px;line-height:1}
+.vars{display:flex;flex-wrap:wrap;gap:8px}
+.var{border-radius:10px;padding:4px 10px;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--c) 14%,var(--card));border:2px solid var(--c)}
+.trace{display:grid;gap:2px;font-size:14px;max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px}
+.trace button{font:inherit;font-size:13.5px;text-align:left;border:0;background:transparent;color:var(--ink);padding:4px 6px;border-radius:8px;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px}
+.trace button[aria-current=true]{background:color-mix(in srgb,var(--sun) 28%,var(--card))}
+.trace .k{color:var(--bad);font-weight:800}.trace .g{color:var(--ok);font-weight:800}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:8px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.aiuto{border:2px dashed var(--sun);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--sun) 10%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+table.arb{border-collapse:collapse;width:100%;font-size:14px}
+table.arb th,table.arb td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.arb th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.bot{transition:transform .38s ease-in-out}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* stampa */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pc{border:2px solid var(--c);border-radius:12px;padding:8px 10px;display:grid;gap:4px;break-inside:avoid;background:#fff;color:#10292c;font-size:13px;line-height:1.3}
+.pc .tag{background:var(--c);color:#fff;font-weight:800;border-radius:8px;padding:6px 10px;font-size:16px}
+.plance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.plancia{border:2px solid #10292c;border-radius:12px;padding:8px;break-inside:avoid;background:#fff;color:#10292c;font-size:13px}
+.plancia svg{width:100%;height:auto}
+.scheda{border:2px solid #10292c;border-radius:12px;padding:10px;background:#fff;color:#10292c;break-inside:avoid;display:grid;gap:6px;font-size:13px}
+.scheda table{border-collapse:collapse;width:100%}.scheda td,.scheda th{border:1.5px solid #10292c;padding:4px 6px;height:26px;text-align:left;font-size:12px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats,body.stampa .tema{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#10292c;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#cfe1de}
+ .prog{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Duello di <span>algoritmi</span></h1>
+    <div class="sub">MC-DIG-2-01 · Coding con linguaggi a blocchi · eventi, cicli, scelte e variabili</div></div>
+    <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole del coding</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Duello di algoritmi · regole per la classe</h2><p>MC-DIG-2-01 · Coding con linguaggi a blocchi</p></div>
+  <h2 class="noprint">In classe: due squadre, due programmi, un’arena</h2>
+  <p>La classe si divide in squadre da 3-4. Ogni duello mette di fronte due squadre: ognuna scrive il programma del proprio bot con i blocchi di carta, poi i due programmi si eseguono insieme sulla plancia, un turno alla volta. Un arbitro (il docente o uno studente) legge i blocchi ad alta voce e muove i segnalini. Durata: circa 50 minuti.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: un set di blocchi ritagliati (azioni, cicli, scelte, sensori), una scheda traccia e un segnalino-bot con una freccia (un tappo con un triangolo di carta va benissimo).</li>
+  <li>Per ogni duello: una plancia dell’arena (ingrandita in A3 se possibile) e una decina di gettoni-gemma.</li>
+  <li>Per l’arbitro: la tabella di arbitraggio qui sotto.</li></ul>
+  <h3>1. Programmazione (10 minuti)</h3>
+  <ol><li>Le squadre guardano la plancia e decidono la strategia a voce: che cosa deve fare il bot davanti a un muro, a una trappola, a una gemma, all’altro bot? È la scomposizione del problema.</li>
+  <li>Incastrano i blocchi sul banco sotto il cartellino «quando inizia», rispettando il limite di blocchi della plancia. Dentro i «se» si appoggia la carta del sensore.</li>
+  <li>Prima di consegnare, ogni squadra scrive accanto al programma una frase che lo spiega (è la documentazione: «il bot gira intorno all’arena e si ferma se…»). Poi il programma non si tocca più.</li></ol>
+  <h3>2. Duello (15 minuti)</h3>
+  <ol><li>L’arbitro chiama «Turno 1». Per ogni squadra segue il programma con il dito: le domande dei sensori si fanno guardando la plancia <b>com’è all’inizio del turno</b>, per tutti e due i bot.</li>
+  <li>Quando arriva a un’azione si ferma: quella è la mossa del turno. Le due mosse si fanno nello stesso momento.</li>
+  <li>Un segretario per squadra scrive nella scheda traccia: turno, blocco eseguito, risposte dei sensori, gemme, energia.</li>
+  <li>Si va avanti fino all’ultimo turno della plancia. Vince chi raccoglie più gemme; a parità vince chi ha fatto meno scontri.</li></ol>
+  <h3>3. Debug (15 minuti)</h3>
+  <p>Ogni squadra rilegge la sua traccia, trova il <b>primo turno</b> in cui le cose sono andate storte e il blocco che l’ha causato, cambia il programma (una modifica alla volta) e aggiorna la frase di documentazione. Si rigioca lo stesso duello. Alla lavagna: che cosa avete cambiato e perché?</p>
+  <p><b>Per discutere.</b> Il vostro programma era giusto da solo? E insieme a quello dell’altra squadra? Che cosa vi ha fatto capire la traccia che non avevate visto guardando la plancia?</p>
+  <p class="muted">Il gioco usa un linguaggio a blocchi semplificato: le stesse strutture (evento, sequenza, ciclo, selezione, variabile) si ritrovano in qualunque linguaggio a blocchi che userete al computer.</p>
+  <h3 class="pbreak">Tabella di arbitraggio (per l’arbitro)</h3>
+  <table class="arb"><thead><tr><th>Situazione</th><th>Che cosa succede</th></tr></thead><tbody>
+  <tr><td>Il programma arriva a un «se»</td><td>Si fa la domanda del sensore guardando la plancia all’inizio del turno. Sì: si entra in «allora». No: si entra in «altrimenti» (se è vuoto, si passa al blocco sotto). La domanda non consuma il turno.</td></tr>
+  <tr><td>«Ripeti N» e «per sempre»</td><td>Non consumano turni: si entra e si esegue il primo blocco. «Per sempre» ricomincia da capo dopo l’ultimo blocco.</td></tr>
+  <tr><td>«Avanti» contro un muro o il bordo</td><td>Il bot sbatte e resta fermo. Il turno è perso.</td></tr>
+  <tr><td>I due bot vogliono la stessa casella, o si scambiano di posto</td><td>Scontro: tutti e due restano fermi, storditi per ${CFG.stordito} turni, e perdono una gemma ciascuno (se ne hanno).</td></tr>
+  <tr><td>Un bot va nella casella dell’altro, che resta fermo</td><td>Scontro solo per chi si muoveva: stordito ${CFG.stordito} turni e una gemma persa. Si può entrare nella casella che l’altro sta lasciando.</td></tr>
+  <tr><td>Il bot entra in una trappola</td><td>Ci cade: resta fermo ${CFG.trappola} turni, poi riprende il programma da dove era.</td></tr>
+  <tr><td>«Raccogli»</td><td>Se nella casella c’è una gemma, la squadra la prende (gemme +1). Se non c’è, il turno è perso.</td></tr>
+  <tr><td>Energia (plancia 5)</td><td>Parte da 4. Ogni passo avanti costa 1. A 0 «avanti» non funziona. «Ricarica» dà +${CFG.ricarica} (al massimo ${CFG.energiaMax}).</td></tr>
+  <tr><td>Il programma finisce prima dell’ultimo turno</td><td>Il bot resta fermo fino alla fine del duello.</td></tr>
+  <tr><td>Il programma gira senza mai arrivare a un’azione</td><td>Il bot è bloccato fino alla fine (ciclo vuoto).</td></tr>
+  </tbody></table>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>I blocchi da ritagliare, le plance delle arene, la scheda traccia e le schede degli avversari.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole del coding</h2></div>
+  <h2 class="print-only pbreak">Le parole del coding</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Duello di algoritmi · dati e motore (MC-DIG-2-01, Coding con linguaggi a blocchi).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto da bilanciamento.js e prova-partita.js:
+   arene, blocchi, avversari, testi e numeri si cambiano qui. */
+const CFG = {
+  prove: 3,            // prove (esecuzioni) per ogni duello
+  passoMs: 520,        // durata di un turno nell'animazione (si può mettere in pausa e andare turno per turno)
+  stordito: 2,         // turni fermo dopo essere andato addosso all'altro bot
+  trappola: 3,         // turni fermo dopo essere caduto in una trappola
+  ricarica: 3,         // energia recuperata da un blocco «ricarica»
+  energiaMax: 9,       // energia massima
+  vicino: 2,           // «l'avversario è vicino?»: al massimo a questa distanza (in caselle, contando i passi)
+  maxValutazioni: 60,  // controlli in un turno senza nessuna azione: oltre, il ciclo è «vuoto» e il bot si blocca
+  stellePrimo: 3,      // duelli vinti alla prima prova per la stella «pensato prima di eseguire»
+  aiutoDopo: 2         // prove perse per la stessa causa prima che compaia il riquadro «Aiuto»
+};
+
+/* I blocchi. cat: evento, azione, ciclo, scelta. Le azioni durano un turno; cicli e scelte non consumano turni. */
+const BLOCCHI = {
+  avanti:   {n: 'avanti', cat: 'azione', b: 'Va avanti di una casella, nella direzione in cui guarda. Se davanti c’è un muro, sbatte e resta fermo.'},
+  sx:       {n: 'gira a sinistra', cat: 'azione', b: 'Gira di un quarto di giro verso la sua sinistra, restando nella casella.'},
+  dx:       {n: 'gira a destra', cat: 'azione', b: 'Gira di un quarto di giro verso la sua destra, restando nella casella.'},
+  raccogli: {n: 'raccogli', cat: 'azione', b: 'Raccoglie la gemma della casella in cui si trova (se c’è) e la variabile «gemme» aumenta di 1.'},
+  aspetta:  {n: 'aspetta', cat: 'azione', b: 'Resta fermo per un turno.'},
+  ricarica: {n: 'ricarica', cat: 'azione', b: `Resta fermo un turno e la variabile «energia» aumenta di ${CFG.ricarica} (al massimo ${CFG.energiaMax}).`},
+  ripeti:   {n: 'ripeti', cat: 'ciclo', b: 'Esegue i blocchi che contiene per il numero di volte scelto, poi passa al blocco sotto.'},
+  sempre:   {n: 'per sempre', cat: 'ciclo', b: 'Esegue i blocchi che contiene, poi ricomincia da capo, fino alla fine del duello.'},
+  se:       {n: 'se … allora … altrimenti', cat: 'scelta', b: 'Controlla il sensore: se la risposta è sì esegue i blocchi di «allora», se è no quelli di «altrimenti».'}
+};
+const AZIONI = ['avanti', 'sx', 'dx', 'raccogli', 'aspetta', 'ricarica'];
+
+/* I sensori: domande sì/no che il bot si fa nel momento in cui arriva al blocco «se». */
+const SENSORI = {
+  muro:     {n: 'c’è un muro davanti?', b: 'Sì se la casella davanti è un muro o il bordo dell’arena.'},
+  gemma:    {n: 'sono su una gemma?', b: 'Sì se nella casella del bot c’è una gemma ancora da raccogliere.'},
+  trappola: {n: 'c’è una trappola davanti?', b: 'Sì se la casella davanti è una trappola. Chi ci cade resta fermo ' + CFG.trappola + ' turni.'},
+  vicino:   {n: 'l’avversario è vicino?', b: `Sì se l’altro bot è a ${CFG.vicino} caselle o meno, contando i passi (non in diagonale).`},
+  energia:  {n: 'energia <', b: 'Sì se la variabile «energia» è minore del numero scelto.'}
+};
+
+/* I bot avversari. tendenza = ciò che si vede prima del duello; il programma si scopre dopo la prima prova. */
+const AVVERSARI = {
+  dado: {nome: 'Dado', tendenza: 'Va sempre dritto e prova a raccogliere a ogni casella, anche dove non c’è niente.'},
+  ruspa:   {nome: 'Ruspa', tendenza: 'Gira sempre a sinistra davanti ai muri e prova a raccogliere a ogni passo: testarda, ma lenta.'},
+  gazza:   {nome: 'Gazza', tendenza: 'Raccoglie ogni gemma su cui passa e gira davanti ai muri. Non guarda dove mette le ruote.'},
+  segugio: {nome: 'Segugio', tendenza: 'Pattuglia il corridoio di mezzo, su e giù: attraversa la tua strada in alto e in basso.'},
+  volpe:   {nome: 'Volpe', tendenza: 'Pattuglia il corridoio di mezzo come il Segugio, ma ricarica appena resta senza energia.'}
+};
+
+/* I cinque duelli. Mappa: # muro, ^ trappola, * gemma, B Bit (il tuo bot), R avversario, . libero.
+   dB/dR: direzione iniziale (0 su, 1 destra, 2 giù, 3 sinistra). turni = durata fissa del duello.
+   obiettivo = gemme da raccogliere per vincere. max = blocchi al massimo (escluso «quando inizia»).
+   blocchi/sensori = che cosa c'è nella tavolozza. avv = programma dell'avversario (stessa lingua a blocchi).
+   soluzione = una soluzione verificata dal motore (bilanciamento.js controlla anche le altre e tutte le varianti).
+   Ogni partita ribalta l'arena a caso (4 varianti): con un solo ribaltamento destra e sinistra si scambiano. */
+const DUELLI = [
+ {titolo: 'Il primo duello', novita: 'Evento, sequenza e ciclo «ripeti»',
+  brief: 'Le gemme sono in fila, una ogni due caselle. Il programma parte con l’evento «quando inizia» e il bot esegue i blocchi uno dopo l’altro. Ti bastano 4 blocchi: cerca il pezzo che si ripete.',
+  lezione: 'Il pezzo «avanti, avanti, raccogli» si ripete uguale tre volte: un ciclo «ripeti 3» lo scrive una volta sola.',
+  mappa: ['R.*..*.', '#######', 'B.*.*.*'], dB: 1, dR: 1, turni: 12, obiettivo: 3, max: 4,
+  blocchi: ['avanti', 'sx', 'dx', 'raccogli', 'ripeti'], sensori: [],
+  avv: 'dado', prog: 'sempre{avanti raccogli}',
+  soluzione: 'ripeti 3{avanti avanti raccogli}'},
+ {titolo: 'Il giro dell’arena', novita: 'Per sempre e se-allora-altrimenti',
+  brief: 'Le gemme sono sparse lungo un anello e non c’è un pezzo che si ripete uguale. Con 7 blocchi non puoi scrivere tutta la strada: il bot deve decidere da solo, con i sensori, quando girare e quando raccogliere.',
+  lezione: 'Un ciclo «per sempre» con dentro due scelte fa il giro di qualunque anello: raccogli se sei su una gemma, gira se c’è un muro, altrimenti avanti.',
+  mappa: ['B..*...', '.#####.', '*#####*', '...*...', '#######', '.*...*.', 'R......'], dB: 1, dR: 1, turni: 24, obiettivo: 3, max: 7,
+  blocchi: ['avanti', 'sx', 'dx', 'raccogli', 'ripeti', 'sempre', 'se'], sensori: ['muro', 'gemma'],
+  avv: 'ruspa', prog: 'sempre{se muro{sx}{avanti raccogli}}',
+  soluzione: 'sempre{se gemma{raccogli}{se muro{dx}{avanti}}}'},
+ {titolo: 'Le trappole', novita: 'Scelte una dentro l’altra',
+  brief: 'In due angoli dell’anello non c’è un muro ma una trappola: chi ci cade resta fermo ' + CFG.trappola + ' turni. Il sensore «muro» non la vede. Gazza, sotto, non guarda dove va.',
+  lezione: 'Una scelta dentro l’«altrimenti» di un’altra fa tre strade: muro, trappola, via libera. Il bot tratta la trappola come un muro.',
+  mappa: ['B..*..^#', '.####.##', '*####*##', '..*....#', '#####^##', 'R.....^#', '.####.##', '*####*##', '..*....#'], dB: 1, dR: 1, turni: 24, obiettivo: 3, max: 9,
+  blocchi: ['avanti', 'sx', 'dx', 'raccogli', 'ripeti', 'sempre', 'se'], sensori: ['muro', 'gemma', 'trappola'],
+  avv: 'gazza', prog: 'sempre{se gemma{raccogli}{se muro{dx}{avanti}}}',
+  soluzione: 'sempre{se gemma{raccogli}{se muro{dx}{se trappola{dx}{avanti}}}}'},
+ {titolo: 'Il segugio', novita: 'Sensore «avversario vicino» e «aspetta»',
+  brief: 'Il Segugio va su e giù nel corridoio di mezzo e attraversa il tuo anello. Chi va addosso all’altro bot resta stordito ' + CFG.stordito + ' turni e perde una gemma. I due programmi girano insieme: guarda dove sarà lui.',
+  lezione: 'Il tuo programma da solo era giusto: sbagliava solo insieme a quello del Segugio. «Se l’avversario è vicino, aspetta» lo lascia passare.',
+  mappa: ['B.*R.*.', '.##.##.', '*##.##*', '.##*##.', '..*..*.'], dB: 1, dR: 2, turni: 24, obiettivo: 5, max: 9,
+  blocchi: ['avanti', 'sx', 'dx', 'raccogli', 'aspetta', 'ripeti', 'sempre', 'se'], sensori: ['muro', 'gemma', 'trappola', 'vicino'],
+  avv: 'segugio', prog: 'sempre{se gemma{raccogli}{se muro{dx dx}{avanti}}}',
+  soluzione: 'sempre{se vicino{aspetta}{se gemma{raccogli}{se muro{dx}{avanti}}}}'},
+ {titolo: 'Senza energia non si va', novita: 'La variabile «energia»',
+  brief: 'Ora Bit ha una batteria: la variabile «energia» parte da 4 e ogni passo avanti costa 1. A zero il bot non si muove più. Il blocco «ricarica» la fa salire di ' + CFG.ricarica + '. Anche la Volpe attraversa l’anello.',
+  lezione: 'Il programma legge la variabile «energia» e decide: ricaricare solo quando serve. Il tempo in cui aspetti la Volpe si può usare per ricaricare.',
+  mappa: ['B..R..*', '*##.##.', '.##*##.', '.##.##*', '*.*..*.'], dB: 1, dR: 2, turni: 24, obiettivo: 3, max: 11, energia: 4,
+  blocchi: ['avanti', 'sx', 'dx', 'raccogli', 'aspetta', 'ricarica', 'ripeti', 'sempre', 'se'], sensori: ['muro', 'gemma', 'trappola', 'vicino', 'energia'],
+  avv: 'volpe', prog: 'sempre{se energia 1{ricarica}{se gemma{raccogli}{se muro{dx dx}{avanti}}}}',
+  soluzione: 'sempre{se vicino{ricarica}{se energia 1{ricarica}{se gemma{raccogli}{se muro{dx}{avanti}}}}}'}
+];
+
+/* Primo minuto guidato (duello 1): il testo dipende da che cosa c'è già nel programma (vedi guidaPasso() nel motore). */
+const GUIDA = {
+  vuoto: 'Bit è il bot blu (lettera B), Dado quello arancione (lettera D): il triangolo indica dove guardano. Il programma di Bit parte dal blocco «quando inizia». Tocca <b>ripeti</b> nella tavolozza: le gemme sono in fila, una ogni due caselle.',
+  ripeti: 'Il ciclo è al suo posto ed è vuoto. Che cosa deve fare Bit per arrivare alla prima gemma e prenderla? Tocca i blocchi giusti: vanno dentro al ciclo, dove vedi la riga evidenziata.',
+  corpo: 'Dentro al ciclo c’è già qualcosa. Conta le caselle fino alla prima gemma e ricorda che la gemma si prende solo con «raccogli».',
+  numero: 'Il pezzo dentro al ciclo è giusto. Quante gemme ci sono? Cambia il numero del ciclo, poi premi <b>Esegui il duello</b>.',
+  pronto: 'Il programma è pronto. Premi <b>Esegui il duello</b>: Bit e Dado eseguono i loro programmi insieme, un turno alla volta.',
+  sequenza: 'Così servirebbero troppi blocchi (al massimo 4). Togli i blocchi con ✕ e usa <b>ripeti</b>: scrivi una volta sola il pezzo che si ripete.'
+};
+
+/* Aiuti della modalità da soli (domanda 6 del controllo di qualità): dopo CFG.aiutoDopo prove perse per la stessa causa
+   compare il primo gradino, dal terzo il secondo, più esplicito. Suggeriscono il concetto, non la soluzione;
+   spariscono al primo duello vinto. Non cambiano il motore né le stelle. Chiavi = cause di MOTORE.analizza(). */
+const AIUTI = {
+  trappola: {t: 'il sensore giusto', l: [
+    'Il bot vede solo quello che i sensori gli dicono. «C’è un muro davanti?» risponde no davanti a una trappola: serve un’altra domanda.',
+    'Metti un secondo «se» dentro l’«altrimenti» del muro: se c’è una trappola davanti, gira come faresti davanti a un muro.']},
+  scontro: {t: 'due programmi insieme', l: [
+    'I due bot eseguono i programmi nello stesso momento. Nella traccia guarda dov’era l’avversario nei due turni prima dello scontro.',
+    'Il sensore «l’avversario è vicino?» si controlla prima di muoversi. Mettilo come prima scelta del ciclo: se è vicino, aspetta; altrimenti fai il resto.']},
+  scarico: {t: 'la variabile energia', l: [
+    'Guarda la variabile «energia» nella traccia: scende di 1 a ogni passo. Quando arriva a 0 il bot non si muove più.',
+    'Fai controllare al programma il valore della variabile: «se energia < 1, ricarica; altrimenti…» e il resto del programma nell’altrimenti.']},
+  vuoto: {t: 'un ciclo che non fa niente', l: [
+    'Un ciclo «per sempre» deve contenere almeno un’azione che si esegue sempre, qualunque sia la risposta dei sensori.',
+    'Controlla tutte e due le strade di ogni «se»: in qualche caso il bot arriva in fondo al ciclo senza nessuna azione e ricomincia all’infinito.']},
+  fine: {t: 'il programma finisce troppo presto', l: [
+    'Quando i blocchi finiscono il bot si ferma, anche se il duello continua. Conta i turni del tuo programma nella traccia.',
+    'Un ciclo «per sempre» fa ricominciare il programma da capo fino all’ultimo turno.']},
+  urto: {t: 'dove guarda il bot', l: [
+    'Il bot va avanti anche se davanti c’è un muro: sbatte e perde il turno. Prima di «avanti» chiedigli se c’è un muro.',
+    'Il triangolo indica dove guarda il bot. Segui la traccia turno per turno: in quale direzione deve girare a ogni angolo, destra o sinistra?']},
+  passata: {t: 'raccogli al momento giusto', l: [
+    'La gemma si prende solo con «raccogli», mentre il bot è sopra. Se passa oltre, la gemma resta lì.',
+    'Usa il sensore «sono su una gemma?»: se sì raccogli, altrimenti prosegui. Mettilo come prima domanda del ciclo.']},
+  lento: {t: 'turni sprecati', l: [
+    'Il duello dura un numero fisso di turni. Nella traccia cerca i turni in cui Bit fa un’azione inutile (raccoglie dove non c’è niente, gira in tondo).',
+    'Fai fare a Bit un’azione solo quando serve: chiedi prima ai sensori, poi scegli. Ogni azione costa un turno, le domande no.']}
+};
+
+/* Parole del coding (glossario, pagina «Parole»). */
+const PAROLE = [
+  ['Programma', 'Una sequenza di istruzioni scritta in un linguaggio che l’esecutore capisce. Qui le istruzioni sono blocchi che si incastrano.'],
+  ['Linguaggio a blocchi', 'Un linguaggio di programmazione in cui le istruzioni sono blocchi colorati da incastrare, invece che parole da scrivere. Non si sbaglia l’ortografia: si sbaglia solo la logica.'],
+  ['Evento', 'Ciò che fa partire un pezzo di programma: qui «quando inizia», all’inizio del duello. Nei programmi veri gli eventi sono anche un clic, un tasto, un messaggio.'],
+  ['Sequenza', 'I blocchi si eseguono uno dopo l’altro, dall’alto in basso. Cambiare l’ordine cambia il risultato.'],
+  ['Ciclo (iterazione)', 'Un gruppo di blocchi ripetuto. «Ripeti N» lo ripete un numero fisso di volte; «per sempre» fino alla fine.'],
+  ['Selezione (se-allora-altrimenti)', 'Una scelta: il programma controlla una condizione e fa una cosa se è vera, un’altra se è falsa. Due scelte una dentro l’altra danno tre strade.'],
+  ['Condizione e sensore', 'Una domanda che ha come risposta sì o no (vero o falso). Il sensore la fa nel momento in cui il bot arriva al blocco.'],
+  ['Variabile', 'Un contenitore con un nome e un valore che cambia durante il programma: «gemme» sale quando raccogli, «energia» scende a ogni passo. Il programma può leggerla per decidere.'],
+  ['Scomposizione', 'Dividere un problema grande in pezzi: prima come girare intorno all’arena, poi come raccogliere, poi come evitare l’avversario.'],
+  ['Debug', 'Cercare l’errore (bug) e correggerlo. Si legge la traccia, si trova il primo turno in cui le cose vanno storte e il blocco che lo ha causato, si cambia una cosa alla volta.'],
+  ['Traccia di esecuzione', 'L’elenco, turno per turno, di che cosa ha fatto il programma: quale blocco, quali risposte dei sensori, i valori delle variabili.'],
+  ['Esecuzione simultanea', 'Due programmi che girano nello stesso momento. Un programma giusto da solo può sbagliare quando incontra l’altro.']
+];
+
+/* ===================== motore ===================== */
+const MOTORE = {
+  DX: [0, 1, 0, -1], DY: [-1, 0, 1, 0],
+  DIR: ['in su', 'a destra', 'in giù', 'a sinistra'],
+  cella(x, y) { return 'ABCDEFGHI'[x] + (y + 1); },
+  _id: 0,
+  /* Dal testo («sempre{se muro{dx}{avanti}}») all'albero di blocchi {id, t, n, s, k, a, b}. */
+  leggi(txt) {
+    const tk = txt.replace(/[{}]/g, m => ' ' + m + ' ').trim().split(/\s+/).filter(Boolean); let i = 0;
+    const lista = () => { const out = []; while (i < tk.length && tk[i] !== '}') out.push(blocco()); return out; };
+    const corpo = () => { if (tk[i] !== '{') return []; i++; const l = lista(); i++; return l; };
+    const blocco = () => {
+      const t = tk[i++], b = {id: 'k' + (++MOTORE._id), t};
+      if (t === 'ripeti') { b.n = +tk[i++]; b.a = corpo(); }
+      else if (t === 'sempre') b.a = corpo();
+      else if (t === 'se') { b.s = tk[i++]; if (b.s === 'energia') b.k = +tk[i++]; b.a = corpo(); b.b = corpo(); }
+      return b;
+    };
+    return lista();
+  },
+  /* Dall'albero al testo (per salvare, confrontare e stampare). */
+  scrivi(lista) {
+    return (lista || []).map(b => b.t === 'ripeti' ? `ripeti ${b.n}{${MOTORE.scrivi(b.a)}}` : b.t === 'sempre' ? `sempre{${MOTORE.scrivi(b.a)}}`
+      : b.t === 'se' ? `se ${b.s}${b.s === 'energia' ? ' ' + b.k : ''}{${MOTORE.scrivi(b.a)}}{${MOTORE.scrivi(b.b)}}` : b.t).join(' ');
+  },
+  conta(lista) { return (lista || []).reduce((n, b) => n + 1 + MOTORE.conta(b.a) + MOTORE.conta(b.b), 0); },
+  tipi(lista, out = new Set()) { (lista || []).forEach(b => { out.add(b.t === 'se' ? 'se:' + b.s : b.t); MOTORE.tipi(b.a, out); MOTORE.tipi(b.b, out); }); return out; },
+  /* Scambia destra e sinistra (per le varianti ribaltate). */
+  specchia(lista) { return (lista || []).map(b => ({...b, t: b.t === 'sx' ? 'dx' : b.t === 'dx' ? 'sx' : b.t, a: b.a && MOTORE.specchia(b.a), b: b.b && MOTORE.specchia(b.b)})); },
+  /* Variante k (0-3): bit 1 ribalta destra-sinistra, bit 2 ribalta su-giù. */
+  variante(D, k) {
+    const fx = k & 1, fy = (k & 2) >> 1, h = D.mappa.length;
+    let m = D.mappa.slice(); if (fy) m = m.reverse(); if (fx) m = m.map(r => [...r].reverse().join(''));
+    const dd = d => { if (fx && d % 2 === 1) d = 4 - d; if (fy && d % 2 === 0) d = 2 - d; return d; };
+    const sw = fx ^ fy;
+    let prog = MOTORE.leggi(D.prog); if (sw) prog = MOTORE.specchia(prog);
+    return {...D, mappa: m, dB: dd(D.dB), dR: dd(D.dR), progAvv: prog, specchio: !!sw, k};
+  },
+  arena(V) {
+    const muri = new Set(), trap = new Set(), gem = new Set(); let B, R;
+    V.mappa.forEach((r, y) => [...r].forEach((c, x) => { const k = x + ',' + y;
+      if (c === '#') muri.add(k); if (c === '^') trap.add(k); if (c === '*') gem.add(k); if (c === 'B') B = {x, y}; if (c === 'R') R = {x, y}; }));
+    return {w: V.mappa[0].length, h: V.mappa.length, muri, trap, gem, B, R};
+  },
+  /* Interprete: un generatore che si ferma a ogni azione. Cicli e scelte non consumano turni;
+     i sensori si leggono nel momento in cui il bot arriva al blocco «se». */
+  *esegui(lista, ctx) {
+    for (const b of lista || []) {
+      if (++ctx.passi > CFG.maxValutazioni) { ctx.vuoto = true; return; }
+      if (AZIONI.includes(b.t)) { yield b; ctx.passi = 0; }
+      else if (b.t === 'ripeti') { for (let i = 0; i < b.n; i++) { yield* MOTORE.esegui(b.a, ctx); if (ctx.vuoto) return; } }
+      else if (b.t === 'sempre') { for (;;) { if (++ctx.passi > CFG.maxValutazioni) { ctx.vuoto = true; return; } yield* MOTORE.esegui(b.a, ctx); if (ctx.vuoto) return; } }
+      else if (b.t === 'se') { const v = ctx.sensore(b); ctx.cond.push({id: b.id, s: b.s, k: b.k, v}); yield* MOTORE.esegui(v ? b.a : b.b, ctx); if (ctx.vuoto) return; }
+    }
+  },
+  /* Il duello: i due programmi girano insieme per V.turni turni. Ogni turno: entrambi leggono i sensori sullo stesso stato,
+     scelgono l'azione, poi le azioni si applicano insieme. */
+  simula(V, progBit) {
+    const A = MOTORE.arena(V), gem = new Set(A.gem);
+    const libero = (x, y) => x >= 0 && y >= 0 && x < A.w && y < A.h && !A.muri.has(x + ',' + y);
+    const bots = [{x: A.B.x, y: A.B.y, d: V.dB, prog: progBit}, {x: A.R.x, y: A.R.y, d: V.dR, prog: V.progAvv}];
+    bots.forEach((b, i) => {
+      b.gemme = 0; b.energia = V.energia != null ? V.energia : null; b.st = 0; b.fine = false;
+      b.ev = {urto: 0, scontro: 0, trappola: 0, scarico: 0, vuoto: 0, raccVuoto: 0, persa: 0};
+      const o = bots[1 - i];
+      b.ctx = {passi: 0, cond: [], vuoto: false, sensore: blk => {
+        const ax = b.x + MOTORE.DX[b.d], ay = b.y + MOTORE.DY[b.d];
+        switch (blk.s) {
+          case 'muro': return !libero(ax, ay);
+          case 'trappola': return A.trap.has(ax + ',' + ay);
+          case 'gemma': return gem.has(b.x + ',' + b.y);
+          case 'vicino': return Math.abs(o.x - b.x) + Math.abs(o.y - b.y) <= CFG.vicino;
+          case 'energia': return b.energia !== null && b.energia < blk.k;
+        } return false; }};
+      b.gen = MOTORE.esegui(b.prog, b.ctx);
+    });
+    const foto = () => ({b: bots.map(b => ({x: b.x, y: b.y, d: b.d, g: b.gemme, e: b.energia, st: b.st})), gem: [...gem]});
+    const inizio = foto(), turni = [];
+    for (let t = 1; t <= V.turni; t++) {
+      const rec = bots.map(b => {
+        const r = {az: null, id: null, cond: [], es: ''};
+        if (b.st > 0) { b.st--; r.az = 'stordito'; return r; }
+        if (b.fine) { r.az = 'fermo'; return r; }
+        b.ctx.cond = []; b.ctx.passi = 0; const n = b.gen.next(); r.cond = b.ctx.cond;
+        if (n.done) { b.fine = true; r.az = b.ctx.vuoto ? 'vuoto' : 'fine'; if (b.ctx.vuoto) b.ev.vuoto++; return r; }
+        r.az = n.value.t; r.id = n.value.id; return r;
+      });
+      const tgt = bots.map((b, i) => {
+        if (rec[i].az !== 'avanti') return null;
+        const nx = b.x + MOTORE.DX[b.d], ny = b.y + MOTORE.DY[b.d];
+        if (b.energia !== null && b.energia <= 0) { rec[i].es = 'scarico'; b.ev.scarico++; return null; }
+        if (!libero(nx, ny)) { rec[i].es = 'urto'; b.ev.urto++; return null; }
+        return {x: nx, y: ny};
+      });
+      const eq = (p, q) => p && q && p.x === q.x && p.y === q.y;
+      const addosso = i => { rec[i].es = 'scontro'; const b = bots[i]; b.ev.scontro++; b.st = CFG.stordito; tgt[i] = null;
+        if (b.gemme > 0) { b.gemme--; b.ev.persa++; rec[i].persa = true; } };
+      if (eq(tgt[0], tgt[1])) { addosso(0); addosso(1); }
+      else if (tgt[0] && tgt[1] && eq(tgt[0], bots[1]) && eq(tgt[1], bots[0])) { addosso(0); addosso(1); }
+      else for (const i of [0, 1]) { const j = 1 - i; if (tgt[i] && eq(tgt[i], bots[j]) && !tgt[j]) addosso(i); }
+      bots.forEach((b, i) => {
+        const r = rec[i];
+        if (tgt[i]) { b.x = tgt[i].x; b.y = tgt[i].y; if (b.energia !== null) b.energia--; r.es = 'ok';
+          if (A.trap.has(b.x + ',' + b.y)) { r.es = 'trappola'; b.ev.trappola++; b.st = CFG.trappola; } }
+        else if (r.az === 'sx') b.d = (b.d + 3) % 4;
+        else if (r.az === 'dx') b.d = (b.d + 1) % 4;
+        else if (r.az === 'raccogli') { const k = b.x + ',' + b.y; if (gem.has(k)) { gem.delete(k); b.gemme++; r.es = 'gemma'; } else { r.es = 'niente'; b.ev.raccVuoto++; } }
+        else if (r.az === 'ricarica' && b.energia !== null) b.energia = Math.min(CFG.energiaMax, b.energia + CFG.ricarica);
+      });
+      turni.push({t, rec, s: foto()});
+    }
+    return {inizio, turni, gemme: bots.map(b => b.gemme), ev: bots.map(b => b.ev), ok: bots[0].gemme >= V.obiettivo, A};
+  },
+  /* Sconfitta che spiega: la causa principale con turno, cosa è successo, perché e che cosa provare. */
+  analizza(V, prog, res) {
+    const C = (x, y) => MOTORE.cella(x, y), T = res.turni, nome = AVVERSARI[V.avv].nome;
+    const primo = es => T.find(x => x.rec[0].es === es || x.rec[0].az === es);
+    const pos = t => t ? T[t - 2] ? T[t - 2].s.b[0] : res.inizio.b[0] : null;
+    if (res.ok) {
+      const ev = res.ev[0], note = [];
+      if (ev.scontro) note.push(`${ev.scontro} ${ev.scontro > 1 ? 'scontri' : 'scontro'}`); if (ev.trappola) note.push(`${ev.trappola > 1 ? ev.trappola + ' trappole' : 'una trappola'}`);
+      return {causa: 'ok', cosa: `Bit ha raccolto ${res.gemme[0]} gemme su ${V.obiettivo} richieste${note.length ? ', ma con ' + note.join(' e ') : ''}.`,
+        perche: V.lezione, prova: note.length ? 'Il duello è vinto, ma prova a capire dalla traccia da dove arrivava il pericolo.' : ''};
+    }
+    let x;
+    if ((x = primo('vuoto'))) return {causa: 'vuoto', t: x.t, cosa: `Al turno ${x.t} Bit si è bloccato: il ciclo ricominciava da capo senza fare nessuna azione.`,
+      perche: 'In quel momento le risposte dei sensori portavano solo a strade vuote del «se». Il bot controlla, non fa niente, ricomincia: all’infinito.', prova: 'Controlla che ogni strada di ogni «se» porti a un’azione, oppure metti un’azione fuori dalle scelte.'};
+    if ((x = primo('scarico'))) { const p = pos(x.t); return {causa: 'scarico', t: x.t, x: p.x, y: p.y, cosa: `Al turno ${x.t} Bit era in ${C(p.x, p.y)} con l’energia a 0: da lì non si è più mosso.`,
+      perche: 'La variabile «energia» scende di 1 a ogni passo. Il programma non la controllava mai, quindi non ha ricaricato in tempo.', prova: 'Prima di andare avanti, fai controllare la variabile: «se energia < 1, ricarica».'}; }
+    if ((x = primo('trappola'))) { const p = T[x.t - 1].s.b[0]; return {causa: 'trappola', t: x.t, x: p.x, y: p.y, cosa: `Al turno ${x.t} Bit è caduto nella trappola in ${C(p.x, p.y)} ed è rimasto fermo ${CFG.trappola} turni.`,
+      perche: 'Il sensore «c’è un muro davanti?» davanti a una trappola risponde no: per lui la strada è libera, quindi Bit va avanti.', prova: 'Aggiungi una domanda: «c’è una trappola davanti?». Se sì, Bit deve girare come davanti a un muro.'}; }
+    if ((x = primo('scontro'))) { const p = pos(x.t), o = (T[x.t - 2] ? T[x.t - 2].s : res.inizio).b[1]; return {causa: 'scontro', t: x.t, x: p.x, y: p.y, cosa: `Al turno ${x.t} Bit, in ${C(p.x, p.y)}, è andato addosso a ${nome} (in ${C(o.x, o.y)}): stordito ${CFG.stordito} turni${x.rec[0].persa ? ' e una gemma persa' : ''}.`,
+      perche: `I due programmi girano insieme: la strada di Bit era giusta, ma in quel turno ${nome} era lì. Bit non controllava dove fosse l’avversario.`, prova: 'Usa il sensore «l’avversario è vicino?» prima di muoverti: se è vicino, aspetta un turno.'}; }
+    const urti = T.filter(x => x.rec[0].es === 'urto');
+    if (urti.length >= 2) { const p = pos(urti[0].t); return {causa: 'urto', t: urti[0].t, x: p.x, y: p.y, cosa: `Bit ha sbattuto contro il muro ${urti.length} volte, la prima al turno ${urti[0].t} in ${C(p.x, p.y)}.`,
+      perche: '«Avanti» davanti a un muro non sposta il bot: il turno è perso. Il programma non controllava il muro, o girava dalla parte sbagliata.', prova: 'Segui nella traccia dove guarda Bit prima di ogni «avanti». Davanti al muro, da che parte deve girare?'}; }
+    // gemme passate senza raccogliere
+    let prima = null; const visto = new Set(res.inizio.gem);
+    for (let i = 0; i < T.length && !prima; i++) { const a = i ? T[i - 1].s : res.inizio, b = T[i].s, p = a.b[0], q = b.b[0];
+      if ((p.x !== q.x || p.y !== q.y) && a.gem.includes(p.x + ',' + p.y) && b.gem.includes(p.x + ',' + p.y) && visto.has(p.x + ',' + p.y)) prima = {t: T[i].t, x: p.x, y: p.y}; }
+    if (prima) return {causa: 'passata', t: prima.t, x: prima.x, y: prima.y, cosa: `Al turno ${prima.t} Bit è passato sopra la gemma in ${C(prima.x, prima.y)} senza raccoglierla.`,
+      perche: 'La gemma si prende solo con «raccogli», mentre il bot è sopra. Il programma ha detto «avanti» proprio lì.', prova: 'Prima di muoverti, chiedi al sensore «sono su una gemma?»: se sì, raccogli.'};
+    const fine = T.find(x => x.rec[0].az === 'fine');
+    if (fine) return {causa: 'fine', t: fine.t, cosa: `Il programma è finito al turno ${fine.t - 1}: negli ultimi ${V.turni - fine.t + 1} turni Bit è rimasto fermo con ${res.gemme[0]} gemme.`,
+      perche: 'Quando i blocchi finiscono il bot si ferma. Il duello invece continua fino al turno ' + V.turni + '.', prova: 'Ripeti di più il pezzo che funziona, o mettilo in un ciclo che dura tutto il duello.'};
+    const sprecati = res.ev[0].raccVuoto + urti.length;
+    return {causa: 'lento', t: V.turni, cosa: `Alla fine dei ${V.turni} turni Bit aveva ${res.gemme[0]} gemme: ne servivano ${V.obiettivo}.${sprecati ? ` ${sprecati} turni sono andati in azioni inutili.` : ''}`,
+      perche: res.ev[0].raccVuoto ? 'Ogni «raccogli» dove non c’è niente costa un turno intero. Il tempo del duello è fisso.' : `Il programma è troppo lento, oppure ${nome} è arrivato prima alle gemme.`,
+      prova: 'Fai fare a Bit un’azione solo quando serve: prima chiedi ai sensori, poi scegli.'};
+  },
+  /* Primo minuto guidato: quale testo di GUIDA mostrare per il programma attuale (duello 1). */
+  guidaPasso(prog) {
+    if (!prog.length) return 'vuoto';
+    const r = prog.find(b => b.t === 'ripeti');
+    if (!r) return prog.length >= 3 ? 'sequenza' : 'vuoto';
+    const c = MOTORE.scrivi(r.a);
+    if (!r.a.length) return 'ripeti';
+    if (c !== 'avanti avanti raccogli') return 'corpo';
+    if (r.n !== 3) return 'numero';
+    return 'pronto';
+  }
+};
+
+if (typeof module !== 'undefined') module.exports = {CFG, BLOCCHI, AZIONI, SENSORI, AVVERSARI, DUELLI, GUIDA, AIUTI, PAROLE, MOTORE};
+
+</script>
+<script>
+{
+const SAVE='duello-di-algoritmi-v1';
+const M=MOTORE;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATC={evento:'c-ev',azione:'c-az',ciclo:'c-ci',scelta:'c-sc'};
+let RIDOTTO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
+  return {seed,k:DUELLI.map((_,i)=>i===0?0:Math.floor(r()*4)),l:0,prova:1,prog:DUELLI.map(()=>''),ris:[],storico:{},aiuti:{},fase:'intro'};}
+let S=nuovo(),started=false,TREE=[],SLOT={p:'root',r:'a',i:0},E=null,anim=null;
+const app=document.getElementById('app');
+const D=()=>DUELLI[S.l];
+const VV=()=>M.variante(D(),S.k[S.l]);
+const avvNome=()=>AVVERSARI[D().avv].nome;
+
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started){S.prog[S.l]=M.scrivi(TREE);localStorage.setItem(SAVE,JSON.stringify({...S,fase:S.fase==='intro'?'intro':'prog'}));}}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.k&&d.fase==='prog'?d:null;}catch(e){return null;}}
+function stats(){const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'||S.fase==='fine'){el.innerHTML='';return}
+  el.innerHTML=`<div>Duello<b>${S.l+1} / ${DUELLI.length}</b></div><div>Prova<b>${S.prova} / ${CFG.prove}</b></div><div>Turni<b>${D().turni}</b></div>`;}
+
+/* aiuto che si ritira: contatori per causa di sconfitta, azzerati al primo duello vinto */
+function aiutoHtml(){const a=S.aiuti||{};const k=Object.keys(AIUTI).filter(x=>(a[x]||0)>=CFG.aiutoDopo).sort((x,y)=>a[y]-a[x])[0];if(!k)return '';
+  const A=AIUTI[k],g=a[k]>CFG.aiutoDopo?1:0;
+  return `<div class="aiuto" role="status" id="aiuto"><div class="kick">Aiuto · ${esc(A.t)}${g?' (più preciso)':''}</div><div>${esc(A.l[g])}</div><div class="muted">Compare dopo ${CFG.aiutoDopo} prove perse per lo stesso motivo e sparisce al primo duello vinto.</div></div>`;}
+
+/* ===================== disegni ===================== */
+const CS=52,MG=24;
+function botSvg(col,lett,d,extra=''){return `<g class="dirg" transform="rotate(${d*90})"><rect x="-19" y="-19" width="38" height="38" rx="11" fill="${col}" stroke="var(--card)" stroke-width="3"/><path d="M-9 -12 L0 -24 L9 -12Z" fill="${col}" stroke="var(--card)" stroke-width="2.5" stroke-linejoin="round"/></g><text y="7" text-anchor="middle" font-size="20" font-weight="800" fill="var(--card)" font-family="Baloo 2, sans-serif">${lett}</text>${extra}`;}
+function gemSvg(x,y,k){return `<g data-g="${k}" transform="translate(${x} ${y})"><path d="M0 -14 L12 -3 L0 14 L-12 -3Z" fill="var(--gem)" stroke="light-dark(#055e58,#0b2529)" stroke-width="2.5" stroke-linejoin="round"/><path d="M-12 -3 H12 M-5 -3 L0 14 L5 -3" fill="none" stroke="light-dark(#055e58,#0b2529)" stroke-width="1.5"/></g>`;}
+/** arena: pavimento, muri, trappole, gemme, coordinate e i due bot */
+function arenaSvg(V,opt={}){
+  const A=M.arena(V),W=A.w*CS+MG,H=A.h*CS+MG,st=opt.stato;
+  let g=`<rect x="${MG}" y="${MG}" width="${A.w*CS}" height="${A.h*CS}" rx="8" fill="var(--floor)" stroke="var(--wall)" stroke-width="3"/>`;
+  for(let x=0;x<A.w;x++)g+=`<text x="${MG+x*CS+CS/2}" y="17" text-anchor="middle" font-size="18" font-weight="800" fill="var(--soft)">${'ABCDEFGHI'[x]}</text>`;
+  for(let y=0;y<A.h;y++)g+=`<text x="11" y="${MG+y*CS+CS/2+6}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--soft)">${y+1}</text>`;
+  for(let y=0;y<A.h;y++)for(let x=0;x<A.w;x++){const k=x+','+y,px=MG+x*CS,py=MG+y*CS;
+    if(A.muri.has(k))g+=`<rect x="${px+1}" y="${py+1}" width="${CS-2}" height="${CS-2}" rx="4" fill="var(--wall)"/><path d="M${px+4} ${py+CS/2}h${CS-8}M${px+CS/2} ${py+4}v${CS/2-4}M${px+CS/4} ${py+CS/2}v${CS/2-4}M${px+3*CS/4} ${py+CS/2}v${CS/2-4}" stroke="var(--floor)" stroke-width="2" opacity=".35"/>`;
+    else{g+=`<rect x="${px+2}" y="${py+2}" width="${CS-4}" height="${CS-4}" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.5"/>`;
+      if(A.trap.has(k))g+=`<g transform="translate(${px+CS/2} ${py+CS/2})"><circle r="19" fill="light-dark(#3a1d22,#000)" stroke="var(--bad)" stroke-width="3" stroke-dasharray="5 3"/><path d="M-12 8 L-7 -6 L-2 8 L3 -6 L8 8" fill="none" stroke="var(--bad)" stroke-width="3" stroke-linejoin="round"/></g>`;}}
+  const gems=st?st.gem:[...A.gem];
+  g+=`<g class="gems">${gems.map(k=>{const [x,y]=k.split(',').map(Number);return gemSvg(MG+x*CS+CS/2,MG+y*CS+CS/2,k)}).join('')}</g>`;
+  const pos=st?st.b:[{x:A.B.x,y:A.B.y,d:V.dB},{x:A.R.x,y:A.R.y,d:V.dR}];
+  const lettA=AVVERSARI[V.avv].nome[0];
+  g+=`<g class="segni">${opt.segni||''}</g>`;
+  g+=pos.map((p,i)=>`<g class="bot" data-b="${i}" style="transform:translate(${MG+p.x*CS+CS/2}px,${MG+p.y*CS+CS/2}px)">${botSvg(i?'var(--avv)':'var(--bit)',i?lettA:'B',p.d)}<g class="zz"></g></g>`).join('');
+  const desc=opt.label||`Arena ${A.w} per ${A.h}. Bit in ${M.cella(pos[0].x,pos[0].y)} guarda ${M.DIR[pos[0].d]}; ${AVVERSARI[V.avv].nome} in ${M.cella(pos[1].x,pos[1].y)} guarda ${M.DIR[pos[1].d]}. Gemme in ${gems.map(k=>{const [x,y]=k.split(',').map(Number);return M.cella(x,y)}).join(', ')||'nessuna casella'}.${A.trap.size?' Trappole in '+[...A.trap].map(k=>{const [x,y]=k.split(',').map(Number);return M.cella(x,y)}).join(', ')+'.':''}`;
+  return `<svg viewBox="0 0 ${W+4} ${H+4}" role="img" aria-label="${esc(desc)}">${g}</svg>`;
+}
+function heroSvg(){
+  const blk=(x,y,w,c,t)=>`<g transform="translate(${x} ${y})"><rect width="${w}" height="26" rx="6" fill="${c}"/><rect x="12" y="-3" width="16" height="5" rx="2" fill="${c}"/><text x="10" y="18" font-size="14" font-weight="800" fill="#fff" font-family="Nunito Sans, sans-serif">${t}</text></g>`;
+  let grid='';for(let y=0;y<4;y++)for(let x=0;x<6;x++)grid+=`<rect x="${196+x*44}" y="${120+y*44}" width="40" height="40" rx="6" fill="var(--floor)" stroke="var(--grid)" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 480 330" role="img" aria-label="Un'arena a griglia con due bot che si guardano, gemme e una trappola; accanto, una pila di blocchi colorati incastrati: quando inizia, per sempre, se c'è un muro davanti, gira a destra, altrimenti avanti">
+  <rect width="480" height="330" fill="light-dark(#d7ece8,#0f2a2e)"/>
+  <circle cx="420" cy="50" r="70" fill="light-dark(#bfe3dc,#16393e)"/>
+  <rect x="188" y="112" width="280" height="192" rx="12" fill="var(--wall)"/>${grid}
+  <rect x="372" y="164" width="40" height="40" rx="6" fill="var(--wall)"/><rect x="240" y="208" width="40" height="40" rx="6" fill="var(--wall)"/>
+  ${gemSvg(262,142,'h1')}${gemSvg(394,142,'h2')}${gemSvg(306,274,'h3')}${gemSvg(438,230,'h4')}
+  <g transform="translate(350 274)"><circle r="16" fill="light-dark(#3a1d22,#000)" stroke="var(--bad)" stroke-width="3" stroke-dasharray="5 3"/><path d="M-10 6 L-6 -5 L-2 6 L2 -5 L6 6" fill="none" stroke="var(--bad)" stroke-width="2.5"/></g>
+  <g transform="translate(218 186)">${botSvg('var(--bit)','B',1)}</g>
+  <g transform="translate(438 186)">${botSvg('var(--avv)','V',3)}</g>
+  <path d="M244 176 q40 -30 80 0" fill="none" stroke="var(--bit)" stroke-width="3" stroke-dasharray="4 5"/>
+  ${blk(14,40,150,'var(--c-ev)','quando inizia')}${blk(14,72,120,'var(--c-ci)','per sempre')}
+  <rect x="14" y="98" width="12" height="160" fill="var(--c-ci)"/>
+  ${blk(30,104,160,'var(--c-sc)','se muro davanti?')}<rect x="30" y="130" width="10" height="34" fill="var(--c-sc)"/>
+  ${blk(44,136,120,'var(--c-az)','gira a destra')}${blk(30,168,110,'var(--c-sc)','altrimenti')}<rect x="30" y="194" width="10" height="34" fill="var(--c-sc)"/>
+  ${blk(44,200,80,'var(--c-az)','avanti')}<rect x="30" y="230" width="60" height="10" rx="4" fill="var(--c-sc)"/>
+  <rect x="14" y="258" width="80" height="12" rx="4" fill="var(--c-ci)"/>
+  </svg>`;
+}
+
+/* ===================== programma: albero, posti di inserimento, blocchi ===================== */
+function trova(id,lista=TREE,parent=null){for(let i=0;i<lista.length;i++){const b=lista[i];if(b.id===id)return {b,lista,i,parent};for(const r of ['a','b']){if(b[r]){const x=trova(id,b[r],b);if(x)return x;}}}return null;}
+function listaDi(sl){if(sl.p==='root')return TREE;const x=trova(sl.p);return x?(x.b[sl.r]=x.b[sl.r]||[]):TREE;}
+function nuovoBlocco(t){const b={id:'k'+(++M._id),t};if(t==='ripeti'){b.n=2;b.a=[];}if(t==='sempre')b.a=[];if(t==='se'){const s=D().sensori;b.s=s.includes('muro')?'muro':s[0];if(b.s==='energia')b.k=2;b.a=[];b.b=[];}return b;}
+function inserisci(t){if(M.conta(TREE)>=D().max)return;const l=listaDi(SLOT),b=nuovoBlocco(t);l.splice(Math.min(SLOT.i,l.length),0,b);
+  SLOT=(t==='ripeti'||t==='sempre'||t==='se')?{p:b.id,r:'a',i:0}:{...SLOT,i:SLOT.i+1};ridisegnaEditor();}
+const etich={muro:'muro davanti?',gemma:'su una gemma?',trappola:'trappola davanti?',vicino:'avversario vicino?',energia:'energia <'};
+function sensTxt(b){return b.s==='energia'?`energia < ${b.k}?`:etich[b.s];}
+function bloccoTxt(b){return b.t==='ripeti'?`ripeti ${b.n} volte`:b.t==='se'?`se ${sensTxt(b)}`:BLOCCHI[b.t].n;}
+/** il programma come blocchi incastrati. modo: 'edit' (con posti e strumenti) o 'vedi' (sola lettura, con il blocco del turno evidenziato) */
+function progHtml(lista,modo,opt={}){
+  const ed=modo==='edit',sens=opt.sensori||D().sensori;
+  const slot=(p,r,i,dove)=>{if(!ed)return '';const on=SLOT.p===p&&SLOT.r===r&&SLOT.i===i;return `<button class="slot" data-p="${p}" data-r="${r}" data-i="${i}" aria-pressed="${on}" aria-label="Posto per un nuovo blocco ${esc(dove)}">${on?'▸ i nuovi blocchi vanno qui':''}</button>`;};
+  const tools=b=>ed?`<span class="tools"><button data-su="${b.id}" aria-label="Sposta su ${esc(bloccoTxt(b))}">↑</button><button data-giu="${b.id}" aria-label="Sposta giù ${esc(bloccoTxt(b))}">↓</button><button data-del="${b.id}" aria-label="Togli ${esc(bloccoTxt(b))}">✕</button></span>`:'';
+  const condRis=b=>{const c=(opt.cond||[]).find(x=>x.id===b.id);return c?` <span class="ris">${c.v?'sì':'no'}</span>`:'';};
+  const lista2=(l,p,r,dove)=>slot(p,r,0,dove)+l.map((b,i)=>blk(b)+slot(p,r,i+1,'dopo «'+bloccoTxt(b)+'»')).join('');
+  const blk=b=>{const cat=BLOCCHI[b.t].cat,cl=CATC[cat],now=opt.now===b.id?' now':'';
+    if(b.t==='ripeti')return `<div class="blk cont ${cl}${now}" data-id="${b.id}"><div class="h">ripeti ${ed?`<select data-n="${b.id}" aria-label="Quante volte ripetere">${[2,3,4,5,6,7,8,9].map(n=>`<option ${n===b.n?'selected':''}>${n}</option>`).join('')}</select>`:b.n} volte${tools(b)}</div><div class="in">${lista2(b.a,b.id,'a','dentro «ripeti»')}</div><div class="ft"></div></div>`;
+    if(b.t==='sempre')return `<div class="blk cont ${cl}${now}" data-id="${b.id}"><div class="h">per sempre${tools(b)}</div><div class="in">${lista2(b.a,b.id,'a','dentro «per sempre»')}</div><div class="ft"></div></div>`;
+    if(b.t==='se'){const sel=ed?`<select data-s="${b.id}" aria-label="Sensore della scelta">${sens.map(s=>`<option value="${s}" ${s===b.s?'selected':''}>${etich[s]}</option>`).join('')}</select>${b.s==='energia'?`<select data-k="${b.id}" aria-label="Valore di confronto dell'energia">${[1,2,3,4,5].map(n=>`<option ${n===b.k?'selected':''}>${n}</option>`).join('')}</select>`:''}`:`<span class="sens">${esc(sensTxt(b))}</span>`;
+      return `<div class="blk cont ${cl}${now}" data-id="${b.id}"><div class="h">se ${sel}${condRis(b)} allora${tools(b)}</div><div class="in">${lista2(b.a,b.id,'a','in «allora»')}</div><div class="mid">altrimenti</div><div class="in">${lista2(b.b,b.id,'b','in «altrimenti»')}</div><div class="ft"></div></div>`;}
+    return `<div class="blk ${cl}${now}" data-id="${b.id}"><div class="h">${esc(BLOCCHI[b.t].n)}${tools(b)}</div></div>`;};
+  return `<div class="prog" ${ed?'role="group" aria-label="Programma di Bit"':''}><div class="blk hat c-ev"><div class="h">⚑ quando inizia</div></div>${lista2(lista,'root','a','sotto «quando inizia»')}</div>`;
+}
+
+/* ===================== flusso ===================== */
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='prog')return renderProg();
+  if(S.fase==='fine')return renderFine();}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIG-2-01 · classe seconda</div>
+   <h2>Il tuo programma contro il suo, nello stesso momento</h2>
+   <p>Bit è un bot che raccoglie gemme in un’arena a griglia. Non lo guidi tu: gli scrivi un programma a blocchi, poi premi Esegui. Il suo programma e quello del bot avversario girano insieme, un turno alla volta, per un numero fisso di turni.</p>
+   <ol class="regole">
+    <li>Incastra i blocchi sotto <b>quando inizia</b>: azioni (avanti, gira, raccogli), cicli (<b>ripeti</b>, <b>per sempre</b>) e scelte (<b>se… allora… altrimenti</b>) con i sensori del bot.</li>
+    <li>Ogni azione dura un turno. I cicli e le domande ai sensori no: il bot si chiede «c’è un muro davanti?» e decide all’istante.</li>
+    <li>Raccogli le gemme richieste ed evita trappole e scontri: chi va addosso all’altro bot resta stordito e perde una gemma.</li>
+    <li>Se perdi, la <b>traccia di esecuzione</b> mostra turno per turno quale blocco ha lavorato e che cosa hanno risposto i sensori: è lì che trovi il bug.</li>
+    <li>Cinque duelli, ${CFG.prove} prove ciascuno, avversari diversi. Alla fine una stella per ogni capacità: algoritmo che vince; pensato prima di eseguire (${CFG.stellePrimo} duelli alla prima prova); prevedi pericoli e avversari.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Comincia il primo duello</button>${sv?`<button class="b" id="resume">Riprendi dal duello ${sv.l+1}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;entraDuello();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;S.aiuti=S.aiuti||{};started=true;S.fase='prog';TREE=M.leggi(S.prog[S.l]||'');SLOT={p:'root',r:'a',i:TREE.length};render();};
+}
+function entraDuello(){S.prova=1;S.fase='prog';TREE=M.leggi(S.prog[S.l]||'');SLOT={p:'root',r:'a',i:TREE.length};E=null;render();window.scrollTo(0,0);}
+function livelliBar(){return `<div class="livelli" aria-label="Duelli della partita">${DUELLI.map((d,i)=>{const x=S.ris[i];const cur=i===S.l&&S.fase!=='fine';return `<div class="${cur?'cur':x?(x.ok?'done':'ko'):''}">Duello ${i+1}${x&&!cur?(x.ok?' ✓':' ✗'):''}<span class="sr">${x?(x.ok?', vinto':', perso'):''}</span></div>`}).join('')}</div>`;}
+function avvHtml(){const d=D(),A=AVVERSARI[d.avv],visto=(S.storico[S.l]||[]).length>0,V=VV();
+  return `<div class="avv"><svg viewBox="-24 -28 48 52" width="44" height="44" aria-hidden="true">${botSvg('var(--avv)',A.nome[0],1)}</svg><div><b>${A.nome}</b>, il bot avversario. <span class="muted">Tendenza:</span> ${esc(A.tendenza)}
+   ${visto?`<details><summary>Il programma di ${A.nome} (scoperto dopo la prima prova)</summary>${progHtml(V.progAvv,'vedi',{sensori:Object.keys(SENSORI)})}</details>`:'<div class="muted">Il suo programma si scopre dopo la prima prova.</div>'}</div></div>`;}
+function regoleHtml(){const d=D();return `<details class="regole-g"><summary>Le regole del duello</summary><ul>
+   <li>I blocchi si eseguono dall’alto in basso. Ogni <b>azione</b> dura un turno; cicli e domande ai sensori non consumano turni.</li>
+   <li>I due bot leggono i sensori nello stesso momento, poi si muovono insieme.</li>
+   <li>«Avanti» contro un muro: il bot sbatte e perde il turno.</li>
+   <li><b>Scontro</b>: chi va addosso all’altro bot (o tutti e due, se vogliono la stessa casella) resta stordito ${CFG.stordito} turni e perde una gemma.</li>
+   <li><b>Trappola</b>: chi ci entra resta fermo ${CFG.trappola} turni.</li>
+   <li>«Raccogli» prende la gemma della casella; dove non c’è niente il turno è perso.</li>
+   ${d.energia!=null?`<li><b>Energia</b>: parte da ${d.energia}, ogni passo avanti costa 1, «ricarica» dà +${CFG.ricarica} (massimo ${CFG.energiaMax}). A 0 il bot non si muove.</li>`:''}
+   <li>Quando i blocchi finiscono, il bot resta fermo fino all’ultimo turno.</li>
+   <li>«L’avversario è vicino?»: sì se è a ${CFG.vicino} caselle o meno, contando i passi.</li></ul></details>`;}
+
+/* ---------- programmazione ---------- */
+function renderProg(){
+  const d=D(),V=VV();
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${livelliBar()}
+    <div class="kick">Duello ${S.l+1} di ${DUELLI.length} · prova ${S.prova} di ${CFG.prove} · novità: ${esc(d.novita)}</div>
+    <h2 style="font-size:30px">${esc(d.titolo)}</h2>
+    <div>${esc(d.brief)}</div>
+    <div class="row" style="font-weight:800"><span>Obiettivo: almeno ${d.obiettivo} gemme in ${d.turni} turni</span><span class="muted">· al massimo ${d.max} blocchi${V.specchio?' · arena ribaltata: occhio a destra e sinistra':''}</span></div>
+    <div class="arena" id="arena">${arenaSvg(V)}</div>
+    <div class="legenda" aria-hidden="true"><span style="color:var(--bit)">■ B = Bit (tu)</span><span style="color:var(--avv)">■ ${avvNome()[0]} = ${avvNome()}</span><span>▲ dove guarda</span><span style="color:var(--gem)">◆ gemma</span>${V.mappa.join('').includes('^')?'<span style="color:var(--bad)">◎ trappola</span>':''}</div>
+    ${avvHtml()}
+  </div>
+  <div class="side">${aiutoHtml()}<div id="hint"></div><div class="panel" id="editor"></div>${regoleHtml()}</div></div>`;
+  ridisegnaEditor();
+}
+function ridisegnaEditor(){
+  const d=D(),el=app.querySelector('#editor'),n=M.conta(TREE),pieno=n>=d.max;
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><div class="kick">Il programma di Bit</div><span class="conta ${pieno?'pieno':''}">${n} / ${d.max} blocchi</span></div>
+   <div class="pal" role="group" aria-label="Tavolozza: tocca un blocco per metterlo nel posto evidenziato">${d.blocchi.map(t=>`<button class="${CATC[BLOCCHI[t].cat]}" data-t="${t}" ${pieno?'disabled':''} title="${esc(BLOCCHI[t].b)}">${esc(BLOCCHI[t].n)}</button>`).join('')}</div>
+   <div class="muted">Tocca un posto nel programma (la riga tratteggiata), poi un blocco della tavolozza. ↑ ↓ spostano, ✕ toglie.</div>
+   ${progHtml(TREE,'edit')}
+   <div class="row"><button class="b p" id="esegui">▶ Esegui il duello</button><button class="b" id="svuota">Svuota</button></div>`;
+  el.querySelectorAll('.pal button').forEach(b=>b.onclick=()=>{inserisci(b.dataset.t);const f=el.querySelector(`.pal button[data-t="${b.dataset.t}"]`);if(f&&!f.disabled)f.focus();});
+  el.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{SLOT={p:b.dataset.p,r:b.dataset.r,i:+b.dataset.i};ridisegnaEditor();const f=el.querySelector('.slot[aria-pressed=true]');if(f)f.focus();});
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const x=trova(b.dataset.del);if(!x)return;x.lista.splice(x.i,1);SLOT={p:x.parent?x.parent.id:'root',r:x.parent?(x.parent.a===x.lista?'a':'b'):'a',i:x.i};ridisegnaEditor();const f=el.querySelector('.slot[aria-pressed=true]');if(f)f.focus();});
+  const sposta=(id,dv)=>{const x=trova(id);if(!x)return;const j=x.i+dv;if(j<0||j>=x.lista.length)return;[x.lista[x.i],x.lista[j]]=[x.lista[j],x.lista[x.i]];ridisegnaEditor();const f=el.querySelector(`[data-${dv<0?'su':'giu'}="${id}"]`);if(f)f.focus();};
+  el.querySelectorAll('[data-su]').forEach(b=>b.onclick=()=>sposta(b.dataset.su,-1));
+  el.querySelectorAll('[data-giu]').forEach(b=>b.onclick=()=>sposta(b.dataset.giu,1));
+  el.querySelectorAll('select[data-n]').forEach(s=>s.onchange=()=>{trova(s.dataset.n).b.n=+s.value;ridisegnaEditor();});
+  el.querySelectorAll('select[data-s]').forEach(s=>s.onchange=()=>{const b=trova(s.dataset.s).b;b.s=s.value;if(b.s==='energia')b.k=b.k||2;ridisegnaEditor();const f=el.querySelector(`select[data-s="${b.id}"]`);if(f)f.focus();});
+  el.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{trova(s.dataset.k).b.k=+s.value;ridisegnaEditor();});
+  el.querySelector('#esegui').onclick=esegui;
+  el.querySelector('#svuota').onclick=()=>{TREE=[];SLOT={p:'root',r:'a',i:0};ridisegnaEditor();};
+  disegnaHint();salva();
+}
+function disegnaHint(){
+  const box=app.querySelector('#hint');if(!box)return;let h='';
+  if(S.l===0&&S.prova===1)h=GUIDA[M.guidaPasso(TREE)];
+  else if(S.prova===1&&S.l>0&&!(S.storico[S.l]||[]).length)h=`<b>Novità: ${esc(D().novita)}.</b> ${S.l===1?'Prova a pensare come Bit: «se sono su una gemma raccolgo, altrimenti se c’è un muro giro, altrimenti avanti». Il ciclo «per sempre» ripete la domanda a ogni turno.':S.l===2?'Una scelta si può mettere dentro l’«altrimenti» di un’altra: così le strade diventano tre.':S.l===3?'Leggi la tendenza del Segugio e immagina dove sarà quando Bit arriva all’incrocio del corridoio.':'Guarda la variabile «energia» durante l’esecuzione: il programma può leggerla con il sensore «energia <».'}`;
+  box.innerHTML=h?`<div class="hint" role="status">${h}</div>`:'';
+}
+
+/* ---------- esecuzione, traccia e debug ---------- */
+function esegui(){
+  const V=VV(),prog=M.leggi(M.scrivi(TREE));TREE=prog;
+  const res=M.simula(V,prog),an=M.analizza(V,prog,res);
+  E={V,prog,res,an,i:0,play:true,mostrato:false};S.fase='run';
+  const h=(S.storico[S.l]=S.storico[S.l]||[]);h.push({p:M.scrivi(prog),ok:res.ok,c:an.causa,g:res.gemme[0],ga:res.gemme[1],tr:res.ev[0].trappola,sc:res.ev[0].scontro});
+  if(res.ok){S.ris[S.l]={ok:true,prova:S.prova,g:res.gemme[0]};S.aiuti={};}
+  else{S.aiuti[an.causa]=(S.aiuti[an.causa]||0)+1;if(S.prova>=CFG.prove)S.ris[S.l]={ok:false,prova:S.prova,g:res.gemme[0]};}
+  salva();stats();renderRun();
+}
+function renderRun(){
+  const d=D(),V=E.V;
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${livelliBar()}
+    <div class="kick">Duello ${S.l+1} · prova ${S.prova} di ${CFG.prove} · i due programmi girano insieme</div>
+    <h2 style="font-size:30px">${esc(d.titolo)}</h2>
+    <div class="arena" id="arena">${arenaSvg(V,{stato:E.res.inizio})}</div>
+    <div class="vars" id="vars"></div>
+    <div id="esito" aria-live="polite"></div>
+  </div>
+  <div class="side"><div class="panel"><div class="kick">Orologio del duello</div>
+    <div class="orologio" id="clock">turno 0</div>
+    <div class="ctrl"><button class="b" id="pausa">Pausa</button><button class="b" id="prima" aria-label="Turno prima">◀ Turno</button><button class="b" id="dopo" aria-label="Turno dopo">Turno ▶</button><button class="b" id="tutto">Vai alla fine</button></div>
+    <div class="kick">Traccia di esecuzione · tocca un turno</div><div class="trace" id="trace"></div>
+    <div class="kick">Il programma di Bit al turno scelto</div><div id="progrun"></div></div>${regoleHtml()}</div></div>`;
+  app.querySelector('#trace').innerHTML=E.res.turni.map(T=>`<button data-t="${T.t}">${rigaTraccia(T)}</button>`).join('');
+  app.querySelectorAll('#trace button').forEach(b=>b.onclick=()=>{E.play=false;app.querySelector('#pausa').textContent='Riprendi';E.i=+b.dataset.t;frame();});
+  app.querySelector('#pausa').onclick=()=>{E.play=!E.play;app.querySelector('#pausa').textContent=E.play?'Pausa':'Riprendi';if(E.play){if(E.i>=E.res.turni.length)E.i=0;tick();}};
+  app.querySelector('#dopo').onclick=()=>{E.play=false;app.querySelector('#pausa').textContent='Riprendi';E.i=Math.min(E.res.turni.length,E.i+1);frame();};
+  app.querySelector('#prima').onclick=()=>{E.play=false;app.querySelector('#pausa').textContent='Riprendi';E.i=Math.max(0,E.i-1);frame();};
+  app.querySelector('#tutto').onclick=()=>{E.play=false;app.querySelector('#pausa').textContent='Riprendi';E.i=E.res.turni.length;frame();};
+  frame();tick();
+}
+const ESITO={ok:'',urto:'sbatte contro il muro',scontro:'SCONTRO',trappola:'cade nella trappola',gemma:'+1 gemma',niente:'niente da raccogliere',scarico:'energia a 0: non si muove'};
+function azTxt(r){if(r.az==='stordito')return 'fermo (stordito o in trappola)';if(r.az==='fermo'||r.az==='fine')return 'programma finito: fermo';if(r.az==='vuoto')return 'ciclo vuoto: bloccato';
+  return BLOCCHI[r.az].n+(r.es&&ESITO[r.es]?' · '+ESITO[r.es]:'');}
+function rigaTraccia(T){const r=T.rec[0],o=T.rec[1],bad=['urto','scontro','trappola','scarico','niente'].includes(r.es)||r.az==='vuoto';
+  const c=r.cond.map(x=>`${x.s==='energia'?'energia < '+x.k:etich[x.s]} ${x.v?'sì':'no'}`).join(' → ');
+  return `<b>T${T.t}</b><span><b style="color:var(--bit)">Bit</b>: ${c?esc(c)+' → ':''}<span class="${bad?'k':r.es==='gemma'?'g':''}">${esc(azTxt(r))}</span> · <span class="muted">${avvNome()}: ${esc(azTxt(o))}</span></span>`;}
+function tick(){clearTimeout(anim);if(!E||!E.play||S.fase!=='run')return;if(E.i>=E.res.turni.length){E.play=false;const p=app.querySelector('#pausa');if(p)p.textContent='Riprendi';return;}
+  anim=setTimeout(()=>{if(!E||!E.play||S.fase!=="run"||E.i>=E.res.turni.length)return;E.i++;frame();tick();},CFG.passoMs);}
+function frame(){
+  const res=E.res,i=E.i,st=i?res.turni[i-1].s:res.inizio,T=i?res.turni[i-1]:null,svg=app.querySelector('#arena svg');if(!svg)return;
+  st.b.forEach((p,k)=>{const g=svg.querySelector(`.bot[data-b="${k}"]`);g.style.transform=`translate(${MG+p.x*CS+CS/2}px,${MG+p.y*CS+CS/2}px)`;g.querySelector('.dirg').setAttribute('transform',`rotate(${p.d*90})`);
+    const r=T&&T.rec[k];g.querySelector('.zz').innerHTML=(p.st>0||(r&&r.az==='stordito'))?'<text x="14" y="-14" font-size="17" font-weight="800" fill="var(--bad)">zz</text>':(r&&r.es==='scontro')?'<text x="10" y="-14" font-size="20" font-weight="800" fill="var(--bad)">✕</text>':'';});
+  svg.querySelector('.gems').innerHTML=st.gem.map(k=>{const [x,y]=k.split(',').map(Number);return gemSvg(MG+x*CS+CS/2,MG+y*CS+CS/2,k)}).join('');
+  svg.setAttribute('aria-label',`Turno ${i}. Bit in ${M.cella(st.b[0].x,st.b[0].y)} guarda ${M.DIR[st.b[0].d]}, ${st.b[0].g} gemme. ${avvNome()} in ${M.cella(st.b[1].x,st.b[1].y)}, ${st.b[1].g} gemme.`);
+  app.querySelector('#clock').innerHTML=`turno ${i}<span class="muted" style="font-family:inherit;font-size:14px;font-weight:800"> / ${E.V.turni}</span>`;
+  app.querySelector('#vars').innerHTML=`<span class="var" style="--c:var(--bit)">Bit · gemme = ${st.b[0].g} / ${E.V.obiettivo}</span>${st.b[0].e!=null?`<span class="var" style="--c:var(--bit)">Bit · energia = ${st.b[0].e}</span>`:''}<span class="var" style="--c:var(--avv)">${avvNome()} · gemme = ${st.b[1].g}</span>${st.b[1].e!=null?`<span class="var" style="--c:var(--avv)">${avvNome()} · energia = ${st.b[1].e}</span>`:''}`;
+  app.querySelectorAll('#trace button').forEach(b=>b.setAttribute('aria-current',+b.dataset.t===i?'true':'false'));
+  const cur=app.querySelector('#trace button[aria-current=true]');if(cur){const box=app.querySelector('#trace');box.scrollTop=cur.offsetTop-box.offsetTop-box.clientHeight/2;}
+  app.querySelector('#progrun').innerHTML=progHtml(E.prog,'vedi',{now:T&&T.rec[0].id,cond:T?T.rec[0].cond:[]});
+  if(i>=res.turni.length&&!E.mostrato){E.mostrato=true;mostraEsito();}
+}
+function mostraEsito(){
+  const d=D(),res=E.res,an=E.an,ok=res.ok,ultima=S.prova>=CFG.prove;
+  const box=app.querySelector('#esito');
+  box.innerHTML=`<div class="fb" style="--c:${ok?'var(--ok)':'var(--bad)'}"><h3 style="font-size:24px">${ok?'Duello vinto':'Duello perso'}: Bit ${res.gemme[0]} ${res.gemme[0]===1?'gemma':'gemme'} su ${d.obiettivo} richieste</h3><div class="muted">${avvNome()}: ${res.gemme[1]} ${res.gemme[1]===1?'gemma':'gemme'}</div>
+   <div><b>Che cosa è successo.</b> ${esc(an.cosa)}</div>
+   <div><b>Perché.</b> ${esc(an.perche)}</div>
+   ${an.prova?`<div><b>Da provare.</b> ${esc(an.prova)}</div>`:''}
+   ${!ok&&an.t?`<div class="muted">Nella traccia tocca il turno ${an.t}: vedi quale blocco stava lavorando e che cosa hanno risposto i sensori.</div>`:''}
+   ${!ok&&ultima?`<details><summary><b>Vedi una soluzione</b> (non conta per le stelle)</summary>${progHtml(soluzioneV(),'vedi')}</details>`:''}
+   <div class="row">${ok||ultima?`<button class="b p" id="next">${S.l+1<DUELLI.length?'Prossimo duello':'Vai al risultato'}</button>`:`<button class="b p" id="corr">Correggi il programma (prova ${S.prova+1} di ${CFG.prove})</button>`}</div></div>`;
+  if(!ok&&an.t){E.i=an.t;E.play=false;const p=app.querySelector('#pausa');if(p)p.textContent='Riprendi';frame();}
+  const nx=box.querySelector('#next');if(nx)nx.onclick=()=>{S.prog[S.l]=M.scrivi(E.prog);E=null;if(S.l+1<DUELLI.length){S.l++;entraDuello();}else{S.fase='fine';render();window.scrollTo(0,0);}};
+  const co=box.querySelector('#corr');if(co)co.onclick=()=>{S.prova++;S.fase='prog';TREE=E.prog;E=null;SLOT={p:'root',r:'a',i:TREE.length};render();window.scrollTo(0,0);};
+  const nb=box.querySelector('button');if(nb&&!RIDOTTO)nb.scrollIntoView({block:'nearest'});
+}
+function soluzioneV(){let p=M.leggi(D().soluzione);if(VV().specchio)p=M.specchia(p);return p;}
+
+/* ---------- fine partita ---------- */
+const LEZ={
+ vuoto:['un ciclo senza azioni','Ogni strada di un «se» dentro un ciclo deve portare a un’azione, altrimenti il bot si blocca.'],
+ scarico:['l’energia finita','La variabile «energia» cambia durante il programma: il programma deve leggerla per decidere quando ricaricare.'],
+ trappola:['una trappola','Un sensore risponde solo alla sua domanda: davanti a una trappola serve la domanda giusta.'],
+ scontro:['lo scontro con l’avversario','Due programmi giusti da soli possono sbagliare insieme: il sensore «vicino» fa tener conto dell’altro bot.'],
+ urto:['i muri','Prima di andare avanti il bot deve chiedersi se c’è un muro, e girare dalla parte giusta.'],
+ passata:['una gemma lasciata indietro','«Raccogli» va fatto mentre il bot è sopra la gemma: il sensore «sono su una gemma?» dice quando.'],
+ fine:['un programma troppo corto','Quando i blocchi finiscono il bot si ferma: un ciclo «per sempre» dura tutto il duello.'],
+ lento:['i turni sprecati','Ogni azione costa un turno, le domande ai sensori no: meglio chiedere prima di agire.']
+};
+const NOMI={ripeti:'«ripeti»',sempre:'«per sempre»','se:muro':'«se c’è un muro»','se:gemma':'«se sono su una gemma»','se:trappola':'«se c’è una trappola»','se:vicino':'«se l’avversario è vicino»','se:energia':'«se energia <»',aspetta:'«aspetta»',ricarica:'«ricarica»',raccogli:'«raccogli»',dx:'«gira a destra»',sx:'«gira a sinistra»',avanti:'«avanti»'};
+function differenza(a,b){const A=M.tipi(M.leggi(a)),B=M.tipi(M.leggi(b));const piu=[...B].filter(x=>!A.has(x)).map(x=>NOMI[x]||x),meno=[...A].filter(x=>!B.has(x)).map(x=>NOMI[x]||x);
+  return piu.length?`aggiungendo ${piu.join(' e ')}`:meno.length?`togliendo ${meno.join(' e ')}`:'cambiando l’ordine o i numeri dei blocchi';}
+function decisive(){const out=[];
+  DUELLI.forEach((d,i)=>{const h=S.storico[i]||[];if(!h.length)return;const p=h[0],x=S.ris[i];
+    if(!p.ok){const k=p.c,w=h.find(z=>z.ok);out.push({i,peso:3,ok:!!w,txt:`Duello ${i+1}, «${d.titolo}»: la prima prova è andata male per ${LEZ[k][0]}. ${w?`Hai trovato il bug nella traccia e l’hai corretto ${differenza(p.p,w.p)}.`:`Non sei riuscito a correggerlo in ${CFG.prove} prove.`}`,lez:LEZ[k][1]});}
+    else if(i>=2)out.push({i,peso:1,ok:true,txt:`Duello ${i+1}, «${d.titolo}»: vinto alla prima prova, ${p.g} gemme a ${p.ga}${p.sc||p.tr?' (con qualche pericolo preso)':' senza scontri né trappole'}.`,lez:d.lezione});});
+  return out.sort((a,b)=>b.peso-a.peso||b.i-a.i).slice(0,2);}
+function grafico(){
+  const W=520,H=220,l=30,r=12,t=14,b=46,max=6;
+  const X=i=>l+(i+.5)*(W-l-r)/DUELLI.length,Y=v=>t+(max-v)*(H-t-b)/max,bw=(W-l-r)/DUELLI.length*.4;let g='';
+  [0,2,4,6].forEach(v=>g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`);
+  DUELLI.forEach((d,i)=>{const h=S.storico[i]||[],x=h[h.length-1],v=x?Math.min(max,x.g):0,ok=x&&x.ok;
+    g+=`<rect x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" rx="4" fill="${ok?'var(--ok)':'var(--bad)'}" opacity=".85"/>`;
+    g+=`<line x1="${X(i)-bw/2-8}" x2="${X(i)+bw/2+8}" y1="${Y(d.obiettivo)}" y2="${Y(d.obiettivo)}" stroke="var(--sun)" stroke-width="3"/>`;
+    g+=`<text x="${X(i)}" y="${H-28}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">Duello ${i+1}</text><text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--soft)">${x?(ok?'vinto, ':'perso, ')+h.length+(h.length===1?' prova':' prove'):'—'}</text>`;});
+  const desc=DUELLI.map((d,i)=>{const h=S.storico[i]||[],x=h[h.length-1];return `duello ${i+1}: ${x?x.g+' gemme su '+d.obiettivo+', '+(x.ok?'vinto':'perso')+' in '+h.length+' prove':'non giocato'}`}).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gemme raccolte nell'ultima prova di ogni duello: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${g}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">■ vinto</span><span style="color:var(--bad)">■ perso</span><span style="color:light-dark(#9a6a00,var(--sun))">— gemme richieste</span></div>`;}
+function stelle(){const ris=DUELLI.map((_,i)=>S.ris[i]||{ok:false});
+  const vinti=ris.filter(x=>x.ok).length,primo=ris.filter(x=>x.ok&&x.prova===1).length;
+  let peric=0;Object.values(S.storico).forEach(h=>h.forEach(z=>peric+=z.tr+z.sc));const diff=[2,3,4].every(i=>ris[i].ok);
+  return [[vinti===DUELLI.length,`<b>Algoritmo che vince.</b> Duelli vinti: ${vinti} su ${DUELLI.length}.`],
+    [primo>=CFG.stellePrimo,`<b>Pensato prima di eseguire.</b> Duelli vinti alla prima prova: ${primo} (ne servivano ${CFG.stellePrimo}). Vuol dire prevedere che cosa farà il programma prima di provarlo.`],
+    [peric===0&&diff,`<b>Prevedi pericoli e avversari.</b> ${peric===0?'Nessuna trappola e nessuno scontro in tutta la partita':`${peric} tra trappole e scontri in tutta la partita`}${diff?', duelli 3, 4 e 5 vinti.':', ma servivano anche i duelli 3, 4 e 5 vinti.'}`]];}
+function renderFine(){
+  const ob=stelle(),st=ob.filter(o=>o[0]).length,dec=decisive();
+  app.innerHTML=`<div class="panel"><div class="kick">Fine della partita</div><h2 style="font-size:34px">I tuoi algoritmi in arena</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span>${o[0]?'Raggiunto':'Non raggiunto'}. ${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Duello per duello: gemme raccolte</div>${grafico()}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.map(d=>`<div class="dec" style="--c:${d.ok?'var(--ok)':'var(--bad)'}"><b>${esc(d.txt)}</b> <span class="muted">${esc(d.lez)}</span></div>`).join('')||'<div class="muted">Nessun duello giocato fino in fondo.</div>'}
+     <div><b>Per riflettere.</b> Il tuo ultimo programma era giusto anche da solo, senza l’avversario? Pensa a un programma vero che deve tenere conto di un altro (due ascensori nello stesso palazzo, un semaforo per due strade): quale «se» gli serve per non scontrarsi con l’altro?</div>
+     <div class="muted">Il linguaggio a blocchi del gioco è semplificato: le stesse strutture (evento, sequenza, ciclo, selezione, variabile) si ritrovano in ogni linguaggio a blocchi.</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra partita</button><a class="b" href="#parole">Le parole del coding</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();started=true;S.l=0;entraDuello();};
+}
+
+/* ===================== stampa e glossario ===================== */
+function buildPrint(){
+  const card=(cat,txt,sotto)=>`<div class="pc ${CATC[cat]}"><div class="tag" style="background:var(--c)">${txt}</div><div>${sotto}</div></div>`;
+  const az=['avanti','avanti','avanti','gira a destra','gira a destra','gira a sinistra','raccogli','raccogli','aspetta','ricarica'];
+  let h=`<h2 class="print-only">Duello di algoritmi · blocchi da ritagliare</h2>
+   <p class="muted">Un set per squadra. Le azioni durano un turno; cicli e scelte no. Dentro i cicli e le scelte si appoggiano altri blocchi; nella finestra del «se» si appoggia una carta sensore.</p>
+   <div class="cards">${card('evento','⚑ quando inizia','Il programma parte da qui. Uno solo.')}
+   ${az.map(a=>card('azione',a,a==='avanti'?'1 casella nella direzione in cui guarda.':a.startsWith('gira')?'Un quarto di giro, resta nella casella.':a==='raccogli'?'Prende la gemma della casella.':a==='aspetta'?'Resta fermo un turno.':'Energia +'+CFG.ricarica+'.')).join('')}
+   ${card('ciclo','ripeti ___ volte','Esegue i blocchi dentro il numero di volte scritto.')}${card('ciclo','ripeti ___ volte','')}${card('ciclo','per sempre','Ricomincia da capo fino all’ultimo turno.')}
+   ${[1,2,3].map(()=>card('scelta','se [ sensore ] allora … altrimenti …','Sì: blocchi di «allora». No: blocchi di «altrimenti».')).join('')}
+   ${Object.keys(SENSORI).map(s=>`<div class="pc" style="--c:var(--c-se)"><div class="tag" style="background:var(--c-se)">${s==='energia'?'energia < ___ ?':esc(SENSORI[s].n)}</div><div>${esc(SENSORI[s].b)}</div></div>`).join('')}</div>
+   <h2 class="pbreak" style="margin-top:18px">Le plance delle arene</h2><p class="muted">B = bot della squadra A, l’altro segnalino = squadra B (o il bot avversario, se una squadra gioca contro il programma del gioco). Il triangolo indica dove guarda all’inizio.</p>
+   <div class="plance">${DUELLI.map((d,i)=>{const V=M.variante(d,0);return `<div class="plancia"><b style="font-size:16px">Plancia ${i+1} · ${esc(d.titolo)}</b><div>${d.turni} turni · almeno ${d.obiettivo} gemme · al massimo ${d.max} blocchi${d.energia!=null?' · energia iniziale '+d.energia:''}</div>${arenaSvg(V,{label:'Plancia '+(i+1)})}</div>`}).join('')}</div>
+   <h2 class="pbreak" style="margin-top:18px">Scheda traccia</h2><p class="muted">Una per squadra e per duello. Si compila durante l’esecuzione, turno per turno; poi si usa per il debug: cerchiate il primo turno in cui le cose vanno storte.</p>
+   <div class="scheda"><b style="font-size:16px">Squadra ________ · Plancia ___ · Il nostro programma in una frase: ____________________________________</b>
+   <table><thead><tr><th style="width:9%">Turno</th><th>Risposte dei sensori</th><th>Blocco eseguito</th><th style="width:12%">Casella</th><th style="width:10%">Gemme</th><th style="width:10%">Energia</th></tr></thead><tbody>${Array.from({length:24},(_,k)=>`<tr><td>${k+1}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>
+   <div>Primo turno con un problema: ____ · blocco responsabile: ____________ · che cosa cambiamo: ______________________</div></div>
+   <h2 class="pbreak" style="margin-top:18px">Schede degli avversari</h2><p class="muted">Per giocare contro il programma del gioco: una squadra fa il proprio bot, l’arbitro esegue il programma dell’avversario.</p>
+   <div class="plance">${DUELLI.map((d,i)=>{const A=AVVERSARI[d.avv];return `<div class="plancia"><b style="font-size:16px">Plancia ${i+1} · ${A.nome}</b><div><i>${esc(A.tendenza)}</i></div>${progHtml(M.leggi(d.prog),'vedi',{sensori:Object.keys(SENSORI)})}</div>`}).join('')}</div>`;
+  document.getElementById('printcards').innerHTML=h;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=PAROLE.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+document.getElementById('tema').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('duello-tema',r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem('duello-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+document.getElementById('classe').innerHTML=document.getElementById('classe').innerHTML.replace(/\$\{CFG\.(\w+)\}/g,(m,k)=>CFG[k]);
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+buildPrint();buildGloss();route();render();
+window.__DUE={S:()=>S,CFG,DUELLI,M,start:seed=>{S=nuovo(seed);started=true;entraDuello();},salta:l=>{S.l=l;entraDuello();},setProg:t=>{let p=M.leggi(t);if(VV().specchio)p=M.specchia(p);TREE=p;SLOT={p:'root',r:'a',i:TREE.length};ridisegnaEditor();},
+  sol:()=>D().soluzione,esegui:()=>esegui(),fine:()=>{E.play=false;E.i=E.res.turni.length;frame();},ridotto:v=>{RIDOTTO=v}};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Progetta per tutti (MC-DIG-3-04) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progetta per tutti</title>
+<meta name="claude:search" content="Gioco didattico su accessibilità, usabilità e inclusione digitale per la classe terza della scuola media (MC-DIG-3-04). Progetti tre piccole interfacce (pagina della biblioteca, app della mensa, totem in stazione) scegliendo contrasto, testo grande, testo alternativo, etichette, tastiera, sottotitoli, linguaggio semplice, non solo colore, pulsanti grandi e tempi non obbligati con un budget di ore; collaudatori simulati con carte limitazione mostrano dove si bloccano. Versione da soli e fogli da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1f8,#111226);--ink:light-dark(#1b1c33,#ecebf7);--soft:light-dark(#545672,#b0b1c9);
+--band:light-dark(#23255e,#191a40);--bandink:#fff;--card:light-dark(#ffffff,#1b1c36);--line:light-dark(#d9d6e6,#34365a);
+--acc:light-dark(#0b6e66,#5fd3c6);--accink:light-dark(#fff,#062420);--sun:#ffd23f;--ok:light-dark(#1b7a43,#6fdc9a);--bad:light-dark(#b3261e,#ff8a80);
+--viol:light-dark(#5b3fc4,#b9a6ff);--road:light-dark(#9a9fb0,#4a4d66);--kerb:light-dark(#c9ccd8,#5b5e7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html{font-size:100%}html.big{font-size:118.75%}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:1rem/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.1;margin:0}
+.salta{position:absolute;left:8px;top:-60px;background:var(--sun);color:#1b1c33;font-weight:800;padding:8px 14px;border-radius:10px;z-index:9;text-decoration:none}
+.salta:focus{top:8px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+header{background:var(--band);color:var(--bandink);padding:20px max(4vw,16px) 0;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:radial-gradient(circle at 6px 4.5px,var(--sun) 3px,transparent 3.6px) 0 0/12px 9px,#3a3c7a}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.9;font-size:.94rem;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:.94rem;align-items:end;flex-wrap:wrap}
+.stats b{font-size:1.5rem;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.hb{font:inherit;font-weight:800;font-size:.82rem;background:transparent;color:var(--bandink);border:2px solid rgba(255,255,255,.6);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:40px}
+.hb[aria-pressed=true]{background:var(--sun);color:#1b1c33;border-color:var(--sun)}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.85}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--viol);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden],.panel[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:.82rem;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:.88rem}
+button.b{font:inherit;font-weight:800;min-height:46px;padding:8px 18px;border-radius:14px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.5;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(1.75rem,4vw,2.5rem)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.play{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.steps div{border-radius:10px;padding:4px 6px;text-align:center;font-weight:800;font-size:.82rem;background:var(--line);color:var(--soft)}
+.steps div.done{background:color-mix(in srgb,var(--ok) 25%,var(--card));color:var(--ink)}
+.steps div.cur{background:var(--acc);color:var(--accink)}
+.brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.brief div{border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:.88rem}
+.brief b{display:block;font-family:"Baloo 2";font-size:1.15rem;line-height:1.15}
+details.reg summary{cursor:pointer;font-weight:800;min-height:32px}
+.hint{border-left:6px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 16%,var(--card));border-radius:0 12px 12px 0}
+/* ---- schermata (modello) ---- */
+.stage{background:radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--viol) 14%,var(--card)),var(--card) 70%);border:1px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:10px;justify-items:center;position:relative}
+.dev{--g:#b9b9c0;--gt:#2a2a33;color:#22232b;font:14px/1.35 "Nunito Sans",sans-serif;background:#fff;width:100%;max-width:560px}
+.dev.ok-contr{--g:#3d3f4a}
+.dev .scr{transition:filter .3s}
+.dev.pc{border:3px solid #3a3c4c;border-radius:12px;overflow:hidden}
+.dev.pc .bar{background:#e4e4ec;padding:5px 10px;font-size:12px;color:#555;display:flex;gap:6px;align-items:center}
+.dev.pc .bar i{width:10px;height:10px;border-radius:50%;background:#c9c9d2;display:inline-block}
+.dev.pc .bar span{background:#fff;border-radius:6px;padding:1px 10px;margin-left:8px;flex:1}
+.dev.phone{max-width:300px;border:10px solid #2c2d3a;border-radius:34px;overflow:hidden;padding-top:8px}
+.dev.totem{max-width:380px;border:14px solid #3c4f63;border-radius:18px 18px 6px 6px;background:#fff;position:relative}
+.dev .scr{padding:10px;display:grid;gap:8px}
+.st{position:relative;border:2px dashed transparent;border-radius:10px;padding:6px 8px 6px 34px}
+.st .num{position:absolute;left:4px;top:6px;width:24px;height:24px;border-radius:50%;background:#23255e;color:#fff;font:800 13px/24px "Baloo 2";text-align:center}
+.st.blk{border-color:#b3261e;background:#fdecea}
+.st .who{display:block;margin-top:4px;font-weight:800;font-size:12.5px;color:#8c1d16}
+.g{color:var(--g)}
+.tiny{font-size:10px}.ok-testo .tiny{font-size:14px}
+.ann{display:inline-block;border:1.5px dashed #5b3fc4;color:#40289a;background:#f1edff;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;margin-top:3px}
+.menu{display:flex;gap:14px;align-items:center;font-weight:700}
+.menu .logo{font-family:"Baloo 2";font-weight:800;color:#23255e;font-size:16px}
+.foc{outline:3px solid #5b3fc4;outline-offset:2px;border-radius:4px}
+.drop{display:inline-block;border:1px solid #ccc;border-radius:6px;padding:0 8px;font-size:12px;margin-left:4px}
+.book{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;align-items:start}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+.fld{border:1.5px solid #8b8c99;border-radius:6px;padding:4px 8px;color:#a3a3ad;background:#fff;font-size:13px}
+.lbl{font-weight:800;font-size:12.5px;color:#22232b;display:block;margin-bottom:1px}
+.fl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btn{display:inline-block;background:#0b6e66;color:#fff;font-weight:800;border-radius:6px;padding:3px 12px;font-size:13px}
+.keys{display:grid;grid-template-columns:repeat(3,22px);gap:2px;justify-content:start}
+.keys span{background:#e3e3ea;border-radius:3px;text-align:center;font-size:10px;line-height:18px}
+.ok-mini .keys{grid-template-columns:repeat(3,40px);gap:8px}.ok-mini .keys span{line-height:34px;font-size:15px;border-radius:8px}
+.timer{display:inline-block;background:#fdecea;color:#8c1d16;border-radius:20px;padding:0 8px;font-weight:800;font-size:12px}
+.calm{display:inline-block;background:#e6f4ec;color:#145c33;border-radius:20px;padding:0 8px;font-weight:800;font-size:12px}
+.dish{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dish>div{display:grid;gap:3px;justify-items:start}
+.plus{display:inline-block;width:16px;height:16px;border-radius:4px;background:#0b6e66;color:#fff;font-size:12px;line-height:16px;text-align:center;font-weight:800}
+.ok-mini .plus{width:auto;height:auto;padding:6px 14px;border-radius:8px;font-size:13px;line-height:1.2}
+.legal{font-size:9.5px;line-height:1.25}.ok-testo .legal{font-size:13px;line-height:1.35}
+.video{background:#1d2333;color:#fff;border-radius:8px;height:74px;position:relative;display:grid;place-items:center;font-weight:800;font-size:12px}
+.cc{position:absolute;left:6px;right:6px;bottom:5px;background:rgba(0,0,0,.75);color:#fff;font-size:12px;border-radius:4px;padding:1px 6px;text-align:center}
+.slots{display:flex;gap:16px;justify-content:center;padding-top:4px}
+.slot{width:70px;height:16px;border-radius:4px;background:#566576;position:relative}
+.slot.on{background:#2fae5d;box-shadow:0 0 10px #2fae5d}
+.slot.red{background:#c0392b}
+.slotl{font-size:11.5px;font-weight:800;text-align:center;color:#22232b}
+.panni{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{font:inherit;font-weight:800;font-size:.82rem;min-height:40px;padding:4px 10px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed=true]{border-color:var(--viol);background:color-mix(in srgb,var(--viol) 14%,var(--card))}
+.chip svg{width:22px;height:22px;flex:none}
+.readout{width:100%;max-width:560px;border:2px solid var(--viol);border-radius:14px;padding:8px 12px;background:var(--card);font-size:.9rem}
+.readout ol{margin:4px 0 0;padding-left:20px}
+.sr-hint{font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+/* ---- elementi ---- */
+.budget{display:grid;gap:4px}.budget .bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.budget .bar i{display:block;height:100%;background:var(--acc)}
+.budget.over .bar i{background:var(--bad)}
+.els{display:grid;gap:6px}
+.el{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:2px 8px;align-items:start;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:.88rem}
+.el:focus-visible{outline:3px solid var(--viol);outline-offset:2px}
+.el .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--soft);display:grid;place-items:center;font-weight:800;margin-top:1px}
+.el[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.el[aria-pressed=true] .box{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.el b{font-size:.94rem}.el .c{font-weight:800;white-space:nowrap}.el .d{grid-column:2/-1;color:var(--soft);font-size:.82rem;line-height:1.35}
+.el[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tc{border:2px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;gap:3px;font-size:.84rem;background:var(--card)}
+.tc h4{font-size:1rem;display:flex;gap:6px;align-items:center}.tc h4 svg{width:28px;height:28px;flex:none}
+.tc .k{font-size:.74rem;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.03em}
+.tc.sit{border-style:dashed}
+.tc.dorso{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--viol) 10%,var(--card)) 0 10px,var(--card) 10px 20px)}
+/* ---- collaudo ---- */
+.lanes{width:100%;border-collapse:separate;border-spacing:3px;font-size:.84rem}
+.lanes th{font-size:.76rem;color:var(--soft);text-align:center;font-weight:800;padding:2px}
+.lanes th:first-child{text-align:left}
+.lanes td{border-radius:8px;text-align:center;padding:5px 2px;background:color-mix(in srgb,var(--line) 45%,var(--card));font-weight:800;min-width:44px;white-space:nowrap}
+.lanes td.who{text-align:left;background:none;font-weight:700;min-width:120px}
+.lanes td.who span{display:inline-flex;align-items:center;gap:6px}.lanes td.who svg{width:26px;height:26px;flex:none}
+.lanes td.p{background:color-mix(in srgb,var(--ok) 22%,var(--card))}
+.lanes td.x{background:color-mix(in srgb,var(--bad) 22%,var(--card))}
+.lanes td.f{background:color-mix(in srgb,var(--sun) 40%,var(--card))}
+.lanes td.cur{outline:3px solid var(--viol);outline-offset:-3px}
+.score{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.score .big{font:800 3.2rem/1 "Baloo 2",sans-serif}
+.fbt{border-left:6px solid var(--c,var(--bad));border-radius:0 12px 12px 0;padding:8px 12px;background:color-mix(in srgb,var(--c,var(--bad)) 8%,var(--card));display:grid;gap:2px;font-size:.92rem}
+.fbt b.t{font-size:.98rem}
+.fb{border-radius:14px;padding:10px 14px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 10%,var(--card))}
+.aiuto{border:2px dashed var(--viol);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.lock{border:2px solid var(--sun);border-radius:16px;padding:12px;background:color-mix(in srgb,var(--sun) 12%,var(--card));display:grid;gap:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-weight:700;min-height:46px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left;font-size:.92rem}
+.opt small{display:block;font-weight:400;color:var(--soft);font-size:.8rem}
+.opt[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+textarea{font:inherit;width:100%;min-height:64px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+.hist{width:100%;border-collapse:collapse;font-size:.88rem}.hist td,.hist th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.stars{color:light-dark(#b8860b,var(--sun));font-size:1.9rem;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:6px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:light-dark(#b8860b,var(--sun));font-size:1.4rem;line-height:1}.obj b.no{color:var(--line);font-size:1.4rem;line-height:1}
+.marc{border:2px solid var(--acc);border-radius:16px;padding:10px 12px;display:grid;gap:6px}
+.marc ul{margin:0;padding-left:18px}
+.prose{max-width:820px}.prose h2{font-size:2rem;margin:6px 0 10px}.prose h3{font-size:1.35rem;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+/* stampa */
+.print-only{display:none}
+.pp{background:#fff;color:#1b1c33;border:1px solid #ddd;border-radius:10px;padding:10px;margin:12px 0;break-inside:avoid}
+.pp h3{font-size:20px;margin:0 0 6px}
+.pp table{border-collapse:collapse;width:100%;font-size:12.5px}.pp td,.pp th{border:1px solid #9a98ad;padding:4px 6px;text-align:left;vertical-align:top}
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}
+.card{border:2px solid var(--c,#23255e);border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.3;break-inside:avoid;background:#fff;color:#1b1c33;display:grid;gap:3px;align-content:start}
+.card h4{font-size:16px;display:flex;justify-content:space-between;gap:6px;align-items:center}.card h4 svg{width:30px;height:30px}
+.pp .dev{margin:4px auto}
+body.stampa nav,body.stampa header .stats,body.stampa .hb{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:9mm}
+@media print{
+ body{background:#fff;color:#1b1c33;font-size:12px}
+ header,nav,.noprint,.salta{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#ddd;background:#fff;color:#1b1c33}
+ .prose h2{font-size:24px}.prose h3{font-size:17px;margin:10px 0 4px}.prose p,.prose li{font-size:12px}
+ .pp{border:none;padding:0;margin:0 0 5mm}
+ .gloss{grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}.gloss .panel{padding:6px 8px;border-radius:8px;font-size:11px;gap:2px}.gloss h3{font-size:14px}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="salta" href="#app">Salta al gioco</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="deut"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter></svg>
+<header>
+  <div class="top">
+    <div><h1>Progetta <span>per tutti</span></h1>
+    <div class="sub">MC-DIG-3-04 · Accessibilità, usabilità e inclusione digitale · un’interfaccia è finita quando la usano tutti</div></div>
+    <div class="stats"><div class="stats" id="stats" aria-live="polite"></div><button class="hb" id="testo" aria-pressed="false">A+ testo più grande</button><button class="hb" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#fogli" id="t-fogli">Fogli da stampare</a>
+    <a href="#parole" id="t-parole">Le parole dell’accessibilità</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app" tabindex="-1"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Progetta per tutti · regole per la classe</h2><p>MC-DIG-3-04 · Accessibilità, usabilità e inclusione digitale</p></div>
+  <h2 class="noprint">In classe: studi di progettazione e collaudatori</h2>
+  <p>La classe si divide in squadre da 3-4. Ogni squadra è uno studio che riceve una commessa (una scheda con la schermata di partenza), sceglie gli elementi di progetto con un budget di ore e ridisegna la schermata su un foglio A4. Poi un’altra squadra la collauda con le carte limitazione. Durata: due ore.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: una scheda commessa, le carte elemento, la scheda revisione. Fogli A4 bianchi, pennarelli, post-it.</li>
+  <li>Per i collaudatori: le carte limitazione. Per simularle: occhiali di plastica coperti di nastro adesivo trasparente (vista ridotta), una fotocopia in bianco e nero (daltonismo), tappi o cuffie (niente audio), una mano dietro la schiena (mano occupata).</li>
+  <li>Per il docente: la tabella di arbitraggio. Tutto si stampa da «Fogli da stampare».</li></ul>
+  <h3>1. Progetto (30 minuti)</h3>
+  <ol><li>Leggete la commessa: chi userà l’interfaccia, il compito, le quattro carte dei collaudatori e, nelle commesse 2 e 3, le tre carte a sorpresa coperte.</li>
+  <li>Cercate le barriere nella schermata di partenza, passo per passo. Scegliete gli elementi di progetto sommando le ore: il budget non si supera.</li>
+  <li>Ridisegnate la schermata sul foglio A4 applicando gli elementi scelti: etichette scritte, pulsanti grandi, scritte nere e grandi, parole accanto ai colori, sottotitoli disegnati sotto il video.</li></ol>
+  <h3>2. Collaudo (5 minuti a squadra)</h3>
+  <p>Un’altra squadra fa i collaudatori: ognuno pesca o riceve una carta e prova a fare il compito sul foglio, a voce, rispettando la sua limitazione (la carta dice come). Il docente pesca la carta a sorpresa. Chi si blocca mette un post-it rosso sul passo dove si è fermato e dice perché.</p>
+  <h3>3. Revisione (10 minuti)</h3>
+  <p>Prima di correggere, la squadra scrive sulla scheda revisione <b>chi</b> si è bloccato e dove, <b>quale principio</b> non era rispettato (percepibile, utilizzabile, comprensibile, robusto) e <b>che cosa cambia</b>. Il secondo collaudo dice se l’ipotesi era giusta. Al massimo tre collaudi.</p>
+  <p><b>Per discutere.</b> Quale elemento ha aiutato più persone? Chi si è bloccato più spesso, e perché proprio lì? Il marciapiede ribassato è nato per le carrozzine: chi altro lo usa? Succede lo stesso con i sottotitoli o con il linguaggio semplice?</p>
+  <p class="muted">Il gioco usa un modello a regole: ogni carta si ferma su certe barriere. Le persone vere sono tutte diverse; le carte servono a vedere le barriere più comuni, non a dire come vive chi ha una disabilità. Le ore sono numeri relativi.</p>
+</div></section>
+
+<section id="fogli" hidden>
+  <div class="prose noprint"><h2>Fogli da stampare</h2><p>Schede commessa con la schermata di partenza, carte limitazione, carte elemento, tabella di arbitraggio per il docente, scheda revisione. Stampare in A4.</p></div>
+  <div id="printpages"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole dell’accessibilità</h2></div>
+  <h2 class="print-only pbreak">Le parole dell’accessibilità</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Progetta per tutti · dati e modello del collaudo (MC-DIG-3-04).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto da bilanciamento.js:
+   i testi e i numeri si cambiano qui.
+   ATTENZIONE: è un MODELLO A REGOLE, non una verifica di conformità. I principi sono quelli generali
+   delle linee guida per l'accessibilità dei contenuti web (WCAG): percepibile, utilizzabile, comprensibile,
+   robusto. Il gioco non cita criteri numerati. Le «ore di lavoro» sono numeri relativi per confrontare
+   le scelte, non stime di un progetto vero. */
+const CFG = {
+  collaudi: 3,      // collaudi per ogni commessa: primo progetto e due revisioni
+  primoColpo: 2,    // commesse approvate al primo collaudo per la seconda stella
+  passoMs: 520      // durata di un passo nell'animazione del collaudo (solo grafica)
+};
+
+/* I quattro principi dell'accessibilità (WCAG, come idee generali) */
+const PRINCIPI = {
+  P: {n: 'Percepibile', d: 'l’informazione arriva a chi non vede bene, non vede, non sente o non distingue i colori'},
+  U: {n: 'Utilizzabile', d: 'i comandi si usano anche con la sola tastiera, con una mano, senza fretta'},
+  C: {n: 'Comprensibile', d: 'parole chiare, istruzioni e nomi dei campi che si capiscono'},
+  R: {n: 'Robusto', d: 'funziona con gli strumenti di chi la usa, come il lettore di schermo'}
+};
+
+/* Elementi di progetto: costano ore di lavoro. */
+const ELEM = {
+  contrasto: {n: 'Contrasto alto', costo: 1, pr: 'P', d: 'Scritte scure su fondo chiaro (o il contrario), mai grigio chiaro su bianco.'},
+  grande:    {n: 'Testo grande e ingrandibile', costo: 1, pr: 'P', d: 'Scritte di dimensione normale, che si possono ingrandire senza rompere la pagina.'},
+  alt:       {n: 'Testo alternativo alle immagini', costo: 2, pr: 'P', d: 'Ogni immagine che dà un’informazione ha una descrizione che il lettore di schermo legge.'},
+  etichette: {n: 'Etichette dei campi', costo: 1, pr: 'R', d: 'Ogni campo ha il suo nome scritto sopra e collegato, non solo una scritta grigia dentro che sparisce.'},
+  tastiera:  {n: 'Tastiera e focus visibile', costo: 2, pr: 'U', d: 'Tutto si usa con Tab e Invio, in un ordine logico, e si vede sempre dove sei.'},
+  sottotitoli:{n: 'Sottotitoli e trascrizione', costo: 3, pr: 'P', d: 'Quello che si dice a voce compare anche scritto.'},
+  semplice:  {n: 'Linguaggio semplice', costo: 2, pr: 'C', d: 'Frasi brevi, parole di tutti i giorni, un’istruzione alla volta.'},
+  colori:    {n: 'Non solo colore', costo: 1, pr: 'P', d: 'Accanto al colore c’è sempre una parola o un simbolo.'},
+  pulsanti:  {n: 'Pulsanti grandi e distanziati', costo: 2, pr: 'U', d: 'Pulsanti larghi almeno quanto un polpastrello, non attaccati tra loro.'},
+  tempo:     {n: 'Tempi non obbligati', costo: 1, pr: 'U', d: 'Niente tempo che scade, oppure si può chiedere più tempo.'}
+};
+const ORDINE_ELEM = ['contrasto', 'grande', 'colori', 'alt', 'etichette', 'tastiera', 'pulsanti', 'tempo', 'semplice', 'sottotitoli'];
+
+/* Barriere che un'interfaccia può avere (si vedono nel modello della schermata) */
+const FEAT = {
+  contr:  {n: 'scritte grigio chiaro'},
+  testo:  {n: 'scritte piccole'},
+  img:    {n: 'un’immagine che porta un’informazione, senza descrizione'},
+  col:    {n: 'un’informazione data solo dal colore'},
+  campi:  {n: 'campi senza nome (solo una scritta grigia dentro)'},
+  cmd:    {n: 'comandi che funzionano solo con il mouse'},
+  mini:   {n: 'pulsanti piccoli e attaccati'},
+  audio:  {n: 'un avviso solo a voce'},
+  parole: {n: 'frasi lunghe e parole difficili'},
+  tempo:  {n: 'un tempo che scade'}
+};
+/* quale elemento toglie ciascuna barriera */
+const RIMEDIO = {contr: 'contrasto', testo: 'grande', img: 'alt', col: 'colori', campi: 'etichette', cmd: 'tastiera',
+  mini: 'pulsanti', audio: 'sottotitoli', parole: 'semplice', tempo: 'tempo'};
+
+/* Carte limitazione: chi collauda. tipo 'persona' = una disabilità o una condizione; 'situazione' = capita a tutti.
+   blocca: per ogni barriera che ferma questa persona, il principio (o i principi) che non è rispettato e il perché. */
+const LIM = {
+  vista: {carta: 'Vista ridotta', chi: 'Lucia', tipo: 'persona', ico: 'occhio',
+    d: 'Vede poco anche con gli occhiali: legge da vicino e ingrandisce lo schermo.',
+    classe: 'Occhiali di plastica coperti da nastro adesivo trasparente.',
+    blocca: {contr: {pr: ['P'], p: 'le scritte grigio chiaro su bianco per lei spariscono'},
+             testo: {pr: ['P'], p: 'le scritte piccole non riesce a leggerle'}}},
+  dalton: {carta: 'Daltonismo', chi: 'Matteo', tipo: 'persona', ico: 'colori',
+    d: 'Non distingue il rosso dal verde: per lui sono quasi lo stesso colore.',
+    classe: 'Guarda la scheda in bianco e nero (fotocopia senza colori).',
+    blocca: {col: {pr: ['P'], p: 'il pallino rosso e quello verde per lui sono uguali'}}},
+  tastiera: {carta: 'Solo tastiera', chi: 'Giulia', tipo: 'persona', ico: 'tastiera',
+    d: 'Per un tremore alle mani non usa il mouse: si sposta con Tab e conferma con Invio.',
+    classe: 'Niente dito né mouse: dice ad alta voce «Tab» e «Invio», e chi gestisce il prototipo sposta il segno.',
+    blocca: {cmd: {pr: ['U'], p: 'con Tab non arriva al comando, o non vede dove si trova'}}},
+  lettore: {carta: 'Lettore di schermo', chi: 'Samir', tipo: 'persona', ico: 'lettore',
+    d: 'Non vede: un programma gli legge ad alta voce lo schermo e lui si muove con la tastiera.',
+    classe: 'Occhi chiusi: un compagno legge solo ciò che è scritto o descritto, mai ciò che si vede.',
+    blocca: {img: {pr: ['P'], p: 'il lettore di schermo dice solo «immagine»: l’informazione è dentro il disegno'},
+             col: {pr: ['P'], p: 'il colore non si sente: il lettore non dice «rosso» o «verde»'},
+             campi: {pr: ['R', 'C'], p: 'il lettore dice «campo di testo» senza nome: non sa che cosa scrivere'},
+             cmd: {pr: ['U'], p: 'si muove con la tastiera, ma il comando funziona solo con il mouse'}}},
+  sordo: {carta: 'Niente audio', chi: 'Ada', tipo: 'persona', ico: 'orecchio',
+    d: 'È sorda: legge, ma non sente gli avvisi a voce.',
+    classe: 'Tappi o cuffie: l’avviso a voce non lo sente.',
+    blocca: {audio: {pr: ['P'], p: 'l’avviso è solo a voce: lei non lo sente'}}},
+  mano: {carta: 'Mano occupata', chi: 'Paolo', tipo: 'persona', ico: 'mano',
+    d: 'Ha un braccio ingessato: usa una mano sola, con il pollice, e va piano.',
+    classe: 'Una mano dietro la schiena; tocca solo con un pollice.',
+    blocca: {mini: {pr: ['U'], p: 'con il pollice tocca due pulsanti piccoli alla volta'},
+             tempo: {pr: ['U'], p: 'con una mano sola è lento e il tempo scade'}}},
+  poca: {carta: 'Poca dimestichezza', chi: 'nonna Rosa', tipo: 'persona', ico: 'dubbio',
+    d: 'Usa il telefono da poco: ha bisogno di capire ogni passo e di non avere fretta.',
+    classe: 'Chiede «che cosa devo fare adesso?» a ogni passo e non indovina mai.',
+    blocca: {parole: {pr: ['C'], p: 'le frasi lunghe e le parole tecniche non le capisce'},
+             campi: {pr: ['C'], p: 'quando scrive, la scritta grigia sparisce e non ricorda che cosa va nel campo'},
+             tempo: {pr: ['U'], p: 'il tempo scade mentre cerca di capire'}}},
+  lingua: {carta: 'Italiano non madre', chi: 'Mei', tipo: 'persona', ico: 'lingua',
+    d: 'È in Italia da un anno: legge l’italiano semplice, fatica con le frasi difficili e con l’italiano parlato veloce.',
+    classe: 'Può leggere solo le parole che stanno in un elenco di 300 parole comuni (o usare un dizionario).',
+    blocca: {parole: {pr: ['C'], p: 'le parole difficili e le frasi lunghe non le capisce'},
+             audio: {pr: ['C', 'P'], p: 'l’italiano parlato veloce non lo segue; scritto lo capirebbe con calma'}}},
+  /* situazioni: capitano a tutti (effetto marciapiede) */
+  occhiali: {carta: 'Senza occhiali', chi: 'il cuoco Franco', tipo: 'situazione', ico: 'occhio',
+    d: 'Ha dimenticato gli occhiali da lettura in macchina.',
+    classe: 'Legge tenendo il foglio a un braccio di distanza.',
+    blocca: {testo: {pr: ['P'], p: 'senza occhiali le scritte piccole non le legge'}}},
+  sole: {carta: 'Sole sullo schermo', chi: 'Tommaso', tipo: 'situazione', ico: 'sole',
+    d: 'È all’aperto: il sole batte sullo schermo.',
+    classe: 'Legge la scheda sotto una lampada forte puntata sul foglio.',
+    blocca: {contr: {pr: ['P'], p: 'con il riflesso del sole il grigio chiaro sparisce'}}},
+  rumore: {carta: 'Stazione rumorosa', chi: 'Irene', tipo: 'situazione', ico: 'orecchio',
+    d: 'Passa un treno merci: non si sente niente.',
+    classe: 'L’avviso viene letto mentre tutti battono le mani.',
+    blocca: {audio: {pr: ['P'], p: 'con il rumore l’avviso a voce non si sente'}}},
+  valigia: {carta: 'Valigia in mano', chi: 'Karim', tipo: 'situazione', ico: 'mano',
+    d: 'Ha una valigia in una mano e il telefono nell’altra.',
+    classe: 'Tiene uno zaino con una mano e tocca con l’altra.',
+    blocca: {mini: {pr: ['U'], p: 'con una mano sola tocca il pulsante sbagliato'}}}
+};
+
+/* Le commesse. passi: i passi del compito, con le barriere che ciascuno contiene nella versione di partenza.
+   collaudatori: le carte scoperte. sorpresa: carte tra cui si pesca un collaudatore in più (si sa solo al collaudo). */
+const COMMESSE = [
+  {id: 'biblio', nome: 'La pagina della biblioteca', breve: 'Biblioteca', device: 'pc', budget: 9,
+    storia: 'La biblioteca della scuola vuole una pagina web per prenotare i libri dal computer di classe. Il compito: aprire il catalogo, trovare un libro, vedere se è libero, scrivere nome e classe e prenotarlo.',
+    compito: 'prenotare il libro «Il mistero del faro»',
+    passi: [
+      {n: 'Apri il catalogo', feat: ['cmd', 'contr']},
+      {n: 'Trova il libro e guarda se è libero', feat: ['img', 'col', 'testo']},
+      {n: 'Scrivi nome e classe', feat: ['campi']},
+      {n: 'Premi «Prenota»', feat: ['cmd']}
+    ],
+    collaudatori: ['vista', 'dalton', 'tastiera', 'lettore'], sorpresa: null,
+    alt: 'Copertina del libro «Il mistero del faro»',
+    testi: {}},
+  {id: 'mensa', nome: 'L’app della mensa', breve: 'Mensa', device: 'phone', budget: 10,
+    storia: 'Il Comune fa un’app per scegliere il pranzo della mensa scolastica e segnalare le allergie. La useranno genitori, nonni e ragazzi, spesso di corsa e con il telefono in una mano.',
+    compito: 'scegliere il pranzo di domani e segnalare un’allergia',
+    passi: [
+      {n: 'Entra con il codice', feat: ['contr', 'mini', 'tempo']},
+      {n: 'Scegli il piatto', feat: ['img', 'col', 'mini']},
+      {n: 'Segnala l’allergia', feat: ['testo', 'campi', 'parole']},
+      {n: 'Leggi la conferma', feat: ['parole']}
+    ],
+    collaudatori: ['mano', 'poca', 'dalton', 'lingua'], sorpresa: ['lettore', 'occhiali', 'valigia'],
+    alt: 'Piatto di pasta al pomodoro; piatto di cotoletta con patate',
+    testi: {
+      difficile: 'Ai sensi del regolamento del servizio di ristorazione, l’utente è tenuto a dichiarare eventuali intolleranze o allergie alimentari.',
+      semplice: 'Hai un’allergia? Scrivila qui.',
+      confD: 'La Sua richiesta è stata acquisita dal sistema e verrà processata entro i termini previsti.',
+      confS: 'Fatto! Domani mangi: pasta al pomodoro, senza glutine.'
+    }},
+  {id: 'totem', nome: 'Il totem in stazione', breve: 'Totem', device: 'totem', budget: 11,
+    storia: 'La stazione cambia la biglietteria automatica: uno schermo tattile per comprare il biglietto del treno regionale, con gli avvisi dei treni. Ci passano migliaia di persone al giorno, di ogni età e lingua.',
+    compito: 'comprare il biglietto per Pisa e capire da quale binario parte il treno',
+    passi: [
+      {n: 'Scegli la destinazione', feat: ['img', 'mini', 'contr', 'testo']},
+      {n: 'Paga', feat: ['tempo', 'parole']},
+      {n: 'Ascolta l’avviso del binario', feat: ['audio']},
+      {n: 'Ritira il biglietto', feat: ['col']}
+    ],
+    collaudatori: ['sordo', 'mano', 'vista', 'lingua'], sorpresa: ['rumore', 'sole', 'dalton'],
+    alt: 'Mappa delle linee regionali con le stazioni',
+    testi: {
+      difficile: 'Inserire il titolo di pagamento nell’apposito alloggiamento entro il tempo indicato.',
+      semplice: 'Paga con la carta qui sotto. Non c’è fretta.'
+    }}
+];
+
+/* Aiuto che si ritira: dopo AIUTO_SOGLIA collaudi non approvati per la stessa barriera rimasta,
+   un suggerimento sul concetto; dal successivo, uno più esplicito. Sparisce al primo collaudo approvato. */
+const AIUTO_SOGLIA = 2;
+const AIUTI = {
+  contrasto: ['Chi vede poco, o ha il sole sullo schermo, ha bisogno che le scritte si stacchino bene dallo sfondo.', 'Guarda le scritte grigie nella schermata: l’elemento «Contrasto alto» le rende scure.'],
+  grande: ['Le scritte piccole sono una barriera per chi vede poco e per chi non ha gli occhiali.', 'Cerca le scritte minuscole nella schermata: serve «Testo grande e ingrandibile».'],
+  alt: ['Un lettore di schermo legge solo il testo: un’informazione dentro un disegno per lui non esiste.', 'Aggiungi «Testo alternativo alle immagini»: la descrizione viene letta al posto del disegno.'],
+  etichette: ['Un campo senza nome è un buco: chi non vede non sa cosa scrivere, chi è insicuro se lo dimentica.', 'Aggiungi «Etichette dei campi»: il nome del campo resta scritto sopra e il lettore di schermo lo legge.'],
+  tastiera: ['Chi non usa il mouse si muove con Tab: ogni comando deve essere raggiungibile, e si deve vedere dove si è.', 'Aggiungi «Tastiera e focus visibile»: serve a chi usa solo la tastiera e anche a chi usa il lettore di schermo.'],
+  sottotitoli: ['Un avviso solo a voce esclude chi non sente, chi è nel rumore e chi capisce meglio l’italiano scritto.', 'Aggiungi «Sottotitoli e trascrizione»: costa tante ore, ma qui serve a più persone.'],
+  semplice: ['Frasi lunghe e parole da ufficio fermano chi è insicuro e chi sta imparando l’italiano.', 'Aggiungi «Linguaggio semplice»: un’istruzione per frase, parole di tutti i giorni.'],
+  colori: ['Il colore da solo non basta: non lo distingue chi è daltonico e non lo sente il lettore di schermo.', 'Aggiungi «Non solo colore»: accanto al pallino una parola o un simbolo.'],
+  pulsanti: ['Con il pollice, con una mano sola, i pulsanti piccoli e attaccati fanno sbagliare.', 'Aggiungi «Pulsanti grandi e distanziati».'],
+  tempo: ['Un tempo che scade mette in difficoltà chi va piano: chi usa una mano sola, chi deve capire ogni passo.', 'Aggiungi «Tempi non obbligati»: niente timer, o un pulsante per avere più tempo.']
+};
+
+/* ===== modello ===== */
+function progettoVuoto(){ return {el: {}}; }
+function scelti(p){ return ORDINE_ELEM.filter(k => p.el[k]); }
+function costo(C, p){ return scelti(p).reduce((s, k) => s + ELEM[k].costo, 0); }
+function vincoli(C, p){
+  const c = costo(C, p);
+  if (c > C.budget) return `Hai scelto ${c} ore di lavoro: il budget è ${C.budget}. Togli qualcosa.`;
+  return '';
+}
+/* barriere presenti nella versione di partenza della commessa */
+function barriereDi(C){ const s = new Set(); C.passi.forEach(x => x.feat.forEach(f => s.add(f))); return [...s]; }
+/* un collaudatore prova a fare il compito: si ferma al primo passo con una barriera che lo blocca e non è stata tolta */
+function prova(C, p, lim){
+  const L = LIM[lim];
+  for (let i = 0; i < C.passi.length; i++){
+    for (const f of C.passi[i].feat){
+      const b = L.blocca[f];
+      if (b && !p.el[RIMEDIO[f]]) return {lim, passati: i, blocco: {passo: i, feat: f, el: RIMEDIO[f], pr: b.pr, perche: b.p}};
+    }
+  }
+  return {lim, passati: C.passi.length, blocco: null};
+}
+function cast(C, sorpresa){ return C.collaudatori.concat(C.sorpresa && sorpresa ? [sorpresa] : []); }
+function collaudo(C, p, sorpresa){
+  const T = cast(C, sorpresa).map(l => prova(C, p, l));
+  const completi = T.filter(t => !t.blocco).length;
+  const passi = T.reduce((s, t) => s + t.passati, 0);
+  const punti = Math.round(100 * passi / (T.length * C.passi.length));
+  const sorp = C.sorpresa && sorpresa ? T[T.length - 1] : null;
+  // pronto per chiunque: passerebbero anche tutte le altre carte a sorpresa possibili
+  const mazzo = C.sorpresa ? C.sorpresa.map(l => prova(C, p, l)) : [];
+  return {ok: completi === T.length, completi, tot: T.length, punti, tester: T, sorpresa: sorp, mazzo,
+          mazzoOk: mazzo.every(t => !t.blocco), costo: costo(C, p)};
+}
+/* elementi scelti che non tolgono nessuna barriera di questa interfaccia */
+function inutili(C, p){ const B = barriereDi(C).map(f => RIMEDIO[f]); return scelti(p).filter(k => !B.includes(k)); }
+/* barriere tolte che nessun collaudatore (scoperto o possibile) avrebbe incontrato: utili nella realtà, ma qui non provate */
+/* effetto marciapiede: per ogni elemento scelto, tutte le carte (anche fuori dalla commessa) che toglie dai guai in questa interfaccia */
+function marciapiede(C, p){
+  const B = barriereDi(C);
+  return scelti(p).map(k => {
+    const fs = B.filter(f => RIMEDIO[f] === k);
+    const chi = Object.keys(LIM).filter(l => fs.some(f => LIM[l].blocca[f]));
+    return {el: k, chi};
+  }).filter(x => x.chi.length);
+}
+/* la barriera che ha fermato più collaudatori (per l'aiuto) */
+function tipoErrore(C, p, r){
+  if (r.ok) return null;
+  const n = {}; r.tester.forEach(t => { if (t.blocco) n[t.blocco.el] = (n[t.blocco.el] || 0) + 1; });
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+}
+/* dopo una revisione: l'ipotesi è confermata se il collaudatore scelto ora supera il passo dove si era bloccato
+   e il principio indicato è quello della barriera che lo fermava */
+function verificaIpotesi(C, pPrima, pDopo, rev, sorpresa){
+  const a = prova(C, pPrima, rev.lim), b = prova(C, pDopo, rev.lim);
+  if (!a.blocco) return {stato: 'nessuno', a, b};
+  const superato = !b.blocco || b.blocco.passo > a.blocco.passo || (b.blocco.passo === a.blocco.passo && b.blocco.feat !== a.blocco.feat);
+  const principio = a.blocco.pr.includes(rev.pr);
+  return {stato: superato && principio ? 'confermata' : superato ? 'principio' : 'smentita', superato, principio, a, b};
+}
+/* Stelle della partita */
+function stelle(esiti){ // esiti: [{coll:[res...]}] nell'ordine delle commesse
+  const ult = esiti.map(e => e.coll[e.coll.length - 1]);
+  const s1 = ult.every(r => r && r.ok);
+  const primo = esiti.filter(e => e.coll[0] && e.coll[0].ok).length;
+  const s2 = primo >= CFG.primoColpo;
+  // terza stella: nelle commesse con il mazzo a sorpresa, il progetto finale approvato fa passare TUTTE le carte possibili
+  const conM = ult.filter((r, i) => COMMESSE[i].sorpresa);
+  const sorpOk = conM.filter(r => r && r.ok && r.mazzoOk).length;
+  const s3 = conM.length > 0 && sorpOk === conM.length;
+  return {s1, s2, s3, primo, sorpOk, sorpTot: conM.length, n: (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0)};
+}
+
+if (typeof module !== 'undefined') module.exports = {CFG, PRINCIPI, ELEM, ORDINE_ELEM, FEAT, RIMEDIO, LIM, COMMESSE, AIUTI, AIUTO_SOGLIA,
+  progettoVuoto, scelti, costo, vincoli, barriereDi, prova, cast, collaudo, inutili, marciapiede, tipoErrore, verificaIpotesi, stelle};
+
+</script>
+<script>
+{
+const SAVE='progetta-per-tutti-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RIDUCI=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const nomeL=l=>cap(LIM[l].chi);
+
+function nuovaCom(C){return {p:progettoVuoto(),coll:[],rev:null,revDraft:null,locked:false,consegnato:false,
+  sorpresa:C.sorpresa?C.sorpresa[Math.floor(Math.random()*C.sorpresa.length)]:null};}
+function nuovo(){return {fase:'intro',c:0,com:COMMESSE.map(nuovaCom),guida:0,panni:null,aiuto:{tipo:null,n:{}}};}
+let S=nuovo(),started=false,anim=null;
+const app=document.getElementById('app');
+const C=()=>COMMESSE[S.c],U=()=>S.com[S.c];
+function esito(i,k){const u=S.com[i],c=u.coll[k];if(!c)return null;return collaudo(COMMESSE[i],c.p,u.sorpresa);}
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.com&&d.fase==='commessa'?d:null;}catch(e){return null;}}
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||S.fase!=='commessa'){el.innerHTML='';return}
+  const u=U(),c=C();
+  el.innerHTML=`<div>Commessa<b>${S.c+1} / ${COMMESSE.length}</b></div><div>Ore<b>${costo(c,u.p)} / ${c.budget}</b></div><div>Collaudi<b>${u.coll.length} / ${CFG.collaudi}</b></div>`;
+}
+function render(){stats();salva();
+  if(anim){clearInterval(anim.iv);anim=null;}
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='commessa')return renderCommessa();
+  if(S.fase==='fine')return renderFine();
+}
+
+/* ===== icone delle carte (disegnate a mano) ===== */
+function icona(ico,col){
+  col=col||'currentColor';
+  const g={
+   occhio:`<path d="M3 16c4-7 9-9 13-9s9 2 13 9c-4 7-9 9-13 9s-9-2-13-9z" fill="none" stroke="${col}" stroke-width="2.4"/><circle cx="16" cy="16" r="4.5" fill="${col}"/>`,
+   colori:`<circle cx="11" cy="16" r="7" fill="#c0392b"/><circle cx="21" cy="16" r="7" fill="#2fae5d" opacity=".85"/><path d="M16 4v24" stroke="${col}" stroke-width="2.2"/>`,
+   tastiera:`<rect x="3" y="9" width="26" height="15" rx="3" fill="none" stroke="${col}" stroke-width="2.2"/><path d="M7 14h2M11 14h2M15 14h2M19 14h2M23 14h2M9 19h14" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`,
+   lettore:`<path d="M6 19v-3a10 10 0 0 1 20 0v3" fill="none" stroke="${col}" stroke-width="2.4"/><rect x="4" y="18" width="6" height="9" rx="2" fill="${col}"/><rect x="22" y="18" width="6" height="9" rx="2" fill="${col}"/>`,
+   orecchio:`<path d="M10 13a7 7 0 0 1 14 0c0 5-5 6-5 10a4 4 0 0 1-7 2" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/><path d="M5 27L27 5" stroke="${col}" stroke-width="2.4"/>`,
+   mano:`<path d="M10 27v-9l-3-4a2 2 0 0 1 3-2l3 3V6a2 2 0 0 1 4 0v8V4a2 2 0 0 1 4 0v10V6a2 2 0 0 1 4 0v13c0 5-3 8-8 8z" fill="none" stroke="${col}" stroke-width="2.1" stroke-linejoin="round"/>`,
+   dubbio:`<circle cx="16" cy="16" r="12" fill="none" stroke="${col}" stroke-width="2.4"/><path d="M12 12.5a4 4 0 1 1 5.5 3.7c-1 .5-1.5 1.3-1.5 2.5" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="23" r="1.6" fill="${col}"/>`,
+   lingua:`<path d="M4 7h18v12H12l-5 4v-4H4z" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/><text x="13" y="16.5" text-anchor="middle" font-size="9" font-weight="800" fill="${col}">Aa</text><path d="M24 12h4v11h-3v3l-4-3h-7" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`,
+   sole:`<circle cx="16" cy="16" r="6" fill="#f2b300"/>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M16 3v4" stroke="#f2b300" stroke-width="2.4" stroke-linecap="round" transform="rotate(${a} 16 16)"/>`).join('')}`
+  }[ico]||'';
+  return `<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">${g}</svg>`;
+}
+
+/* ===== intro ===== */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIG-3-04 · classe terza · sandbox di progetto</div>
+   <h2>Progetta, poi fai provare a chi è diverso da te</h2>
+   <p>Il tuo studio riceve tre commesse: la pagina web della biblioteca, l’app della mensa, il totem dei biglietti in stazione. Le schermate di partenza hanno delle barriere. Tu scegli che cosa migliorare; poi arrivano i collaudatori, ognuno con una carta limitazione, e provano a fare il compito.</p>
+   <ol class="regole">
+    <li><b>Cerca le barriere</b> nella schermata, passo per passo: scritte chiare o piccole, colori, immagini, campi senza nome, comandi solo con il mouse, avvisi solo a voce, parole difficili, tempo che scade.</li>
+    <li><b>Scegli gli elementi di progetto</b> con le ore che hai. Ogni elemento toglie un tipo di barriera. Le ore non bastano per tutto: pensa a chi userà l’interfaccia.</li>
+    <li><b>Collaudo:</b> ogni collaudatore prova il compito e si ferma dove trova una barriera. Vedi dove e perché.</li>
+    <li><b>Revisione:</b> prima di correggere scrivi chi si è bloccato e quale principio mancava (percepibile, utilizzabile, comprensibile, robusto). Hai ${CFG.collaudi} collaudi per commessa.</li>
+    <li><b>Tre stelle:</b> nessuno resta fuori; almeno ${CFG.primoColpo} interfacce approvate al primo collaudo; pronte anche per i collaudatori a sorpresa.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Apri la prima commessa</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(COMMESSE[sv.c].nome)}</button>`:''}</div>
+   <div class="muted">Si gioca con mouse, tocco o tastiera (Tab e Invio). Nessun tempo limite. «A+» in alto ingrandisce il testo. Le carte sono un modello: le persone vere sono tutte diverse.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='commessa';started=true;render();window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+}
+function heroSvg(){
+  // un marciapiede ribassato: carrozzina, passeggino, valigia e bici salgono dalla rampa; dietro un totem con i sottotitoli
+  return `<svg viewBox="0 0 480 400" role="img" aria-label="Un marciapiede con la rampa ribassata: la usano una persona in carrozzina, un genitore con il passeggino, un viaggiatore con la valigia e un ragazzo con la bici. Dietro, un totem con lo schermo che mostra i sottotitoli.">
+  <rect width="480" height="400" fill="light-dark(#e9e6f7,#1d1e3d)"/>
+  <circle cx="410" cy="62" r="28" fill="var(--sun)"/>
+  <rect x="0" y="300" width="480" height="100" fill="var(--road)"/>
+  ${[30,110,190,270,350,430].map(x=>`<rect x="${x}" y="356" width="44" height="8" rx="3" fill="light-dark(#fff,#c9ccd8)" opacity=".8"/>`).join('')}
+  <path d="M0 240 H150 L230 300 H0 Z" fill="var(--kerb)"/><path d="M300 300 L360 240 H480 V300 Z" fill="var(--kerb)"/>
+  <rect x="0" y="232" width="152" height="10" fill="light-dark(#a7aabb,#6f7290)"/><rect x="358" y="232" width="122" height="10" fill="light-dark(#a7aabb,#6f7290)"/>
+  <path d="M150 240 L230 300 H300 L360 240" fill="none" stroke="var(--sun)" stroke-width="6"/>
+  ${[0,1,2,3,4,5,6].map(i=>`<circle cx="${236+i*10}" cy="292" r="2.6" fill="var(--sun)"/>`).join('')}
+  <!-- totem -->
+  <rect x="60" y="78" width="74" height="156" rx="8" fill="#3c4f63"/><rect x="68" y="88" width="58" height="72" rx="4" fill="#fff"/>
+  <rect x="72" y="94" width="50" height="34" rx="3" fill="#1d2333"/><rect x="74" y="118" width="46" height="8" rx="2" fill="#000" opacity=".75"/>
+  <text x="97" y="124.5" text-anchor="middle" font-size="6.5" fill="#fff" font-weight="800">binario 4</text>
+  <rect x="72" y="134" width="22" height="10" rx="2" fill="#0b6e66"/><rect x="100" y="134" width="22" height="10" rx="2" fill="#0b6e66"/>
+  <rect x="80" y="172" width="34" height="6" rx="2" fill="#2fae5d"/>
+  <!-- carrozzina -->
+  <g transform="translate(182 226)"><circle cx="0" cy="56" r="20" fill="none" stroke="var(--ink)" stroke-width="5"/><circle cx="34" cy="70" r="6" fill="var(--ink)"/>
+   <path d="M-6 52 H30 L34 66" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M-4 52 V20" stroke="var(--ink)" stroke-width="5"/>
+   <circle cx="8" cy="0" r="10" fill="#c98b5e"/><path d="M0 14 h18 v26 h-18z" fill="var(--acc)"/><path d="M18 34 h16 v18" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round"/></g>
+  <!-- passeggino -->
+  <g transform="translate(260 220)"><circle cx="14" cy="0" r="10" fill="#8a5a3c"/><path d="M8 12 h12 l2 34 h-16z" fill="var(--viol)"/><path d="M10 46 l-4 32 M18 46 l6 32" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+   <path d="M20 22 L40 38" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M40 38 h40 a20 20 0 0 1 -40 0z" fill="#e06c75"/><circle cx="48" cy="78" r="7" fill="none" stroke="var(--ink)" stroke-width="4"/><circle cx="74" cy="78" r="7" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M48 58 L48 72 M74 58 L74 72" stroke="var(--ink)" stroke-width="3"/></g>
+  <!-- valigia -->
+  <g transform="translate(372 166)"><circle cx="20" cy="0" r="10" fill="#e8c39e"/><path d="M12 12 h16 l2 36 h-20z" fill="#f2994a"/><path d="M14 48 l-2 26 M26 48 l3 26" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+   <path d="M30 20 L50 34" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><rect x="44" y="34" width="26" height="36" rx="4" fill="var(--steel,#2f5f96)"/><circle cx="50" cy="72" r="3.5" fill="var(--ink)"/><circle cx="64" cy="72" r="3.5" fill="var(--ink)"/></g>
+  <!-- bici -->
+  <g transform="translate(404 270)"><circle cx="0" cy="18" r="14" fill="none" stroke="var(--ink)" stroke-width="4"/><circle cx="46" cy="18" r="14" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M0 18 L16 -4 H38 L46 18 M16 -4 L26 18 L38 -4" fill="none" stroke="var(--acc)" stroke-width="4"/></g>
+  <text x="240" y="40" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="var(--ink)">Pensata per pochi,</text>
+  <text x="240" y="68" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="var(--acc)">serve a tutti</text>
+  </svg>`;
+}
+
+/* ===== la schermata di partenza e quella progettata ===== */
+function has(p,k){return !!(p&&p.el[k]);}
+function stepHtml(i,inner,blk){
+  const who=blk&&blk.length?`<span class="who">✋ si ferma qui: ${blk.map(nomeL).join(', ')}</span>`:'';
+  return `<div class="st${who?' blk':''}" data-step="${i}"><span class="num">${i+1}</span>${inner}${who}</div>`;
+}
+function bookSvg(){return `<svg viewBox="0 0 72 96" width="72" height="96" aria-hidden="true"><rect width="72" height="96" rx="4" fill="#23255e"/><circle cx="54" cy="18" r="8" fill="#ffd23f"/><path d="M30 92 L34 40 h8 l4 52z" fill="#f4f4f4"/><path d="M33 52 h10 M32 64 h12 M31 76 h14" stroke="#c0392b" stroke-width="4"/><path d="M38 40 L8 30 M38 40 L66 34" stroke="#ffd23f" stroke-width="2" opacity=".8"/><text x="36" y="12" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">IL MISTERO</text><text x="20" y="24" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">DEL FARO</text></svg>`;}
+function plateSvg(k){return `<svg viewBox="0 0 90 56" width="100%" height="52" aria-hidden="true"><ellipse cx="45" cy="30" rx="40" ry="22" fill="#eef0f5" stroke="#c9ccd8" stroke-width="2"/><ellipse cx="45" cy="30" rx="27" ry="14" fill="#fff"/>${k?'<path d="M28 30 q10 -12 34 -4 q-6 12 -30 10z" fill="#d9a35b"/><circle cx="58" cy="34" r="4" fill="#f2d16b"/><circle cx="52" cy="38" r="3.5" fill="#f2d16b"/>':'<path d="M27 30 q18 -16 36 0 q-18 12 -36 0z" fill="#e8b65b"/><path d="M33 27 q12 -6 24 2" stroke="#c0392b" stroke-width="5" fill="none"/>'}</svg>`;}
+function mapSvg(){return `<svg viewBox="0 0 200 60" width="100%" height="56" aria-hidden="true"><rect width="200" height="60" fill="#f3f6fa"/><path d="M14 44 C60 40 80 14 120 18 S180 34 190 12" stroke="#0b6e66" stroke-width="4" fill="none"/><path d="M14 44 C70 50 120 50 186 50" stroke="#c0392b" stroke-width="4" fill="none"/>${[[14,44,'Firenze'],[70,32,'Empoli'],[120,18,'Lucca'],[186,50,'Pisa'],[190,12,'Viareggio']].map(([x,y,n])=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#22232b" stroke-width="2"/><text x="${x}" y="${y>30?y-7:y+12}" font-size="7" text-anchor="${x>170?'end':'middle'}" fill="#9a9aa6">${n}</text>`).join('')}</svg>`;}
+function mockup(c,p,o={}){
+  const blk=o.blk||{};const B=i=>blk[i]||[];
+  const cls=['dev',c.device];['contrasto','grande','pulsanti'].forEach(k=>{if(has(p,k))cls.push({contrasto:'ok-contr',grande:'ok-testo',pulsanti:'ok-mini'}[k]);});
+  const alt=t=>has(p,'alt')?`<span class="ann">alt: «${esc(t)}»</span>`:'';
+  let s='';
+  if(c.id==='biblio'){
+    s+=`<div class="bar"><i></i><i></i><i></i><span>biblioteca.scuola.esempio</span></div><div class="scr">`;
+    s+=stepHtml(0,`<div class="menu"><span class="logo">Biblioteca</span><span class="g">Home</span><span class="g${has(p,'tastiera')?' foc':''}">Catalogo ▾</span><span class="g">Orari</span></div>${has(p,'tastiera')?'<span class="drop">Cerca un libro</span> <span class="ann" style="border-color:#0b6e66;color:#0b6e66;background:#e6f4f2">Tab ⇥ ci arriva, il bordo mostra dove sei</span>':'<span class="g tiny">(il menu si apre passandoci sopra con il mouse)</span>'}`,B(0));
+    s+=stepHtml(1,`<div class="book">${bookSvg()}<div><div style="font-weight:800">Scheda del libro</div><div class="g tiny">Autrice: M. Rossi · 212 pagine · scaffale B3 · età 11+</div><div style="margin-top:4px">${has(p,'colori')?'<span class="dot" style="background:#2fae5d"></span> <b style="color:#145c33">✓ Disponibile</b>':'<span class="dot" style="background:#2fae5d"></span> <span class="dot" style="background:#c0392b;opacity:.25"></span>'}</div>${alt(c.alt)}</div></div>`,B(1));
+    s+=stepHtml(2,`<div class="fl">${['Nome e cognome','Classe'].map((n,k)=>`<div>${has(p,'etichette')?`<span class="lbl">${n}</span>`:''}<div class="fld">${has(p,'etichette')?'&nbsp;':(k?'Classe':'Nome')}</div></div>`).join('')}</div>`,B(2));
+    s+=stepHtml(3,`<span class="btn${has(p,'tastiera')?' foc':''}">Prenota</span>${has(p,'tastiera')?'':' <span class="g tiny">(non si raggiunge con Tab)</span>'}`,B(3));
+    s+=`</div>`;
+  }
+  if(c.id==='mensa'){
+    const T=c.testi;
+    s+=`<div class="scr">`;
+    s+=stepHtml(0,`<div style="font-family:'Baloo 2';font-weight:800;color:#23255e">Mensa scolastica</div><div class="g">Inserisci il codice della famiglia</div><div class="row" style="gap:10px;align-items:start"><div class="keys">${[1,2,3,4,5,6,7,8,9,'←',0,'OK'].map(k=>`<span>${k}</span>`).join('')}</div>${has(p,'tempo')?'<span class="calm">Prenditi il tempo che ti serve</span>':'<span class="timer">⏱ scade tra 0:30</span>'}</div>`,B(0));
+    s+=stepHtml(1,`<div class="dish">${[['Pasta al pomodoro',1,0],['Cotoletta e patate',0,1]].map(([n,gl,k])=>`<div>${plateSvg(k)}<div>${has(p,'colori')?(gl?'<span class="dot" style="background:#c0392b"></span> <b style="color:#8c1d16;font-size:12px">⚠ glutine</b>':'<span class="dot" style="background:#2fae5d"></span> <b style="color:#145c33;font-size:12px">✓ senza glutine</b>'):`<span class="dot" style="background:${gl?'#c0392b':'#2fae5d'}"></span>`} <span class="plus">${has(p,'pulsanti')?'Scegli':'+'}</span></div>${has(p,'alt')?`<span class="ann">alt: «${esc(n)}»</span>`:''}</div>`).join('')}</div>`,B(1));
+    s+=stepHtml(2,`<div class="legal g" style="color:${has(p,'contrasto')?'#3d3f4a':'#9a9aa6'}">${esc(has(p,'semplice')?T.semplice:T.difficile)}</div>${has(p,'etichette')?'<span class="lbl" style="margin-top:4px">Allergia o intolleranza</span>':''}<div class="fld" style="margin-top:3px">${has(p,'etichette')?'&nbsp;':'Intolleranze'}</div>`,B(2));
+    s+=stepHtml(3,`<div style="font-size:12.5px">${esc(has(p,'semplice')?T.confS:T.confD)}</div>`,B(3));
+    s+=`</div>`;
+  }
+  if(c.id==='totem'){
+    const T=c.testi;
+    s+=`<div class="scr">`;
+    s+=stepHtml(0,`<div>${mapSvg()}</div>${alt(c.alt)}<div class="g tiny" style="font-size:${has(p,'grande')?'14px':'10px'}">Digitare la destinazione</div><div class="keys" style="grid-template-columns:repeat(${has(p,'pulsanti')?5:9},${has(p,'pulsanti')?'38px':'16px'})">${'PISALUCCAE'.slice(0,has(p,'pulsanti')?5:9).split('').map(k=>`<span>${k}</span>`).join('')}</div>`,B(0));
+    s+=stepHtml(1,`<div style="font-size:12.5px">${esc(has(p,'semplice')?T.semplice:T.difficile)}</div>${has(p,'tempo')?'<span class="calm">Nessuna fretta</span>':'<span class="timer">⏱ 20 secondi</span>'}`,B(1));
+    s+=stepHtml(2,`<div class="video">🔊 avviso a voce: cambio binario${has(p,'sottotitoli')?'<span class="cc">Il regionale per Pisa parte dal binario 4.</span>':''}</div>`,B(2));
+    s+=stepHtml(3,`<div class="slots"><div><div class="slot red"></div><div class="slotl">${has(p,'colori')?'✗ resto':'&nbsp;'}</div></div><div><div class="slot on"></div><div class="slotl">${has(p,'colori')?'⬇ biglietto':'&nbsp;'}</div></div></div>`,B(3));
+    s+=`</div>`;
+  }
+  const f=o.filtro?` style="filter:${o.filtro}"`:'';
+  return `<div class="${cls.join(' ')}" aria-hidden="true">${s.replace('<div class="scr">',`<div class="scr"${f}>`)}</div>`;
+}
+/* descrizione a parole della schermata (per chi non vede il modello) */
+function descrivi(c,p){
+  return `<ol>${c.passi.map((x,i)=>`<li><b>${esc(x.n)}.</b> ${x.feat.map(f=>has(p,RIMEDIO[f])?`<span>${esc(DESC_OK[f])}</span>`:`<span>${esc(FEAT[f].n)}</span>`).join('; ')}.</li>`).join('')}</ol>`;
+}
+const DESC_OK={contr:'scritte scure ben leggibili',testo:'scritte di dimensione normale',img:'immagine con testo alternativo',col:'colore accompagnato da una parola',
+  campi:'campi con il nome scritto sopra',cmd:'comandi raggiungibili con Tab, focus visibile',mini:'pulsanti grandi e distanziati',audio:'avviso a voce con sottotitoli',parole:'frasi brevi e semplici',tempo:'nessun tempo che scade'};
+/* che cosa dice il lettore di schermo */
+function lettura(c,p){
+  const parla={contr:null,testo:null,mini:null,tempo:p=>has(p,'tempo')?null:'«Attenzione: tempo limitato»',parole:null,
+    img:p=>has(p,'alt')?`«Immagine: ${c.alt}»`:'«Immagine.» E basta.',col:p=>has(p,'colori')?'«Disponibile» / «contiene glutine»: la parola si sente':'Niente: il colore non si sente.',
+    campi:p=>has(p,'etichette')?'«Campo di testo: nome e cognome»':'«Campo di testo.» Senza nome.',cmd:p=>has(p,'tastiera')?'«Pulsante» o «menu»: ci arriva con Tab':'Niente: con Tab il comando non si raggiunge.',
+    audio:p=>has(p,'sottotitoli')?'L’avviso a voce, e anche il testo scritto':'L’avviso a voce (lui lo sente)'};
+  return c.passi.map((x,i)=>{const t=x.feat.map(f=>parla[f]&&parla[f](p)).filter(Boolean);return `<li><b>Passo ${i+1}</b>: ${t.length?t.map(esc).join(' · '):'legge le scritte del passo'}</li>`;}).join('');
+}
+const FILTRI={vista:'blur(1.8px)',occhiali:'blur(1.2px)',dalton:'url(#deut)',sole:'contrast(.42) brightness(1.45)'};
+
+/* ===== commessa ===== */
+function renderCommessa(){
+  const c=C(),u=U();
+  app.innerHTML=`<div class="steps" aria-label="Commesse">${COMMESSE.map((x,i)=>`<div class="${i<S.c?'done':i===S.c?'cur':''}">${i+1}. ${esc(x.breve)}${i<S.c?' ✓':''}</div>`).join('')}</div>
+  <div class="panel" style="margin-top:12px"><div class="kick">Commessa ${S.c+1} di ${COMMESSE.length}</div><h2 style="font-size:1.9rem">${esc(c.nome)}</h2><div>${esc(c.storia)}</div>
+   <div class="brief"><div>Il compito<b style="font-size:1rem;font-family:'Nunito Sans'">${esc(cap(c.compito))}</b></div><div>Budget<b>${c.budget} ore di lavoro</b></div><div>Collaudatori<b>${c.collaudatori.length}${c.sorpresa?' + 1 a sorpresa':''}</b></div><div>Collaudi<b>${CFG.collaudi} al massimo</b></div></div>
+   <details class="reg"><summary>Regole e principi</summary><ul style="margin:4px 0;font-size:.9rem">
+    <li>Ogni elemento di progetto toglie un tipo di barriera dalla schermata. Le ore non si superano.</li>
+    <li>Un collaudatore prova i passi in ordine e si ferma alla prima barriera che lo blocca. Le carte dicono come usa lo schermo.</li>
+    <li>Approvata: tutti i collaudatori arrivano in fondo al compito${c.sorpresa?', anche quello a sorpresa':''}.</li>
+    ${c.sorpresa?'<li>Collaudatore a sorpresa: uno delle tre carte coperte, pescato al primo collaudo. Per la terza stella il progetto finale deve far passare tutte e tre.</li>':''}
+    <li>I quattro principi: ${Object.values(PRINCIPI).map(x=>`<b>${x.n}</b>: ${esc(x.d)}`).join('; ')}.</li></ul></details>
+  </div>
+  <div id="guida" style="margin-top:12px"></div>
+  <div class="play" style="margin-top:12px">
+   <div style="display:grid;gap:12px">
+    <div class="stage" id="stage"></div>
+    <div class="row"><button class="b p" id="test">Collaudo</button><span class="muted" id="testnote" aria-live="polite"></span></div>
+    <div class="panel" id="lanesbox"></div>
+    <div class="panel" id="res" hidden></div>
+    <div id="hist"></div>
+   </div>
+   <div class="side" id="side"></div>
+  </div>`;
+  drawAll();
+}
+function drawAll(){drawStage();drawSide();drawTest();drawLanes();drawRes();drawHist();drawGuida();stats();salva();}
+const bloccato=()=>U().locked||U().consegnato||!!anim;
+function bloccatiPerPasso(r){const b={};if(!r)return b;r.tester.forEach(t=>{if(t.blocco)(b[t.blocco.passo]=b[t.blocco.passo]||[]).push(t.lim);});return b;}
+
+function drawStage(){
+  const st=app.querySelector('#stage');if(!st)return;const c=C(),u=U();
+  const last=u.coll.length&&!anim?esito(S.c,u.coll.length-1):null;
+  const same=last&&JSON.stringify(u.coll[u.coll.length-1].p)===JSON.stringify(u.p);
+  const pan=S.panni;const vis=cast(c,null).concat(c.sorpresa||[]);
+  st.innerHTML=`<div class="kick" style="justify-self:start">La schermata${u.coll.length?(same?' · dopo il collaudo':' · modificata, non ancora collaudata'):' · versione di partenza con le tue scelte'}</div>
+   ${mockup(c,u.p,{blk:same?bloccatiPerPasso(last):{},filtro:pan&&FILTRI[pan]})}
+   <details style="width:100%;max-width:560px"><summary style="cursor:pointer;font-weight:800">La schermata descritta a parole</summary>${descrivi(c,u.p)}</details>
+   <div style="justify-self:stretch;display:grid;gap:6px"><div class="kick">Mettiti nei panni di…</div>
+   <div class="panni" role="group" aria-label="Guarda la schermata come un collaudatore">${vis.map(l=>`<button class="chip" data-panni="${l}" aria-pressed="${pan===l}">${icona(LIM[l].ico)}${esc(LIM[l].carta)}</button>`).join('')}</div></div>
+   <div id="panniBox" aria-live="polite" style="width:100%;display:grid;justify-items:center">${pan?panniHtml(c,u.p,pan):''}</div>`;
+  st.querySelectorAll('[data-panni]').forEach(b=>b.onclick=()=>{S.panni=S.panni===b.dataset.panni?null:b.dataset.panni;if(S.c===0&&S.guida<2)S.guida=2;drawStage();drawGuida();const n=app.querySelector(`[data-panni="${b.dataset.panni}"]`);if(n)n.focus();});
+}
+function panniHtml(c,p,l){
+  const L=LIM[l];let extra='';
+  if(l==='lettore')extra=`<div class="sr-hint">Il lettore di schermo dice:</div><ol>${lettura(c,p)}</ol>`;
+  else if(FILTRI[l])extra=`<div class="muted">La schermata qui sopra ora è mostrata più o meno come la vede ${esc(L.chi)}.</div>`;
+  else if(l==='sordo'||l==='rumore')extra=`<div>🔇 ${esc(L.chi)} non sente niente di quello che si dice a voce.</div>`;
+  else extra=`<div class="muted">Guarda la schermata pensando a come la userebbe.</div>`;
+  return `<div class="readout"><b>${esc(cap(L.chi))} · ${esc(L.carta)}.</b> ${esc(L.d)}${extra}</div>`;
+}
+function cambiaEl(k){
+  if(bloccato()){nota(U().locked?'Prima scrivi la revisione: chi si è bloccato e perché.':'');return;}
+  const p=U().p;if(p.el[k])delete p.el[k];else p.el[k]=true;
+  if(S.c===0&&S.guida<3)S.guida=3;
+  drawAll();const b=app.querySelector(`[data-el="${k}"]`);if(b)b.focus({preventScroll:true});
+  nota(p.el[k]?`${ELEM[k].n}: aggiunto.`:`${ELEM[k].n}: tolto.`);
+}
+function nota(t){const n=app.querySelector('#testnote');if(n)n.textContent=t;}
+
+function cartaHtml(l,opt={}){
+  const L=LIM[l];
+  if(opt.dorso)return `<div class="tc dorso"><div class="k">A sorpresa · possibile</div><h4>${icona(L.ico)}${esc(L.carta)}</h4><div>${esc(L.d)}</div></div>`;
+  return `<div class="tc${L.tipo==='situazione'?' sit':''}"><div class="k">${L.tipo==='situazione'?'Situazione · capita a tutti':'Collaudatore'}</div><h4>${icona(L.ico)}${esc(cap(L.chi))}</h4><div><b>${esc(L.carta)}.</b> ${esc(L.d)}</div></div>`;
+}
+function drawSide(){
+  const el=app.querySelector('#side');if(!el)return;const c=C(),u=U(),p=u.p,dis=bloccato();
+  const cs=costo(c,p),over=cs>c.budget;
+  const sorpN=u.coll.length&&u.sorpresa?u.sorpresa:null;
+  el.innerHTML=`<div class="panel"><div class="kick">Elementi di progetto</div>
+   <div class="budget${over?' over':''}"><div class="row" style="justify-content:space-between"><b>Ore di lavoro</b><b>${cs} / ${c.budget}</b></div><div class="bar"><i style="width:${Math.min(100,cs/c.budget*100)}%"></i></div>${over?`<div style="color:var(--bad);font-weight:800">Sei ${cs-c.budget} ${cs-c.budget===1?'ora':'ore'} oltre il budget.</div>`:`<div class="muted">Restano ${c.budget-cs} ${c.budget-cs===1?'ora':'ore'}.</div>`}</div>
+   <div class="els">${ORDINE_ELEM.map(k=>{const E=ELEM[k];return `<button class="el" data-el="${k}" aria-pressed="${!!p.el[k]}" ${dis?'aria-disabled="true"':''}><span class="box" aria-hidden="true">${p.el[k]?'✓':''}</span><b>${E.n}</b><span class="c">${E.costo} ${E.costo===1?'ora':'ore'}</span><span class="d">${esc(E.d)}</span></button>`}).join('')}</div>
+  </div>
+  <div class="panel"><div class="kick">Chi collauda</div>
+   <div class="cards">${c.collaudatori.map(l=>cartaHtml(l)).join('')}</div>
+   ${c.sorpresa?`<div class="kick" style="margin-top:4px">Uno di questi arriverà a sorpresa</div><div class="cards">${c.sorpresa.map(l=>sorpN===l?cartaHtml(l):cartaHtml(l,{dorso:1})).join('')}</div>${sorpN?`<div class="muted">È arrivato: <b>${esc(cap(LIM[sorpN].chi))}</b> (${esc(LIM[sorpN].carta)}).</div>`:''}`:''}
+  </div>`;
+  el.querySelectorAll('[data-el]').forEach(b=>b.onclick=()=>cambiaEl(b.dataset.el));
+}
+
+/* ---- collaudo ---- */
+function drawTest(){
+  const b=app.querySelector('#test');if(!b)return;const u=U(),c=C();
+  const left=CFG.collaudi-u.coll.length;
+  const last=u.coll.length?esito(S.c,u.coll.length-1):null;
+  const same=u.coll.length&&JSON.stringify(u.coll[u.coll.length-1].p)===JSON.stringify(u.p);
+  const v=vincoli(c,u.p);
+  if(anim){b.disabled=true;return;}
+  if(u.consegnato||(last&&last.ok&&same)||left<=0){b.textContent=S.c<COMMESSE.length-1?'Consegna e apri la commessa successiva':'Consegna e guarda il risultato';b.disabled=false;b.onclick=consegna;nota(last&&!last.ok?'Collaudi finiti: consegni l’interfaccia così com’è.':last&&last.ok&&same?'Approvata! Puoi consegnare.':'');return;}
+  b.onclick=()=>runTest();
+  b.textContent=`Collaudo con i collaudatori (${left} ${left===1?'rimasto':'rimasti'})`;
+  b.disabled=!!u.locked||!!same||!!v;
+  nota(u.locked?'Prima scrivi la revisione: chi si è bloccato e perché.':same?'Cambia qualcosa prima del prossimo collaudo.':v?v:'');
+}
+function runTest(veloce){
+  const u=U(),c=C();if(u.locked||u.coll.length>=CFG.collaudi||vincoli(c,u.p))return;
+  u.coll.push({p:JSON.parse(JSON.stringify(u.p)),rev:u.rev});u.rev=null;S.panni=null;
+  const r=esito(S.c,u.coll.length-1);
+  if(S.c===0)S.guida=5;
+  aggiornaAiuto(tipoErrore(c,u.p,r));
+  const fine=()=>{if(anim){clearInterval(anim.iv);anim=null;}u.locked=!r.ok&&u.coll.length<CFG.collaudi;drawAll();
+    const box=app.querySelector('#lanesbox');if(box&&!window.__PPT_VELOCE)box.scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'start'});
+    const h=app.querySelector('#res h3');if(h&&!window.__PPT_VELOCE)h.focus({preventScroll:true});};
+  if(veloce||RIDUCI||window.__PPT_VELOCE){fine();return;}
+  anim={t:0};drawTest();drawSide();drawStage();app.querySelector('#res').hidden=true;
+  drawLanes();app.querySelector('#lanesbox').scrollIntoView({behavior:'smooth',block:'center'});
+  anim.iv=setInterval(()=>{anim.t++;drawLanes();if(anim.t>c.passi.length){clearInterval(anim.iv);setTimeout(fine,CFG.passoMs);}},CFG.passoMs);
+}
+function drawLanes(){
+  const box=app.querySelector('#lanesbox');if(!box)return;const u=U(),c=C();
+  const k=u.coll.length-1;const r=k>=0?esito(S.c,k):null;
+  const T=r?r.tester:cast(c,null).map(l=>({lim:l,passati:0,blocco:null,pre:1}));
+  const t=anim?anim.t:(r?99:0);
+  const rows=T.map(x=>{
+    const cells=c.passi.map((_,j)=>{
+      if(x.pre||t<=j)return `<td>${x.pre?'':'…'}</td>`;
+      if(x.blocco&&x.blocco.passo===j)return `<td class="x${t===j+1?' cur':''}">✋ si ferma</td>`;
+      if(j<x.passati)return `<td class="p${t===j+1?' cur':''}">✓ passa</td>`;
+      return '<td>–</td>';}).join('');
+    const end=x.pre||t<=c.passi.length?'<td></td>':x.blocco?'<td class="x">non arriva</td>':'<td class="f">★ arriva</td>';
+    const sorp=r&&r.sorpresa&&r.sorpresa===x;
+    return `<tr><td class="who"><span>${icona(LIM[x.lim].ico)}<span><b>${esc(cap(LIM[x.lim].chi))}</b><br><span class="muted">${esc(LIM[x.lim].carta)}${sorp?' · a sorpresa':''}</span></span></span></td>${cells}${end}</tr>`;}).join('');
+  box.innerHTML=`<div class="kick">${r?`Collaudo ${k+1}: i collaudatori provano il compito`:'I collaudatori aspettano il collaudo'}</div>
+   <div class="scroll"><table class="lanes"><caption class="vh">Percorso di ogni collaudatore passo per passo</caption><thead><tr><th scope="col">Chi</th>${c.passi.map((x,i)=>`<th scope="col" title="${esc(x.n)}">${i+1}. ${esc(x.n)}</th>`).join('')}<th scope="col">Fine</th></tr></thead><tbody>${rows}</tbody></table></div>
+   ${!r&&c.sorpresa?'<div class="muted">Al primo collaudo si aggiunge un collaudatore a sorpresa.</div>':''}`;
+}
+/* aiuto che si ritira: contatore per tipo di barriera rimasta; si azzera al primo collaudo approvato */
+function aggiornaAiuto(t){
+  if(!S.aiuto)S.aiuto={tipo:null,n:{}};
+  if(!t){S.aiuto={tipo:null,n:{}};return;}
+  S.aiuto.n[t]=(S.aiuto.n[t]||0)+1;S.aiuto.tipo=t;
+}
+function aiutoHtml(){
+  const a=S.aiuto;if(!a||!a.tipo)return '';const n=a.n[a.tipo]||0;if(n<AIUTO_SOGLIA)return '';
+  const liv=n>AIUTO_SOGLIA?1:0;
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché la stessa barriera ha fermato qualcuno in ${n} collaudi. Sparisce quando un’interfaccia viene approvata.</span></div>`;
+}
+function feedbackTester(c,t){
+  const L=LIM[t.lim];const b=t.blocco;
+  if(!b)return '';
+  const pr=b.pr.map(x=>PRINCIPI[x].n.toLowerCase()).join(' o ');
+  return `<div class="fbt"><b class="t">${esc(cap(L.chi))} (${esc(L.carta.toLowerCase())}) si ferma al passo ${b.passo+1}: ${esc(c.passi[b.passo].n.toLowerCase())}.</b>
+   <span><b>Perché:</b> ${esc(b.perche)}. Non è <b>${pr}</b>.</span>
+   <span><b>Da provare:</b> al passo ${b.passo+1} la barriera è «${esc(FEAT[b.feat].n)}». Quale elemento di progetto la toglie?</span></div>`;
+}
+function drawRes(){
+  const box=app.querySelector('#res');const u=U(),c=C();
+  if(!u.coll.length||anim){box.hidden=true;return;}
+  const k=u.coll.length-1,T=u.coll[k],r=esito(S.c,k),prev=k?esito(S.c,k-1):null;
+  box.hidden=false;
+  let fb='';
+  if(T.rev&&prev){const v=verificaIpotesi(c,u.coll[k-1].p,T.p,T.rev,u.sorpresa);const L=LIM[T.rev.lim];const prn=PRINCIPI[T.rev.pr].n.toLowerCase();
+    const giusto=v.a.blocco?v.a.blocco.pr.map(x=>PRINCIPI[x].n.toLowerCase()).join(' o '):'';
+    fb=`<div class="fb" style="--c:${v.stato==='confermata'?'var(--ok)':'var(--bad)'}">Avevi scritto che ${esc(cap(L.chi))} si era bloccato perché l’interfaccia non era <b>${prn}</b>. ${v.stato==='confermata'?`Ora supera quel passo: <b>ipotesi confermata</b>.`:v.stato==='principio'?`Ora supera quel passo, ma il principio che mancava era <b>${giusto}</b>: <b>ipotesi a metà</b>. Rileggi i quattro principi.`:`Si ferma ancora nello stesso punto: <b>ipotesi smentita</b>, la barriera era un’altra.`}</div>`;}
+  const bloc=r.tester.filter(t=>t.blocco);
+  const marc=r.tester.filter(t=>!t.blocco&&LIM[t.lim].tipo==='situazione');
+  const inu=inutili(c,T.p);
+  const rest=barriereDi(c).filter(f=>!T.p.el[RIMEDIO[f]]);
+  box.innerHTML=`<div class="kick">Collaudo ${k+1} di ${CFG.collaudi}</div>
+   <h3 tabindex="-1" style="font-size:1.4rem">${r.ok?'Approvata: tutti arrivano in fondo':`Da rivedere: ${r.tot-r.completi} su ${r.tot} non ${r.tot-r.completi===1?'arriva':'arrivano'} in fondo`}</h3>
+   <div class="score"><div class="big" style="color:${r.ok?'var(--ok)':'var(--ink)'}">${r.completi}/${r.tot}</div><div><b>collaudatori arrivati in fondo</b><div class="muted">${r.punti} passi su 100 completati${prev?` · ${r.punti-prev.punti>=0?'+':''}${r.punti-prev.punti} rispetto a prima`:''}</div></div></div>
+   ${fb}
+   ${r.ok?'':aiutoHtml()}
+   ${bloc.map(t=>feedbackTester(c,t)).join('')}
+   ${marc.map(t=>{const L=LIM[t.lim];const helper=c.collaudatori.filter(l=>Object.keys(L.blocca).some(f=>LIM[l].blocca[f]&&barriereDi(c).includes(f)));return `<div class="fbt" style="--c:var(--ok)"><b class="t">Effetto marciapiede: ${esc(cap(L.chi))} (${esc(L.carta.toLowerCase())}) arriva in fondo.</b><span>${helper.length?`Quello che hai fatto per ${helper.map(nomeL).join(' e ')} serve anche a ${esc(L.chi)}.`:'Una scelta pensata per qualcuno serve anche a chi si trova in questa situazione.'}</span></div>`;}).join('')}
+   ${inu.length?`<div class="muted"><b>Ore spese senza effetto qui:</b> ${inu.map(x=>ELEM[x].n.toLowerCase()).join(', ')}: in questa schermata non c’è la barriera che tolgono.</div>`:''}
+   ${r.ok&&rest.length?`<div class="muted"><b>Barriere rimaste per la prossima versione:</b> ${rest.map(f=>FEAT[f].n).join('; ')}. Oggi nessun collaudatore se ne è accorto, ma qualcuno un giorno sì.</div>`:''}
+   <div id="lock"></div>`;
+  drawLock();
+}
+function drawLock(){
+  const L=app.querySelector('#lock');if(!L)return;const u=U(),c=C();
+  if(!u.locked){L.innerHTML='';return;}
+  const r=esito(S.c,u.coll.length-1);const bloc=r.tester.filter(t=>t.blocco).map(t=>t.lim);
+  const d=u.revDraft||(u.revDraft={});
+  L.innerHTML=`<div class="lock"><h4 style="font-size:1.25rem">Revisione: prima di modificare, scrivi chi si è bloccato e perché</h4>
+   <div>Il prossimo collaudo ti dirà se la tua ipotesi era giusta.</div>
+   <div><b>Chi guardi?</b></div>
+   <div class="opts" role="group" aria-label="Chi si è bloccato">${bloc.map(l=>`<button class="opt" data-rl="${l}" aria-pressed="${d.lim===l}">${esc(cap(LIM[l].chi))} <small>${esc(LIM[l].carta)}</small></button>`).join('')}</div>
+   <div><b>Quale principio non era rispettato per lui o per lei?</b></div>
+   <div class="opts" role="group" aria-label="Principio">${Object.entries(PRINCIPI).map(([k,x])=>`<button class="opt" data-rp="${k}" aria-pressed="${d.pr===k}">${x.n}<small>${esc(x.d)}</small></button>`).join('')}</div>
+   <label><b>Che cosa cambierai?</b> <span class="muted">(una frase)</span><textarea id="revtxt" maxlength="240" placeholder="Per esempio: scrivo il nome sopra ogni campo, così il lettore di schermo lo legge">${esc(d.testo||'')}</textarea></label>
+   <div class="row"><button class="b p" id="unlock" ${d.lim&&d.pr&&(d.testo||'').trim().length>=8?'':'disabled'}>Sblocca il progetto</button><span class="muted">Servono la persona, il principio e una frase.</span></div></div>`;
+  L.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{d.lim=b.dataset.rl;drawLock();L.querySelector(`[data-rl="${b.dataset.rl}"]`).focus();});
+  L.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{d.pr=b.dataset.rp;drawLock();L.querySelector(`[data-rp="${b.dataset.rp}"]`).focus();});
+  const ta=L.querySelector('#revtxt');ta.oninput=()=>{d.testo=ta.value;L.querySelector('#unlock').disabled=!(d.lim&&d.pr&&d.testo.trim().length>=8);salva();};
+  L.querySelector('#unlock').onclick=()=>{u.rev={lim:d.lim,pr:d.pr,testo:d.testo.trim()};u.revDraft=null;u.locked=false;
+    drawAll();const s=app.querySelector('#side');s.scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'start'});const f=s.querySelector('.el');if(f)f.focus({preventScroll:true});};
+}
+function drawHist(){
+  const h=app.querySelector('#hist');const u=U(),c=C();
+  if(!u.coll.length||anim){h.innerHTML='';return;}
+  h.innerHTML=`<div class="kick" style="margin:8px 0 4px">I tuoi collaudi</div><div class="scroll"><table class="hist"><thead><tr><th>#</th><th>Arrivati</th><th>Elementi</th><th>La tua revisione</th></tr></thead><tbody>
+   ${u.coll.map((x,i)=>{const e=esito(S.c,i);return `<tr><td>${i+1}</td><td><b>${e.completi}/${e.tot}</b></td><td>${scelti(x.p).map(k=>ELEM[k].n.toLowerCase()).join(', ')||'nessuno'}</td><td>${i===0?'primo progetto':x.rev?`${esc(cap(LIM[x.rev.lim].chi))}: non era ${PRINCIPI[x.rev.pr].n.toLowerCase()}. «${esc(x.rev.testo)}»`:'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function drawGuida(){
+  const el=app.querySelector('#guida');if(!el)return;const u=U();let t='';
+  if(S.c===0&&!u.coll.length){
+    const g=S.guida;
+    if(g<2)t=`<b>Primo passo: guarda la schermata.</b> I numeri da 1 a 4 sono i passi del compito. Poi scegli una carta in «Mettiti nei panni di…»: prova Samir, che usa il lettore di schermo, e senti che cosa gli legge.`;
+    else if(g<3)t=`<b>Ora cerca le barriere.</b> Scritte grigio chiaro, scritte minuscole, un pallino colorato, un’immagine con dentro il titolo, campi senza nome, comandi che vanno solo con il mouse. Scegli a destra gli elementi che le tolgono: hai ${C().budget} ore.`;
+    else t=`<b>Pronto per il collaudo?</b> Controlla le quattro carte: Samir, per esempio, si può fermare in più di un punto. Quando pensi che tutti e quattro arrivino in fondo, premi «Collaudo».`;
+  }
+  if(S.c===1&&!u.coll.length)t=`<b>Novità: il collaudatore a sorpresa e le ore che non bastano.</b> Per togliere tutte le barriere servono più ore di quelle che hai. Togli prima quelle che fermano qualcuno: i quattro collaudatori e le tre carte a sorpresa.`;
+  if(S.c===2&&!u.coll.length)t=`<b>Un totem lo usa chiunque.</b> Le carte a sorpresa sono anche situazioni che capitano a tutti: il rumore del treno, il sole sullo schermo. Chi ti aiuterà senza che tu lo sappia? È l’effetto marciapiede.`;
+  el.innerHTML=t?`<div class="hint" role="note">${t}</div>`:'';
+}
+function consegna(){
+  const u=U();u.consegnato=true;u.locked=false;S.panni=null;
+  if(S.c<COMMESSE.length-1){S.c++;}else S.fase='fine';
+  render();window.scrollTo(0,0);app.focus({preventScroll:true});
+}
+
+/* ===== fine ===== */
+function momenti(){
+  const neg=[],pos=[];
+  S.com.forEach((u,i)=>{const c=COMMESSE[i];if(!u.coll.length)return;const r=esito(i,0);
+    if(r.ok)pos.push({c:'var(--ok)',t:`<b>${esc(c.nome)}:</b> approvata al primo collaudo. Hai trovato le barriere prima che qualcuno ci sbattesse contro.`});
+    else{const b=r.tester.filter(t=>t.blocco);const multi=b.find(t=>Object.keys(LIM[t.lim].blocca).filter(f=>barriereDi(c).includes(f)).length>1);const t=multi||b[0];
+      neg.push({p:multi?3:2,c:'var(--bad)',t:`<b>${esc(c.nome)}, primo collaudo:</b> ${esc(cap(LIM[t.lim].chi))} si è fermato al passo ${t.blocco.passo+1} perché ${esc(t.blocco.perche)}.${multi?` Per chi ha la carta «${esc(LIM[t.lim].carta.toLowerCase())}» le barriere erano più di una: una persona, più bisogni.`:''}`});}
+    const ult=esito(i,u.coll.length-1);
+    if(c.sorpresa&&ult.ok&&!ult.mazzoOk){const fuori=ult.mazzo.filter(t=>t.blocco).map(t=>LIM[t.lim].carta.toLowerCase());neg.push({p:2,c:'var(--bad)',t:`<b>${esc(c.nome)}:</b> approvata, ma non sarebbe passato chi ha la carta «${esc(fuori.join('», «'))}». Era tra le carte a sorpresa.`});}
+    const inu=inutili(c,ult?u.coll[u.coll.length-1].p:u.p);if(inu.length)neg.push({p:1,c:'var(--bad)',t:`<b>${esc(c.nome)}:</b> ore spese per ${inu.map(x=>ELEM[x].n.toLowerCase()).join(', ')}, ma in quella schermata non c’era la barriera corrispondente.`});
+    u.coll.forEach((x,k)=>{if(k&&x.rev){const v=verificaIpotesi(c,u.coll[k-1].p,x.p,x.rev,u.sorpresa);
+      if(v.stato==='confermata')pos.push({c:'var(--ok)',t:`<b>${esc(c.nome)}, revisione ${k}:</b> per ${esc(LIM[x.rev.lim].chi)} mancava il principio «${PRINCIPI[x.rev.pr].n.toLowerCase()}». Ipotesi confermata: hai letto bene il collaudo.`});
+      else neg.push({p:2,c:'var(--bad)',t:`<b>${esc(c.nome)}, revisione ${k}:</b> per ${esc(LIM[x.rev.lim].chi)} avevi indicato «${PRINCIPI[x.rev.pr].n.toLowerCase()}», ma ${v.stato==='principio'?'il principio che mancava era un altro':'la barriera era un’altra'}.`});}});
+  });
+  neg.sort((x,y)=>y.p-x.p);
+  const tutte=[];const usate=new Set();
+  for(const n of neg){const key=n.t.split(':')[0];if(usate.has(key))continue;usate.add(key);tutte.push(n);if(tutte.length===2)break;}
+  for(const p of pos){if(tutte.length===2)break;tutte.push(p);}
+  return tutte;
+}
+function grafico(){
+  const W=520,H=210,l=46,r=10,t=16,b=34;const n=COMMESSE.length;
+  const X=(i,k)=>l+(i+.5)*(W-l-r)/n+(k-1)*30,Y=v=>t+(1-v)*(H-t-b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Quota di collaudatori arrivati in fondo in ogni collaudo, per commessa" style="width:100%;height:auto">`;
+  [0,.5,1].forEach(v=>s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--soft)">${Math.round(v*100)}%</text>`);
+  S.com.forEach((u,i)=>{const c=COMMESSE[i];
+    u.coll.forEach((x,k)=>{const e=esito(i,k);const v=e.completi/e.tot;const h=Math.max(2,Y(0)-Y(v));s+=`<rect x="${X(i,k)-12}" y="${Y(0)-h}" width="24" height="${h}" rx="4" fill="${e.ok?'var(--ok)':'var(--viol)'}" opacity="${.65+.15*k}"/><text x="${X(i,k)}" y="${Y(0)-h-4}" font-size="11" text-anchor="middle" fill="var(--ink)" font-weight="800">${e.completi}/${e.tot}${e.ok?' ✓':''}</text>`;});
+    s+=`<text x="${X(i,1)}" y="${H-12}" font-size="12.5" text-anchor="middle" fill="var(--ink)" font-weight="800">${esc(c.breve)}</text>`;});
+  return s+'</svg>';
+}
+function marciapiedeHtml(){
+  const righe=[];
+  S.com.forEach((u,i)=>{const c=COMMESSE[i];const p=u.coll.length?u.coll[u.coll.length-1].p:u.p;
+    marciapiede(c,p).forEach(m=>{const sit=m.chi.filter(l=>LIM[l].tipo==='situazione');if(m.chi.length>=3||sit.length)righe.push({c:c.breve,el:m.el,chi:m.chi,sit});});});
+  righe.sort((a,b)=>b.chi.length-a.chi.length);
+  const top=righe.slice(0,4);
+  return `<div class="marc"><b>Effetto marciapiede: chi aiutano le tue scelte</b><span class="muted">Anche persone che oggi non erano al collaudo.</span>${top.length?`<ul>${top.map(x=>`<li><b>${esc(ELEM[x.el].n)}</b> (${esc(x.c)}): ${x.chi.map(l=>`${esc(LIM[l].chi)}${LIM[l].tipo==='situazione'?` <span class="muted">(${esc(LIM[l].carta.toLowerCase())})</span>`:''}`).join(', ')}.</li>`).join('')}</ul>`:'<div class="muted">Nessun elemento ha aiutato più di due carte: prova a cercare quelli che servono a molte persone insieme.</div>'}
+   <div class="muted">Il marciapiede ribassato è nato per le carrozzine; oggi lo usano passeggini, valigie, biciclette, carrelli. Un’interfaccia accessibile funziona allo stesso modo.</div></div>`;
+}
+function renderFine(){
+  const es=S.com.map((u,i)=>({coll:u.coll.map((c,k)=>esito(i,k))}));
+  const st=stelle(es);
+  const ob=[[st.s1,'<b>Sai togliere le barriere che fermano le persone.</b> Nessuno resta fuori: nelle tre interfacce consegnate tutti i collaudatori arrivano in fondo al compito.'],
+    [st.s2,`<b>Sai vedere le barriere prima del collaudo.</b> ${st.primo} ${st.primo===1?'interfaccia approvata':'interfacce approvate'} al primo collaudo (ne servivano ${CFG.primoColpo}).`],
+    [st.s3,`<b>Sai progettare anche per chi non conosci.</b> Nella mensa e al totem il progetto finale fa passare anche tutte le carte a sorpresa (${st.sorpOk} su ${st.sorpTot}).`]];
+  const dec=momenti();
+  app.innerHTML=`<div class="panel"><div class="kick">Fine delle commesse</div><h2 style="font-size:2.1rem" tabindex="-1" id="fineh">Il tuo studio di progettazione</h2>
+   <div class="stars" role="img" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="vh">${o[0]?'Stella ottenuta: ':'Stella non ottenuta: '}</span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Collaudatori arrivati in fondo, collaudo per collaudo</div>${grafico()}
+     <div class="muted">Una colonna per collaudo; in verde le interfacce approvate.</div>${marciapiedeHtml()}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.map(d=>`<div class="dec" style="--c:${d.c}">${d.t}</div>`).join('')||'<div class="muted">Nessun collaudo registrato.</div>'}
+     <div><b>Per riflettere.</b> Pensa a un’app o a un sito che usi ogni giorno. Chi, tra i collaudatori di oggi, si fermerebbe? In quale passo, e quale dei quattro principi manca lì?</div>
+     <div class="muted">Le carte sono un modello a regole: le persone vere sono tutte diverse, e nella realtà le linee guida dell’accessibilità vanno rispettate tutte, non solo quelle che servono al collaudo di oggi.</div>
+     <div class="row"><button class="b p" id="again">Ricomincia le commesse</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:14px;color:var(--ink)">Le parole dell’accessibilità</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='commessa';started=true;render();window.scrollTo(0,0);};
+  app.querySelector('#fineh').focus({preventScroll:true});
+}
+
+/* ===================== fogli da stampare ===================== */
+function buildPrint(){
+  const vuoto=progettoVuoto();
+  const schedaC=(c,i)=>`<div class="pp${i?' pbreak':''}"><h3>Scheda commessa ${i+1} · ${esc(c.nome)}</h3><p>${esc(c.storia)} <b>Compito:</b> ${esc(c.compito)}. <b>Budget:</b> ${c.budget} ore di lavoro.</p>
+   <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5mm;align-items:start"><div>${mockup(c,vuoto)}</div>
+   <div><table><tr><th>Passo</th><th>Che cosa c’è nella schermata</th></tr>${c.passi.map((x,j)=>`<tr><td><b>${j+1}.</b> ${esc(x.n)}</td><td>${x.feat.map(f=>esc(FEAT[f].n)).join('; ')}</td></tr>`).join('')}</table>
+   <p><b>Collaudatori:</b> ${c.collaudatori.map(l=>`${esc(cap(LIM[l].chi))} (${esc(LIM[l].carta.toLowerCase())})`).join(', ')}.${c.sorpresa?` <b>A sorpresa, una tra:</b> ${c.sorpresa.map(l=>esc(LIM[l].carta.toLowerCase())).join(', ')}.`:''}</p>
+   <p>Elementi scelti: ______________________________________ Ore: ____ / ${c.budget}</p></div></div></div>`;
+  const carteL=Object.entries(LIM).map(([k,L])=>`<div class="card" style="--c:${L.tipo==='situazione'?'#b8860b':'#23255e'}"><h4><span>${esc(L.carta)}</span>${icona(L.ico,'#23255e')}</h4><div><b>${esc(cap(L.chi))}.</b> ${esc(L.d)}</div><div><b>Come lo simuli:</b> ${esc(L.classe)}</div><div><b>Si ferma davanti a:</b> ${Object.keys(L.blocca).map(f=>esc(FEAT[f].n)).join('; ')}.</div><div style="font-size:10.5px;color:#555">${L.tipo==='situazione'?'Situazione: capita a tutti':'Carta limitazione'}</div></div>`).join('');
+  const carteE=ORDINE_ELEM.map(k=>{const E=ELEM[k];const tolto=Object.keys(RIMEDIO).find(f=>RIMEDIO[f]===k);return `<div class="card" style="--c:#0b6e66"><h4><span>${esc(E.n)}</span><span>${E.costo} ${E.costo===1?'ora':'ore'}</span></h4><div>${esc(E.d)}</div><div><b>Toglie:</b> ${esc(FEAT[tolto].n)}.</div><div><b>Principio:</b> ${PRINCIPI[E.pr].n.toLowerCase()}</div></div>`;}).join('');
+  const feats=Object.keys(FEAT);
+  const arb=`<table><tr><th>Carta</th>${feats.map(f=>`<th style="font-size:10px">${esc(FEAT[f].n)}</th>`).join('')}</tr>
+   ${Object.entries(LIM).map(([k,L])=>`<tr><td><b>${esc(L.carta)}</b></td>${feats.map(f=>`<td style="text-align:center">${L.blocca[f]?'✋ '+L.blocca[f].pr.join('/'):''}</td>`).join('')}</tr>`).join('')}
+   <tr><td><b>Elemento che toglie la barriera</b></td>${feats.map(f=>`<td style="font-size:10px">${esc(ELEM[RIMEDIO[f]].n)} (${ELEM[RIMEDIO[f]].costo})</td>`).join('')}</tr></table>
+   <p>✋ = il collaudatore si ferma a quella barriera se non è stata tolta. Lettere: P percepibile, U utilizzabile, C comprensibile, R robusto. Il collaudatore prova i passi in ordine e si ferma alla prima barriera; dice ad alta voce dove e perché.</p>`;
+  const sol=COMMESSE.map(c=>{const need=new Set();c.collaudatori.concat(c.sorpresa||[]).forEach(l=>barriereDi(c).forEach(f=>{if(LIM[l].blocca[f])need.add(RIMEDIO[f]);}));const tot=[...need].reduce((s,k)=>s+ELEM[k].costo,0);const rest=barriereDi(c).filter(f=>!need.has(RIMEDIO[f]));
+    return `<tr><td>${esc(c.nome)}</td><td>${ORDINE_ELEM.filter(k=>need.has(k)).map(k=>esc(ELEM[k].n.toLowerCase())).join(', ')} (${tot} ore su ${c.budget})</td><td>${rest.length?rest.map(f=>esc(FEAT[f].n)).join('; '):'—'}</td></tr>`;}).join('');
+  const rev=`<table><tr><th>Collaudo</th><th>Chi si è bloccato e a quale passo</th><th>Quale principio mancava (prima di modificare)</th><th>Che cosa cambiamo</th><th>Ipotesi confermata?</th></tr>
+   ${[1,2,3].map(k=>`<tr><td>${k}</td><td style="height:18mm"></td><td>☐ percepibile ☐ utilizzabile ☐ comprensibile ☐ robusto</td><td></td><td>☐ sì ☐ no</td></tr>`).join('')}</table>`;
+  document.getElementById('printpages').innerHTML=`
+   <h2 class="print-only pbreak">Progetta per tutti · schede commessa</h2>
+   ${COMMESSE.map(schedaC).join('')}
+   <div class="pp pbreak"><h3>Carte limitazione (collaudatori)</h3><div class="pcards">${carteL}</div><p style="font-size:11px">Le carte sono un modello: ogni persona è diversa. Chi gioca una carta la rispetta con serietà, senza prendere in giro.</p></div>
+   <div class="pp pbreak"><h3>Carte elemento di progetto</h3><div class="pcards">${carteE}</div>
+    <h3 style="margin-top:5mm">I quattro principi</h3><table>${Object.values(PRINCIPI).map(x=>`<tr><td><b>${x.n}</b></td><td>${esc(x.d)}</td></tr>`).join('')}</table>
+    <p style="font-size:11px">Le ore sono numeri relativi del gioco, non stime di un lavoro vero.</p></div>
+   <div class="pp pbreak"><h3>Tabella di arbitraggio · per il docente</h3>${arb}
+    <h3 style="margin-top:5mm">Una soluzione per commessa (copre anche tutte le carte a sorpresa)</h3><table><tr><th>Commessa</th><th>Elementi</th><th>Barriere che restano per la prossima versione</th></tr>${sol}</table></div>
+   <div class="pp pbreak"><h3>Scheda revisione</h3><p>Squadra: ____________________ · Commessa: ____________________</p>${rev}
+    <p style="margin-top:5mm"><b>Effetto marciapiede.</b> Scrivete un elemento che avete scelto per un collaudatore e che ha aiutato anche qualcun altro: ______________________________________________</p></div>`;
+}
+const GLOSS=[
+ ['Accessibilità digitale','Un sito, un’app o un documento è accessibile quando lo possono usare tutti, anche le persone con disabilità visive, uditive, motorie o cognitive. È un diritto, non un favore.'],
+ ['Usabilità','Quanto un’interfaccia è facile da usare: si capisce subito che cosa fare, si sbaglia poco, si arriva in fondo al compito senza fatica.'],
+ ['Inclusione digitale','Fare in modo che nessuno resti fuori dai servizi digitali: per una disabilità, per l’età, per la lingua, per la situazione in cui si trova.'],
+ ['Linee guida per l’accessibilità (WCAG)','Raccomandazioni internazionali per i contenuti web. Si basano su quattro principi: percepibile, utilizzabile, comprensibile, robusto.'],
+ ['Percepibile','L’informazione deve arrivare a tutti i sensi: chi non vede deve poterla ascoltare, chi non sente deve poterla leggere.'],
+ ['Utilizzabile','Ogni comando si deve poter usare in più modi: con il mouse, con il dito, con la sola tastiera; e senza un tempo che scade.'],
+ ['Comprensibile','Testi chiari, istruzioni semplici, campi con il loro nome, comportamenti prevedibili.'],
+ ['Robusto','Il contenuto è scritto in modo che anche gli strumenti di chi lo usa, come il lettore di schermo, lo riconoscano.'],
+ ['Lettore di schermo','Un programma che legge ad alta voce (o in braille) ciò che c’è sullo schermo. Chi lo usa si muove con la tastiera.'],
+ ['Testo alternativo','Una breve descrizione di un’immagine, che il lettore di schermo legge al posto del disegno.'],
+ ['Contrasto','La differenza di luminosità tra scritta e sfondo. Grigio chiaro su bianco ha poco contrasto: si legge male, soprattutto al sole.'],
+ ['Focus visibile','Il riquadro che mostra quale comando è selezionato quando ci si muove con Tab. Senza, chi usa la tastiera non sa dove si trova.'],
+ ['Etichetta di un campo','Il nome scritto accanto a un campo da compilare. Una scritta grigia dentro il campo che sparisce quando si scrive non basta.'],
+ ['Sottotitoli e trascrizione','Il testo scritto di ciò che si dice a voce: serve a chi non sente, a chi è nel rumore, a chi capisce meglio leggendo.'],
+ ['Linguaggio semplice','Frasi brevi, parole comuni, un’istruzione alla volta. Aiuta chi ha difficoltà di lettura, chi sta imparando l’italiano, chi ha fretta.'],
+ ['Progettazione universale','Progettare fin dall’inizio per la più ampia varietà di persone, invece di aggiungere dopo una soluzione speciale.'],
+ ['Effetto marciapiede','Una soluzione pensata per un gruppo di persone finisce per aiutare tutti: il marciapiede ribassato nato per le carrozzine serve a passeggini, valigie, biciclette.'],
+ ['Modello a regole','Il gioco usa regole semplici: ogni carta si ferma davanti a certe barriere. Le persone vere sono diverse tra loro; le carte servono a vedere le barriere più comuni.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','fogli','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:(h==='app'?'gioca':'gioca');TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+document.getElementById('tema').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';try{localStorage.setItem(SAVE+'-tema',r.dataset.theme)}catch(e){}};
+const tb=document.getElementById('testo');
+function setBig(v){document.documentElement.classList.toggle('big',v);tb.setAttribute('aria-pressed',String(v));try{localStorage.setItem(SAVE+'-testo',v?'1':'0')}catch(e){}}
+tb.onclick=()=>setBig(!document.documentElement.classList.contains('big'));
+try{const t=localStorage.getItem(SAVE+'-tema');if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem(SAVE+'-testo')==='1')setBig(true);}catch(e){}
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__PPT={S:()=>S,setS:x=>{S=x;started=true;render();},render,start:()=>{S=nuovo();S.fase='commessa';started=true;render();},
+ progetto:(list)=>{U().p={el:{}};list.forEach(k=>U().p.el[k]=true);drawAll();},collaudo:(veloce)=>runTest(veloce),consegna,
+ sorpresa:(l)=>{U().sorpresa=l;},
+ sblocca:(lim,pr,testo)=>{const u=U();u.revDraft={lim,pr,testo};drawLock();app.querySelector('#unlock').click();},
+ esito:()=>esito(S.c,U().coll.length-1),anima:()=>!!anim};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Sala controllo (MC-DIG-3-03) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sala controllo</title>
+<meta name="claude:search" content="Gioco didattico sulla raccolta di dati da sensori e sistemi IoT per la classe terza della scuola media (MC-DIG-3-03). Un'aula-serra piena di sensori (temperatura, umidità, CO2, movimento PIR, suono, luce, umidità del terreno, livello del serbatoio) e una pompa comandata da un microcontrollore. Un analista legge i grafici grezzi e dice se il dato è affidabile o sospetto, i decisori hanno le carte ipotesi e devono capire che cosa è successo: evento vero o errore del sensore, del programma, della rete. Campionamento, unità di misura, soglie, taratura, valori anomali, attuatori. Versione da soli e fogli dati e carte ipotesi da stampare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#edf1f2,#0d1417);--ink:light-dark(#14212a,#e3ecef);--soft:light-dark(#4f5f69,#9db0b9);
+--band:light-dark(#1b2550,#0d1230);--bandink:#fff;--card:light-dark(#fff,#16222a);--line:light-dark(#d5dde1,#2a3a43);
+--acc:light-dark(#0b7a55,#5fdba8);--accink:light-dark(#fff,#04261a);--sun:#ffc83d;--ok:light-dark(#16804e,#5fd29a);--bad:light-dark(#c2362b,#ff7f73);--warn:light-dark(#9a6200,#ffc44d);
+--scr:light-dark(#fbfcfd,#0f1b21);--grid:light-dark(#e1e8ec,#22323a);--serra:light-dark(#2f7d32,#7fd483);--sis:light-dark(#6a3fb0,#c4a3ff);
+--s-temp:light-dark(#cc3d4f,#ff8595);--s-umid:light-dark(#13808f,#5fd3e2);--s-co2:light-dark(#5a4bc0,#ab9fff);--s-pir:light-dark(#b84f00,#ffa060);--s-suono:light-dark(#9a3a8c,#e990dc);
+--s-luce:light-dark(#8f6500,#ffd25a);--s-terreno:light-dark(#4d7a12,#a9dc5c);--s-acqua:light-dark(#1f5fb0,#82b4ff);--s-pompa:light-dark(#4a5563,#c7cfd8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(95,219,168,.28),transparent 42%),repeating-linear-gradient(0deg,transparent 0 23px,rgba(255,255,255,.05) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(255,255,255,.05) 23px 24px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:#7ff0bf}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:520px){.panel{padding:12px;border-radius:16px}main{padding:14px 10px 40px}}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-align:left;line-height:1.25}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+button.b.small{min-height:40px;padding:6px 12px;font-size:14px}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:16px;align-items:start}
+@media(max-width:920px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.casi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.casi div{border-radius:10px;padding:3px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.casi div.ok{background:color-mix(in srgb,var(--ok) 30%,var(--card));color:var(--ink)}
+.casi div.ko{background:color-mix(in srgb,var(--bad) 28%,var(--card));color:var(--ink)}
+.casi div.cur{background:var(--acc);color:var(--accink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.caso{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center}
+.caso svg{width:56px;height:56px;color:var(--acc)}
+.caso h2{font-size:28px}
+.avviso{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--warn) 12%,var(--card));border:2px solid var(--warn);font-weight:700}
+.avviso b{color:var(--warn)}
+.carte{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.carte{grid-template-columns:minmax(0,1fr)}}
+.ipo{border:2px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:10px 12px;display:grid;gap:8px;background:var(--card);align-content:space-between}
+.ipo.scartata{opacity:.55}.ipo.scartata .ipt{text-decoration:line-through}
+.ipo .row{gap:6px}
+.tag{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:1px 6px;background:var(--c);color:var(--card);margin-right:6px;vertical-align:1px}
+.serie{display:grid;gap:6px}
+.sch{font-size:13px;font-weight:800;color:var(--soft);margin-top:4px}
+.sb{all:unset;cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px 6px 6px;border-radius:12px;border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;min-height:34px}
+.sb:hover{border-color:var(--acc)}
+.sb small{display:block;font-weight:700;font-size:12px;color:var(--soft)}
+.sb .ico{width:30px;height:30px;border-radius:9px;background:var(--c);display:grid;place-items:center}
+.sb .ico svg{width:20px;height:20px;color:var(--card)}
+.sb.visto{border-style:dashed;cursor:default}
+.sb[aria-disabled=true]:not(.visto){opacity:.5;cursor:default}
+.sb:focus-visible{outline:3px solid var(--acc)}
+.tk{display:inline-block;width:15px;height:15px;border-radius:4px;background:var(--acc);border:2px solid var(--acc);vertical-align:-2px;margin-left:2px}
+.tk.vuoto{background:transparent;border-style:dashed;opacity:.6}
+.rapp{display:grid;gap:10px}
+.rv{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:10px;align-items:center;border-left:5px solid var(--c);padding:6px 8px;background:color-mix(in srgb,var(--c) 6%,var(--card));border-radius:0 12px 12px 0;font-size:14px}
+@media(max-width:420px){.rv{grid-template-columns:minmax(0,1fr)}}
+.rv svg{width:100%;height:auto;display:block;border-radius:8px}
+.graf svg{width:100%;height:auto;display:block}
+.graf{border-radius:14px;border:1px solid var(--line);background:var(--scr);overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.meta b{font-weight:800}
+.aiuto{border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
+.aiuto b.t{font-family:"Baloo 2",sans-serif;font-size:19px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:8px}
+.opts{display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.opt:hover,.opt:focus-visible{border-color:var(--acc)}
+.opt.giusta{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.sbagliata{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.opt[aria-disabled=true]{cursor:default}
+.giudizio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.giudizio{grid-template-columns:minmax(0,1fr)}}
+.giudizio button{min-height:56px}
+details.regole{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card)}
+details.regole summary{cursor:pointer;font-weight:800}
+details.regole ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.conf{border:2px solid var(--acc);border-radius:14px;padding:10px 12px;display:grid;gap:8px;background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss .panel{border-top:6px solid var(--c)}
+/* stampa */
+.foglio{display:grid;gap:10px;margin-bottom:24px}
+.carta{border:2px dashed #8a8f9c;border-radius:14px;padding:10px 12px;background:#fff;color:#14212a;display:grid;gap:6px;break-inside:avoid;font-size:12.5px;line-height:1.35}
+.carta h3{font-size:18px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.carta h3 small{font:800 12px "Nunito Sans",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--c,#0b7a55)}
+.carta table{border-collapse:collapse;width:100%;font-size:12px}
+.carta td,.carta th{border:1px solid #c9ccd6;padding:3px 6px;text-align:left;vertical-align:top}
+.carta th{background:#eef2f3}
+.c2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fd{border:1px solid #c9ccd6;border-radius:10px;padding:4px 6px;break-inside:avoid;background:#fff;color:#14212a}
+.fd h4{margin:0 0 2px;font:800 12.5px "Nunito Sans",sans-serif;display:flex;justify-content:space-between;gap:6px}
+.fd h4 span{font-weight:700;color:#4f5f69}
+.fd svg{width:100%;height:auto;display:block}
+.tok{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.tok div{aspect-ratio:1;border-radius:12px;border:2px dashed #0b7a55;background:#dff5ea;display:grid;place-items:center;font:800 12px "Baloo 2",sans-serif;color:#0b7a55;text-align:center;line-height:1}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#14212a;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#d5dde1;background:#fff}
+ .foglio{margin:0}
+ .gloss{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gloss .panel{padding:10px;gap:6px;break-inside:avoid}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Sala <span>controllo</span></h1>
+    <div class="sub">MC-DIG-3-03 · Raccolta dati da sensori e sistemi IoT · un analista, i decisori</div></div>
+    <div class="row"><div class="stats" id="stats"></div><button class="tema noprint" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Fogli dati e carte</a>
+    <a href="#parole" id="t-parole">Sensori e dati</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Sala controllo · regole per la classe</h2><p>MC-DIG-3-03 · Raccolta dati da sensori e sistemi IoT · gruppi di 3-4 con un analista</p></div>
+  <h2 class="noprint">In classe: chi vede i dati non vede le ipotesi</h2>
+  <p>Ogni gruppo è la sala controllo di un’aula-serra piena di sensori. <b>Un ruolo ha i fogli dati</b>, gli altri hanno le <b>carte ipotesi</b>. Nessuno vede tutto: per capire che cosa è successo bisogna parlarsi. Durata: 7-8 minuti a caso, 5-6 casi in un’ora con la discussione.</p>
+  <h3>I ruoli</h3>
+  <ul>
+   <li><b>Analista</b> (1 per gruppo): tiene coperto il <b>foglio dati</b> del caso, con i 9 grafici grezzi. Quando il gruppo paga un gettone, guarda il grafico chiesto e lo descrive: che cosa fa, a che ora, con quali numeri, ogni quanto arrivano i campioni. Poi dice se secondo lui il dato è <b>affidabile</b> o <b>sospetto</b>, e perché. Non può dire quale ipotesi è giusta.</li>
+   <li><b>Decisori</b> (2-3): leggono l’<b>avviso</b> e tengono le 4 <b>carte ipotesi</b> scoperte sul banco. Decidono insieme quale grafico chiedere, scartano le carte che non tornano e alla fine dichiarano la spiegazione e l’intervento.</li>
+  </ul>
+  <p>A ogni caso il ruolo di analista passa al compagno successivo.</p>
+  <h3>Svolgimento di un caso</h3>
+  <ol><li>Il docente legge l’avviso. I decisori mettono sul banco le 4 carte ipotesi. L’analista guarda il suo foglio in silenzio (1 minuto).</li>
+  <li>I decisori discutono: quale grafico separa più carte? Hanno <b>3 gettoni grafico</b> per caso.</li>
+  <li>Per ogni gettone l’analista descrive un solo grafico (senza mostrarlo) e dice «affidabile» o «sospetto».</li>
+  <li>Quando resta una sola carta, il gruppo la dichiara al docente con i grafici che la dimostrano.</li>
+  <li>Il docente consegna la carta <b>Interventi</b>: il gruppo sceglie che cosa fare e lo motiva.</li>
+  <li>L’analista mostra il foglio dati e si confronta: che cosa c’era che il gruppo non ha chiesto?</li></ol>
+  <h3>Punteggio</h3>
+  <p>2 punti per la spiegazione giusta, 2 per l’intervento giusto; +1 se il gruppo ha usato al massimo i grafici minimi più uno; −1 se ha dichiarato con un’altra carta ancora possibile. +1 all’analista per ogni giudizio affidabile/sospetto giusto (vedi tabella delle soluzioni). Un intervento che fa danni (spegnere un sensore che funziona, alzare la soglia della CO₂, allagare il bancale) annulla i punti del caso: si discute subito perché.</p>
+  <h3>Per discutere</h3>
+  <p>Come capisci se un valore strano è un evento vero o un errore? Perché conviene guardare due sensori diversi alla stessa ora? Che cosa cambia se campioni ogni minuto o ogni ora? Compito di realtà collegato: la stazione di monitoraggio dell’aula con micro:bit o Arduino (temperatura e luce ogni 30 minuti per 3 giorni, poi grafico e relazione).</p>
+  <p class="muted">L’aula-serra e i suoi dati sono inventati. I valori di CO₂ (aria di fuori circa 420 ppm, soglia 1000 ppm) e la conversione °F → °C sono veri; luce, suono, livelli e umidità del terreno sono un modello plausibile.</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Fogli dati e carte da stampare</h2><p>Una pagina con i ruoli e l’elenco dei sensori; poi, per ogni caso, la carta Avviso e le 4 carte ipotesi per i decisori e il foglio dati per l’analista; poi le carte Interventi, la tabella delle soluzioni per il docente e i gettoni.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Sensori e dati</h2></div>
+  <h2 class="print-only pbreak">Sensori e dati: le parole del gioco</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Sala controllo · dati del gioco (MC-DIG-3-03 Raccolta dati da sensori e sistemi IoT).
+   Questo blocco è copiato tale e quale in index.html da build.py: numeri, sensori, grafici e casi si modificano qui.
+   La logica (quale grafico si vede con quale ipotesi, minimo garantito) sta in modello.js.
+   Numeri dalla scheda MC e di riferimento: aria esterna circa 420 ppm di CO2, soglia consigliata in aula 1000 ppm;
+   °C = (°F − 32) ÷ 1,8. Gli altri valori (lux, dB, livelli, umidità del terreno) sono un modello plausibile, non misure vere. */
+const CFG = {
+  richiesteMax: 3,        // grafici che il decisore può chiedere all'analista in ogni caso: ognuno costa 1
+  stelle: {
+    chiusi: 5,            // casi con spiegazione giusta E intervento giusto (su 6)
+    dimostrati: 5,        // spiegazioni dimostrate dai grafici, con al massimo «margine» grafici oltre il minimo
+    margine: 1,
+    erroriLettura: 1      // letture dell'analista sbagliate ammesse in tutta la partita
+  }
+};
+
+/* Aiuto che si ritira (solo interfaccia, non cambia i numeri). Tre punti: la lettura dell'analista (separata per i grafici
+   affidabili e per quelli sospetti), la dichiarazione del decisore e la scelta dell'intervento. Dopo 2 errori sullo stesso
+   punto compare il riquadro «Aiuto» (primo testo), dal terzo il secondo testo, più esplicito. Quando lo studente fa giusto
+   quel punto il contatore torna a zero e l'aiuto sparisce. I testi suggeriscono il concetto della MC, non la risposta. */
+const AIUTI = {
+  soglia: 2,
+  sospetto: {n: 'Dati sospetti', t: [
+    'Un dato è sospetto quando non può raccontare la realtà: buchi senza campioni, valori impossibili per quella grandezza, un solo valore strano, uno zero piatto improvviso.',
+    'Prima di decidere controlla tre cose: ci sono tutti i campioni, ogni 10 minuti? I numeri sono possibili con quell’unità di misura? Un salto dura un solo campione o di più?']},
+  affidabile: {n: 'Dati affidabili', t: [
+    'Un grafico che racconta un guaio non è per forza sbagliato. Un serbatoio fermo o una CO₂ alta possono essere dati veri.',
+    'Chiediti: se il sensore funziona bene, questa forma è possibile? Campioni regolari e valori credibili vuol dire affidabile, anche se la notizia è brutta.']},
+  dichiara: {n: 'Dichiarare', t: [
+    'Dichiara quando i grafici hanno escluso le altre carte, non prima. Ogni carta prevede un grafico diverso: cerca quello che le separa.',
+    'Per ogni grafico che puoi chiedere, pensa a che cosa mostrerebbe con ciascuna carta. Scegli quello che divide le carte in più gruppi; dichiara quando ne resta una sola.']},
+  intervento: {n: 'L’intervento', t: [
+    'L’intervento giusto ripara la causa che hai trovato. Se il problema è nel sistema (sensore, programma, rete), non si cambia l’aula-serra.',
+    'Scarta le scelte che nascondono il problema: alzare una soglia, spegnere un sensore che funziona, «correggere» la realtà per far tornare il dato. Cerca quella che agisce sulla causa.']}
+};
+
+const GIORNI = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
+
+/* Due schede con microcontrollore mandano i dati via Wi-Fi al server della sala controllo. */
+const SCHEDE = {
+  aula:  {n: 'Scheda Aula',  d: 'sul muro dell’aula, vicino alla porta'},
+  serra: {n: 'Scheda Serra', d: 'accanto al bancale delle piante, con la pompa e il serbatoio'}
+};
+
+/* Le serie di dati. camp = minuti tra un campione e il successivo. lo/hi = scala normale del grafico.
+   dig = serie digitale (due soli valori). att = attuatore (il registro mostra i comandi, non l'effetto). */
+const SERIE = [
+  {id:'temp',    n:'Temperatura dell’aria', u:'°C',  tipo:'analogico', sch:'aula',  camp:10, lo:0,  hi:30,   dec:1, sens:'termistore: una resistenza che cambia valore con il calore'},
+  {id:'umid',    n:'Umidità dell’aria',     u:'%',   tipo:'analogico', sch:'aula',  camp:10, lo:0,  hi:100,  dec:0, sens:'sensore capacitivo: cambia con il vapore acqueo nell’aria'},
+  {id:'co2',     n:'Anidride carbonica',    u:'ppm', tipo:'analogico', sch:'aula',  camp:10, lo:0,  hi:2000, dec:0, soglia:1000, sens:'sensore a infrarossi: la CO₂ assorbe una certa luce infrarossa'},
+  {id:'pir',     n:'Movimento (PIR)',       u:'0/1', tipo:'digitale',  sch:'aula',  camp:10, dig:['0','1'], leg:'1 = movimento nei 10 minuti', sens:'sensore PIR: vede il calore di un corpo che si muove; manda 1 se nei 10 minuti c’è stato movimento'},
+  {id:'suono',   n:'Suono',                 u:'dB',  tipo:'analogico', sch:'aula',  camp:10, lo:20, hi:90,   dec:0, sens:'microfono: trasforma le vibrazioni dell’aria in una tensione elettrica'},
+  {id:'luce',    n:'Luce',                  u:'lux', tipo:'analogico', sch:'serra', camp:10, lo:0,  hi:1000, dec:0, sens:'fotoresistenza: più luce, meno resistenza'},
+  {id:'terreno', n:'Umidità del terreno',   u:'%',   tipo:'analogico', sch:'serra', camp:10, lo:0,  hi:100,  dec:0, sens:'sonda a due punte: il terreno bagnato fa passare più corrente'},
+  {id:'acqua',   n:'Livello del serbatoio', u:'cm',  tipo:'analogico', sch:'serra', camp:10, lo:0,  hi:40,   dec:1, sens:'sensore a ultrasuoni: misura il tempo dell’eco sull’acqua'},
+  {id:'pompa',   n:'Pompa dell’irrigazione',u:'ON/OFF', tipo:'digitale', sch:'serra', camp:10, dig:['OFF','ON'], leg:'ON = comando inviato', att:true, sens:'attuatore: il registro mostra i comandi che il microcontrollore le manda, non se l’acqua esce davvero'}
+];
+
+/* Forme dei grafici. p = punti chiave [ora dall'inizio, valore] uniti da linee; r = rumore (±);
+   dig = intervalli in cui il segnale digitale vale 1; picchi = singoli campioni strani; buchi = intervalli senza dati;
+   camp/off = campionamento diverso dal solito (minuti) e primo campione dopo «off» minuti.
+   ok = il grafico racconta bene la realtà (true) oppure no (false: dato sospetto). d = che cosa si vede. w = perché fidarsi o no. */
+const FORME = {
+  /* --- caso 1: sabato 00:00 → lunedì 08:00 --- */
+  '1-temp':  {p:[[0,17],[7,15.5],[14,23],[20,19],[31,15.5],[38,23.5],[44,19],[55,16],[56,16.5]], r:.25, ok:true, d:'Sale di giorno fino a circa 23 °C e scende di notte a 15 °C: il solito ritmo del fine settimana.'},
+  '1-umid':  {p:[[0,64],[7,68],[14,52],[20,58],[31,68],[38,51],[44,58],[55,67],[56,66]], r:.8, ok:true, d:'Tra il 50 e il 68 %: più alta di notte, più bassa di giorno.'},
+  '1-co2':   {p:[[0,425],[56,425]], r:8, ok:true, d:'Ferma intorno a 425 ppm, come l’aria di fuori: aula vuota.'},
+  '1-pir':   {dig:[], ok:true, d:'Sempre 0: nessun movimento in tutto il fine settimana.'},
+  '1-suono': {p:[[0,33],[56,33]], r:1.5, ok:true, d:'Sempre intorno a 33 dB: silenzio.'},
+  '1-luce':  {p:[[0,0],[6.5,0],[8,150],[13,620],[17,220],[18.5,0],[30.5,0],[32,140],[37,580],[41,230],[42.5,0],[54.5,0],[56,150]], r:15, ok:true, d:'Buio di notte, di giorno fino a circa 600 lux: la luce del sole dalle finestre.'},
+  '1-terreno': {p:[[0,44],[12,38],[24,31.5],[36,25],[48,18.5],[56,14]], r:.5, ok:true, d:'Scende piano per tutto il fine settimana, dal 44 al 14 %: il terreno si asciuga e nessuno lo bagna.', w:'Il terreno che si asciuga piano è un cambiamento vero e credibile: il sensore dice quello che vedi sulle piantine.'},
+  '1-pompa':     {dig:[[7,7.33],[19,19.33],[31,31.33],[43,43.33],[55,55.33]], ok:true, d:'Il microcontrollore manda il comando ON alla pompa alle 7 e alle 19, per 20 minuti, come previsto.', w:'Il registro dei comandi è regolare. Attenzione: dice che il comando parte, non che l’acqua esce.'},
+  '1-pompa-mai': {dig:[], ok:true, d:'Nessun comando ON: la pompa non riceve mai l’ordine di partire.', w:'Un registro tutto OFF è un dato credibile: il programma non ha mai mandato il comando.'},
+  '1-acqua-ferma':   {p:[[0,31],[56,31]], r:.15, ok:true, d:'Fermo a 31 cm per tutto il fine settimana: dal serbatoio non esce acqua.', w:'Un livello che non cambia è credibile: nessuno ha pescato acqua.'},
+  '1-acqua-vuota':   {p:[[0,1.5],[56,1.5]], r:.15, ok:true, d:'Fermo a 1-2 cm: il serbatoio è praticamente vuoto.', w:'Valore basso ma credibile: il sensore vede il fondo del serbatoio.'},
+  '1-acqua-scalini': {p:[[0,31],[7.1,31],[7.4,28.5],[19.1,28.5],[19.4,26],[31.1,26],[31.4,23.5],[43.1,23.5],[43.4,21],[55.1,21],[55.4,18.5],[56,18.5]], r:.15, ok:true, d:'Scende a scalini di 2,5 cm, alle 7 e alle 19: ogni volta la pompa pesca acqua dal serbatoio.', w:'Gli scalini cadono proprio quando la pompa riceve il comando: dato credibile.'},
+
+  /* --- caso 2: martedì 07:00 → 14:00 --- */
+  '2-pir':   {dig:[[0.95,6.05]], ok:true, d:'1 dalle 8 alle 13: c’è la classe.'},
+  '2-suono': {p:[[0,34],[0.9,35],[1,58],[3.8,60],[3.85,71],[4,70],[4.05,59],[6,58],[6.1,36],[7,34]], r:3, ok:true, d:'Silenzio fino alle 8, poi circa 58 dB di lezione, più forte alla ricreazione (10:50).'},
+  '2-suono-doppia': {p:[[0,34],[0.9,35],[1,66],[3.8,67],[3.85,74],[4,73],[4.05,66],[6,66],[6.1,36],[7,34]], r:3, ok:true, d:'Silenzio fino alle 8, poi circa 66 dB: più rumore di una lezione normale, c’è tanta gente.'},
+  '2-luce':  {p:[[0,110],[0.95,120],[1,450],[6,470],[6.05,200],[7,190]], r:12, ok:true, d:'Luci accese dalle 8 alle 13, circa 450 lux.'},
+  '2-terreno': {p:[[0,30],[0.4,46],[7,43]], r:.5, ok:true, d:'Sale alle 7 con l’irrigazione, poi resta intorno al 44 %.'},
+  '2-acqua': {p:[[0,30],[0.1,30],[0.4,27.5],[7,27.5]], r:.15, ok:true, d:'Scende di 2,5 cm alle 7 con l’irrigazione, poi resta fermo.'},
+  '2-pompa': {dig:[[0,0.33]], ok:true, d:'Comando ON dalle 7:00 alle 7:20, come ogni mattina.'},
+  '2-co2-chiusa':  {p:[[0,430],[1,450],[3.83,1460],[4,760],[4.17,730],[6,1180],[7,880]], r:15, ok:true, d:'430 ppm alle 7 (aula vuota), poi sale senza pause fino a 1460 ppm alle 10:50; scende solo alla ricreazione e poi risale sopra 1000.', w:'Alle 7, con l’aula vuota, segna come l’aria di fuori: il sensore è tarato bene. La salita è lenta e continua, come il respiro di una classe.'},
+  '2-co2-starata': {p:[[0,1030],[1,1040],[1.9,1380],[2,1120],[2.9,1420],[3,1140],[3.83,1400],[4,1060],[4.9,1390],[5,1130],[5.9,1410],[6,1140],[7,1050]], r:15, ok:false, d:'Già 1030 ppm alle 7, con l’aula vuota; poi denti di sega tra 1100 e 1400 ppm.', w:'Alle 7 l’aula è vuota: la CO₂ dovrebbe essere come fuori, circa 420 ppm. 1030 ppm in un’aula vuota non è credibile: tutto il grafico è spostato in su.'},
+  '2-co2-picco':   {p:[[0,430],[1,440],[1.9,780],[2,520],[2.9,820],[3,540],[3.83,800],[4,460],[4.9,790],[5,530],[5.9,810],[6,540],[7,450]], picchi:[[2.17,2100]], r:15, ok:false, d:'Denti di sega tra 450 e 820 ppm (si apre ogni ora), ma alle 9:10 un solo campione a 2100 ppm.', w:'La CO₂ non può passare da 600 a 2100 ppm e tornare indietro in 10 minuti: un solo valore isolato è un valore anomalo, non un evento.'},
+  '2-co2-doppia':  {p:[[0,430],[1,450],[1.9,1080],[2,600],[2.9,1120],[3,620],[3.83,1100],[4,520],[4.9,1090],[5,610],[5.9,1110],[6,620],[7,470]], r:15, ok:true, d:'430 ppm alle 7; poi denti di sega: sale fin poco sopra 1000 ppm e scende ogni ora quando si apre.', w:'Valori credibili: con l’aula vuota segna come fuori, e scende ogni volta che si apre. Sale più in fretta del solito: c’è più gente.'},
+  '2-temp-chiusa':     {p:[[0,19],[1,19.3],[3.83,23.2],[4,21.8],[6,23.5],[7,22.6]], r:.12, ok:true, d:'Da 19 a oltre 23 °C senza pause: nessuno apre fino alla ricreazione.'},
+  '2-temp-arieggiata': {p:[[0,19],[1,19.2],[1.9,20.4],[2,19.8],[2.9,21],[3,20.3],[3.83,21.1],[4,20],[4.9,21.2],[5,20.5],[5.9,21.4],[6,20.8],[7,20.5]], r:.12, ok:true, d:'Tra 19 e 21 °C, con un piccolo calo ogni ora: si aprono le finestre.'},
+  '2-umid-chiusa':     {p:[[0,45],[1,46],[3.83,61],[4,52],[6,60],[7,57]], r:.6, ok:true, d:'Sale dal 45 al 61 % fino alla ricreazione: il vapore del respiro resta in aula.'},
+  '2-umid-arieggiata': {p:[[0,45],[1,46],[1.9,51],[2,47],[2.9,52],[3,48],[3.83,52],[4,47],[4.9,52],[5,48],[5.9,52],[6,49],[7,48]], r:.6, ok:true, d:'Tra il 46 e il 52 %, con un piccolo calo ogni ora.'},
+
+  /* --- caso 3: sabato 20:00 → domenica 08:00 --- */
+  '3-temp':          {p:[[0,19],[12,15.5]], r:.15, ok:true, d:'Scende piano da 19 a 15,5 °C: una notte normale con il riscaldamento spento.'},
+  '3-temp-finestra': {p:[[0,19],[6.15,17.3],[6.5,15.4],[12,11]], r:.15, ok:true, d:'Scende piano fino alle 2, poi alle 2:10 cala di colpo e arriva a 11 °C: entra aria fredda da fuori.', w:'Un calo rapido e poi continuo è credibile: è come aprire una finestra d’inverno.'},
+  '3-umid':  {p:[[0,55],[12,62]], r:.6, ok:true, d:'Sale piano dal 55 al 62 %, come ogni notte.'},
+  '3-co2':   {p:[[0,440],[12,425]], r:8, ok:true, d:'Ferma intorno a 430 ppm: nessuno respira in aula per ore.'},
+  '3-luce':  {p:[[0,0],[11,0],[11.5,30],[12,110]], r:4, ok:true, d:'Buio tutta la notte; dalle 7:30 arriva la luce dell’alba.'},
+  '3-luce-torcia': {p:[[0,0],[6.1,0],[6.17,45],[6.33,70],[6.5,30],[6.6,0],[11,0],[11.5,30],[12,110]], r:4, ok:true, d:'Buio, ma tra le 2:10 e le 2:35 una luce debole che si muove (30-70 lux); poi l’alba.', w:'Pochi lux che cambiano per mezz’ora: credibile, come una torcia.'},
+  '3-luce-alba':   {p:[[0,0],[9.95,0],[10,380],[10.67,380],[10.72,0],[11,0],[11.5,30],[12,110]], r:6, ok:true, d:'Buio, poi dalle 6:00 alle 6:40 luci accese (380 lux); poi l’alba.'},
+  '3-pir-02':      {dig:[[6.12,6.7]], ok:true, d:'1 dalle 2:10 alle 2:40, quattro campioni di fila; il resto della notte 0.', w:'Un movimento che dura mezz’ora, campioni consecutivi: credibile.'},
+  '3-pir-casuale': {dig:[[0.62,0.72],[1.78,1.88],[3.28,3.38],[4.45,4.55],[5.12,5.22],[7.62,7.72],[8.78,8.88],[9.45,9.55],[10.78,10.88]], ok:false, d:'Tanti 1 isolati, sparsi a caso per tutta la notte: mai due di fila.', w:'Un corpo che si muove dà campioni vicini; singoli 1 sparsi a caso, senza rumori né luce, fanno pensare a un contatto difettoso.'},
+  '3-pir-alba':    {dig:[[9.95,10.7]], ok:true, d:'1 dalle 6:00 alle 6:40; il resto della notte 0.'},
+  '3-suono':         {p:[[0,32],[12,32]], r:1.5, ok:true, d:'Sempre intorno a 32 dB: silenzio tutta la notte.'},
+  '3-suono-rumori':  {p:[[0,32],[6.1,32],[6.17,64],[6.33,70],[6.5,55],[6.67,61],[6.75,33],[12,32]], r:2, ok:true, d:'Silenzio, ma dalle 2:10 alle 2:40 rumori forti fino a 70 dB.', w:'Rumori per mezz’ora: credibile.'},
+  '3-suono-alba':    {p:[[0,32],[9.95,32],[10,58],[10.67,57],[10.72,32],[12,33]], r:2, ok:true, d:'Silenzio, poi dalle 6:00 alle 6:40 circa 58 dB costanti, come un aspirapolvere.'},
+  '3-terreno': {p:[[0,36],[11,33],[11.4,46],[12,45]], r:.5, ok:true, d:'Scende piano, poi alle 7 risale con l’irrigazione.'},
+  '3-acqua':   {p:[[0,24],[11.1,24],[11.4,21.5],[12,21.5]], r:.15, ok:true, d:'Fermo a 24 cm; alle 7 scende di 2,5 cm con l’irrigazione.'},
+  '3-pompa':   {dig:[[11,11.33]], ok:true, d:'Comando ON alle 7:00 per 20 minuti, come previsto.'},
+
+  /* --- caso 4: domenica 06:00 → 20:00 --- */
+  '4-temp-f':     {p:[[0,60.5],[2,61],[7,68],[9.5,69.5],[14,63.5]], r:.3, ok:false, d:'Mai sotto i 60 «°C», neanche alle 6 del mattino; di pomeriggio 69. La forma è quella di una giornata normale.', w:'60 °C all’alba in una serra vuota è impossibile: le piante sarebbero cotte. La forma è normale ma i numeri sono troppo grandi: sembrano gradi Fahrenheit (68 °F = 20 °C).'},
+  '4-temp-sole':  {p:[[0,15.5],[2,16],[3,20],[4,31],[5,41],[6,44],[6.17,30],[6.5,45],[8,46],[9,40],[10.5,25],[12,19],[14,17.5]], r:.8, ok:false, d:'Di notte 16 °C, poi in tre ore sale a 46 °C; alle 12:10 crolla a 30 e risale subito: segue il sole minuto per minuto.', w:'L’aria di una stanza non scende di 14 gradi in 10 minuti e poi risale: è il sensore che si scalda al sole e si raffredda quando passa una nuvola. Misura il sole, non l’aria.'},
+  '4-temp-caldo': {p:[[0,16],[2,16.5],[7,31],[9.5,33],[14,25]], r:.2, ok:true, d:'Dalle 8 sale piano fino a 33 °C nel pomeriggio, poi la sera scende.', w:'Una salita lenta e regolare è credibile: la stanza intera si scalda davvero.'},
+  '4-luce-sole':   {p:[[0,0],[1,15],[3,300],[7,980],[10,700],[12.5,50],[13,0],[14,0]], r:25, ok:true, d:'Giornata di sole: fino a quasi 1000 lux a mezzogiorno.'},
+  '4-luce-nuvole': {p:[[0,0],[1.3,10],[3,110],[7,250],[10,170],[12.5,15],[13,0],[14,0]], r:12, ok:true, d:'Giornata nuvolosa: non più di 250 lux.'},
+  '4-umid':        {p:[[0,60],[7,50],[12,56],[14,58]], r:.6, ok:true, d:'Tra il 50 e il 60 %: giornata normale.'},
+  '4-umid-caldo':  {p:[[0,60],[2,59],[7,37],[9,35],[12,43],[14,47]], r:.6, ok:true, d:'Scende dal 60 al 35 % mentre fa caldo: l’aria calda è più secca.'},
+  '4-co2':   {p:[[0,425],[14,425]], r:8, ok:true, d:'Ferma intorno a 425 ppm: aula vuota.'},
+  '4-pir':   {dig:[], ok:true, d:'Sempre 0: nessuno a scuola.'},
+  '4-suono': {p:[[0,33],[14,33]], r:1.5, ok:true, d:'Sempre intorno a 33 dB: silenzio.'},
+  '4-terreno': {p:[[0,40],[1,39.5],[1.4,52],[13,44],[13.4,55],[14,54.5]], r:.5, ok:true, d:'Risale alle 7 e alle 19 con l’irrigazione, in mezzo scende piano.'},
+  '4-acqua':   {p:[[0,22],[1.1,22],[1.4,19.5],[13.1,19.5],[13.4,17],[14,17]], r:.15, ok:true, d:'Scende di 2,5 cm alle 7 e alle 19.'},
+  '4-pompa':   {dig:[[1,1.33],[13,13.33]], ok:true, d:'Comando ON alle 7 e alle 19, come previsto.'},
+
+  /* --- caso 5: mercoledì 08:00 → 16:00 --- */
+  '5-temp':  {p:[[0,18],[4,21],[8,20]], r:.15, ok:true, d:'Tra 18 e 21 °C, una giornata tranquilla.'},
+  '5-umid':  {p:[[0,52],[8,50]], r:.6, ok:true, d:'Intorno al 51 %.'},
+  '5-co2':   {p:[[0,430],[8,430]], r:8, ok:true, d:'Ferma intorno a 430 ppm: aula vuota.'},
+  '5-pir':   {dig:[], ok:true, d:'Sempre 0: nessuno in aula.'},
+  '5-pir-rinvaso': {dig:[[2.3,2.8]], ok:true, d:'1 dalle 10:20 alle 10:40: qualcuno è entrato; il resto 0.', w:'Tre campioni di fila: credibile.'},
+  '5-suono': {p:[[0,33],[8,33]], r:1.5, ok:true, d:'Sempre intorno a 33 dB: silenzio.'},
+  '5-suono-rinvaso': {p:[[0,33],[2.3,33],[2.33,55],[2.75,54],[2.8,33],[8,33]], r:2, ok:true, d:'Silenzio, ma dalle 10:20 alle 10:45 rumori di lavoro (55 dB).'},
+  '5-luce':  {p:[[0,200],[4,520],[8,260]], r:20, ok:true, d:'Luce del giorno, fino a 520 lux.'},
+  '5-terreno':      {p:[[0,41],[8,38]], r:.5, ok:true, d:'Intorno al 40 %, scende piano.'},
+  '5-terreno-zero': {p:[[0,41],[2.45,40.4],[2.5,0],[8,0]], r:.3, ok:false, d:'Intorno al 40 % fino alle 10:30, poi di colpo 0 % e piatto per tutto il giorno.', w:'Il terreno non passa dal 40 % a 0 in 10 minuti: lo zero piatto vuol dire che la sonda non misura più la terra.'},
+  '5-acqua': {p:[[0,26],[8,26]], r:.15, ok:true, d:'Fermo a 26 cm.'},
+  '5-pompa': {dig:[], ok:true, d:'Nessun comando: in questa fascia oraria la pompa non deve partire.'},
+
+  /* --- caso 6: giovedì 08:00 → 13:00 --- */
+  '6-temp-raro':   {p:[[0,19],[1,19.4],[2.83,21.4],[3,19.3],[3.25,21.5],[5,22.4]], camp:30, off:15, r:.1, ok:false, d:'Un campione ogni 30 minuti (8:15, 8:45…): sale piano da 19 a 22 °C, nessun calo.', w:'Il dato arriva ogni 30 minuti, alle 10:45 e alle 11:15. Una ricreazione di 10 minuti cade tutta in mezzo: il grafico non può vederla.'},
+  '6-temp-liscio': {p:[[0,19],[1,19.4],[2.83,21.6],[3,21.7],[5,23]], r:.1, ok:true, d:'Un campione ogni 10 minuti: sale da 19 a 23 °C, nessun calo alla ricreazione.', w:'Campioni fitti e valori credibili: se ci fosse stato un calo, si vedrebbe.'},
+  '6-temp-calino': {p:[[0,19],[1,19.4],[2.83,21.4],[3,20.6],[3.17,21.2],[5,22.6]], r:.1, ok:true, d:'Un campione ogni 10 minuti: alla ricreazione un calo piccolo, meno di 1 °C.'},
+  '6-temp-termo':  {p:[[0,23],[1,24],[2.83,26.5],[3,26],[3.2,26.6],[5,27.5]], r:.15, ok:false, d:'Già 23 °C alle 8 e fino a 27,5 °C; alla ricreazione quasi niente.', w:'L’umidità e la CO₂ sono normali, ma la temperatura è di 3-4 gradi più alta di un’aula: il sensore sente il calore di qualcosa vicino a lui, non l’aria della stanza.'},
+  '6-co2-giu':   {p:[[0,450],[1,470],[2.83,1350],[3,620],[5,1250]], r:15, ok:true, d:'Sale fino a 1350 ppm, alla ricreazione crolla a 620: finestre spalancate. Poi risale.'},
+  '6-co2-su':    {p:[[0,450],[1,470],[2.83,1350],[3,1400],[5,1900]], r:15, ok:true, d:'Sale per tutta la mattina fino a 1900 ppm, nessun calo alla ricreazione.'},
+  '6-co2-poco':  {p:[[0,450],[1,470],[2.83,1350],[3,1120],[5,1700]], r:15, ok:true, d:'Sale fino a 1350 ppm, alla ricreazione scende solo a 1120, poi risale a 1700.'},
+  '6-umid':  {p:[[0,46],[5,55]], r:.6, ok:true, d:'Sale piano dal 46 al 55 %.'},
+  '6-pir':   {dig:[[0.95,5.05]], ok:true, d:'1 dalle 8 alle 13: c’è la classe.'},
+  '6-suono': {p:[[0,34],[0.95,35],[1,58],[2.8,59],[2.85,72],[3,71],[3.05,58],[5,58]], r:3, ok:true, d:'Lezione dalle 8 (58 dB), più forte alla ricreazione.'},
+  '6-luce':  {p:[[0,110],[0.95,120],[1,450],[5,470]], r:12, ok:true, d:'Luci accese dalle 8, circa 460 lux: fuori è nuvoloso.'},
+  '6-terreno': {p:[[0,35],[5,33]], r:.5, ok:true, d:'Intorno al 34 %.'},
+  '6-acqua':   {p:[[0,20],[5,20]], r:.15, ok:true, d:'Fermo a 20 cm.'},
+  '6-pompa':   {dig:[], ok:true, d:'Nessun comando in questa fascia oraria.'}
+};
+
+/* Modifiche che si aggiungono a una forma (chiave «forma+modifica»): il grafico diventa sospetto. */
+const MODI = {
+  wifi: {buchi:[[2.45,4.2]], d:'Dalle 10:30 alle 12:10 non arriva nessun dato: un buco.', w:'Un buco nei dati non è un evento: per 1 ora e 40 i dati non sono arrivati. Se il buco c’è anche negli altri grafici, il problema è comune.'},
+  batt: {buchi:[[2.45,2.9],[3.1,3.7],[4.05,4.9],[5.1,6.2],[6.4,8.1]], d:'Dalle 10:30 i dati arrivano a singhiozzo, con buchi sempre più lunghi.', w:'Buchi che si allungano piano piano: la scheda si spegne e si riaccende. Il dato non è completo.'}
+};
+
+/* I casi. ip = carte ipotesi (dove: serra = succede davvero nell'ambiente; sistema = sensori, programma, rete).
+   base = forma di ogni serie; oss = forme diverse se la spiegazione vera è quell'ipotesi.
+   az = interventi: esattamente uno «ok», gli altri «inutile» o «danno». allarme = la serie di cui parla l'avviso. */
+const CASI = [
+  {id:'appassite', t:'Piantine appassite', ic:'pianta', g:5, h0:0, ore:56, allarme:'terreno',
+   d:'Lunedì mattina le piantine del bancale sono afflosciate e la terra è secca. Il sistema doveva annaffiarle da solo per tutto il fine settimana.',
+   base:{temp:'1-temp', umid:'1-umid', co2:'1-co2', pir:'1-pir', suono:'1-suono', luce:'1-luce', terreno:'1-terreno', pompa:'1-pompa', acqua:'1-acqua-ferma'},
+   ip:[
+    {id:'pompa', dove:'serra', n:'La pompa è guasta: riceve il comando ma non gira.', oss:{},
+     az:[{k:'ok', t:'Staccare la corrente e far controllare il motore e i fili della pompa.', p:'Il comando arriva ma l’acqua non esce: è l’attuatore che non lavora.'},
+         {k:'inutile', t:'Cambiare il sensore di umidità del terreno.', p:'Il sensore misura giusto: il terreno è davvero secco.'},
+         {k:'danno', t:'Far partire la pompa ogni ora invece che due volte al giorno.', p:'Se la pompa è guasta, più comandi non portano acqua: e un motore bloccato acceso più spesso si scalda.'}]},
+    {id:'vuoto', dove:'serra', n:'Il serbatoio dell’acqua è vuoto.', oss:{acqua:'1-acqua-vuota'},
+     az:[{k:'ok', t:'Riempire il serbatoio e far mandare un avviso quando il livello scende sotto 5 cm.', p:'Il sensore di livello c’è già: basta una soglia per sapere prima quando l’acqua sta finendo.'},
+         {k:'inutile', t:'Far riparare la pompa.', p:'La pompa riceve il comando: senza acqua nel serbatoio non può pescare niente.'},
+         {k:'danno', t:'Lasciare la pompa accesa finché il terreno non torna umido.', p:'Una pompa che gira a secco si rovina, e il serbatoio resta vuoto.'}]},
+    {id:'tubo', dove:'serra', n:'Il tubo dell’irrigazione si è staccato: l’acqua finisce sul pavimento.', oss:{acqua:'1-acqua-scalini'},
+     az:[{k:'ok', t:'Asciugare il pavimento, controllare le prese vicine e riattaccare il tubo.', p:'L’acqua esce dal serbatoio a ogni comando ma non arriva al terreno: si è persa per strada. Acqua e prese elettriche: prima la sicurezza.'},
+         {k:'inutile', t:'Riempire il serbatoio.', p:'Il serbatoio non è vuoto: scende di 2,5 cm a ogni irrigazione.'},
+         {k:'danno', t:'Raddoppiare la durata dell’irrigazione.', p:'Raddoppi l’acqua sul pavimento, non quella sulle piante.'}]},
+    {id:'programma', dove:'sistema', n:'Il programma non manda più il comando alla pompa.', oss:{pompa:'1-pompa-mai'},
+     az:[{k:'ok', t:'Correggere l’orario nel programma del microcontrollore e controllare che nel registro ricompaiano i comandi ON.', p:'Il registro è vuoto: la pompa non ha mai ricevuto l’ordine. Il guasto è nel programma, non nell’impianto.'},
+         {k:'inutile', t:'Comprare una pompa nuova.', p:'La pompa non è mai stata comandata: non sappiamo se è guasta. Sarebbe una spesa inutile.'},
+         {k:'danno', t:'Spegnere il sistema automatico e annaffiare solo a mano.', p:'Risolve oggi, ma nel prossimo fine settimana nessuno annaffia: basta correggere il programma.'}]}
+   ]},
+  {id:'co2', t:'Allarme CO₂', ic:'co2', g:1, h0:7, ore:7, allarme:'co2',
+   d:'Martedì il cruscotto ha mandato più volte l’avviso «CO₂ sopra 1000 ppm» durante la mattina. È un problema vero dell’aria dell’aula?',
+   base:{temp:'2-temp-arieggiata', umid:'2-umid-arieggiata', co2:'2-co2-chiusa', pir:'2-pir', suono:'2-suono', luce:'2-luce', terreno:'2-terreno', acqua:'2-acqua', pompa:'2-pompa'},
+   ip:[
+    {id:'chiusa', dove:'serra', n:'Lezione con le finestre chiuse: la classe ha respirato per ore la stessa aria.', oss:{temp:'2-temp-chiusa', umid:'2-umid-chiusa'},
+     az:[{k:'ok', t:'Aprire le finestre 5 minuti ogni ora e far accendere un LED rosso (attuatore) quando la CO₂ supera 1000 ppm.', p:'Il sensore funziona: alle 7 segna 430 ppm come fuori. L’aria va cambiata, e il LED lo ricorda a tutti.'},
+         {k:'inutile', t:'Sostituire il sensore di CO₂.', p:'Con l’aula vuota misura come l’aria di fuori: è tarato bene.'},
+         {k:'danno', t:'Alzare la soglia dell’avviso a 2000 ppm.', p:'Così l’avviso tace ma l’aria resta viziata: la soglia di 1000 ppm serve a stare attenti e svegli.'}]},
+    {id:'starato', dove:'sistema', n:'Il sensore di CO₂ è starato: segna circa 600 ppm in più del vero.', oss:{co2:'2-co2-starata'},
+     az:[{k:'ok', t:'Tarare il sensore all’aria aperta (circa 420 ppm) e controllare che con l’aula vuota segni come fuori.', p:'Alle 7 l’aula è vuota e segna 1030: tutto il grafico è spostato in su. Le finestre si aprivano già ogni ora.'},
+         {k:'inutile', t:'Tenere le finestre aperte tutta la mattina.', p:'Si apriva già ogni ora: con il sensore starato l’avviso suonerebbe lo stesso, e d’inverno butti via calore.'},
+         {k:'danno', t:'Togliere 600 da ogni valore a mano, senza tarare.', p:'Il prossimo che guarda il cruscotto vede i numeri sbagliati: la correzione va fatta sul sensore o nel programma, per tutti.'}]},
+    {id:'picco', dove:'sistema', n:'Un valore anomalo: il sensore ha mandato un solo numero sbagliato.', oss:{co2:'2-co2-picco'},
+     az:[{k:'ok', t:'Tenere il dato ma segnarlo come anomalo; far suonare l’avviso solo se la CO₂ resta sopra 1000 ppm per almeno 2 campioni di fila.', p:'Un campione isolato a 2100 ppm tra due valori di 600 non è aria vera. Due campioni di fila filtrano gli errori.'},
+         {k:'inutile', t:'Comprare un sensore nuovo.', p:'Un numero strano su 43 capita: il resto dei dati è credibile.'},
+         {k:'danno', t:'Far uscire tutti dall’aula ogni volta che suona l’avviso.', p:'Un solo valore anomalo non è un pericolo: interrompi la lezione per un errore.'}]},
+    {id:'doppia', dove:'serra', n:'Due classi insieme in aula per una prova, con le finestre aperte ogni ora.', oss:{co2:'2-co2-doppia', suono:'2-suono-doppia'},
+     az:[{k:'ok', t:'Con due classi, aprire ogni 30 minuti invece che ogni ora.', p:'Con il doppio delle persone la CO₂ sale il doppio più in fretta: si arriva a 1000 ppm prima della fine dell’ora.'},
+         {k:'inutile', t:'Tarare il sensore di CO₂.', p:'Con l’aula vuota segna 430 ppm, come fuori: è già tarato.'},
+         {k:'danno', t:'Spegnere l’avviso durante le prove.', p:'Proprio quando ci sono più persone la CO₂ sale di più.'}]}
+   ]},
+  {id:'notte', t:'Movimento di notte', ic:'pir', g:5, h0:20, ore:12, allarme:'pir',
+   d:'Domenica mattina il cruscotto mostra che nella notte il sensore di movimento ha segnato qualcosa. In aula sembra tutto a posto.',
+   base:{temp:'3-temp', umid:'3-umid', co2:'3-co2', pir:'3-pir-02', suono:'3-suono', luce:'3-luce', terreno:'3-terreno', acqua:'3-acqua', pompa:'3-pompa'},
+   ip:[
+    {id:'ladro', dove:'serra', n:'È entrato qualcuno con una torcia.', oss:{suono:'3-suono-rumori', luce:'3-luce-torcia'},
+     az:[{k:'ok', t:'Avvisare la dirigenza e il custode, controllare porte e finestre: movimento, rumori e luce dicono la stessa cosa.', p:'Tre sensori diversi segnano qualcosa alla stessa ora: è un evento vero.'},
+         {k:'inutile', t:'Far riparare il sensore di movimento.', p:'Funziona bene: il movimento coincide con i rumori e con la luce.'},
+         {k:'danno', t:'Cancellare i dati della notte perché «sono strani».', p:'Sono proprio le prove di quello che è successo.'}]},
+    {id:'gatto', dove:'serra', n:'Un gatto ha spinto la finestra socchiusa ed è entrato.', oss:{temp:'3-temp-finestra'},
+     az:[{k:'ok', t:'Chiudere bene la finestra la sera e mettere un contatto magnetico (sensore digitale) che dica se è aperta.', p:'Nessun rumore né luce, ma alle 2:10 la temperatura crolla: si è aperta la finestra. Un gatto è silenzioso.'},
+         {k:'inutile', t:'Chiamare la vigilanza per un ladro.', p:'Un ladro fa rumore e usa una luce: qui c’è solo il movimento e il freddo da fuori.'},
+         {k:'danno', t:'Spegnere il sensore di movimento di notte.', p:'Funziona: la prossima volta non sapresti nulla, nemmeno di un ingresso vero.'}]},
+    {id:'cavo', dove:'sistema', n:'Il cavo del sensore di movimento fa falso contatto e manda segnali a caso.', oss:{pir:'3-pir-casuale'},
+     az:[{k:'ok', t:'Rifare il collegamento del cavo del PIR alla scheda; finché non è riparato, non fidarsi dei suoi avvisi.', p:'Tanti 1 isolati, mai due di fila, senza rumori né luce: non è qualcuno che si muove, è il collegamento.'},
+         {k:'inutile', t:'Chiamare la vigilanza.', p:'Nessun rumore e nessuna luce: nessuno è entrato.'},
+         {k:'danno', t:'Ignorare per sempre il sensore di movimento.', p:'Il sensore va riparato, non dimenticato: un ingresso vero passerebbe inosservato.'}]},
+    {id:'pulizie', dove:'serra', n:'All’alba è passato il personale delle pulizie.', oss:{pir:'3-pir-alba', suono:'3-suono-alba', luce:'3-luce-alba'},
+     az:[{k:'ok', t:'Nessun allarme: segnare nel programma la fascia delle pulizie come «prevista».', p:'Movimento, luci accese e rumore costante dalle 6 alle 6:40: il turno delle pulizie.'},
+         {k:'inutile', t:'Far riparare il sensore di movimento.', p:'Funziona: ha visto le persone che pulivano.'},
+         {k:'danno', t:'Chiamare la vigilanza ogni volta che il PIR segna 1.', p:'Ogni mattina scatterebbe un falso allarme.'}]}
+   ]},
+  {id:'caldo', t:'Serra bollente?', ic:'termo', g:6, h0:6, ore:14, allarme:'temp', soglie:{temp:30},
+   d:'Domenica alle 13 arriva l’avviso automatico: «Serra: temperatura sopra 30 °C». Nessuno è a scuola.',
+   base:{temp:'4-temp-caldo', umid:'4-umid', co2:'4-co2', pir:'4-pir', suono:'4-suono', luce:'4-luce-nuvole', terreno:'4-terreno', acqua:'4-acqua', pompa:'4-pompa'},
+   ip:[
+    {id:'fahr', dove:'sistema', n:'Dopo un aggiornamento il programma manda la temperatura in gradi Fahrenheit (°F), non in °C.', oss:{temp:'4-temp-f'},
+     az:[{k:'ok', t:'Correggere il programma: °C = (°F − 32) ÷ 1,8. Allora 68 °F sono 20 °C.', p:'La forma della giornata è normale, i numeri no: è l’unità di misura. Il sensore va bene.'},
+         {k:'inutile', t:'Cambiare il sensore di temperatura.', p:'Il sensore misura giusto: sbaglia la conversione nel programma.'},
+         {k:'danno', t:'Accendere l’impianto di raffreddamento al massimo.', p:'La serra è a 20 °C: la raffreddi senza motivo e sprechi energia.'}]},
+    {id:'sole', dove:'sistema', n:'Il sensore di temperatura è finito sul davanzale, al sole diretto.', oss:{temp:'4-temp-sole', luce:'4-luce-sole'},
+     az:[{k:'ok', t:'Rimettere il sensore all’ombra, lontano da vetri e termosifoni.', p:'Il grafico segue il sole minuto per minuto, ma l’umidità dell’aria non cambia: il sensore misura il sole, non l’aria.'},
+         {k:'inutile', t:'Alzare la soglia dell’avviso a 50 °C.', p:'L’avviso tace ma il dato resta sbagliato.'},
+         {k:'danno', t:'Aprire tutte le finestre la domenica e lasciarle aperte.', p:'L’aria non era calda: rischi il freddo di notte e la pioggia sulle piante.'}]},
+    {id:'serra', dove:'serra', n:'Giornata di sole con le finestre chiuse: la serra si scalda davvero.', oss:{luce:'4-luce-sole', umid:'4-umid-caldo'},
+     az:[{k:'ok', t:'Far aprire la finestrella in alto da un motorino (attuatore) quando si superano 28 °C.', p:'Sole forte, temperatura che sale piano e aria più secca: è l’effetto serra vero. Un attuatore può reagire anche di domenica.'},
+         {k:'inutile', t:'Spostare il sensore all’ombra.', p:'Il sensore misura bene: anche l’umidità dice che l’aria è calda e secca.'},
+         {k:'danno', t:'Accendere la pompa più spesso per «rinfrescare».', p:'Il terreno è già irrigato: l’acqua in più fa marcire le radici e non abbassa la temperatura dell’aria.'}]},
+    {id:'risc', dove:'serra', n:'Il riscaldamento si è acceso per errore anche di domenica.', oss:{umid:'4-umid-caldo'},
+     az:[{k:'ok', t:'Correggere il programma orario del riscaldamento: spento nei giorni di chiusura.', p:'Cielo nuvoloso, poca luce, eppure la stanza si scalda dalle 8: il calore viene da dentro.'},
+         {k:'inutile', t:'Mettere le tende alle finestre.', p:'Era nuvoloso: il sole non c’entra.'},
+         {k:'danno', t:'Aprire le finestre con il riscaldamento acceso.', p:'Scaldi il cortile: il calore esce e la caldaia continua a bruciare.'}]}
+   ]},
+  {id:'buco', t:'Casella rossa', ic:'rete', g:2, h0:8, ore:8, allarme:'terreno',
+   d:'Mercoledì la classe è in uscita didattica e l’aula è vuota. Alle 10:30 la casella «Umidità del terreno» del cruscotto diventa rossa.',
+   base:{temp:'5-temp', umid:'5-umid', co2:'5-co2', pir:'5-pir', suono:'5-suono', luce:'5-luce', terreno:'5-terreno-zero', acqua:'5-acqua', pompa:'5-pompa'},
+   ip:[
+    {id:'wifi', dove:'sistema', n:'La rete Wi-Fi della scuola è caduta: le schede non riescono a mandare i dati.',
+     oss:{temp:'5-temp+wifi', umid:'5-umid+wifi', co2:'5-co2+wifi', pir:'5-pir+wifi', suono:'5-suono+wifi', luce:'5-luce+wifi', terreno:'5-terreno+wifi', acqua:'5-acqua+wifi', pompa:'5-pompa+wifi'},
+     az:[{k:'ok', t:'Avvisare il tecnico della rete e far salvare i dati sulla scheda, per mandarli quando la rete torna.', p:'Il buco è uguale in tutte le serie, delle due schede: il problema è la strada dei dati, non un sensore.'},
+         {k:'inutile', t:'Ricollegare la sonda del terreno.', p:'Anche gli altri sensori hanno lo stesso buco: la sonda non c’entra.'},
+         {k:'danno', t:'Annaffiare subito perché il dato manca.', p:'Un dato che manca non vuol dire terreno secco: prima delle 10:30 era al 40 %.'}]},
+    {id:'staccato', dove:'sistema', n:'Il cavo della sonda del terreno si è staccato dalla scheda.', oss:{},
+     az:[{k:'ok', t:'Ricollegare il cavo della sonda alla scheda e controllare che torni un valore credibile.', p:'Solo il terreno va a 0 di colpo; nessuno è entrato in aula: la sonda si è scollegata.'},
+         {k:'inutile', t:'Chiamare il tecnico della rete.', p:'Gli altri dati arrivano senza buchi: la rete funziona.'},
+         {k:'danno', t:'Far partire la pompa finché il terreno non torna sopra il 40 %.', p:'La sonda staccata segnerà sempre 0: la pompa non si fermerebbe più e allagherebbe il bancale.'}]},
+    {id:'batt', dove:'sistema', n:'La batteria della Scheda Serra si sta scaricando.', oss:{luce:'5-luce+batt', terreno:'5-terreno+batt', acqua:'5-acqua+batt', pompa:'5-pompa+batt'},
+     az:[{k:'ok', t:'Cambiare o ricaricare la batteria, o collegare la scheda a un alimentatore.', p:'I buchi si allungano solo nei dati della Scheda Serra; la Scheda Aula funziona: è l’alimentazione.'},
+         {k:'inutile', t:'Far riavviare la rete Wi-Fi.', p:'La Scheda Aula manda tutto: la rete funziona.'},
+         {k:'danno', t:'Annaffiare subito.', p:'Quando i dati arrivano il terreno è al 40 %: non serve acqua.'}]},
+    {id:'rinvaso', dove:'serra', n:'Il custode ha rinvasato le piante e la sonda è rimasta fuori dalla terra.', oss:{pir:'5-pir-rinvaso', suono:'5-suono-rinvaso'},
+     az:[{k:'ok', t:'Rimettere la sonda nella terra del vaso nuovo e aspettare che il valore si stabilizzi.', p:'Alle 10:20 qualcuno è entrato e ha lavorato in aula; subito dopo il terreno segna 0: la sonda misura l’aria.'},
+         {k:'inutile', t:'Ricollegare il cavo della sonda.', p:'Il cavo è a posto: la sonda è collegata ma non è più nella terra.'},
+         {k:'danno', t:'Far partire la pompa finché il terreno non torna sopra il 40 %.', p:'La sonda è fuori dalla terra: segnerà 0 per sempre e la pompa allagherebbe il vaso.'}]}
+   ]},
+  {id:'ricreazione', t:'La ricreazione che non si vede', ic:'finestra', g:3, h0:8, ore:5, allarme:'temp',
+   d:'Giovedì il prof di scienze vuole sapere quanto si raffredda l’aula quando alla ricreazione (10:50-11:00) si aprono le finestre. Nel grafico della temperatura il calo quasi non si vede.',
+   base:{temp:'6-temp-liscio', umid:'6-umid', co2:'6-co2-giu', pir:'6-pir', suono:'6-suono', luce:'6-luce', terreno:'6-terreno', acqua:'6-acqua', pompa:'6-pompa'},
+   ip:[
+    {id:'raro', dove:'sistema', n:'Il sensore di temperatura manda un dato solo ogni 30 minuti.', oss:{temp:'6-temp-raro'},
+     az:[{k:'ok', t:'Campionare la temperatura ogni minuto, almeno durante la ricreazione.', p:'La CO₂ crolla alla ricreazione: le finestre erano aperte. Un evento di 10 minuti tra due campioni a 30 minuti di distanza non si vede.'},
+         {k:'inutile', t:'Cambiare il sensore di temperatura.', p:'I valori sono giusti: sono troppo pochi.'},
+         {k:'danno', t:'Concludere che aprire le finestre non raffredda l’aula.', p:'È una conclusione tratta da dati che non potevano vedere il calo.'}]},
+    {id:'chiuse', dove:'serra', n:'Con la pioggia nessuno ha aperto le finestre.', oss:{co2:'6-co2-su'},
+     az:[{k:'ok', t:'Rifare la misura un giorno in cui si aprono davvero le finestre.', p:'La CO₂ sale fino a 1900 ppm senza calare: le finestre sono rimaste chiuse, quindi il calo non c’era.'},
+         {k:'inutile', t:'Campionare più spesso.', p:'Si campionava già ogni 10 minuti: il calo non c’era proprio.'},
+         {k:'danno', t:'Scrivere nella relazione che le finestre aperte non raffreddano.', p:'Quel giorno le finestre erano chiuse: i dati non dicono niente sulle finestre aperte.'}]},
+    {id:'ribalta', dove:'serra', n:'Le finestre erano aperte solo a ribalta: è entrata poca aria.', oss:{temp:'6-temp-calino', co2:'6-co2-poco'},
+     az:[{k:'ok', t:'Spalancare le finestre per 5-10 minuti invece di tenerle a ribalta.', p:'La CO₂ scende poco e la temperatura cala meno di 1 °C: il ricambio d’aria è stato piccolo.'},
+         {k:'inutile', t:'Spostare il sensore.', p:'Il sensore vede il piccolo calo: misura bene.'},
+         {k:'danno', t:'Tenere le finestre a ribalta tutto il giorno.', p:'D’inverno si disperde calore per ore senza cambiare bene l’aria.'}]},
+    {id:'termo', dove:'sistema', n:'Il sensore di temperatura è vicino al termosifone.', oss:{temp:'6-temp-termo'},
+     az:[{k:'ok', t:'Spostare il sensore lontano dal termosifone, a metà parete.', p:'3-4 gradi più di un’aula normale e quasi nessun calo, mentre la CO₂ dice che le finestre erano aperte: il sensore sente il termosifone.'},
+         {k:'inutile', t:'Campionare più spesso.', p:'I campioni sono già ogni 10 minuti: è la posizione che è sbagliata.'},
+         {k:'danno', t:'Spegnere il termosifone per «correggere» il dato.', p:'L’aula resta fredda e il sensore è sempre nel posto sbagliato.'}]}
+   ]}
+];
+
+</script>
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Sala controllo · modello dei casi (funzioni pure, nessun accesso alla pagina).
+   Usa SERIE, FORME, MODI, CASI di dati.js. Lo stesso codice gira nel gioco, nei test e nel bilanciamento.
+   Un'ipotesi è una carta del caso; chiedere una serie restituisce la chiave di un grafico («forma» o «forma+modifica»).
+   Due ipotesi si distinguono in una serie se lì danno grafici diversi. */
+const M = (() => {
+  const SE = {}; for (const s of SERIE) SE[s.id] = s;
+
+  /** Chiave del grafico della serie s se la spiegazione vera è l'ipotesi di indice h. */
+  function lettura(caso, h, s) {
+    const o = caso.ip[h].oss || {};
+    return s in o ? o[s] : caso.base[s];
+  }
+  /** Specifica completa di un grafico (forma più eventuali modifiche). */
+  function forma(key) {
+    const [b, ...mods] = key.split('+'), f0 = FORME[b];
+    if (!f0) throw new Error('forma mancante: ' + b);
+    const f = Object.assign({}, f0, {buchi: (f0.buchi || []).slice()});
+    for (const m of mods) { const x = MODI[m]; f.buchi.push(...x.buchi); f.ok = false; f.d = f0.d + ' ' + x.d; f.w = x.w; }
+    return f;
+  }
+  /** Rumore deterministico in [-1, 1] per la chiave k e il campione i. */
+  function rumore(k, i) {
+    let h = 2166136261; const s = k + '#' + i;
+    for (let j = 0; j < s.length; j++) { h ^= s.charCodeAt(j); h = Math.imul(h, 16777619); }
+    h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15;
+    return ((h >>> 0) / 4294967295) * 2 - 1;
+  }
+  function interp(p, t) {
+    if (t <= p[0][0]) return p[0][1];
+    for (let i = 1; i < p.length; i++) if (t <= p[i][0]) { const [a, va] = p[i - 1], [b, vb] = p[i]; return b === a ? vb : va + (vb - va) * (t - a) / (b - a); }
+    return p[p.length - 1][1];
+  }
+  /** Campioni del grafico: lista di {t (ore dall'inizio), v (numero o null se manca il dato)}. */
+  function campioni(caso, key, sid) {
+    const f = forma(key), se = SE[sid], step = (f.camp || se.camp) / 60, off = (f.off || 0) / 60, out = [];
+    const base = key.split('+')[0];
+    for (let i = 0, t = off; t <= caso.ore + 1e-9; i++, t = off + i * step) {
+      let v;
+      if (f.buchi.some(([a, b]) => t >= a && t < b)) v = null;
+      else if (se.dig) v = (f.dig || []).some(([a, b]) => t >= a && t < b) ? 1 : 0;
+      else {
+        const pk = (f.picchi || []).find(([h]) => Math.abs(h - t) < step / 2);
+        v = pk ? pk[1] : interp(f.p, t) + (f.r || 0) * rumore(base, i);
+        if (v < 0) v = 0;
+        const q = Math.pow(10, se.dec); v = Math.round(v * q) / q;
+      }
+      out.push({t: Math.round(t * 1000) / 1000, v});
+    }
+    return out;
+  }
+  /** Minuti tra un campione e l'altro in questo grafico. */
+  function passo(key, sid) { return forma(key).camp || SE[sid].camp; }
+
+  /** Prepara il caso con la spiegazione vera h0: tabella dei grafici e minimo garantito di richieste. */
+  function prepara(caso, h0) {
+    const H = caso.ip.map((_, i) => i), mis = SERIE.map(s => s.id);
+    const resp = H.map(h => mis.map(s => lettura(caso, h, s)));
+    return {H, mis, resp, vera: h0, min: minimax(H, resp, mis.length)};
+  }
+  /** Numero minimo di grafici che, nel caso peggiore, lascia una sola ipotesi. */
+  function minimax(S, resp, nm, memo = new Map(), lim = 5) {
+    if (S.length <= 1) return 0;
+    const key = S.join(','); if (memo.has(key)) return memo.get(key);
+    let best = Infinity;
+    if (lim > 0) for (let m = 0; m < nm; m++) {
+      const parti = dividi(S, resp, m); if (parti.length < 2) continue;
+      let peggio = 0;
+      for (const p of parti) { peggio = Math.max(peggio, minimax(p, resp, nm, memo, lim - 1)); if (1 + peggio >= best) break; }
+      best = Math.min(best, 1 + peggio);
+      if (best === 1) break;
+    }
+    memo.set(key, best); return best;
+  }
+  function dividi(S, resp, m) { const g = {}; for (const i of S) (g[resp[i][m]] = g[resp[i][m]] || []).push(i); return Object.values(g); }
+  /** Grafico che divide meglio le ipotesi rimaste (la parte più grande è la più piccola possibile); -1 se nessuno divide. */
+  function migliore(S, resp, nm) {
+    let best = -1, bv = Infinity;
+    for (let m = 0; m < nm; m++) { const parti = dividi(S, resp, m); if (parti.length < 2) continue; const v = Math.max(...parti.map(p => p.length)); if (v < bv) { bv = v; best = m; } }
+    return best;
+  }
+  /** Indici delle ipotesi ancora compatibili con i grafici visti (lista di {s, k}). */
+  function restanti(caso, fatti) { return caso.ip.map((_, i) => i).filter(i => fatti.every(x => lettura(caso, i, x.s) === x.k)); }
+
+  return {SE, lettura, forma, campioni, passo, prepara, minimax, dividi, migliore, restanti};
+})();
+
+</script>
+<script>
+{
+const SAVE='sala-controllo-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SE=M.SE,SID=SERIE.map(s=>s.id);
+const colS=id=>`var(--s-${id})`;
+const DOVE={serra:['Nell’aula-serra','var(--serra)'],sistema:['Nel sistema','var(--sis)']};
+const LETT='ABCDEFGH';
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+
+/* ---------- pittogrammi ---------- */
+const PI=b=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ pianta:PI('<path d="M24 44V22"/><path d="M24 30c-9 0-14-6-14-14 9 0 14 5 14 14z"/><path d="M24 24c0-9 6-14 14-14 0 9-5 14-14 14z"/><path d="M14 44h20"/>'),
+ co2:PI('<path d="M8 30a8 8 0 0 1 4-15 11 11 0 0 1 21-2 8 8 0 0 1 3 16"/><text x="24" y="40" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor" stroke="none" font-family="Baloo 2">CO₂</text>'),
+ pir:PI('<circle cx="24" cy="26" r="6"/><path d="M14 16a14 14 0 0 1 20 0M9 11a21 21 0 0 1 30 0"/><path d="M24 32v10"/>'),
+ termo:PI('<path d="M20 30V8a4 4 0 0 1 8 0v22a8 8 0 1 1-8 0z"/><path d="M24 14v20"/><path d="M33 10h6M33 17h4M33 24h6"/>'),
+ rete:PI('<path d="M6 18a26 26 0 0 1 36 0M12 25a17 17 0 0 1 24 0M18 32a8 8 0 0 1 12 0"/><circle cx="24" cy="38" r="2.5"/><path d="M8 44L40 8" stroke-width="3.2"/>'),
+ finestra:PI('<rect x="8" y="6" width="32" height="36" rx="2"/><path d="M24 6v36M8 24h32"/><path d="M30 14l6 4M28 30l8 5"/>')
+};
+const SIC={
+ temp:'<path d="M10 15V5a2 2 0 0 1 4 0v10a4 4 0 1 1-4 0z"/>',
+ umid:'<path d="M12 3C8 9 6 12 6 15a6 6 0 0 0 12 0c0-3-2-6-6-12z"/>',
+ co2:'<path d="M5 15a4 4 0 0 1 2-7 6 6 0 0 1 11 0 4 4 0 0 1 1 7z"/>',
+ pir:'<circle cx="12" cy="14" r="3"/><path d="M6 9a8 8 0 0 1 12 0M3 5a12 12 0 0 1 18 0"/>',
+ suono:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/>',
+ luce:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+ terreno:'<path d="M12 20V11"/><path d="M12 14c-4 0-6-3-6-7 4 0 6 3 6 7zM12 12c0-4 2-7 6-7 0 4-2 7-6 7z"/><path d="M4 20h16"/>',
+ acqua:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M5 12h14"/><path d="M8 16h2M14 16h2"/>',
+ pompa:'<circle cx="10" cy="13" r="6"/><path d="M10 13l3-3M16 13h5M21 9v8"/>'
+};
+const sic=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIC[id]}</svg>`;
+
+/* ---------- orari ---------- */
+function orario(c,t,conGiorno){const ass=c.h0+t,g=Math.floor(ass/24),h=ass-g*24,hh=Math.floor(h+1e-6),mm=Math.round((h-hh)*60);
+  const s=`${hh}:${String(mm).padStart(2,'0')}`;return conGiorno?`${GIORNI[(c.g+g)%7].slice(0,3)} ${s}`:s;}
+function periodo(c){return `da ${GIORNI[c.g]} ${orario(c,0)} a ${GIORNI[(c.g+Math.floor((c.h0+c.ore)/24))%7]} ${orario(c,c.ore)}`;}
+
+/* ---------- il grafico ---------- */
+function niceStep(range,n){const raw=range/n,p=Math.pow(10,Math.floor(Math.log10(raw)));for(const m of[1,2,2.5,5,10])if(m*p>=raw)return m*p;return 10*p;}
+/** Grafico SVG della serie sid con la chiave key nel caso c. o: {W, H, mini, print} */
+function graficoSvg(c,key,sid,o={}){
+  const se=SE[sid],f=M.forma(key),cs=M.campioni(c,key,sid),W=o.W||640,H=o.H||(o.mini?64:240),mini=!!o.mini;
+  const fs=o.print?11:13;
+  const l=mini?4:(se.dig?40:48),r=mini?4:14,t=mini?6:16,b=mini?6:(o.print?24:34);
+  const vals=cs.filter(x=>x.v!==null).map(x=>x.v);
+  let lo,hi;
+  if(se.dig){lo=0;hi=1;}else{lo=se.lo;hi=Math.max(se.hi,...vals,(c.soglie||{})[sid]||0,se.soglia||0);if(hi>se.hi){const st=niceStep(hi-lo,4);hi=Math.ceil(hi*1.04/st)*st;}}
+  const X=x=>l+x/c.ore*(W-l-r),Y=v=>se.dig?t+(1-v)*(H-t-b)*.8+(H-t-b)*.1:t+(hi-v)/(hi-lo)*(H-t-b);
+  let s='';
+  if(!mini){
+    if(se.dig){[[0,se.dig[0]],[1,se.dig[1]]].forEach(([v,tx])=>{s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="${fs}" font-weight="700" fill="var(--soft)">${tx}</text>`;});}
+    else{const st=niceStep(hi-lo,o.print?3:4);for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="${fs}" fill="var(--soft)">${String(+v.toFixed(1)).replace('.',',')}</text>`;}
+    const maxTick=Math.max(2,Math.floor((W-l-r)/(c.ore>24?(o.print?70:84):(o.print?50:64))));
+    let ts=[1,2,3,4,6,12,24].find(x=>c.ore/x<=maxTick)||24;
+    for(let x=0;x<=c.ore+1e-9;x+=ts){const lab=orario(c,x,c.ore>24),an=x===0?'start':x+ts>c.ore+1e-9&&X(x)>W-r-30?'end':'middle';
+      s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${t}" y2="${H-b}" stroke="var(--grid)"/><text x="${an==='start'?X(x)-4:an==='end'?X(x)+2:X(x)}" y="${H-b+(o.print?14:18)}" text-anchor="${an}" font-size="${fs}" fill="var(--soft)">${lab}</text>`;}
+    const sg=(c.soglie||{})[sid]||se.soglia;
+    if(sg&&sg<=hi)s+=`<line x1="${l}" x2="${W-r}" y1="${Y(sg)}" y2="${Y(sg)}" stroke="var(--bad)" stroke-width="2" stroke-dasharray="7 5"/><text x="${W-r-4}" y="${Y(sg)-5}" text-anchor="end" font-size="${fs}" font-weight="800" fill="var(--bad)">soglia ${sg} ${se.u}</text>`;
+  }
+  // buchi
+  const step=M.passo(key,sid)/60;
+  let gaps=[],g0=null;cs.forEach((x,i)=>{if(x.v===null&&g0===null)g0=i;if(x.v!==null&&g0!==null){gaps.push([g0,i-1]);g0=null;}});if(g0!==null)gaps.push([g0,cs.length-1]);
+  for(const[a,z]of gaps){const xa=X(Math.max(0,cs[a].t-step/2)),xz=X(Math.min(c.ore,cs[z].t+step/2));
+    s+=`<rect x="${xa}" y="${t}" width="${Math.max(2,xz-xa)}" height="${H-t-b}" fill="url(#hatch-${o.uid||'g'})" opacity=".9"/>`;
+    if(!mini&&xz-xa>60)s+=`<text x="${(xa+xz)/2}" y="${t+16}" text-anchor="middle" font-size="${fs-1}" font-weight="800" fill="var(--soft)">nessun dato</text>`;}
+  // linea
+  let d='',prev=null;
+  for(const x of cs){if(x.v===null){prev=null;continue;}
+    const px=X(x.t).toFixed(1),py=Y(x.v).toFixed(1);
+    if(prev===null)d+=`M${px} ${py}`;else if(se.dig)d+=`H${px}V${py}`;else d+=`L${px} ${py}`;prev=x;}
+  s+=`<path d="${d}" fill="none" stroke="${colS(sid)}" stroke-width="${mini?2:2.6}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(!mini&&cs.length<=50)s+=cs.filter(x=>x.v!==null).map(x=>`<circle cx="${X(x.t).toFixed(1)}" cy="${Y(x.v).toFixed(1)}" r="${o.print?2:2.8}" fill="${colS(sid)}"/>`).join('');
+  const lab=o.label||`Grafico di ${se.n}`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab)}"><defs><pattern id="hatch-${o.uid||'g'}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--scr)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--line)" stroke-width="4"/></pattern></defs><rect width="${W}" height="${H}" fill="var(--scr)"/>${s}</svg>`;
+}
+/** Riassunto numerico neutro di un grafico (per chi usa il lettore di schermo, prima del giudizio). */
+function riassunto(c,key,sid){const se=SE[sid],cs=M.campioni(c,key,sid),v=cs.filter(x=>x.v!==null).map(x=>x.v),man=cs.length-v.length;
+  const base=`${se.n}, ${periodo(c)}: ${cs.length} campioni, uno ogni ${M.passo(key,sid)} minuti`;
+  if(se.dig){const on=v.filter(x=>x===1).length;return `${base}. Valore ${se.dig[1]} in ${on} campioni su ${v.length}${man?`; ${man} campioni mancanti`:''}.`;}
+  return `${base}. Minimo ${fmt(Math.min(...v),se.dec)} ${se.u}, massimo ${fmt(Math.max(...v),se.dec)} ${se.u}${man?`; ${man} campioni mancanti`:''}.`;}
+
+/* ---------- stato ---------- */
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
+  return {seed,v:CASI.map(c=>Math.floor(r()*c.ip.length)),n:0,fase:'intro',storia:[]};}
+function iniziaCaso(){Object.assign(S,{fase:'caso',fatti:[],scart:CASI[S.n].ip.map(()=>false),pend:null,lab:null,conf:null,ris:null});}
+let S=nuovo(),started=false,PREP=null;
+const app=document.getElementById('app');
+const caso=()=>CASI[S.n],h0=()=>S.v[S.n];
+function prep(){const k=S.n+':'+S.v[S.n];if(!PREP||PREP.k!==k){PREP=M.prepara(caso(),h0());PREP.k=k;}return PREP;}
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&Array.isArray(d.v)&&d.n<CASI.length&&d.fase&&d.fase!=='intro'&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+const largo=()=>Math.round(Math.min(820,Math.max(300,app.clientWidth-(innerWidth>920?40:28))));
+
+function stats(){const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'){el.innerHTML='';return}
+  const ok=S.storia.filter(x=>x.giusto&&x.azOk).length;
+  el.innerHTML=`<div>Caso<b>${Math.min(S.n+1,CASI.length)} / ${CASI.length}</b></div>${S.fase==='caso'||S.fase==='analista'?`<div>Grafici<b>${S.fatti.length+(S.pend?1:0)} / ${CFG.richiesteMax}</b></div>`:''}<div>Chiusi<b>${ok}</b></div>`;}
+function tks(n,v){return '<span aria-hidden="true">'+'<i class="tk"></i>'.repeat(n)+'<i class="tk vuoto"></i>'.repeat(v)+'</span>';}
+function barraCasi(){return `<div class="casi" aria-label="Casi">${CASI.map((c,i)=>{const s=S.storia[i];const st=i===S.n&&S.fase!=='fine'?'cur':s?(s.giusto&&s.azOk?'ok':'ko'):'',lab={cur:'in corso',ok:'chiuso bene',ko:'da rivedere','':'da fare'}[st];return `<div class="${st}" title="Caso ${i+1}: ${lab}"><span aria-hidden="true">${i+1}${st==='ok'?' ✓':st==='ko'?' ✗':''}</span><span class="sr">Caso ${i+1}: ${lab}</span></div>`}).join('')}</div>`;}
+
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='caso')return renderCaso();
+  if(S.fase==='analista')return renderAnalista();
+  if(S.fase==='esito')return renderEsito();
+  if(S.fase==='fine')return renderFine();}
+
+/* ---------- intro ---------- */
+function heroSvg(){
+  const linea=(y,col,pts)=>`<polyline points="${pts.map((v,i)=>`${226+i*14},${y-v}`).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una sala controllo: su un grande schermo scorrono i grafici dei sensori; l’analista li guarda, il decisore tiene in mano le carte ipotesi. Nella finestra in alto a sinistra l’aula-serra con le piante, i sensori e la scheda che manda i dati via Wi-Fi.">
+  <rect width="480" height="320" fill="light-dark(#dfe8ec,#111c22)"/>
+  <path d="M0 262H480V320H0z" fill="light-dark(#c9d5da,#0b1418)"/>
+  <!-- aula-serra -->
+  <rect x="18" y="20" width="176" height="130" rx="10" fill="light-dark(#eaf5e6,#14261a)" stroke="light-dark(#3a4a52,#9fb3bc)" stroke-width="4"/>
+  <path d="M18 112h176" stroke="light-dark(#8a6a45,#6b5236)" stroke-width="10"/>
+  <g stroke="var(--serra)" stroke-width="3" fill="light-dark(#9bd38f,#2f6b34)" stroke-linejoin="round">
+   <path d="M44 106c-12-2-16-12-14-22 10 2 15 10 14 22zM44 106c2-12 10-18 20-16-1 10-9 16-20 16z"/><path d="M88 106c-10-4-12-16-8-24 9 4 12 13 8 24zM88 106c3-12 12-16 20-12-2 9-10 13-20 12z"/><path d="M132 106c-12-3-15-13-12-21 10 3 14 11 12 21zM132 106c2-10 10-16 19-13-2 9-9 13-19 13z"/>
+  </g>
+  <rect x="150" y="70" width="26" height="40" rx="3" fill="light-dark(#9fc4e8,#28507a)" stroke="var(--s-acqua)" stroke-width="3"/>
+  <rect x="150" y="88" width="26" height="22" fill="var(--s-acqua)" opacity=".6"/>
+  <path d="M62 112v14M108 112v14" stroke="var(--s-terreno)" stroke-width="3"/>
+  <rect x="34" y="34" width="44" height="28" rx="5" fill="var(--acc)"/><path d="M42 42h8M42 50h14M60 40v14" stroke="#fff" stroke-width="2.5"/>
+  <circle cx="102" cy="40" r="7" fill="var(--s-pir)"/><circle cx="124" cy="40" r="7" fill="var(--s-temp)"/><circle cx="146" cy="40" r="7" fill="var(--s-co2)"/>
+  <path d="M82 30a14 14 0 0 1 18-8M86 36a8 8 0 0 1 10-5" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M196 60c40-10 60 0 76 18" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+  <!-- schermo -->
+  <rect x="204" y="24" width="256" height="170" rx="14" fill="light-dark(#16263a,#060d14)" stroke="light-dark(#3a4a52,#9fb3bc)" stroke-width="4"/>
+  <g stroke="rgba(255,255,255,.12)"><path d="M220 70h224M220 120h224M220 170h224"/></g>
+  ${linea(72,'#ff8595',[4,6,12,22,30,34,32,26,18,12,8,6,6,8,10,12])}
+  ${linea(124,'#82b4ff',[30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30])}
+  <rect x="338" y="84" width="40" height="44" fill="rgba(255,255,255,.12)"/>
+  ${linea(174,'#ab9fff',[2,6,14,22,30,36,40,14,10,18,26,32,36,38,40,40])}
+  <path d="M220 146h224" stroke="#ff7f73" stroke-width="2" stroke-dasharray="6 5"/>
+  <circle cx="436" cy="40" r="8" fill="var(--sun)"/><text x="436" y="45" text-anchor="middle" font-size="13" font-weight="800" fill="#1b2550" font-family="Baloo 2">!</text>
+  <rect x="300" y="194" width="64" height="16" fill="light-dark(#3a4a52,#5a6a72)"/><rect x="190" y="208" width="290" height="14" rx="4" fill="light-dark(#8a6a45,#4b3a28)"/>
+  <!-- analista -->
+  <g transform="translate(270 262)"><circle cy="-62" r="17" fill="#e7b48f" stroke="#14212a" stroke-width="2.5"/><path d="M-17 -66a17 17 0 0 1 34 0c-6-8-28-8-34 0z" fill="#3a2a20"/>
+   <path d="M-26 0v-32a26 26 0 0 1 52 0v32z" fill="var(--acc)" stroke="#14212a" stroke-width="2.5"/><path d="M14 -30l22-18" stroke="#14212a" stroke-width="6" stroke-linecap="round"/></g>
+  <!-- decisore con le carte -->
+  <g transform="translate(118 262)"><circle cy="-66" r="17" fill="#b9805a" stroke="#14212a" stroke-width="2.5"/><path d="M-18 -70c0-14 36-14 36 0 0-4-8-10-18-10s-18 6-18 10z" fill="#1d1d1d"/>
+   <path d="M-26 0v-36a26 26 0 0 1 52 0v36z" fill="var(--sis)" stroke="#14212a" stroke-width="2.5"/>
+   <g transform="translate(18 -60) rotate(-14)"><rect width="30" height="40" rx="4" fill="#fff" stroke="#14212a" stroke-width="2"/><path d="M5 9h20M5 16h16" stroke="var(--serra)" stroke-width="3"/></g>
+   <g transform="translate(34 -58) rotate(8)"><rect width="30" height="40" rx="4" fill="#fff" stroke="#14212a" stroke-width="2"/><path d="M5 9h20M5 16h14" stroke="var(--sis)" stroke-width="3"/></g></g>
+  </svg>`;
+}
+function renderIntro(){const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIG-3-03 · classe terza</div>
+   <h2>Nove grafici, quattro ipotesi, sei casi.</h2>
+   <p>Lavori nella sala controllo della scuola. Nell’aula-serra due schede con microcontrollore leggono i sensori ogni 10 minuti e mandano i dati via Wi-Fi. Arriva un avviso: piante secche, CO₂ alta, movimento di notte… È successo davvero, o è il sensore che sbaglia?</p>
+   <ol class="regole">
+    <li>Sei a turno <b>decisore</b> e <b>analista</b>. Il decisore legge l’avviso e le 4 <b>carte ipotesi</b>, poi chiede un grafico: costa 1, ne hai <b>3 per caso</b>.</li>
+    <li>L’analista vede il grafico grezzo (orari, unità, campioni) e dice se il dato è <b>affidabile</b> o <b>sospetto</b>.</li>
+    <li>Scarta le carte che i grafici smentiscono. Quando ne resta una, <b>dichiarala</b>.</li>
+    <li>Poi scegli <b>che cosa fare</b>: riparare, tarare, spostare un sensore, cambiare il programma o aprire le finestre.</li>
+    <li>Tre stelle: casi chiusi bene, spiegazioni dimostrate senza sprecare grafici, letture dell’analista giuste.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">${sv?'Nuova partita':'Accendi la sala controllo'}</button>${sv?`<button class="b" id="resume">Riprendi dal caso ${sv.n+1}</button>`:''}</div>
+   <div class="muted">10-15 minuti. Il primo caso è guidato. In classe: un compagno fa l’analista con i fogli dati, gli altri hanno le carte ipotesi.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;iniziaCaso();render();window.scrollTo(0,0);};
+  const rs=app.querySelector('#resume');if(rs)rs.onclick=()=>{S=sv;started=true;render();};
+}
+
+/* ---------- regole consultabili e primo minuto ---------- */
+function regole(open){
+  return `<details class="regole"${open?' open':''}><summary>Come legge i dati un analista</summary><ul>
+   <li><b>Sospetto</b> vuol dire che il grafico non può raccontare bene la realtà: buchi senza dati, zero piatto improvviso, un solo campione strano, valori impossibili (60 °C all’alba), salti troppo rapidi per quella grandezza, campioni troppo radi per l’evento che cerchi, sensore nel posto sbagliato.</li>
+   <li><b>Affidabile</b>: valori credibili che cambiano con un ritmo sensato, anche se raccontano un problema vero.</li>
+   <li><b>CO₂:</b> l’aria di fuori ha circa 420 ppm. Un’aula vuota deve segnare lo stesso. Sopra 1000 ppm bisogna cambiare l’aria.</li>
+   <li>Un <b>evento vero</b> si vede spesso in più sensori alla stessa ora (movimento + rumore + luce).</li>
+   <li>Un buco in <b>tutte</b> le serie: problema comune (la rete). In una sola scheda: quella scheda.</li>
+   <li>Il registro della <b>pompa</b> (attuatore) dice che il comando è partito, non che l’acqua è uscita.</li>
+   <li><b>°C = (°F − 32) ÷ 1,8</b>. Ogni grafico costa 1: chiedi quello che separa più carte.</li></ul></details>`;
+}
+function suggerimento(){
+  if(S.n!==0)return '';
+  const P=prep(),rest=M.restanti(caso(),S.fatti),visto=s=>S.fatti.some(x=>x.s===s);
+  let t;
+  if(!S.fatti.length)t='<b>Passo 1.</b> Che il terreno sia secco lo sai già: il suo grafico non dice <i>perché</i>. Chiedi all’analista il <b>Livello del serbatoio</b>: l’acqua è uscita, è finita o è rimasta lì?';
+  else if(rest.length>1&&visto('acqua'))t='<b>Passo 2.</b> Dal serbatoio non è uscita acqua. Ma la pompa ha ricevuto l’ordine di partire? Chiedi il registro della <b>Pompa dell’irrigazione</b>: è un attuatore, il registro mostra i comandi.';
+  else if(rest.length>1)t='<b>Suggerimento.</b> Il <b>Livello del serbatoio</b> separa già tre carte su quattro.';
+  else t='<b>Passo 3.</b> Ora una sola carta spiega tutti i grafici. Premi <b>Scarta</b> sulle altre (serve a te, è facoltativo) e poi <b>Dichiara</b> sulla carta giusta.';
+  return `<div class="hint">${t}</div>`;
+}
+
+/* ---------- aiuto che si ritira ---------- */
+const contA=()=>S.aiuti||(S.aiuti={});
+/** Un errore alza il contatore del punto, una riuscita lo azzera; restituisce true se l'aiuto era attivo e si ritira. */
+function segnaAiuto(k,ok){const A=contA();if(ok){const era=(A[k]||0)>=AIUTI.soglia;A[k]=0;return era;}A[k]=(A[k]||0)+1;return false;}
+function aiutoBox(chiavi){
+  const A=contA(),v=chiavi.filter(k=>(A[k]||0)>=AIUTI.soglia);if(!v.length)return '';
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b class="t">Aiuto</b><span class="muted">Compare perché questo punto è andato storto più volte. Sparisce quando lo fai giusto.</span>${v.map(k=>`<div><b>${esc(AIUTI[k].n)}${A[k]>AIUTI.soglia?' (secondo aiuto)':''}:</b> ${esc(AIUTI[k].t[A[k]>AIUTI.soglia?1:0])}</div>`).join('')}</div>`;
+}
+const ritirato=x=>x?`<div class="hint"><b>Aiuto ritirato.</b> ${esc(x)} Questa volta ce l’hai fatta da solo.</div>`:'';
+
+/* ---------- turno del decisore ---------- */
+function rapporto(fatti,c){
+  if(!fatti.length)return '<div class="muted">Nessun grafico ancora. Chiedine uno dall’elenco «Chiedi all’analista».</div>';
+  return `<div class="rapp">${fatti.map((x,i)=>{const f=M.forma(x.k);return `<div class="rv" style="--c:${colS(x.s)}">${graficoSvg(c,x.k,x.s,{W:200,H:84,mini:true,uid:'r'+i,label:`${SE[x.s].n}: ${f.d}`})}
+     <div><b>${esc(SE[x.s].n)}</b> <span class="tag" style="--c:${x.lab?'var(--ok)':'var(--warn)'}">${x.lab?'affidabile':'sospetto'}</span><br>${esc(f.d)}</div></div>`}).join('')}</div>`;
+}
+function renderCaso(){
+  const c=caso(),rest=CFG.richiesteMax-S.fatti.length,visti=S.fatti.map(x=>x.s);
+  const carte=`<div class="carte">${c.ip.map((h,i)=>{const[dn,dc]=DOVE[h.dove];
+    return `<div class="ipo${S.scart[i]?' scartata':''}" style="--c:${dc}"><div><span class="tag" style="--c:${dc}">${LETT[i]} · ${dn}</span><div class="ipt" style="font-weight:700;margin-top:4px">${esc(h.n)}</div></div>
+     <div class="row"><button class="b small" data-sc="${i}" aria-pressed="${S.scart[i]}">${S.scart[i]?'Riprendi':'Scarta'}</button><button class="b small p" data-di="${i}">Dichiara</button></div></div>`}).join('')}</div>`;
+  const conf=S.conf!==null?`<div class="conf" role="alertdialog" aria-label="Conferma la spiegazione"><div>Dichiari la carta <b>${LETT[S.conf]}</b>: «${esc(c.ip[S.conf].n)}» Dopo non potrai più chiedere grafici.</div><div class="row"><button class="b p" id="si">Sì, dichiaro</button><button class="b" id="no">Torna indietro</button></div></div>`:'';
+  const elenco=Object.keys(SCHEDE).map(k=>`<div class="sch">${SCHEDE[k].n} <span style="font-weight:700">· ${SCHEDE[k].d}</span></div>`+SERIE.filter(s=>s.sch===k).map(s=>{const v=visti.includes(s.id),dis=v||rest<=0;
+     return `<button class="sb${v?' visto':''}" data-s="${s.id}" style="--c:${colS(s.id)}" aria-disabled="${dis}" aria-label="${esc(s.n)}, ${s.tipo}, in ${s.u}${v?', già nel rapporto':''}"><span class="ico">${sic(s.id)}</span><span>${esc(s.n)}<small>${s.att?'attuatore · ':''}${s.tipo} · ${esc(s.u)}</small></span><span aria-hidden="true">${v?'✓':'1'}</span></button>`}).join('')).join('');
+  app.innerHTML=`<div class="play"><div class="panel">${barraCasi()}
+    <div class="caso">${IC[c.ic]}<div><div class="kick">Caso ${S.n+1} di ${CASI.length} · turno del decisore</div><h2>${esc(c.t)}</h2></div></div>
+    <div class="avviso"><b>Avviso.</b> ${esc(c.d)}</div>
+    ${suggerimento()}
+    ${aiutoBox(['dichiara'])}
+    <div class="kick">Le carte ipotesi</div>${carte}${conf}
+    <div class="kick">Il rapporto dell’analista</div>${rapporto(S.fatti,c)}
+  </div><div class="side">
+   <div class="panel"><div class="kick">Chiedi all’analista</div>
+    <div style="font-weight:800;font-size:14px">Grafici rimasti: ${tks(rest,S.fatti.length)} ${rest}</div>
+    ${rest<=0?'<div class="hint">Grafici finiti: scegli una carta e dichiarala.</div>':''}
+    <div class="serie">${elenco}</div>
+    <div class="muted">Dati ${esc(periodo(c))}.</div></div>
+   ${regole()}</div></div>`;
+  bindCaso();
+}
+function attiva(el,fn){el.addEventListener('click',fn);}
+function rifocus(sel){const el=app.querySelector(sel);if(el)el.focus();}
+function bindCaso(){
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;chiedi(b.dataset.s);});
+  app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sc;S.scart[i]=!S.scart[i];render();rifocus(`[data-sc="${i}"]`);});
+  app.querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{S.conf=+b.dataset.di;render();rifocus('#si');});
+  const si=app.querySelector('#si');if(si){si.onclick=()=>dichiara(S.conf);app.querySelector('#no').onclick=()=>{const i=S.conf;S.conf=null;render();rifocus(`[data-di="${i}"]`);};}
+}
+function chiedi(s){
+  if(S.fatti.some(x=>x.s===s)||S.fatti.length>=CFG.richiesteMax)return;
+  S.pend={s,k:M.lettura(caso(),h0(),s)};S.lab=null;S.conf=null;S.fase='analista';render();window.scrollTo(0,0);rifocus('#lab-si');
+}
+
+/* ---------- turno dell'analista ---------- */
+function renderAnalista(){
+  const c=caso(),x=S.pend,se=SE[x.s],f=M.forma(x.k),fatto=S.lab!==null,giusto=fatto&&S.lab===f.ok;
+  const w=f.w||(f.ok?'Valori credibili per questa grandezza, campioni regolari e senza buchi: il grafico si può usare, anche se racconta un problema.':'');
+  app.innerHTML=`<div class="panel">${barraCasi()}
+   <div class="kick">Caso ${S.n+1} · turno dell’analista · il decisore non vede questo schermo</div>
+   <div class="row" style="gap:12px"><span class="sb" style="--c:${colS(x.s)};border:0;padding:0;grid-template-columns:30px"><span class="ico">${sic(x.s)}</span></span><h2 style="font-size:28px">${esc(se.n)}</h2></div>
+   <div class="meta"><span><b>${SCHEDE[se.sch].n}</b></span><span>Come funziona: ${esc(se.sens)}</span></div>
+   <div class="meta"><span>Dato <b>${se.tipo}</b></span><span>Unità: <b>${esc(se.u)}</b></span><span>Campionamento: <b>1 dato ogni ${M.passo(x.k,x.s)} minuti</b></span>${se.leg?`<span><b>${esc(se.leg)}</b></span>`:''}<span>${esc(periodo(c))}</span></div>
+   <div class="graf">${graficoSvg(c,x.k,x.s,{W:largo(),uid:'a',label:fatto?`${se.n}: ${f.d}`:riassunto(c,x.k,x.s)})}</div>
+   ${S.n===0&&S.fatti.length===0?'<div class="hint"><b>Sei l’analista.</b> Guarda orari, unità e campioni. Un dato è <b>sospetto</b> se non può essere vero (buchi, valori impossibili, un solo valore strano, zero piatto improvviso, campioni troppo radi). Un livello fermo o che scende piano è credibile: <b>affidabile</b>, anche se racconta un guaio.</div>':''}
+   ${!fatto?aiutoBox(['sospetto','affidabile']):''}
+   ${!fatto?`<div class="kick">Questo grafico racconta bene quello che è successo?</div>
+   <div class="giudizio"><button class="b" id="lab-si">Affidabile: mi fido del dato</button><button class="b" id="lab-no">Sospetto: c’è un problema nei dati</button></div>`
+   :`<div class="fb" style="--c:${giusto?'var(--ok)':'var(--bad)'}" role="status"><div><b>${giusto?'Lettura giusta':'Lettura sbagliata'}:</b> il dato è ${f.ok?'affidabile':'sospetto'}. ${esc(w)}</div><div><b>Che cosa si vede:</b> ${esc(f.d)}</div></div>
+   ${ritirato(S.ritLab)}
+   <div class="row"><button class="b p" id="manda">Manda il rapporto al decisore</button></div>`}
+   ${regole()}</div>`;
+  const a=app.querySelector('#lab-si'),b=app.querySelector('#lab-no');
+  const giudica=v=>{S.lab=v;const k=f.ok?'affidabile':'sospetto';S.ritLab=segnaAiuto(k,v===f.ok)?`Hai riconosciuto un grafico ${f.ok?'affidabile':'sospetto'}.`:null;render();rifocus('#manda');};
+  if(a){a.onclick=()=>giudica(true);b.onclick=()=>giudica(false);}
+  const m=app.querySelector('#manda');if(m)m.onclick=manda;
+}
+function manda(){const f=M.forma(S.pend.k);
+  S.fatti.push({s:S.pend.s,k:S.pend.k,lab:S.lab,okLab:S.lab===f.ok});S.pend=null;S.lab=null;S.ritLab=null;S.fase='caso';render();window.scrollTo(0,0);}
+
+/* ---------- verdetto ---------- */
+/** Perché la carta d non spiega il caso (sconfitta che spiega). */
+function percheNo(c,d,fatti){
+  const vera=h0();
+  for(const x of fatti){const k=M.lettura(c,d,x.s);if(k!==x.k)return `Il grafico «${SE[x.s].n}» diceva: «${M.forma(x.k).d}» Con la carta che hai dichiarato avresti visto: «${M.forma(k).d}»`;}
+  for(const s of SID){const a=M.lettura(c,d,s),b=M.lettura(c,vera,s);if(a!==b)return `Un grafico le distingueva: «${SE[s].n}». Con la spiegazione vera si vede: «${M.forma(b).d}»`;}
+  return '';
+}
+function dichiara(d){
+  const c=caso(),P=prep(),rest=M.restanti(c,S.fatti),giusto=d===P.vera;
+  const r=rngFrom(S.seed+S.n*977);
+  S.ris={d,giusto,dimostrato:giusto&&rest.length===1,gr:S.fatti.length,min:P.min,
+    altri:rest.filter(i=>i!==P.vera).map(i=>c.ip[i].n),perche:giusto?'':percheNo(c,d,S.fatti),ord:shuffle([0,1,2],r),scelta:null};
+  S.ris.ritD=segnaAiuto('dichiara',S.ris.dimostrato);
+  S.fase='esito';S.conf=null;render();window.scrollTo(0,0);
+}
+const TIPOAZ={ok:['Giusto','var(--ok)'],inutile:['Non serve','var(--warn)'],danno:['Fa danni','var(--bad)']};
+/** Il grafico che separa la spiegazione vera dalle altre ancora possibili (o da quella dichiarata). */
+function graficoChiave(c,fatti,d){const P=prep();let rest=M.restanti(c,fatti);if(rest.length<2&&d!==P.vera)rest=[P.vera,d];
+  const m=M.migliore(rest,P.resp,P.mis.length);return m>=0?P.mis[m]:null;}
+function renderEsito(){
+  const c=caso(),R=S.ris,h=c.ip[h0()],az=h.az;
+  const col=R.giusto?(R.dimostrato?'var(--ok)':'var(--warn)'):'var(--bad)';
+  const sc=R.scelta!==null?az[R.scelta]:null,okA=az.find(x=>x.k==='ok');
+  const gk=!R.dimostrato?graficoChiave(c,S.fatti,R.d):null;
+  app.innerHTML=`<div class="play"><div class="panel">${barraCasi()}
+   <div class="kick">Caso ${S.n+1} · ${esc(c.t)}</div>
+   <h2 style="font-size:30px">${R.giusto?'Spiegazione trovata':'Non era questa la spiegazione'}</h2>
+   <div class="fb" style="--c:${col}" role="status">
+    <div>Hai dichiarato: <b>${esc(c.ip[R.d].n)}</b>${R.giusto?'':` La spiegazione vera: <b>${esc(h.n)}</b>`}</div>
+    ${R.giusto?(R.dimostrato?'<div><b>Spiegazione dimostrata:</b> i grafici del rapporto escludevano tutte le altre carte.</div>'
+      :`<div><b>Giusta, ma tirata a indovinare:</b> con i grafici che avevi erano ancora possibili anche: ${esc(R.altri.join(' · '))}</div>`)
+      :`<div>${esc(R.perche)}</div>`}
+    ${R.ritD?'<div><b>Aiuto ritirato.</b> Hai dichiarato solo dopo aver escluso le altre carte.</div>':''}
+    <div class="muted">Hai chiesto ${R.gr} ${R.gr===1?'grafico':'grafici'}; il minimo che garantisce di trovare la spiegazione, qualunque sia, era ${R.min}.</div></div>
+   <div class="kick">Che cosa fai?</div>
+   ${R.scelta===null?aiutoBox(['intervento']):''}
+   <div class="opts" role="group" aria-label="Scegli l’intervento">${R.ord.map(i=>{const fatto=R.scelta!==null,x=az[i];const cls=fatto?(x.k==='ok'?' giusta':i===R.scelta?' sbagliata':''):'';
+     return `<button class="opt${cls}" data-a="${i}" ${fatto?'aria-disabled="true"':''}>${fatto?`<span class="tag" style="--c:${TIPOAZ[x.k][1]}">${TIPOAZ[x.k][0]}</span>`:''}${esc(x.t)}</button>`}).join('')}</div>
+   ${sc?`<div class="fb" style="--c:${TIPOAZ[sc.k][1]}" role="status"><div><b>${sc.k==='ok'?'Ottima decisione.':sc.k==='danno'?'Attenzione: questa scelta fa danni.':'Non serve.'}</b> ${esc(sc.p)}</div>
+     ${R.ritA?'<div><b>Aiuto ritirato.</b> Hai scelto l’intervento che agisce sulla causa.</div>':''}
+     ${sc.k!=='ok'?`<div><b>Meglio:</b> ${esc(okA.t)} ${esc(okA.p)}</div>`:''}
+     <div class="row"><button class="b p" id="next">${S.n+1<CASI.length?'Caso successivo':'Chiudi il turno'}</button></div></div>`:''}
+  </div><div class="side">
+   ${gk?`<div class="panel"><div class="kick">Il grafico che decideva</div><div class="graf">${graficoSvg(c,M.lettura(c,h0(),gk),gk,{W:Math.min(largo(),440),H:200,uid:'k',label:`${SE[gk].n}: ${M.forma(M.lettura(c,h0(),gk)).d}`})}</div>
+     <div style="--c:${colS(gk)}"><span class="tag">${esc(SE[gk].n)}</span>${esc(M.forma(M.lettura(c,h0(),gk)).d)}</div></div>`:''}
+   <div class="panel"><div class="kick">Il rapporto dell’analista</div>${rapporto(S.fatti,c)}</div></div></div>`;
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(R.scelta!==null)return;R.scelta=+b.dataset.a;R.ritA=segnaAiuto('intervento',az[R.scelta].k==='ok');render();rifocus('#next');});
+  const nx=app.querySelector('#next');if(nx)nx.onclick=avanti;
+}
+function avanti(){
+  const R=S.ris,az=caso().ip[h0()].az[R.scelta];
+  S.storia.push({n:S.n,v:S.v[S.n],d:R.d,giusto:R.giusto,dimostrato:R.dimostrato,gr:R.gr,min:R.min,azOk:az.k==='ok',azK:az.k,scelta:R.scelta,altri:R.altri,perche:R.perche,fatti:S.fatti,errLab:S.fatti.filter(x=>!x.okLab).length});
+  S.n++;
+  if(S.n>=CASI.length){S.fase='fine';started=true;}else iniziaCaso();
+  render();window.scrollTo(0,0);
+}
+
+/* ---------- fine ---------- */
+function valuta(st){
+  const ch=st.filter(x=>x.giusto&&x.azOk).length,dim=st.filter(x=>x.dimostrato&&x.gr<=x.min+CFG.stelle.margine).length,
+    err=st.reduce((a,x)=>a+x.errLab,0),tot=st.reduce((a,x)=>a+x.fatti.length,0);
+  const ob=[[ch>=CFG.stelle.chiusi,`Casi chiusi, con la spiegazione giusta e l’intervento giusto: ${ch} su ${st.length} (ne servivano ${CFG.stelle.chiusi}).`],
+    [dim>=CFG.stelle.dimostrati,`Spiegazioni dimostrate dai grafici, con al massimo ${CFG.stelle.margine} grafico in più del minimo: ${dim} (ne servivano ${CFG.stelle.dimostrati}).`],
+    [err<=CFG.stelle.erroriLettura,`Letture dell’analista: ${tot-err} giuste su ${tot}, ${err} ${err===1?'sbagliata':'sbagliate'} (al massimo ${CFG.stelle.erroriLettura}).`]];
+  return {ob,stelle:ob.filter(o=>o[0]).length};
+}
+function graficoFine(){
+  const st=S.storia,Wg=520,Hg=200,l=30,r=10,t=14,b=32,max=CFG.richiesteMax;
+  const X=i=>l+(i+.5)*(Wg-l-r)/st.length,Y=v=>t+(max-v)*(Hg-t-b)/max,bw=(Wg-l-r)/st.length*.5;
+  let s='';
+  for(let v=0;v<=max;v++)s+=`<line x1="${l}" x2="${Wg-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v}</text>`;
+  st.forEach((x,i)=>{const col=!x.giusto?'var(--bad)':x.dimostrato?'var(--ok)':'var(--warn)';
+    s+=`<rect x="${X(i)-bw/2}" y="${Y(x.gr)}" width="${bw}" height="${Math.max(2,Y(0)-Y(x.gr))}" fill="${col}" rx="3"/>
+      <line x1="${X(i)-bw/2-5}" x2="${X(i)+bw/2+5}" y1="${Y(x.min)}" y2="${Y(x.min)}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 3"/>
+      <text x="${X(i)}" y="${Hg-12}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--soft)">${i+1}</text>
+      <text x="${X(i)}" y="${Math.min(Y(x.gr),Y(x.min))-6}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${!x.giusto?'✗':x.dimostrato?'✓':'?'}</text>`;});
+  const desc=st.map((x,i)=>`caso ${i+1}: ${x.gr} grafici, minimo ${x.min}, spiegazione ${!x.giusto?'sbagliata':x.dimostrato?'dimostrata':'indovinata'}`).join('; ');
+  return `<svg viewBox="0 0 ${Wg} ${Hg}" role="img" aria-label="Grafici chiesti per caso, con il minimo tratteggiato: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${s}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">■ ✓ dimostrata</span><span style="color:var(--warn)">■ ? indovinata</span><span style="color:var(--bad)">■ ✗ sbagliata</span><span>- - minimo</span></div>`;
+}
+function peso(x){if(!x.giusto)return 4;if(x.azK==='danno')return 3.5;if(!x.dimostrato)return 3;if(!x.azOk)return 2;if(x.errLab)return 1.5+x.errLab/10;if(x.gr>x.min+CFG.stelle.margine)return 1;return 0;}
+function decisive(st){return st.map(x=>({x,p:peso(x)})).filter(o=>o.p>0).sort((a,b)=>b.p-a.p||a.x.n-b.x.n).slice(0,2).map(o=>o.x);}
+function decisiva(x){
+  const c=CASI[x.n],h=c.ip[x.v],ok=h.az.find(a=>a.k==='ok');
+  let t,col;
+  if(!x.giusto){col='var(--bad)';t=`hai dichiarato «${c.ip[x.d].n}» ma era: ${h.n} ${x.perche}`;}
+  else if(x.azK==='danno'){col='var(--bad)';t=`spiegazione giusta, ma hai scelto: «${h.az[x.scelta].t}» ${h.az[x.scelta].p}`;}
+  else if(!x.dimostrato){col='var(--warn)';
+    const P=M.prepara(c,x.v),rest=M.restanti(c,x.fatti),m=M.migliore(rest,P.resp,P.mis.length);
+    t=`giusta (${h.n}), ma tirata a indovinare: erano ancora possibili anche ${x.altri.join(' · ')}${m>=0?` Bastava un grafico: «${SE[P.mis[m]].n}».`:''}`;}
+  else if(!x.azOk){col='var(--warn)';t=`spiegazione trovata, ma l’intervento «${h.az[x.scelta].t}» non serve. Meglio: ${ok.t}`;}
+  else if(x.errLab){col='var(--acc)';const f=x.fatti.find(y=>!y.okLab),fm=M.forma(f.k);t=`l’analista ha letto male «${SE[f.s].n}»: era ${fm.ok?'affidabile':'sospetto'}. ${fm.w||''}`;}
+  else {col='var(--acc)';t=`trovata, ma con ${x.gr} grafici quando ne bastavano ${x.min}. Chiedi per primo il grafico che separa più carte.`;}
+  return `<div class="dec" style="--c:${col}"><b>Caso ${x.n+1} · ${esc(c.t)}${/[?!]$/.test(c.t)?'':':'}</b> ${esc(t)}</div>`;
+}
+function renderFine(){
+  const st=S.storia,{ob,stelle}=valuta(st),dec=decisive(st);
+  app.innerHTML=`<div class="panel"><div class="kick">Fine turno · la sala controllo passa le consegne</div><h2 style="font-size:34px">I tuoi sei casi</h2>
+   <div class="stars" aria-label="${stelle} ${stelle===1?"stella":"stelle"} su 3">${'★'.repeat(stelle)}<i>${'★'.repeat(3-stelle)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Grafici chiesti caso per caso</div>${graficoFine()}
+     <div class="muted">La linea tratteggiata è il minimo di grafici che garantisce di trovare la spiegazione, qualunque essa sia.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.length?dec.map(decisiva).join(''):'<div class="muted">Ogni caso chiuso, dimostrato e con letture giuste, senza sprecare grafici: sala controllo da professionisti.</div>'}
+     <div><b>Per riflettere.</b> Se mettessi un sensore nella tua aula, quale grandezza misureresti, ogni quanto prenderesti un campione e come faresti a capire se un valore strano è un evento vero o un errore del sensore?</div>
+     <div class="muted">L’aula-serra è inventata; i valori di CO₂ e la conversione °F → °C sono veri, gli altri numeri sono un modello plausibile.</div>
+     <div class="row"><button class="b p" id="again">Gioca un altro turno</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Sensori e dati</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();started=true;iniziaCaso();render();window.scrollTo(0,0);};
+}
+
+/* ===================== stampa e glossario ===================== */
+const STAMPA=[['appassite',2],['co2',1],['notte',1],['caldo',2],['buco',2],['ricreazione',0]];
+function interventiStampa(c){const out=[];c.ip.forEach((h,i)=>out.push({...h.az.find(x=>x.k==='ok'),h:i}));
+  c.ip.forEach((h,i)=>{const x=h.az.find(x=>x.k!=='ok'&&!out.some(o=>o.t===x.t));if(x)out.push({...x,h:i});});
+  return shuffle(out,rngFrom(c.id.length*31+7));}
+function bloccoStampa(id,vi,num){
+  const c=CASI.find(x=>x.id===id);
+  const carte=c.ip.map((h,i)=>{const[dn,dc]=DOVE[h.dove];return `<div class="carta" style="--c:${dc};border-top:6px solid ${dc}"><h3>Carta ${LETT[i]} <small>${dn}</small></h3><div style="font-size:15px;font-weight:700">${esc(h.n)}</div><div style="color:#4f5f69">Caso ${num+1} · ${esc(c.t)}</div></div>`}).join('');
+  const fogli=SERIE.map(s=>{const k=M.lettura(c,vi,s.id);return `<div class="fd"><h4>${esc(s.n)} <span>${esc(s.u)} · 1 dato ogni ${M.passo(k,s.id)} min</span></h4>${graficoSvg(c,k,s.id,{W:340,H:124,print:true,uid:`p${num}${s.id}`,label:`${s.n}: ${M.forma(k).d}`})}</div>`}).join('');
+  return `<div class="foglio pbreak">
+   <h2 style="font-size:22px">Caso ${num+1} · ${esc(c.t)} · per i decisori</h2>
+   <div class="carta"><h3>${esc(c.t)} <small>Carta Avviso · da leggere a tutti</small></h3><div style="font-size:15px"><i>${esc(c.d)}</i></div><div>Dati ${esc(periodo(c))}.</div></div>
+   <div class="c2">${carte}</div>
+   <div style="color:#4f5f69">Ritagliate le carte ipotesi e mettetele scoperte sul banco. Avete 3 gettoni grafico per questo caso.</div></div>
+  <div class="foglio pbreak"><h2 style="font-size:18px">Caso ${num+1} · ${esc(c.t)} · foglio dati dell’analista (da tenere coperto)</h2>
+   <div class="c2">${fogli}</div>
+   <div style="color:#4f5f69">Descrivi solo il grafico chiesto, dopo che il gruppo ha pagato un gettone: che cosa fa, a che ora, con quali numeri, ogni quanto arrivano i dati. Poi di’ «affidabile» o «sospetto».</div></div>`;
+}
+function cartaInterventi(id,num){const c=CASI.find(x=>x.id===id),ints=interventiStampa(c);
+  return `<div class="carta"><h3>${num+1}. ${esc(c.t)} <small>Carta Interventi · dopo la dichiarazione</small></h3>
+    <table>${ints.map((x,i)=>`<tr><td style="width:24px"><b>${LETT[i]}</b></td><td>${esc(x.t)}</td></tr>`).join('')}</table></div>`;}
+function buildPrint(){
+  const ruoli=`<div class="foglio"><h2 style="font-size:22px" class="print-only">Ruoli e sensori</h2>
+   <div class="carta" style="--c:#0b7a55"><h3>Scheda ruolo · Analista <small>uno per gruppo, a turno</small></h3>
+    <div>Hai il foglio dati del caso: 9 grafici grezzi. Lo tieni coperto. Per ogni gettone pagato dai decisori descrivi <b>un solo</b> grafico e dici se è <b>affidabile</b> o <b>sospetto</b>. Non puoi dire quale carta è giusta.</div>
+    <div><b>Sospetto:</b> buchi senza dati, zero piatto improvviso, un solo valore strano, valori impossibili, salti troppo rapidi, campioni troppo radi, sensore nel posto sbagliato. <b>Affidabile:</b> valori credibili, anche se raccontano un guaio.</div></div>
+   <div class="carta" style="--c:#6a3fb0"><h3>Scheda ruolo · Decisori <small>2-3 per gruppo</small></h3>
+    <div>Avete l’avviso e 4 carte ipotesi. Decidete insieme quale grafico chiedere (3 gettoni a caso): quello che separa più carte. Scartate le carte smentite. Dichiarate quando ne resta una sola, poi scegliete l’intervento dalla carta Interventi.</div>
+    <div>Ricordate: aria di fuori ≈ 420 ppm di CO₂, soglia in aula 1000 ppm; °C = (°F − 32) ÷ 1,8; il registro della pompa mostra i comandi, non l’acqua.</div></div>
+   <div class="carta"><h3>I grafici della sala controllo <small>uguali in tutti i casi</small></h3>
+    <table><tr><th>Grafico</th><th>Scheda</th><th>Tipo e unità</th><th>Come misura</th></tr>${SERIE.map(s=>`<tr><td><b>${esc(s.n)}</b></td><td>${SCHEDE[s.sch].n}</td><td>${s.att?'attuatore, ':''}${s.tipo}, ${esc(s.u)}</td><td>${esc(s.sens)}</td></tr>`).join('')}</table></div></div>`;
+  const sol=STAMPA.map(([id,vi],i)=>{const c=CASI.find(x=>x.id===id),h=c.ip[vi],P=M.prepara(c,vi),ints=interventiStampa(c);
+    const li=ints.findIndex(x=>x.k==='ok'&&x.h===vi),m=M.migliore(P.H,P.resp,P.mis.length);
+    const sosp=SERIE.filter(s=>!M.forma(M.lettura(c,vi,s.id)).ok).map(s=>s.n);
+    return `<tr><td>${i+1}. ${esc(c.t)}</td><td><b>${LETT[vi]}</b>: ${esc(h.n)}</td><td>${P.min}</td><td>${m>=0?esc(SE[P.mis[m]].n):''}</td><td>${sosp.length?esc(sosp.join(', ')):'nessuno'}</td><td><b>${LETT[li]}</b>: ${esc(h.az.find(x=>x.k==='ok').p)}</td></tr>`}).join('');
+  document.getElementById('printcards').innerHTML=ruoli+STAMPA.map(([id,vi],i)=>bloccoStampa(id,vi,i)).join('')+`
+  <div class="foglio pbreak"><h2 style="font-size:22px">Carte Interventi (da ritagliare: una per caso)</h2><div>Si consegna al gruppo dopo la dichiarazione. Scegliete un solo intervento e spiegate perché: risolve? serve davvero? può fare danni?</div>${STAMPA.map(([id],i)=>cartaInterventi(id,i)).join('')}</div>
+  <div class="foglio pbreak"><h2 style="font-size:22px">Soluzioni per il docente (tabella di arbitraggio)</h2>
+   <div class="carta"><table><tr><th>Caso</th><th>Spiegazione vera</th><th>Grafici minimi</th><th>Un buon primo grafico</th><th>Grafici sospetti nel foglio</th><th>Intervento giusto e perché</th></tr>${sol}</table>
+   <div style="color:#4f5f69">«Grafici minimi»: quanti ne servono, nel caso peggiore, per escludere tutte le altre carte. Ogni grafico non elencato tra i sospetti è affidabile: l’analista prende 1 punto per ogni giudizio giusto. Nella carta Interventi ci sono anche gli interventi giusti delle altre carte: sceglierne uno vuol dire che la spiegazione era sbagliata.</div></div></div>
+  <div class="foglio pbreak"><h2 style="font-size:22px">Gettoni grafico (3 per gruppo a caso)</h2><div class="tok">${'<div>grafico</div>'.repeat(48)}</div></div>`;
+}
+const GLOSS=[
+ ['temp','Sensore','Un dispositivo che misura una grandezza fisica (temperatura, luce, suono…) e la trasforma in un segnale elettrico che un circuito può leggere.'],
+ ['umid','Trasduttore','La parte che trasforma una grandezza in un’altra: il termistore cambia resistenza con il calore, il microfono trasforma vibrazioni in tensione.'],
+ ['pompa','Attuatore','Fa il contrario del sensore: riceve un comando elettrico e agisce nel mondo (pompa, motorino, LED, cicalino). Il registro dei comandi non dice se ha funzionato davvero.'],
+ ['acqua','Microcontrollore','Il piccolo computer della scheda (come micro:bit o Arduino): legge i sensori, esegue il programma, comanda gli attuatori e manda i dati.'],
+ ['luce','Dato analogico','Può avere tanti valori in una scala continua: 21,4 °C, 530 lux. La scheda lo converte in un numero.'],
+ ['pir','Dato digitale','Ha solo due valori: 0 o 1, OFF o ON. Il PIR dice «movimento sì/no», non quanto.'],
+ ['co2','Campionamento','Prendere un valore a intervalli regolari: ogni 10 minuti, ogni minuto. Se un evento dura meno del tempo tra due campioni, il grafico può non vederlo.'],
+ ['terreno','Dataset e serie temporale','Una tabella di dati, ognuno con il suo orario (timestamp). Messa in grafico con il tempo sull’asse orizzontale diventa una serie temporale.'],
+ ['co2','Soglia','Il valore oltre il quale scatta un avviso o un attuatore: per la CO₂ in aula si usa 1000 ppm. Fuori, all’aria aperta, ce ne sono circa 420.'],
+ ['temp','Unità di misura','Lo stesso numero cambia significato: 68 °F sono 20 °C. °C = (°F − 32) ÷ 1,8. Sempre controllare l’unità prima di allarmarsi.'],
+ ['suono','Taratura','Regolare un sensore confrontandolo con un valore noto: un sensore di CO₂ all’aria aperta deve segnare circa 420 ppm.'],
+ ['pir','Valore anomalo e rumore','Un numero isolato molto diverso dai vicini è spesso un errore. Il rumore sono le piccole oscillazioni casuali di ogni misura.'],
+ ['acqua','Internet delle cose (IoT)','Oggetti con sensori e attuatori collegati in rete: mandano dati a un server e a un cruscotto, e possono ricevere comandi. Se la rete cade, i dati mancano.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([i,n,d])=>`<div class="panel" style="--c:${colS(i)}"><h3>${n}</h3><div>${d}</div></div>`).join('');}
+
+/* tema */
+const TK='sala-controllo-tema';
+function applicaTema(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}
+try{applicaTema(localStorage.getItem(TK));}catch(e){}
+document.getElementById('tema').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';applicaTema(nx);try{localStorage.setItem(TK,nx)}catch(e){}};
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',()=>{route();if(location.hash==='#gioca'||!location.hash)render();});
+let lw=innerWidth,rt=null;addEventListener('resize',()=>{if(Math.abs(innerWidth-lw)<40)return;lw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{if(S.fase==='analista'||S.fase==='esito')render();},200);});
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__SC={S:()=>S,render,prep,h0,caso,start:(seed)=>{S=nuovo(seed);started=true;iniziaCaso();render();},
+  chiedi:s=>chiedi(s),giudica:v=>{S.lab=v;render();},manda,dichiara:d=>dichiara(d),intervento:i=>{S.ris.scelta=i;render();},avanti};
+}
+</script>
+</body>
+</html>

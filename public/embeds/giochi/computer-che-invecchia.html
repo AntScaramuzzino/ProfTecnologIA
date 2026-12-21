@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Il computer che invecchia (MC-DIG-2-03) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il computer che invecchia</title>
+<meta name="claude:search" content="Gioco didattico su file, cartelle, backup e privacy per la classe seconda della scuola media (MC-DIG-2-03). Campagna in sei capitoli lungo un anno scolastico: organizzi i file del computer di uno studente, scegli il piano delle copie (regola 3-2-1) e affronti guasti, ransomware, furti e condivisioni sbagliate. Versione da soli e fogli da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#efeef6,#121220);--ink:light-dark(#1d1b2e,#e8e6f4);--soft:light-dark(#585670,#a9a7c0);
+--band:light-dark(#29234a,#1a1633);--bandink:#fff;--card:light-dark(#fdfdff,#1b1a2b);--line:light-dark(#d8d5e8,#34324a);
+--acc:light-dark(#5b37c4,#b49cff);--accink:light-dark(#fff,#160c33);--sun:#ffc93c;--ok:light-dark(#137a52,#5fd29a);--bad:light-dark(#bf2f3f,#ff8593);
+--warn:light-dark(#a35a00,#ffb755);--cyan:light-dark(#0b7c8f,#5fd6e8);
+--screen:light-dark(#eef6fb,#0e1822);--bezel:light-dark(#2b2a3a,#07070d);--mono:ui-monospace,"Cascadia Mono","DejaVu Sans Mono",Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:linear-gradient(90deg,#5fd6e8 0 16%,#b49cff 16% 33%,#ffc93c 33% 50%,#ff8593 50% 66%,#5fd29a 66% 83%,#5fd6e8 83%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:16px;font-weight:800;font-size:14px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;background:transparent;color:var(--bandink);border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.82}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[tabindex="-1"]:focus,[tabindex="-1"]:focus-visible{outline:none}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}.play .pc{order:2}}
+.side{display:grid;gap:14px}
+/* il portatile */
+.laptop{background:var(--bezel);border-radius:18px 18px 6px 6px;padding:12px 12px 14px;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.laptop::after{content:"";position:absolute;left:-14px;right:-14px;bottom:-14px;height:14px;border-radius:0 0 16px 16px;background:light-dark(#8f8ca6,#34324a)}
+.laptop .cam{width:6px;height:6px;border-radius:50%;background:#555;margin:-6px auto 6px}
+.scr{background:var(--screen);border-radius:8px;overflow:hidden;color:var(--ink);font-size:13px}
+.bar{display:flex;justify-content:space-between;gap:8px;align-items:center;background:light-dark(#d9e6ef,#172433);padding:4px 10px;font-weight:800;font-size:12.5px}
+.bar .dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:var(--line)}
+.expl{display:grid;gap:6px;padding:8px 10px;max-height:420px;overflow:auto}
+.fold{border-radius:10px;padding:4px 6px;background:light-dark(#fff,#132030);border:1px solid var(--line)}
+.fold h4{font:800 14px/1.3 "Nunito Sans",sans-serif;display:flex;gap:6px;align-items:center}
+.fold ul{list-style:none;margin:2px 0 0;padding:0 0 0 22px;display:grid;gap:1px}
+.fold li{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere;line-height:1.35}
+.fold li.perso{text-decoration:line-through;color:var(--bad)}.fold li.nuovo{color:var(--soft);font-style:italic}
+.fold li.rotto{color:var(--warn)}
+.tag{display:inline-block;font:800 11px/1.4 "Nunito Sans",sans-serif;border-radius:6px;padding:0 5px;border:1px solid currentColor;margin-left:4px;text-decoration:none;font-style:normal;vertical-align:1px}
+.disk{padding:8px 10px;border-top:1px solid var(--line);display:grid;gap:4px;font-size:12.5px;font-weight:700}
+.meter{height:12px;border-radius:9px;background:var(--line);overflow:hidden;display:flex}.meter i{display:block;height:100%}
+.age{position:absolute;right:16px;bottom:-13px;z-index:1;font:800 11.5px "Nunito Sans";color:light-dark(#1d1b2e,#e8e6f4)}
+/* mappa delle copie */
+table.map{width:100%;border-collapse:collapse;font-size:13px}
+table.map th,table.map td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:center}
+table.map th:first-child,table.map td:first-child{text-align:left}
+table.map td.n{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.c-si{color:var(--ok);font-weight:800}.c-no{color:var(--line)}.c-ko{color:var(--bad);font-weight:800}
+.ok321{font-weight:800;color:var(--ok)}.ko321{font-weight:800;color:var(--bad)}
+/* passi */
+.steps{display:flex;flex-wrap:wrap;gap:4px}
+.steps span{border-radius:9px;padding:2px 8px;font-weight:800;font-size:12.5px;background:var(--line);color:var(--soft)}
+.steps span.done{background:color-mix(in srgb,var(--ok) 22%,var(--card));color:var(--ink)}
+.steps span.cur{background:var(--acc);color:var(--accink)}
+.story{border-left:5px solid var(--acc);padding:4px 12px;background:color-mix(in srgb,var(--acc) 7%,var(--card));border-radius:0 12px 12px 0}
+.choice{display:grid;gap:6px}
+.ch{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:14.5px}
+.ch:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ch[aria-checked=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.ch[aria-checked=true] b::before{content:"● ";color:var(--acc)}
+.ch b{font-size:15px}.ch .c{font-weight:800;white-space:nowrap}.ch .d{grid-column:1/-1;color:var(--soft);font-size:13.5px;line-height:1.35}
+.ch.mono b{font-family:var(--mono);font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.ch[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.folders{display:flex;flex-wrap:wrap;gap:6px}
+.fbtn{font:inherit;font-weight:800;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.fbtn[aria-checked=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.fbtn[aria-checked=true]::before{content:"● ";color:var(--acc)}
+.filecard{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--line);border-radius:14px;padding:10px}
+.filecard svg{width:54px;height:62px}
+.sup{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:6px}
+.sup h4{font-size:18px;display:flex;justify-content:space-between;gap:8px}
+.chk321{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.chk321 div{border-radius:12px;padding:6px;text-align:center;font-weight:800;border:2px solid var(--line);font-size:13.5px;line-height:1.25}
+.chk321 b{display:block;font:800 26px/1 "Baloo 2"}
+.chk321 .si{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.warn{border-left:5px solid var(--bad);padding:8px 12px;background:color-mix(in srgb,var(--bad) 10%,var(--card));border-radius:0 12px 12px 0}
+.fb{border-radius:14px;padding:10px 14px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 9%,var(--card));display:grid;gap:4px}
+.fb h4{font-size:19px}
+.fb p{margin:0}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.weeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:560px){.weeks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wk{border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:13px;display:grid;gap:3px;align-content:start}
+.wk b{font-family:"Baloo 2";font-size:16px}
+.wk .ev{font-weight:800;color:var(--bad)}.wk .evok{font-weight:800;color:var(--ok)}
+.badge{display:inline-block;font-weight:800;font-size:12.5px;border-radius:8px;padding:1px 7px;border:2px solid currentColor}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+details.reg{border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+details.reg summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+details.reg ol{margin:4px 0 8px;padding-left:20px;font-size:14.5px}
+.prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.appear{animation:appear .35s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* stampa */
+.print-only{display:none}
+.pp{background:#fff;color:#1d1b2e;border:1px solid #ddd;border-radius:10px;padding:10px;margin:12px 0;break-inside:avoid}
+.pp h3{font-size:20px;margin:0 0 6px}
+.pp table{border-collapse:collapse;width:100%;font-size:12.5px}.pp td,.pp th{border:1px solid #9a96ae;padding:4px 6px;text-align:left;vertical-align:top}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}
+.card{border:2px solid var(--c,#5b37c4);border-radius:10px;padding:6px 8px;font-size:11.5px;line-height:1.3;break-inside:avoid;background:#fff;color:#1d1b2e;display:grid;gap:3px;align-content:start}
+.card h4{font-size:14.5px;display:flex;justify-content:space-between;gap:6px}
+.card .m{font-family:var(--mono);font-size:10.5px;overflow-wrap:anywhere}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:9mm}
+@media print{
+ body{background:#fff;color:#1d1b2e;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#ddd;background:#fff;color:#1d1b2e}
+ .prose h2{font-size:24px}.prose h3{font-size:17px;margin:10px 0 4px}.prose p,.prose li{font-size:12px}
+ .pp{border:none;padding:0;margin:0 0 5mm}
+ .gloss{grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}.gloss .panel{padding:6px 8px;border-radius:8px;font-size:11px;gap:2px}.gloss h3{font-size:14px}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Il computer <span>che invecchia</span></h1>
+    <div class="sub">MC-DIG-2-03 · File, backup e privacy · un anno di scuola in sei capitoli</div></div>
+    <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#fogli" id="t-fogli">Fogli da stampare</a>
+    <a href="#parole" id="t-parole">Le parole dei file</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Il computer che invecchia · regole per la classe</h2><p>MC-DIG-2-03 · File, backup e privacy</p></div>
+  <h2 class="noprint">In classe: un computer per squadra</h2>
+  <p>Ogni squadra (3-4 studenti) ha il computer di Luca disegnato sulla plancia. Il docente legge i sei capitoli uno dopo l’altro, distribuisce le carte file e apre le buste degli imprevisti. Le squadre decidono dove salvare i file, come chiamarli, quale piano di copie comprare e come rispondere alle domande di privacy. Durata: circa 90 minuti (due ore con la discussione).</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: la plancia del computer, il registro delle copie, il listino dei supporti, 70 € in gettoni o scritti a matita.</li>
+  <li>Per il docente: le 18 carte file (una copia per squadra, o proiettate), le carte decisione, le 6 buste degli imprevisti e la tabella di arbitraggio. Tutto si stampa da «Fogli da stampare».</li></ul>
+  <h3>Ogni capitolo (12-15 minuti)</h3>
+  <ol><li><b>Lettura.</b> Il docente legge la storia del capitolo e mostra le carte decisione (struttura delle cartelle, piano delle copie, condivisioni, password).</li>
+  <li><b>Decisioni.</b> Le squadre scelgono e lo scrivono sulla plancia. Da ottobre aggiornano il piano delle copie e pagano col budget.</li>
+  <li><b>I file.</b> Per ogni carta file la squadra scrive sulla plancia la cartella e il nome scelto (A, B o C) e colora i GB occupati sul disco.</li>
+  <li><b>Le copie.</b> Sul registro delle copie segnano con una crocetta dove esiste ogni file: PC, chiavetta, disco esterno, cloud.</li>
+  <li><b>Imprevisto.</b> Il docente apre la busta del capitolo e applica la tabella di arbitraggio: le squadre cancellano dal registro quello che è perso.</li></ol>
+  <h3>Fine dell’anno</h3>
+  <p>Ogni squadra conta le stelle (tabella di arbitraggio): file in ordine, compiti protetti con la regola 3-2-1, pochi dati esposti. Poi si confrontano i registri: quali squadre hanno perso gli stessi file, e perché?</p>
+  <p><b>Per discutere.</b> Quale imprevisto vi ha colpito di più? Che cosa vi avrebbe salvato? Una copia sempre collegata è un backup? Che differenza c’è tra spostare e copiare un file?</p>
+  <p class="muted">Il gioco usa un modello a punteggio: GB, prezzi e tempi sono indicativi (ordini di grandezza reali nel 2026), e gli imprevisti sono concentrati in un anno per farli vedere tutti. Nella realtà sono più rari, ma succedono.</p>
+</div></section>
+
+<section id="fogli" hidden>
+  <div class="prose noprint"><h2>Fogli da stampare</h2><p>Plancia del computer, registro delle copie, carte file, listino dei supporti, carte decisione, buste degli imprevisti, tabella di arbitraggio. Stampare in A4.</p></div>
+  <div id="printpages"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole dei file, del backup e della privacy</h2></div>
+  <h2 class="print-only pbreak">Le parole dei file, del backup e della privacy</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+// PROTOTYPE - NOT FOR PRODUCTION · Il computer che invecchia (MC-DIG-2-03) · contenuti, numeri e modello
+// MODELLO A PUNTEGGIO: spazio in GB, prezzi e capacità sono indicativi (ordini di grandezza reali nel 2026:
+// chiavetta da 32 GB circa 8 €, disco esterno da 1 TB circa 55 €, cloud da 200 GB circa 3 € al mese).
+// I tempi degli imprevisti sono semplificati: un capitolo è diviso in 4 settimane.
+
+const CFG = {
+  budget: 70,          // euro messi da parte per tutto l'anno (compleanno e paghetta)
+  spazioLibero: 32,    // GB liberi sul disco del PC a settembre (sistema, programmi e giochi occupano già il resto)
+  downloadCap: 2,      // GB che si accumulano da soli ogni capitolo (allegati, aggiornamenti scaricati, doppioni) senza pulizia
+  settimane: 4,        // settimane di gioco per capitolo
+  ordineMin: 0.85,     // stella «ordine»: almeno l'85 % dei punti ordine e nessun file con l'estensione cambiata
+  ricordiMax: 1,       // stella «protezione»: nessun compito perso e al massimo 1 ricordo perso
+  espMax: 1            // stella «privacy»: esposizione dei dati al massimo 1
+};
+
+/* I sei capitoli dell'anno scolastico. mesi: quanti mesi dura (per il costo del cloud a pagamento). */
+const CAPITOLI = [
+  {id: 'settembre', mese: 'Settembre', mesi: 1, titolo: 'Il computer nuovo',
+   storia: 'Luca comincia la seconda media con un portatile nuovo e un telefono. Il disco del PC è quasi vuoto: tocca a te decidere come tenerlo in ordine. I file arrivano ogni settimana: compiti, foto, scansioni.'},
+  {id: 'ottobre', mese: 'Ottobre', mesi: 1, titolo: 'Il negozio e la gita',
+   storia: 'Al negozio di informatica vendono chiavette e dischi esterni, e Luca può attivare un cloud. Hai ' + CFG.budget + ' € per tutto l’anno. Intanto arrivano le foto e il video della gita.'},
+  {id: 'novembre', mese: 'Novembre', mesi: 1, titolo: 'Condividere le foto',
+   storia: 'I compagni chiedono le foto della gita. E ogni sito che Luca apre per la ricerca chiede di accettare i cookie.'},
+  {id: 'dicembre', mese: 'Dicembre e gennaio', mesi: 2, titolo: 'Il PC fa un rumore strano',
+   storia: 'Il portatile è diventato lento e il programma di controllo del disco mostra un avviso. Intanto serve un programma per montare il video di classe.'},
+  {id: 'febbraio', mese: 'Febbraio e marzo', mesi: 2, titolo: 'Il disco è pieno',
+   storia: 'Comincia il progetto del video di classe: le riprese grezze sono tante e pesanti. Il PC dice che lo spazio sta finendo.'},
+  {id: 'aprile', mese: 'Aprile e maggio', mesi: 2, titolo: 'Fine anno',
+   storia: 'Ultimo capitolo: si consegna il video di classe e si fa la festa. Sul telefono Luca vuole installare una nuova app, e deve rifare la password del cloud.'}
+];
+
+/* Strutture delle cartelle (capitolo 1). sync: quale cartella il cloud gratuito sincronizza. */
+const STRUTTURE = [
+  {id: 'desktop', n: 'Tutto sul Desktop, così lo vedo subito', cartelle: ['Desktop', 'Cestino'], sync: 'Desktop',
+   d: 'Nessuna cartella: ogni file finisce sulla scrivania del computer.',
+   perche: 'Sul Desktop i file si accumulano tutti insieme: dopo qualche settimana si trova qualcosa solo se ha un nome chiaro.',
+   prova: 'Con le cartelle ogni file ha un posto: per materia, per tipo, per evento.'},
+  {id: 'tipo', n: 'Per tipo di file: Documenti, Immagini, Video', cartelle: ['Documenti', 'Immagini', 'Video', 'Cestino'], sync: 'Documenti',
+   d: 'Tre cartelle come quelle già pronte nel sistema operativo. Tutti i compiti stanno insieme in Documenti.',
+   perche: 'Ogni file ha un posto, ma in Documenti finiscono i compiti di tutte le materie: per ritrovarli conterà molto il nome.',
+   prova: 'Dai ai compiti nomi con la data e la materia, così la ricerca li trova.'},
+  {id: 'attivita', n: 'Per attività: Scuola › materie, Foto, Video', cartelle: ['Scuola › Italiano', 'Scuola › Scienze', 'Scuola › Tecnologia', 'Foto', 'Video', 'Cestino'], sync: 'Scuola',
+   d: 'Una cartella Scuola con una sottocartella per materia, poi Foto e Video. Un albero a due livelli.',
+   perche: 'Un albero di cartelle per attività: i compiti di scienze stanno tutti in Scuola › Scienze, e la cartella Scuola si può copiare in un colpo solo.',
+   prova: 'Ora scegli bene la cartella di ogni file che arriva.'}
+];
+
+/* I file che arrivano: cap (0-5), arr (settimana 1-3), gb, val (3 compito da consegnare, 2 ricordo o lavoro utile, 0 da buttare),
+   pers (foto o video di persone: dati personali), dest (cartelle giuste per struttura), nomi (buono, come arriva, trappola). */
+const FILE = [
+  {id: 'f1', cap: 0, arr: 1, n: 'Tema di italiano «La mia estate»', tipo: 'documento', gb: 0.02, val: 3, pers: false,
+   dest: {tipo: ['Documenti'], attivita: ['Scuola › Italiano']},
+   nomi: [['buono', '2026-09-21_italiano_tema-estate.docx'], ['orig', 'Documento1.docx'], ['vago', 'tema DEFINITIVO vero2.docx']]},
+  {id: 'f2', cap: 0, arr: 2, n: 'Le 40 foto del primo giorno (dal telefono)', tipo: 'foto', gb: 0.2, val: 2, pers: true,
+   dest: {tipo: ['Immagini'], attivita: ['Foto']},
+   nomi: [['buono', '2026-09-14_primo-giorno (cartella)'], ['orig', 'IMG_4032 … IMG_4071.jpg'], ['vago', 'Nuova cartella (2)']]},
+  {id: 'f3', cap: 0, arr: 3, n: 'Squadratura di tecnologia, scansionata in PDF', tipo: 'documento', gb: 0.005, val: 3, pers: false,
+   dest: {tipo: ['Documenti'], attivita: ['Scuola › Tecnologia']},
+   nomi: [['buono', '2026-09-28_tecnologia_squadratura.pdf'], ['orig', 'scan0001.pdf'], ['ext', 'squadratura.jpg']]},
+  {id: 'f4', cap: 1, arr: 1, n: 'Relazione di scienze sulla germinazione', tipo: 'documento', gb: 0.03, val: 3, pers: false,
+   dest: {tipo: ['Documenti'], attivita: ['Scuola › Scienze']},
+   nomi: [['buono', '2026-10-07_scienze_relazione-germinazione.docx'], ['orig', 'relazione.docx'], ['vago', 'relazione nuova (2) ultima.docx']]},
+  {id: 'f5', cap: 1, arr: 2, n: 'Video della gita al museo della scienza (12 minuti)', tipo: 'video', gb: 1.6, val: 2, pers: true,
+   dest: {tipo: ['Video'], attivita: ['Video']},
+   nomi: [['buono', '2026-10-16_gita-museo-scienza.mp4'], ['orig', 'VID_20261016_103512.mp4'], ['ext', 'gita-museo-scienza.mp3']]},
+  {id: 'f6', cap: 1, arr: 3, n: 'Le 180 foto della gita', tipo: 'foto', gb: 0.9, val: 2, pers: true,
+   dest: {tipo: ['Immagini'], attivita: ['Foto']},
+   nomi: [['buono', '2026-10-16_gita-museo-scienza (cartella)'], ['orig', 'IMG_4102 … IMG_4281.jpg'], ['vago', 'Nuova cartella (3)']]},
+  {id: 'f7', cap: 2, arr: 1, n: 'Presentazione di gruppo sull’energia', tipo: 'documento', gb: 0.05, val: 3, pers: false,
+   dest: {tipo: ['Documenti'], attivita: ['Scuola › Tecnologia']},
+   nomi: [['buono', '2026-11-18_tecnologia_energia-gruppo3.pptx'], ['orig', 'Presentazione1.pptx'], ['ext', 'energia-gruppo3.pdf']]},
+  {id: 'f8', cap: 2, arr: 2, n: 'Mappa concettuale di scienze sulla cellula', tipo: 'documento', gb: 0.003, val: 2, pers: false,
+   dest: {tipo: ['Documenti', 'Immagini'], attivita: ['Scuola › Scienze']},
+   nomi: [['buono', '2026-11-10_scienze_mappa-cellula.png'], ['orig', 'Senza titolo.png'], ['vago', 'mappa finale FINALE.png']]},
+  {id: 'f9', cap: 2, arr: 3, n: 'Meme e video doppi salvati dal gruppo della classe', tipo: 'spazzatura', gb: 0.7, val: 0, pers: false,
+   dest: {tipo: ['Cestino'], attivita: ['Cestino'], desktop: ['Cestino']}, nomi: null},
+  {id: 'f10', cap: 3, arr: 1, n: 'Progetto di tecnologia: la casa a basso consumo (relazione e disegni)', tipo: 'documento', gb: 0.1, val: 3, pers: false,
+   dest: {tipo: ['Documenti'], attivita: ['Scuola › Tecnologia']},
+   nomi: [['buono', '2027-01-12_tecnologia_progetto-casa_v1.docx'], ['orig', 'progetto.docx'], ['vago', 'progetto ok ok.docx']]},
+  {id: 'f11', cap: 3, arr: 2, n: 'Video del saggio di Natale (40 minuti)', tipo: 'video', gb: 6, val: 2, pers: true,
+   dest: {tipo: ['Video'], attivita: ['Video']},
+   nomi: [['buono', '2026-12-19_saggio-natale.mov'], ['orig', 'MOV_0042.mov'], ['ext', 'saggio-natale.avi']]},
+  {id: 'f12', cap: 3, arr: 3, n: 'Riassunto di italiano per l’interrogazione', tipo: 'documento', gb: 0.02, val: 2, pers: false,
+   dest: {tipo: ['Documenti'], attivita: ['Scuola › Italiano']},
+   nomi: [['buono', '2027-01-20_italiano_riassunto-epica.docx'], ['orig', 'Documento2.docx'], ['vago', 'riassunto bello.docx']]},
+  {id: 'f13', cap: 4, arr: 1, n: 'Riprese grezze del video di classe (212 clip)', tipo: 'video', gb: 18, val: 2, pers: true,
+   dest: {tipo: ['Video'], attivita: ['Video', 'Scuola › Tecnologia']},
+   nomi: [['buono', '2027-02_video-classe_riprese (cartella)'], ['orig', 'clip_001 … clip_212.mp4'], ['vago', 'roba video']]},
+  {id: 'f14', cap: 4, arr: 2, n: 'Ricerca di scienze sui vulcani, con le fonti', tipo: 'documento', gb: 0.03, val: 3, pers: false,
+   dest: {tipo: ['Documenti'], attivita: ['Scuola › Scienze']},
+   nomi: [['buono', '2027-03-03_scienze_ricerca-vulcani.docx'], ['orig', 'Documento3.docx'], ['ext', 'ricerca-vulcani.txt']]},
+  {id: 'f15', cap: 4, arr: 3, n: 'Programmi di installazione e doppioni nella cartella Download', tipo: 'spazzatura', gb: 2.5, val: 0, pers: false,
+   dest: {tipo: ['Cestino'], attivita: ['Cestino'], desktop: ['Cestino']}, nomi: null},
+  {id: 'f16', cap: 5, arr: 1, n: 'Video di classe montato, da consegnare', tipo: 'video', gb: 2.5, val: 3, pers: true,
+   dest: {tipo: ['Video'], attivita: ['Scuola › Tecnologia', 'Video']},
+   nomi: [['buono', '2027-04-27_tecnologia_video-classe-finale.mp4'], ['orig', 'Progetto senza titolo - export.mp4'], ['vago', 'video FINALE finale2.mp4']]},
+  {id: 'f17', cap: 5, arr: 2, n: 'Le 150 foto della festa di fine anno', tipo: 'foto', gb: 1.2, val: 2, pers: true,
+   dest: {tipo: ['Immagini'], attivita: ['Foto']},
+   nomi: [['buono', '2027-05-29_festa-fine-anno (cartella)'], ['orig', 'IMG_5010 … IMG_5160.jpg'], ['vago', 'Nuova cartella (7)']]},
+  {id: 'f18', cap: 5, arr: 3, n: 'Schema di ripasso di tecnologia sui materiali', tipo: 'documento', gb: 0.004, val: 2, pers: false,
+   dest: {tipo: ['Documenti'], attivita: ['Scuola › Tecnologia']},
+   nomi: [['buono', '2027-05-15_tecnologia_ripasso-materiali.pdf'], ['orig', 'Scansione 15-05.pdf'], ['ext', 'ripasso-materiali.docx']]}
+];
+
+/* Perché di ogni tipo di nome (feedback dopo il salvataggio). */
+const FB_NOME = {
+  buono: ['Data, materia e argomento: il nome dice che cosa c’è dentro e si mette in ordine da solo per data.', 'Tieni la stessa regola per tutti i file: anno-mese-giorno_materia_argomento.'],
+  orig: ['Il nome con cui arriva (IMG_, Documento1, scan0001) non dice niente: fra un mese non saprai che cosa c’è dentro e la ricerca non lo troverà.', 'Rinominalo subito con data, materia e argomento.'],
+  vago: ['«Definitivo», «ultima», «nuova (2)»: parole che non dicono quale versione è e di quando. Dopo tre copie così non sai più qual è quella giusta.', 'Metti la data e, se serve, un numero di versione: _v1, _v2.'],
+  ext: ['Hai cambiato l’estensione: il file resta dello stesso formato, ma ora il computer prova ad aprirlo con il programma sbagliato e non si apre. Rinominare non converte un file.', 'Cambia solo la parte prima del punto. Per cambiare formato si usa «Esporta» o «Salva come».']
+};
+const FB_CARTELLA = {
+  giusta: 'È nella cartella giusta: chi apre quella cartella lo trova.',
+  sbagliata: 'È in una cartella che non c’entra: chi lo cerca lì non lo trova.',
+  desktop: 'È sul Desktop insieme a tutto il resto.',
+  cestinoGiusto: 'Buttato: occupava spazio e non serviva a niente.',
+  cestinoSbagliato: 'Lo hai buttato nel Cestino, ma ti serviva: a fine mese il Cestino si svuota e il file sparisce per sempre.',
+  spazzaturaTenuta: 'Doppioni e file inutili tenuti: occupano spazio e confondono le ricerche.'
+};
+
+/* I supporti per le copie. modi: freq (giorno, settimana, mese), collegato (sempre collegato al PC: il ransomware lo raggiunge),
+   fuori (non sta in casa), specchio (copia subito anche gli errori), versioni (tiene le versioni vecchie). */
+const SUPPORTI = {
+  chiavetta: {n: 'Chiavetta USB 32 GB', breve: 'chiavetta', costo: 8, cap: 32, tipo: 'memoria flash',
+    modi: {
+      pc: {n: 'Sempre attaccata al PC: copia ogni domenica', freq: 'settimana', collegato: true, fuori: false},
+      zaino: {n: 'Copia a fine mese, poi la tengo nello zaino', freq: 'mese', collegato: false, fuori: true}
+    }},
+  disco: {n: 'Disco esterno 1 TB', breve: 'disco esterno', costo: 55, cap: 1000, tipo: 'disco',
+    modi: {
+      casa: {n: 'Lo collego la domenica, copio e lo stacco', freq: 'settimana', collegato: false, fuori: false},
+      sempre: {n: 'Sempre collegato: copia automatica ogni giorno', freq: 'giorno', collegato: true, fuori: false, specchio: true},
+      nonni: {n: 'Copia a fine mese, poi lo porto dai nonni', freq: 'mese', collegato: false, fuori: true}
+    }},
+  cloud: {n: 'Cloud', breve: 'cloud', costo: 0, cap: 0, tipo: 'cloud',
+    modi: {
+      sync: {n: 'Gratis 15 GB: sincronizza la cartella dei compiti', cap: 15, costoMese: 0, freq: 'giorno', collegato: true, fuori: true, specchio: true, soloSync: true},
+      plus: {n: '200 GB a 3 € al mese: copia di tutto, con le versioni', cap: 200, costoMese: 3, freq: 'giorno', collegato: true, fuori: true, versioni: true}
+    }}
+};
+const NOME_SUP = {pc: 'PC', chiavetta: 'chiavetta', disco: 'disco esterno', cloud: 'cloud'};
+const TIPO_SUP = {pc: 'disco', chiavetta: 'memoria flash', disco: 'disco', cloud: 'cloud'};
+
+/* Le decisioni di ogni capitolo (oltre a file e piano di copie). esp: punti di esposizione dei dati. */
+const DECISIONI = {
+  settembre: [{key: 'struttura', titolo: 'Come organizzi le cartelle?', opzioni: STRUTTURE}],
+  ottobre: [{key: 'piano', titolo: 'Il piano delle copie (backup)', speciale: 'piano'}],
+  novembre: [
+    {key: 'album', titolo: 'Come condividi le foto della gita?', opzioni: [
+      {id: 'pubblico', n: 'Link pubblico: «chiunque abbia il link può vedere»', esp: 3,
+       d: 'Il più comodo: lo incolli nel gruppo e tutti aprono l’album senza account.',
+       perche: 'Un link pubblico funziona per chiunque lo riceva: basta che un compagno lo inoltri e le foto di 25 ragazzi girano fuori dalla classe.',
+       prova: 'Condividi solo con persone invitate e chiedi il permesso a chi è nelle foto.'},
+      {id: 'gruppo', n: 'Le mando tutte nel gruppo della classe', esp: 1,
+       d: 'Arrivano subito a tutti i 25 compagni, che le salvano sul telefono.',
+       perche: 'Ogni foto ora sta su 25 telefoni: non puoi più toglierla, e qualcuno può inoltrarla. Nelle foto ci sono anche compagni che non hanno dato il permesso.',
+       prova: 'Un album condiviso solo con chi è nelle foto, su invito, si può chiudere quando vuoi.'},
+      {id: 'invitati', n: 'Album condiviso solo con chi è nelle foto, su invito', esp: 0,
+       d: 'Ognuno deve entrare con il suo account. Prima chiedi chi è d’accordo a comparire.',
+       perche: 'Solo le persone invitate vedono l’album, e puoi togliere l’accesso quando vuoi. Chiedere il permesso rispetta la privacy dei compagni.',
+       prova: 'Ricorda di togliere la condivisione quando non serve più.'}]},
+    {key: 'cookie', titolo: 'Il banner dei cookie sui siti della ricerca', opzioni: [
+      {id: 'accetta', n: 'Accetta tutto, così il banner sparisce', esp: 2,
+       d: 'Un clic e via. Il sito e i suoi partner pubblicitari salvano cookie sul tuo browser.',
+       perche: 'Accettando tutto, i cookie di terze parti seguono Luca da un sito all’altro e costruiscono un profilo di quello che guarda, per la pubblicità.',
+       prova: 'Scegli «Rifiuta» o «Solo necessari» e blocca i cookie di terze parti nelle impostazioni del browser.'},
+      {id: 'privata', n: 'Accetto tutto, ma navigo in modalità privata', esp: 1,
+       d: 'La modalità privata (o in incognito) non salva cronologia e cookie quando chiudi la finestra.',
+       perche: 'Mentre la finestra è aperta i siti e i loro partner ti tracciano lo stesso; la modalità privata cancella solo quello che resta sul tuo computer alla chiusura. Non ti nasconde dalla rete della scuola né dai siti.',
+       prova: 'Rifiuta i cookie che non servono: la modalità privata non basta.'},
+      {id: 'rifiuta', n: 'Rifiuto i non necessari e blocco i cookie di terze parti', esp: 0,
+       d: 'Due clic in più al primo accesso. Il sito funziona lo stesso.',
+       perche: 'Restano solo i cookie tecnici che servono al sito. Nessuno costruisce un profilo pubblicitario di Luca.',
+       prova: 'Ogni tanto cancella cookie e cronologia dalle impostazioni del browser.'}]}
+  ],
+  dicembre: [
+    {key: 'avviso', titolo: 'L’avviso del disco: «settori danneggiati, il disco potrebbe guastarsi»', opzioni: [
+      {id: 'agisci', n: 'Copio tutto subito e porto il PC a cambiare il disco (in garanzia)',
+       d: 'Una settimana senza PC, poi il disco è nuovo e i file tornano al loro posto.',
+       perche: 'Un avviso del disco è un imprevisto annunciato: agire prima che si rompa costa una settimana, non i file.',
+       prova: 'Ogni avviso del sistema va letto: dischi, aggiornamenti, batteria.'},
+      {id: 'ignora', n: 'Funziona ancora: ci penso quando si rompe',
+       d: 'Chiudi l’avviso e continui a lavorare.',
+       perche: 'Un disco con settori danneggiati di solito peggiora. Quando si rompe, si salva solo quello che ha una copia da un’altra parte.',
+       prova: 'Quando arriva un avviso, prima fai una copia, poi fai riparare.'}]},
+    {key: 'programma', titolo: 'Il programma per montare il video di classe', opzioni: [
+      {id: 'crack', n: 'La versione completa «craccata», da un sito sconosciuto', rischio: true,
+       d: 'Gratis e con tutti gli effetti. Il sito è pieno di pubblicità e pulsanti «Scarica».',
+       perche: 'I programmi craccati sono il modo più comune per far entrare un malware: insieme al programma installi qualcosa che non vedi.',
+       prova: 'Installa solo dallo store ufficiale o dal sito di chi produce il programma.'},
+      {id: 'rimanda', n: 'Il programma gratuito ufficiale, ma rimando gli aggiornamenti di sistema', rischio: true,
+       d: 'Il programma è sicuro. Gli aggiornamenti del sistema operativo aspettano da tre mesi: «Ricordamelo domani».',
+       perche: 'Gli aggiornamenti correggono le falle di sicurezza. Un sistema non aggiornato si può attaccare anche senza installare niente di strano.',
+       prova: 'Installa gli aggiornamenti appena puoi: ci vuole una sera, non un mese di lavoro.'},
+      {id: 'ufficiale', n: 'Il programma gratuito ufficiale, dopo aver installato gli aggiornamenti', rischio: false,
+       d: 'Prima una sera di aggiornamenti, poi il programma dallo store ufficiale. Meno effetti speciali.',
+       perche: 'Programma da una fonte sicura e sistema aggiornato: le falle conosciute sono chiuse.',
+       prova: 'Tieni attivi gli aggiornamenti automatici.'}]}
+  ],
+  febbraio: [
+    {key: 'spazio', titolo: 'Lo spazio sta finendo: le riprese del video pesano 18 GB', opzioni: [
+      {id: 'pulizia', n: 'Svuoto Download e Cestino, cancello i doppioni e attivo la pulizia automatica',
+       d: 'Libera i GB dei file scaricati e dei doppioni; da ora la cartella Download si svuota da sola.',
+       perche: 'La cartella Download e i doppioni crescono senza che te ne accorga: liberarli non costa niente e non perdi niente di importante.',
+       prova: 'Ogni tanto guarda quali cartelle occupano più spazio.'},
+      {id: 'sposta', n: 'Sposto tutti i video sul disco esterno e li cancello dal PC', richiede: 'discoCasa',
+       d: 'Libera molto spazio. Anche i video nuovi andranno direttamente sul disco esterno.',
+       perche: 'Lo spazio c’è, ma un video spostato non ha più una copia sul PC: se resta solo sul disco esterno, è un file solo, non un backup.',
+       prova: 'Spostare non è copiare: un file importante deve stare in almeno due posti.'},
+      {id: 'cancella', n: 'Cancello il video della gita e quello del saggio',
+       d: 'Sono i file più pesanti: 7,6 GB liberi subito.',
+       perche: 'Hai fatto spazio buttando dei ricordi che non tornano più.',
+       prova: 'Prima di cancellare, guarda che cosa occupa spazio senza servire: Download, doppioni, programmi che non usi.'},
+      {id: 'niente', n: 'Non tocco niente: qualcosa si troverà',
+       d: 'Le riprese si copiano finché c’è posto.',
+       perche: 'Con il disco pieno i file nuovi non si salvano e il computer rallenta.',
+       prova: 'Controlla lo spazio libero prima di copiare file grandi.'}]}
+  ],
+  aprile: [
+    {key: 'app', titolo: 'Un’app torcia gratis chiede le autorizzazioni', opzioni: [
+      {id: 'tutto', n: 'Consenti tutto: posizione, contatti, microfono', esp: 2,
+       d: 'Altrimenti continua a chiederlo a ogni apertura.',
+       perche: 'Una torcia non ha bisogno di sapere dove sei né chi sono i tuoi amici: quei dati servono a chi li vende per la pubblicità.',
+       prova: 'Concedi solo le autorizzazioni che servono a quello che l’app fa.'},
+      {id: 'solo', n: 'Consenti solo la fotocamera (serve per accendere il flash)', esp: 0,
+       d: 'Nega posizione, contatti e microfono.',
+       perche: 'Hai dato all’app solo quello che le serve per funzionare.',
+       prova: 'Ogni tanto controlla nelle impostazioni quali app hanno quali autorizzazioni.'},
+      {id: 'nessuna', n: 'Non la installo: la torcia c’è già nel menu del telefono', esp: 0,
+       d: 'Una app in meno.',
+       perche: 'Meno app installate vuol dire meno dati raccolti e meno aggiornamenti da seguire.',
+       prova: 'Prima di installare, chiediti se ti serve davvero.'}]},
+    {key: 'password', titolo: 'La password dell’account del cloud e della posta', opzioni: [
+      {id: 'facile', n: 'Nome e anno di nascita, la stessa dei giochi online', esp: 2,
+       d: 'Facile da ricordare, la usi già dappertutto.',
+       perche: 'Un sito di giochi è stato violato e le sue password sono in giro: con la stessa password qualcuno può entrare anche nella posta e nel cloud di Luca.',
+       prova: 'Una password lunga e diversa per ogni account, e la verifica in due passaggi.'},
+      {id: 'lunga', n: 'Una frase lunga, diversa per ogni account', esp: 0,
+       d: 'Quattro parole a caso con un numero. La scrivi in un gestore di password.',
+       perche: 'Anche se un altro sito viene violato, la password del cloud resta sicura.',
+       prova: 'Aggiungi la verifica in due passaggi: serve anche il telefono per entrare.'},
+      {id: 'due', n: 'Una frase lunga e diversa, più la verifica in due passaggi', esp: 0,
+       d: 'Per entrare servono la password e un codice sul telefono.',
+       perche: 'Anche chi scoprisse la password non entrerebbe senza il telefono.',
+       prova: 'Tieni i codici di emergenza in un posto sicuro.'}]}
+  ]
+};
+
+/* Aiuto che si ritira (solo da soli): dopo AIUTO_SOGLIA errori dello stesso tipo, nel punto in cui si sbaglia; dal terzo è più preciso.
+   Sparisce (e il conto si azzera) appena lo studente fa giusto quel tipo di mossa. Non cambia i numeri. */
+const AIUTO_SOGLIA = 2;
+const AIUTI = {
+  nome: ['Un buon nome si capisce senza aprire il file: che cosa è, di quale materia, di quando.',
+         'Scegli il nome che comincia con la data (anno-mese-giorno), poi materia e argomento, e lascia l’estensione com’era.'],
+  cartella: ['Chiediti dove lo cercherai fra tre mesi: nella cartella della materia o del tipo di file.',
+             'Compiti nella cartella della loro materia (o in Documenti), foto in Foto/Immagini, video in Video, doppioni e meme nel Cestino.'],
+  perdita: ['Un file è al sicuro solo se esiste anche da un’altra parte. Guarda la mappa delle copie: quanti posti ha ogni file?',
+            'Regola 3-2-1: 3 copie, su 2 supporti diversi, 1 fuori casa. Un cloud con le versioni o una copia lontana da casa salvano da furto, guasto e ransomware.'],
+  privacy: ['Prima di condividere o concedere, chiediti: chi potrà vedere questi dati? Posso tornare indietro?',
+            'Condividi solo con chi inviti, rifiuta i cookie che non servono, dai alle app solo le autorizzazioni necessarie, una password diversa per ogni account.']
+};
+
+/* Testi degli imprevisti: [titolo, cosa succede]. Perché e da provare li compone il motore. */
+const EVENTI = {
+  guasto: ['Il disco del PC si è rotto', 'Una mattina il portatile non si accende più: il disco interno è guasto. Il tecnico lo cambia, ma i file vecchi sono illeggibili.'],
+  guastoEvitato: ['Disco cambiato in tempo', 'Il tecnico ha cambiato il disco prima che si rompesse e ha rimesso tutti i file al loro posto.'],
+  ransomware: ['Ransomware!', 'Sullo schermo compare un messaggio: «I tuoi file sono cifrati. Paga per riaverli». Tutti i file del PC e dei dischi collegati sono illeggibili. Pagare non garantisce niente: si formatta e si recupera dalle copie.'],
+  ransomBloccato: ['Attacco bloccato', 'Un allegato sospetto ha provato a installare un ransomware, ma il sistema aggiornato e i programmi ufficiali lo hanno fermato.'],
+  sovrascrittura: ['Il progetto sovrascritto', 'Lavorando al progetto di tecnologia, Luca cancella per sbaglio metà del testo e il salvataggio automatico registra il file rovinato sopra quello buono.'],
+  furto: ['Furto in casa', 'Mentre la famiglia è fuori, i ladri portano via il portatile e tutto quello che c’era sulla scrivania.'],
+  allagamento: ['Allagamento', 'Un tubo si rompe di notte: l’acqua invade la stanza di Luca. Il portatile e tutto quello che era sulla scrivania sono da buttare.'],
+  persa: ['Zaino dimenticato in palestra', 'Luca dimentica lo zaino in palestra: il giorno dopo lo ritrova, ma la chiavetta che era nella tasca davanti non c’è più.'],
+  persaNo: ['Zaino dimenticato in palestra', 'Luca dimentica lo zaino in palestra: il giorno dopo lo ritrova. Dentro non c’erano chiavette con i suoi file.'],
+  spazio: ['Disco pieno', 'Il PC non ha più spazio libero: alcuni file nuovi non si sono salvati.']
+};
+
+/* Perché e cosa provare dopo ogni imprevisto (il motore aggiunge quali file si sono salvati e su quale supporto). */
+const EVENTI_PERCHE = {
+  guasto: ['Un disco si può rompere senza preavviso, anche se è nuovo. Dopo il guasto torna solo quello che aveva una copia su un altro supporto.',
+           'Tieni ogni file importante in almeno due posti, e leggi gli avvisi del disco.'],
+  ransomware: ['Il ransomware cifra i file del PC e di ogni disco collegato in quel momento, cloud a specchio compreso. Si salvano le copie staccate e il cloud che tiene le versioni vecchie.',
+               'Tieni una copia scollegata o con le versioni, installa programmi solo da fonti ufficiali e fai gli aggiornamenti.'],
+  sovrascrittura: ['Una copia che si aggiorna da sola ogni giorno copia anche l’errore. Salva il lavoro solo una copia fatta prima dello sbaglio, o un servizio che tiene le versioni vecchie.',
+                   'Usa le versioni (_v1, _v2) e almeno una copia che non si aggiorna ogni minuto.'],
+  furto: ['Furto e allagamento portano via tutto quello che sta nella stessa casa: il PC e anche le copie sulla scrivania.',
+          'Regola 3-2-1: almeno una copia fuori casa (cloud, o un disco dai nonni).'],
+  persa: ['Una chiavetta è piccola e si perde facilmente. Chi la trova può aprire i file: le foto dei compagni sono dati personali.',
+          'Non portare in giro l’unica copia, e non tenere foto di persone su una chiavetta senza password.'],
+  spazio: ['Quando il disco è pieno, i file nuovi non si salvano.',
+           'Libera spazio buttando doppioni e download, non i ricordi; controlla lo spazio prima di copiare file grandi.']
+};
+EVENTI_PERCHE.allagamento = EVENTI_PERCHE.furto;
+
+/* Primo minuto guidato (solo nel primo capitolo). */
+const GUIDA = {
+  struttura: 'Primo passo: scegli come organizzare le cartelle. Questa scelta resta per tutto l’anno.',
+  file: 'Arriva un file. Scegli la cartella dove lo metti e il nome con cui lo salvi, poi premi «Salva». Ti dico subito se lo ritroverai.',
+  mese: 'Quando hai sistemato i file, premi «Vivi il mese»: passano quattro settimane, arrivano i file e a volte un imprevisto.'
+};
+
+/* Regole in breve (intro e riquadro «Regole» durante il gioco). */
+const REGOLE = [
+  'Accompagni il computer e il telefono di Luca per un anno di scuola: 6 capitoli brevi, da settembre a giugno. Le scelte restano da un capitolo all’altro.',
+  'Ogni file che arriva va salvato in una cartella e con un nome: con data, materia e argomento lo ritrovi; se cambi l’estensione non si apre più.',
+  'Da ottobre decidi il piano delle copie (backup) con ' + CFG.budget + ' € per tutto l’anno: chiavetta, disco esterno, cloud, dove li tieni e ogni quanto copi.',
+  'A volte arriva un imprevisto: disco rotto, ransomware, file sovrascritto, furto, chiavetta persa. Si salva solo quello che ha una copia nel posto giusto.',
+  'Tre stelle a fine anno: file in ordine, nessun compito perso con la regola 3-2-1, pochi dati personali esposti.'
+];
+
+/* ===== il modello ===== */
+function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const trovaF = id => FILE.find(f => f.id === id);
+const opz = (key, id) => { for (const c in DECISIONI) for (const d of DECISIONI[c]) if (d.key === key && d.opzioni) return d.opzioni.find(o => o.id === id) || null; return null; };
+
+/* una partita nuova: gli imprevisti a sorpresa hanno settimana (e luogo) estratti con il seme */
+function nuovaPartita(seed){
+  const r = rng(seed);
+  return {
+    seed, cap: 0, soldi: CFG.budget, struttura: null,
+    piano: {chiavetta: null, disco: null, cloud: null}, ha: {chiavetta: false, disco: false},
+    pulizia: false, videoSu: null, download: 0, esp: 0,
+    ev: {guastoW: 2 + Math.floor(r() * 3), sovrW: 1 + Math.floor(r() * 4), furtoW: 1 + Math.floor(r() * 4),
+         furtoTipo: r() < 0.5 ? 'furto' : 'allagamento', ransomW: 1 + Math.floor(r() * 4), persaCap: r() < 0.5 ? 2 : 5, persaW: 1 + Math.floor(r() * 4)},
+    scelte: {}, files: {}, archivio: {}, momenti: [], storia: []
+  };
+}
+const G = (cap, w) => cap * CFG.settimane + w;   // settimana globale
+
+/* ordine di un file archiviato: punti nome (0/1), cartella (0/1), estensione cambiata */
+function ordineFile(S, id){
+  const f = trovaF(id), a = S.archivio[id];if (!a) return {nome: 0, cart: 0, rotto: false};
+  const dest = (f.dest[S.struttura] || []);
+  if (f.tipo === 'spazzatura'){ const ok = a.cartella === 'Cestino'; return {nome: ok ? 1 : 0, cart: ok ? 1 : 0, rotto: false}; }
+  return {nome: a.nome === 'buono' ? 1 : 0, cart: dest.includes(a.cartella) ? 1 : 0, rotto: a.nome === 'ext'};
+}
+function ordine(S){
+  let p = 0, mx = 0, rotti = 0;
+  for (const id in S.archivio){ const o = ordineFile(S, id); p += o.nome + o.cart; mx += 2; if (o.rotto) rotti++; }
+  return {p, mx, rotti, q: mx ? p / mx : 0};
+}
+
+/* spazio sul PC */
+function usato(S){
+  let u = S.download;
+  for (const id in S.files){ const x = S.files[id]; if (x.suPC && !x.perso) u += trovaF(id).gb; }
+  return u;
+}
+const libero = S => CFG.spazioLibero - usato(S);
+
+/* costo da pagare a fine capitolo per il piano scelto */
+function costoPiano(S, piano, cap){
+  let c = 0;
+  if (piano.chiavetta && !S.ha.chiavetta) c += SUPPORTI.chiavetta.costo;
+  if (piano.disco && !S.ha.disco) c += SUPPORTI.disco.costo;
+  if (piano.cloud) c += SUPPORTI.cloud.modi[piano.cloud].costoMese * CAPITOLI[cap].mesi;
+  return c;
+}
+function modo(S, s){ const m = S.piano[s]; return m ? SUPPORTI[s].modi[m] : null; }
+
+/* il file è nella cartella che il cloud gratuito sincronizza? */
+function inSync(S, id){
+  const a = S.archivio[id];const st = STRUTTURE.find(x => x.id === S.struttura);
+  return !!(a && st && a.cartella !== 'Cestino' && a.cartella.startsWith(st.sync));
+}
+/* copia i file presenti sul supporto s (rispetta capacità e cartella sincronizzata) */
+function copia(S, s, g){
+  const m = modo(S, s);if (!m) return;
+  const capac = s === 'cloud' ? m.cap : SUPPORTI[s].cap;
+  let occ = 0;for (const id in S.files){ const c = S.files[id].copie[s]; if (c && c.ok) occ += trovaF(id).gb; }
+  for (const id of Object.keys(S.files)){
+    const x = S.files[id];if (x.perso || x.eliminato) continue;
+    if (!x.suPC) continue;                       // i file spostati vivono già sul loro supporto
+    if (m.soloSync && !inSync(S, id)) continue;
+    const gb = trovaF(id).gb;const c = x.copie[s];
+    if (c && c.ok){ c.t = g; continue; }
+    if (occ + gb > capac){ x.nonCiSta = x.nonCiSta || {}; x.nonCiSta[s] = true; continue; }
+    occ += gb;x.copie[s] = {t: g, ok: true};
+  }
+}
+/* esiste una copia buona (sul supporto s, o su qualunque supporto) */
+const copieBuone = x => Object.keys(x.copie).filter(s => x.copie[s] && x.copie[s].ok);
+
+/* recupera i file del PC dopo un disastro: chi ha una copia buona torna, gli altri sono persi */
+function ripristina(S, motivo, rep){
+  for (const id in S.files){
+    const x = S.files[id];if (x.perso || x.eliminato || !x.suPC) continue;
+    const cb = copieBuone(x);
+    if (cb.length){ rep.salvati.push([id, cb]); }
+    else { x.perso = motivo; rep.persi.push(id); }
+  }
+}
+/* file che vivono solo su un supporto (spostati): se il supporto si perde, servono altre copie */
+function perdiSupporto(S, s, motivo, rep){
+  for (const id in S.files){
+    const x = S.files[id];if (x.perso || x.eliminato) continue;
+    if (!x.suPC && x.prim === s){
+      x.copie[s] = null;const cb = copieBuone(x);
+      if (cb.length){ x.prim = cb[0]; rep.salvati.push([id, cb]); } else { x.perso = motivo; rep.persi.push(id); }
+    } else x.copie[s] = null;
+  }
+}
+
+/* l'imprevisto della settimana g (ritorna un rapporto) */
+function evento(S, tipo, g){
+  const rep = {tipo, g, persi: [], salvati: [], recuperi: [], esp: 0, supPersi: []};
+  if (tipo === 'guasto'){ ripristina(S, 'guasto', rep); }
+  if (tipo === 'ransomware'){
+    for (const s of ['chiavetta', 'disco', 'cloud']){
+      const m = modo(S, s);if (!m || !m.collegato || m.versioni) continue;
+      rep.supPersi.push(s);
+      for (const id in S.files){ const x = S.files[id]; if (x.copie[s]) x.copie[s] = {t: x.copie[s].t, ok: false}; }
+      for (const id in S.files){ const x = S.files[id]; if (!x.perso && !x.suPC && x.prim === s){ const cb = copieBuone(x); if (cb.length){ x.prim = cb[0]; rep.salvati.push([id, cb]); } else { x.perso = 'ransomware'; rep.persi.push(id); } } }
+    }
+    ripristina(S, 'ransomware', rep);
+    for (const s of rep.supPersi) for (const id in S.files){ const c = S.files[id].copie[s]; if (c && !c.ok) S.files[id].copie[s] = null; } // si formatta
+  }
+  if (tipo === 'furto' || tipo === 'allagamento'){
+    for (const s of ['chiavetta', 'disco']){
+      const m = modo(S, s);if (!m || m.fuori) continue;
+      rep.supPersi.push(s);perdiSupporto(S, s, tipo, rep);S.ha[s] = false;S.piano[s] = null;
+    }
+    ripristina(S, tipo, rep);
+  }
+  if (tipo === 'sovrascrittura'){
+    const x = S.files.f10;
+    if (x && !x.perso && x.suPC){
+      // le copie a specchio (ogni giorno, senza versioni) hanno già copiato il file rovinato
+      let fonte = null, eta = 0;
+      for (const s of ['cloud', 'disco', 'chiavetta']){
+        const m = modo(S, s), c = x.copie[s];if (!m || !c || !c.ok) continue;
+        if (m.versioni){ fonte = s; eta = 0; break; }
+        if (m.specchio || m.freq === 'giorno'){ x.copie[s] = {t: g, ok: false}; continue; }
+        if (c.t < g && (!fonte || g - c.t < eta)){ fonte = s; eta = g - c.t; }
+      }
+      for (const s of ['cloud', 'disco', 'chiavetta']){ const c = x.copie[s]; if (c && !c.ok) x.copie[s] = null; }
+      if (fonte){ rep.salvati.push(['f10', [fonte]]); rep.recuperi.push(eta); if (fonte !== 'cloud' || !modo(S, 'cloud').versioni) x.copie[fonte] = {t: x.copie[fonte].t, ok: true}; }
+      else { x.perso = 'sovrascrittura'; rep.persi.push('f10'); }
+    }
+  }
+  if (tipo === 'persa'){
+    if (S.piano.chiavetta === 'zaino' && S.ha.chiavetta){
+      const dentro = Object.keys(S.files).filter(id => S.files[id].copie.chiavetta);
+      const personali = dentro.some(id => trovaF(id).pers);
+      rep.supPersi.push('chiavetta');perdiSupporto(S, 'chiavetta', 'persa', rep);S.ha.chiavetta = false;S.piano.chiavetta = null;
+      if (personali){ rep.esp = 1; S.esp += 1; }
+    } else rep.nessuno = true;
+  }
+  return rep;
+}
+
+/* arrivo di un file archiviato nella settimana g */
+function arriva(S, id, g, rep){
+  const f = trovaF(id), a = S.archivio[id];
+  const lib = libero(S);   // spazio libero prima che il file arrivi
+  const x = {suPC: true, perso: null, eliminato: false, copie: {chiavetta: null, disco: null, cloud: null}, g};
+  S.files[id] = x;
+  if (a.cartella === 'Cestino'){ x.eliminato = true; x.suPC = false; return; }
+  if (f.tipo === 'video' && S.videoSu === 'disco' && S.ha.disco){ x.suPC = false; x.prim = 'disco'; x.copie.disco = {t: g, ok: true}; return; }
+  if (lib - f.gb < 0){ x.perso = 'spazio'; x.suPC = false; rep.spazio.push(id); }
+}
+
+/* decisioni del capitolo che agiscono subito, all'inizio del mese */
+function applicaInizio(S, cap){
+  const sc = S.scelte;
+  if (CAPITOLI[cap].id === 'febbraio'){
+    if (sc.spazio === 'pulizia'){ S.download = 0; S.pulizia = true;
+      for (const id in S.files){ const f = trovaF(id); if (f.tipo === 'spazzatura' && !S.files[id].eliminato){ S.files[id].eliminato = true; S.files[id].suPC = false; } } }
+    if (sc.spazio === 'sposta' && S.ha.disco){ S.videoSu = 'disco';
+      for (const id in S.files){ const f = trovaF(id), x = S.files[id]; if (f.tipo === 'video' && x.suPC && !x.perso){ x.suPC = false; x.prim = 'disco'; x.copie.disco = {t: G(cap, 0), ok: true}; } } }
+    if (sc.spazio === 'cancella'){
+      for (const id of ['f5', 'f11']){ const x = S.files[id]; if (x && !x.perso){ x.perso = 'cancellato'; x.suPC = false; } } }
+  }
+}
+
+/* chiude un capitolo: settimana per settimana arrivano i file, si fanno le copie, arrivano gli imprevisti */
+function chiudiCapitolo(S){
+  const cap = S.cap, C = CAPITOLI[cap];
+  const rep = {cap, eventi: [], spazio: [], costo: 0, avvisi: []};
+  // si paga il piano
+  const costo = costoPiano(S, S.piano, cap);
+  if (costo > S.soldi){ // non basta: si disdice il cloud a pagamento
+    if (S.piano.cloud === 'plus'){ S.piano.cloud = null; for (const id in S.files) S.files[id].copie.cloud = null; rep.avvisi.push('cloudFinito'); }
+  }
+  const costo2 = costoPiano(S, S.piano, cap);
+  S.soldi -= costo2;rep.costo = costo2;
+  if (S.piano.chiavetta) S.ha.chiavetta = true;
+  if (S.piano.disco) S.ha.disco = true;
+  applicaInizio(S, cap);
+  const sc = S.scelte;
+  const eventi = [];
+  if (C.id === 'dicembre') eventi.push([S.ev.guastoW, sc.avviso === 'agisci' ? 'guastoEvitato' : 'guasto']);
+  if (C.id === 'febbraio'){ eventi.push([S.ev.sovrW, 'sovrascrittura']); eventi.push([S.ev.furtoW, S.ev.furtoTipo]); }
+  if (C.id === 'aprile'){ const r = opz('programma', sc.programma); eventi.push([S.ev.ransomW, r && r.rischio ? 'ransomware' : 'ransomBloccato']); }
+  if (cap === S.ev.persaCap) eventi.push([S.ev.persaW, 'persa']);
+  for (let w = 1; w <= CFG.settimane; w++){
+    const g = G(cap, w);
+    FILE.filter(f => f.cap === cap && f.arr === w).forEach(f => arriva(S, f.id, g, rep));
+    if (w === CFG.settimane && !S.pulizia) S.download += CFG.downloadCap;
+    for (const s of ['chiavetta', 'disco', 'cloud']){ const m = modo(S, s); if (m && m.freq === 'giorno') copia(S, s, g); }
+    for (const [ew, tipo] of eventi.filter(e => e[0] === w)){
+      if (tipo === 'guastoEvitato' || tipo === 'ransomBloccato'){ rep.eventi.push({tipo, g, persi: [], salvati: [], recuperi: [], esp: 0, supPersi: []}); continue; }
+      rep.eventi.push(evento(S, tipo, g));
+    }
+    for (const s of ['chiavetta', 'disco']){ const m = modo(S, s); if (m && m.freq === 'settimana') copia(S, s, g); }
+    if (w === CFG.settimane) for (const s of ['chiavetta', 'disco']){ const m = modo(S, s); if (m && m.freq === 'mese') copia(S, s, g); }
+  }
+  // privacy: le decisioni del capitolo hanno conseguenze
+  const priv = [];
+  for (const d of DECISIONI[C.id] || []){
+    if (!d.opzioni) continue;const o = d.opzioni.find(x => x.id === sc[d.key]);
+    if (o && o.esp != null){ let e = o.esp;
+      if (d.key === 'password' && o.id === 'facile' && !S.usaCloud) e = 1;
+      S.esp += e;priv.push({key: d.key, id: o.id, esp: e}); }
+  }
+  if (S.piano.cloud) S.usaCloud = true;
+  rep.priv = priv;
+  rep.spazioDopo = libero(S);
+  S.storia.push(rep);
+  S.cap++;
+  return rep;
+}
+
+/* regola 3-2-1 per un file: copie, tipi di supporto diversi, copie fuori casa */
+function regola321(S, id){
+  const x = S.files[id];if (!x || x.perso || x.eliminato) return {copie: 0, tipi: 0, fuori: 0, ok: false};
+  const dove = [];if (x.suPC) dove.push('pc');
+  for (const s of ['chiavetta', 'disco', 'cloud']) if (x.copie[s] && x.copie[s].ok && (s === 'cloud' ? S.piano.cloud : S.ha[s])) dove.push(s);
+  const tipi = new Set(dove.map(s => TIPO_SUP[s])).size;
+  const fuori = dove.filter(s => s !== 'pc' && modo(S, s) && modo(S, s).fuori).length;
+  return {copie: dove.length, tipi, fuori, dove, ok: dove.length >= 3 && tipi >= 2 && fuori >= 1};
+}
+
+/* le tre stelle: ognuna nomina una capacità */
+function stelle(S){
+  const o = ordine(S);
+  const s1 = o.q >= CFG.ordineMin && o.rotti === 0;
+  const persi = FILE.filter(f => S.files[f.id] && (S.files[f.id].perso || (S.files[f.id].eliminato && f.val > 0)));   // anche i file utili buttati nel Cestino
+  const compitiPersi = persi.filter(f => f.val === 3).length, ricordiPersi = persi.filter(f => f.val === 2).length;
+  const compiti = FILE.filter(f => f.val === 3);
+  const non321 = compiti.filter(f => !regola321(S, f.id).ok);
+  const s2 = compitiPersi === 0 && ricordiPersi <= CFG.ricordiMax && non321.length === 0;
+  const s3 = S.esp <= CFG.espMax;
+  return {s1, s2, s3, n: (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0), ordine: o, compitiPersi, ricordiPersi, non321: non321.map(f => f.id), esp: S.esp};
+}
+
+/* quali opzioni sono bloccate (e perché) */
+function bloccoOpz(S, key, id){
+  if (key === 'spazio' && id === 'sposta'){
+    if (!S.ha.disco) return 'Non hai un disco esterno: si compra nel piano delle copie.';
+    if (S.piano.disco === 'nonni') return 'Il disco esterno è dai nonni: per spostarci i video deve stare a casa.';
+  }
+  return null;
+}
+function bloccoPiano(S, piano, cap){
+  const c = costoPiano(S, piano, cap);
+  if (c > S.soldi) return 'Costa ' + c + ' € in questo capitolo, ne hai ' + S.soldi + '.';
+  return null;
+}
+
+if (typeof module !== 'undefined') module.exports = {CFG, CAPITOLI, STRUTTURE, FILE, FB_NOME, FB_CARTELLA, SUPPORTI, NOME_SUP, TIPO_SUP, DECISIONI, AIUTO_SOGLIA, AIUTI, EVENTI, EVENTI_PERCHE, GUIDA, REGOLE,
+  rng, trovaF, opz, nuovaPartita, G, ordineFile, ordine, usato, libero, costoPiano, modo, inSync, copia, copieBuone, evento, arriva, chiudiCapitolo, regola321, stelle, bloccoOpz, bloccoPiano};
+
+</script>
+<script>
+{
+const SAVE='computer-che-invecchia-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbf=v=>{const a=Math.abs(v);if(a>0&&a<1)return Math.round(v*1000).toLocaleString('it-IT')+' MB';const t=a>=10?Math.round(v):Math.round(v*10)/10;return t.toLocaleString('it-IT')+' GB';};
+const app=document.getElementById('app');
+const SUP=['chiavetta','disco','cloud'];
+let S=null,started=false;
+
+function nuovo(){const s=nuovaPartita(1+Math.floor((Date.now()%1e9)));Object.assign(s,{fase:'cap',passo:0,fbFile:null,aiuto:{nome:0,cartella:0,perdita:0,privacy:0},rapporto:null,bozza:{}});return s;}
+function salva(){if(!S||!started)return;try{if(S.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.ev&&(d.fase==='cap'||d.fase==='rapporto')?d:null;}catch(e){return null;}}
+
+const nomeTesto=(f,t)=>{if(!f.nomi)return f.n;const x=f.nomi.find(n=>n[0]===t);return x?x[1]:f.n;};
+function ordineNomi(f){const r=rng(S.seed*31+FILE.indexOf(f)*7+3);const a=f.nomi.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const strutt=()=>STRUTTURE.find(x=>x.id===S.struttura);
+const meseCap=c=>CAPITOLI[Math.min(c,CAPITOLI.length-1)];
+
+/* passi del capitolo */
+function passi(cap){
+  const C=CAPITOLI[cap];const p=[];
+  for(const d of DECISIONI[C.id]||[])p.push(d.speciale==='piano'?{t:'piano',d}:{t:'dec',d});
+  if(cap>=2)p.push({t:'piano',d:{key:'piano',titolo:'Il piano delle copie: confermi o cambi?'}});
+  FILE.filter(f=>f.cap===cap).sort((a,b)=>a.arr-b.arr).forEach(f=>p.push({t:'file',f}));
+  p.push({t:'mese'});
+  return p;
+}
+const etichetta=p=>p.t==='file'?'File':p.t==='piano'?'Copie':p.t==='mese'?'Il mese':(p.d.key==='struttura'?'Cartelle':'Scelta');
+
+/* ===== header ===== */
+function stats(){
+  const el=document.getElementById('stats');
+  if(!S||!started||S.fase==='intro'){el.innerHTML='';return;}
+  const c=Math.min(S.cap+1,CAPITOLI.length);
+  el.innerHTML=`<div>Capitolo<b>${c} / ${CAPITOLI.length}</b></div><div>Soldi<b>${S.soldi} €</b></div><div>Spazio libero<b>${gbf(Math.max(0,libero(S)))}</b></div><div title="Punti di esposizione dei dati personali">Dati esposti<b>${S.esp}</b></div>`;
+}
+function render(){stats();salva();
+  if(!started||!S)return renderIntro();
+  if(S.fase==='cap')return renderCap();
+  if(S.fase==='rapporto')return renderRapporto();
+  if(S.fase==='fine')return renderFine();
+}
+function regoleBox(open){return `<details class="reg"${open?' open':''}><summary>Regole e consigli</summary><ol>${REGOLE.map(r=>`<li>${esc(r)}</li>`).join('')}</ol><div class="muted" style="margin-bottom:6px">Regola 3-2-1: <b>3</b> copie di ogni file importante, su <b>2</b> tipi di supporto diversi, <b>1</b> fuori casa.</div></details>`;}
+
+/* ===== intro ===== */
+function heroSvg(){
+  return `<svg viewBox="0 0 520 380" role="img" aria-label="Un portatile su una scrivania con le cartelle sullo schermo, un telefono, una chiavetta, un disco esterno e una nuvola: il cloud. In alto un calendario da settembre a giugno.">
+  <rect width="520" height="380" fill="light-dark(#e4e1f3,#1c1a30)"/>
+  <rect x="0" y="292" width="520" height="88" fill="light-dark(#c9b79a,#3b3326)"/><rect x="0" y="292" width="520" height="8" fill="light-dark(#b09c7c,#2c261c)"/>
+  <g font-family="Nunito Sans,sans-serif" font-weight="800" font-size="14">
+   ${['SET','OTT','NOV','DIC','FEB','APR'].map((m,i)=>`<g transform="translate(${30+i*58},24)"><rect width="50" height="42" rx="7" fill="light-dark(#fff,#2a2745)" stroke="light-dark(#5b37c4,#b49cff)" stroke-width="2"/><rect width="50" height="13" rx="6" fill="light-dark(#5b37c4,#b49cff)"/><text x="25" y="34" text-anchor="middle" fill="light-dark(#1d1b2e,#e8e6f4)">${m}</text></g>`).join('')}
+  </g>
+  <path d="M60 86 Q 200 76 380 86" fill="none" stroke="light-dark(#5b37c4,#b49cff)" stroke-width="2" stroke-dasharray="5 6"/>
+  <!-- nuvola -->
+  <g transform="translate(410,52)"><path d="M18 50 a22 22 0 0 1 6-42 a28 28 0 0 1 52 6 a20 20 0 0 1 4 36 z" fill="light-dark(#fff,#2a2745)" stroke="light-dark(#0b7c8f,#5fd6e8)" stroke-width="3"/>
+   <text x="48" y="40" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16" fill="light-dark(#0b7c8f,#5fd6e8)">cloud</text></g>
+  <path d="M440 118 L 360 170" stroke="light-dark(#0b7c8f,#5fd6e8)" stroke-width="3" stroke-dasharray="6 5"/><path d="M352 168 l 12 -10 l 2 12 z" fill="light-dark(#0b7c8f,#5fd6e8)"/>
+  <!-- portatile -->
+  <g transform="translate(110,120)">
+   <rect x="0" y="0" width="250" height="160" rx="12" fill="#2b2a3a"/>
+   <rect x="11" y="11" width="228" height="138" rx="5" fill="light-dark(#eef6fb,#0e1822)"/>
+   <rect x="11" y="11" width="228" height="16" fill="light-dark(#d9e6ef,#172433)"/>
+   <circle cx="21" cy="19" r="3.5" fill="#ff8593"/><circle cx="32" cy="19" r="3.5" fill="#ffc93c"/><circle cx="43" cy="19" r="3.5" fill="#5fd29a"/>
+   <g font-family="Nunito Sans,sans-serif" font-size="12" font-weight="800" fill="light-dark(#1d1b2e,#e8e6f4)">
+    <path d="M22 40 h14 l4 4 h18 v14 h-36z" fill="#ffc93c"/><text x="64" y="54">Scuola</text>
+    <path d="M38 64 h12 l3 3 h14 v11 h-29z" fill="#ffc93c" opacity=".85"/><text x="72" y="76" font-size="11">Italiano</text>
+    <path d="M38 84 h12 l3 3 h14 v11 h-29z" fill="#ffc93c" opacity=".85"/><text x="72" y="96" font-size="11">Scienze</text>
+    <path d="M22 106 h14 l4 4 h18 v14 h-36z" fill="#b49cff"/><text x="64" y="120">Foto</text>
+    <path d="M128 40 h14 l4 4 h18 v14 h-36z" fill="#5fd6e8"/><text x="170" y="54">Video</text>
+    <path d="M128 72 h36 v44 h-36z" fill="#fff" stroke="#8c89a3"/><path d="M152 72 v10 h12" fill="none" stroke="#8c89a3"/>
+    <text x="146" y="104" text-anchor="middle" font-size="10" fill="#5b37c4">.docx</text>
+    <text x="172" y="100" font-size="10" fill="light-dark(#585670,#a9a7c0)">2026-09-21</text>
+   </g>
+   <!-- barra del disco -->
+   <rect x="20" y="134" width="210" height="8" rx="4" fill="light-dark(#d8d5e8,#34324a)"/><rect x="20" y="134" width="132" height="8" rx="4" fill="#ff8593"/>
+   <path d="M-18 160 h286 l-10 14 h-266z" fill="light-dark(#8f8ca6,#34324a)"/>
+  </g>
+  <!-- telefono -->
+  <g transform="translate(404,206)"><rect width="50" height="90" rx="9" fill="#2b2a3a"/><rect x="5" y="9" width="40" height="70" rx="3" fill="light-dark(#eef6fb,#0e1822)"/>
+   <rect x="10" y="16" width="13" height="13" rx="3" fill="#b49cff"/><rect x="27" y="16" width="13" height="13" rx="3" fill="#5fd29a"/><rect x="10" y="34" width="13" height="13" rx="3" fill="#ffc93c"/>
+   <path d="M30 37 a6 6 0 1 1 0.1 0 M27 47 h10" stroke="#bf2f3f" stroke-width="2" fill="none"/></g>
+  <!-- chiavetta e disco -->
+  <g transform="translate(36,250)"><rect width="46" height="20" rx="5" fill="light-dark(#5b37c4,#b49cff)"/><rect x="46" y="5" width="14" height="10" fill="#a8a6b8"/></g>
+  <g transform="translate(26,190)"><rect width="66" height="52" rx="9" fill="#3a3850"/><circle cx="33" cy="26" r="13" fill="none" stroke="#8c89a3" stroke-width="3"/><circle cx="33" cy="26" r="3" fill="#8c89a3"/><circle cx="56" cy="44" r="3" fill="#5fd29a"/></g>
+  <g font-family="Baloo 2,sans-serif" font-weight="800" font-size="14" fill="light-dark(#1d1b2e,#e8e6f4)">
+   <text x="60" y="290" text-anchor="middle">chiavetta</text><text x="59" y="184" text-anchor="middle">disco esterno</text><text x="429" y="320" text-anchor="middle">telefono</text></g>
+  <text x="260" y="350" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="light-dark(#29234a,#e8e6f4)">3 copie · 2 supporti · 1 fuori casa</text>
+  </svg>`;
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIG-2-03 · classe seconda · campagna in sei capitoli</div>
+   <h2>Un anno nella vita di un computer</h2>
+   <p>Luca comincia la seconda media con un portatile nuovo e un telefono. Da settembre a giugno arrivano compiti, foto, video, file inutili. Tu decidi dove metterli, come chiamarli, come farne una copia e con chi condividerli. Il computer invecchia, e le tue scelte restano.</p>
+   <ol class="regole">${REGOLE.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>
+   <div class="row"><button class="b p" id="go">Comincia da settembre</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(meseCap(sv.cap).mese)}</button>`:''}</div>
+   <div class="muted">Circa 12 minuti. La partita si salva da sola su questo dispositivo dopo ogni mossa. Funziona con mouse, tocco o tastiera (Tab per spostarti, Invio per scegliere). È un modello a punteggio: GB e prezzi sono indicativi.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;render();window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+}
+
+/* ===== il computer (colonna sinistra) ===== */
+function iconaFile(tipo){
+  const col={documento:'#5b37c4',foto:'#b0457a',video:'#0b7c8f',spazzatura:'#8c89a3'}[tipo]||'#5b37c4';
+  const seg={documento:'≡',foto:'▲',video:'▶',spazzatura:'×'}[tipo];
+  return `<svg viewBox="0 0 54 62" aria-hidden="true"><path d="M4 2 h32 l14 14 v44 h-46z" fill="light-dark(#fff,#24223a)" stroke="${col}" stroke-width="3"/><path d="M36 2 v14 h14" fill="none" stroke="${col}" stroke-width="3"/><text x="27" y="46" text-anchor="middle" font-size="22" font-weight="800" fill="${col}">${seg}</text></svg>`;
+}
+function statoFile(id){
+  const x=S.files[id];if(!x)return 'nuovo';
+  if(x.perso)return 'perso';if(x.eliminato)return 'cestino';return 'ok';
+}
+function computer(){
+  const st=strutt();
+  let body='';
+  if(!st){body=`<div class="muted" style="padding:10px">Il disco è quasi vuoto. Primo passo: scegli come organizzare le cartelle.</div>`;}
+  else{
+    const per={};st.cartelle.forEach(c=>per[c]=[]);
+    for(const id in S.archivio){const a=S.archivio[id];(per[a.cartella]=per[a.cartella]||[]).push(id);}
+    const genitori=new Set();
+    body=st.cartelle.map(c=>{
+      const ids=per[c]||[];
+      const gen=c.includes('›')?c.split(' › ')[0]:null;let pre='';
+      if(gen&&!genitori.has(gen)){genitori.add(gen);pre=`<div class="fold"><h4><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 1 h7 l2 2 h9 v11 h-18z" fill="#ffc93c"/></svg>${esc(gen)}</h4></div>`;}
+      if(c==='Cestino')return `<div class="fold"><h4><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 3 h12 M5 3 V1 h4 v2 M2.5 3 l1 12 h7 l1-12" fill="none" stroke="var(--soft)" stroke-width="1.8"/></svg> Cestino <span class="muted">· ${ids.length} ${ids.length===1?'file buttato':'file buttati'}</span></h4></div>`;
+      const sub=c.includes('›');
+      return pre+`<div class="fold"${sub?' style="margin-left:18px"':''}><h4><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 1 h7 l2 2 h9 v11 h-18z" fill="#ffc93c"/></svg>${esc(sub?c.split(' › ')[1]:c)} <span class="muted">· ${ids.length}</span></h4>
+       ${ids.length?`<ul>${ids.map(id=>{const f=trovaF(id),a=S.archivio[id],s=statoFile(id);const n=nomeTesto(f,a.nome);
+         const cl=s==='perso'?'perso':s==='nuovo'?'nuovo':a.nome==='ext'?'rotto':'';
+         const tag=s==='perso'?`<span class="tag">perso</span>`:s==='nuovo'?`<span class="tag">in arrivo</span>`:a.nome==='ext'?`<span class="tag">non si apre</span>`:'';
+         return `<li class="${cl}">${esc(n)}${tag}</li>`;}).join('')}</ul>`:''}</div>`;
+    }).join('');
+  }
+  const u=Math.max(0,usato(S)),tot=CFG.spazioLibero,dl=S.download;
+  const pf=Math.min(100,(u-dl)/tot*100),pd=Math.min(100-pf,dl/tot*100);
+  const free=libero(S);
+  return `<div class="laptop" aria-label="Il computer di Luca"><div class="cam"></div><div class="scr">
+   <div class="bar"><span class="dots" aria-hidden="true"><i style="background:#ff8593"></i><i style="background:#ffc93c"></i><i style="background:#5fd29a"></i></span><span>Esplora file · ${st?esc(st.n.split(':')[0].split(',')[0]):'disco nuovo'}</span><span>${esc(meseCap(S.cap).mese)}</span></div>
+   <div class="expl" tabindex="0" aria-label="Cartelle e file del computer">${body}</div>
+   <div class="disk"><div class="row" style="justify-content:space-between"><span>Disco del PC: ${gbf(tot)} per i tuoi file</span><span>${free<4?'<b style="color:var(--bad)">quasi pieno: </b>':''}liberi ${gbf(Math.max(0,free))}</span></div>
+    <div class="meter" role="img" aria-label="Spazio usato: file ${gbf(u-dl)}, download e doppioni ${gbf(dl)}, liberi ${gbf(Math.max(0,free))}"><i style="width:${pf}%;background:var(--acc)"></i><i style="width:${pd}%;background:repeating-linear-gradient(45deg,var(--warn) 0 5px,transparent 5px 9px)"></i></div>
+    <div class="muted" style="font-size:12px">pieno = i tuoi file · a righe = download e doppioni che si accumulano da soli${S.pulizia?' (ora si puliscono da soli)':''}</div></div>
+  </div><span class="age">${S.cap===0?'nuovo':S.cap+(S.cap===1?' mese':' capitoli')+' di scuola'}</span></div>`;
+}
+function dovePiano(){
+  const out=[];
+  for(const s of SUP){const m=modo(S,s);if(!m)continue;out.push(`<b>${esc(NOME_SUP[s])}</b>: ${esc(m.n.charAt(0).toLowerCase()+m.n.slice(1))}`);}
+  return out.length?out.join(' · '):'nessuna copia: ogni file esiste solo sul PC.';
+}
+function mappa(){
+  const ids=FILE.filter(f=>f.val>0&&S.files[f.id]).map(f=>f.id);
+  const has=(id,s)=>{const x=S.files[id];if(s==='pc')return x.suPC&&!x.perso;const c=x.copie[s];return !!(c&&c.ok&&(s==='cloud'?S.piano.cloud:S.ha[s]));};
+  const rows=ids.map(id=>{const f=trovaF(id),x=S.files[id],a=S.archivio[id];const r=regola321(S,id);
+    const cell=s=>has(id,s)?`<td class="c-si" aria-label="sì">●</td>`:`<td class="c-no" aria-label="no">·</td>`;
+    const esito=x.perso?`<span class="c-ko">perso</span>`:x.eliminato?`<span class="c-ko">nel Cestino</span>`:f.val===3?(r.ok?`<span class="ok321">✓ 3-2-1</span>`:`<span class="ko321">${r.copie}-${r.tipi}-${r.fuori}</span>`):`<span class="muted">${r.copie}-${r.tipi}-${r.fuori}</span>`;
+    return `<tr><td class="n">${f.val===3?'<b>':''}${esc(nomeTesto(f,a.nome).replace(/ \(cartella\)$/,'/'))}${f.val===3?'</b>':''}</td>${['pc',...SUP].map(cell).join('')}<td>${esito}</td></tr>`;}).join('');
+  return `<div class="panel" aria-label="Mappa delle copie"><div class="kick">Mappa delle copie</div>
+   <div class="muted">Piano attuale: ${dovePiano()}</div>
+   ${ids.length?`<div style="overflow-x:auto"><table class="map"><thead><tr><th>File (in grassetto i compiti)</th><th>PC</th><th>Chiav.</th><th>Disco</th><th>Cloud</th><th>copie-tipi-fuori</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <div class="muted" style="font-size:12.5px">● = c’è una copia lì. L’ultima colonna conta copie, tipi di supporto e copie fuori casa: un compito è protetto con 3-2-1.</div>`:`<div class="muted">I file compaiono qui dopo il primo mese.</div>`}</div>`;
+}
+
+/* ===== aiuto che si ritira ===== */
+function aiutoHtml(tipo){
+  const n=(S.aiuto||{})[tipo]||0;if(n<AIUTO_SOGLIA)return '';
+  const liv=n>AIUTO_SOGLIA?1:0;
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[tipo][liv])}</span><span class="muted">Compare perché questo errore si è ripetuto ${n} volte. Sparisce quando fai giusto.</span></div>`;
+}
+const PRIV=['album','cookie','app','password'];
+
+/* ===== capitolo ===== */
+function renderCap(){stats();salva();
+  const cap=S.cap,C=CAPITOLI[cap],P=passi(cap);
+  if(S.passo>=P.length)S.passo=P.length-1;
+  const p=P[S.passo];
+  const steps=`<div class="steps" aria-label="Passi del capitolo">${P.map((q,i)=>`<span class="${i<S.passo?'done':i===S.passo?'cur':''}"${i===S.passo?' aria-current="step"':''}>${i+1}. ${etichetta(q)}</span>`).join('')}</div>`;
+  let body='';
+  if(p.t==='dec')body=htmlDec(p.d);
+  else if(p.t==='piano')body=htmlPiano(p.d);
+  else if(p.t==='file')body=htmlFile(p.f);
+  else body=htmlMese();
+  app.innerHTML=`<div class="play"><div class="side pc">${computer()}${cap>=1?mappa():''}</div>
+   <div class="side"><div class="panel"><div class="kick">Capitolo ${cap+1} di ${CAPITOLI.length} · ${esc(C.mese)}</div><h2 style="font-size:30px">${esc(C.titolo)}</h2>
+    ${S.passo===0?`<div class="story">${esc(C.storia)}</div>`:''}${steps}</div>
+    <div class="panel appear" id="step">${body}</div>${regoleBox(false)}</div></div>`;
+  bindStep(p);
+}
+function radios(sel,items){ // items: [{id,html,dis,title}]
+  return `<div class="choice" role="radiogroup">${items.map(o=>`<button class="ch${o.mono?' mono':''}" role="radio" aria-checked="${sel===o.id}" data-v="${esc(o.id)}"${o.dis?' aria-disabled="true"':''}>${o.html}</button>`).join('')}</div>`;
+}
+function htmlDec(d){
+  const opzs=d.opzioni;const sel=S.bozza[d.key]||null;
+  const guida=d.key==='struttura'&&S.cap===0?`<div class="hint">${esc(GUIDA.struttura)}</div>`:'';
+  return `<h3 style="font-size:22px">${esc(d.titolo)}</h3>${guida}${PRIV.includes(d.key)?aiutoHtml('privacy'):''}
+   ${radios(sel,opzs.map(o=>{const bl=bloccoOpz(S,d.key,o.id);return {id:o.id,dis:!!bl,html:`<b>${esc(o.n)}</b><span class="d">${esc(o.d)}${bl?` <b style="color:var(--bad)">${esc(bl)}</b>`:''}</span>`};}))}
+   <div class="row"><button class="b p" id="ok" ${sel?'':'disabled'}>Decido così</button><span class="muted">Le conseguenze le vedrai a fine mese.</span></div>`;
+}
+function pianoBozza(){if(!S.bozza.piano)S.bozza.piano=Object.assign({},S.piano);return S.bozza.piano;}
+function prev321(p){ // anteprima per un compito nella cartella sincronizzata
+  const dove=['pc'];SUP.forEach(s=>{if(p[s])dove.push(s);});
+  const tipi=new Set(dove.map(s=>TIPO_SUP[s])).size;const fuori=SUP.filter(s=>p[s]&&SUPPORTI[s].modi[p[s]].fuori).length;
+  return {copie:dove.length,tipi,fuori};
+}
+function htmlPiano(d){
+  const p=pianoBozza();const cap=S.cap;
+  const blocchi=SUP.map(s=>{const Su=SUPPORTI[s];const gia=s!=='cloud'&&S.ha[s];
+    const items=[{id:'',html:`<b>${s==='cloud'?'Nessun cloud':'Non lo uso'}</b>`}].concat(Object.entries(Su.modi).map(([k,m])=>{
+      const costo=s==='cloud'?(m.costoMese?`${m.costoMese} €/mese`:'gratis'):(gia?'già tuo':Su.costo+' €');
+      const flag=[m.freq==='giorno'?'ogni giorno':m.freq==='settimana'?'ogni settimana':'ogni mese',m.collegato?'sempre collegato':'staccato dopo la copia',m.fuori?'fuori casa':'in casa'];
+      if(m.versioni)flag.push('tiene le versioni vecchie');if(m.soloSync)flag.push('solo la cartella '+(strutt()?strutt().sync:'principale'));
+      return {id:k,html:`<b>${esc(m.n)}</b><span class="c">${costo}</span><span class="d">${flag.join(' · ')}</span>`};}));
+    return `<div class="sup"><h4><span>${esc(s==='cloud'?'Cloud':Su.n)}</span>${s!=='cloud'?`<span class="muted" style="font-size:14px">${Su.cap>=1000?'1 TB':Su.cap+' GB'}</span>`:''}</h4>
+     <div class="choice" role="radiogroup" aria-label="${esc(Su.n)}">${items.map(o=>`<button class="ch" role="radio" data-s="${s}" data-v="${o.id}" aria-checked="${(p[s]||'')===o.id}">${o.html}</button>`).join('')}</div></div>`;}).join('');
+  const costo=costoPiano(S,p,cap),bl=bloccoPiano(S,p,cap),r=prev321(p);
+  const chk=[[r.copie>=3,r.copie,'copie (PC compreso)'],[r.tipi>=2,r.tipi,'tipi di supporto'],[r.fuori>=1,r.fuori,'fuori casa']];
+  return `<h3 style="font-size:22px">${esc(d.titolo||'Il piano delle copie (backup)')}</h3>
+   ${cap===1?`<div class="hint">Hai ${S.soldi} € per tutto l’anno. Quello che compri resta tuo; il cloud a pagamento si paga ogni mese. Puoi cambiare il piano a ogni capitolo.</div>`:''}
+   ${aiutoHtml('perdita')}${blocchi}
+   <div class="kick">Anteprima per un compito</div>
+   <div class="chk321">${chk.map(c=>`<div class="${c[0]?'si':''}"><b>${c[1]}</b>${c[2]}<br>${c[0]?'✓ ok':'✗ manca'}</div>`).join('')}</div>
+   <div class="row"><b>Costo in questo capitolo: ${costo} €</b><span class="muted">(ti restano ${S.soldi} €)</span></div>
+   ${bl?`<div class="warn">${esc(bl)}</div>`:''}
+   <div class="row"><button class="b p" id="ok" ${bl?'disabled':''}>Confermo il piano</button></div>`;
+}
+function htmlFile(f){
+  const st=strutt();
+  if(S.fbFile===f.id)return htmlFbFile(f);
+  const b=S.bozza['f_'+f.id]||{};
+  const guida=S.cap===0&&f.arr===1?`<div class="hint">${esc(GUIDA.file)}</div>`:'';
+  const nomi=f.nomi?ordineNomi(f):null;
+  return `<div class="kick">Arriva un file · settimana ${f.arr}</div>
+   <div class="filecard">${iconaFile(f.tipo)}<div><b style="font-size:17px">${esc(f.n)}</b><div class="muted">${esc(f.tipo==='spazzatura'?'file inutili':f.tipo)} · ${gbf(f.gb)}${f.pers?' · ci sono persone: sono dati personali':''}</div></div></div>
+   ${guida}
+   <div><div class="kick" style="margin-bottom:4px">In quale cartella?</div>${aiutoHtml('cartella')}
+    <div class="folders" role="radiogroup" aria-label="Cartella">${st.cartelle.map(c=>`<button class="fbtn" role="radio" data-c="${esc(c)}" aria-checked="${b.c===c}">${esc(c)}</button>`).join('')}</div></div>
+   ${nomi?`<div><div class="kick" style="margin-bottom:4px">Con quale nome?</div>${aiutoHtml('nome')}${radios(b.n||null,nomi.map(n=>({id:n[0],mono:true,html:`<b>${esc(n[1])}</b>`})))}</div>`:''}
+   <div class="row"><button class="b p" id="salvaF" ${b.c&&(b.n||!nomi||b.c==='Cestino')?'':'disabled'}>Salva</button></div>`;
+}
+function fbCartella(f,a){
+  const dest=f.dest[S.struttura]||[];
+  if(f.tipo==='spazzatura')return a.cartella==='Cestino'?[true,FB_CARTELLA.cestinoGiusto,'']:[false,FB_CARTELLA.spazzaturaTenuta,'Doppioni, meme e programmi di installazione già usati vanno nel Cestino.'];
+  if(a.cartella==='Cestino')return [false,FB_CARTELLA.cestinoSbagliato,'Nel Cestino vanno solo doppioni e file che non servono più.'];
+  if(S.struttura==='desktop')return [false,FB_CARTELLA.desktop+' '+strutt().perche,strutt().prova];
+  if(dest.includes(a.cartella))return [true,FB_CARTELLA.giusta,''];
+  return [false,FB_CARTELLA.sbagliata,'Mettilo in '+dest.join(' o ')+'.'];
+}
+function htmlFbFile(f){
+  const a=S.archivio[f.id];const fc=fbCartella(f,a);
+  let nome='';
+  if(f.nomi&&a.cartella!=='Cestino'){const fn=FB_NOME[a.nome];const ok=a.nome==='buono';
+    nome=`<div class="fb" style="--c:${ok?'var(--ok)':a.nome==='ext'?'var(--bad)':'var(--warn)'}"><h4>${ok?'✓ Nome chiaro':'✗ Nome da cambiare'}: <span style="font-family:var(--mono);font-size:15px">${esc(nomeTesto(f,a.nome))}</span></h4><p>${esc(fn[0])}</p>${ok?'':`<p><b>Da provare:</b> ${esc(fn[1])}</p>`}</div>`;}
+  const cart=`<div class="fb" style="--c:${fc[0]?'var(--ok)':'var(--warn)'}"><h4>${fc[0]?'✓':'✗'} Cartella: ${esc(a.cartella)}</h4><p>${esc(fc[1])}</p>${fc[2]?`<p><b>Da provare:</b> ${esc(fc[2])}</p>`:''}</div>`;
+  return `<div class="kick">Salvato · settimana ${f.arr}</div><h3 style="font-size:21px">${esc(f.n)}</h3>${cart}${nome}
+   <div class="muted">Il file resta così per tutto l’anno: lo vedi nel computer qui accanto.</div>
+   <div class="row"><button class="b p" id="avanti">Avanti</button></div>`;
+}
+function htmlMese(){
+  const C=CAPITOLI[S.cap];
+  const scelte=(DECISIONI[C.id]||[]).filter(d=>d.opzioni).map(d=>{const id=d.key==='struttura'?S.struttura:S.scelte[d.key];const o=d.opzioni.find(x=>x.id===id);return `<li>${esc(d.titolo)} <b>${esc(o?o.n:'')}</b></li>`;}).join('');
+  return `<h3 style="font-size:22px">Tutto pronto per ${esc(C.mese.toLowerCase())}</h3>
+   ${S.cap===0?`<div class="hint">${esc(GUIDA.mese)}</div>`:''}
+   <ul style="margin:0;padding-left:20px">${scelte}${S.cap>=1?`<li>Copie: ${dovePiano()}</li>`:''}<li>${FILE.filter(f=>f.cap===S.cap).length} file salvati.</li></ul>
+   <div class="muted">Durante il mese possono arrivare imprevisti a sorpresa. Si salva solo quello che ha una copia nel posto giusto.</div>
+   <div class="row"><button class="b p" id="vivi">Vivi il mese</button></div>`;
+}
+function bindStep(p){
+  const st=app.querySelector('#step');
+  const focusStep=()=>{const h=st.querySelector('h3,.kick');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}};
+  if(p.t==='dec'){
+    st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;S.bozza[p.d.key]=b.dataset.v;renderCap();app.querySelector(`#step .ch[data-v="${b.dataset.v}"]`).focus();});
+    const ok=st.querySelector('#ok');ok.onclick=()=>{const v=S.bozza[p.d.key];if(!v)return;
+      if(p.d.key==='struttura')S.struttura=v;else S.scelte[p.d.key]=v;
+      if(PRIV.includes(p.d.key)){const o=opz(p.d.key,v);if(o&&o.esp===0)S.aiuto.privacy=0;}
+      avanti();};
+  }
+  if(p.t==='piano'){
+    st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const pb=pianoBozza();pb[b.dataset.s]=b.dataset.v||null;renderCap();app.querySelector(`#step .ch[data-s="${b.dataset.s}"][data-v="${b.dataset.v}"]`).focus();});
+    st.querySelector('#ok').onclick=()=>{const pb=pianoBozza();if(bloccoPiano(S,pb,S.cap))return;S.piano=Object.assign({},pb);delete S.bozza.piano;avanti();};
+  }
+  if(p.t==='file'){
+    const f=p.f;
+    if(S.fbFile===f.id){st.querySelector('#avanti').onclick=()=>{S.fbFile=null;avanti();};st.querySelector('#avanti').focus({preventScroll:true});return;}
+    const k='f_'+f.id;S.bozza[k]=S.bozza[k]||{};
+    st.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{S.bozza[k].c=b.dataset.c;renderCap();app.querySelector(`#step .fbtn[data-c="${CSS.escape(b.dataset.c)}"]`).focus();});
+    st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{S.bozza[k].n=b.dataset.v;renderCap();app.querySelector(`#step .ch[data-v="${b.dataset.v}"]`).focus();});
+    st.querySelector('#salvaF').onclick=()=>salvaFile(f,S.bozza[k].c,S.bozza[k].n);
+  }
+  if(p.t==='mese')st.querySelector('#vivi').onclick=viviMese;
+}
+function salvaFile(f,c,n){
+  if(!c)return;S.archivio[f.id]={cartella:c,nome:f.nomi?(n||'orig'):null};
+  const a=S.archivio[f.id];const fc=fbCartella(f,a);
+  S.aiuto.cartella=fc[0]?0:S.aiuto.cartella+1;
+  if(f.nomi&&c!=='Cestino')S.aiuto.nome=a.nome==='buono'?0:S.aiuto.nome+1;
+  delete S.bozza['f_'+f.id];S.fbFile=f.id;renderCap();
+  const h=app.querySelector('#step .kick');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}
+}
+function avanti(){S.passo++;S.bozza=S.bozza||{};renderCap();const h=app.querySelector('#step h3,#step .kick');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}
+  const el=app.querySelector('#step');if(el&&el.getBoundingClientRect().top<0||el&&el.getBoundingClientRect().top>innerHeight*.7)el.scrollIntoView({block:'start'});}
+function viviMese(){
+  const rep=chiudiCapitolo(S);
+  // aiuto: perdite e privacy
+  const persiUtili=rep.eventi.reduce((n,e)=>n+e.persi.filter(id=>trovaF(id).val>0).length,0)+rep.spazio.filter(id=>trovaF(id).val>0).length;
+  const salvatiQui=rep.eventi.some(e=>['guasto','ransomware','furto','allagamento','sovrascrittura'].includes(e.tipo)&&!e.persi.some(id=>trovaF(id).val>0));
+  if(persiUtili)S.aiuto.perdita++;else if(salvatiQui)S.aiuto.perdita=0;
+  const espQui=rep.priv.filter(x=>x.esp>0).length+rep.eventi.filter(e=>e.esp>0).length;
+  if(espQui)S.aiuto.privacy+=espQui;else if(rep.priv.length)S.aiuto.privacy=0;
+  S.rapporto=rep.cap;S.passo=0;S.fase='rapporto';render();window.scrollTo(0,0);
+}
+
+/* ===== rapporto di fine mese ===== */
+const nomeF=id=>{const f=trovaF(id),a=S.archivio[id];return a?nomeTesto(f,a.nome):f.n;};
+const listaSup=a=>a.map(s=>NOME_SUP[s]).join(', ');
+function cardEvento(e){
+  const T=EVENTI[e.tipo==='persa'&&e.nessuno?'persaNo':e.tipo];
+  if(e.tipo==='guastoEvitato'||e.tipo==='ransomBloccato'||(e.tipo==='persa'&&e.nessuno)){
+    const why=e.tipo==='guastoEvitato'?opz('avviso','agisci').perche:e.tipo==='ransomBloccato'?opz('programma','ufficiale').perche:'Non portavi in giro copie dei tuoi file: anche perdendo lo zaino, nessun dato è finito in mano ad altri.';
+    return `<div class="fb" style="--c:var(--ok)"><h4>✓ ${esc(T[0])}</h4><p>${esc(T[1])}</p><p><b>Perché:</b> ${esc(why)}</p></div>`;
+  }
+  const P=EVENTI_PERCHE[e.tipo];e=Object.assign({},e,{persi:e.persi.filter(id=>trovaF(id).val>0)});const bad=e.persi.length>0||e.esp>0;
+  let salv='';
+  if(e.salvati.length){const gr={};e.salvati.forEach(([id,s])=>{const k=listaSup(s);(gr[k]=gr[k]||[]).push(id);});
+    salv=`<p><b>Salvati ${e.salvati.length} ${e.salvati.length===1?'file':'file'}:</b> ${Object.entries(gr).map(([k,ids])=>`${ids.length<=3?ids.map(id=>`<span style="font-family:var(--mono);font-size:13px">${esc(nomeF(id))}</span>`).join(', '):ids.length+' file'} grazie alla copia su ${esc(k)}`).join('; ')}.</p>`;}
+  const pers=e.persi.length?`<p><b style="color:var(--bad)">Persi per sempre:</b> ${e.persi.map(id=>`<span style="font-family:var(--mono);font-size:13px">${esc(nomeF(id))}</span>`).join(' · ')}</p>`:'';
+  const sup=e.supPersi.length?`<p><b>Supporti colpiti:</b> ${esc(listaSup(e.supPersi))}${e.tipo==='ransomware'?' (cifrati e poi formattati)':' (spariti: se vuoi, ricomprali nel piano delle copie)'}.</p>`:'';
+  const rec=e.recuperi&&e.recuperi.length&&e.recuperi[0]>0?`<p>Hai recuperato la copia di ${e.recuperi[0]} ${e.recuperi[0]===1?'settimana':'settimane'} prima: il lavoro fatto dopo va rifatto.</p>`:'';
+  const esp=e.esp?`<p><span class="badge" style="color:var(--bad)">dati esposti +${e.esp}</span> Sulla chiavetta c’erano foto di persone.</p>`:'';
+  const nulla=!e.persi.length&&!e.salvati.length&&!e.esp&&e.tipo!=='persa'?'<p>Non c’era niente da perdere.</p>':'';
+  return `<div class="fb" style="--c:${bad?'var(--bad)':'var(--ok)'}"><h4>${bad?'⚠':'✓'} ${esc(T[0])}</h4><p>${esc(T[1])}</p>${sup}${salv}${pers}${rec}${esp}${nulla}
+   <p><b>Perché:</b> ${esc(P[0])}</p>${bad?`<p><b>Da provare:</b> ${esc(P[1])}</p>`:''}</div>`;
+}
+function renderRapporto(){
+  const rep=S.storia[S.storia.length-1];const cap=rep.cap,C=CAPITOLI[cap];
+  const weeks=[1,2,3,4].map(w=>{const g=G(cap,w);
+    const arr=FILE.filter(f=>f.cap===cap&&f.arr===w).map(f=>{const x=S.files[f.id];const s=!x?'':x.perso==='spazio'?' <span class="tag" style="color:var(--bad)">non salvato</span>':x.eliminato?' <span class="tag">Cestino</span>':'';return `<span>+ ${esc(f.n.split(',')[0])}${s}</span>`;}).join('');
+    const ev=rep.eventi.filter(e=>e.g===g).map(e=>{const T=EVENTI[e.tipo==='persa'&&e.nessuno?'persaNo':e.tipo];const ok=['guastoEvitato','ransomBloccato'].includes(e.tipo)||(e.tipo!=='persa'&&!e.persi.some(id=>trovaF(id).val>0))||(e.tipo==='persa'&&e.nessuno);return `<span class="${ok?'evok':'ev'}">${ok?'✓':'⚠'} ${esc(T[0])}</span>`;}).join('');
+    return `<div class="wk"><b>Settimana ${w}</b>${arr}${ev}</div>`;}).join('');
+  const evs=rep.eventi.map(cardEvento).join('');
+  const spazio=rep.spazio.length?`<div class="fb" style="--c:var(--bad)"><h4>⚠ ${esc(EVENTI.spazio[0])}</h4><p>${esc(EVENTI.spazio[1])} Non salvati: ${rep.spazio.map(id=>esc(trovaF(id).n)).join(', ')}.</p><p><b>Perché:</b> ${esc(EVENTI_PERCHE.spazio[0])}</p><p><b>Da provare:</b> ${esc(EVENTI_PERCHE.spazio[1])}</p></div>`:'';
+  const avv=rep.avvisi.includes('cloudFinito')?`<div class="warn">Soldi finiti: il cloud a pagamento è stato disdetto e le copie sul cloud cancellate.</div>`:'';
+  const dec=(DECISIONI[C.id]||[]).filter(d=>d.opzioni).map(d=>{const id=d.key==='struttura'?S.struttura:S.scelte[d.key];const o=d.opzioni.find(x=>x.id===id);if(!o)return '';
+    const pr=rep.priv.find(x=>x.key===d.key);const e=pr?pr.esp:null;const bad=e>0||(d.key==='struttura'&&id==='desktop')||(d.key==='programma'&&o.rischio)||(d.key==='avviso'&&id==='ignora')||(d.key==='spazio'&&id!=='pulizia');
+    return `<div class="fb" style="--c:${bad?'var(--warn)':'var(--ok)'}"><h4>${bad?'✗':'✓'} ${esc(d.titolo)}</h4><p><b>${esc(o.n)}</b>${e!=null?` <span class="badge" style="color:${e?'var(--bad)':'var(--ok)'}">dati esposti +${e}</span>`:''}</p><p>${esc(o.perche)}</p>${bad?`<p><b>Da provare:</b> ${esc(o.prova)}</p>`:''}</div>`;}).join('');
+  const ultimo=S.cap>=CAPITOLI.length;
+  app.innerHTML=`<div class="play"><div class="side pc">${computer()}${mappa()}</div>
+   <div class="side"><div class="panel appear"><div class="kick">Fine del capitolo ${cap+1} · ${esc(C.mese)}</div><h2 style="font-size:30px" tabindex="-1" id="rt">Com’è andato il mese</h2>
+    <div class="weeks">${weeks}</div>
+    ${rep.costo?`<div class="muted">Hai pagato ${rep.costo} € per le copie: restano ${S.soldi} €.</div>`:''}
+    ${avv}${evs||'<div class="muted">Nessun imprevisto questo mese.</div>'}${spazio}
+    ${rep.eventi.some(e=>e.persi.some(id=>trovaF(id).val>0))||rep.spazio.length?aiutoHtml('perdita'):''}
+    ${dec?`<div class="kick">Le conseguenze delle tue scelte</div>${dec}`:''}
+    ${rep.priv.some(x=>x.esp>0)?aiutoHtml('privacy'):''}
+    <div class="row"><button class="b p" id="next">${ultimo?'Vedi come è finito l’anno':'Vai a '+esc(CAPITOLI[S.cap].mese.toLowerCase())}</button></div></div>${regoleBox(false)}</div></div>`;
+  app.querySelector('#rt').focus({preventScroll:true});
+  app.querySelector('#next').onclick=()=>{S.fase=ultimo?'fine':'cap';S.passo=0;S.bozza={};render();window.scrollTo(0,0);};
+}
+
+/* ===== fine ===== */
+function momenti(){
+  const neg=[],pos=[];
+  S.storia.forEach(rep=>{const M=CAPITOLI[rep.cap].mese;
+    rep.eventi.forEach(e=>{const T=EVENTI[e.tipo==='persa'&&e.nessuno?'persaNo':e.tipo];const tit=esc(T[0].replace(/!$/,''));
+      const pu=e.persi.filter(id=>trovaF(id).val>0);const pv=pu.reduce((s,id)=>s+trovaF(id).val,0);
+      const elenco=pu.slice(0,3).map(id=>esc(trovaF(id).n.split(',')[0])).join('; ')+(pu.length>3?` e altri ${pu.length-3}`:'');
+      if(pv>0)neg.push({p:pv,c:'var(--bad)',t:`<b>${esc(M)} · ${tit}:</b> ${pu.length} ${pu.length===1?'file perso':'file persi'} per sempre (${elenco}). ${esc(EVENTI_PERCHE[e.tipo][0].split('.')[0])}.`});
+      else if(e.salvati.length)pos.push({p:e.salvati.length,c:'var(--ok)',t:`<b>${esc(M)} · ${tit}:</b> il piano delle copie ha salvato ${e.salvati.length} file. Erano su ${esc(listaSup([...new Set(e.salvati.flatMap(x=>x[1]))]))}.`});
+      else if(e.tipo==='guastoEvitato'||e.tipo==='ransomBloccato')pos.push({p:3,c:'var(--ok)',t:`<b>${esc(M)} · ${tit}.</b> ${esc(T[1])}`});
+      if(e.esp)neg.push({p:2,c:'var(--bad)',t:`<b>${esc(M)}:</b> la chiavetta persa conteneva foto dei compagni.`});});
+    (rep.priv||[]).forEach(x=>{if(x.esp>=2){const o=opz(x.key,x.id);neg.push({p:x.esp+.5,c:'var(--bad)',t:`<b>${esc(M)}:</b> «${esc(o.n)}». ${esc(o.perche)}`});}});
+    rep.spazio.forEach(id=>neg.push({p:trovaF(id).val,c:'var(--bad)',t:`<b>${esc(M)}:</b> disco pieno, «${esc(trovaF(id).n)}» non si è salvato.`}));
+  });
+  if(S.struttura==='desktop')neg.push({p:2,c:'var(--warn)',t:`<b>Settembre:</b> tutto sul Desktop. ${esc(STRUTTURE[0].perche)}`});
+  neg.sort((a,b)=>b.p-a.p);pos.sort((a,b)=>b.p-a.p);
+  const out=neg.slice(0,2);for(const p of pos){if(out.length>=2)break;out.push(p);}
+  return out;
+}
+function grafico(){
+  const W=520,H=200,l=34,r=10,t=16,b=40;const n=S.storia.length;const mx=CFG.spazioLibero;
+  const X=i=>l+(i+.5)*(W-l-r)/n,Y=v=>t+(mx-v)/mx*(H-t-b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spazio libero sul PC a fine di ogni capitolo, con gli imprevisti" style="width:100%;height:auto">`;
+  [0,8,16,24,32].forEach(v=>s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--soft)">${v}</text>`);
+  S.storia.forEach((rep,i)=>{const v=Math.max(0,rep.spazioDopo);const h=Math.max(2,Y(0)-Y(v));
+    const lost=rep.eventi.reduce((k,e)=>k+e.persi.filter(id=>trovaF(id).val>0).length,0)+rep.spazio.length;
+    s+=`<rect x="${X(i)-18}" y="${Y(0)-h}" width="36" height="${h}" rx="5" fill="var(--acc)" opacity=".8"/><text x="${X(i)}" y="${Y(0)-h-4}" font-size="11.5" text-anchor="middle" font-weight="800" fill="var(--ink)">${Math.round(v)}</text>
+     <text x="${X(i)}" y="${H-24}" font-size="12" text-anchor="middle" font-weight="800" fill="var(--ink)">${CAPITOLI[rep.cap].mese.slice(0,3)}</text>
+     <text x="${X(i)}" y="${H-8}" font-size="11.5" text-anchor="middle" font-weight="800" fill="${lost?'var(--bad)':'var(--soft)'}">${lost?lost+' persi':'0 persi'}</text>`;});
+  return s+'</svg>';
+}
+function renderFine(){
+  const st=stelle(S);
+  const o=st.ordine;
+  const ob=[[st.s1,`Ordine: file con nomi chiari nella cartella giusta (${Math.round(o.q*100)} %, ne serviva l’${Math.round(CFG.ordineMin*100)} %)${o.rotti?` e ${o.rotti} ${o.rotti===1?'file rovinato':'file rovinati'} cambiando l’estensione`:', nessuna estensione cambiata'}.`],
+    [st.s2,`Protezione: ${st.compitiPersi?st.compitiPersi+' compiti persi':'nessun compito perso'}, ${st.ricordiPersi} ${st.ricordiPersi===1?'ricordo perso':'ricordi persi'} (al massimo ${CFG.ricordiMax}), ${st.non321.length?st.non321.length+' compiti senza la regola 3-2-1':'tutti i compiti protetti con la regola 3-2-1'}.`],
+    [st.s3,`Privacy: dati personali esposti ${st.esp} ${st.esp===1?'volta':'volte'} (al massimo ${CFG.espMax}).`]];
+  const dec=momenti();
+  app.innerHTML=`<div class="panel appear"><div class="kick">Fine dell’anno scolastico</div><h2 style="font-size:34px" tabindex="-1" id="ft">Il computer di Luca a giugno</h2>
+   <div class="stars" aria-label="${st.n===1?'1 stella':st.n+' stelle'} su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(x=>`<div class="obj"><b class="${x[0]?'si':'no'}" aria-label="${x[0]?'stella presa':'stella mancata'}">★</b><span>${x[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Spazio libero a fine capitolo (GB) e file persi</div>${grafico()}
+     <div class="muted">Soldi rimasti: ${S.soldi} €. Piano delle copie a fine anno: ${dovePiano()}</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.map(d=>`<div class="dec" style="--c:${d.c}">${d.t}</div>`).join('')||'<div class="muted">Un anno tranquillo.</div>'}
+     <div><b>Per riflettere.</b> Pensa al tuo computer o al tuo telefono. Se si rompesse stasera, che cosa perderesti per sempre? Quante copie ha il file a cui tieni di più, e dove sono?</div>
+     <div class="muted">Modello a punteggio: gli imprevisti sono concentrati in un anno per vederli tutti. Le idee però sono vere: un file esiste davvero solo se ha almeno una copia da un’altra parte.</div>
+     <div class="row"><button class="b p" id="again">Rigioca l’anno</button><a class="b" href="#parole">Le parole dei file</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();started=true;render();window.scrollTo(0,0);};
+  app.querySelector('#ft').focus({preventScroll:true});
+}
+
+/* ===== fogli da stampare ===== */
+function buildPrint(){
+  const L='ABCD';
+  const carteFile=FILE.map((f,i)=>{const r=rng(1000+i);const nomi=f.nomi?f.nomi.slice().sort(()=>r()-.5):null;
+    return `<div class="card" style="--c:${{documento:'#5b37c4',foto:'#b0457a',video:'#0b7c8f',spazzatura:'#8c89a3'}[f.tipo]}"><h4><span>${esc(CAPITOLI[f.cap].mese.split(' ')[0])} · sett. ${f.arr}</span><span>${gbf(f.gb)}</span></h4><b>${esc(f.n)}</b>${f.pers?'<div>Ci sono persone: dati personali.</div>':''}
+     ${nomi?nomi.map((n,k)=>`<div class="m">${L[k]}. ${esc(n[1])}</div>`).join(''):'<div><i>Decidete: lo tenete o lo buttate?</i></div>'}</div>`;}).join('');
+  const listino=Object.entries(SUPPORTI).map(([s,Su])=>Object.values(Su.modi).map(m=>`<div class="card" style="--c:${s==='cloud'?'#0b7c8f':s==='disco'?'#3a3850':'#5b37c4'}"><h4><span>${esc(s==='cloud'?'Cloud':Su.n)}</span><span>${s==='cloud'?(m.costoMese?m.costoMese+' €/mese':'gratis'):Su.costo+' €'}</span></h4><div>${esc(m.n)}</div>
+    <div>${m.freq==='giorno'?'Copia ogni giorno':m.freq==='settimana'?'Copia ogni settimana':'Copia a fine mese'} · ${m.collegato?'sempre collegato':'staccato'} · ${m.fuori?'fuori casa':'in casa'}${m.versioni?' · tiene le versioni':''}${m.soloSync?' · solo una cartella':''} · capacità ${s==='cloud'?m.cap:Su.cap>=1000?1000:Su.cap} GB</div></div>`).join('')).join('');
+  const carteDec=Object.entries(DECISIONI).flatMap(([c,ds])=>ds.filter(d=>d.opzioni).map(d=>`<div class="card"><h4><span>${esc(CAPITOLI.find(x=>x.id===c).mese)}</span></h4><b>${esc(d.titolo)}</b>${d.opzioni.map((o,k)=>`<div>${L[k]}. ${esc(o.n)}</div>`).join('')}</div>`)).join('');
+  const buste=[['Dicembre e gennaio','Il disco del PC si rompe in una settimana tra la 2ª e la 4ª (il docente la estrae). Se la squadra ha scelto «copio tutto e lo porto a riparare», non succede niente.'],
+   ['Febbraio e marzo (1)','Sovrascrittura: il progetto di tecnologia (dicembre) viene rovinato e salvato sopra. Le copie che si aggiornano ogni giorno senza versioni copiano l’errore.'],
+   ['Febbraio e marzo (2)','Furto o allagamento (si tira una moneta): spariscono il PC e tutto ciò che è in casa (chiavette e dischi tenuti in casa).'],
+   ['Aprile e maggio','Ransomware: arriva solo se la squadra ha installato il programma craccato o ha rimandato gli aggiornamenti. Cifra il PC e tutto ciò che è sempre collegato (chiavetta attaccata, disco sempre collegato, cloud gratuito che sincronizza). Si salva il cloud con le versioni.'],
+   ['Novembre oppure aprile (moneta)','Zaino dimenticato: se la chiavetta viaggia nello zaino, si perde. Se conteneva foto di persone: dati esposti +1.']];
+  const arb=`<table><tr><th>Quando</th><th>Imprevisto e come si risolve sul registro delle copie</th></tr>${buste.map(b=>`<tr><td><b>${esc(b[0])}</b></td><td>${esc(b[1])}</td></tr>`).join('')}
+   <tr><td><b>Ogni capitolo</b></td><td>Se i GB colorati superano il disco (${CFG.spazioLibero} GB), il file che non ci sta è perso. Ogni capitolo senza pulizia aggiunge ${CFG.downloadCap} GB di download e doppioni. Dopo un guasto torna solo ciò che ha una crocetta su un altro supporto.</td></tr></table>
+   <h3 style="margin-top:5mm">Dati esposti per ogni scelta</h3><table><tr><th>Scelta</th><th>A</th><th>B</th><th>C</th></tr>${['album','cookie','app','password'].map(k=>{const d=Object.values(DECISIONI).flat().find(x=>x.key===k);return `<tr><td>${esc(d.titolo)}</td>${d.opzioni.map(o=>`<td>${esc(o.n)}: <b>+${o.esp}</b></td>`).join('')}</tr>`;}).join('')}</table>
+   <p>La password «facile» vale +1 se la squadra non ha mai usato il cloud.</p>
+   <h3 style="margin-top:5mm">Le tre stelle</h3><table><tr><th>Stella</th><th>Come si conta</th></tr>
+   <tr><td>Ordine</td><td>Un punto per ogni nome chiaro (data, materia, argomento) e uno per ogni cartella giusta: almeno l’${Math.round(CFG.ordineMin*100)} % dei punti, e nessuna estensione cambiata.</td></tr>
+   <tr><td>Protezione</td><td>Nessun compito perso, al massimo ${CFG.ricordiMax} ricordo perso, e a giugno ogni compito in 3 copie, su 2 tipi di supporto, 1 fuori casa.</td></tr>
+   <tr><td>Privacy</td><td>Dati esposti in tutto: al massimo ${CFG.espMax}.</td></tr></table>`;
+  const st=STRUTTURE.map(x=>`<b>${esc(x.n)}</b>: ${x.cartelle.map(esc).join(' · ')}`).join('<br>');
+  const plancia=`<table><tr><th style="width:24%">Cartella</th><th>File salvati (nome scelto: A, B o C)</th></tr>${['','','','','','',''].map(()=>`<tr><td style="height:12mm"></td><td></td></tr>`).join('')}</table>
+   <p><b>Strutture possibili</b><br>${st}</p>
+   <p><b>Disco del PC: ${CFG.spazioLibero} GB.</b> Colorate un quadretto per GB (mezzo quadretto sotto 1 GB). A righe i download (${CFG.downloadCap} GB a capitolo).</p>
+   <table><tr>${Array.from({length:CFG.spazioLibero},(_,i)=>`<td style="height:8mm;width:3%;text-align:center;font-size:8px;color:#999">${i+1}</td>`).join('')}</tr></table>`;
+  const registro=`<table><tr><th>File</th><th>PC</th><th>Chiavetta</th><th>Disco esterno</th><th>Cloud</th><th>Copie-tipi-fuori</th></tr>${FILE.filter(f=>f.val>0).map(f=>`<tr><td>${f.val===3?'<b>':''}${esc(f.n)}${f.val===3?'</b>':''}</td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table><p>In grassetto i compiti da consegnare. Budget: ${CFG.budget} € · speso: ______ · piano delle copie: ________________</p>`;
+  document.getElementById('printpages').innerHTML=`
+   <h2 class="print-only pbreak">Il computer che invecchia · plancia di squadra</h2>
+   <div class="pp"><h3>Plancia del computer</h3><p>Squadra: ____________________</p>${plancia}</div>
+   <div class="pp pbreak"><h3>Registro delle copie</h3>${registro}</div>
+   <div class="pp pbreak"><h3>Carte file (18)</h3><div class="cards">${carteFile}</div><p class="muted">Il nome giusto ha la data (anno-mese-giorno), la materia e l’argomento, e l’estensione originale.</p></div>
+   <div class="pp pbreak"><h3>Listino dei supporti</h3><div class="cards">${listino}</div><p class="muted">Prezzi indicativi del 2026. Il disco e la chiavetta si comprano una volta; il cloud a pagamento si paga ogni mese (i capitoli da dicembre durano 2 mesi).</p>
+    <h3 style="margin-top:5mm">Carte decisione</h3><div class="cards">${carteDec}</div></div>
+   <div class="pp pbreak"><h3>Tabella di arbitraggio · per il docente</h3>${arb}
+    <h3 style="margin-top:5mm">Soluzione per il docente</h3><p>Cartelle per attività, nomi con data e materia senza cambiare l’estensione, doppioni nel Cestino. Copie: chiavetta 32 GB attaccata la domenica + cloud 200 GB con versioni (8 € + 27 € per l’anno), oppure disco dai nonni + chiavetta + cloud gratuito sulla cartella Scuola. Album su invito, cookie rifiutati, avviso del disco ascoltato, programma ufficiale dopo gli aggiornamenti, pulizia dei download, app con la sola fotocamera, password lunga con verifica in due passaggi.</p></div>`;
+}
+const GLOSS=[
+ ['File','Un insieme di dati con un nome: un testo, una foto, un video, un programma. Si trova dentro una cartella.'],
+ ['Cartella','Un contenitore di file e di altre cartelle (sottocartelle). Insieme formano un albero.'],
+ ['Albero delle cartelle','La struttura che va dalla cartella principale alle sottocartelle, per esempio Scuola › Scienze.'],
+ ['Convenzione di nomi','Una regola uguale per tutti i file, per esempio anno-mese-giorno_materia_argomento. Così i file si mettono in ordine da soli.'],
+ ['Estensione','La parte del nome dopo il punto (.docx, .pdf, .jpg, .mp4): dice al sistema operativo con quale programma aprire il file. Cambiarla non cambia il formato.'],
+ ['Versione','Una copia di un file in un momento diverso del lavoro: _v1, _v2. Il cloud a volte tiene da solo le versioni vecchie.'],
+ ['Backup','Una copia dei file su un altro supporto, per recuperarli se l’originale si perde o si rovina.'],
+ ['Regola 3-2-1','3 copie di ogni file importante, su 2 tipi di supporto diversi, 1 fuori casa.'],
+ ['Spostare e copiare','Copiare lascia il file anche dov’era; spostare lo toglie. Un file spostato su un disco esterno non è un backup: è sempre una copia sola.'],
+ ['Sincronizzazione','Il cloud tiene uguale una cartella del PC e la sua copia in rete: comodo, ma copia anche gli errori e i file cifrati.'],
+ ['Cloud','Spazio su computer di un’azienda, raggiungibile da internet. Sta fuori casa; si entra con account e password.'],
+ ['Chiavetta USB e disco esterno','Supporti che si collegano al PC. La chiavetta (memoria flash) è piccola e si perde facilmente; il disco esterno è più capiente.'],
+ ['Ransomware','Un programma dannoso che cifra i file e chiede un riscatto. Entra spesso con programmi craccati o sistemi non aggiornati.'],
+ ['Aggiornamenti','Correzioni del sistema operativo e dei programmi. Chiudono le falle di sicurezza conosciute.'],
+ ['Cookie','Piccoli file che un sito salva nel browser. Quelli tecnici servono al sito; quelli di terze parti servono a seguirti per la pubblicità.'],
+ ['Modalità privata','Il browser non salva cronologia e cookie dopo la chiusura della finestra. Non ti rende invisibile ai siti né alla rete.'],
+ ['Link pubblico','Un indirizzo che apre un file a chiunque lo abbia, senza account. Si può inoltrare a chiunque.'],
+ ['Autorizzazioni delle app','I permessi che un’app chiede: posizione, contatti, microfono, fotocamera. Si concedono solo quelli che servono.'],
+ ['Verifica in due passaggi','Per entrare servono la password e un codice su un altro dispositivo, di solito il telefono.'],
+ ['Dati personali','Informazioni su una persona: nome, foto, voce, posizione. Prima di condividere una foto serve il permesso di chi c’è.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${esc(t)}</h3><div>${esc(d)}</div></div>`).join('');}
+
+const TABS=['gioca','classe','fogli','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+document.getElementById('tema').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';try{localStorage.setItem(SAVE+'-tema',r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem(SAVE+'-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CCI={S:()=>S,setS:x=>{S=x;started=true;render();},render,start:()=>{S=nuovo();started=true;render();},passi:()=>passi(S.cap),salvaFile:(id,c,n)=>salvaFile(trovaF(id),c,n),viviMese};
+}
+</script>
+</body>
+</html>

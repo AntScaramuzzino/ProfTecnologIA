@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Centrale operativa (MC-AMB-2-06) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centrale operativa</title>
+<meta name="claude:search" content="Gioco didattico sulla smart city per la classe seconda della scuola media (MC-AMB-2-06): sensori urbani, dati aperti, partecipazione civica e privacy. Nella città inventata di Pontelume l'operatore in centrale vede la mappa dei dati ma non la strada, la squadra vede la strada ma non i dati. Cassonetti con sensore, app delle segnalazioni, sportello e numero verde, sensori di pressione dell'acqua, centraline della qualità dell'aria, lampioni intelligenti, spire nell'asfalto o telecamere che leggono le targhe, dati aperti. Falsi allarmi, doppioni, quartieri che nessun dato vede. Versione da soli e carte mappa da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f1efe9,#11141a);--ink:light-dark(#1d2027,#e9e6df);--soft:light-dark(#5a5f6b,#a6abb6);
+--band:light-dark(#173d4f,#0a1d26);--bandink:#fff;--card:light-dark(#fff,#1b2029);--line:light-dark(#dcd8cf,#323a46);
+--acc:light-dark(#b84a12,#ff9d63);--accink:light-dark(#fff,#2a1000);--sun:#ffbf3c;--ok:light-dark(#1d7a45,#62d394);--bad:light-dark(#c0322a,#ff8077);--warn:light-dark(#8f5d00,#ffc44d);
+--land:light-dark(#ece6d8,#1a1f26);--road:light-dark(#fbfaf6,#3a414d);--river:light-dark(#8fc3e6,#25506e);--green:light-dark(#bfdca6,#25402a);
+--qC:light-dark(#a8326e,#f08cbc);--qS:light-dark(#2d62a8,#8ab8ff);--qQ:light-dark(#2c7a36,#86d98f);--qB:light-dark(#8a5a00,#f0bd5a);
+--sky:light-dark(#d9ecf5,#1c2a3a);--night:#1b2240}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 85% -20%,rgba(255,157,99,.32),transparent 45%),repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.05) 46px 48px),repeating-linear-gradient(0deg,transparent 0 46px,rgba(255,255,255,.05) 46px 48px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:#ffc27a}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:16px;font-weight:800;font-size:14px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:520px){.panel{padding:12px;border-radius:16px}main{padding:14px 10px 40px}}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-align:left;line-height:1.25;text-decoration:none;display:inline-flex;align-items:center}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+button.b.small{min-height:40px;padding:6px 12px;font-size:14px}
+.intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:920px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.giorni{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.giorni div{border-radius:10px;padding:3px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.giorni div.fatto{background:color-mix(in srgb,var(--ok) 28%,var(--card));color:var(--ink)}
+.giorni div.cur{background:var(--acc);color:var(--accink)}
+.ruolo{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
+.ruolo svg{width:52px;height:52px;color:var(--acc)}
+.ruolo h2{font-size:28px}
+.mappa svg{width:100%;height:auto;display:block;border-radius:16px}
+.mappa .pin{cursor:pointer}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:700;color:var(--soft)}
+.legenda span{display:inline-flex;align-items:center;gap:5px}
+.legenda i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.segn{display:grid;gap:10px}
+.sg{border:2px solid var(--line);border-left:7px solid var(--c);border-radius:14px;padding:10px 12px;display:grid;gap:6px;background:var(--card)}
+.sg.fatto{opacity:.6;border-style:dashed}
+.sg h3{font:800 16px/1.25 "Nunito Sans",sans-serif;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.num{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--c);color:var(--card);font:800 14px "Baloo 2",sans-serif;padding:0 4px}
+.urg{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:1px 7px;border:2px solid currentColor}
+.urg.alta{color:var(--bad)}.urg.media{color:var(--warn)}.urg.bassa{color:var(--soft)}
+.fonte{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;font-size:14px;line-height:1.35}
+.fonte .ic{width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--c);display:grid;place-items:center}
+.fonte .ic svg{width:18px;height:18px}
+.fonte b{font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:6px;padding:1px 6px;background:var(--c);color:var(--card);vertical-align:1px}
+.tk{display:inline-block;width:15px;height:15px;border-radius:4px;background:var(--acc);border:2px solid var(--acc);vertical-align:-2px;margin-left:2px}
+.tk.vuoto{background:transparent;border-style:dashed;opacity:.6}
+.giri{display:flex;flex-wrap:wrap;gap:6px}
+.giri button{font:inherit;font-size:14px;font-weight:700;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:6px 10px;min-height:40px;cursor:pointer}
+.giri button:hover{border-color:var(--acc)}
+.giri button:disabled{opacity:.45;cursor:default}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 15%,var(--card));border-radius:0 12px 12px 0}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:6px}
+.ordine{border-radius:14px;padding:10px 12px;border:2px solid var(--line);background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.scena svg{width:100%;height:auto;display:block;border-radius:16px}
+.opts{display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);line-height:1.35}
+.opt:hover,.opt:focus-visible{border-color:var(--acc)}
+.opt:focus-visible{outline:3px solid var(--acc)}
+.opt.giusta{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.sbagliata{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.opt[aria-disabled=true]{cursor:default}
+details.regole{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card)}
+details.regole summary{cursor:pointer;font-weight:800}
+details.regole ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.rap{display:grid;gap:6px}
+.rr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:start;border-left:5px solid var(--c);padding:6px 10px;background:color-mix(in srgb,var(--c) 7%,var(--card));border-radius:0 12px 12px 0;font-size:14px}
+.strati{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.st{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:6px;background:var(--card);align-content:start;font-size:14px;line-height:1.35}
+.st:focus-visible{outline:3px solid var(--acc)}
+.st:hover{border-color:var(--acc)}
+.st.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
+.st.fisso{cursor:default;border-style:dashed}
+.st[aria-disabled=true]:not(.on){opacity:.5;cursor:default}
+.st h3{font:800 16px/1.2 "Nunito Sans",sans-serif;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center}
+.st h3 .ic{width:30px;height:30px;border-radius:9px;background:var(--acc);color:var(--accink);display:grid;place-items:center}
+.st h3 .ic svg{width:20px;height:20px}
+.costo{font:800 18px "Baloo 2",sans-serif}
+.prev{border:2px solid var(--qS);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--qS) 8%,var(--card))}
+.meter{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.meter i{height:12px;border-radius:4px;background:var(--line)}.meter i.on{background:var(--ok)}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss .panel{border-top:6px solid var(--c)}
+/* stampa */
+.foglio{display:grid;gap:10px;margin-bottom:24px}
+.carta{border:2px dashed #8a8f9c;border-radius:14px;padding:10px 12px;background:#fff;color:#1d2027;display:grid;gap:5px;break-inside:avoid;font-size:12.5px;line-height:1.35}
+.carta h3{font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.carta h3 small{font:800 11.5px "Nunito Sans",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--c,#b84a12)}
+.carta table{border-collapse:collapse;width:100%;font-size:11.5px}
+.carta td,.carta th{border:1px solid #cfccc4;padding:3px 6px;text-align:left;vertical-align:top}
+.carta th{background:#f1efe9}
+.c2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.c3 .carta{font-size:11px;padding:7px 8px;gap:3px}.c3 .carta h3{font-size:14px}
+.tok{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.tok div{aspect-ratio:1;border-radius:50%;border:2px dashed #b84a12;background:#ffe9da;display:grid;place-items:center;font:800 11px "Baloo 2",sans-serif;color:#b84a12;text-align:center;line-height:1}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#1d2027;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#dcd8cf;background:#fff}
+ .foglio{margin:0}
+ .gloss{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gloss .panel{padding:10px;gap:6px;break-inside:avoid}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Centrale <span>operativa</span></h1>
+    <div class="sub">MC-AMB-2-06 · Smart city: sensori, dati aperti e partecipazione · centrale e squadre in strada</div></div>
+    <div class="row"><div class="stats" id="stats"></div><button class="tema noprint" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte mappa da stampare</a>
+    <a href="#parole" id="t-parole">Le parole della smart city</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Centrale operativa · regole per la classe</h2><p>MC-AMB-2-06 · Smart city: sensori, dati aperti e partecipazione · gruppi di 4-5</p></div>
+  <h2 class="noprint">In classe: chi vede i dati non vede la strada</h2>
+  <p>Ogni gruppo è il servizio tecnico della città inventata di <b>Pontelume</b>. <b>La centrale</b> ha le carte dei dati ma non sa che cosa c’è in strada; <b>le squadre</b> hanno le carte strada ma non vedono i dati. Per lavorare bene bisogna parlarsi. Tre giornate, circa 15 minuti l’una con il progetto dei dati, più la discussione finale.</p>
+  <h3>I ruoli</h3>
+  <ul>
+   <li><b>Operatori di centrale</b> (2): tengono la <b>mappa di Pontelume</b> e le <b>carte strato</b> dei dati che la città ha attivato (all’inizio: sensori nei cassonetti e app delle segnalazioni). Leggono i segnali della giornata e decidono dove mandare le squadre: 4 uscite per giornata, una per luogo.</li>
+   <li><b>Squadre in strada</b> (2-3): hanno il mazzo coperto delle <b>carte strada</b> della giornata, una per luogo. Quando la centrale le manda in un luogo, girano quella carta, leggono che cosa vedono e scelgono un’azione (A, B o C). Non possono leggere le carte strato.</li>
+   <li><b>Consiglio dei dati</b> (tutti insieme, tra una giornata e l’altra): con i crediti decide quali nuovi dati raccogliere. Il docente consegna le nuove carte strato.</li>
+  </ul>
+  <h3>Svolgimento di una giornata</h3>
+  <ol><li>Il docente dà alla centrale le carte strato attive e alle squadre il mazzo della giornata (variante stampata).</li>
+  <li>La centrale legge i segnali sulla mappa (2 minuti) e dice a voce: «Squadra 1, vai al luogo 5, perché…». Si può mandare una squadra anche dove non arriva nessun segnale (giro di controllo).</li>
+  <li>La squadra gira la carta del luogo, la legge a voce, sceglie l’azione e la dice al docente, che controlla nella tabella di arbitraggio.</li>
+  <li>Dopo 4 uscite il docente legge il rapporto: problemi risolti, lasciati, falsi allarmi, doppioni e i problemi che <b>nessun dato ha visto</b> (con lo strato che li avrebbe visti).</li>
+  <li>Il consiglio dei dati sceglie i nuovi strati con i crediti (4 prima della seconda giornata, 3 prima della terza; i lampioni restituiscono 1 credito a giornata). Le telecamere sono gratis ma costano fiducia.</li></ol>
+  <h3>Punteggio</h3>
+  <p>Gravità risolta: 3 punti per un problema grave, 2 medio, 1 lieve, solo con l’azione giusta. Fiducia dei cittadini (parte da 5): +1 a giornata con i dati aperti, +1 con lo sportello, −2 con le telecamere che leggono le targhe, −1 per ogni azione che fa danni, −1 se un problema grave segnalato dai cittadini resta senza risposta. Le tre stelle sono le stesse del gioco da soli: squadre dove servono (almeno l’80 % della gravità risolvibile), nessun problema serio invisibile nell’ultima giornata, fiducia almeno 7.</p>
+  <h3>Per discutere</h3>
+  <p>Chi è rimasto fuori dai dati e perché? Le telecamere gratis valevano la fiducia? Che cosa cambia per un cittadino se i dati sono aperti? Compito di realtà collegato: progettare in gruppo una soluzione smart per il quartiere della scuola (problema, sensori e dati, costi, chi ne beneficia, rischi per la privacy), partendo da un dataset aperto del proprio Comune su dati.gov.it.</p>
+  <p class="muted">Pontelume e i suoi problemi sono inventati. Il limite giornaliero europeo delle polveri PM10 (50 µg/m³) e il risparmio dei lampioni intelligenti (30-50 %) vengono dalla scheda della MC; pressioni, percentuali e gravità sono un modello di gioco.</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte mappa da stampare</h2><p>La mappa di Pontelume, le carte strato per la centrale, le carte strada per le squadre (una per luogo e per giornata), le carte progetto con i crediti, la tabella di arbitraggio per il docente e la scheda punteggio.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole della smart city</h2></div>
+  <h2 class="print-only pbreak">Le parole della smart city</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Centrale operativa (MC-AMB-2-06) · dati e regole del gioco, separati dal motore.
+   Lo stesso file gira nella pagina (copiato da build.py al posto del segnaposto), nei test e nel bilanciamento.
+   La città di Pontelume e i suoi problemi sono inventati. Numeri veri: PM10, limite giornaliero UE 50 µg/m³;
+   lampioni intelligenti che risparmiano il 30-50 % di energia (scheda MC). Pressioni e percentuali dei cassonetti
+   sono un modello plausibile, non misure. */
+
+const CFG = {
+  uscite: 4,               // uscite delle squadre per giornata (2 squadre × 2 uscite)
+  fiducia0: 5,             // fiducia dei cittadini all'inizio (scala 0-10)
+  fiduciaMax: 10,
+  crediti: [0, 4, 3],      // crediti nuovi prima della giornata 1, 2, 3 (quelli non spesi restano)
+  stelle: {
+    priorita: 0.8,         // gravità risolta / gravità risolvibile con le uscite, sulle tre giornate
+    invisibiliUltima: 0,   // problemi seri (gravità ≥ 2) rimasti fuori dai dati nell'ultima giornata
+    fiducia: 7             // fiducia dei cittadini alla fine
+  },
+  fid: {aperti: 1, sportello: 1, telecamere: -2, danno: -1, graveIgnorata: -1},
+  aiutoSoglia: 2           // l'aiuto compare al 2° errore dello stesso tipo, più preciso dal 3°
+};
+
+const QUARTIERI = {
+  C: {n: 'Centro', app: true, d: 'negozi, uffici, il mercato; quasi tutti usano l’app'},
+  S: {n: 'Stazione', app: true, d: 'pendolari e bus; quasi tutti usano l’app'},
+  Q: {n: 'Quartiere delle scuole', app: true, d: 'famiglie con figli; molti usano l’app'},
+  B: {n: 'Borgo Vecchio', app: false, d: 'oltre il fiume, molti anziani: pochi hanno lo smartphone e l’app'}
+};
+
+const LUOGHI = [
+  {id: 'piazza', n: 'Piazza del Comune', q: 'C', x: 175, y: 118},
+  {id: 'mercato', n: 'Via del Mercato', q: 'C', x: 70, y: 168},
+  {id: 'biblioteca', n: 'Biblioteca', q: 'C', x: 250, y: 56},
+  {id: 'stazione', n: 'Stazione', q: 'S', x: 520, y: 56},
+  {id: 'bus', n: 'Viale dei Bus', q: 'S', x: 410, y: 140},
+  {id: 'scambio', n: 'Parcheggio di scambio', q: 'S', x: 590, y: 168},
+  {id: 'scuola', n: 'Scuola media', q: 'Q', x: 150, y: 300},
+  {id: 'parco', n: 'Parco giochi', q: 'Q', x: 62, y: 386},
+  {id: 'palestra', n: 'Palestra', q: 'Q', x: 262, y: 392},
+  {id: 'anziani', n: 'Centro anziani', q: 'B', x: 398, y: 300},
+  {id: 'ponte', n: 'Ponte Vecchio', q: 'B', x: 512, y: 312},
+  {id: 'orti', n: 'Orti comunali', q: 'B', x: 594, y: 398}
+];
+
+/* Gli strati di dati che la città può raccogliere.
+   costo in crediti; anon: dati anonimi o personali; base: già attivo dalla giornata 1;
+   alt: alternativa che esclude l'altra; rimborso: crediti restituiti a ogni giornata (energia risparmiata). */
+const STRATI = {
+  cassonetti: {n: 'Sensori nei cassonetti', costo: 0, base: true, anon: true, ic: 'cassonetto',
+    d: 'Un sensore a ultrasuoni sotto il coperchio misura quanto è pieno il cassonetto.',
+    vede: 'cassonetti pieni, in tutti i quartieri', per: 'Il camion passa solo dove serve: meno strada, meno rumore.'},
+  app: {n: 'App delle segnalazioni', costo: 0, base: true, anon: true, ic: 'telefono',
+    d: 'I cittadini fotografano un problema e lo mandano al Comune con la posizione.',
+    vede: 'quello che la gente vede (buche, acqua in strada, luci spente, doppia fila), ma solo dove la gente usa l’app',
+    per: 'Partecipazione: chi abita lì segnala quello che nessun sensore misura.'},
+  sportello: {n: 'Sportello e numero verde', costo: 2, anon: true, ic: 'cornetta',
+    d: 'Chi non ha lo smartphone segnala a voce, al telefono o in biblioteca; un operatore la scrive in centrale.',
+    vede: 'quello che la gente vede, in tutti i quartieri, anche dove nessuno usa l’app',
+    per: 'Partecipazione per tutti: anziani, chi non ha internet, chi non parla bene l’italiano. Fiducia +1 a ogni giornata.'},
+  acqua: {n: 'Sensori di pressione dell’acqua', costo: 2, anon: true, ic: 'goccia',
+    d: 'Misurano la pressione nei tubi dell’acquedotto: se cala di colpo, c’è una perdita.',
+    vede: 'perdite d’acqua, anche sotto l’asfalto, prima che l’acqua esca',
+    per: 'Meno acqua sprecata; nessun dato sulle persone.'},
+  aria: {n: 'Centraline della qualità dell’aria', costo: 2, anon: true, ic: 'nuvola',
+    d: 'Misurano le polveri sottili PM10 in µg/m³. Il limite giornaliero europeo è 50 µg/m³.',
+    vede: 'aria inquinata, che nessuno vede a occhio',
+    per: 'Protegge chi respira peggio: bambini, anziani, asmatici. I dati si possono pubblicare.'},
+  lampioni: {n: 'Lampioni intelligenti', costo: 3, rimborso: 1, anon: true, ic: 'lampione',
+    d: 'Abbassano la luce quando la strada è vuota e avvisano la centrale quando si guastano.',
+    vede: 'lampioni guasti, in tutti i quartieri',
+    per: 'Risparmiano il 30-50 % dell’energia: ti restituiscono 1 credito a ogni giornata.'},
+  spire: {n: 'Spire nell’asfalto', costo: 1, anon: true, alt: 'telecamere', ic: 'spira',
+    d: 'Una bobina sotto l’asfalto conta i veicoli che passano. Non sa di chi sono.',
+    vede: 'traffico fermo e code', per: 'Dati anonimi: contano le auto, non le persone.'},
+  telecamere: {n: 'Telecamere che leggono le targhe', costo: 0, anon: false, alt: 'spire', ic: 'telecamera',
+    d: 'Un’azienda le offre gratis: leggono la targa di ogni auto e tengono i dati sui suoi computer.',
+    vede: 'traffico fermo e code, con le targhe di tutte le auto',
+    per: 'Gratis, ma sanno dove passa ogni auto e a che ora: dati personali di tutti, tenuti da un’azienda. Fiducia −2 a ogni giornata.'},
+  aperti: {n: 'Dati aperti', costo: 1, anon: true, ic: 'aperti',
+    d: 'Pubblichi sul portale del Comune la mappa delle segnalazioni e i dati dei sensori (senza dati personali).',
+    vede: 'le segnalazioni uguali si uniscono: chi vede «già segnalato» non manda un doppione',
+    per: 'Trasparenza: cittadini, scuole e associazioni possono usare i dati. Fiducia +1 a ogni giornata.'}
+};
+const ORDINE_STRATI = ['cassonetti', 'app', 'sportello', 'acqua', 'aria', 'lampioni', 'spire', 'telecamere', 'aperti'];
+
+/* Che cosa trova la squadra in strada e che cosa può fare. k: ok (risolve), inutile, danno. */
+const TIPI = {
+  cassonetto: {n: 'Cassonetto pieno', falso: false, az: [
+    {k: 'ok', t: 'Svuota il cassonetto e mettilo in testa al giro del camion.', p: 'Il dato saliva piano e i sacchi sono per terra: è pieno davvero. Mandare il camion solo dove serve è proprio lo scopo dei sensori.'},
+    {k: 'inutile', t: 'Attacca un cartello «Non lasciare i sacchi fuori».', p: 'Il cartello non svuota niente: i sacchi restano per terra fino al prossimo giro.'},
+    {k: 'danno', t: 'Togli il sensore: è lui che fa scattare gli allarmi.', p: 'Il sensore diceva il vero. Senza, il camion torna a girare a vuoto o a passare troppo tardi.'}]},
+  cartone: {n: 'Falso allarme: cartone sul sensore', falso: true, az: [
+    {k: 'ok', t: 'Togli il cartone dal sensore e avvisa la centrale che il dato era sbagliato.', p: 'Il cassonetto è pieno a un quarto: un cartone appoggiato sotto il coperchio ingannava l’ultrasuono. Il dato torna giusto.'},
+    {k: 'inutile', t: 'Svuota il cassonetto.', p: 'È quasi vuoto: il camion ha fatto un viaggio per niente. Da 20 a 100 % in 5 minuti, di notte, non è un cassonetto che si riempie.'},
+    {k: 'danno', t: 'Avvisa sull’app: «Cassonetti pieni, tenete i rifiuti a casa».', p: 'Un dato sbagliato diventa un avviso sbagliato: la gente lascia i sacchi per strada.'}]},
+  batteria: {n: 'Falso allarme: sensore scarico', falso: true, az: [
+    {k: 'ok', t: 'Cambia la batteria del sensore e segnala in centrale i dati da scartare.', p: 'Con la batteria quasi scarica il sensore manda valori a caso: 0, 100, 0, 100. Un cassonetto non si svuota da solo ogni 10 minuti.'},
+    {k: 'inutile', t: 'Svuota il cassonetto.', p: 'Il cassonetto è a metà: il problema era il sensore, non i rifiuti.'},
+    {k: 'danno', t: 'Spegni tutti i sensori della via: mandano solo falsi allarmi.', p: 'Gli altri sensori funzionano: spegnerli rende la centrale cieca. Si ripara il sensore guasto, non si buttano i dati buoni.'}]},
+  buca: {n: 'Buca nell’asfalto', falso: false, az: [
+    {k: 'ok', t: 'Transenna la buca e chiudila con l’asfalto a freddo.', p: 'La buca è pericolosa per bici e pedoni: la si mette in sicurezza subito e la si chiude.'},
+    {k: 'inutile', t: 'Fotografala e rimanda la segnalazione all’ufficio tecnico.', p: 'La foto c’era già: chi l’ha segnalata aspettava una risposta, non un’altra pratica.'},
+    {k: 'danno', t: 'Segna la segnalazione come «risolta» sull’app, la chiuderete la settimana prossima.', p: 'Dire che è risolto quando non lo è fa perdere fiducia: la prossima volta nessuno segnala.'}]},
+  doppione: {n: 'Doppione: è la stessa segnalazione', falso: true, az: [
+    {k: 'ok', t: 'Avvisa la centrale che è la stessa buca già segnalata: le segnalazioni si uniscono.', p: 'Due persone hanno fotografato la stessa buca da due lati. Con i dati aperti avrebbero visto «già segnalato».'},
+    {k: 'inutile', t: 'Gira per le vie intorno a cercare un’altra buca.', p: 'Non c’è un’altra buca: la foto è la stessa. Un’ora persa.'},
+    {k: 'danno', t: 'Chiudi la strada al traffico per sicurezza.', p: 'Qui non c’è nessun pericolo: chiudi una strada per niente e crei una coda.'}]},
+  perdita: {n: 'Perdita d’acqua in strada', falso: false, az: [
+    {k: 'ok', t: 'Chiudi la valvola di quel tratto di tubo e chiama i tecnici dell’acquedotto.', p: 'L’acqua esce dall’asfalto: si chiude il tratto per non sprecarne altra e per non scavare la strada sotto.'},
+    {k: 'inutile', t: 'Asciuga la strada e metti un cartello «Attenzione bagnato».', p: 'Il tubo continua a perdere: tra un’ora la strada è di nuovo allagata.'},
+    {k: 'danno', t: 'Apri gli idranti vicini per abbassare la pressione.', p: 'Così si spreca ancora più acqua potabile.'}]},
+  perditaSotto: {n: 'Perdita sotto l’asfalto', falso: false, az: [
+    {k: 'ok', t: 'Cerca la perdita con il geofono lungo il tubo e chiudi quel tratto.', p: 'In strada non si vede niente, ma il tombino è umido e la pressione è calata: il tubo perde sotto terra. Il geofono «ascolta» l’acqua che esce.'},
+    {k: 'inutile', t: 'Controlla i rubinetti degli edifici vicini.', p: 'I rubinetti funzionano: è il tubo sotto la strada che perde.'},
+    {k: 'danno', t: 'Alza la pressione dalla centrale dell’acquedotto, così l’acqua arriva.', p: 'Con più pressione la perdita peggiora e il tubo può rompersi del tutto.'}]},
+  lampione: {n: 'Lampione spento', falso: false, az: [
+    {k: 'ok', t: 'Cambia la lampada e controlla gli altri lampioni della via.', p: 'Una strada al buio è pericolosa per chi cammina di sera: anziani, chi torna dal lavoro.'},
+    {k: 'inutile', t: 'Alza al massimo la luce dei lampioni vicini.', p: 'Il tratto sotto il lampione guasto resta buio, e consumi di più.'},
+    {k: 'danno', t: 'Lascia spenta la via: di notte ci passa poca gente.', p: 'Poca gente non vuol dire nessuno: chi passa di lì di notte è spesso chi ha meno alternative.'}]},
+  cantiere: {n: 'Aria inquinata dal cantiere', falso: false, az: [
+    {k: 'ok', t: 'Fai spegnere il generatore diesel, chiedi al cantiere di allacciarsi alla rete elettrica e avvisa le famiglie del parco.', p: 'Il fumo del generatore acceso tutta la notte alza le polveri proprio vicino ai giochi dei bambini: si toglie la causa.'},
+    {k: 'inutile', t: 'Lava i giochi del parco.', p: 'Le polveri sono nell’aria e il generatore continua a fumare.'},
+    {k: 'danno', t: 'Sposta la centralina più lontano dal cantiere.', p: 'Il numero scende ma l’aria resta sporca: nascondere un dato non protegge nessuno.'}]},
+  doppiaFila: {n: 'Doppia fila davanti alla scuola', falso: false, az: [
+    {k: 'ok', t: 'Chiudi la via alle auto per 20 minuti all’entrata (strada scolastica) e chiedi un vigile.', p: 'Le auto ferme con il motore acceso alzano le polveri proprio dove i ragazzi entrano e bloccano lo scuolabus: si toglie la causa.'},
+    {k: 'inutile', t: 'Lava la strada per abbassare le polveri.', p: 'Domattina le auto sono di nuovo lì, motore acceso.'},
+    {k: 'danno', t: 'Allarga il parcheggio davanti al cancello.', p: 'Più posti attirano più auto: traffico e polveri crescono.'}]},
+  ingorgo: {n: 'Ingorgo sul viale', falso: false, az: [
+    {k: 'ok', t: 'Dai più verde ai bus sul semaforo del viale, regolato sul traffico vero.', p: 'Il bus porta 50 persone, un’auto una o due: dare la precedenza al bus sblocca più persone.'},
+    {k: 'inutile', t: 'Manda un bus in più nello stesso ingorgo.', p: 'Il bus nuovo resta fermo in coda come gli altri.'},
+    {k: 'danno', t: 'Togli la corsia dei bus per far passare le auto.', p: 'Più spazio alle auto, bus ancora più lenti: domani più gente prende l’auto e la coda cresce.'}]},
+  niente: {n: 'Tutto in ordine', falso: true, az: []}
+};
+
+/* Le giornate. Ogni situazione: id, luogo, tipo, g (gravità: 3 alta, 2 media, 1 bassa, 0 falso allarme),
+   prio (urgenza come appare dai dati), vis (che cosa vede ogni strato; «cit» = segnalazione dei cittadini,
+   via app o sportello; «traffico» = spire o telecamere), strada (che cosa vede la squadra), dup (doppione di).
+   scambi: coppie di situazioni che nella variante 1 si scambiano il luogo. */
+const GIORNATE = [
+  {n: 'Lunedì', titolo: 'Primo giorno in centrale', scambi: [['l2', 'l6']],
+   previsione: '',
+   sit: [
+    {id: 'l1', luogo: 'scuola', tipo: 'cassonetto', g: 2, prio: 'media',
+     vis: {cassonetti: 'Riempimento 95 %. Ieri sera era al 60 %, sale piano da stamattina.', cit: '«Cassonetto strapieno davanti al cancello, sacchi per terra» (foto delle 7:40).'},
+     strada: 'Il cassonetto trabocca, tre sacchi sono per terra e i gabbiani li aprono.'},
+    {id: 'l2', luogo: 'mercato', tipo: 'cartone', g: 0, prio: 'media',
+     vis: {cassonetti: 'Riempimento 100 %. Alle 2:00 era al 20 %, alle 2:05 già al 100 %, poi fermo.'},
+     strada: 'Il cassonetto è pieno a un quarto. Sotto il coperchio, un cartone piegato copre il sensore.'},
+    {id: 'l3', luogo: 'piazza', tipo: 'buca', g: 2, prio: 'alta',
+     vis: {cit: '«Buca grande in mezzo alla piazza, un ciclista è quasi caduto» (foto delle 8:10).'},
+     strada: 'Una buca larga mezzo metro, profonda come una mano, sul percorso delle bici.'},
+    {id: 'l4', luogo: 'biblioteca', tipo: 'doppione', g: 0, prio: 'alta', dup: 'l3',
+     vis: {cit: '«Buca pericolosa, ho rischiato di cadere» (foto delle 8:20: stessa buca, stesso tombino accanto).'},
+     strada: 'Davanti alla biblioteca l’asfalto è a posto. La foto mostra la buca della piazza, ripresa dall’altro lato.'},
+    {id: 'l5', luogo: 'bus', tipo: 'perdita', g: 3, prio: 'alta',
+     vis: {cit: '«Esce acqua dall’asfalto vicino alla fermata, scorre fino al tombino» (foto delle 7:15).', acqua: 'Pressione nel tubo del viale scesa da 3,5 a 2,6 bar alle 5:00.'},
+     strada: 'L’acqua esce a fiotti da una crepa nell’asfalto e allaga la fermata.'},
+    {id: 'l6', luogo: 'parco', tipo: 'cassonetto', g: 1, prio: 'bassa',
+     vis: {cassonetti: 'Riempimento 70 %. Sale piano da ieri.'},
+     strada: 'Il cassonetto è quasi pieno, ma per oggi basta.'},
+    {id: 'l7', luogo: 'ponte', tipo: 'lampione', g: 2, prio: 'media',
+     vis: {cit: '«Il lampione del ponte è spento da tre sere, si passa al buio» (telefonata di una signora).', lampioni: 'Lampione 14, Ponte Vecchio: guasto, consumo 0 W da tre notti.'},
+     strada: 'Sul ponte il lampione è spento. Di sera chi torna dal Centro anziani attraversa al buio.'}
+   ]},
+  {n: 'Martedì', titolo: 'Aria ferma e tubi vecchi', scambi: [['m3', 'm7']],
+   previsione: 'Domani niente vento: le polveri restano a terra. Nel Borgo Vecchio e sotto il parco i tubi dell’acqua hanno più di 60 anni.',
+   sit: [
+    {id: 'm1', luogo: 'parco', tipo: 'cantiere', g: 2, prio: 'media',
+     vis: {aria: 'PM10 78 µg/m³ alle 9:00 (limite giornaliero 50). Le altre centraline segnano 30-35.'},
+     strada: 'Accanto ai giochi c’è un cantiere: il generatore diesel è acceso dalla notte e fa fumo nero.'},
+    {id: 'm2', luogo: 'anziani', tipo: 'perditaSotto', g: 3, prio: 'alta',
+     vis: {acqua: 'Pressione nel Borgo Vecchio scesa da 3,5 a 2,3 bar in un’ora, alle 3 di notte.', cit: '«Al Centro anziani dai rubinetti esce pochissima acqua» (telefonata delle 8:30).'},
+     strada: 'In strada è tutto asciutto, ma il tombino davanti al Centro anziani è umido e si sente scorrere l’acqua.'},
+    {id: 'm3', luogo: 'orti', tipo: 'cassonetto', g: 1, prio: 'bassa',
+     vis: {cassonetti: 'Riempimento 90 %. Sale piano da due giorni.'},
+     strada: 'Il cassonetto è quasi pieno di erba e foglie: si può svuotare con il giro di domani.'},
+    {id: 'm4', luogo: 'bus', tipo: 'ingorgo', g: 2, prio: 'media',
+     vis: {traffico: '40 veicoli fermi al semaforo del viale dalle 7:45; i bus sono in ritardo di 15 minuti.'},
+     strada: 'Coda lunga al semaforo: due bus pieni sono fermi in mezzo alle auto.'},
+    {id: 'm5', luogo: 'scambio', tipo: 'buca', g: 2, prio: 'alta',
+     vis: {cit: '«Buca all’ingresso del parcheggio, le auto la evitano andando contromano» (foto delle 7:50).'},
+     strada: 'Una buca profonda all’ingresso: le auto sterzano all’ultimo e invadono l’altra corsia.'},
+    {id: 'm6', luogo: 'stazione', tipo: 'doppione', g: 0, prio: 'alta', dup: 'm5',
+     vis: {cit: '«Buca pericolosa all’ingresso del parcheggio» (foto delle 8:05: stessa buca, stessa transenna rossa).'},
+     strada: 'Qui l’asfalto è a posto: la foto è della buca all’ingresso del parcheggio, presa da un’altra auto.'},
+    {id: 'm7', luogo: 'piazza', tipo: 'batteria', g: 0, prio: 'media',
+     vis: {cassonetti: 'Riempimento: 0 %, 100 %, 0 %, 100 %… cambia ogni 10 minuti da ieri sera.'},
+     strada: 'Il cassonetto è a metà. La spia del sensore lampeggia rossa: batteria quasi scarica.'},
+    {id: 'm8', luogo: 'ponte', tipo: 'lampione', g: 2, prio: 'media',
+     vis: {cit: '«Sul ponte e nella via degli orti due lampioni spenti» (telefonata delle 8:00).', lampioni: 'Lampioni 14 e 17, Borgo Vecchio: guasti, consumo 0 W.'},
+     strada: 'Due lampioni spenti, proprio sul passaggio pedonale del ponte.'}
+   ]},
+  {n: 'Mercoledì', titolo: 'Mercato e pioggia', scambi: [['w2', 'w3']],
+   previsione: 'Domani c’è il mercato in centro e piove: davanti alla scuola arriveranno più auto. Il Borgo Vecchio ha ancora tubi vecchi.',
+   sit: [
+    {id: 'w1', luogo: 'scuola', tipo: 'doppiaFila', g: 2, prio: 'media',
+     vis: {traffico: 'Via della Scuola: auto ferme in doppia fila dalle 7:50 alle 8:10.', aria: 'PM10 64 µg/m³ alle 8:00 davanti alla scuola, 28 alle 10:00.', cit: '«Doppia fila al cancello, lo scuolabus non riesce a passare» (foto delle 7:58).'},
+     strada: 'Auto in doppia fila con il motore acceso, ragazzi che scendono in mezzo alla strada, lo scuolabus fermo.'},
+    {id: 'w2', luogo: 'mercato', tipo: 'cassonetto', g: 2, prio: 'media',
+     vis: {cassonetti: 'Riempimento 100 %. Sale piano dalle 7:00, giorno di mercato.', cit: '«Cassonetti pieni, cassette e verdura per terra» (foto delle 11:30).'},
+     strada: 'Cassonetti pieni e cassette di legno ammucchiate a terra dopo il mercato.'},
+    {id: 'w3', luogo: 'biblioteca', tipo: 'cartone', g: 0, prio: 'media',
+     vis: {cassonetti: 'Riempimento 100 %. Alle 4:00 era al 25 %, alle 4:03 già al 100 %, poi fermo.'},
+     strada: 'Il cassonetto è quasi vuoto: un cartone incastrato sotto il coperchio copre il sensore.'},
+    {id: 'w4', luogo: 'parco', tipo: 'perditaSotto', g: 3, prio: 'alta',
+     vis: {acqua: 'Pressione nel quartiere delle scuole scesa da 3,4 a 2,5 bar alle 2 di notte.'},
+     strada: 'Il prato vicino alla fontanella è fradicio anche dove non piove sotto gli alberi; il tombino gorgoglia.'},
+    {id: 'w5', luogo: 'stazione', tipo: 'lampione', g: 2, prio: 'media',
+     vis: {lampioni: 'Sottopasso della stazione: 3 lampioni guasti, consumo 0 W.', cit: '«Il sottopasso della stazione è al buio» (foto delle 6:30).'},
+     strada: 'Il sottopasso pedonale è buio a metà: tre lampade spente.'},
+    {id: 'w6', luogo: 'orti', tipo: 'lampione', g: 2, prio: 'media',
+     vis: {lampioni: 'Via degli Orti: 2 lampioni guasti, consumo 0 W.', cit: '«La via degli orti è al buio, la sera ho paura a uscire» (telefonata delle 9:10).'},
+     strada: 'Via degli Orti al buio: due lampioni spenti vicino alle case basse.'},
+    {id: 'w7', luogo: 'anziani', tipo: 'buca', g: 2, prio: 'alta',
+     vis: {cit: '«Marciapiede rotto davanti al Centro anziani, una signora è inciampata» (telefonata delle 10:00).'},
+     strada: 'Il marciapiede è sollevato da una radice: un gradino di 6 cm davanti all’ingresso.'},
+    {id: 'w8', luogo: 'palestra', tipo: 'doppione', g: 0, prio: 'media', dup: 'w1',
+     vis: {cit: '«Auto in doppia fila, lo scuolabus è bloccato» (foto delle 8:00: stesso cancello, stesso scuolabus).'},
+     strada: 'Davanti alla palestra la strada è libera: la foto è del cancello della scuola, cento metri più in là.'}
+   ]}
+];
+
+/* Aiuto che si ritira (solo da soli): 0 = secondo errore dello stesso tipo, 1 = dal terzo. */
+const AIUTI = {
+  falso: ['Un sensore misura, non guarda. Prima di mandare una squadra chiediti: questo dato può essere vero? E queste due segnalazioni parlano dello stesso problema?',
+    'Guarda come è cambiato il dato: da 20 a 100 % in 5 minuti di notte, o 0-100-0 ogni 10 minuti, è il sensore che sbaglia. Due foto con lo stesso tombino o lo stesso cancello sono un doppione: manda la squadra una volta sola.'],
+  azione: ['La squadra vede quello che il dato non dice: la causa. Guarda la scena prima di scegliere.',
+    'Scegli l’azione che toglie la causa che vedi. Diffida delle azioni che spengono, spostano o «chiudono» un dato: il numero cambia, il problema resta.'],
+  cieco: ['Il rapporto ti dice quali problemi nessun dato ha visto e quale strato li avrebbe visti. Una città intelligente per chi?',
+    'Nel Borgo Vecchio pochi usano l’app: le loro segnalazioni arrivano solo con lo sportello e il numero verde. Le perdite sotto l’asfalto le vedono solo i sensori di pressione. Le polveri solo le centraline.']
+};
+
+/* Primo minuto guidato (giornata 1): un testo per passo. */
+const GUIDA = [
+  '<b>Passo 1 · sei in centrale.</b> Vedi i dati, non la strada. Leggi i segnali sulla mappa: qual è il più urgente? L’acqua che esce in strada si spreca ogni minuto: manda una squadra al <b>Viale dei Bus</b>.',
+  '<b>Passo 2 · ora sei la squadra.</b> Vedi la strada, non i dati. Guarda la scena e scegli che cosa fare.',
+  '<b>Passo 3 · di nuovo in centrale.</b> Guarda bene i due cassonetti: uno sale piano, l’altro è saltato da 20 a 100 % in 5 minuti alle 2 di notte. E le due buche: stessa foto? Hai ancora 3 uscite: scegli dove servono davvero.'
+];
+
+/* -------- regole (funzioni pure: le usano la pagina, i test e il bilanciamento) -------- */
+const LU = {}; for (const l of LUOGHI) LU[l.id] = l;
+
+/** Situazioni della giornata gi nella variante v (0 o 1): copia con i luoghi scambiati. */
+function situazioni(gi, v) {
+  const G = GIORNATE[gi], out = G.sit.map(s => Object.assign({}, s));
+  if (v) for (const [a, b] of G.scambi) {
+    const sa = out.find(s => s.id === a), sb = out.find(s => s.id === b), t = sa.luogo; sa.luogo = sb.luogo; sb.luogo = t;
+  }
+  return out;
+}
+/** Segnali che arrivano in centrale per la situazione s con gli strati attivi (oggetto id → true). */
+function segnali(s, st) {
+  const out = [], q = QUARTIERI[LU[s.luogo].q];
+  for (const k in s.vis) {
+    if (k === 'cit') {
+      if (st.app && q.app) out.push({f: 'app', t: s.vis[k]});
+      else if (st.sportello) out.push({f: 'sportello', t: s.vis[k]});
+    } else if (k === 'traffico') {
+      if (st.telecamere) out.push({f: 'telecamere', t: s.vis[k] + ' Targhe lette e salvate: 41.'});
+      else if (st.spire) out.push({f: 'spire', t: s.vis[k]});
+    } else if (st[k]) out.push({f: k, t: s.vis[k]});
+  }
+  return out;
+}
+/** Un doppione sparisce (si unisce all'originale) se i dati sono aperti. */
+function visibile(s, st) { if (s.dup && st.aperti) return false; return segnali(s, st).length > 0; }
+const vero = s => s.g > 0;
+/** Strati che avrebbero visto la situazione s (per il rapporto: «lo avrebbe visto…»). */
+function chiLoVede(s) {
+  const q = QUARTIERI[LU[s.luogo].q], out = [];
+  for (const k in s.vis) {
+    if (k === 'cit') { if (q.app) out.push('app'); out.push('sportello'); }
+    else if (k === 'traffico') out.push('spire', 'telecamere');
+    else out.push(k);
+  }
+  return out;
+}
+/** Gravità massima risolvibile con le uscite, mandando le squadre solo dove i dati vedono problemi veri. */
+function ottimo(sits, st) {
+  return sits.filter(s => vero(s) && visibile(s, st)).map(s => s.g).sort((a, b) => b - a).slice(0, CFG.uscite).reduce((a, b) => a + b, 0);
+}
+/** Costo di un progetto (strati nuovi rispetto a quelli già attivi). */
+function costoNuovi(prima, dopo) { let c = 0; for (const k in dopo) if (dopo[k] && !prima[k]) c += STRATI[k].costo; return c; }
+
+/** Chiude una giornata. uscite: lista di {luogo, sit (id o null), az (indice o null)}.
+    Restituisce il rapporto con gravità risolta, ottimo, invisibili, falsi, danni e variazione di fiducia. */
+function chiudiGiornata(gi, sits, st, uscite) {
+  const ris = {gi, risolto: 0, ottimo: ottimo(sits, st), righe: [], fid: [], danni: 0, falsi: 0, giri: 0};
+  const fatte = {};
+  for (const u of uscite) {
+    const s = u.sit ? sits.find(x => x.id === u.sit) : null;
+    if (!s) { ris.giri++; continue; }
+    const a = s.tipo === 'niente' ? null : TIPI[s.tipo].az[u.az];
+    if (a && a.k === 'danno') ris.danni++;
+    if (TIPI[s.tipo].falso) ris.falsi++;
+    if (!fatte[s.id]) fatte[s.id] = a ? a.k : 'visto';
+  }
+  for (const s of sits) {
+    const vis = visibile(s, st), esito = fatte[s.id];
+    let stato;
+    if (!vero(s)) stato = esito ? 'falsoVisitato' : (vis ? 'falsoEvitato' : 'unito');
+    else if (esito === 'ok') { stato = 'risolto'; ris.risolto += s.g; }
+    else if (esito) stato = 'sbagliato';
+    else stato = vis ? 'lasciato' : 'invisibile';
+    ris.righe.push({id: s.id, stato, vis, esito: esito || null});
+  }
+  if (st.aperti) ris.fid.push(['aperti', CFG.fid.aperti]);
+  if (st.sportello) ris.fid.push(['sportello', CFG.fid.sportello]);
+  if (st.telecamere) ris.fid.push(['telecamere', CFG.fid.telecamere]);
+  if (ris.danni) ris.fid.push(['danno', CFG.fid.danno * ris.danni]);
+  const gravi = sits.filter(s => s.g >= 3 && segnali(s, st).some(x => x.f === 'app' || x.f === 'sportello') && fatte[s.id] !== 'ok');
+  if (gravi.length) ris.fid.push(['graveIgnorata', CFG.fid.graveIgnorata]);
+  ris.dFid = ris.fid.reduce((a, x) => a + x[1], 0);
+  ris.invisibiliSeri = ris.righe.filter(r => r.stato === 'invisibile' && sits.find(s => s.id === r.id).g >= 2).length;
+  return ris;
+}
+/** Le tre stelle dalla storia delle giornate. */
+function stelle(rapporti, fiducia) {
+  const ris = rapporti.reduce((a, r) => a + r.risolto, 0), ott = rapporti.reduce((a, r) => a + r.ottimo, 0);
+  const ultima = rapporti[rapporti.length - 1];
+  const ob = [
+    ott > 0 && ris / ott >= CFG.stelle.priorita,
+    ultima.invisibiliSeri <= CFG.stelle.invisibiliUltima,
+    fiducia >= CFG.stelle.fiducia
+  ];
+  return {ob, n: ob.filter(Boolean).length, ris, ott};
+}
+/** Tipo di errore per l'aiuto che si ritira. */
+function tipoErroreUscita(s, az) {
+  if (!s || TIPI[s.tipo].falso) return 'falso';
+  return TIPI[s.tipo].az[az].k === 'ok' ? null : 'azione';
+}
+
+if (typeof module !== 'undefined') module.exports = {CFG, QUARTIERI, LUOGHI, LU, STRATI, ORDINE_STRATI, TIPI, GIORNATE, AIUTI, GUIDA,
+  situazioni, segnali, visibile, vero, chiLoVede, ottimo, costoNuovi, chiudiGiornata, stelle, tipoErroreUscita};
+
+</script>
+<script>
+{
+const SAVE='centrale-operativa-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qc=q=>`var(--q${q})`;
+const NUM={};LUOGHI.forEach((l,i)=>NUM[l.id]=i+1);
+const LETT='ABC';
+
+/* ---------- icone ---------- */
+const I24=b=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ cassonetto:I24('<path d="M5 8h14l-1.5 12h-11z"/><path d="M4 8h16M9 5h6"/><path d="M10 12v5M14 12v5"/>'),
+ telefono:I24('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>'),
+ cornetta:I24('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
+ goccia:I24('<path d="M12 3C8 9 6 12 6 15a6 6 0 0 0 12 0c0-3-2-6-6-12z"/>'),
+ nuvola:I24('<path d="M6 18a4 4 0 0 1 0-8 6 6 0 0 1 11.5-1A4.5 4.5 0 0 1 18 18z"/><path d="M9 21h.01M13 21h.01M17 21h.01"/>'),
+ lampione:I24('<path d="M9 22h6M12 22V7"/><path d="M12 7c0-3 2-4 5-4"/><path d="M15 3h5l-1 3h-3z"/>'),
+ spira:I24('<rect x="3" y="9" width="18" height="6" rx="3"/><path d="M7 9v6M11 9v6M15 9v6"/>'),
+ telecamera:I24('<rect x="3" y="7" width="13" height="8" rx="2"/><path d="M16 10l5-3v8l-5-3"/><path d="M8 15v5"/>'),
+ aperti:I24('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/><path d="M15 16l2 2 3-4"/>'),
+ squadra:I24('<rect x="2" y="9" width="14" height="8" rx="1.5"/><path d="M16 11h3l3 3v3h-6z"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>'),
+ centrale:I24('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="11" r="1.5"/>'),
+ progetto:I24('<path d="M4 20h16M6 20V10l6-5 6 5v10"/><path d="M10 20v-5h4v5"/>')
+};
+const ICS={cassonetti:'cassonetto',app:'telefono',sportello:'cornetta',acqua:'goccia',aria:'nuvola',lampioni:'lampione',spire:'spira',telecamere:'telecamera',aperti:'aperti'};
+const FONTE={cassonetti:'Sensore del cassonetto',app:'App delle segnalazioni',sportello:'Sportello / numero verde',acqua:'Sensore di pressione',aria:'Centralina dell’aria',lampioni:'Lampione intelligente',spire:'Spire nell’asfalto',telecamere:'Telecamere (targhe)'};
+const COLF={cassonetti:'var(--qQ)',app:'var(--qS)',sportello:'var(--qB)',acqua:'var(--qS)',aria:'var(--soft)',lampioni:'var(--warn)',spire:'var(--soft)',telecamere:'var(--bad)'};
+const big=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[id].replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
+
+/* ---------- stato ---------- */
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
+  const st={};ORDINE_STRATI.forEach(k=>{if(STRATI[k].base)st[k]=true;});
+  return {seed,v:GIORNATE.map((g,i)=>i===0?0:(r()<.5?0:1)),gi:0,fase:'intro',st,cr:CFG.crediti[0],fid:CFG.fiducia0,uscite:[],rapporti:[],cur:null,
+    aiuto:{tipo:null,n:{}},storiaSt:[],telecamereGiorni:0};}
+let S=nuovo(),started=false;
+const app=document.getElementById('app');
+const sits=()=>situazioni(S.gi,S.v[S.gi]);
+const sitIn=(luogo)=>sits().find(s=>s.luogo===luogo)||null;
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.st&&Array.isArray(d.rapporti)&&d.fase&&d.fase!=='intro'&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+const usciteRimaste=()=>CFG.uscite-S.uscite.length;
+
+function stats(){const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'){el.innerHTML='';return}
+  el.innerHTML=`<div>Giornata<b>${Math.min(S.gi+1,GIORNATE.length)} / ${GIORNATE.length}</b></div>${S.fase==='centrale'||S.fase==='strada'?`<div>Uscite<b>${usciteRimaste()} / ${CFG.uscite}</b></div>`:''}<div>Fiducia<b>${S.fid} / ${CFG.fiduciaMax}</b></div>${S.fase==='progetto'?`<div>Crediti<b>${S.cr}</b></div>`:''}`;}
+function barraGiorni(){return `<div class="giorni" aria-label="Giornate">${GIORNATE.map((g,i)=>`<div class="${i<S.gi||S.fase==='fine'?'fatto':i===S.gi?'cur':''}">${i+1} · ${g.n}</div>`).join('')}</div>`;}
+function tks(n,v){return '<span aria-hidden="true">'+'<i class="tk"></i>'.repeat(n)+'<i class="tk vuoto"></i>'.repeat(v)+'</span>';}
+
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  ({centrale:renderCentrale,strada:renderStrada,rapporto:renderRapporto,progetto:renderProgetto,fine:renderFine})[S.fase]();}
+function rifocus(sel){const el=app.querySelector(sel);if(el)el.focus();}
+
+/* ---------- la mappa ---------- */
+/** Mappa di Pontelume. o: {segni: luogo→{n,urg}, fatti: luogo→esito, sel, print, uid} */
+function mappaSvg(o={}){
+  const segni=o.segni||{},fatti=o.fatti||{};
+  const qlab=[['C','CENTRO',14,30,'start'],['S','STAZIONE',626,206,'end'],['Q','SCUOLE',14,244,'start'],['B','BORGO VECCHIO',626,432,'end']];
+  let s=`<rect width="640" height="440" fill="var(--land)"/>
+   <rect x="0" y="0" width="320" height="220" fill="var(--qC)" opacity=".08"/><rect x="320" y="0" width="320" height="220" fill="var(--qS)" opacity=".08"/>
+   <rect x="0" y="220" width="320" height="220" fill="var(--qQ)" opacity=".08"/><rect x="320" y="220" width="320" height="220" fill="var(--qB)" opacity=".1"/>
+   <path d="M20 330c20-30 60-34 90-14s40 60 10 80-90 10-100-20z" fill="var(--green)"/>
+   <path d="M330 440C400 392 452 340 506 318S600 278 640 262V300C612 312 560 330 526 346S430 410 382 440z" fill="var(--river)"/>
+   <g stroke="var(--road)" stroke-linecap="round" fill="none"><path d="M0 220H640M320 0V440" stroke-width="20"/>
+    <path d="M40 0V220M0 100H320M220 0V220M120 220V440M0 330H320M210 220V440M320 110H640M460 0V220M560 110V220M320 320H470M560 340L640 360M398 220V330M540 300L470 330" stroke-width="10"/></g>
+   <path d="M330 18H640" stroke="var(--soft)" stroke-width="3" stroke-dasharray="10 6"/>
+   <path d="M492 296l40 28" stroke="var(--soft)" stroke-width="14" stroke-linecap="round" opacity=".55"/>`;
+  for(const[q,t,x,y,an]of qlab)s+=`<text x="${x}" y="${y}" text-anchor="${an}" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="${qc(q)}" letter-spacing="1">${t}</text>`;
+  for(const l of LUOGHI){const sg=segni[l.id],ft=fatti[l.id],sel=o.sel===l.id;
+    s+=`<g class="${o.print?'':'pin'}" data-pin="${l.id}" transform="translate(${l.x} ${l.y})">
+     ${sel?`<circle r="27" fill="none" stroke="var(--acc)" stroke-width="4" class="pulse"/>`:''}
+     <circle r="19" fill="${qc(l.q)}" stroke="var(--card)" stroke-width="3"/>
+     <text y="7.5" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="${o.print?'#fff':'var(--card)'}">${NUM[l.id]}</text>
+     ${sg?`<circle cx="17" cy="-17" r="12" fill="${sg.urg==='alta'?'var(--bad)':sg.urg==='media'?'var(--sun)':'var(--card)'}" stroke="var(--ink)" stroke-width="2"/><text x="17" y="-11" text-anchor="middle" font-weight="800" font-size="16" fill="${sg.urg==='alta'?'#fff':'#1d2027'}">${sg.n>1?sg.n:'!'}</text>`:''}
+     ${ft?`<circle cx="-17" cy="-17" r="12" fill="${ft==='ok'?'var(--ok)':'var(--soft)'}" stroke="var(--card)" stroke-width="2"/><text x="-17" y="-11" text-anchor="middle" font-weight="800" font-size="15" fill="var(--card)">${ft==='ok'?'✓':'·'}</text>`:''}
+    </g>`;}
+  const lab=o.label||'Mappa di Pontelume con quattro quartieri e dodici luoghi numerati.';
+  return `<svg viewBox="0 0 640 440" role="img" aria-label="${esc(lab)}">${s}</svg>`;
+}
+function legendaQ(){return `<div class="legenda">${Object.keys(QUARTIERI).map(q=>`<span style="--c:${qc(q)}"><i></i>${QUARTIERI[q].n}: ${LUOGHI.filter(l=>l.q===q).map(l=>`${NUM[l.id]} ${esc(l.n)}`).join(', ')}</span>`).join('')}</div>`;}
+
+/* ---------- intro ---------- */
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="La centrale operativa di Pontelume: un’operatrice guarda la mappa dei dati sul grande schermo, con i segnali dei sensori; fuori, sulla strada, il furgone della squadra arriva vicino a un cassonetto, a un lampione e a un tombino.">
+  <rect width="480" height="320" fill="var(--sky)"/>
+  <g fill="light-dark(#c9d3d8,#27303c)"><rect x="250" y="70" width="46" height="120"/><rect x="300" y="40" width="58" height="150"/><rect x="362" y="90" width="40" height="100"/><rect x="406" y="56" width="60" height="134"/></g>
+  <g fill="light-dark(#eef3f5,#3a4656)">${[0,1,2,3,4,5].map(i=>`<rect x="${310+(i%2)*22}" y="${54+Math.floor(i/2)*30}" width="12" height="14"/><rect x="${416+(i%2)*24}" y="${70+Math.floor(i/2)*30}" width="12" height="14"/>`).join('')}</g>
+  <rect x="236" y="190" width="244" height="130" fill="light-dark(#8e959c,#2b313a)"/><path d="M236 254H480" stroke="#fff" stroke-width="4" stroke-dasharray="20 14" opacity=".7"/>
+  <rect x="236" y="186" width="244" height="10" fill="light-dark(#d7d2c6,#4a4f58)"/>
+  <!-- lampione e cassonetto -->
+  <path d="M452 186V110c0-10 6-14 16-14" stroke="#3a4452" stroke-width="5" fill="none"/><path d="M462 92h16l-4 8h-10z" fill="var(--sun)"/>
+  <path d="M440 186l3-26h24l3 26z" fill="var(--qQ)"/><rect x="438" y="154" width="34" height="8" rx="2" fill="var(--qQ)"/><circle cx="455" cy="152" r="3" fill="var(--acc)"/>
+  <!-- furgone della squadra -->
+  <g transform="translate(286 216)"><rect width="96" height="44" rx="8" fill="var(--acc)"/><path d="M96 14h24l14 16v14H96z" fill="var(--acc)"/><path d="M100 18h18l9 11h-27z" fill="light-dark(#dff1fb,#9fc6dd)"/>
+   <rect x="8" y="9" width="66" height="16" rx="3" fill="#fff"/><text x="41" y="21" text-anchor="middle" font-size="10" font-weight="800" fill="#b84a12" font-family="Nunito Sans">SQUADRA 1</text>
+   <circle cx="24" cy="46" r="11" fill="#22262d"/><circle cx="112" cy="46" r="11" fill="#22262d"/><circle cx="24" cy="46" r="4" fill="#ccc"/><circle cx="112" cy="46" r="4" fill="#ccc"/>
+   <path d="M100 -6l6-12M110 -4l10-10" stroke="var(--sun)" stroke-width="4" stroke-linecap="round"/></g>
+  <!-- centrale -->
+  <rect x="0" y="0" width="232" height="320" fill="light-dark(#18394a,#0b1c25)"/>
+  <rect x="16" y="22" width="200" height="136" rx="10" fill="light-dark(#f3efe6,#1a2029)" stroke="#5b7787" stroke-width="4"/>
+  <g transform="translate(20 26) scale(.3)">${'<path d="M0 220H640M320 0V440" stroke="#bbb" stroke-width="22"/><path d="M330 440C400 392 452 340 506 318S600 278 640 262V300C612 312 560 330 526 346S430 410 382 440z" fill="#8fc3e6"/>'}
+   ${LUOGHI.map(l=>`<circle cx="${l.x}" cy="${l.y}" r="20" fill="${qc(l.q)}"/>`).join('')}
+   <circle cx="427" cy="122" r="14" fill="var(--bad)"/><circle cx="167" cy="282" r="14" fill="var(--sun)"/><circle cx="192" cy="100" r="14" fill="var(--bad)"/></g>
+  <rect x="96" y="158" width="40" height="16" fill="#5b7787"/>
+  <rect x="10" y="226" width="216" height="14" rx="4" fill="#8a6a45"/>
+  <g transform="translate(116 290)"><circle cy="-108" r="20" fill="#c98e66" stroke="#14212a" stroke-width="2.5"/><path d="M-21 -112c0-18 42-18 42 0 0 6-4 14-4 20h-34c0-6-4-14-4-20z" fill="#2a1d16"/>
+   <path d="M-34 -40v-36a34 34 0 0 1 68 0v36z" fill="var(--acc)" stroke="#14212a" stroke-width="2.5"/><path d="M-21 -112a21 21 0 0 1 42 0" fill="none" stroke="#14212a" stroke-width="4"/><rect x="18" y="-110" width="8" height="12" rx="3" fill="#14212a"/></g>
+  <text x="116" y="300" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Nunito Sans">la centrale vede i dati</text>
+  <text x="358" y="306" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" font-family="Nunito Sans">la squadra vede la strada</text>
+  </svg>`;
+}
+function renderIntro(){const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-AMB-2-06 · classe seconda</div>
+   <h2>Tre giornate nella centrale di Pontelume.</h2>
+   <p>La città è piena di sensori e di segnalazioni. Ma chi guarda i dati non vede la strada, e chi è in strada non vede i dati. E la città è davvero intelligente <b>per tutti</b>?</p>
+   <ol class="regole">
+    <li>In <b>centrale</b> leggi i segnali sulla mappa e mandi una squadra: <b>4 uscite</b> per giornata. Attento a falsi allarmi e doppioni.</li>
+    <li>Nella <b>squadra</b> vedi la strada e scegli che cosa fare: risolvere, oppure no.</li>
+    <li>A fine giornata il <b>rapporto</b> ti dice anche i problemi che <b>nessun dato</b> ha visto.</li>
+    <li>Tra una giornata e l’altra <b>scegli quali dati raccogliere</b>: sensori, sportello, telecamere gratis, dati aperti. I crediti sono pochi.</li>
+    <li>Tre stelle: squadre dove servono, nessun quartiere al buio nell’ultima giornata, fiducia dei cittadini alta.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">${sv?'Nuova partita':'Entra in centrale'}</button>${sv?`<button class="b" id="resume">Riprendi dalla giornata ${sv.gi+1}</button>`:''}</div>
+   <div class="muted">10-15 minuti, nessun tempo limite. La prima giornata è guidata. In classe: centrale e squadre con carte mappa separate.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;S.fase='centrale';render();window.scrollTo(0,0);};
+  const rs=app.querySelector('#resume');if(rs)rs.onclick=()=>{S=sv;started=true;render();};
+}
+
+/* ---------- regole consultabili ---------- */
+function regole(open){
+  return `<details class="regole"${open?' open':''}><summary>Come lavora la centrale</summary><ul>
+   <li><b>Urgenza:</b> prima la sicurezza delle persone e l’acqua che si spreca (alta), poi i servizi (media), poi il decoro (bassa).</li>
+   <li><b>Falso allarme:</b> un sensore misura, non guarda. Un salto da 20 a 100 % in 5 minuti di notte, o valori che saltano 0-100-0, sono il sensore che sbaglia.</li>
+   <li><b>Doppione:</b> due segnalazioni con la stessa foto (stesso tombino, stesso cancello) sono lo stesso problema. Con i <b>dati aperti</b> i cittadini vedono «già segnalato».</li>
+   <li><b>Giro di controllo:</b> puoi mandare una squadra dove non arriva nessun segnale. Serve dove i dati non arrivano.</li>
+   <li><b>Per chi?</b> L’app funziona solo dove la gente la usa. Nel Borgo Vecchio molti anziani non hanno lo smartphone.</li>
+   <li><b>PM10:</b> il limite giornaliero europeo è 50 µg/m³. Le polveri non si vedono a occhio: le misura solo una centralina.</li>
+   <li><b>Privacy:</b> un dato anonimo conta le auto; una telecamera che legge le targhe sa dove va ogni persona.</li></ul></details>`;
+}
+function aggiornaAiuto(t){
+  if(!S.aiuto)S.aiuto={tipo:null,n:{}};
+  if(!t)return;
+  S.aiuto.n[t]=(S.aiuto.n[t]||0)+1;S.aiuto.tipo=t;
+}
+function riuscito(t){if(S.aiuto&&S.aiuto.n[t]){S.aiuto.n[t]=0;if(S.aiuto.tipo===t)S.aiuto.tipo=null;}}
+function aiutoHtml(tipi){
+  const a=S.aiuto;if(!a||!a.tipo||(tipi&&!tipi.includes(a.tipo)))return '';const n=a.n[a.tipo]||0;if(n<CFG.aiutoSoglia)return '';
+  const liv=n>CFG.aiutoSoglia?1:0;
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché lo stesso tipo di errore si è ripetuto ${n} volte. Sparisce quando riesci.</span></div>`;
+}
+
+/* ---------- centrale ---------- */
+function segnaliGiornata(){
+  const out=[],sx=sits(),merged={};
+  for(const s of sx)if(s.dup&&S.st.aperti&&segnali(s,S.st).length)merged[s.dup]=(merged[s.dup]||0)+1;
+  for(const l of LUOGHI){const s=sx.find(x=>x.luogo===l.id);if(!s||!visibile(s,S.st))continue;
+    out.push({l,s,seg:segnali(s,S.st),uniti:merged[s.id]||0});}
+  const ord={alta:0,media:1,bassa:2};
+  return out.sort((a,b)=>ord[a.s.prio]-ord[b.s.prio]||NUM[a.l.id]-NUM[b.l.id]);
+}
+function guidaHtml(){
+  if(S.gi!==0)return '';
+  const n=S.uscite.length;
+  if(S.fase==='centrale'&&n===0)return `<div class="hint">${GUIDA[0]}</div>`;
+  if(S.fase==='strada'&&n===0)return `<div class="hint">${GUIDA[1]}</div>`;
+  if(S.fase==='centrale'&&n===1)return `<div class="hint">${GUIDA[2]}</div>`;
+  return '';
+}
+function renderCentrale(){
+  const lista=segnaliGiornata(),fatti={},rest=usciteRimaste();
+  S.uscite.forEach(u=>fatti[u.luogo]=u.k==='ok'?'ok':'x');
+  const segni={};lista.forEach(x=>segni[x.l.id]={n:x.seg.length+x.uniti,urg:x.s.prio});
+  const visti=new Set(lista.map(x=>x.l.id)),usati=new Set(S.uscite.map(u=>u.luogo));
+  const card=x=>{const fatto=usati.has(x.l.id);
+    return `<div class="sg${fatto?' fatto':''}" style="--c:${qc(x.l.q)}"><h3><span class="num">${NUM[x.l.id]}</span>${esc(x.l.n)} <span class="muted" style="font-weight:700">${QUARTIERI[x.l.q].n}</span> <span class="urg ${x.s.prio}">urgenza ${x.s.prio}</span></h3>
+     ${x.seg.map(g=>`<div class="fonte" style="--c:${COLF[g.f]}"><span class="ic">${IC[ICS[g.f]]}</span><span><b>${FONTE[g.f]}:</b> ${esc(g.t)}</span></div>`).join('')}
+     ${x.uniti?`<div class="muted">Dati aperti: ${x.uniti} segnalazione uguale è stata unita a questa («già segnalato»).</div>`:''}
+     <div class="row">${fatto?`<span class="muted"><b>Squadra già mandata.</b></span>`:`<button class="b small p" data-manda="${x.l.id}" ${rest<=0?'disabled':''}>Manda una squadra</button>`}</div></div>`;};
+  const giri=LUOGHI.filter(l=>!visti.has(l.id));
+  app.innerHTML=`<div class="play"><div class="panel">${barraGiorni()}
+    <div class="ruolo">${big('centrale')}<div><div class="kick">${GIORNATE[S.gi].n} · sei in centrale · vedi i dati, non la strada</div><h2>${esc(GIORNATE[S.gi].titolo)}</h2></div></div>
+    ${guidaHtml()}${aiutoHtml(['falso'])}
+    <div class="mappa">${mappaSvg({segni,fatti,label:`Mappa dei dati di ${GIORNATE[S.gi].n}: ${lista.length} luoghi con segnali. ${lista.map(x=>`${NUM[x.l.id]} ${x.l.n}, urgenza ${x.s.prio}`).join('; ')}.`})}</div>
+    ${legendaQ()}
+    <div class="legenda"><span>Pallino rosso: urgenza alta · giallo: media · bianco: bassa · il numero dice quanti segnali · ✓ problema risolto</span></div>
+    <div class="muted">Dati attivi: ${ORDINE_STRATI.filter(k=>S.st[k]).map(k=>esc(STRATI[k].n)).join(' · ')}.</div>
+  </div><div class="side">
+   <div class="panel"><div class="kick">Segnali di oggi</div>
+    <div style="font-weight:800;font-size:14px">Uscite rimaste: ${tks(rest,S.uscite.length)} ${rest}</div>
+    <div class="segn">${lista.length?lista.map(card).join(''):'<div class="muted">Nessun segnale.</div>'}</div>
+    <details class="regole"${S.gi>0?'':''}><summary>Giro di controllo dove non arriva nessun segnale</summary>
+     <div class="muted" style="margin:6px 0">La squadra va a vedere di persona. Costa un’uscita.</div>
+     <div class="giri">${giri.map(l=>`<button data-manda="${l.id}" ${rest<=0||usati.has(l.id)?'disabled':''} aria-label="Giro di controllo: ${esc(l.n)}, ${QUARTIERI[l.q].n}">${NUM[l.id]} ${esc(l.n)}${usati.has(l.id)?' ✓':''}</button>`).join('')}</div></details>
+   </div>
+   ${regole()}</div></div>`;
+  app.querySelectorAll('[data-manda]').forEach(b=>b.onclick=()=>manda(b.dataset.manda));
+  app.querySelectorAll('[data-pin]').forEach(g=>g.addEventListener('click',()=>{const b=app.querySelector(`[data-manda="${g.dataset.pin}"]`);if(b){b.scrollIntoView({block:'center',behavior:'smooth'});b.focus();}}));
+}
+function manda(luogo){
+  if(usciteRimaste()<=0||S.uscite.some(u=>u.luogo===luogo))return;
+  const s=sitIn(luogo),vis=s&&visibile(s,S.st);
+  const r=rngFrom(S.seed+S.gi*131+NUM[luogo]*17);
+  S.cur={luogo,sit:s?s.id:null,giro:!vis,ord:shuffle([0,1,2],r),az:null};
+  S.fase='strada';render();window.scrollTo(0,0);rifocus('.opt,#guarda');
+}
+
+/* ---------- squadra in strada ---------- */
+function scenaSvg(tipo,luogo){
+  const notte=tipo==='lampione';
+  const cielo=notte?'var(--night)':'var(--sky)';
+  let s=`<rect width="640" height="300" fill="${cielo}"/>
+   ${notte?'<circle cx="560" cy="50" r="22" fill="#f4f1d0"/><circle cx="552" cy="44" r="20" fill="var(--night)"/>'+[[60,40],[180,30],[300,60],[420,26],[480,80]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join(''):''}
+   <g fill="${notte?'#2b3150':'light-dark(#cdd5da,#2a323e)'}"><rect x="10" y="80" width="110" height="130"/><rect x="128" y="50" width="90" height="160"/><rect x="420" y="70" width="100" height="140"/><rect x="528" y="100" width="110" height="110"/></g>
+   <g fill="${notte?'#3c4468':'light-dark(#eef3f5,#3a4656)'}">${[0,1,2,3].map(i=>`<rect x="${26+i*24}" y="100" width="12" height="16"/><rect x="${142+(i%2)*36}" y="${74+Math.floor(i/2)*40}" width="14" height="18"/><rect x="${436+i*22}" y="94" width="12" height="16"/>`).join('')}</g>
+   <rect x="0" y="206" width="640" height="18" fill="light-dark(#d7d2c6,#4a4f58)"/>
+   <rect x="0" y="224" width="640" height="76" fill="${notte?'#3a3f4d':'light-dark(#8e959c,#2b313a)'}"/><path d="M0 266H640" stroke="#fff" stroke-width="4" stroke-dasharray="24 16" opacity=".6"/>`;
+  const bidone=(x,pieno,col)=>`<g transform="translate(${x} 140)"><path d="M4 20h72l-6 66H10z" fill="${col||'var(--qQ)'}" stroke="#1d2027" stroke-width="2.5"/><rect x="0" y="10" width="80" height="12" rx="3" fill="${col||'var(--qQ)'}" stroke="#1d2027" stroke-width="2.5"/>
+     <rect x="34" y="22" width="12" height="7" rx="2" fill="#1d2027"/>${pieno?'<path d="M6 12c8-18 24-22 34-8 8-14 26-10 34 6" fill="#3c3c3c"/>':''}</g>`;
+  const sacco=(x,y)=>`<path d="M${x} ${y}c-14 0-16-22 0-26 2-6 8-6 10 0 16 4 14 26-10 26z" fill="#3c3c3c" stroke="#1d2027" stroke-width="2"/>`;
+  const lamp=(x,acceso)=>`<g transform="translate(${x} 0)"><path d="M0 222V92c0-14 8-20 22-20" stroke="#4a5260" stroke-width="7" fill="none"/><path d="M14 66h26l-6 12H20z" fill="${acceso?'#ffe28a':'#555c6b'}" stroke="#1d2027" stroke-width="2"/>
+     ${acceso?'<path d="M18 78L-20 222H80L36 78z" fill="#ffe28a" opacity=".25"/>':''}</g>`;
+  const auto=(x,y,col,scala)=>`<g transform="translate(${x} ${y}) scale(${scala||1})"><rect y="14" width="92" height="26" rx="8" fill="${col}" stroke="#1d2027" stroke-width="2.5"/><path d="M16 14l12-14h34l14 14z" fill="${col}" stroke="#1d2027" stroke-width="2.5"/><path d="M30 2h14v12H22zM50 2h12l10 12H50z" fill="#cfe6f3"/><circle cx="22" cy="42" r="9" fill="#22262d"/><circle cx="72" cy="42" r="9" fill="#22262d"/></g>`;
+  const omino=(x,y,col)=>`<g transform="translate(${x} ${y})"><circle cy="-46" r="9" fill="#c98e66" stroke="#1d2027" stroke-width="2"/><path d="M-11 -10v-20a11 11 0 0 1 22 0v20z" fill="${col}" stroke="#1d2027" stroke-width="2"/><path d="M-6 -10v14M6 -10v14" stroke="#1d2027" stroke-width="4"/></g>`;
+  const furgone=`<g transform="translate(470 218) scale(.8)"><rect width="96" height="44" rx="8" fill="var(--acc)"/><path d="M96 14h24l14 16v14H96z" fill="var(--acc)"/><circle cx="24" cy="46" r="11" fill="#22262d"/><circle cx="112" cy="46" r="11" fill="#22262d"/><rect x="10" y="10" width="54" height="14" rx="3" fill="#fff"/></g>`;
+  const scene={
+   cassonetto:()=>bidone(250,true)+sacco(350,228)+sacco(372,232)+sacco(236,232)+'<path d="M300 116l10-8 10 8M330 104l8-6 8 6" stroke="#1d2027" stroke-width="3" fill="none"/>',
+   cartone:()=>bidone(250,false)+'<path d="M258 150h64l-4 10h-56z" fill="#c8a165" stroke="#1d2027" stroke-width="2"/><text x="290" y="244" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">pieno a ¼</text><path d="M258 210h64" stroke="#fff" stroke-width="3" stroke-dasharray="6 4"/>',
+   batteria:()=>bidone(250,false)+'<circle cx="290" cy="166" r="8" fill="var(--bad)" class="pulse"/><g transform="translate(332 150)"><rect width="34" height="18" rx="3" fill="#fff" stroke="#1d2027" stroke-width="2.5"/><rect x="34" y="5" width="4" height="8" fill="#1d2027"/><rect x="3" y="3" width="6" height="12" fill="var(--bad)"/></g>',
+   buca:()=>'<ellipse cx="300" cy="252" rx="62" ry="16" fill="#3b3226" stroke="#1d2027" stroke-width="3"/><path d="M236 246l-22-6M364 258l20 8M300 236l4-12" stroke="#1d2027" stroke-width="3"/><g transform="translate(150 196)"><circle cx="0" cy="34" r="16" fill="none" stroke="#1d2027" stroke-width="4"/><circle cx="56" cy="34" r="16" fill="none" stroke="#1d2027" stroke-width="4"/><path d="M0 34l20-26h26l10 26M20 8l-4-8" stroke="var(--qS)" stroke-width="5" fill="none"/></g>',
+   doppione:()=>'<g transform="translate(250 112)"><rect width="84" height="140" rx="12" fill="#1d2027"/><rect x="8" y="16" width="68" height="104" rx="4" fill="#8e959c"/><ellipse cx="42" cy="82" rx="24" ry="8" fill="#3b3226"/><circle cx="62" cy="58" r="8" fill="none" stroke="#1d2027" stroke-width="3"/><text x="42" y="44" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">stessa foto</text></g>'+omino(380,230,'var(--acc)'),
+   perdita:()=>'<path d="M180 240c40-10 80 10 140 0s100-10 150 4v40H180z" fill="var(--river)" opacity=".85"/><path d="M300 236c-6-30 6-46 0-70M300 236c10-24 24-30 30-54M300 236c-14-20-26-26-30-48" stroke="var(--river)" stroke-width="7" fill="none" stroke-linecap="round"/><g transform="translate(400 130)"><rect width="8" height="90" fill="#4a5260"/><rect x="-26" y="0" width="60" height="26" rx="4" fill="var(--qS)"/><text x="4" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">BUS</text></g>',
+   perditaSotto:()=>'<ellipse cx="300" cy="250" rx="34" ry="10" fill="#4a5260" stroke="#1d2027" stroke-width="3"/><ellipse cx="300" cy="250" rx="70" ry="20" fill="var(--river)" opacity=".35"/><path d="M250 236c10-10 14-10 20 0M330 236c10-10 14-10 20 0M285 228c8-8 22-8 30 0" stroke="var(--qS)" stroke-width="3" fill="none"/>'+omino(400,236,'var(--acc)')+'<path d="M404 190l26 34" stroke="#1d2027" stroke-width="4"/><circle cx="432" cy="228" r="8" fill="#4a5260"/>',
+   lampione:()=>lamp(160,true)+lamp(320,false)+lamp(480,true)+omino(352,230,'#6b6f9c'),
+   cantiere:()=>'<g transform="translate(90 130)"><path d="M0 80L50 10h20v70" fill="none" stroke="var(--qC)" stroke-width="8"/><path d="M70 10l60 70" stroke="var(--qC)" stroke-width="8"/></g><g transform="translate(340 168)"><rect width="90" height="48" rx="4" fill="var(--sun)" stroke="#1d2027" stroke-width="2.5"/><rect x="70" y="-24" width="10" height="26" fill="#4a5260"/><circle cx="20" cy="54" r="8" fill="#22262d"/><circle cx="70" cy="54" r="8" fill="#22262d"/></g><g fill="#3a3a3a" opacity=".75"><circle cx="420" cy="128" r="16"/><circle cx="400" cy="100" r="20"/><circle cx="360" cy="76" r="24"/><circle cx="310" cy="60" r="22"/></g><path d="M250 206h100" stroke="var(--acc)" stroke-width="6" stroke-dasharray="12 8"/>',
+   doppiaFila:()=>auto(40,206,'#c9a227',.9)+auto(150,206,'#7a8aa0',.9)+auto(150,236,'#b5367a',.9)+auto(270,236,'#2d62a8',.9)+'<g transform="translate(400 174)"><rect width="200" height="62" rx="10" fill="var(--sun)" stroke="#1d2027" stroke-width="2.5"/><rect x="14" y="10" width="160" height="20" fill="#cfe6f3"/><text x="100" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#1d2027">SCUOLABUS</text><circle cx="40" cy="64" r="11" fill="#22262d"/><circle cx="160" cy="64" r="11" fill="#22262d"/></g><g fill="#9aa0a6" opacity=".7"><circle cx="248" cy="250" r="8"/><circle cx="260" cy="236" r="10"/><circle cx="276" cy="222" r="12"/></g>'+omino(130,206,'var(--qQ)'),
+   ingorgo:()=>'<g transform="translate(560 90)"><rect x="-4" y="40" width="8" height="96" fill="#4a5260"/><rect x="-16" y="0" width="32" height="64" rx="6" fill="#1d2027"/><circle cy="14" r="9" fill="var(--bad)"/><circle cy="34" r="9" fill="#555"/><circle cy="52" r="9" fill="#555"/></g>'+auto(20,236,'#7a8aa0',.8)+auto(110,236,'#c9a227',.8)+'<g transform="translate(200 214)"><rect width="170" height="58" rx="10" fill="var(--qS)" stroke="#1d2027" stroke-width="2.5"/><rect x="12" y="10" width="146" height="20" fill="#cfe6f3"/><text x="85" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">BUS 4 · +15 min</text></g>'+auto(390,236,'#b5367a',.8)+auto(470,236,'#2c7a36',.8),
+   niente:()=>'<circle cx="200" cy="150" r="44" fill="var(--qQ)" opacity=".7"/><rect x="194" y="180" width="12" height="40" fill="#6b4a2a"/>'+lamp(330,!notte)+omino(430,230,'var(--qS)')
+  };
+  return `<svg viewBox="0 0 640 300" role="img" aria-hidden="true">${s}${(scene[tipo]||scene.niente)()}${tipo==='lampione'||tipo==='niente'?'':furgone}</svg>`;
+}
+function renderStrada(){
+  const c=S.cur,l=LU[c.luogo],s=c.sit?sits().find(x=>x.id===c.sit):null,tipo=s?s.tipo:'niente',T=TIPI[tipo];
+  const seg=s&&visibile(s,S.st)?segnali(s,S.st):[];
+  const vede=s?s.strada:'La via è tranquilla: cassonetti a posto, lampioni accesi, nessuna buca, niente acqua in strada.';
+  const fatto=c.az!==null||!T.az.length&&c.visto;
+  let fb='';
+  if(c.az!==null){const a=T.az[c.az],ok=T.az.find(x=>x.k==='ok');
+    const col=a.k==='ok'?(T.falso?'var(--warn)':'var(--ok)'):a.k==='danno'?'var(--bad)':'var(--warn)';
+    const cosa=a.k==='ok'?(T.falso?'Falso allarme sistemato: nessun problema vero, ma il dato ora è giusto.':`Problema risolto: gravità ${s.g} su 3.${c.giro?' Nessun dato lo vedeva: l’ha trovato il giro di controllo.':''}`)
+      :a.k==='danno'?'Hai fatto danni: la fiducia dei cittadini scende di 1.':'Il problema resta com’era.';
+    let prova='';
+    if(a.k!=='ok')prova=`Meglio: «${ok.t}»`;
+    else if(T.falso)prova=tipo==='doppione'?'Prima di mandare una squadra confronta ora e foto delle segnalazioni: questa uscita poteva servire altrove. Con i dati aperti i doppioni si uniscono da soli.':'Prima di mandare una squadra guarda come è cambiato il dato: un salto improvviso di notte o valori che saltano sono il sensore. Questa uscita poteva servire altrove.';
+    else if(c.giro)prova='Nessun dato vedeva questo problema. Nel progetto dei dati chiediti quale strato l’avrebbe visto, e per chi.';
+    else prova='Ottimo: dato letto bene e causa tolta.';
+    fb=`<div class="fb" style="--c:${col}" role="status"><div><b>Che cosa è successo.</b> ${esc(cosa)}</div><div><b>Perché.</b> ${esc(a.p)}</div><div><b>Da provare.</b> ${esc(prova)}</div></div>`;}
+  else if(!T.az.length&&c.visto)fb=`<div class="fb" style="--c:var(--warn)" role="status"><div><b>Che cosa è successo.</b> Qui era tutto in ordine: un’uscita senza risultato.</div><div><b>Perché.</b> I giri di controllo servono dove i dati non arrivano. Qui i dati non segnalavano niente, e non c’era niente.</div><div><b>Da provare.</b> Usa i giri nei quartieri che nessun dato vede, e nel progetto dei dati scegli strati che vedano anche lì.</div></div>`;
+  const ultima=usciteRimaste()<=1;
+  app.innerHTML=`<div class="play"><div class="panel">${barraGiorni()}
+   <div class="ruolo">${big('squadra')}<div><div class="kick">${GIORNATE[S.gi].n} · sei la squadra · vedi la strada, non i dati</div><h2><span class="num" style="--c:${qc(l.q)}">${NUM[l.id]}</span> ${esc(l.n)}</h2></div></div>
+   ${guidaHtml()}
+   <div class="ordine"><b>Ordine dalla centrale:</b> ${c.giro?`giro di controllo nel quartiere ${esc(QUARTIERI[l.q].n)}. Nessun segnale da qui.`:`segnale ${seg.length>1?'confermato da più fonti':'da una sola fonte'}, urgenza ${s.prio}. «Andate a vedere e intervenite.»`}</div>
+   <div class="scena">${scenaSvg(tipo,c.luogo)}</div>
+   <div><b>Che cosa vede la squadra:</b> ${esc(vede)}</div>
+   ${T.az.length?`<div class="kick">Che cosa fate?</div>
+   <div class="opts" role="group" aria-label="Scegli l’azione della squadra">${c.ord.map(i=>{const x=T.az[i],sel=c.az!==null;const cls=sel?(x.k==='ok'?' giusta':i===c.az?' sbagliata':''):'';
+     return `<button class="opt${cls}" data-az="${i}" ${sel?'aria-disabled="true"':''}>${sel?`<span class="tag" style="--c:${x.k==='ok'?'var(--ok)':x.k==='danno'?'var(--bad)':'var(--warn)'}">${x.k==='ok'?'giusta':x.k==='danno'?'fa danni':'non serve'}</span> `:''}${esc(x.t)}</button>`}).join('')}</div>`
+   :(c.visto?'':`<div class="row"><button class="b p" id="guarda">Guardate bene e fate rapporto</button></div>`)}
+   ${fb}${c.az!==null?aiutoHtml(['azione']):''}
+   ${fatto?`<div class="row"><button class="b p" id="torna">${ultima?'Chiudi la giornata: leggi il rapporto':'Torna in centrale'}</button></div>`:''}
+  </div><div class="side">
+   <div class="panel"><div class="kick">La squadra non vede i dati</div><div>In strada sapete solo l’ordine della centrale. Guardate la scena: la causa del problema, o il motivo per cui il dato sbagliava.</div>
+    <div class="muted">Uscite di oggi: ${S.uscite.length+1} di ${CFG.uscite}.</div></div>
+   ${regole()}</div></div>`;
+  app.querySelectorAll('[data-az]').forEach(b=>b.onclick=()=>{if(c.az!==null)return;c.az=+b.dataset.az;
+    const t=tipoErroreUscita(s,c.az);
+    if(T.falso)aggiornaAiuto('falso');else if(t)aggiornaAiuto(t);else riuscito('azione');
+    render();rifocus('#torna');});
+  const g=app.querySelector('#guarda');if(g)g.onclick=()=>{c.visto=true;render();rifocus('#torna');};
+  const tr=app.querySelector('#torna');if(tr)tr.onclick=torna;
+}
+function torna(){
+  const c=S.cur,s=c.sit?sits().find(x=>x.id===c.sit):null,T=TIPI[s?s.tipo:'niente'];
+  S.uscite.push({luogo:c.luogo,sit:c.sit,az:c.az,giro:c.giro,k:c.az!==null?T.az[c.az].k:'visto'});S.cur=null;
+  if(usciteRimaste()<=0)chiudi();else S.fase='centrale';
+  render();window.scrollTo(0,0);
+}
+
+/* ---------- rapporto della giornata ---------- */
+function chiudi(){
+  const sx=sits(),R=chiudiGiornata(S.gi,sx,S.st,S.uscite.map(u=>({luogo:u.luogo,sit:u.sit,az:u.az})));
+  R.st=Object.assign({},S.st);R.uscite=S.uscite.slice();R.v=S.v[S.gi];
+  S.fid=Math.max(0,Math.min(CFG.fiduciaMax,S.fid+R.dFid));R.fidDopo=S.fid;
+  if(!S.uscite.some(u=>{const s=u.sit&&sx.find(x=>x.id===u.sit);return s&&TIPI[s.tipo].falso;}))riuscito('falso');
+  if(R.invisibiliSeri)aggiornaAiuto('cieco');else riuscito('cieco');
+  S.rapporti.push(R);S.fase='rapporto';
+}
+const STATO={risolto:['Risolto','var(--ok)'],sbagliato:['Squadra mandata, azione sbagliata','var(--warn)'],lasciato:['Visto dai dati, nessuna squadra','var(--warn)'],
+  invisibile:['Nessun dato l’ha visto','var(--bad)'],falsoVisitato:['Falso allarme o doppione: uscita sprecata','var(--soft)'],falsoEvitato:['Falso allarme o doppione: evitato','var(--ok)'],unito:['Doppione unito dai dati aperti','var(--ok)']};
+const FIDT={aperti:'Dati aperti pubblicati',sportello:'Sportello e numero verde: partecipa anche chi non ha lo smartphone',telecamere:'Telecamere che leggono le targhe di tutti',danno:'Azioni che hanno fatto danni',graveIgnorata:'Un problema grave segnalato dai cittadini è rimasto senza risposta'};
+function rigaRapporto(R,r,gi){const s=situazioni(gi,R.v).find(x=>x.id===r.id),l=LU[s.luogo],[t,col]=STATO[r.stato],T=TIPI[s.tipo];
+  const chi=r.stato==='invisibile'?` L’avrebbero visto: ${[...new Set(chiLoVede(s))].map(k=>STRATI[k].n).join(', ')}.`:'';
+  return `<div class="rr" style="--c:${col}"><span class="num" style="--c:${qc(l.q)}">${NUM[l.id]}</span><div><b>${esc(l.n)} · ${esc(T.n)}</b>${s.g?` (gravità ${s.g})`:''}<br><span class="tag" style="--c:${col}">${t}</span>${esc(chi)}</div></div>`;}
+function renderRapporto(){
+  const R=S.rapporti[S.gi],G=GIORNATE[S.gi],ultima=S.gi>=GIORNATE.length-1;
+  const pct=R.ottimo?Math.round(100*R.risolto/R.ottimo):100;
+  app.innerHTML=`<div class="play"><div class="panel">${barraGiorni()}
+   <div class="ruolo">${big('centrale')}<div><div class="kick">${G.n} · rapporto di fine giornata</div><h2>Che cosa è successo a Pontelume</h2></div></div>
+   <div class="fb" style="--c:${pct>=80?'var(--ok)':'var(--warn)'}"><div><b>Gravità risolta: ${R.risolto}</b> su ${R.ottimo} risolvibili con ${CFG.uscite} uscite e i dati che avevi (${pct} %).</div>
+    ${R.invisibiliSeri?`<div><b>${R.invisibiliSeri} ${R.invisibiliSeri===1?'problema serio':'problemi seri'} che nessun dato ha visto.</b> Chi abitava lì non è stato servito.</div>`:'<div><b>Nessun problema serio è rimasto fuori dai dati.</b></div>'}</div>
+   <div class="rap">${R.righe.map(r=>rigaRapporto(R,r,S.gi)).join('')}</div>
+   ${aiutoHtml(['cieco'])}
+  </div><div class="side">
+   <div class="panel"><div class="kick">Fiducia dei cittadini</div>
+    <div class="meter" aria-label="Fiducia ${S.fid} su ${CFG.fiduciaMax}">${Array.from({length:CFG.fiduciaMax},(_,i)=>`<i class="${i<S.fid?'on':''}"></i>`).join('')}</div>
+    <div><b>${S.fid} / ${CFG.fiduciaMax}</b> (${R.dFid>=0?'+':''}${R.dFid} oggi)</div>
+    ${R.fid.length?`<ul style="margin:0;padding-left:20px">${R.fid.map(([k,v])=>`<li>${v>0?'+':''}${v} · ${FIDT[k]}</li>`).join('')}</ul>`:'<div class="muted">Nessun cambiamento oggi.</div>'}
+   </div>
+   <div class="panel"><div class="row"><button class="b p" id="avanti">${ultima?'Vai al bilancio finale':'Progetta i dati per domani'}</button></div></div>
+  </div></div>`;
+  app.querySelector('#avanti').onclick=()=>{if(ultima){S.fase='fine';}else{S.gi++;S.cr+=CFG.crediti[S.gi]+(S.st.lampioni?STRATI.lampioni.rimborso:0);S.prima=Object.assign({},S.st);S.fase='progetto';}render();window.scrollTo(0,0);rifocus('#inizia');};
+}
+
+/* ---------- progetto dei dati ---------- */
+function renderProgetto(){
+  const G=GIORNATE[S.gi],spesi=costoNuovi(S.prima,S.st),resto=S.cr-spesi;
+  const carta=k=>{const t=STRATI[k],on=!!S.st[k],fisso=!!S.prima[k]&&k!=='telecamere',alt=t.alt&&S.st[t.alt]&&!on;
+    const dis=fisso||(!on&&(t.costo>resto||alt));
+    return `<button class="st${on?' on':''}${fisso?' fisso':''}" data-st="${k}" aria-pressed="${on}" aria-disabled="${dis}" aria-label="${esc(t.n)}, ${t.costo} crediti, ${on?(fisso?'già attivo':'scelto'):'non scelto'}">
+     <h3><span class="ic">${IC[t.ic]}</span><span>${esc(t.n)}</span><span class="costo">${t.costo?t.costo+' cr':'gratis'}</span></h3>
+     <div><span class="tag" style="--c:${t.anon?'var(--ok)':'var(--bad)'}">${t.anon?'dati anonimi':'dati personali'}</span> ${on?`<span class="tag" style="--c:var(--acc)">${fisso?'già attivo':'scelto'}</span>`:''}${alt?' <span class="muted">(alternativa: ne scegli una)</span>':''}</div>
+     <div>${esc(t.d)}</div><div><b>Vede:</b> ${esc(t.vede)}</div><div class="muted"><b>Per chi:</b> ${esc(t.per)}</div></button>`;};
+  const inv=S.rapporti.flatMap((R,gi)=>R.righe.filter(r=>r.stato==='invisibile').map(r=>({gi,s:situazioni(gi,R.v).find(x=>x.id===r.id)})));
+  app.innerHTML=`<div class="panel">${barraGiorni()}
+   <div class="ruolo">${big('progetto')}<div><div class="kick">Prima di ${G.n.toLowerCase()} · consiglio dei dati</div><h2>Quali dati raccoglie Pontelume?</h2></div></div>
+   <div class="prev"><b>Previsione per ${G.n.toLowerCase()}.</b> ${esc(G.previsione)}</div>
+   ${inv.length?`<div class="hint"><b>Nei rapporti, i problemi che nessun dato ha visto:</b> ${inv.map(x=>`${esc(LU[x.s.luogo].n)} (${QUARTIERI[LU[x.s.luogo].q].n}): ${esc(TIPI[x.s.tipo].n.toLowerCase())}`).join(' · ')}.</div>`:''}
+   ${aiutoHtml(['cieco'])}
+   <div class="row" style="font-weight:800;font-size:18px">Crediti: ${resto} da spendere <span class="muted" style="font-weight:700;font-size:14px">(${S.cr} disponibili${S.prima.lampioni?', compreso 1 restituito dai lampioni':''}; quelli non spesi restano)</span></div>
+   <div class="strati">${ORDINE_STRATI.map(carta).join('')}</div>
+   <div class="row"><button class="b p" id="inizia">Inizia la giornata: ${esc(G.n)}</button><span class="muted">Fiducia ora: ${S.fid} / ${CFG.fiduciaMax}</span></div>
+   ${regole()}</div>`;
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true'&&!S.st[b.dataset.st])return;const k=b.dataset.st,t=STRATI[k];
+    if(S.prima[k]&&k!=='telecamere')return;
+    if(S.st[k])delete S.st[k];else{if(t.alt&&S.st[t.alt])return;if(t.costo>resto)return;S.st[k]=true;}
+    render();rifocus(`[data-st="${k}"]`);});
+  app.querySelector('#inizia').onclick=()=>{S.cr-=costoNuovi(S.prima,S.st);S.storiaSt.push({gi:S.gi,st:Object.assign({},S.st)});S.uscite=[];S.fase='centrale';render();window.scrollTo(0,0);};
+}
+
+/* ---------- fine ---------- */
+function valuta(){
+  const V=stelle(S.rapporti,S.fid),ult=S.rapporti[S.rapporti.length-1];
+  const pct=V.ott?Math.round(100*V.ris/V.ott):0;
+  const ob=[[V.ob[0],`Squadre dove servono: hai risolto ${V.ris} di gravità su ${V.ott} risolvibili (${pct} %, ne serviva l’${Math.round(CFG.stelle.priorita*100)} %). Hai letto i dati, scartato falsi allarmi e doppioni, scelto l’azione giusta.`],
+    [V.ob[1],`Nessun quartiere al buio: nell’ultima giornata ${ult.invisibiliSeri?`${ult.invisibiliSeri} ${ult.invisibiliSeri===1?'problema serio è rimasto':'problemi seri sono rimasti'} fuori dai dati`:'ogni problema serio era visibile nei dati o trovato in strada'}. Hai scelto dati che vedono tutti.`],
+    [V.ob[2],`Fiducia dei cittadini: ${S.fid} su ${CFG.fiduciaMax} (ne serviva almeno ${CFG.stelle.fiducia}). Dati aperti, partecipazione per tutti e rispetto della privacy.`]];
+  return {ob,stelle:V.n};
+}
+function graficoFine(){
+  const R=S.rapporti,Wg=520,Hg=210,l=34,r=10,t=14,b=34,max=Math.max(10,...R.map(x=>x.ottimo));
+  const X=i=>l+(i+.5)*(Wg-l-r)/R.length,Y=v=>t+(max-v)*(Hg-t-b)/max,bw=(Wg-l-r)/R.length*.28;
+  let s='';
+  for(let v=0;v<=max;v+=2)s+=`<line x1="${l}" x2="${Wg-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--soft)">${v}</text>`;
+  R.forEach((x,i)=>{s+=`<rect x="${X(i)-bw-2}" y="${Y(x.ottimo)}" width="${bw}" height="${Y(0)-Y(x.ottimo)}" fill="var(--line)" rx="3"/>
+    <rect x="${X(i)+2}" y="${Y(x.risolto)}" width="${bw}" height="${Math.max(2,Y(0)-Y(x.risolto))}" fill="var(--ok)" rx="3"/>
+    ${x.invisibiliSeri?`<text x="${X(i)}" y="${Y(Math.max(x.ottimo,x.risolto))-6}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--bad)">${x.invisibiliSeri} al buio</text>`:''}
+    <text x="${X(i)}" y="${Hg-12}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--soft)">${GIORNATE[i].n}</text>`;});
+  const desc=R.map((x,i)=>`${GIORNATE[i].n}: risolto ${x.risolto} su ${x.ottimo}, ${x.invisibiliSeri} problemi seri invisibili`).join('; ');
+  return `<svg viewBox="0 0 ${Wg} ${Hg}" role="img" aria-label="Gravità risolta e risolvibile per giornata: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${s}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span>■ grigio: risolvibile con i dati che avevi</span><span style="color:var(--ok)">■ risolta</span><span style="color:var(--bad)">al buio: problemi seri che nessun dato ha visto</span></div>`;
+}
+/** Le due scelte che hanno deciso la partita (sconfitta che spiega). */
+function decisive(){
+  const c=[];
+  S.rapporti.forEach((R,gi)=>{const sx=situazioni(gi,R.v);
+    R.righe.forEach(r=>{const s=sx.find(x=>x.id===r.id),l=LU[s.luogo];
+      if(r.stato==='invisibile'&&s.g>=2)c.push({p:s.g+(gi===2?1.5:0),col:'var(--bad)',t:`${GIORNATE[gi].n}: ${TIPI[s.tipo].n.toLowerCase()} a ${l.n} (${QUARTIERI[l.q].n}) e nessun dato l’ha visto. L’avrebbero visto: ${[...new Set(chiLoVede(s))].map(k=>STRATI[k].n).join(', ')}.`});
+      if(r.stato==='lasciato'&&s.g>=3)c.push({p:2.6,col:'var(--warn)',t:`${GIORNATE[gi].n}: ${TIPI[s.tipo].n.toLowerCase()} a ${l.n} era nei dati, urgenza alta, ma nessuna squadra è andata.`});
+      if(r.stato==='falsoVisitato')c.push({p:1.6,col:'var(--soft)',t:`${GIORNATE[gi].n}: squadra mandata a ${l.n} per ${TIPI[s.tipo].n.toLowerCase()}. ${s.dup?'Stessa foto di un’altra segnalazione.':'Il dato non poteva essere vero: guardalo com’era cambiato.'}`});});
+    R.uscite.forEach(u=>{if(u.k==='danno'){const s=sx.find(x=>x.id===u.sit);c.push({p:3.2,col:'var(--bad)',t:`${GIORNATE[gi].n}, ${LU[u.luogo].n}: «${TIPI[s.tipo].az[u.az].t}» ${TIPI[s.tipo].az[u.az].p}`});}
+      else if(u.k==='inutile'){const s=sx.find(x=>x.id===u.sit);c.push({p:1.4,col:'var(--warn)',t:`${GIORNATE[gi].n}, ${LU[u.luogo].n}: «${TIPI[s.tipo].az[u.az].t}» ${TIPI[s.tipo].az[u.az].p}`});}});});
+  const gt=S.rapporti.filter(R=>R.st.telecamere).length;
+  if(gt)c.push({p:3.5,col:'var(--bad)',t:`Hai accettato le telecamere gratis per ${gt} ${gt===1?'giornata':'giornate'}: dati personali di tutte le auto, tenuti da un’azienda. Fiducia −${2*gt}. Le spire contano le auto senza sapere di chi sono.`});
+  return c.sort((a,b)=>b.p-a.p).slice(0,2);
+}
+function renderFine(){
+  const {ob,stelle}=valuta(),dec=decisive();
+  app.innerHTML=`<div class="panel"><div class="kick">Fine turno · la centrale passa le consegne</div><h2 style="font-size:34px">Le tue tre giornate a Pontelume</h2>
+   <div class="stars" aria-label="${stelle} ${stelle===1?'stella':'stelle'} su 3">${'★'.repeat(stelle)}<i>${'★'.repeat(3-stelle)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'stella presa':'stella mancata'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Giornata per giornata</div>${graficoFine()}
+     <div class="muted">Dati raccolti alla fine: ${ORDINE_STRATI.filter(k=>S.st[k]).map(k=>esc(STRATI[k].n)).join(' · ')}.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.length?dec.map(d=>`<div class="dec" style="--c:${d.col}">${esc(d.t)}</div>`).join(''):'<div class="dec" style="--c:var(--ok)">Nessun falso allarme inseguito, nessun quartiere al buio, nessun danno: Pontelume è stata intelligente per tutti.</div>'}
+     <div><b>Per riflettere.</b> Pensa al quartiere della tua scuola: quale problema misureresti con un sensore? Chi resterebbe fuori se le segnalazioni arrivassero solo da un’app, e come useresti i dati aperti perché tutti possano controllare che cosa fa il Comune?</div>
+     <div class="muted">Pontelume è inventata; il limite delle polveri PM10 e il risparmio dei lampioni intelligenti sono veri, gli altri numeri sono un modello di gioco.</div>
+     <div class="row"><button class="b p" id="again">Gioca un altro turno</button><a class="b" href="#parole">Le parole della smart city</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();started=true;S.fase='centrale';render();window.scrollTo(0,0);};
+}
+
+/* ===================== stampa e glossario ===================== */
+function testoStrato(k,s){
+  if(k==='app'||k==='sportello')return s.vis.cit;
+  if(k==='spire'||k==='telecamere')return s.vis.traffico+(k==='telecamere'?' Targhe lette e salvate: 41.':'');
+  return s.vis[k];}
+function vedeStrato(k,s){const q=QUARTIERI[LU[s.luogo].q];
+  if(k==='app')return 'cit' in s.vis&&q.app;if(k==='sportello')return 'cit' in s.vis;
+  if(k==='spire'||k==='telecamere')return 'traffico' in s.vis;return k in s.vis;}
+const ordStampa=(gi,luogo)=>shuffle([0,1,2],rngFrom(gi*131+NUM[luogo]*17+5));
+function buildPrint(){
+  const mappa=`<div class="foglio pbreak"><h2 style="font-size:22px">Mappa di Pontelume <span style="font-size:14px;color:#5a5f6b">· per la centrale e per le squadre</span></h2>
+   <div class="mappa" style="max-width:720px">${mappaSvg({print:true})}</div>${legendaQ()}
+   <div class="carta"><h3>Come si gioca <small>ruoli</small></h3><div><b>Centrale:</b> legge le carte strato e manda le squadre (4 uscite per giornata, una per luogo, anche dove non c’è nessun segnale). <b>Squadre:</b> girano la carta strada del luogo e scelgono A, B o C. Nessuno guarda le carte dell’altro ruolo.</div>
+   <div><b>Urgenza:</b> alta = sicurezza delle persone o acqua sprecata; media = servizi; bassa = decoro. <b>Attenzione</b> a falsi allarmi (salti improvvisi di notte, valori che saltano) e doppioni (stessa foto).</div></div></div>`;
+  const strati=`<div class="foglio pbreak"><h2 style="font-size:22px">Carte strato · per la centrale (si consegnano solo quelle attive)</h2><div class="c2">${ORDINE_STRATI.map(k=>{const t=STRATI[k];
+    const righe=GIORNATE.map((G,gi)=>situazioni(gi,0).filter(s=>vedeStrato(k,s)).map(s=>`<tr><td>${gi+1}</td><td><b>${NUM[s.luogo]}</b> ${esc(LU[s.luogo].n)}</td><td>${esc(testoStrato(k,s))} <i>(urgenza ${s.prio})</i></td></tr>`).join('')).join('');
+    return `<div class="carta" style="--c:${t.anon?'#1d7a45':'#c0322a'}"><h3>${esc(t.n)} <small>${t.costo?t.costo+' crediti':'gratis'} · ${t.anon?'dati anonimi':'dati personali'}</small></h3><div>${esc(t.d)} ${esc(t.per)}</div>
+     ${k==='aperti'?'<div><b>Effetto:</b> il docente toglie dalle carte della centrale le segnalazioni doppie (sono segnate nella tabella di arbitraggio). Fiducia +1 a ogni giornata.</div>':k==='app'?'<div><b>Attenzione:</b> funziona nel Centro, alla Stazione e nel Quartiere delle scuole. Nel Borgo Vecchio quasi nessuno la usa.</div>':''}
+     ${righe?`<table><tr><th>G.</th><th>Luogo</th><th>Segnale</th></tr>${righe}</table>`:''}</div>`;}).join('')}</div></div>`;
+  const strada=GIORNATE.map((G,gi)=>{const sx=situazioni(gi,0);
+    return `<div class="foglio pbreak"><h2 style="font-size:20px">Carte strada · giornata ${gi+1}, ${G.n} · per le squadre (mazzo coperto)</h2><div class="c3">${LUOGHI.map(l=>{const s=sx.find(x=>x.luogo===l.id),T=TIPI[s?s.tipo:'niente'];
+      return `<div class="carta" style="--c:${['#a8326e','#2d62a8','#2c7a36','#8a5a00'][['C','S','Q','B'].indexOf(l.q)]}"><h3>${NUM[l.id]} · ${esc(l.n)} <small>G${gi+1}</small></h3><div><b>Vedete:</b> ${esc(s?s.strada:'Tutto in ordine: nessun problema. Tornate in centrale.')}</div>
+       ${T.az.length?`<div>${ordStampa(gi,l.id).map((ai,i)=>`<b>${LETT[i]}</b> ${esc(T.az[ai].t)}`).join('<br>')}</div>`:''}</div>`;}).join('')}</div></div>`;}).join('');
+  const arb=GIORNATE.map((G,gi)=>{const sx=situazioni(gi,0);return sx.map(s=>{const T=TIPI[s.tipo],o=ordStampa(gi,s.luogo),pos=k=>o.findIndex(ai=>T.az[ai].k===k),ok=pos('ok');
+    return `<tr><td>${gi+1}</td><td><b>${NUM[s.luogo]}</b> ${esc(LU[s.luogo].n)}</td><td>${esc(T.n)}${s.dup?` (doppione di ${NUM[GIORNATE[gi].sit.find(x=>x.id===s.dup).luogo]})`:''}</td><td>${s.g||'falso'}</td><td>${[...new Set(chiLoVede(s))].map(k=>STRATI[k].n).join(', ')}</td><td><b>${LETT[ok]}</b> ${T.falso?'(sistema il dato, 0 punti)':''}${pos('danno')>=0?` · danno: ${LETT[pos('danno')]}`:''}</td></tr>`;}).join('');}).join('');
+  const progetto=`<div class="foglio pbreak"><h2 style="font-size:22px">Consiglio dei dati · previsioni e crediti</h2>
+   ${GIORNATE.slice(1).map((G,i)=>`<div class="carta" style="--c:#2d62a8"><h3>Prima della giornata ${i+2} (${G.n}) <small>${CFG.crediti[i+1]} crediti nuovi</small></h3><div><b>Previsione:</b> ${esc(G.previsione)}</div></div>`).join('')}
+   <div class="carta"><h3>Scheda punteggio del gruppo <small>da compilare</small></h3><table><tr><th>Giornata</th><th>Strati attivi</th><th>Gravità risolta</th><th>Gravità risolvibile</th><th>Problemi seri invisibili</th><th>Fiducia (parte da 5)</th></tr>${GIORNATE.map((G,i)=>`<tr><td>${i+1} · ${G.n}</td><td style="height:34px"></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>
+    <div>Stelle: ☐ gravità risolta ≥ 80 % di quella risolvibile · ☐ nessun problema serio invisibile nella giornata 3 · ☐ fiducia finale ≥ 7.</div></div>
+   <h3 style="font-size:16px;margin:6px 0">Gettoni crediti</h3><div class="tok">${'<div>1 credito</div>'.repeat(16)}</div></div>`;
+  const tab=`<div class="foglio pbreak"><h2 style="font-size:22px">Tabella di arbitraggio · per il docente</h2>
+   <div class="carta" style="break-inside:auto"><table><tr><th>G.</th><th>Luogo</th><th>Situazione</th><th>Gravità</th><th>Strati che la vedono</th><th>Azione giusta</th></tr>${arb}</table>
+   <div>Gravità risolvibile = somma delle 4 gravità più alte tra i problemi veri che gli strati attivi del gruppo vedono. Un luogo non in tabella: «tutto in ordine». Doppioni: con i dati aperti non arrivano in centrale. Le carte strada stampate sono la variante 0 del gioco da soli.</div></div></div>`;
+  document.getElementById('printcards').innerHTML=mappa+strati+strada+progetto+tab;
+}
+const GLOSS=[
+ ['C','Smart city','Una città che usa sensori e dati per offrire servizi migliori ai suoi abitanti. La domanda che conta viene subito dopo: migliori per chi?'],
+ ['Q','Sensore urbano','Uno strumento che misura qualcosa in città e trasmette il dato: il riempimento di un cassonetto, le polveri nell’aria, la pressione nei tubi, le auto che passano.'],
+ ['S','Dati aperti (open data)','Informazioni che un ente pubblico mette online e che chiunque può scaricare e usare gratis. In Italia si trovano sul portale dati.gov.it.'],
+ ['B','Partecipazione civica','I cittadini segnalano problemi e decidono insieme: app delle segnalazioni, sportelli, consultazioni, bilancio partecipativo.'],
+ ['B','Esclusione digitale','Chi non ha lo smartphone o internet rischia di restare fuori. Una città intelligente prevede anche altri modi per partecipare.'],
+ ['C','Privacy','Il diritto di ogni persona a controllare le informazioni che la riguardano. Una telecamera che legge le targhe sa dove passa ogni auto: servono regole chiare.'],
+ ['Q','Dato anonimo e dato personale','Una spira conta le auto senza sapere di chi sono (anonimo). Una targa permette di risalire a una persona (personale).'],
+ ['S','Falso allarme','Un dato sbagliato: sensore coperto, batteria scarica, segnalazione doppia. Prima di agire ci si chiede se il dato può essere vero.'],
+ ['C','Bilancio partecipativo','Una parte dei soldi del Comune viene spesa per progetti proposti e votati dai cittadini.'],
+ ['S','Mobilità condivisa','Auto, bici e monopattini in condivisione prenotati con il telefono: utili se sostituiscono auto private, meno se si trovano solo nei quartieri centrali.'],
+ ['Q','PM10','Polveri sottili nell’aria, misurate in microgrammi per metro cubo (µg/m³). Il limite giornaliero europeo è 50 µg/m³.'],
+ ['B','Lampione intelligente','Abbassa la luce quando la strada è vuota e segnala i guasti: risparmia il 30-50 % dell’energia.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([q,n,d])=>`<div class="panel" style="--c:${qc(q)}"><h3>${n}</h3><div>${d}</div></div>`).join('');}
+
+/* tema */
+const TK='centrale-operativa-tema';
+function applicaTema(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}
+try{applicaTema(localStorage.getItem(TK));}catch(e){}
+document.getElementById('tema').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';applicaTema(nx);try{localStorage.setItem(TK,nx)}catch(e){}};
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',()=>{route();if(location.hash==='#gioca'||!location.hash)render();});
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CO={S:()=>S,render,sits,start:(seed)=>{S=nuovo(seed);started=true;S.fase='centrale';render();},manda,torna,
+  azione:i=>{const b=app.querySelector(`[data-az="${i}"]`);if(b)b.click();}};
+}
+</script>
+</body>
+</html>

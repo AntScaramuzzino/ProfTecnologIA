@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Help desk (MC-DIG-1-01) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help desk</title>
+<meta name="claude:search" content="Gioco didattico per la classe prima della scuola media (MC-DIG-1-01, Orientarsi nell'ambiente digitale): cooperativo asimmetrico tra utente e tecnico. L'utente vede lo schermo di un sistema operativo inventato (Girasole) e lo descrive; il tecnico ha il manuale ma non vede lo schermo, fa domande e dà istruzioni precise. Sette chiamate: video senza voce, finestra sparita, file introvabile, chiavetta che non compare, pagina persa nel browser, stampante ferma, Wi-Fi che non si collega. Lessico dell'interfaccia: icona, finestra, barra delle applicazioni, barra del titolo, menu, cartella, file, percorso, estensione, periferica, cronologia, password. Versione da soli e carte da stampare per coppie schiena contro schiena.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1f7,#121019);--ink:light-dark(#1f1b2b,#ece8f5);--soft:light-dark(#5d5870,#aaa4bd);
+--band:light-dark(#2e2459,#160f2e);--bandink:#fff;--card:light-dark(#fff,#1d1a28);--line:light-dark(#dcd7e7,#363149);
+--acc:light-dark(#5b33c4,#b8a1ff);--accink:light-dark(#fff,#1a0b45);--sun:#ffbf3c;--ok:light-dark(#137a5f,#5fd9b8);--bad:light-dark(#c0322a,#ff8077);--warn:light-dark(#8f5d00,#ffc44d);
+--ute:light-dark(#0f7d66,#5fd9b8);--tec:light-dark(#5b33c4,#b8a1ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(95,217,184,.35),transparent 45%),radial-gradient(circle at 8px 8px,rgba(255,255,255,.07) 2px,transparent 2.5px);background-size:auto,22px 22px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:#7ee8cc}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:16px;font-weight:800;font-size:14px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:520px){.panel{padding:12px;border-radius:16px}main{padding:14px 10px 40px}}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-align:left;line-height:1.25;text-decoration:none;display:inline-flex;align-items:center}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+button.b.small{min-height:40px;padding:6px 12px;font-size:14px}
+.intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.chiamate{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.chiamate div{border-radius:9px;padding:3px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.chiamate div.ok{background:color-mix(in srgb,var(--ok) 28%,var(--card));color:var(--ink)}
+.chiamate div.no{background:color-mix(in srgb,var(--bad) 22%,var(--card));color:var(--ink)}
+.chiamate div.cur{background:var(--acc);color:var(--accink)}
+.ruolo{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--c) 12%,var(--card));border:2px solid var(--c)}
+.ruolo svg{width:54px;height:54px}
+.ruolo h2{font-size:26px}
+.ruolo .kick{color:var(--c)}
+.paz{display:flex;gap:5px;align-items:center;font-weight:800;font-size:14px;flex-wrap:wrap}
+.paz i{width:22px;height:22px;border-radius:7px;border:2px solid var(--acc);background:var(--acc);display:inline-block}
+.paz i.vuoto{background:transparent;border-style:dashed;opacity:.55}
+.chat{display:grid;gap:8px;max-height:430px;overflow:auto;padding:2px}
+.msg{border-radius:16px;padding:8px 12px;max-width:92%;line-height:1.38;font-size:15px}
+.msg small{display:block;font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.04em;opacity:.85}
+.msg.u{background:color-mix(in srgb,var(--ute) 14%,var(--card));border:2px solid color-mix(in srgb,var(--ute) 55%,var(--card));justify-self:start;border-bottom-left-radius:4px}
+.msg.t{background:color-mix(in srgb,var(--tec) 13%,var(--card));border:2px solid color-mix(in srgb,var(--tec) 55%,var(--card));justify-self:end;border-bottom-right-radius:4px}
+.msg.x{justify-self:center;font-size:13px;color:var(--soft);background:transparent;padding:2px 8px;text-align:center}
+.msg.cur{outline:3px solid var(--sun)}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 15%,var(--card));border-radius:0 12px 12px 0}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:6px}
+details.regole{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card)}
+details.regole summary{cursor:pointer;font-weight:800}
+details.regole ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+/* manuale del tecnico */
+.manuale{display:grid;gap:12px}
+.buio{border-radius:16px;padding:14px;color:#e9e4ff;background:repeating-linear-gradient(135deg,#231d3d 0 14px,#2b2449 14px 28px);display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;font-weight:700}
+.buio svg{width:44px;height:44px}
+.cause{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.causa{border:2px solid var(--line);border-top:6px solid var(--tec);border-radius:14px;padding:10px 12px;display:grid;gap:6px;align-content:start;background:var(--card)}
+.causa h3{font:800 16px/1.25 "Nunito Sans",sans-serif}
+.causa.esclusa{opacity:.6;border-style:dashed;border-top-style:solid}
+.causa .segni{font-size:14px;line-height:1.38}
+.doms{display:grid;gap:6px}
+.dom{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:3px;font-size:15px;line-height:1.35;background:var(--card)}
+.dom:hover{border-color:var(--acc)}.dom:focus-visible{outline:3px solid var(--acc)}
+.dom[aria-disabled=true]{cursor:default;background:color-mix(in srgb,var(--tec) 6%,var(--card))}
+.dom .ans{font-weight:800;color:var(--ute)}
+.costo{font-size:12px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.opts{display:grid;gap:8px}
+.opt{all:unset;cursor:pointer;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);line-height:1.38}
+.opt:hover,.opt:focus-visible{border-color:var(--acc)}
+.opt:focus-visible{outline:3px solid var(--acc)}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card));text-decoration:line-through;cursor:default}
+.passi{display:flex;gap:6px;flex-wrap:wrap}
+.passi span{font-size:13px;font-weight:800;border-radius:8px;padding:2px 8px;background:var(--line);color:var(--soft)}
+.passi span.fatto{background:color-mix(in srgb,var(--ok) 25%,var(--card));color:var(--ink)}.passi span.cur{background:var(--acc);color:var(--accink)}
+/* lo schermo del sistema Girasole */
+.monitor{background:#25213a;border-radius:18px;padding:10px 10px 14px;box-shadow:0 6px 0 #17142a}
+.os{container-type:inline-size}
+.scr{position:relative;aspect-ratio:16/10.4;border-radius:8px;overflow:hidden;font:13px/1.3 "Nunito Sans",sans-serif;color:#1f1b2b;
+ background:radial-gradient(circle at 78% 30%,#ffe9a0 0 9%,transparent 9.5%),radial-gradient(circle at 78% 30%,#c9741c 0 5%,transparent 5.5%),linear-gradient(160deg,#ffd76b,#f4a64a 70%,#e08a3a)}
+.scr .petali{position:absolute;right:6%;top:4%;width:32%;opacity:.55;pointer-events:none}
+.desk{position:absolute;left:1.5%;top:3%;display:flex;flex-direction:column;gap:8px;z-index:1}
+.dico{display:grid;justify-items:center;gap:2px;width:76px;text-align:center;font-weight:700;font-size:12px;color:#2b1a05;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.dico svg{width:34px;height:34px}
+.win{position:absolute;background:#fbfaff;border:1px solid #8f86b5;border-radius:8px;box-shadow:0 6px 18px rgba(30,20,60,.35);display:flex;flex-direction:column;overflow:hidden;z-index:2}
+.win.max{left:0!important;top:0!important;width:100%!important;height:89%!important;border-radius:0}
+.win.scuro{background:#2a2540;color:#eee9ff;border-color:#0d0a1a}
+.tit{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 8px;background:#e6e1f7;font-weight:800;font-size:12.5px;border-bottom:1px solid #c9c1e6}
+.win.scuro .tit{background:#1a1630;border-color:#0d0a1a}
+.tit svg{width:16px;height:16px;flex:none}
+.tit .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb{display:flex;gap:3px}
+.wb span,.wb button{width:24px;height:22px;border-radius:5px;display:grid;place-items:center;font-weight:800;font-size:14px;line-height:1;background:transparent;border:0;color:inherit;padding:0;font-family:inherit}
+.wcorpo{display:flex;flex:1;min-height:0}
+.lato{width:34%;background:#efecf8;border-right:1px solid #d6cfee;padding:4px;display:grid;align-content:start;gap:1px}
+.win.scuro .lato{background:#221d38}
+.righe{flex:1;padding:6px 8px;display:grid;align-content:start;gap:4px;overflow:hidden}
+.ri{display:flex;align-items:center;gap:6px;border-radius:6px;padding:2px 4px;text-align:left;font:inherit;color:inherit;background:transparent;border:0;width:100%}
+.ri svg{width:18px;height:18px;flex:none}
+.ri.percorso{background:#fff;border:1px solid #c9c1e6;font-size:12px;border-radius:5px}
+.ri.indirizzo{background:#fff;border:1px solid #c9c1e6;border-radius:14px;font-size:12px;color:#4b4566}
+.win.scuro .ri.indirizzo{background:#3a3456;color:#ddd6ff;border-color:#4d466e}
+.ri.menu{font-weight:800;font-size:12px;border-bottom:1px solid #e0dbf0;border-radius:0}
+.ri.video{background:#203b2a;color:#d9f5df;height:96px;justify-content:center;font-weight:800;border-radius:6px;background-image:radial-gradient(circle at 30% 60%,#3f8f4f 0 18%,transparent 19%),radial-gradient(circle at 60% 40%,#57a865 0 14%,transparent 15%)}
+.ri.avviso{background:#fff4c9;border:1px solid #e2b83c;flex-wrap:wrap}
+.ri.avviso .bt{border:1px solid #8a6a00;border-radius:6px;padding:1px 8px;font-weight:800;background:#fff}
+.ri .val{margin-left:auto;font-weight:800}
+.ri .sw{margin-left:auto;width:30px;height:16px;border-radius:9px;background:#b9b2cf;position:relative;flex:none}
+.ri .sw.on{background:#2d9c7c}.ri .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff}.ri .sw.on::after{left:16px}
+.ri .trk{margin-left:auto;width:42%;height:6px;border-radius:3px;background:#d6cfee;position:relative;flex:none}
+.ri .trk i{position:absolute;left:0;top:0;bottom:0;background:#5b33c4;border-radius:3px}
+.ri .trk b{position:absolute;top:-5px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #5b33c4;margin-left:-7px}
+.piede{padding:2px 8px!important;font-size:12px;color:#5d5870;border-top:1px solid #e0dbf0;text-align:left;font:inherit;font-size:12px;background:transparent;border-left:0;border-right:0;border-bottom:0}
+.pop{position:absolute;background:#fbfaff;border:1px solid #6f659a;border-radius:10px;box-shadow:0 8px 20px rgba(30,20,60,.4);z-index:4;overflow:hidden}
+.pop .tit{background:#d9d2f2}
+.bar{position:absolute;left:0;right:0;bottom:0;height:11%;min-height:34px;background:rgba(36,30,62,.93);display:flex;align-items:center;gap:4px;padding:0 6px;z-index:5;color:#fff}
+.bar svg{width:20px;height:20px}
+.start{display:flex;align-items:center;gap:4px;font-weight:800;font-size:12px;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.12)}
+.tb{display:flex;align-items:center;gap:4px;font-weight:700;font-size:12px;padding:3px 8px;border-radius:7px;color:#fff;background:transparent;border:0;font-family:inherit;border-bottom:3px solid transparent}
+.tb.att{background:rgba(255,255,255,.16);border-bottom-color:#7ee8cc}
+.tray{margin-left:auto;display:flex;align-items:center;gap:3px}
+.tray .ti{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:transparent;border:0;color:#fff;padding:0}
+.tray .ora{font-size:12px;font-weight:700;padding:0 4px;color:#fff;background:transparent;border:0;font-family:inherit}
+.risolto{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);z-index:6;background:#e3fff5;border:2px solid #137a5f;color:#0d4f3e;border-radius:12px;padding:6px 12px;font-weight:800;font-size:13px;white-space:nowrap}
+/* elementi toccabili dello schermo */
+.scr button,.scriv button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;padding:0;margin:0;text-align:left}
+.tt2{display:flex;align-items:center;gap:6px;flex:1;min-width:0;border-radius:5px}
+.dico{border-radius:8px;padding:2px}
+.tb{padding:3px 8px!important}.ri{padding:2px 4px!important}.pt{padding:3px 7px!important}.fis .pt{background:#4d466e!important}
+.el{cursor:pointer}
+.mode-descrivi .el.dsc,.mode-esegui .el{outline:2px dashed rgba(91,51,196,.0);outline-offset:1px}
+.mode-descrivi .el.dsc:hover,.mode-esegui .el:hover{outline-color:#5b33c4;background-color:rgba(91,51,196,.12)}
+.mode-descrivi .el.dsc{box-shadow:inset 0 0 0 1px rgba(91,51,196,.35)}
+.el.scelto{outline:3px solid #0f7d66!important;background-color:rgba(15,125,102,.15)!important}
+.el:focus-visible{outline:3px solid #5b33c4!important;outline-offset:1px}
+.mode-vedi .el,.mode-stampa .el{cursor:default}
+/* oggetti sulla scrivania */
+.scriv{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fis{flex:1 1 200px;border-radius:12px;background:#3a3456;color:#eee9ff;padding:8px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;border:0;text-align:left;font-family:inherit}
+.fis svg{width:64px;height:52px}
+.fis .parti{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.fis .pt{font:inherit;font-size:12px;font-weight:800;border-radius:7px;padding:3px 7px;background:#4d466e;color:#fff;border:0}
+.fis .nm{font-weight:800}
+@container (max-width:470px){
+ .scr{aspect-ratio:auto;display:flex;flex-direction:column;gap:8px;padding:8px 8px 0;min-height:320px}
+ .scr .petali{width:46%;right:2%}
+ .desk{position:static;flex-direction:row;flex-wrap:wrap}
+ .win,.pop{position:static!important;width:auto!important;height:auto!important}
+ .win.max{height:auto!important}
+ .win.max::before{content:"Finestra ingrandita: copre tutto lo schermo";display:block;background:#5b33c4;color:#fff;font-size:12px;font-weight:800;padding:2px 8px}
+ .righe{overflow:visible}
+ .bar{position:static;height:auto;flex-wrap:wrap;padding:4px 6px;margin:auto -8px 0}
+ .ri.video{height:64px}
+}
+.meter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.esito{display:grid;gap:8px}
+.er{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;border-left:5px solid var(--c);padding:6px 10px;background:color-mix(in srgb,var(--c) 7%,var(--card));border-radius:0 12px 12px 0;font-size:15px}
+.er b.seg{font-size:18px;line-height:1.2;color:var(--c)}
+.parola{border:2px solid var(--ute);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--ute) 8%,var(--card))}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss .panel{border-top:6px solid var(--c)}
+/* stampa */
+.foglio{display:grid;gap:10px;margin-bottom:24px}
+.carta{border:2px dashed #8a8f9c;border-radius:14px;padding:10px 12px;background:#fff;color:#1f1b2b;display:grid;gap:6px;break-inside:avoid;font-size:12.5px;line-height:1.35}
+.carta h3{font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.carta h3 small{font:800 11.5px "Nunito Sans",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#5b33c4}
+.carta table{border-collapse:collapse;width:100%;font-size:11.5px}
+.carta td,.carta th{border:1px solid #cfcadb;padding:3px 6px;text-align:left;vertical-align:top}
+.carta th{background:#f1eef8}
+.carta ul{margin:0;padding-left:18px}
+.carta .monitor{padding:6px 6px 8px}
+.carta .os{max-width:500px}.carta .scriv{margin-top:4px}.carta .fis{flex-basis:160px;padding:5px}
+.schermi{display:grid;gap:10px}.schermi .carta{grid-template-columns:500px minmax(0,1fr);align-items:start}.schermi .carta>h3,.schermi .carta>.leggi{grid-column:1/-1}
+.c2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.tok{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.tok div{aspect-ratio:1;border-radius:50%;border:2px dashed #5b33c4;background:#efe9ff;display:grid;place-items:center;font:800 10px "Baloo 2",sans-serif;color:#5b33c4;text-align:center;line-height:1}
+.print-only{display:none}
+.solo-stretto{display:none}@media(max-width:940px){.solo-stretto{display:block}.solo-largo{display:none}}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#1f1b2b;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#dcd7e7;background:#fff}
+ .foglio{margin:0}
+ .gloss{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gloss .panel{padding:10px;gap:6px;break-inside:avoid}
+ .monitor{box-shadow:none}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@keyframes squillo{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}}
+.squilla{animation:squillo 1.2s ease-in-out 2;transform-origin:50% 60%}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Help <span>desk</span></h1>
+    <div class="sub">MC-DIG-1-01 · Orientarsi nell’ambiente digitale · utente e tecnico</div></div>
+    <div class="row"><div class="stats" id="stats"></div><button class="tema noprint" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#parole" id="t-parole">Le parole dell’interfaccia</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Help desk · regole per la classe</h2><p>MC-DIG-1-01 · Orientarsi nell’ambiente digitale · coppie schiena contro schiena</p></div>
+  <h2 class="noprint">In classe: schiena contro schiena</h2>
+  <p>Due studenti siedono <b>schiena contro schiena</b>, come al telefono. <b>L’utente</b> ha la carta schermo e vede il problema; <b>il tecnico</b> ha il manuale ma non vede lo schermo. Si risolve solo parlando, con le parole giuste. Sette chiamate, circa 4-5 minuti l’una; a metà i due si scambiano i ruoli.</p>
+  <h3>I ruoli</h3>
+  <ul>
+   <li><b>Utente:</b> riceve dal docente la <b>carta schermo</b> della chiamata (una delle tre varianti, a sorpresa). Legge a voce il messaggio, poi descrive al massimo <b>2 cose</b> che vede sullo schermo o sulla scrivania. Dopo, risponde solo alle domande del tecnico, con le informazioni della carta. Non può indicare: il tecnico non vede.</li>
+   <li><b>Tecnico:</b> ha il <b>manuale</b>: per ogni chiamata tre cause possibili con i loro segni, le domande utili e le procedure. Fa domande, sceglie la causa e detta le istruzioni una alla volta. Non guarda la carta schermo.</li>
+   <li><b>Docente (o un terzo studente arbitro):</b> consegna le carte, tiene il conto delle battute con i gettoni e controlla con la tabella di arbitraggio.</li>
+  </ul>
+  <h3>Svolgimento di una chiamata</h3>
+  <ol><li>L’utente ha <b>5 gettoni pazienza</b>. Legge il messaggio e fa 2 descrizioni (gratis).</li>
+  <li>Ogni domanda del tecnico costa <b>1 gettone</b>. L’utente risponde con quello che vede o con il riquadro «Se il tecnico te lo chiede».</li>
+  <li>Il tecnico dice: «Secondo me è…» e detta il primo passo. Se la causa è sbagliata, l’utente prova e dice «Non è cambiato niente»: <b>2 gettoni</b>.</li>
+  <li>Ogni istruzione deve dire <b>che cosa fare</b>, <b>su che cosa</b> e <b>dove</b>. Se l’utente non capisce («Quale icona?») o la parola è sbagliata (cartella al posto di file), l’arbitro toglie <b>1 gettone</b> e il tecnico riformula.</li>
+  <li>Quando l’utente ha eseguito tutti i passi giusti, la chiamata è risolta. Senza gettoni l’utente «riattacca».</li></ol>
+  <h3>Punteggio</h3>
+  <p>Sulla scheda della coppia si segnano per ogni chiamata: descrizione utile (ha escluso almeno una causa), domande fatte, causa giusta al primo colpo, istruzioni da riformulare. Le tre stelle sono le stesse del gioco da soli: <b>descrivi lo schermo</b> (almeno 5 chiamate con una descrizione utile), <b>domande mirate</b> (almeno 5 cause giuste al primo colpo, senza tirare a indovinare e con al massimo una domanda in più del necessario), <b>istruzioni precise</b> (al massimo una da riformulare in tutta la partita).</p>
+  <h3>Per discutere</h3>
+  <p>Quali parole hanno fatto perdere più gettoni? Che differenza c’è tra un file e una cartella, tra riduci a icona e chiudi, tra hardware e software? Compito di realtà collegato: scrivere la «guida di sopravvivenza» del computer di classe, con cinque istruzioni precise per i problemi più comuni.</p>
+  <p class="muted">Il sistema operativo Girasole e i suoi programmi sono inventati: i nomi cambiano da un sistema all’altro, ma le idee (icone, finestre, cartelle, percorsi, estensioni, periferiche) sono le stesse.</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte da stampare</h2><p>Le carte schermo per l’utente (7 chiamate, 3 varianti ciascuna), il manuale del tecnico, la tabella di arbitraggio per il docente, la scheda della coppia e i gettoni pazienza.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole dell’interfaccia</h2></div>
+  <h2 class="print-only pbreak">Le parole dell’interfaccia</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Help desk · dati del gioco (MC-DIG-1-01 Orientarsi nell'ambiente digitale).
+   Questo blocco è copiato tale e quale in index.html da build.py: chiamate, schermi, manuale, istruzioni,
+   aiuti e numeri si modificano qui. Le regole (funzioni pure in fondo) le usano la pagina, i test e il bilanciamento.
+   Il sistema operativo «Girasole» e i suoi programmi (Archivio, Scrittore, Lettore, Navigatore) sono inventati. */
+const CFG = {
+  pazienza: 5,          // battute che l'utente concede per ogni chiamata
+  costoDomanda: 1,      // ogni domanda del tecnico costa una battuta
+  costoIstruzione: 1,   // un'istruzione vaga o con la parola sbagliata costa una battuta
+  costoCausa: 2,        // provare la procedura di una causa sbagliata costa due battute
+  maxDescrizioni: 2,    // l'utente descrive al massimo 2 cose dello schermo per chiamata
+  aiutoSoglia: 2,       // al 2° errore dello stesso tipo compare l'aiuto, dal 3° quello più preciso
+  stelle: {
+    descrizioni: 5,     // chiamate (su 7) in cui almeno una descrizione dell'utente ha escluso una causa
+    mirate: 5,          // diagnosi dimostrate (prima scelta giusta e unica possibile) ...
+    margine: 1,         // ... con al massimo 1 domanda in più del minimo necessario
+    imprecise: 1        // istruzioni vaghe o con la parola sbagliata ammesse in tutta la partita
+  }
+};
+
+/* Testi delle icone e oggetti fuori dallo schermo usati più volte. */
+const ORA = {id: 'ora', d: 'In basso a destra c’è l’ora: 10:42.'};
+const CESTINO = {id: 'd-cestino', ic: 'cestino', n: 'Cestino', d: 'Sul desktop c’è l’icona del Cestino.'};
+const DOCUMENTI = {id: 'd-doc', ic: 'cartella', n: 'Documenti', d: 'Sul desktop c’è l’icona della cartella «Documenti».'};
+const WIFI = {id: 'tray-wifi', ic: 'wifi', d: 'In basso a destra l’icona del Wi-Fi ha tutte le tacche.'};
+const VOL = {id: 'tray-vol', ic: 'vol', d: 'In basso a destra l’icona dell’altoparlante ha le onde.'};
+const LATO = [{k: 'voce', ic: 'desktop', t: 'Desktop'}, {k: 'voce', ic: 'cartella', t: 'Documenti'}, {k: 'voce', ic: 'giu', t: 'Download'}, {k: 'voce', ic: 'immagine', t: 'Immagini'}];
+
+/* Le chiamate, in ordine di gioco (curva a gradini: un'idea nuova per chiamata).
+   cause: le voci del manuale del tecnico (n nome, s segni). In ogni partita una causa è quella vera.
+   scr(c, f): lo schermo che vede l'utente se la causa vera è c; f.has(id) dice se l'utente ha già cliccato id eseguendo un'istruzione.
+   Ogni elemento con «d» si può descrivere al tecnico: la frase cambia con la causa (è così che si escludono le cause).
+   domande: r = risposta dell'utente per causa («_» per tutte le altre); vaga = domanda che non fa capire niente.
+   passi: per ogni causa le istruzioni, una alla volta: ok (id = che cosa deve cliccare l'utente), vaga e parola (parola sbagliata),
+   ciascuna con la risposta dell'utente (r) e il perché (p). */
+const CHIAMATE = [
+ {id: 'volume', t: 'Il video senza voce', chi: 'Marta, 1ª B', ic: 'vol',
+  msg: '«Devo guardare il video di scienze per domani, ma non si sente niente!»',
+  idea: 'Icone e barra delle applicazioni',
+  parola: ['Barra delle applicazioni', 'La striscia in basso sullo schermo: a sinistra il menu Girasole e i pulsanti dei programmi aperti, a destra l’area di notifica con altoparlante, rete e ora.'],
+  fatto: 'Ora la voce del video si sente.',
+  cause: {
+   muto: {n: 'Audio disattivato (muto)', s: 'In basso a destra l’icona dell’altoparlante ha una X.'},
+   lettore: {n: 'Volume del programma a zero', s: 'L’altoparlante in basso è normale, ma nella finestra del Lettore il cursore del volume è su 0.'},
+   cuffie: {n: 'Suono mandato alle cuffie', s: 'Ci sono delle cuffie collegate: in basso a destra compare la loro icona e il suono va lì.'}
+  },
+  scr(c, f) {
+    const muto = c === 'muto' && !f.has('muto-btn'), zero = c === 'lettore' && !f.has('curs'), cuffie = c === 'cuffie' && !f.has('uscita');
+    const s = {desk: [DOCUMENTI, CESTINO],
+      win: [{id: 'w-let', t: 'Lettore – fotosintesi.mp4', ic: 'lettore', x: 22, y: 5, w: 58, h: 76,
+        d: 'C’è la finestra «Lettore – fotosintesi.mp4»: il video va avanti, si vedono le foglie.', btn: {max: 'let-max'},
+        righe: [{k: 'video', t: 'La fotosintesi · 02:15 / 06:40'},
+          {id: 'curs', k: 'cursore', t: 'Volume', v: zero ? 0 : 60, d: zero ? 'Nella finestra del Lettore il cursore del volume è tutto a sinistra, su 0.' : 'Nella finestra del Lettore il cursore del volume è a metà, su 60.'}]}],
+      app: [{id: 'tb-let', n: 'Lettore', ic: 'lettore', att: true}],
+      tray: [], fis: []};
+    if (cuffie) s.tray.push({id: 'tray-cuffie', ic: 'cuffie', d: 'In basso a destra, accanto all’altoparlante, c’è l’icona di un paio di cuffie.'});
+    s.tray.push({id: 'vol', ic: muto ? 'volx' : 'vol', d: muto ? 'In basso a destra l’icona dell’altoparlante ha una X.' : 'In basso a destra l’icona dell’altoparlante ha le onde, senza X.'}, WIFI);
+    if (f.has('vol')) s.pop = [{id: 'p-vol', t: 'Audio', x: 60, y: 44, w: 38, righe: [
+      {id: 'muto-btn', k: 'interr', t: 'Audio', v: muto ? 'disattivato' : 'attivo', on: !muto},
+      {id: 'uscita', k: 'scelta', t: 'Uscita', v: cuffie ? 'Cuffie' : 'Altoparlanti'},
+      {id: 'vol-gen', k: 'cursore', t: 'Volume generale', v: 70}]}];
+    if (c === 'cuffie') s.fis.push({id: 'fis-cuffie', k: 'cuffie', n: 'Cuffie', d: 'Accanto al computer ci sono delle cuffie, collegate con il filo.'});
+    return s;
+  },
+  domande: [
+   {t: 'In basso a destra, nella barra delle applicazioni, l’icona dell’altoparlante ha una X?', r: {_: 'No, ha le onde.', muto: 'Sì, c’è una X.'}},
+   {t: 'Nella finestra del Lettore, dov’è il cursore del volume?', r: {_: 'A metà.', lettore: 'Tutto a sinistra, su 0.'}},
+   {t: 'Ci sono delle cuffie collegate al computer?', r: {_: 'No.', cuffie: 'Sì, quelle di mio fratello! Me le ero dimenticate.'}},
+   {t: 'Hai provato a spegnere e riaccendere?', vaga: true, r: {_: 'Sì, ma non si sente niente lo stesso.'}},
+   {t: 'Che cosa vedi?', vaga: true, r: {_: 'Il video della fotosintesi, ma senza voce.'}}
+  ],
+  passi: {
+   muto: [
+    {ok: {t: 'Fai clic sull’icona dell’altoparlante, in basso a destra nella barra delle applicazioni.', id: 'vol'},
+     vaga: {t: 'Clicca sulla cosa del suono.', r: '«La cosa del suono? Nel video o in basso?»', p: 'L’utente non sa dove guardare. Un’istruzione precisa dice che cosa fare (clic), su che cosa (l’icona dell’altoparlante) e dove (barra delle applicazioni, in basso a destra).'},
+     parola: {t: 'Fai doppio clic sulla cartella «Altoparlante» sul desktop.', r: '«Sul desktop non c’è nessuna cartella Altoparlante: ci sono Documenti e il Cestino.»', p: 'L’altoparlante è un’icona nella barra delle applicazioni, non una cartella. Le cartelle contengono file.'}},
+    {ok: {t: 'Nel riquadro che si è aperto, fai clic su «Audio: disattivato» per riattivarlo.', id: 'muto-btn'},
+     vaga: {t: 'Sistema l’audio.', r: '«Sistemare come? Ci sono tre voci.»', p: '«Sistema» non dice quale comando usare. Nomina la voce del riquadro («Audio») e che cosa deve cambiare.'},
+     parola: {t: 'Nel riquadro sposta il cursore «Volume generale» tutto a destra.', r: '«È al massimo, ma la X c’è ancora e non si sente niente.»', p: 'Con l’audio disattivato (muto) il volume non conta: prima si riattiva l’audio, poi si regola il volume.'}}
+   ],
+   lettore: [
+    {ok: {t: 'Nella finestra del Lettore trascina il cursore del volume verso destra, fino a metà.', id: 'curs'},
+     vaga: {t: 'Alza un po’.', r: '«Alzo cosa? Lo schermo?»', p: 'Manca su che cosa agire: il cursore del volume, nella finestra del Lettore.'},
+     parola: {t: 'Nella barra del titolo del Lettore fai clic su «Ingrandisci».', r: '«Ora il video è grande… ma è sempre muto.»', p: '«Ingrandisci» cambia la dimensione della finestra, non il volume. Il volume del programma si regola con il suo cursore.'}}
+   ],
+   cuffie: [
+    {ok: {t: 'Fai clic sull’icona dell’altoparlante, in basso a destra nella barra delle applicazioni.', id: 'vol'},
+     vaga: {t: 'Apri quella cosa in basso.', r: '«In basso ci sono tante cose: quale?»', p: 'In basso ci sono pulsanti e icone: nomina proprio l’icona (altoparlante) e la sua posizione (a destra).'},
+     parola: {t: 'Apri le Impostazioni e cerca la cartella «Cuffie».', r: '«Non vedo nessuna cartella Cuffie.»', p: 'Le cuffie sono un dispositivo (hardware), non una cartella: il computer le mostra come «uscita» dell’audio.'}},
+    {ok: {t: 'Nel riquadro, alla voce «Uscita», scegli «Altoparlanti» al posto di «Cuffie».', id: 'uscita'},
+     vaga: {t: 'Metti l’altra.', r: '«L’altra cosa?»', p: '«L’altra» non dice né la voce (Uscita) né il valore da scegliere (Altoparlanti).'},
+     parola: {t: 'Nel riquadro fai clic su «Audio» per disattivarlo.', r: '«Ora c’è la X, e non si sente nemmeno nelle cuffie!»', p: 'Il suono andava nelle cuffie collegate: va cambiata l’uscita, non spento l’audio.'}}
+   ]
+  }},
+
+ {id: 'finestra', t: 'La finestra sparita', chi: 'Luca, 1ª A', ic: 'finestra',
+  msg: '«Stavo scrivendo il tema nello Scrittore, ho cercato una parola nel dizionario online e la finestra del tema è sparita!»',
+  idea: 'Finestre: riduci a icona, ingrandisci, chiudi',
+  parola: ['Barra del titolo', 'La striscia in alto in ogni finestra: c’è il nome del programma e del file, e a destra tre pulsanti: Riduci a icona (–), Ingrandisci (□), Chiudi (×).'],
+  fatto: 'La finestra del tema è di nuovo davanti.',
+  cause: {
+   ridotta: {n: 'Finestra ridotta a icona', s: 'La finestra non si vede, ma il pulsante del programma è ancora nella barra delle applicazioni.'},
+   dietro: {n: 'Finestra nascosta dietro un’altra', s: 'Un’altra finestra è ingrandita e copre tutto lo schermo; il pulsante del programma è nella barra delle applicazioni.'},
+   chiusa: {n: 'Finestra chiusa', s: 'Nella barra delle applicazioni non c’è il pulsante del programma. Il file salvato è ancora nella sua cartella.'}
+  },
+  scr(c, f) {
+    const navMax = c === 'dietro' && !f.has('nav-min'), navVis = !f.has('nav-min');
+    const scrVis = (c === 'ridotta' && f.has('tb-scr')) || (c === 'dietro' && f.has('nav-min')) || (c === 'chiusa' && f.has('f-tema'));
+    const s = {desk: [DOCUMENTI, CESTINO], win: [], app: [{id: 'tb-nav', n: 'Navigatore', ic: 'nav', att: navVis && !scrVis}], tray: [VOL, WIFI], fis: []};
+    if (c !== 'chiusa' || scrVis) s.app.push({id: 'tb-scr', n: 'Scrittore', ic: 'scrittore', att: scrVis, d: 'Nella barra delle applicazioni, in basso, c’è il pulsante «Scrittore».'});
+    if (c === 'chiusa' && f.has('d-doc')) s.win.push({id: 'w-arc', t: 'Archivio – Documenti', ic: 'archivio', x: 14, y: 22, w: 56, h: 58, lato: LATO,
+      righe: [{k: 'percorso', t: 'Questo computer › Documenti'}, {id: 'f-tema', k: 'file', ic: 'testo', t: 'tema.txt'}, {k: 'file', ic: 'immagine', t: 'disegno.png'}, {k: 'cartella', ic: 'cartella', t: 'Scuola'}]});
+    if (navVis) s.win.push({id: 'w-nav', t: 'Navigatore – Dizionario online', ic: 'nav', max: navMax, x: 30, y: 8, w: 52, h: 58, btn: {min: 'nav-min', max: 'nav-max', close: 'nav-close'},
+      d: navMax ? 'La finestra del Navigatore è ingrandita: copre tutto lo schermo, il desktop non si vede.' : 'La finestra del Navigatore è piccola, in mezzo allo schermo: intorno si vede il desktop.',
+      righe: [{k: 'indirizzo', t: 'dizionario.esempio/ruscello'}, {k: 'testo', t: 'ruscello · piccolo corso d’acqua, poco profondo, che scorre in modo continuo.'}]});
+    if (scrVis) s.win.push({id: 'w-scr', t: 'Scrittore – tema.txt', ic: 'scrittore', x: 18, y: 4, w: 60, h: 70,
+      righe: [{k: 'menu', t: 'File · Modifica · Inserisci'}, {k: 'testo', t: 'La mia estate. Quest’anno siamo andati in montagna e vicino alla casa c’era un ruscello…'}]});
+    return s;
+  },
+  domande: [
+   {t: 'Nella barra delle applicazioni, in basso, vedi un pulsante con scritto «Scrittore»?', r: {_: 'Sì, c’è.', chiusa: 'No: ci sono solo il pulsante Girasole e quello del Navigatore.'}},
+   {t: 'La finestra del Navigatore copre tutto lo schermo, o intorno si vede il desktop?', r: {_: 'È piccola, intorno si vede il desktop.', dietro: 'Copre tutto lo schermo.'}},
+   {t: 'Avevi salvato il tema?', vaga: true, r: {_: 'Sì, ogni tanto premevo Salva.'}},
+   {t: 'Dov’è finita la finestra?', vaga: true, r: {_: 'Se lo sapessi non ti chiamerei!'}}
+  ],
+  passi: {
+   ridotta: [
+    {ok: {t: 'Fai clic sul pulsante «Scrittore» nella barra delle applicazioni, in basso.', id: 'tb-scr'},
+     vaga: {t: 'Riaprila.', r: '«Riaprirla come? Non la vedo più!»', p: 'L’utente non sa dove cliccare: serve che cosa fare (clic), su che cosa (il pulsante «Scrittore») e dove (barra delle applicazioni).'},
+     parola: {t: 'Fai doppio clic sulla cartella «Scrittore» sul desktop.', r: '«Sul desktop non c’è nessuna cartella Scrittore.»', p: 'Scrittore è un programma (un’applicazione), non una cartella. Una finestra ridotta a icona resta come pulsante nella barra delle applicazioni.'}}
+   ],
+   dietro: [
+    {ok: {t: 'Nella barra del titolo del Navigatore, in alto a destra, fai clic su «Riduci a icona» (il trattino –).', id: 'nav-min'},
+     vaga: {t: 'Togli di mezzo quella finestra.', r: '«Quale? E come: la chiudo?»', p: 'Manca il comando: «Riduci a icona» toglie la finestra di mezzo senza chiuderla.'},
+     parola: {t: 'Nella barra del titolo del Navigatore fai clic su «Ingrandisci» (il quadratino □).', r: '«Ho cliccato, ma non cambia niente: era già grande.»', p: '«Ingrandisci» porta la finestra a tutto schermo. Per toglierla di mezzo senza chiuderla si usa «Riduci a icona».'}}
+   ],
+   chiusa: [
+    {ok: {t: 'Sul desktop fai doppio clic sull’icona della cartella «Documenti».', id: 'd-doc'},
+     vaga: {t: 'Vai dove tieni le tue cose.', r: '«Le mie cose? Nello zaino?»', p: 'Nomina la cartella («Documenti») e dove si trova (sul desktop).'},
+     parola: {t: 'Sul desktop fai doppio clic sul file «Documenti.txt».', r: '«Non c’è un file Documenti.txt: c’è una cartella Documenti.»', p: 'Documenti è una cartella: contiene file e non ha estensione. «.txt» è l’estensione di un file di testo.'}},
+    {ok: {t: 'Nella finestra Archivio fai doppio clic sul file «tema.txt».', id: 'f-tema'},
+     vaga: {t: 'Aprilo.', r: '«Apro cosa? Qui ci sono tre cose.»', p: 'Nella cartella ci sono più elementi: nomina il file con il suo nome completo.'},
+     parola: {t: 'Nella finestra Archivio fai doppio clic sulla cartella «tema».', r: '«Non c’è una cartella tema: c’è un file, tema.txt.»', p: 'tema.txt è un file: lo dice l’estensione .txt (testo). Le cartelle non hanno estensione.'}}
+   ]
+  }},
+
+ {id: 'file', t: 'Il file introvabile', chi: 'Sara, 1ª C', ic: 'cartella',
+  msg: '«Ieri ho salvato la ricerca sui vulcani, ne sono sicura! Ma nella cartella Scuola non c’è.»',
+  idea: 'Cartelle, percorso ed estensione',
+  parola: ['Percorso', 'La strada fatta di cartelle una dentro l’altra per arrivare a un file: Documenti › Scuola › Scienze › vulcani.txt. Nell’Archivio si legge in alto.'],
+  fatto: 'La ricerca sui vulcani è aperta nello Scrittore.',
+  cause: {
+   download: {n: 'Salvato nella cartella Download', s: 'Il programma ha salvato nella cartella che usa di solito, Download: nella colonna a sinistra, accanto a «Download», c’è scritto «1 nuovo».'},
+   scienze: {n: 'Salvato in una sottocartella', s: 'Il file è un livello più in basso, in una cartella dentro Scuola: percorso Documenti › Scuola › Scienze.'},
+   nome: {n: 'Salvato con un altro nome', s: 'Nella cartella giusta c’è un file con il nome automatico, «Documento1.txt»: un elemento in più del solito.'}
+  },
+  scr(c, f) {
+    const inDl = f.has('side-dl'), inSci = f.has('f-sci'), rin = f.has('rinomina'), aperto = f.has('f-vulc');
+    let path = 'Documenti › Scuola', righe;
+    if (inDl) { path = 'Questo computer › Download'; righe = [{id: 'f-vulc', k: 'file', ic: 'testo', t: 'vulcani.txt'}, {k: 'file', ic: 'pdf', t: 'circolare-gita.pdf'}]; }
+    else if (inSci) { path = 'Documenti › Scuola › Scienze'; righe = c === 'scienze' ? [{id: 'f-vulc', k: 'file', ic: 'testo', t: 'vulcani.txt'}] : []; }
+    else {
+      righe = [{id: 'f-sci', k: 'cartella', ic: 'cartella', t: 'Scienze', d: 'Nella cartella Scuola c’è la cartella «Scienze».'},
+        {id: 'f-sto', k: 'cartella', ic: 'cartella', t: 'Storia', d: 'Nella cartella Scuola c’è la cartella «Storia».'},
+        {id: 'f-ora', k: 'file', ic: 'testo', t: 'orario.txt', d: 'Nella cartella Scuola c’è il file «orario.txt».'}];
+      if (c === 'nome') righe.push(rin ? {id: 'f-vulc', k: 'file', ic: 'testo', t: 'vulcani.txt'} : {id: 'f-doc1', k: 'file', ic: 'testo', t: 'Documento1.txt', d: 'Nella cartella Scuola c’è un file che si chiama «Documento1.txt».'});
+    }
+    const n = inDl || inSci ? righe.length : righe.length;
+    const lato = [LATO[0], LATO[1], {id: 'side-dl', k: 'voce', ic: 'giu', t: c === 'download' && !inDl ? 'Download · 1 nuovo' : 'Download',
+      d: c === 'download' ? 'Nella colonna a sinistra dell’Archivio, accanto a «Download», c’è scritto «1 nuovo».' : 'Nella colonna a sinistra dell’Archivio c’è «Download», senza niente scritto accanto.'}, LATO[3]];
+    const s = {desk: [DOCUMENTI, CESTINO], app: [{id: 'tb-arc', n: 'Archivio', ic: 'archivio', att: !aperto}], tray: [VOL, WIFI], fis: [],
+      win: [{id: 'w-arc', t: 'Archivio – ' + path.split(' › ').pop(), ic: 'archivio', x: 14, y: 4, w: 70, h: 80, lato,
+        righe: [{id: 'percorso', k: 'percorso', t: path, d: inDl || inSci ? undefined : 'In alto nella finestra Archivio il percorso è: Documenti › Scuola.'}, ...righe],
+        piede: {id: 'conta', t: n + (n === 1 ? ' elemento' : ' elementi'), d: inDl || inSci ? undefined : 'In basso nella finestra Archivio c’è scritto «' + n + ' elementi».'}}]};
+    if (c === 'nome' && f.has('f-doc1') && !rin) s.pop = [{id: 'p-menu', t: 'Menu del file', x: 52, y: 52, w: 30, righe: [{k: 'voce', t: 'Apri'}, {k: 'voce', t: 'Copia'}, {id: 'rinomina', k: 'voce', t: 'Rinomina'}, {k: 'voce', t: 'Elimina'}]}];
+    if (aperto) { s.app.push({id: 'tb-scr', n: 'Scrittore', ic: 'scrittore', att: true}); s.win.push({id: 'w-scr', t: 'Scrittore – vulcani.txt', ic: 'scrittore', x: 26, y: 12, w: 58, h: 64, righe: [{k: 'menu', t: 'File · Modifica · Inserisci'}, {k: 'testo', t: 'I vulcani. Un vulcano è un’apertura nella crosta terrestre da cui esce il magma…'}]}); }
+    return s;
+  },
+  domande: [
+   {t: 'Nella colonna a sinistra dell’Archivio, accanto a «Download», c’è scritto qualcosa?', r: {_: 'No, c’è solo «Download».', download: 'Sì: «1 nuovo».'}},
+   {t: 'Nella cartella Scuola c’è un file con un nome che non hai scelto tu?', r: {_: 'No: ci sono le cartelle Scienze e Storia e il file orario.txt.', nome: 'Sì: Documento1.txt. Non l’ho chiamato io!'}},
+   {t: 'Fai doppio clic sulla cartella «Scienze»: che cosa c’è dentro?', r: {_: 'Niente, è vuota.', scienze: 'C’è un file: vulcani.txt!'}},
+   {t: 'Hai cercato bene?', vaga: true, r: {_: 'Sì, dappertutto!'}},
+   {t: 'Che cosa c’era scritto nel file?', vaga: true, r: {_: 'La ricerca sui vulcani, due pagine!'}}
+  ],
+  passi: {
+   download: [
+    {ok: {t: 'Nella colonna a sinistra dell’Archivio fai clic sulla cartella «Download».', id: 'side-dl'},
+     vaga: {t: 'Guarda da un’altra parte.', r: '«Dove? Ci sono tante cartelle.»', p: 'Nomina la cartella («Download») e dove si trova (colonna a sinistra dell’Archivio).'},
+     parola: {t: 'Apri il menu «Download» nella barra delle applicazioni.', r: '«Nella barra delle applicazioni non c’è nessun menu Download.»', p: 'Download è una cartella: si trova nella colonna a sinistra dell’Archivio. Molti programmi salvano lì quando non scegli tu dove.'}},
+    {ok: {t: 'Fai doppio clic sul file «vulcani.txt».', id: 'f-vulc'},
+     vaga: {t: 'Ecco, aprilo.', r: '«Quale dei due?»', p: 'Nella cartella ci sono due file: nomina quello giusto con il nome completo.'},
+     parola: {t: 'Fai doppio clic sulla cartella «vulcani».', r: '«Non c’è una cartella vulcani: c’è un file vulcani.txt.»', p: 'vulcani.txt è un file: lo dice l’estensione .txt. Le cartelle non hanno estensione.'}}
+   ],
+   scienze: [
+    {ok: {t: 'Nella cartella Scuola fai doppio clic sulla cartella «Scienze».', id: 'f-sci'},
+     vaga: {t: 'Entra lì dentro.', r: '«Dentro dove?»', p: '«Lì» non si vede al telefono: nomina la cartella («Scienze»).'},
+     parola: {t: 'Nella cartella Scuola fai doppio clic sul file «Scienze.txt».', r: '«Non c’è un file Scienze.txt: Scienze è una cartella.»', p: 'Scienze è una cartella dentro Scuola: è un passo del percorso Documenti › Scuola › Scienze.'}},
+    {ok: {t: 'Fai doppio clic sul file «vulcani.txt».', id: 'f-vulc'},
+     vaga: {t: 'Aprilo.', r: '«Aprire cosa?»', p: 'Nomina il file con il nome completo.'},
+     parola: {t: 'Trascina la cartella «vulcani» sul desktop.', r: '«Non c’è una cartella vulcani, e io voglio solo aprire la ricerca.»', p: 'vulcani.txt è un file; e per aprirlo basta un doppio clic: trascinarlo lo sposta soltanto.'}}
+   ],
+   nome: [
+    {ok: {t: 'Fai clic con il tasto destro sul file «Documento1.txt».', id: 'f-doc1'},
+     vaga: {t: 'Cambia nome a quel file.', r: '«Quale file? E come si fa?»', p: 'Servono il file («Documento1.txt») e il comando: il tasto destro apre il menu con «Rinomina».'},
+     parola: {t: 'Fai clic con il tasto destro sulla cartella «Documento1».', r: '«Non c’è una cartella Documento1: c’è un file Documento1.txt.»', p: 'Documento1.txt ha l’estensione .txt: è un file, non una cartella.'}},
+    {ok: {t: 'Nel menu scegli «Rinomina», scrivi «vulcani» al posto di «Documento1» e lascia «.txt».', id: 'rinomina'},
+     vaga: {t: 'Dagli un nome giusto.', r: '«Quale nome? E dove lo scrivo?»', p: 'Nomina il comando («Rinomina») e il nome da scrivere.'},
+     parola: {t: 'Nel menu scegli «Rinomina» e scrivi «vulcani», cancellando anche «.txt».', r: '«Il computer avvisa: se cambi l’estensione il file potrebbe non aprirsi più. Mi fermo.»', p: 'L’estensione (.txt, .mp4, .png) dice al sistema operativo che tipo di file è e con quale programma aprirlo: quando cambi il nome, lasciala com’è.'}}
+   ]
+  }},
+
+ {id: 'chiavetta', t: 'La chiavetta che non compare', chi: 'Omar, 1ª A', ic: 'usb',
+  msg: '«Ho messo la chiavetta con la presentazione, ma sul desktop non compare niente!»',
+  idea: 'Periferiche: hardware e software',
+  parola: ['Periferica', 'Un dispositivo collegato al computer: chiavetta, stampante, cuffie, tastiera. È hardware. Il sistema operativo la riconosce e, se è una memoria, la mostra nell’Archivio con una lettera, per esempio (E:).'],
+  fatto: 'La presentazione sulla chiavetta è aperta.',
+  cause: {
+   porta: {n: 'Porta USB che non funziona', s: 'La lucina della chiavetta è spenta e in basso a destra non c’è l’icona della chiavetta: è un problema di hardware.'},
+   archivio: {n: 'Chiavetta cercata nel posto sbagliato', s: 'La chiavetta funziona (lucina accesa, icona in basso a destra) ma non va sul desktop: si apre dall’Archivio, colonna a sinistra, «OMAR (E:)».'},
+   nome: {n: 'Chiavetta con un altro nome', s: 'La chiavetta funziona e compare nell’Archivio, ma con il nome «SENZA NOME (E:)» invece di «OMAR».'}
+  },
+  scr(c, f) {
+    const usb = c !== 'porta' || f.has('porta2'), arc = f.has('tb-arc'), dentro = f.has('side-usb');
+    const nomeU = c === 'nome' ? 'SENZA NOME (E:)' : 'OMAR (E:)';
+    const s = {desk: [DOCUMENTI, CESTINO], win: [], app: [{id: 'tb-arc', n: 'Archivio', ic: 'archivio', att: arc, d: 'Nella barra delle applicazioni c’è il pulsante «Archivio».'}], tray: [], fis: []};
+    if (usb) s.tray.push({id: 'tray-usb', ic: 'usb', d: 'In basso a destra, nella barra delle applicazioni, c’è l’icona di una chiavetta.'});
+    s.tray.push(VOL, WIFI);
+    if (arc) s.win.push({id: 'w-arc', t: 'Archivio – ' + (dentro ? nomeU : 'Questo computer'), ic: 'archivio', x: 14, y: 6, w: 66, h: 76,
+      lato: [...LATO, ...(usb ? [{id: 'side-usb', k: 'voce', ic: 'usb', t: nomeU}] : [])],
+      righe: dentro ? [{k: 'percorso', t: nomeU}, {k: 'file', ic: 'pdf', t: 'energia-rinnovabile.pdf'}, {k: 'file', ic: 'immagine', t: 'pala-eolica.png'}]
+        : [{k: 'percorso', t: 'Questo computer'}, {k: 'voce', ic: 'disco', t: 'Disco locale (C:)'}, ...(usb ? [{k: 'voce', ic: 'usb', t: nomeU}] : [])]});
+    s.fis.push({id: 'fis-pc', k: 'pc', n: 'Il computer, visto da vicino', led: usb, porta: c === 'porta' && f.has('porta2') ? 2 : 1,
+      d: usb ? 'La chiavetta è infilata nella porta USB del computer: la sua lucina è accesa.' : 'La chiavetta è infilata nella porta USB davanti al computer: la sua lucina è spenta.',
+      parti: [{id: 'porta2', t: 'Porta USB sul retro'}]});
+    return s;
+  },
+  domande: [
+   {t: 'Guarda la chiavetta: la sua lucina è accesa?', r: {_: 'Sì, è accesa.', porta: 'No, è spenta.'}},
+   {t: 'Apri l’Archivio: nella colonna a sinistra, sotto «Immagini», c’è una voce con (E:)?', r: {porta: 'No, finisce con Immagini.', archivio: 'Sì: «OMAR (E:)».', nome: 'Sì: «SENZA NOME (E:)». Ma io cercavo OMAR…'}},
+   {t: 'In basso a destra, nella barra delle applicazioni, c’è l’icona di una chiavetta?', r: {_: 'Sì.', porta: 'No.'}},
+   {t: 'È nuova la chiavetta?', vaga: true, r: {_: 'Sì, me l’ha regalata la nonna.'}},
+   {t: 'L’hai messa dentro bene?', vaga: true, r: {_: 'Sì, è dentro!'}}
+  ],
+  passi: {
+   porta: [
+    {ok: {t: 'Togli la chiavetta e infilala nell’altra porta USB, quella sul retro del computer.', id: 'porta2'},
+     vaga: {t: 'Rimettila meglio.', r: '«Meglio come? È già dentro.»', p: 'Manca dove: un’altra porta USB, quella sul retro.'},
+     parola: {t: 'Chiudi e riapri il programma Archivio.', r: '«Fatto, ma la lucina della chiavetta è ancora spenta.»', p: 'Se la lucina è spenta la chiavetta non riceve corrente: è un problema di hardware (la porta). Un programma (software) non lo può risolvere.'}},
+    {ok: {t: 'Fai clic sul pulsante «Archivio» nella barra delle applicazioni.', id: 'tb-arc'},
+     vaga: {t: 'Apri quella cosa dei file.', r: '«Quale cosa?»', p: 'Nomina il programma («Archivio») e dove si trova il suo pulsante (barra delle applicazioni).'},
+     parola: {t: 'Fai doppio clic sulla chiavetta sul desktop.', r: '«Sul desktop la chiavetta non c’è: è proprio questo il problema!»', p: 'Nel sistema Girasole le periferiche non compaiono sul desktop: si aprono dall’Archivio.'}},
+    {ok: {t: 'Nella colonna a sinistra dell’Archivio fai clic su «OMAR (E:)»: è la chiavetta.', id: 'side-usb'},
+     vaga: {t: 'Clicca sulla chiavetta.', r: '«Su quella vera, di plastica?»', p: 'L’utente non sa se intendi l’oggetto o la sua voce sullo schermo: indica la voce nella colonna a sinistra dell’Archivio.'},
+     parola: {t: 'Nella colonna a sinistra fai clic sulla cartella «Download».', r: '«In Download non c’è la presentazione.»', p: 'Una chiavetta è una periferica: l’Archivio la mostra come un’unità a parte, con una lettera (E:), non dentro le cartelle del computer.'}}
+   ],
+   archivio: [
+    {ok: {t: 'Fai clic sul pulsante «Archivio» nella barra delle applicazioni.', id: 'tb-arc'},
+     vaga: {t: 'Apri quella cosa dei file.', r: '«Quale cosa?»', p: 'Nomina il programma («Archivio») e dove si trova il suo pulsante (barra delle applicazioni).'},
+     parola: {t: 'Fai clic sull’icona della chiavetta e trascinala nel Cestino.', r: '«Nel Cestino? Ma così la butto via!»', p: 'Il Cestino serve per eliminare: la chiavetta si apre dall’Archivio.'}},
+    {ok: {t: 'Nella colonna a sinistra dell’Archivio fai clic su «OMAR (E:)»: è la chiavetta.', id: 'side-usb'},
+     vaga: {t: 'Clicca sulla chiavetta.', r: '«Su quella vera, di plastica?»', p: 'L’utente non sa se intendi l’oggetto o la sua voce sullo schermo: indica la voce nella colonna a sinistra dell’Archivio.'},
+     parola: {t: 'Nella colonna a sinistra fai clic sulla cartella «Download».', r: '«In Download non c’è la presentazione.»', p: 'Una chiavetta è una periferica: l’Archivio la mostra come un’unità a parte, con una lettera (E:), non dentro le cartelle del computer.'}}
+   ],
+   nome: [
+    {ok: {t: 'Fai clic sul pulsante «Archivio» nella barra delle applicazioni.', id: 'tb-arc'},
+     vaga: {t: 'Apri quella cosa dei file.', r: '«Quale cosa?»', p: 'Nomina il programma («Archivio») e dove si trova il suo pulsante (barra delle applicazioni).'},
+     parola: {t: 'Fai clic sull’icona della chiavetta e trascinala nel Cestino.', r: '«Nel Cestino? Ma così la butto via!»', p: 'Il Cestino serve per eliminare: la chiavetta si apre dall’Archivio.'}},
+    {ok: {t: 'Nella colonna a sinistra fai clic su «SENZA NOME (E:)»: è la tua chiavetta, senza nome.', id: 'side-usb'},
+     vaga: {t: 'Clicca su quella strana.', r: '«Strana quale?»', p: 'Nomina la voce con il nome che si vede: «SENZA NOME (E:)».'},
+     parola: {t: 'Nella colonna a sinistra fai clic su «OMAR (E:)».', r: '«Non c’è OMAR: c’è SENZA NOME (E:).»', p: 'La chiavetta compare con il nome che ha davvero, non con quello che ti aspetti: la lettera (E:) dice che è una periferica.'}}
+   ]
+  }},
+
+ {id: 'navigatore', t: 'La pagina persa', chi: 'Giulia, 1ª B', ic: 'nav',
+  msg: '«Leggevo una pagina sui castelli per la ricerca e ho chiuso il Navigatore per sbaglio. Non so più come ci ero arrivata!»',
+  idea: 'Il Navigatore: cronologia, schede, finestra privata',
+  parola: ['Cronologia', 'L’elenco delle pagine visitate, con giorno e ora, che il Navigatore salva da solo. Si apre dal menu (i tre puntini ⋮). In una finestra privata non viene salvata.'],
+  fatto: 'La pagina sui castelli è di nuovo aperta.',
+  cause: {
+   cronologia: {n: 'Pagina da ritrovare nella cronologia', s: 'Finestra normale (chiara), nessun avviso: il Navigatore ha salvato la pagina nella cronologia (menu ⋮ › Cronologia).'},
+   privata: {n: 'Finestra privata', s: 'La finestra è scura, con una maschera e la scritta «Finestra privata»: la cronologia non viene salvata, la pagina si ritrova solo cercandola di nuovo.'},
+   ripristina: {n: 'Schede da ripristinare', s: 'In alto nel Navigatore c’è un avviso: «Vuoi riaprire le schede?» con il pulsante «Ripristina».'}
+  },
+  scr(c, f) {
+    const ok = f.has('ripr') || f.has('cr-cast') || f.has('nav-addr');
+    const righe = [];
+    if (c === 'ripristina' && !ok) righe.push({id: 'avviso-r', k: 'avviso', t: 'Hai chiuso 3 schede. Vuoi riaprirle?', d: 'In alto nel Navigatore c’è un avviso: «Hai chiuso 3 schede. Vuoi riaprirle?», con il pulsante «Ripristina».', btn: {id: 'ripr', t: 'Ripristina'}});
+    righe.push({id: 'nav-addr', k: 'indirizzo', t: ok ? 'storia-ragazzi.esempio/castelli-medioevo' : 'Cerca o scrivi un indirizzo'});
+    righe.push(ok ? {k: 'testo', t: 'Castelli del Medioevo · Il castello aveva mura alte, torri e un fossato…'} :
+      c === 'privata' ? {k: 'testo', t: 'Finestra privata. Le pagine che visiti qui non vengono salvate nella cronologia.'} : {k: 'testo', t: 'Nuova scheda'});
+    const s = {desk: [{id: 'd-nav', ic: 'nav', n: 'Navigatore', d: 'Sul desktop c’è l’icona del Navigatore.'}, CESTINO], app: [{id: 'tb-nav', n: 'Navigatore', ic: 'nav', att: true}], tray: [VOL, WIFI], fis: [],
+      win: [{id: 'w-nav', t: ok ? 'Navigatore – Castelli del Medioevo' : c === 'privata' ? 'Navigatore – Finestra privata' : 'Navigatore – Nuova scheda', ic: c === 'privata' && !ok ? 'maschera' : 'nav', scuro: c === 'privata',
+        x: 16, y: 4, w: 72, h: 80, menuBtn: 'nav-menu',
+        d: c === 'privata' ? 'La finestra del Navigatore è scura, con l’icona di una maschera e la scritta «Finestra privata».' : 'La finestra del Navigatore è chiara, con una scheda: «Nuova scheda».',
+        righe}]};
+    if (f.has('nav-menu') && !f.has('m-cron')) s.pop = [{id: 'p-menu', t: 'Menu ⋮', x: 62, y: 14, w: 30, righe: [{k: 'voce', t: 'Nuova scheda'}, {k: 'voce', t: 'Nuova finestra privata'}, {k: 'voce', t: 'Preferiti'}, {id: 'm-cron', k: 'voce', t: 'Cronologia'}]}];
+    if (f.has('m-cron') && !f.has('cr-cast')) s.pop = [{id: 'p-cron', t: 'Cronologia', x: 46, y: 14, w: 46, righe: [{k: 'testo', t: 'Oggi'}, {id: 'cr-cast', k: 'voce', ic: 'nav', t: '10:15 · Castelli del Medioevo'}, {k: 'voce', ic: 'nav', t: '10:02 · Dizionario online'}, {k: 'testo', t: 'Ieri'}, {k: 'voce', ic: 'nav', t: '17:40 · Meteo'}]}];
+    return s;
+  },
+  domande: [
+   {t: 'Il Navigatore è scuro, con l’icona di una maschera e la scritta «Finestra privata»?', r: {_: 'No, è chiaro.', privata: 'Sì! Lo apro sempre così.'}},
+   {t: 'In alto nel Navigatore c’è un avviso con un pulsante «Ripristina»?', r: {_: 'No.', ripristina: 'Sì: «Hai chiuso 3 schede. Vuoi riaprirle?»'}},
+   {t: 'Apri il menu ⋮ e poi «Cronologia»: c’è la pagina sui castelli?', r: {_: 'Sì: «Castelli del Medioevo», oggi alle 10:15.', privata: 'No, ci sono solo pagine di ieri.'}},
+   {t: 'Ti ricordi l’indirizzo della pagina?', vaga: true, r: {_: 'No… era lunghissimo.'}},
+   {t: 'Era una bella pagina?', vaga: true, r: {_: 'Sì, c’erano tante figure!'}}
+  ],
+  passi: {
+   cronologia: [
+    {ok: {t: 'Nel Navigatore fai clic sul menu: i tre puntini ⋮ in alto a destra.', id: 'nav-menu'},
+     vaga: {t: 'Apri il menu.', r: '«Quale menu? C’è anche il menu Girasole, in basso.»', p: 'Ci sono più menu: di’ di quale programma (il Navigatore) e dove (i tre puntini, in alto a destra).'},
+     parola: {t: 'Fai doppio clic sul Cestino: le pagine chiuse finiscono lì.', r: '«Il Cestino è vuoto.»', p: 'Nel Cestino finiscono i file eliminati, non le pagine web. Le pagine visitate sono nella cronologia del Navigatore.'}},
+    {ok: {t: 'Nel menu scegli «Cronologia».', id: 'm-cron'},
+     vaga: {t: 'Scegli la voce giusta.', r: '«Quale delle quattro?»', p: 'Nomina la voce del menu: «Cronologia».'},
+     parola: {t: 'Nel menu scegli «Preferiti».', r: '«Nei Preferiti ci sono solo il meteo e il dizionario.»', p: 'I preferiti sono le pagine che hai salvato tu; la cronologia è l’elenco automatico delle pagine visitate, con l’ora.'}},
+    {ok: {t: 'Nella Cronologia fai clic su «Castelli del Medioevo», di oggi alle 10:15.', id: 'cr-cast'},
+     vaga: {t: 'Clicca su quella di prima.', r: '«Ce ne sono tante, di prima!»', p: 'Nomina la pagina e l’ora: nella cronologia è l’ora che le distingue.'},
+     parola: {t: 'Nella Cronologia fai doppio clic sul file «castelli.txt».', r: '«Qui non ci sono file: ci sono pagine con l’ora.»', p: 'La cronologia contiene pagine web (indirizzi), non file salvati nel computer.'}}
+   ],
+   privata: [
+    {ok: {t: 'Fai clic nella barra degli indirizzi, in alto nel Navigatore, e scrivi di nuovo «castelli del Medioevo».', id: 'nav-addr'},
+     vaga: {t: 'Cercala di nuovo.', r: '«Dove la cerco?»', p: 'Manca dove scrivere: la barra degli indirizzi, in alto nella finestra del Navigatore.'},
+     parola: {t: 'Apri il menu ⋮ e cerca la pagina nella Cronologia.', r: '«Nella cronologia non c’è: ci sono solo pagine di ieri.»', p: 'In una finestra privata il Navigatore non salva la cronologia: la pagina si ritrova solo cercandola di nuovo.'}}
+   ],
+   ripristina: [
+    {ok: {t: 'Nell’avviso in alto fai clic sul pulsante «Ripristina».', id: 'ripr'},
+     vaga: {t: 'Premi sì.', r: '«Non c’è un pulsante Sì: c’è Ripristina, e una X.»', p: 'Usa il nome scritto sul pulsante: «Ripristina».'},
+     parola: {t: 'Nell’avviso in alto fai clic sulla X per chiuderlo.', r: '«L’avviso è sparito… e le schede?»', p: 'La X chiude l’avviso senza fare niente; «Ripristina» riapre le schede chiuse.'}}
+   ]
+  }},
+
+ {id: 'stampante', t: 'La stampante ferma', chi: 'Elia, 1ª C', ic: 'stampante',
+  msg: '«Ho premuto Stampa per la mappa concettuale, ma dalla stampante del laboratorio non esce niente.»',
+  idea: 'Stampante e coda di stampa: periferica e programma',
+  parola: ['Coda di stampa', 'L’elenco dei documenti in attesa di essere stampati. Ogni volta che premi Stampa ne aggiungi uno: se la stampante è ferma, si accumulano.'],
+  fatto: 'La mappa concettuale esce dalla stampante del laboratorio.',
+  cause: {
+   carta: {n: 'Carta finita', s: 'Stampante accesa con una luce arancione che lampeggia; il cassetto della carta è vuoto; in basso a destra la stampante ha un «!».'},
+   spenta: {n: 'Stampante spenta', s: 'Tutte le luci della stampante sono spente; in basso a destra la stampante ha un «!» (non in linea).'},
+   altra: {n: 'Stampa mandata a un’altra stampante', s: 'Stampante accesa e pronta (luce verde), nessun «!»: la stampa è andata alla stampante scelta l’ultima volta.'}
+  },
+  scr(c, f) {
+    const on = c !== 'spenta' || f.has('stamp-on'), carta = c !== 'carta' || f.has('cassetto');
+    const fatto = (c === 'carta' && f.has('stamp-ok')) || (c === 'spenta' && f.has('stamp-on')) || (c === 'altra' && f.has('sel-stamp'));
+    const s = {desk: [DOCUMENTI, CESTINO], app: [{id: 'tb-scr', n: 'Scrittore', ic: 'scrittore', att: true}], tray: [], fis: [],
+      win: [{id: 'w-scr', t: 'Scrittore – mappa.txt', ic: 'scrittore', x: 16, y: 4, w: 62, h: 78, d: 'C’è la finestra «Scrittore – mappa.txt», con la mappa concettuale.',
+        righe: [{id: 'scr-file', k: 'menu', t: 'File', d: 'In alto nella finestra dello Scrittore c’è il menu «File».'}, {k: 'testo', t: 'L’acqua → stati: solido, liquido, gassoso → ciclo dell’acqua → evaporazione, condensazione, precipitazioni.'}]}]};
+    if (c !== 'altra' && !fatto) s.tray.push({id: 'tray-print', ic: 'stampx', d: 'In basso a destra c’è l’icona di una stampante con un punto esclamativo.'});
+    s.tray.push(VOL, WIFI);
+    if (f.has('scr-file') && !f.has('m-stampa')) s.pop = [{id: 'p-file', t: 'Menu File', x: 17, y: 16, w: 30, righe: [{k: 'voce', t: 'Nuovo'}, {k: 'voce', t: 'Apri…'}, {k: 'voce', t: 'Salva'}, {id: 'm-stampa', k: 'voce', t: 'Stampa…'}]}];
+    if (f.has('m-stampa')) s.pop = [{id: 'p-stampa', t: 'Stampa', x: 34, y: 18, w: 46, righe: [
+      {id: 'sel-stamp', k: 'scelta', t: 'Stampante', v: c === 'altra' && !f.has('sel-stamp') ? 'Stampante Aula 2' : 'Stampante Laboratorio'}, {k: 'scelta', t: 'Copie', v: '1'}, {k: 'puls', t: 'Stampa'}]}];
+    const stato = !on ? 'spenta' : !carta ? 'arancione' : 'verde';
+    s.fis.push({id: 'fis-st', k: 'stampante', n: 'Stampante Laboratorio', stato, esce: fatto, vuoto: !carta,
+      d: stato === 'spenta' ? 'Accanto al computer c’è la stampante del laboratorio: tutte le sue luci sono spente.' : stato === 'arancione' ? 'Accanto al computer c’è la stampante del laboratorio: una lucina arancione lampeggia.' : 'Accanto al computer c’è la stampante del laboratorio: è accesa, con la luce verde fissa.',
+      parti: [{id: 'stamp-on', t: 'Pulsante ⏻ (accensione)'}, {id: 'stamp-ok', t: 'Pulsante OK'}, {id: 'cassetto', t: 'Cassetto della carta', d: c === 'carta' ? 'Il cassetto della carta della stampante è vuoto.' : 'Nel cassetto della carta della stampante ci sono dei fogli.'}]});
+    return s;
+  },
+  domande: [
+   {t: 'Guarda la stampante: che luci ha?', r: {spenta: 'Sono tutte spente.', carta: 'Lampeggia una luce arancione.', altra: 'C’è una luce verde fissa.'}},
+   {t: 'In basso a destra c’è l’icona di una stampante con un punto esclamativo?', r: {_: 'Sì.', altra: 'No, non c’è.'}},
+   {t: 'Apri File › Stampa…: alla voce «Stampante» che nome c’è?', r: {_: '«Stampante Laboratorio».', altra: '«Stampante Aula 2». Ah, ieri ero in Aula 2…'}},
+   {t: 'Hai premuto Stampa?', vaga: true, r: {_: 'Sì, tre volte!'}},
+   {t: 'La stampante è rotta?', vaga: true, r: {_: 'Non lo so: sono io che lo chiedo a te!'}}
+  ],
+  passi: {
+   carta: [
+    {ok: {t: 'Apri il cassetto della carta della stampante e metti dei fogli.', id: 'cassetto'},
+     vaga: {t: 'Dalle da mangiare.', r: '«Da mangiare? Alla stampante?»', p: 'Le battute confondono: nomina la parte (il cassetto della carta) e che cosa fare (mettere i fogli).'},
+     parola: {t: 'Cambia la cartuccia dell’inchiostro.', r: '«Non ho cartucce, e la luce arancione lampeggia ancora.»', p: 'La cartuccia contiene l’inchiostro, il cassetto contiene i fogli: sono due parti diverse della stampante (hardware).'}},
+    {ok: {t: 'Premi il pulsante «OK» sulla stampante per far ripartire la stampa.', id: 'stamp-ok'},
+     vaga: {t: 'Fai ripartire tutto.', r: '«Tutto? Spengo il computer?»', p: 'Nomina il pulsante («OK») e dove si trova (sulla stampante).'},
+     parola: {t: 'Nello Scrittore premi Stampa altre tre volte.', r: '«Ma così escono tre copie in più!»', p: 'Ogni Stampa aggiunge un documento alla coda di stampa: una stampa ferma si fa ripartire dalla stampante, non ripetendo il comando.'}}
+   ],
+   spenta: [
+    {ok: {t: 'Premi il pulsante di accensione della stampante, quello con il simbolo ⏻.', id: 'stamp-on'},
+     vaga: {t: 'Accendila.', r: '«Accendo cosa? Il computer è acceso.»', p: 'Manca su che cosa: la stampante, con il suo pulsante ⏻.'},
+     parola: {t: 'Riavvia il computer dal menu Girasole.', r: '«Il computer si è riavviato, ma la stampante ha ancora le luci spente.»', p: 'La stampante è una periferica con la sua accensione: riavviare il computer non la accende.'}}
+   ],
+   altra: [
+    {ok: {t: 'Nella finestra dello Scrittore fai clic sul menu «File», in alto.', id: 'scr-file'},
+     vaga: {t: 'Vai nel menu.', r: '«In quale menu?»', p: 'Ci sono più menu: nomina quello giusto («File») e dove (in alto nella finestra dello Scrittore).'},
+     parola: {t: 'Sul desktop fai doppio clic sulla cartella «File».', r: '«Sul desktop non c’è una cartella File.»', p: '«File» qui è il nome di un menu, in alto nella finestra del programma: contiene i comandi Apri, Salva, Stampa.'}},
+    {ok: {t: 'Nel menu File scegli «Stampa…».', id: 'm-stampa'},
+     vaga: {t: 'Fai la cosa per stampare.', r: '«Quale cosa?»', p: 'Nomina la voce del menu: «Stampa…».'},
+     parola: {t: 'Nel menu File scegli «Salva».', r: '«Ho salvato, ma non stampa niente.»', p: 'Salvare scrive il file nella memoria; stampare lo manda alla stampante.'}},
+    {ok: {t: 'Nella finestra Stampa, alla voce «Stampante», scegli «Stampante Laboratorio» e premi Stampa.', id: 'sel-stamp'},
+     vaga: {t: 'Scegli quella giusta.', r: '«Quella giusta quale? Ce ne sono due.»', p: 'Nomina la voce («Stampante») e il valore da scegliere («Stampante Laboratorio»).'},
+     parola: {t: 'Nella finestra Stampa, alla voce «Copie», scrivi 2.', r: '«Ora la mappa esce due volte… in Aula 2!»', p: 'Il problema era la stampante scelta, non il numero di copie: leggi la voce «Stampante».'}}
+   ]
+  }},
+
+ {id: 'wifi', t: 'Il Wi-Fi che non si collega', chi: 'Noemi, 1ª A', ic: 'wifi',
+  msg: '«Devo consegnare il compito online, ma il computer non va su Internet!»',
+  idea: 'Rete e impostazioni: modalità aereo, password, rete giusta',
+  parola: ['Password', 'La parola segreta che apre una rete o un account. Distingue maiuscole e minuscole: con il BLOC MAIUSC acceso ogni lettera diventa maiuscola e la password risulta sbagliata.'],
+  fatto: 'Il computer è collegato a «Scuola-Studenti» e va su Internet.',
+  cause: {
+   aereo: {n: 'Modalità aereo attiva', s: 'In basso a destra, al posto del Wi-Fi, c’è un aereo: tutte le connessioni senza fili sono spente.'},
+   password: {n: 'Password sbagliata', s: 'Wi-Fi grigio, senza tacche; avviso «password errata». Spesso è acceso il BLOC MAIUSC: le password distinguono maiuscole e minuscole.'},
+   rete: {n: 'Collegato alla rete sbagliata', s: 'Wi-Fi con tutte le tacche ma con un «!»: il computer è collegato a una rete che non porta a Internet (la rete della stampante).'}
+  },
+  scr(c, f) {
+    const aereo = c === 'aereo' && !f.has('aereo'), caps = c === 'password' && !f.has('capslock');
+    const fatto = f.has('r-scuola') || (c === 'aereo' && f.has('aereo'));
+    const ic = fatto ? 'wifi' : aereo ? 'aereo' : c === 'password' ? 'wifino' : c === 'rete' ? 'wifix' : 'wifi';
+    const d = {aereo: 'In basso a destra, al posto del Wi-Fi, c’è l’icona di un aereo.', password: 'In basso a destra l’icona del Wi-Fi è grigia, senza tacche.', rete: 'In basso a destra l’icona del Wi-Fi ha tutte le tacche, con un piccolo punto esclamativo.'}[c];
+    const s = {desk: [DOCUMENTI, CESTINO], app: [{id: 'tb-nav', n: 'Navigatore', ic: 'nav', att: true}], tray: [VOL, {id: 'tray-rete', ic, d}], fis: [],
+      win: [{id: 'w-nav', t: 'Navigatore – ' + (fatto ? 'Registro di classe' : 'Nessuna connessione'), ic: 'nav', x: 14, y: 4, w: 66, h: 70,
+        d: 'Nella finestra del Navigatore c’è scritto: «Nessuna connessione a Internet».',
+        righe: [{k: 'indirizzo', t: 'registro.scuola.esempio/compiti'}, {k: 'testo', t: fatto ? 'Compiti di tecnologia · Consegna il file entro le 14:00.' : 'Nessuna connessione a Internet. Controlla la rete.'}]}]};
+    if (!fatto && c !== 'aereo' && !f.has('tray-rete')) s.pop = [{id: 'p-avv', t: 'Avviso', x: 58, y: 66, w: 40, d: c === 'password' ? 'In basso a destra c’è un avviso: «Impossibile collegarsi a Scuola-Studenti».' : 'In basso a destra c’è un avviso: «Stampante-Setup: nessuna connessione a Internet».',
+      righe: [{k: 'testo', t: c === 'password' ? 'Impossibile collegarsi a Scuola-Studenti.' : 'Stampante-Setup: nessuna connessione a Internet.'}]}];
+    if (f.has('tray-rete') && !fatto) s.pop = [{id: 'p-rete', t: 'Rete', x: 56, y: 26, w: 42, righe: aereo ? [{id: 'aereo', k: 'interr', t: 'Modalità aereo', v: 'attiva', on: true}] : [
+      {k: 'interr', t: 'Modalità aereo', v: 'disattivata', on: false},
+      {id: 'r-scuola', k: 'voce', ic: 'wifi', t: 'Scuola-Studenti' + (c === 'password' ? ' · password errata' : '')},
+      {k: 'voce', ic: 'wifi', t: 'Stampante-Setup' + (c === 'rete' ? ' · collegato, senza Internet' : '')},
+      {k: 'voce', ic: 'wifino', t: 'Biblioteca-Ospiti · segnale debole'}]}];
+    s.fis.push({id: 'fis-tast', k: 'tastiera', n: 'Tastiera', caps, d: caps ? 'Sulla tastiera è accesa la lucina del BLOC MAIUSC.' : 'Sulla tastiera non c’è nessuna lucina accesa.', parti: [{id: 'capslock', t: 'Tasto BLOC MAIUSC'}]});
+    return s;
+  },
+  domande: [
+   {t: 'In basso a destra, nella barra delle applicazioni, com’è l’icona della rete?', r: {aereo: 'Non c’è il Wi-Fi: c’è un aereo.', password: 'È il Wi-Fi, grigio, senza tacche.', rete: 'È il Wi-Fi con tutte le tacche e un punto esclamativo.'}},
+   {t: 'Sulla tastiera, la lucina del BLOC MAIUSC è accesa?', r: {_: 'No.', password: 'Sì, è accesa.'}},
+   {t: 'Fai clic sull’icona della rete: a quale rete sei collegato?', r: {aereo: 'A nessuna: c’è scritto «Modalità aereo: attiva».', password: 'A nessuna: Scuola-Studenti dice «password errata».', rete: 'A «Stampante-Setup».'}},
+   {t: 'Internet va?', vaga: true, r: {_: 'No, se no non chiamavo!'}},
+   {t: 'Hai provato a spegnere e riaccendere?', vaga: true, r: {_: 'Sì, ma è uguale.'}}
+  ],
+  passi: {
+   aereo: [
+    {ok: {t: 'Fai clic sull’icona dell’aereo, in basso a destra nella barra delle applicazioni.', id: 'tray-rete'},
+     vaga: {t: 'Clicca in basso.', r: '«In basso ci sono tante icone.»', p: 'Nomina l’icona (l’aereo) e il punto preciso (barra delle applicazioni, in basso a destra).'},
+     parola: {t: 'Fai clic sull’icona del Wi-Fi, in basso a destra.', r: '«Non c’è l’icona del Wi-Fi: c’è un aereo.»', p: 'In modalità aereo il sistema spegne le connessioni senza fili e al posto del Wi-Fi mostra un aereo: descrivi l’icona che l’utente vede davvero.'}},
+    {ok: {t: 'Nel riquadro fai clic su «Modalità aereo» per disattivarla.', id: 'aereo'},
+     vaga: {t: 'Spegni quella cosa.', r: '«Quale cosa? Il computer?»', p: 'Nomina l’impostazione da cambiare: «Modalità aereo».'},
+     parola: {t: 'Nel riquadro scegli la rete «Scuola-Studenti».', r: '«Non si vede nessuna rete: c’è solo Modalità aereo: attiva.»', p: 'Finché la modalità aereo è attiva le reti non compaiono: prima la si disattiva.'}}
+   ],
+   password: [
+    {ok: {t: 'Premi il tasto BLOC MAIUSC sulla tastiera, così la sua lucina si spegne.', id: 'capslock'},
+     vaga: {t: 'Sistema la tastiera.', r: '«La tastiera funziona, scrive!»', p: 'Nomina il tasto (BLOC MAIUSC) e il segno da controllare (la lucina).'},
+     parola: {t: 'Premi il tasto INVIO due volte.', r: '«La lucina del BLOC MAIUSC è ancora accesa.»', p: 'Con BLOC MAIUSC acceso ogni lettera diventa maiuscola e la password risulta sbagliata: le password distinguono maiuscole e minuscole.'}},
+    {ok: {t: 'Fai clic sull’icona del Wi-Fi, in basso a destra nella barra delle applicazioni.', id: 'tray-rete'},
+     vaga: {t: 'Vai sulla rete.', r: '«Vado dove?»', p: 'Nomina l’icona (Wi-Fi) e dove si trova (in basso a destra).'},
+     parola: {t: 'Fai clic sull’icona dell’aereo, in basso a destra.', r: '«Non c’è nessun aereo: c’è il Wi-Fi grigio.»', p: 'L’aereo compare solo in modalità aereo. Qui l’icona è il Wi-Fi: chiamala con il suo nome.'}},
+    {ok: {t: 'Nell’elenco delle reti scegli «Scuola-Studenti» e scrivi di nuovo la password.', id: 'r-scuola'},
+     vaga: {t: 'Collegati.', r: '«A quale rete? Ce ne sono tre.»', p: 'Nomina la rete giusta: «Scuola-Studenti».'},
+     parola: {t: 'Nell’elenco delle reti scegli «Biblioteca-Ospiti».', r: '«Si collega ma va pianissimo, e poi si stacca.»', p: 'La rete giusta è quella della scuola: una rete con il segnale debole è lontana.'}}
+   ],
+   rete: [
+    {ok: {t: 'Fai clic sull’icona del Wi-Fi, in basso a destra nella barra delle applicazioni.', id: 'tray-rete'},
+     vaga: {t: 'Vai sulla rete.', r: '«Vado dove?»', p: 'Nomina l’icona (Wi-Fi) e dove si trova (in basso a destra).'},
+     parola: {t: 'Apri la cartella «Reti» nei Documenti.', r: '«Nei Documenti non c’è nessuna cartella Reti.»', p: 'Le reti non sono cartelle: si scelgono dall’icona del Wi-Fi o dalle Impostazioni.'}},
+    {ok: {t: 'Nell’elenco delle reti scegli «Scuola-Studenti».', id: 'r-scuola'},
+     vaga: {t: 'Prendi quella buona.', r: '«Quale è quella buona?»', p: 'Nomina la rete giusta: «Scuola-Studenti».'},
+     parola: {t: 'Nell’elenco scegli di nuovo «Stampante-Setup».', r: '«Sono già collegato lì, e Internet non c’è.»', p: '«Stampante-Setup» è la rete della stampante: collega il computer solo alla stampante, non a Internet.'}}
+   ]
+  }}
+];
+
+/* Aiuto che si ritira: due gradini per tipo di errore. Suggerisce il concetto, mai la soluzione. */
+const AIUTI = {
+  descr: ['Descrivi le cose che cambiano a seconda del guasto: icone nella barra delle applicazioni, finestre, cursori, lucine degli oggetti sulla scrivania. L’ora e il Cestino non aiutano il tecnico.',
+    'Ripensa ai «segni» del manuale del tecnico nella chiamata appena finita: sono proprio le cose da descrivere. Cerca sullo schermo l’icona, la finestra o la lucina che cambia.'],
+  causa: ['Prima di scegliere, controlla che ogni frase dell’utente vada d’accordo con la causa, e che ogni altra causa abbia almeno un segno che non torna.',
+    'Se due cause vanno ancora bene, fai la domanda che le separa: quella che parla di un segno di una sola delle due.'],
+  istr: ['Un’istruzione precisa dice che cosa fare (clic, doppio clic, tasto destro), su che cosa (icona, cartella, file, pulsante, voce di menu) e dove (barra delle applicazioni, barra del titolo, colonna a sinistra).',
+    'Controlla la parola: una cartella non ha estensione, un file sì (.txt, .pdf); «Riduci a icona» non è «Ingrandisci»; un programma è un pulsante nella barra delle applicazioni, non una cartella sul desktop.'],
+  clic: ['Rileggi l’istruzione: dove dice di guardare? In basso (barra delle applicazioni), in alto nella finestra (barra del titolo, menu), a sinistra (colonna dell’Archivio) o sulla scrivania (stampante, chiavetta, tastiera)?',
+    'L’elemento giusto ha il nome scritto nell’istruzione, tra « ». Cercalo proprio con quel nome.']
+};
+
+/* Primo minuto guidato (chiamata 1): un testo per fase. */
+const GUIDA = {
+  descrivi: '<b>Passo 1 · sei l’utente.</b> Tu vedi lo schermo, il tecnico no. Tocca fino a <b>2 cose</b> che secondo te c’entrano con il problema: diventano frasi per il tecnico. L’ora serve? E l’icona dell’altoparlante?',
+  diagnosi: '<b>Passo 2 · ora sei il tecnico.</b> Non vedi lo schermo: hai solo le frasi dell’utente e il manuale. Confronta le frasi con i <b>segni</b> di ogni causa. Se resta il dubbio, fai una domanda (costa 1 battuta). Quando resta una sola causa, premi «È questa».',
+  istruisci: '<b>Passo 3 · dai l’istruzione.</b> Deve dire <b>che cosa fare</b>, <b>su che cosa</b> e <b>dove</b>, con la parola giusta. Una frase vaga fa perdere una battuta.',
+  esegui: '<b>Passo 4 · di nuovo utente.</b> Fai sullo schermo esattamente quello che dice l’istruzione del tecnico.'
+};
+
+/* ---------------- regole (funzioni pure: pagina, test e bilanciamento) ---------------- */
+const CH = {}; for (const c of CHIAMATE) CH[c.id] = c;
+const causeDi = ch => Object.keys(ch.cause);
+const setDi = arr => ({has: x => arr.includes(x)});
+const risposta = (q, c) => (c in q.r ? q.r[c] : q.r._);
+
+/** Tutti gli elementi descrivibili dello schermo (id → frase) per la causa c, prima di ogni intervento. */
+function descrivibili(ch, c) {
+  const s = ch.scr(c, setDi([])), out = {};
+  const add = e => { if (e && e.id && e.d) out[e.id] = e.d; };
+  (s.desk || []).forEach(add); (s.app || []).forEach(add); (s.tray || []).forEach(add); add(ORA);
+  for (const w of [...(s.win || []), ...(s.pop || [])]) { add(w); (w.righe || []).forEach(add); (w.lato || []).forEach(add); add(w.piede); }
+  for (const o of s.fis || []) { add(o); (o.parti || []).forEach(add); }
+  return out;
+}
+/** Cause compatibili con le descrizioni (id), le domande fatte (indici) e le cause già provate senza successo. */
+function compatibili(ch, vera, descr, dom, provate) {
+  const dv = descrivibili(ch, vera);
+  return causeDi(ch).filter(c => {
+    if ((provate || []).includes(c)) return false;
+    const dc = descrivibili(ch, c);
+    for (const id of descr || []) if (dc[id] !== dv[id]) return false;
+    for (const qi of dom || []) if (risposta(ch.domande[qi], c) !== risposta(ch.domande[qi], vera)) return false;
+    return true;
+  });
+}
+/** Una descrizione è utile se, da sola, esclude almeno una causa. */
+const descrUtile = (ch, vera, id) => compatibili(ch, vera, [id], [], []).length < causeDi(ch).length;
+/** Numero minimo di domande che, insieme alle descrizioni fatte, lasciano una sola causa (con il senno di poi). */
+function minDomande(ch, vera, descr) {
+  const n = ch.domande.length;
+  let best = Infinity;
+  for (let m = 0; m < (1 << n); m++) {
+    const dom = []; for (let i = 0; i < n; i++) if (m & (1 << i)) dom.push(i);
+    if (dom.length < best && compatibili(ch, vera, descr, dom, []).length === 1) best = dom.length;
+  }
+  return best;
+}
+/** Esito di una chiamata a partire da quello che è successo. */
+function esitoChiamata(ch, vera, r) {
+  // r: {descr, domPrimaScelta, primaScelta, risolta, battute, imprecise}
+  const comp = compatibili(ch, vera, r.descr, r.domPrimaScelta, []);
+  const dimostrata = r.primaScelta === vera && comp.length === 1;
+  const extra = r.domPrimaScelta.length - minDomande(ch, vera, r.descr);
+  return {utile: r.descr.some(id => descrUtile(ch, vera, id)), dimostrata, mirata: dimostrata && extra <= CFG.stelle.margine, extra, comp};
+}
+/** Stelle della partita da un elenco di esiti delle chiamate. */
+function stelle(es) {
+  const utili = es.filter(e => e.utile).length, mirate = es.filter(e => e.mirata).length, imp = es.reduce((a, e) => a + e.imprecise, 0), risolte = es.filter(e => e.risolta).length;
+  const ob = [utili >= CFG.stelle.descrizioni, mirate >= CFG.stelle.mirate, imp <= CFG.stelle.imprecise];
+  return {ob, n: ob.filter(Boolean).length, utili, mirate, imp, risolte};
+}
+
+if (typeof module !== 'undefined') module.exports = {CFG, CHIAMATE, CH, AIUTI, GUIDA, ORA, causeDi, setDi, risposta, descrivibili, compatibili, descrUtile, minDomande, esitoChiamata, stelle};
+
+</script>
+<script>
+{
+const SAVE='help-desk-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LETT='ABC';
+
+/* ---------- icone del sistema Girasole ---------- */
+const S24=(b,vb='0 0 24 24')=>`<svg viewBox="${vb}" aria-hidden="true">${b}</svg>`;
+const ICO={
+ cartella:S24('<path d="M2 6a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#f2b632" stroke="#a8730c" stroke-width="1.2"/><path d="M2 9h20" stroke="#d99a1a" stroke-width="1.2"/>'),
+ testo:S24('<path d="M5 2h10l4 4v16H5z" fill="#fff" stroke="#5b33c4" stroke-width="1.4"/><path d="M15 2v4h4" fill="none" stroke="#5b33c4" stroke-width="1.4"/><path d="M8 11h8M8 14h8M8 17h5" stroke="#5b33c4" stroke-width="1.4"/>'),
+ pdf:S24('<path d="M5 2h10l4 4v16H5z" fill="#fff" stroke="#c0322a" stroke-width="1.4"/><rect x="7" y="12" width="10" height="5" rx="1" fill="#c0322a"/>'),
+ immagine:S24('<rect x="3" y="4" width="18" height="16" rx="2" fill="#dff1ff" stroke="#2d62a8" stroke-width="1.4"/><path d="M5 18l5-6 4 4 2-2 3 4z" fill="#2c7a36"/><circle cx="16" cy="8" r="2" fill="#f2b632"/>'),
+ cestino:S24('<path d="M6 7h12l-1.2 14H7.2z" fill="#e8e4f5" stroke="#4b4566" stroke-width="1.4"/><path d="M4 7h16M9 4h6" stroke="#4b4566" stroke-width="1.6" stroke-linecap="round"/><path d="M10 11v7M14 11v7" stroke="#4b4566" stroke-width="1.2"/>'),
+ desktop:S24('<rect x="3" y="4" width="18" height="12" rx="1.5" fill="#ffd76b" stroke="#4b4566" stroke-width="1.4"/><path d="M9 20h6M12 16v4" stroke="#4b4566" stroke-width="1.6"/>'),
+ giu:S24('<circle cx="12" cy="12" r="9" fill="#dff7ef" stroke="#137a5f" stroke-width="1.4"/><path d="M12 7v9M8 12l4 4 4-4" fill="none" stroke="#137a5f" stroke-width="1.8" stroke-linecap="round"/>'),
+ disco:S24('<rect x="3" y="7" width="18" height="10" rx="2" fill="#e8e4f5" stroke="#4b4566" stroke-width="1.4"/><circle cx="17" cy="12" r="1.4" fill="#137a5f"/>'),
+ usb:S24('<rect x="7" y="9" width="10" height="13" rx="2" fill="#5b33c4"/><rect x="9" y="3" width="6" height="6" fill="#c9c1e6" stroke="#4b4566" stroke-width="1"/><path d="M11 5h.01M13 5h.01" stroke="#4b4566" stroke-width="1.4"/>'),
+ archivio:S24('<rect x="3" y="3" width="18" height="18" rx="3" fill="#f2b632" stroke="#a8730c" stroke-width="1.2"/><rect x="6" y="7" width="12" height="4" rx="1" fill="#fff"/><rect x="6" y="13" width="12" height="4" rx="1" fill="#fff"/><path d="M11 9h2M11 15h2" stroke="#a8730c" stroke-width="1.4"/>'),
+ scrittore:S24('<rect x="3" y="3" width="18" height="18" rx="3" fill="#5b33c4"/><path d="M7 17l2-5 6-6 3 3-6 6z" fill="#fff"/><path d="M7 17l3-1" stroke="#fff" stroke-width="1.4"/>'),
+ lettore:S24('<rect x="3" y="3" width="18" height="18" rx="3" fill="#137a5f"/><path d="M10 8v8l6-4z" fill="#fff"/>'),
+ nav:S24('<circle cx="12" cy="12" r="9" fill="#2d62a8"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="#fff" stroke-width="1.3"/>'),
+ maschera:S24('<circle cx="12" cy="12" r="9" fill="#1a1630" stroke="#b8a1ff" stroke-width="1.2"/><path d="M5 11c2-2 5-2 7 0 2-2 5-2 7 0-1 3-4 4-7 2-3 2-6 1-7-2z" fill="#b8a1ff"/>'),
+ vol:S24('<path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'),
+ volx:S24('<path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6" stroke="#ff7a7a" stroke-width="2.4" stroke-linecap="round"/>'),
+ cuffie:S24('<path d="M4 15v-3a8 8 0 0 1 16 0v3" fill="none" stroke="#fff" stroke-width="2"/><rect x="3" y="14" width="5" height="7" rx="2" fill="#7ee8cc"/><rect x="16" y="14" width="5" height="7" rx="2" fill="#7ee8cc"/>'),
+ wifi:S24('<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="#fff"/>'),
+ wifino:S24('<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0" fill="none" stroke="#8d86a8" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="#8d86a8"/>'),
+ wifix:S24('<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19" r="1.6" fill="#fff"/><circle cx="19" cy="18" r="4.2" fill="#ffbf3c"/><path d="M19 15.8v2.6M19 20.2v.1" stroke="#1f1b2b" stroke-width="1.7" stroke-linecap="round"/>'),
+ aereo:S24('<path d="M12 2c1 0 1.6 1 1.6 2.2V9l7.4 4.4v2L13.6 13v4.6l2.4 1.8V21L12 20l-4 1v-1.6l2.4-1.8V13L3 15.4v-2L10.4 9V4.2C10.4 3 11 2 12 2z" fill="#fff"/>'),
+ stampante:S24('<rect x="6" y="3" width="12" height="6" fill="#fff" stroke="#fff" stroke-width="1"/><rect x="3" y="9" width="18" height="8" rx="2" fill="#fff"/><rect x="7" y="14" width="10" height="7" fill="#c9c1e6"/>'),
+ stampx:S24('<rect x="6" y="3" width="12" height="6" fill="#fff"/><rect x="3" y="9" width="18" height="8" rx="2" fill="#fff"/><rect x="7" y="14" width="10" height="7" fill="#c9c1e6"/><circle cx="19" cy="18" r="4.2" fill="#ffbf3c"/><path d="M19 15.8v2.6M19 20.2v.1" stroke="#1f1b2b" stroke-width="1.7" stroke-linecap="round"/>'),
+ girasole:S24('<g fill="#ffbf3c">'+[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="12" cy="5" rx="2.4" ry="3.6" transform="rotate(${a} 12 12)"/>`).join('')+'</g><circle cx="12" cy="12" r="4" fill="#8a4b12"/>'),
+ finestra:S24('<rect x="3" y="4" width="18" height="16" rx="2" fill="#fff" stroke="#5b33c4" stroke-width="1.6"/><path d="M3 8h18" stroke="#5b33c4" stroke-width="1.6"/>')
+};
+const ico=n=>ICO[n]||ICO.testo;
+/* icone grandi dell'interfaccia del gioco */
+const BIG={
+ utente:`<svg viewBox="0 0 54 54" aria-hidden="true"><rect x="6" y="10" width="42" height="27" rx="4" fill="var(--ute)"/><rect x="10" y="14" width="34" height="19" rx="2" fill="#ffd76b"/><path d="M20 44h14M27 37v7" stroke="var(--ute)" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="20" r="3" fill="#c9741c"/></svg>`,
+ tecnico:`<svg viewBox="0 0 54 54" aria-hidden="true"><path d="M12 30v-6a15 15 0 0 1 30 0v6" fill="none" stroke="var(--tec)" stroke-width="4"/><rect x="8" y="28" width="9" height="13" rx="3" fill="var(--tec)"/><rect x="37" y="28" width="9" height="13" rx="3" fill="var(--tec)"/><path d="M41 41c0 5-5 7-11 7" fill="none" stroke="var(--tec)" stroke-width="3"/><circle cx="28" cy="48" r="3" fill="var(--tec)"/></svg>`,
+ occhio:`<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 22c6-10 30-10 36 0-6 10-30 10-36 0z" fill="none" stroke="#e9e4ff" stroke-width="3"/><circle cx="22" cy="22" r="5" fill="#e9e4ff"/><path d="M6 38L38 6" stroke="#ff8077" stroke-width="4" stroke-linecap="round"/></svg>`
+};
+
+/* ---------- stato ---------- */
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
+  return {seed,vere:CHIAMATE.map(ch=>{const cs=causeDi(ch);return cs[Math.floor(r()*cs.length)]}),i:0,fase:'intro',ris:[],eventi:[],aiuto:{tipo:null,n:{}},c:null};}
+function nuovaChiamata(){const ch=CHIAMATE[S.i];
+  S.c={descr:[],dom:[],provate:[],prima:null,domPrima:null,causa:null,passo:0,scartate:[],bat:0,imprecise:0,clicErr:0,f:[],
+    chat:[{w:'u',t:ch.msg}],fb:null};S.fase='descrivi';}
+let S=nuovo(),started=false;
+const app=document.getElementById('app');
+const ch=()=>CHIAMATE[S.i];
+const vera=()=>S.vere[S.i];
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&Array.isArray(d.vere)&&d.c&&d.fase&&d.fase!=='intro'&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+const rimaste=()=>S.c?Math.max(0,CFG.pazienza-S.c.bat):CFG.pazienza;
+
+function stats(){const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'||S.fase==='fine'){el.innerHTML='';return}
+  el.innerHTML=`<div>Chiamata<b>${S.i+1} / ${CHIAMATE.length}</b></div><div>Pazienza<b>${rimaste()} / ${CFG.pazienza}</b></div>`;}
+function barraChiamate(){return `<div class="chiamate" aria-label="Chiamate: ${S.ris.filter(r=>r.risolta).length} risolte su ${S.ris.length} finite">${CHIAMATE.map((c,i)=>{const r=S.ris[i];
+  return `<div class="${r?(r.risolta?'ok':'no'):i===S.i?'cur':''}" title="${esc(c.t)}">${i+1}${r?(r.risolta?' ✓':' ✗'):''}</div>`;}).join('')}</div>`;}
+function pazHtml(){const n=rimaste();return `<div class="paz" aria-label="Pazienza dell’utente: ${n} battute su ${CFG.pazienza}"><span>Pazienza</span>${'<i></i>'.repeat(n)}${'<i class="vuoto"></i>'.repeat(CFG.pazienza-n)}<span class="muted">${n} ${n===1?'battuta':'battute'}</span></div>`;}
+
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='fine')return renderFine();
+  renderGioco();}
+
+/* ---------- lo schermo ---------- */
+/** Etichetta leggibile di un elemento dello schermo (per i messaggi e per i lettori di schermo). */
+function nomeEl(s,id){
+  if(id==='ora')return 'l’ora';
+  for(const e of s.desk||[])if(e.id===id)return 'l’icona «'+e.n+'» sul desktop';
+  for(const e of s.app||[])if(e.id===id)return 'il pulsante «'+e.n+'» nella barra delle applicazioni';
+  for(const e of s.tray||[])if(e.id===id)return 'un’icona in basso a destra';
+  for(const w of [...(s.win||[]),...(s.pop||[])]){if(w.id===id)return 'la finestra «'+w.t+'»';
+    if(w.btn){if(w.btn.min===id)return '«Riduci a icona» nella barra del titolo';if(w.btn.max===id)return '«Ingrandisci» nella barra del titolo';if(w.btn.close===id)return '«Chiudi» nella barra del titolo';}
+    if(w.menuBtn===id)return 'il menu ⋮';
+    for(const r of [...(w.righe||[]),...(w.lato||[])]){if(r.id===id)return '«'+r.t+(r.v!==undefined&&r.k!=='cursore'?': '+r.v:'')+'»';if(r.btn&&r.btn.id===id)return 'il pulsante «'+r.btn.t+'»';}
+    if(w.piede&&w.piede.id===id)return '«'+w.piede.t+'»';}
+  for(const o of s.fis||[]){if(o.id===id)return o.n;for(const p of o.parti||[])if(p.id===id)return p.t;}
+  return 'questo elemento';
+}
+/** Disegna lo schermo s. mode: descrivi (si toccano gli elementi con una frase), esegui (si tocca tutto), vedi, stampa. */
+function osHtml(s,mode,opt={}){
+  const scel=new Set(opt.scelti||[]);
+  const el=(id,d,inner,cls='',tag='button',lab='')=>{
+    if(!id||mode==='stampa'||mode==='vedi'||(mode==='descrivi'&&!d))return `<${tag==='button'?'span':tag} class="${cls}">${inner}</${tag==='button'?'span':tag}>`;
+    const al=lab?` aria-label="${esc(lab)}"`:'';
+    return `<button class="el ${cls}${d?' dsc':''}${scel.has(id)?' scelto':''}" data-el="${id}"${al}${mode==='descrivi'?` aria-pressed="${scel.has(id)}"`:''}>${inner}</button>`;};
+  const riga=r=>{let inner='';
+    if(r.ic)inner+=ico(r.ic);
+    inner+=`<span>${esc(r.t)}</span>`;
+    if(r.k==='interr')inner+=`<span class="val">${esc(r.v)}</span><span class="sw${r.on?' on':''}" aria-hidden="true"></span>`;
+    else if(r.k==='scelta')inner+=`<span class="val">${esc(r.v)} ▾</span>`;
+    else if(r.k==='cursore')inner+=`<span class="val">${r.v}</span><span class="trk" aria-hidden="true"><i style="width:${r.v}%"></i><b style="left:${r.v}%"></b></span>`;
+    if(r.k==='avviso'&&r.btn){return `<div class="ri avviso">${el(r.id,r.d,`<span>${esc(r.t)}</span>`,'ri','button')}${el(r.btn.id,null,esc(r.btn.t),'bt','button','Pulsante '+r.btn.t)}<span class="bt" aria-hidden="true">×</span></div>`;}
+    return el(r.id,r.d,inner,'ri '+r.k);};
+  const finestra=w=>{
+    const b=w.btn||{};
+    const wb=`<span class="wb">${el(b.min,null,'–','','button','Riduci a icona')}${el(b.max,null,'□','','button','Ingrandisci')}${el(b.close,null,'×','','button','Chiudi')}${w.menuBtn?el(w.menuBtn,null,'⋮','','button','Menu del Navigatore'):''}</span>`;
+    const titolo=`${ico(w.ic)}<span class="tt">${esc(w.t)}</span>`;
+    const corpo=`<div class="wcorpo">${w.lato?`<div class="lato">${w.lato.map(riga).join('')}</div>`:''}<div class="righe">${(w.righe||[]).map(riga).join('')}</div></div>${w.piede?el(w.piede.id,w.piede.d,esc(w.piede.t),'piede'):''}`;
+    return `<div class="win${w.max?' max':''}${w.scuro?' scuro':''}" style="left:${w.x}%;top:${w.y}%;width:${w.w}%;height:${w.h}%" role="group" aria-label="Finestra ${esc(w.t)}${w.max?', ingrandita':''}">
+      <div class="tit">${el(w.id,w.d,titolo,'tt2','button','Finestra '+w.t)}${wb}</div>${corpo}</div>`;};
+  const pop=p=>`<div class="pop" style="left:${p.x}%;top:${p.y}%;width:${p.w}%" role="group" aria-label="Riquadro ${esc(p.t)}"><div class="tit">${el(p.id,p.d,`<span class="tt">${esc(p.t)}</span>`,'tt2')}</div><div class="righe">${p.righe.map(riga).join('')}</div></div>`;
+  const anyMax=(s.win||[]).some(w=>w.max);
+  const petali=`<svg class="petali" viewBox="0 0 100 100" aria-hidden="true"><g fill="#ffe08a">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<ellipse cx="50" cy="20" rx="8" ry="17" transform="rotate(${a} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="17" fill="#9a5a1c"/></svg>`;
+  const desk=anyMax?'':`<div class="desk">${(s.desk||[]).map(d=>el(d.id,d.d,`${ico(d.ic)}<span>${esc(d.n)}</span>`,'dico','button',`Icona ${d.n} sul desktop`)).join('')}</div>`;
+  const bar=`<div class="bar" role="group" aria-label="Barra delle applicazioni"><span class="start">${ico('girasole')}Girasole</span>
+    ${(s.app||[]).map(a=>el(a.id,a.d,`${ico(a.ic)}<span>${esc(a.n)}</span>`,'tb'+(a.att?' att':''),'button',`Pulsante ${a.n} nella barra delle applicazioni`)).join('')}
+    <span class="tray">${(s.tray||[]).map(t=>el(t.id,t.d,ico(t.ic),'ti','button',{vol:'Icona altoparlante',volx:'Icona altoparlante con una X',cuffie:'Icona cuffie',wifi:'Icona Wi-Fi',wifino:'Icona Wi-Fi grigia',wifix:'Icona Wi-Fi con punto esclamativo',aereo:'Icona aereo',usb:'Icona chiavetta',stampx:'Icona stampante con punto esclamativo'}[t.ic]||'Icona')).join('')}${el('ora',ORA.d,'10:42','ora','button','Ora 10:42')}</span></div>`;
+  const fis=(s.fis||[]).map(o=>fisHtml(o,el,mode)).join('');
+  return `<div class="os mode-${mode}"><div class="monitor"><div class="scr">${petali}${desk}${(s.win||[]).map(finestra).join('')}${(s.pop||[]).map(pop).join('')}${opt.risolto?`<div class="risolto" role="status">✓ ${esc(opt.risolto)}</div>`:''}${bar}</div></div>
+   ${fis?`<div class="scriv" role="group" aria-label="Sulla scrivania, fuori dallo schermo">${fis}</div>`:''}</div>`;
+}
+/** Oggetti sulla scrivania (hardware): computer con le porte USB, stampante, tastiera, cuffie. */
+function fisHtml(o,el,mode){
+  let svg='';
+  if(o.k==='pc')svg=`<svg viewBox="0 0 64 52" aria-hidden="true"><rect x="8" y="4" width="30" height="44" rx="3" fill="#cfc8e6"/><rect x="12" y="10" width="10" height="4" rx="1" fill="#4b4566"/><rect x="12" y="18" width="10" height="4" rx="1" fill="#4b4566"/>
+    ${o.porta===1?`<rect x="22" y="10" width="20" height="5" rx="1" fill="#5b33c4"/><circle cx="40" cy="12.5" r="2.4" fill="${o.led?'#7ee8cc':'#555'}"/>`:`<rect x="38" y="28" width="22" height="5" rx="1" fill="#5b33c4"/><circle cx="57" cy="30.5" r="2.4" fill="${o.led?'#7ee8cc':'#555'}"/><rect x="34" y="28" width="4" height="4" fill="#4b4566"/>`}</svg>`;
+  if(o.k==='stampante')svg=`<svg viewBox="0 0 64 52" aria-hidden="true"><rect x="16" y="4" width="32" height="12" fill="#fff"/><rect x="6" y="14" width="52" height="24" rx="4" fill="#cfc8e6"/><rect x="14" y="34" width="36" height="12" fill="#a79fc6"/>${o.esce?'<rect x="18" y="38" width="28" height="13" fill="#fff" stroke="#4b4566"/>':''}
+    <circle cx="48" cy="22" r="3.4" fill="${o.stato==='spenta'?'#555':o.stato==='arancione'?'#ff9d2e':'#3fd17a'}"/><circle cx="38" cy="22" r="2.6" fill="#4b4566"/></svg>`;
+  if(o.k==='tastiera')svg=`<svg viewBox="0 0 64 52" aria-hidden="true"><rect x="2" y="14" width="60" height="26" rx="3" fill="#cfc8e6"/>${[0,1,2].map(r=>[0,1,2,3,4,5,6,7,8].map(c=>`<rect x="${6+c*6}" y="${18+r*6}" width="5" height="5" rx="1" fill="#fff"/>`).join('')).join('')}<circle cx="58" cy="18" r="2.4" fill="${o.caps?'#7ee8cc':'#555'}"/></svg>`;
+  if(o.k==='cuffie')svg=`<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M14 34v-8a18 18 0 0 1 36 0v8" fill="none" stroke="#cfc8e6" stroke-width="5"/><rect x="8" y="30" width="11" height="16" rx="4" fill="#7ee8cc"/><rect x="45" y="30" width="11" height="16" rx="4" fill="#7ee8cc"/><path d="M50 46c0 4 6 4 10 2" stroke="#cfc8e6" stroke-width="2" fill="none"/></svg>`;
+  const stato=o.k==='pc'?(o.led?'lucina della chiavetta accesa':'lucina della chiavetta spenta'):o.k==='stampante'?({spenta:'luci spente',arancione:'luce arancione che lampeggia',verde:'luce verde fissa'}[o.stato]+(o.vuoto?' · cassetto della carta vuoto':'')):o.k==='tastiera'?(o.caps?'lucina BLOC MAIUSC accesa':'nessuna lucina accesa'):'collegate con il filo';
+  const parti=(o.parti||[]).map(p=>el(p.id,p.d,esc(p.t),'pt','button',p.t+' ('+o.n+')')).join('');
+  return `<div class="fis">${svg}<div>${el(o.id,o.d,`<span class="nm">${esc(o.n)}</span><br><span>${esc(stato)}</span>`,'','button',o.n+': '+stato)}${parti?`<div class="parti">${parti}</div>`:''}</div></div>`;
+}
+
+/* ---------- intro ---------- */
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Due ragazzi seduti schiena contro schiena: a sinistra l’utente davanti al computer con il problema sullo schermo, a destra il tecnico con le cuffie e il manuale aperto, che non vede lo schermo. Tra loro un fumetto con un punto di domanda e uno con una freccia verso un’icona.">
+  <rect width="480" height="320" fill="light-dark(#ece7fb,#1d1830)"/>
+  <rect y="250" width="480" height="70" fill="light-dark(#d8d0f2,#2a2442)"/>
+  <!-- utente -->
+  <rect x="22" y="112" width="150" height="100" rx="8" fill="#25213a"/><rect x="30" y="120" width="134" height="80" rx="4" fill="#ffd76b"/>
+  <circle cx="140" cy="142" r="13" fill="#ffe9a0"/><circle cx="140" cy="142" r="7" fill="#9a5a1c"/>
+  <rect x="58" y="134" width="70" height="44" rx="3" fill="#fbfaff" stroke="#8f86b5"/><rect x="58" y="134" width="70" height="8" fill="#e6e1f7"/><path d="M66 152h40M66 160h30" stroke="#c9c1e6" stroke-width="4"/>
+  <rect x="30" y="190" width="134" height="10" fill="#2e2a46"/><g transform="translate(146 191)">${'<path d="M2 3h3l4-3v8l-4-3H2z" fill="#fff"/><path d="M11 1l4 6M15 1l-4 6" stroke="#ff7a7a" stroke-width="1.8"/>'}</g>
+  <rect x="88" y="212" width="18" height="22" fill="#25213a"/><rect x="62" y="232" width="70" height="8" rx="3" fill="#25213a"/>
+  <g transform="translate(205 180)"><circle cy="-52" r="22" fill="#b97a56"/><path d="M-22 -56c0-20 44-22 44 0l-4-6c-8 4-26 4-36 0z" fill="#3a2218"/>
+   <path d="M-30 20v-36a30 30 0 0 1 60 0v36z" fill="var(--ute)"/><path d="M-26 -14c-18 6-34 14-44 26" stroke="var(--ute)" stroke-width="12" stroke-linecap="round"/></g>
+  <!-- tecnico -->
+  <g transform="translate(275 180)"><circle cy="-52" r="22" fill="#e2b48e"/><path d="M-22 -58c2-18 42-20 44 0-6-6-30-8-44 0z" fill="#7a4a1c"/>
+   <path d="M-22 -56a22 22 0 0 1 44 0" fill="none" stroke="#1f1b2b" stroke-width="5"/><rect x="-27" y="-60" width="9" height="15" rx="3" fill="var(--tec)"/><rect x="18" y="-60" width="9" height="15" rx="3" fill="var(--tec)"/><path d="M22 -45c0 10-8 14-18 14" stroke="#1f1b2b" stroke-width="2.5" fill="none"/>
+   <path d="M-30 20v-36a30 30 0 0 1 60 0v36z" fill="var(--tec)"/></g>
+  <g transform="translate(318 150) rotate(-6)"><rect width="128" height="86" rx="6" fill="#fff" stroke="var(--tec)" stroke-width="3"/><path d="M64 4v78" stroke="var(--tec)" stroke-width="2"/>
+   <text x="10" y="20" font-size="11" font-weight="800" fill="#5b33c4" font-family="Nunito Sans">MANUALE</text><path d="M10 32h44M10 42h40M10 52h44M10 62h30M72 20h44M72 30h38M72 40h44M72 50h34M72 60h40" stroke="#c9c1e6" stroke-width="4"/></g>
+  <!-- fumetti -->
+  <g><rect x="40" y="26" width="170" height="54" rx="16" fill="#fff" stroke="var(--ute)" stroke-width="3"/><path d="M110 80l-6 16 22-16" fill="#fff" stroke="var(--ute)" stroke-width="3"/>
+   <text x="125" y="50" text-anchor="middle" font-size="14" font-weight="800" fill="#0f7d66" font-family="Nunito Sans">«Non si sente niente!»</text><text x="125" y="68" text-anchor="middle" font-size="12" fill="#4b4566" font-family="Nunito Sans">l’altoparlante ha una X</text></g>
+  <g><rect x="270" y="26" width="186" height="54" rx="16" fill="#fff" stroke="var(--tec)" stroke-width="3"/><path d="M330 80l6 16-22-16" fill="#fff" stroke="var(--tec)" stroke-width="3"/>
+   <text x="363" y="50" text-anchor="middle" font-size="13" font-weight="800" fill="#5b33c4" font-family="Nunito Sans">«Fai clic sull’icona</text><text x="363" y="67" text-anchor="middle" font-size="13" font-weight="800" fill="#5b33c4" font-family="Nunito Sans">dell’altoparlante…»</text></g>
+  <text x="105" y="290" text-anchor="middle" font-size="15" font-weight="800" fill="light-dark(#0f7d66,#5fd9b8)" font-family="Nunito Sans">l’utente vede lo schermo</text>
+  <text x="372" y="290" text-anchor="middle" font-size="15" font-weight="800" fill="light-dark(#5b33c4,#b8a1ff)" font-family="Nunito Sans">il tecnico ha il manuale</text>
+  </svg>`;
+}
+function renderIntro(){const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIG-1-01 · classe prima</div>
+   <h2>Pronto, help desk?</h2>
+   <p>Sette compagni chiamano perché il computer «non va». Chi chiama vede lo schermo ma non sa le parole giuste; chi risponde sa le parole ma non vede lo schermo. Tu fai tutti e due, a turno.</p>
+   <ol class="regole">
+    <li>Da <b>utente</b> guardi lo schermo del sistema Girasole e <b>descrivi fino a 2 cose</b> al tecnico, toccandole.</li>
+    <li>Da <b>tecnico</b> non vedi lo schermo: confronti le frasi con i <b>segni</b> del manuale, fai <b>domande</b> e scegli la causa.</li>
+    <li>Poi detti le <b>istruzioni</b>: che cosa fare, su che cosa e dove. Da utente le esegui sullo schermo.</li>
+    <li>L’utente ha <b>5 battute di pazienza</b>: una domanda costa 1, un’istruzione vaga o sbagliata 1, una causa sbagliata 2.</li>
+    <li>Tre stelle: <b>descrivi lo schermo</b>, <b>domande mirate</b>, <b>istruzioni precise</b>.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">${sv?'Nuova partita':'Rispondi alla prima chiamata'}</button>${sv?`<button class="b" id="resume">Riprendi dalla chiamata ${sv.i+1}</button>`:''}</div>
+   <div class="muted">10-15 minuti, nessun tempo limite. La prima chiamata è guidata. In classe: coppie schiena contro schiena con le carte stampate.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{avvia();};
+  const rs=app.querySelector('#resume');if(rs)rs.onclick=()=>{S=sv;started=true;render();};
+}
+function avvia(seed){S=nuovo(seed);started=true;nuovaChiamata();render();window.scrollTo(0,0);}
+
+/* ---------- regole consultabili e aiuto ---------- */
+function regole(){
+  return `<details class="regole"><summary>Come funziona l’help desk</summary><ul>
+   <li><b>Utente:</b> descrivi al massimo 2 cose (gratis). Servono quelle che cambiano con il guasto: icone in basso a destra, finestre, cursori, lucine.</li>
+   <li><b>Tecnico:</b> non vedi lo schermo. Ogni causa del manuale ha i suoi <b>segni</b>: una causa è esclusa se una frase dell’utente non va d’accordo.</li>
+   <li><b>Domanda:</b> 1 battuta. Le domande vaghe («Hai provato a riavviare?») non fanno capire niente.</li>
+   <li><b>Causa sbagliata:</b> l’utente prova la procedura e non cambia niente: 2 battute.</li>
+   <li><b>Istruzione precisa</b> = che cosa fare (clic, doppio clic, tasto destro) + su che cosa (icona, cartella, file, pulsante) + dove (barra delle applicazioni, barra del titolo, colonna a sinistra). Vaga o con la parola sbagliata: 1 battuta.</li>
+   <li><b>Pazienza finita:</b> l’utente riattacca e la chiamata non è risolta.</li></ul></details>`;
+}
+function errore(t){S.aiuto.n[t]=(S.aiuto.n[t]||0)+1;S.aiuto.tipo=t;}
+function riuscito(t){if(S.aiuto.n[t]){S.aiuto.n[t]=0;if(S.aiuto.tipo===t)S.aiuto.tipo=null;}}
+function aiutoHtml(tipi){
+  const a=S.aiuto;if(!a.tipo||!tipi.includes(a.tipo))return '';const n=a.n[a.tipo]||0;if(n<CFG.aiutoSoglia)return '';
+  const liv=n>CFG.aiutoSoglia?1:0;
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché lo stesso tipo di errore si è ripetuto ${n} volte. Sparisce quando riesci.</span></div>`;
+}
+function fbHtml(){const f=S.c.fb;if(!f)return '';
+  return `<div class="fb" style="--c:${f.ok?'var(--ok)':'var(--bad)'}" role="status"><div><b>${f.ok?'Bene.':'Che cosa è successo.'}</b> ${esc(f.cosa)}</div>${f.perche?`<div><b>Perché.</b> ${esc(f.perche)}</div>`:''}${f.prova?`<div><b>Da provare.</b> ${esc(f.prova)}</div>`:''}</div>`;}
+
+/* ---------- partita ---------- */
+const UTENTE=['descrivi','esegui'];
+function ruoloHtml(){const ute=UTENTE.includes(S.fase)||S.fase==='esito';
+  const k=S.fase==='esito'?'Scheda d’intervento · ora vedi tutti e due i lati':ute?'Sei l’utente · vedi lo schermo':'Sei il tecnico · hai il manuale, non vedi lo schermo';
+  return `<div class="ruolo" style="--c:${ute?'var(--ute)':'var(--tec)'}">${ute?BIG.utente:BIG.tecnico}<div><div class="kick">${k}</div><h2>${esc(ch().t)}</h2><div class="muted">${esc(ch().chi)} · ${esc(ch().idea)}</div></div></div>`;}
+function chatHtml(){const c=S.c,last=c.chat.length-1;
+  return `<div class="chat" aria-live="polite" aria-label="La telefonata">${c.chat.map((m,i)=>`<div class="msg ${m.w}${m.cur&&i===last&&S.fase==='esegui'?' cur':''}">${m.w==='x'?esc(m.t):`<small>${m.w==='u'?esc(ch().chi.split(',')[0])+' · utente':'Tecnico'}</small>${esc(m.t)}`}</div>`).join('')}</div>`;}
+function guidaHtml(){if(S.i!==0||!GUIDA[S.fase])return '';if(S.fase==='istruisci'&&S.c.passo>0)return '';if(S.fase==='esegui'&&S.c.passo>0)return '';return `<div class="hint">${GUIDA[S.fase]}</div>`;}
+function schermoOra(){return ch().scr(vera(),setDi(S.c.f));}
+
+function renderGioco(){
+  const c=S.c,f=S.fase;let main='',azioni='';
+  if(f==='descrivi'){
+    main=`<div class="panel"><div class="kick">Lo schermo di ${esc(ch().chi.split(',')[0])} · tocca fino a ${CFG.maxDescrizioni} cose da descrivere</div><div class="solo-stretto muted">${esc(ch().msg)}</div>${osHtml(schermoOra(),'descrivi',{scelti:c.descr})}
+     <div class="muted">Gli elementi con il bordo sottile si possono descrivere: icone, pulsanti, finestre, voci, oggetti sulla scrivania. Toccane uno di nuovo per toglierlo.</div></div>`;
+    azioni=`<div class="row"><b>Descrizioni: ${c.descr.length} / ${CFG.maxDescrizioni}</b></div><button class="b p" id="passa">Passa la chiamata al tecnico</button>${aiutoHtml(['descr'])}`;
+  } else if(f==='diagnosi'){
+    const cs=causeDi(ch());
+    main=`<div class="panel manuale"><div class="buio">${BIG.occhio}<span>Non vedi lo schermo. Hai solo quello che l’utente ti dice e il manuale.</span></div>
+     <div class="solo-stretto hint" style="border-color:var(--ute)"><b>L’utente ti ha detto:</b> ${c.chat.filter(m=>m.w==='u').map(m=>esc(m.t)).join(' · ')}</div>
+     <div class="kick">Manuale del tecnico · ${esc(ch().t)} · le cause possibili</div>
+     <div class="cause">${cs.map(k=>{const x=ch().cause[k],pr=c.provate.includes(k);
+       return `<div class="causa${pr?' esclusa':''}"><h3>${esc(x.n)}</h3><div class="segni"><b>Segni:</b> ${esc(x.s)}</div>${pr?'<div class="muted"><b>Provata: non era questa.</b></div>':`<button class="b small p" data-causa="${k}">È questa: dai le istruzioni</button>`}</div>`;}).join('')}</div>
+     <div class="kick">Domande che puoi fare · 1 battuta ciascuna</div>
+     <div class="doms">${ch().domande.map((q,i)=>{const fatta=c.dom.includes(i);
+       return `<button class="dom" data-dom="${i}" ${fatta||rimaste()<=0?'aria-disabled="true"':''}><span>${esc(q.t)}</span>${fatta?`<span class="ans">Risposta: ${esc(risposta(q,vera()))}</span>`:'<span class="costo">Chiedi · 1 battuta</span>'}</button>`;}).join('')}</div></div>`;
+    azioni=aiutoHtml(['causa']);
+  } else if(f==='istruisci'){
+    const pass=ch().passi[c.causa],p=pass[c.passo],ord=ordine(c.passo);
+    main=`<div class="panel manuale"><div class="buio">${BIG.occhio}<span>Non vedi lo schermo. L’utente farà esattamente quello che dici.</span></div>
+     <div class="kick">Manuale del tecnico · procedura per «${esc(ch().cause[c.causa].n)}»</div>
+     <div class="passi">${pass.map((_,k)=>`<span class="${k<c.passo?'fatto':k===c.passo?'cur':''}">Passo ${k+1}${k<c.passo?' ✓':''}</span>`).join('')}</div>
+     <h3 style="font-size:20px">Passo ${c.passo+1}: quale istruzione detti?</h3>
+     <div class="opts">${ord.map(k=>{const no=c.scartate.includes(k);return `<button class="opt${no?' no':''}" data-istr="${k}" ${no?'aria-disabled="true"':''}>${esc(p[k].t)}${no?' <span class="muted">(non ha funzionato)</span>':''}</button>`;}).join('')}</div>
+     <div class="muted">Un’istruzione precisa dice che cosa fare, su che cosa e dove, con la parola giusta.</div></div>`;
+    azioni=aiutoHtml(['istr']);
+  } else if(f==='esegui'){
+    main=`<div class="panel"><div class="kick">Lo schermo di ${esc(ch().chi.split(',')[0])} · fai quello che dice il tecnico</div><div class="solo-stretto hint" style="border-color:var(--tec)"><b>Istruzione:</b> ${esc(ch().passi[c.causa][c.passo].ok.t)}</div>${osHtml(schermoOra(),'esegui')}</div>`;
+    const p=ch().passi[c.causa][c.passo];
+    azioni=`<div class="hint solo-largo" style="border-color:var(--tec)"><b>Istruzione:</b> ${esc(p.ok.t)}</div>${aiutoHtml(['clic'])}`;
+  } else if(f==='esito'){
+    main=`<div class="panel"><div class="kick">Lo schermo di ${esc(ch().chi.split(',')[0])}, alla fine</div>${osHtml(schermoOra(),'vedi',{risolto:S.ris[S.i].risolta?ch().fatto:null})}</div>`;
+    azioni=esitoHtml();
+  }
+  app.innerHTML=`<div class="play"><div style="display:grid;gap:12px">${barraChiamate()}${main}</div>
+   <div class="side"><div class="panel">${ruoloHtml()}${f!=='esito'?pazHtml():''}${guidaHtml()}${fbHtml()}${chatHtml()}${azioni}</div>${regole()}</div></div>`;
+  bind();
+}
+function ordine(k){return shuffle(['ok','vaga','parola'],rngFrom(S.seed+S.i*97+k*13+1));}
+function bind(){
+  app.querySelectorAll('[data-el]').forEach(b=>b.onclick=()=>tocca(b.dataset.el));
+  const pa=app.querySelector('#passa');if(pa)pa.onclick=passa;
+  app.querySelectorAll('[data-dom]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')!=='true')chiedi(+b.dataset.dom);});
+  app.querySelectorAll('[data-causa]').forEach(b=>b.onclick=()=>scegli(b.dataset.causa));
+  app.querySelectorAll('[data-istr]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')!=='true')istruisci(b.dataset.istr);});
+  const nx=app.querySelector('#next');if(nx)nx.onclick=prossima;
+  const chat=app.querySelector('.chat');if(chat)chat.scrollTop=chat.scrollHeight;
+}
+function rifocus(sel){const e=app.querySelector(sel);if(e)e.focus();}
+
+/* ---------- le mosse ---------- */
+function tocca(id){const c=S.c;
+  if(S.fase==='descrivi'){
+    const dv=descrivibili(ch(),vera());if(!dv[id])return;
+    const k=c.descr.indexOf(id);
+    if(k>=0){c.descr.splice(k,1);c.chat=c.chat.filter(m=>m.el!==id);}
+    else{if(c.descr.length>=CFG.maxDescrizioni){c.fb={cosa:`Hai già ${CFG.maxDescrizioni} descrizioni. Toccane una per toglierla, se vuoi cambiarla.`};render();return;}
+      c.descr.push(id);c.chat.push({w:'u',t:dv[id],el:id});}
+    c.fb=null;render();rifocus(`[data-el="${id}"]`);return;}
+  if(S.fase==='esegui'){
+    const p=ch().passi[c.causa][c.passo];
+    if(id===p.ok.id){c.f.push(id);riuscito('clic');c.passo++;c.scartate=[];
+      if(c.passo>=ch().passi[c.causa].length){c.chat.push({w:'u',t:'«Fatto! '+ch().fatto+' Grazie!»'});chiudi(true);return;}
+      c.chat.push({w:'u',t:'«Fatto. E adesso?»'});c.fb={ok:true,cosa:'L’utente ha eseguito il passo. Torna tecnico per il prossimo.'};S.fase='istruisci';render();window.scrollTo(0,0);return;}
+    c.clicErr++;errore('clic');
+    c.fb={cosa:`Hai toccato ${nomeEl(schermoOra(),id)}.`,perche:`L’istruzione del tecnico dice: «${p.ok.t}»`,prova:'Cerca l’elemento con il nome scritto tra « », nel punto che dice l’istruzione.'};
+    render();return;}
+}
+function passa(){const c=S.c;
+  const utile=c.descr.some(id=>descrUtile(ch(),vera(),id));
+  if(utile)riuscito('descr');else errore('descr');
+  c.chat.push({w:'x',t:'La chiamata passa al tecnico.'});c.fb=null;S.fase='diagnosi';render();window.scrollTo(0,0);}
+function spendi(n){S.c.bat+=n;if(S.c.bat>=CFG.pazienza){S.c.chat.push({w:'u',t:'«Lascia stare, richiamo più tardi.» (L’utente ha riattaccato.)'});chiudi(false);return true;}return false;}
+function chiedi(i){const c=S.c,q=ch().domande[i];if(c.dom.includes(i))return;
+  c.dom.push(i);c.chat.push({w:'t',t:q.t},{w:'u',t:risposta(q,vera())});
+  c.fb=q.vaga?{cosa:'La risposta non ti dice niente di nuovo sulle cause.',perche:'Una domanda vaga lascia l’utente libero di rispondere qualsiasi cosa: non nomina nessun segno del manuale.',prova:'Fai domande che parlano di un segno preciso: un’icona, una finestra, una lucina.'}:null;
+  if(spendi(CFG.costoDomanda))return;render();}
+function scegli(k){const c=S.c;
+  if(c.prima===null){c.prima=k;c.domPrima=c.dom.slice();
+    const comp=compatibili(ch(),vera(),c.descr,c.dom,[]);
+    if(k===vera()&&comp.length===1)riuscito('causa');else errore('causa');
+    if(k===vera()&&comp.length>1)S.eventi.push({p:3,col:'var(--warn)',t:`${ch().t}: hai scelto «${ch().cause[k].n}» ed era giusta, ma era ancora possibile anche «${comp.filter(x=>x!==k).map(x=>ch().cause[x].n).join('», «')}». Hai tirato a indovinare: una domanda in più l’avrebbe dimostrato.`});}
+  if(k!==vera()){
+    const comp=compatibili(ch(),vera(),c.descr,c.dom,c.provate);
+    c.provate.push(k);c.chat.push({w:'t',t:`Secondo me è: ${ch().cause[k].n}. Prova così…`},{w:'u',t:'«Fatto… ma non è cambiato niente.»'});
+    c.fb={cosa:`La procedura per «${ch().cause[k].n}» non ha risolto il problema: −${CFG.costoCausa} battute.`,
+      perche:comp.length>1?`Con quello che sapevi erano possibili ancora ${comp.length} cause: hai tirato a indovinare. Il segno di «${ch().cause[k].n}» è: ${ch().cause[k].s}`:`Le frasi dell’utente non andavano d’accordo con i segni di «${ch().cause[k].n}»: ${ch().cause[k].s}`,
+      prova:'Confronta ogni frase dell’utente con i segni. Se restano due cause, fai la domanda che le separa.'};
+    if(S.c.prima===k)S.eventi.push({p:4,col:'var(--bad)',t:`${ch().t}: al primo colpo hai scelto «${ch().cause[k].n}», ma era «${ch().cause[vera()].n}». ${ch().cause[vera()].s}`});
+    if(spendi(CFG.costoCausa))return;render();return;}
+  c.causa=k;c.passo=0;c.scartate=[];c.chat.push({w:'t',t:`Ho capito: ${ch().cause[k].n.toLowerCase()}. Ora ti dico che cosa fare.`});
+  c.fb=null;S.fase='istruisci';render();window.scrollTo(0,0);}
+function istruisci(k){const c=S.c,p=ch().passi[c.causa][c.passo];
+  if(k==='ok'){if(!c.scartate.length)riuscito('istr');c.chat.push({w:'t',t:p.ok.t,cur:true});c.fb=null;S.fase='esegui';render();window.scrollTo(0,0);return;}
+  const o=p[k];c.scartate.push(k);c.imprecise++;errore('istr');
+  c.chat.push({w:'t',t:o.t},{w:'u',t:o.r});
+  c.fb={cosa:`L’utente non ha potuto eseguire: ${k==='vaga'?'l’istruzione era vaga':'c’era una parola sbagliata'}. −${CFG.costoIstruzione} battuta.`,perche:o.p,prova:'Scegli un’istruzione che dice che cosa fare, su che cosa e dove, con il nome giusto di ogni cosa.'};
+  S.eventi.push({p:k==='parola'?3:2,col:'var(--bad)',t:`${ch().t}: «${o.t}» — ${o.p}`});
+  if(spendi(CFG.costoIstruzione))return;render();}
+function chiudi(risolta){const c=S.c;
+  const e=esitoChiamata(ch(),vera(),{descr:c.descr,domPrimaScelta:c.domPrima||c.dom,primaScelta:c.prima});
+  S.ris[S.i]={id:ch().id,vera:vera(),risolta,bat:c.bat,imprecise:c.imprecise,descr:c.descr.slice(),dom:c.dom.slice(),prima:c.prima,...e};
+  if(!risolta)S.eventi.push({p:5,col:'var(--bad)',t:`${ch().t}: l’utente ha riattaccato. La causa era «${ch().cause[vera()].n}»: ${ch().cause[vera()].s}`});
+  if(!e.utile)S.eventi.push({p:1.5,col:'var(--warn)',t:`${ch().t}: le tue descrizioni non hanno escluso nessuna causa. Bastava descrivere un segno: ${ch().cause[vera()].s}`});
+  c.fb=null;S.fase='esito';render();window.scrollTo(0,0);}
+function esitoHtml(){const r=S.ris[S.i],x=ch(),dv=descrivibili(x,r.vera);
+  const descr=r.descr.length?r.descr.map(id=>{const comp=compatibili(x,r.vera,[id],[],[]),escl=causeDi(x).filter(k=>!comp.includes(k));
+    return escl.length?`«${dv[id]}» → ha escluso ${escl.map(k=>'«'+x.cause[k].n+'»').join(' e ')}`:`«${dv[id]}» → non esclude niente: è uguale per tutte le cause`;}).join('<br>'):'Nessuna descrizione.';
+  const nMin=minDomande(x,r.vera,r.descr);
+  const diag=r.prima===null?'Non hai scelto nessuna causa prima che finisse la pazienza.':r.dimostrata?`Dimostrata: dopo le tue frasi e ${S.c.domPrima.length} ${S.c.domPrima.length===1?'domanda':'domande'} restava solo «${x.cause[r.vera].n}» (ne bastavano ${nMin}).${r.mirata?'':' Troppe domande: la stella vuole al massimo una in più del necessario.'}`:
+    r.prima===r.vera?`Giusta, ma tirata a indovinare: erano possibili anche ${r.comp.filter(k=>k!==r.vera).map(k=>'«'+x.cause[k].n+'»').join(' e ')}.`:`Sbagliata al primo colpo: hai scelto «${x.cause[r.prima].n}», era «${x.cause[r.vera].n}».`;
+  const istr=r.imprecise?`${r.imprecise} ${r.imprecise===1?'istruzione vaga o con la parola sbagliata':'istruzioni vaghe o con la parola sbagliata'}.`:(r.risolta?'Tutte precise: che cosa, su che cosa, dove.':'—');
+  const ultima=S.i===CHIAMATE.length-1;
+  return `<div class="esito">
+   <div class="er" style="--c:${r.risolta?'var(--ok)':'var(--bad)'}"><b class="seg">${r.risolta?'✓':'✗'}</b><span><b>${r.risolta?'Risolta':'Non risolta'}</b> con ${r.bat} ${r.bat===1?'battuta':'battute'} su ${CFG.pazienza}. Causa: «${esc(x.cause[r.vera].n)}».</span></div>
+   <div class="er" style="--c:${r.utile?'var(--ok)':'var(--warn)'}"><b class="seg">${r.utile?'✓':'·'}</b><span><b>Descrizioni.</b> ${descr}</span></div>
+   <div class="er" style="--c:${r.mirata?'var(--ok)':'var(--warn)'}"><b class="seg">${r.mirata?'✓':'·'}</b><span><b>Diagnosi.</b> ${diag}</span></div>
+   <div class="er" style="--c:${r.imprecise?'var(--warn)':'var(--ok)'}"><b class="seg">${r.imprecise?'·':'✓'}</b><span><b>Istruzioni.</b> ${istr}</span></div>
+   <div class="parola"><b>La parola della chiamata: ${esc(x.parola[0])}.</b> ${esc(x.parola[1])}</div>
+   <button class="b p" id="next">${ultima?'Vedi il risultato':'Prossima chiamata'}</button></div>`;}
+function prossima(){if(S.i>=CHIAMATE.length-1){S.fase='fine';render();window.scrollTo(0,0);return;}S.i++;nuovaChiamata();render();window.scrollTo(0,0);}
+
+/* ---------- fine ---------- */
+function valuta(){const st=stelle(S.ris);
+  const ob=[[st.ob[0],`Descrivi lo schermo: in ${st.utili} chiamate su ${CHIAMATE.length} una tua descrizione ha escluso almeno una causa (ne servivano ${CFG.stelle.descrizioni}). Hai guardato i segni che contano: icone, finestre, cursori, lucine.`],
+    [st.ob[1],`Domande mirate: ${st.mirate} diagnosi dimostrate al primo colpo, con al massimo una domanda in più del necessario (ne servivano ${CFG.stelle.mirate}). Hai escluso le cause invece di tirare a indovinare.`],
+    [st.ob[2],`Istruzioni precise: ${st.imp} ${st.imp===1?'istruzione vaga o con la parola sbagliata':'istruzioni vaghe o con la parola sbagliata'} in tutta la partita (al massimo ${CFG.stelle.imprecise}). Cartella o file, riduci o ingrandisci: la parola giusta fa risparmiare tempo.`]];
+  return {ob,n:st.n,st};}
+function decisive(){const ev=S.eventi.slice().sort((a,b)=>b.p-a.p);const out=[],viste=new Set();
+  for(const e of ev){const k=e.t.split(':')[0];if(viste.has(k))continue;viste.add(k);out.push(e);if(out.length===2)break;}
+  if(out.length<2){S.ris.forEach((r,i)=>{if(out.length>=2||!r.mirata||!r.utile)return;const x=CHIAMATE[i];if(viste.has(x.t))return;viste.add(x.t);
+    out.push({col:'var(--ok)',t:`${x.t}: con «${descrivibili(x,r.vera)[r.descr.find(id=>descrUtile(x,r.vera,id))]}» hai dato al tecnico il segno giusto, e la causa «${x.cause[r.vera].n}» è stata dimostrata.`});});}
+  return out;}
+function graficoFine(){const W=520,H=190,bw=46,gap=(W-40-bw*7)/6;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Battute usate per chiamata: ${S.ris.map((r,i)=>`${i+1} ${CHIAMATE[i].t}: ${r.bat} su ${CFG.pazienza}, ${r.risolta?'risolta':'non risolta'}`).join('; ')}.">`;
+  for(let v=0;v<=CFG.pazienza;v++){const y=140-v*22;s+=`<line x1="30" x2="${W-6}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="22" y="${y+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`;}
+  S.ris.forEach((r,i)=>{const x=36+i*(bw+gap),h=Math.max(r.bat*22,3);
+    s+=`<rect x="${x}" y="${140-CFG.pazienza*22}" width="${bw}" height="${CFG.pazienza*22}" fill="var(--line)" opacity=".35" rx="4"/><rect x="${x}" y="${140-h}" width="${bw}" height="${h}" rx="4" fill="${r.risolta?'var(--ok)':'var(--bad)'}"/>
+     <text x="${x+bw/2}" y="158" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${i+1} ${r.risolta?'✓':'✗'}</text>
+     <text x="${x+bw/2}" y="178" text-anchor="middle" font-size="12" font-weight="800" fill="var(--soft)">${r.utile?'D':'·'}${r.mirata?'M':'·'}${r.imprecise?'·':'I'}</text>`;});
+  return s+'</svg>';}
+function renderFine(){
+  const {ob,n,st}=valuta(),dec=decisive();
+  app.innerHTML=`<div class="panel"><div class="kick">Fine del turno · l’help desk chiude</div><h2 style="font-size:34px">Le tue sette chiamate</h2>
+   <div class="stars" aria-label="${n} ${n===1?'stella':'stelle'} su 3">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'stella presa':'stella mancata'}">★</b><span><b>${o[0]?'Raggiunto.':'Non raggiunto.'}</b> ${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Battute usate in ogni chiamata (su ${CFG.pazienza})</div>${graficoFine()}
+     <div class="muted">Verde: risolta · rosso: l’utente ha riattaccato. Sotto: D descrizione utile, M diagnosi mirata, I istruzioni tutte precise. Chiamate risolte: ${st.risolte} su ${CHIAMATE.length}.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.map(d=>`<div class="dec" style="--c:${d.col}">${esc(d.t)}</div>`).join('')||'<div class="dec" style="--c:var(--ok)">Descrizioni utili, cause dimostrate, istruzioni precise: un help desk da manuale.</div>'}
+     <div><b>Per riflettere.</b> Pensa all’ultima volta che qualcuno ti ha chiesto aiuto con il computer o con il telefono (o tu l’hai chiesto). Riscrivi l’istruzione più importante in modo che dica che cosa fare, su che cosa e dove: quali parole dell’interfaccia ti servono? E il problema era di hardware o di software?</div>
+     <div class="muted">Il sistema Girasole e i suoi programmi sono inventati; icone, finestre, cartelle, percorsi, estensioni e periferiche funzionano allo stesso modo nei sistemi veri.</div>
+     <div class="row"><button class="b p" id="again">Gioca un altro turno</button><a class="b" href="#parole">Le parole dell’interfaccia</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>avvia();
+}
+
+/* ===================== stampa e glossario ===================== */
+function buildPrint(){
+  const vuoto=setDi([]);
+  const schermi=CHIAMATE.map((x,ci)=>causeDi(x).map((k,vi)=>{const s=x.scr(k,vuoto);
+    const sai=x.domande.filter(q=>!q.vaga).map(q=>`<li>${esc(q.t)} → <b>${esc(risposta(q,k))}</b></li>`).join('');
+    return `<div class="carta"><h3>${ci+1}${LETT[vi]} · ${esc(x.t)} <small>carta schermo · variante ${LETT[vi]} · per l’utente</small></h3><div class="leggi"><b>Leggi a voce:</b> ${esc(x.msg)}</div>
+     ${osHtml(s,'stampa')}<div><b>Se il tecnico te lo chiede</b> (rispondi solo alla domanda fatta):<ul>${sai}</ul></div></div>`;}).join('')).join('');
+  const schermiH=`<div class="foglio pbreak"><h2 style="font-size:20px">Carte schermo · per l’utente (il tecnico non le guarda) · 7 chiamate, 3 varianti</h2><div class="schermi">${schermi}</div></div>`;
+  const manuale=`<div class="foglio pbreak"><h2 style="font-size:22px">Manuale del tecnico · per il tecnico (l’utente non lo guarda)</h2><div class="schermi-no" style="display:grid;gap:8px">${CHIAMATE.map((x,ci)=>`<div class="carta"><h3>${ci+1} · ${esc(x.t)} <small>${esc(x.idea)}</small></h3>
+     <div><b>Cause possibili e segni</b><ul>${causeDi(x).map(k=>`<li><b>${esc(x.cause[k].n)}.</b> ${esc(x.cause[k].s)}</li>`).join('')}</ul></div>
+     <div><b>Domande</b> (1 gettone ciascuna)<ul>${x.domande.map(q=>`<li>${esc(q.t)}</li>`).join('')}</ul></div>
+     <div><b>Procedure</b> (detta un passo alla volta)<ul>${causeDi(x).map(k=>`<li><b>${esc(x.cause[k].n)}:</b> ${x.passi[k].map((p,i)=>`${i+1}) ${esc(p.ok.t)}`).join(' ')}</li>`).join('')}</ul></div></div>`).join('')}</div></div>`;
+  const arb=CHIAMATE.map((x,ci)=>causeDi(x).map((k,vi)=>{const dv=descrivibili(x,k),ut=Object.keys(dv).filter(id=>descrUtile(x,k,id)).map(id=>dv[id]);
+    return `<tr><td>${ci+1}${LETT[vi]}</td><td>${esc(x.cause[k].n)}</td><td>${ut.map(esc).join('<br>')}</td><td>${minDomande(x,k,[])}</td><td>${x.passi[k].length}</td></tr>`;}).join('')).join('');
+  const tab=`<div class="foglio pbreak"><h2 style="font-size:22px">Tabella di arbitraggio · per il docente</h2>
+   <div class="carta" style="break-inside:auto"><table><tr><th>Carta</th><th>Causa vera</th><th>Descrizioni utili (escludono almeno una causa)</th><th>Domande minime senza descrizioni</th><th>Passi</th></tr>${arb}</table>
+   <div><b>Arbitraggio delle istruzioni.</b> Un’istruzione è valida se l’utente può eseguirla senza chiedere: che cosa fare (clic, doppio clic, tasto destro, premere, scegliere), su che cosa (con il nome scritto sullo schermo) e dove. Gettone tolto se è vaga («clicca lì», «sistemalo») o se usa una parola sbagliata (cartella al posto di file, ingrandisci al posto di riduci a icona, Download come menu). La procedura giusta è quella del manuale: una formulazione diversa ma precisa vale.</div>
+   <div><b>Variante da consegnare:</b> lanciate un dado (1-2 = A, 3-4 = B, 5-6 = C) o sceglietela voi, senza dirla al tecnico.</div></div>
+   <div class="carta"><h3>Scheda della coppia <small>da compilare</small></h3><table><tr><th>Chiamata</th><th>Descrizione utile?</th><th>Domande fatte</th><th>Causa giusta al primo colpo, senza tirare a indovinare?</th><th>Istruzioni riformulate</th><th>Gettoni rimasti</th></tr>
+    ${CHIAMATE.map((x,i)=>`<tr><td>${i+1} · ${esc(x.t)}</td><td style="height:26px"></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>
+    <div>Stelle: ☐ descrivi lo schermo (almeno ${CFG.stelle.descrizioni} descrizioni utili) · ☐ domande mirate (almeno ${CFG.stelle.mirate} cause dimostrate, al massimo una domanda in più del necessario) · ☐ istruzioni precise (al massimo ${CFG.stelle.imprecise} da riformulare).</div></div>
+   <h3 style="font-size:16px;margin:6px 0">Gettoni pazienza (5 per chiamata)</h3><div class="tok">${'<div>pazienza</div>'.repeat(20)}</div></div>`;
+  document.getElementById('printcards').innerHTML=schermiH+manuale+tab;
+}
+const GLOSS=[
+ ['var(--tec)','Sistema operativo','Il programma principale del computer: fa funzionare l’hardware e permette di usare gli altri programmi, i file e le cartelle. In questo gioco ne abbiamo inventato uno: Girasole.'],
+ ['var(--ute)','Hardware e software','Hardware sono le parti che si toccano (schermo, chiavetta, stampante, tastiera). Software sono i programmi. Un guasto della porta USB è hardware: nessun programma lo ripara.'],
+ ['var(--tec)','Icona','Un piccolo disegno che rappresenta un programma, un file, una cartella o un’impostazione. Si apre con un clic o un doppio clic.'],
+ ['var(--ute)','Finestra','Il riquadro in cui lavora un programma. Si può ridurre a icona (–), ingrandire (□) o chiudere (×) dalla barra del titolo.'],
+ ['var(--tec)','Barra delle applicazioni','La striscia in basso: menu principale, pulsanti dei programmi aperti e, a destra, l’area di notifica con altoparlante, rete e ora.'],
+ ['var(--ute)','Menu','Un elenco di comandi che si apre con un clic (File, ⋮) o con il tasto destro su un elemento (menu contestuale: Apri, Copia, Rinomina, Elimina).'],
+ ['var(--tec)','File','Un insieme di dati salvato con un nome: un testo, una foto, un video. Ha un’estensione: tema.txt, gita.pdf, fotosintesi.mp4.'],
+ ['var(--ute)','Cartella','Un contenitore di file e di altre cartelle. Non ha estensione. Serve per mettere in ordine.'],
+ ['var(--tec)','Estensione','Le lettere dopo il punto nel nome di un file (.txt, .png, .mp4, .pdf). Dicono al sistema che tipo di file è e con che programma aprirlo.'],
+ ['var(--ute)','Percorso','La strada di cartelle per arrivare a un file: Documenti › Scuola › Scienze › vulcani.txt.'],
+ ['var(--tec)','Periferica','Un dispositivo collegato al computer: chiavetta, stampante, cuffie. Una memoria esterna compare nell’Archivio con una lettera, come (E:).'],
+ ['var(--ute)','Cronologia','L’elenco delle pagine web visitate, con l’ora. Non viene salvata nelle finestre private.'],
+ ['var(--tec)','Coda di stampa','I documenti in attesa di essere stampati. Ogni «Stampa» ne aggiunge uno.'],
+ ['var(--ute)','Rete Wi-Fi e password','Il collegamento senza fili a Internet. La password distingue maiuscole e minuscole; la modalità aereo spegne tutte le connessioni senza fili.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([c,n,d])=>`<div class="panel" style="--c:${c}"><h3>${n}</h3><div>${d}</div></div>`).join('');}
+
+/* tema */
+const TK='help-desk-tema';
+function applicaTema(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}
+try{applicaTema(localStorage.getItem(TK));}catch(e){}
+document.getElementById('tema').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';applicaTema(nx);try{localStorage.setItem(TK,nx)}catch(e){}};
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',()=>{route();if(location.hash==='#gioca'||!location.hash)render();});
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__HD={S:()=>S,render,start:avvia,tocca,passa,chiedi,scegli,istruisci,prossima};
+}
+</script>
+</body>
+</html>

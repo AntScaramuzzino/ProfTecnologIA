@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Torneo degli ordinamenti (MC-INF-1-02) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torneo degli ordinamenti</title>
+<meta name="claude:search" content="Gioco didattico sugli algoritmi per la classe prima della scuola media (MC-INF-1-02). Componi in pseudocodice un algoritmo di ordinamento (scambi tra vicini, scelta del minimo, inserimento) o di ricerca (una per una, dimezzando) scegliendo condizioni e cicli; poi il tuo algoritmo e quelli di tre squadre simulate partono insieme sulla stessa fila e si contano i passi, confronti e scambi. File quasi ordinate, al contrario, mescolate: il migliore dipende dai dati. Versione da soli e materiali da stampare per giocarlo in classe con gli studenti in fila e i cartellini.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1fa,#120e1d);--ink:light-dark(#1d1534,#ece6fb);--soft:light-dark(#5d547a,#b2a8cf);
+--band:light-dark(#2e1d63,#1b1238);--bandink:#fff;--card:light-dark(#fff,#1c1630);--line:light-dark(#ddd5ef,#3a3058);
+--acc:light-dark(#5b34c4,#b69cff);--sun:#ffbf3c;--ok:light-dark(#1a7a3c,#62d68b);--bad:light-dark(#b8283a,#ff7d8c);
+--tB:light-dark(#1f5fd1,#7fb0ff);--tR:light-dark(#c0362c,#ff8a80);--tV:light-dark(#1b7f45,#6fdc98);--tG:light-dark(#9a6a00,#ffd166);
+--lane:light-dark(#faf8fe,#171228);--back:light-dark(#d9d0f2,#3b2f63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(255,191,60,.32),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1b1238)}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.livelli{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.livelli div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.livelli div.done{background:color-mix(in srgb,var(--ok) 25%,var(--card));color:var(--ink)}
+.livelli div.ko{background:color-mix(in srgb,var(--bad) 22%,var(--card));color:var(--ink)}
+.livelli div.cur{background:var(--acc);color:light-dark(#fff,#1b1238)}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cerca{display:inline-flex;align-items:center;gap:8px;font-weight:800;border:2px solid var(--sun);border-radius:12px;padding:4px 12px;background:color-mix(in srgb,var(--sun) 12%,var(--card))}
+.cerca b{font-family:"Baloo 2";font-size:26px;line-height:1}
+/* corsie */
+.corsie{display:grid;gap:8px}
+.corsia{border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));border-left:8px solid var(--c);border-radius:14px;background:var(--lane);padding:6px 10px 4px;display:grid;gap:2px}
+.corsia.tu{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 22%,transparent)}
+.ch{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px}
+.badge{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:light-dark(#fff,#120e1d);font-family:"Baloo 2";font-weight:800;font-size:17px;line-height:1}
+.ch .nome{font-weight:800}
+.ch .st{color:var(--soft);font-size:13px}
+.ch .cnt{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
+.ch .esito{font-weight:800;border-radius:8px;padding:0 8px}
+.esito.primo{background:var(--sun);color:#1d1534}.esito.giusto{background:color-mix(in srgb,var(--ok) 20%,var(--card))}.esito.sbagliato{background:color-mix(in srgb,var(--bad) 22%,var(--card))}
+.corsia svg{width:100%;height:auto;display:block;max-height:104px}
+.carta{transition:transform .16s ease-in-out}
+.fila-prev svg{width:100%;height:auto;display:block;max-height:220px}
+/* squadre avversarie */
+.avv{display:grid;gap:6px}
+.avv details{border:2px dashed color-mix(in srgb,var(--c) 60%,var(--line));border-radius:12px;padding:6px 10px}
+.avv summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-height:32px}
+/* algoritmo */
+.strat{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.strat button{font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:6px 8px;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;align-items:center;font-weight:800;font-size:14px;line-height:1.2;min-height:52px}
+.strat button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card));box-shadow:inset 0 0 0 1px var(--acc)}
+.strat button.nuova::after{content:"nuova";grid-column:2;font-size:11px;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+.strat svg{width:44px;height:34px}
+.pseudo{font:15px/1.45 "Nunito Sans",sans-serif;border-radius:14px;background:light-dark(#f7f4ff,#140f24);border:1px solid var(--line);padding:8px 10px;display:grid;gap:3px;counter-reset:riga}
+.pseudo .rg{display:grid;grid-template-columns:24px minmax(0,1fr);gap:6px;align-items:baseline;border-radius:8px;padding:2px 4px}
+.pseudo .rg::before{counter-increment:riga;content:counter(riga);color:var(--soft);font-size:12px;font-weight:800;text-align:right}
+.pseudo .rg.now{background:color-mix(in srgb,var(--sun) 35%,var(--card));outline:2px solid var(--sun)}
+.pseudo .kw{font-weight:800;color:var(--acc)}
+.pseudo select{font:inherit;font-weight:800;font-size:14px;color:var(--ink);background:var(--card);border:2px dashed var(--acc);border-radius:8px;padding:2px 4px;min-height:34px;max-width:100%}
+.pseudo .slotv{font-weight:800;border-bottom:2px dashed var(--acc)}
+details.regole-g{border:1px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--card)}
+details.regole-g summary{cursor:pointer;font-weight:800;min-height:32px}
+details.regole-g ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.orologio{font-family:"Baloo 2";font-weight:800;font-size:30px;line-height:1}
+.trace{display:grid;gap:2px;font-size:14px;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px}
+.trace button{font:inherit;font-size:13.5px;text-align:left;border:0;background:transparent;color:var(--ink);padding:3px 6px;border-radius:8px;cursor:pointer;display:grid;grid-template-columns:38px minmax(0,1fr);gap:6px}
+.trace button[aria-current=true]{background:color-mix(in srgb,var(--sun) 28%,var(--card))}
+.trace .k{color:var(--bad);font-weight:800}.trace .g{color:var(--ok);font-weight:800}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:8px}
+.aiuto{border:2px dashed var(--sun);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--sun) 10%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+table.arb{border-collapse:collapse;width:100%;font-size:14px}
+table.arb th,table.arb td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.arb th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* stampa */
+.cartellini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cartellino{border:3px solid #1d1534;border-radius:14px;min-height:205px;display:grid;place-items:center;text-align:center;background:#fff;color:#1d1534;break-inside:avoid;padding:8px}
+.cartellino b{font-family:"Baloo 2";font-size:84px;line-height:1}
+.cartellino span{font-size:13px;font-weight:700}
+.pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pc{border:2px solid #1d1534;border-radius:14px;padding:10px 12px;display:grid;gap:6px;break-inside:avoid;background:#fff;color:#1d1534;font-size:13px;line-height:1.35}
+.pc h3{font-size:20px}
+.pc svg{width:44px;height:34px}
+.pc .pseudo{background:#f7f4ff;font-size:13px}
+.pc .opz{border:1.5px dashed #5b34c4;border-radius:6px;padding:0 4px;font-weight:800}
+.scheda{border:2px solid #1d1534;border-radius:12px;padding:10px;background:#fff;color:#1d1534;break-inside:avoid;display:grid;gap:6px;font-size:13px}
+.scheda table{border-collapse:collapse;width:100%}.scheda td,.scheda th{border:1.5px solid #1d1534;padding:4px 6px;height:30px;text-align:left;font-size:12px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats,body.stampa .tema{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#1d1534;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#ddd5ef}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Torneo degli <span>ordinamenti</span></h1>
+    <div class="sub">MC-INF-1-02 · Algoritmi e pensiero computazionale · sequenza, selezione, iterazione ed efficienza</div></div>
+    <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole degli algoritmi</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Torneo degli ordinamenti · regole per la classe</h2><p>MC-INF-1-02 · Algoritmi e pensiero computazionale</p></div>
+  <h2 class="noprint">In classe: squadre in fila con i cartellini</h2>
+  <p>La classe si divide in quattro squadre. In ogni squadra 6-8 studenti fanno la <b>fila</b> (ognuno tiene un cartellino), uno è il <b>direttore</b> (legge l’algoritmo e dice che cosa fare) e uno è il <b>contapassi</b> (segna ogni confronto e ogni scambio). Tutte le squadre ricevono gli stessi cartellini nello stesso ordine. Durata: circa 50 minuti.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: un set di cartellini della gara (stampati qui sotto, una copia per squadra), le carte strategia e una scheda contapassi.</li>
+  <li>Per il docente: la tabella di arbitraggio e un modo per dare il tempo (un battito di mani, un tamburello).</li></ul>
+  <h3>1. Scrivere l’algoritmo (8 minuti)</h3>
+  <ol><li>Il docente mostra la fila di partenza (per esempio alla lavagna). Le squadre la guardano: è quasi in ordine, al contrario, mescolata?</li>
+  <li>Ogni squadra sceglie una carta strategia e cerchia i pezzi del suo pseudocodice (la condizione, quando fermarsi…). È il loro algoritmo: dopo non si cambia più.</li>
+  <li>Prima della gara ogni squadra scrive una previsione: quanti passi farà?</li></ol>
+  <h3>2. La gara (10 minuti per gara)</h3>
+  <ol><li>Le file si dispongono una accanto all’altra. A ogni battito di mani, in ogni squadra il direttore fa fare <b>un passo solo</b>: un confronto (due compagni alzano il cartellino) oppure uno scambio (due compagni si scambiano di posto).</li>
+  <li>Il contapassi fa una tacca per ogni passo, nella colonna giusta (confronto o scambio).</li>
+  <li>Quando il direttore dice «finito», la squadra si siede. Il docente controlla la fila: se non è in ordine, la squadra è squalificata per quella gara (c’era un bug!).</li>
+  <li>Vince la squadra con la fila giusta e meno passi. Si gioca con file diverse: quasi ordinata, al contrario, mescolata.</li></ol>
+  <h3>3. La ricerca (10 minuti)</h3>
+  <p>I cartellini si girano coperti, in ordine crescente. Il docente dice un numero da trovare. A ogni battito ogni squadra gira e confronta un cartellino solo. Poi si mescolano i cartellini e si rigioca: la squadra che dimezza la fila trova ancora il numero?</p>
+  <h3>4. Discussione (10 minuti)</h3>
+  <p>Alla lavagna, una tabella: righe le file (quasi ordinata, al contrario, mescolata), colonne le strategie, nelle caselle i passi. <b>Per discutere.</b> Esiste un algoritmo che vince sempre? Che cosa bisogna guardare prima di scegliere? Che cosa succede se la condizione è scritta al contrario?</p>
+  <p class="muted">Il gioco conta un passo per ogni confronto e per ogni scambio: è un modello semplice per confrontare gli algoritmi. Al computer anche gli scambi e i confronti hanno costi diversi, ma l’idea resta: contare quanti passi servono.</p>
+  <h3 class="pbreak">Tabella di arbitraggio (per il docente)</h3>
+  <table class="arb"><thead><tr><th>Situazione</th><th>Che cosa succede</th></tr></thead><tbody>
+  <tr><td>Confronto</td><td>Due compagni alzano il cartellino e il direttore dice ad alta voce chi è più grande. Conta 1 passo, anche se poi non si scambiano.</td></tr>
+  <tr><td>Scambio</td><td>Due compagni si scambiano di posto (anche se non sono vicini, nella scelta del minimo). Conta 1 passo. Uno scambio «con se stesso» conta comunque 1 passo, se l’algoritmo lo dice.</td></tr>
+  <tr><td>Un battito, una mossa</td><td>A ogni battito ogni squadra fa un passo solo. Chi ne fa due è rimandato indietro di un battito.</td></tr>
+  <tr><td>Il direttore fa una cosa che l’algoritmo non dice</td><td>Non è permesso: l’esecutore esegue alla lettera. Se l’algoritmo è sbagliato, la fila resta sbagliata.</td></tr>
+  <tr><td>La fila finale non è in ordine</td><td>Squadra squalificata per la gara. Si cerca insieme il bug: quale riga dell’algoritmo ha fatto la cosa sbagliata?</td></tr>
+  <tr><td>Ricerca: carta girata</td><td>Conta 1 passo. La carta si confronta con il numero cercato e resta scoperta.</td></tr>
+  <tr><td>Ricerca: la squadra dice «non c’è»</td><td>Il docente scopre tutte le carte: se il numero c’era, la risposta è sbagliata e la squadra è squalificata.</td></tr>
+  <tr><td>Parità di passi</td><td>Vince chi ha fatto meno scambi; se è ancora parità, pari merito.</td></tr>
+  </tbody></table>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Le carte strategia, la scheda contapassi e i cartellini delle gare (una copia per squadra).</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole degli algoritmi</h2></div>
+  <h2 class="print-only pbreak">Le parole degli algoritmi</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Torneo degli ordinamenti · dati e motore (MC-INF-1-02, Algoritmi e pensiero computazionale).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto da bilanciamento.js e prova-partita.js:
+   file, strategie, squadre, testi e numeri si cambiano qui. */
+const CFG = {
+  prove: 3,          // prove (partenze) per ogni gara
+  passoMs: 190,      // durata di un passo nell'animazione (si può mettere in pausa e andare passo per passo)
+  primaProva: 4,     // gare vinte alla prima prova per la stella «scegli in base ai dati»
+  sbagliMax: 1,      // prove con il risultato sbagliato ammesse per la stella «istruzioni precise»
+  aiutoDopo: 2       // prove perse per lo stesso motivo prima che compaia il riquadro «Aiuto»
+};
+
+/* Le strategie. Ogni strategia è uno schema di algoritmo in pseudocodice con alcuni pezzi da scegliere (slot).
+   righe: le istruzioni; {chiave} è il posto di uno slot. Ogni opzione può essere
+   bug (l'algoritmo dà un risultato sbagliato: testo del perché) o spreco (risultato giusto ma passi in più). */
+const STRATEGIE = {
+  A: {nome: 'Scambi tra vicini', tipo: 'ordina', icona: 'vicini',
+    idea: 'Passa lungo la fila e confronta due vicini alla volta: se sono nell’ordine sbagliato li scambia. La carta più grande scivola in fondo a ogni passata.',
+    righe: ['ripeti una passata:', '  per ogni coppia di vicini, da sinistra {corta}:', '    confronta le due carte', '    se {cond} allora scambiale', '{fine}'],
+    slot: {
+      cond: [{v: 'gt', t: 'la sinistra è più grande'}, {v: 'lt', t: 'la sinistra è più piccola', bug: 'La condizione è rovesciata: scambia quando la carta più piccola è a sinistra, cioè quando la coppia è già giusta. Così la fila viene ordinata al contrario, dalla più grande alla più piccola.'}],
+      corta: [{v: 'no', t: 'fino in fondo', spreco: 'Dopo ogni passata l’ultima carta è già la più grande e sta al suo posto: confrontarla di nuovo è un passo sprecato.'}, {v: 'si', t: 'fino all’ultima carta non ancora a posto'}],
+      fine: [{v: 'uno', t: 'fai 1 passata sola', bug: 'Una passata sola porta in fondo solo la carta più grande. Le altre carte si spostano a sinistra di un posto al massimo: se una carta piccola è lontana dal suo posto, una passata non basta.'},
+             {v: 'n1', t: 'fai {n1} passate in tutto (una in meno delle carte)', spreco: 'Le passate continuano anche quando la fila è già in ordine: ogni confronto in più è un passo sprecato.'},
+             {v: 'stop', t: 'smetti quando una passata non fa nessuno scambio'}]
+    }},
+  B: {nome: 'Scelta del minimo', tipo: 'ordina', icona: 'minimo',
+    idea: 'Cerca la carta più piccola e la mette al primo posto; poi cerca la più piccola delle altre e la mette al secondo posto, e così via. Pochi scambi, ma tanti confronti, sempre gli stessi.',
+    righe: ['per ogni posto, da sinistra fino al penultimo:', '  cerca {cosa} tra {dove}', '    (confronta ogni carta con la migliore trovata finora)', '  {scambio}'],
+    slot: {
+      cosa: [{v: 'min', t: 'la carta più piccola'}, {v: 'max', t: 'la carta più grande', bug: 'Cercando la carta più grande e mettendola a sinistra, la fila viene ordinata al contrario.'}],
+      dove: [{v: 'resto', t: 'le carte non ancora a posto'}, {v: 'tutta', t: 'tutte le carte della fila', bug: 'Cercando in tutta la fila, dal secondo posto in poi l’algoritmo ritrova le carte già messe a posto e le sposta di nuovo: l’ordine si rompe.'}],
+      scambio: [{v: 'serve', t: 'se non è già lì, scambiala con la carta del posto'}, {v: 'sempre', t: 'scambiala sempre con la carta del posto', spreco: 'Quando la carta più piccola è già al suo posto, scambiarla con se stessa costa un passo e non sposta niente.'}]
+    }},
+  C: {nome: 'Inserimento', tipo: 'ordina', icona: 'inserisci',
+    idea: 'Prende una carta alla volta e la fa scorrere verso sinistra finché trova il suo posto tra quelle già in ordine, come quando si mettono in ordine le carte in mano.',
+    righe: ['per ogni carta, dalla seconda all’ultima:', '  confrontala con la vicina di sinistra', '  se {cond} allora scambiale e confronta ancora', '  {stop}'],
+    slot: {
+      cond: [{v: 'gt', t: 'la vicina è più grande'}, {v: 'lt', t: 'la vicina è più piccola', bug: 'La condizione è rovesciata: la carta scorre a sinistra quando la vicina è più piccola. Così la fila viene ordinata al contrario.'}],
+      stop: [{v: 'si', t: 'appena non scambi, passa alla carta dopo'}, {v: 'no', t: 'continua a confrontare fino all’inizio della fila', spreco: 'Le carte a sinistra sono già in ordine: appena la vicina è più piccola, la carta ha trovato il suo posto. Continuare a confrontare costa passi e non sposta niente.'}]
+    }},
+  S: {nome: 'Ricerca una per una', tipo: 'cerca', icona: 'sequenza',
+    idea: 'Gira le carte una dopo l’altra, partendo da un capo della fila, finché trova il numero cercato. Funziona sempre, anche se la fila non è in ordine.',
+    righe: ['parti dalla carta più a {da}', 'girala e confrontala con il numero cercato', 'se è quella, {stop}', 'altrimenti passa alla carta vicina; se le carte finiscono: «non c’è»'],
+    slot: {
+      da: [{v: 'sx', t: 'sinistra'}, {v: 'dx', t: 'destra'}],
+      stop: [{v: 'si', t: 'fermati: trovata!'}, {v: 'no', t: 'segnala e gira comunque tutte le carte', spreco: 'Dopo aver trovato il numero, girare le altre carte non serve a niente: ogni carta girata è un passo.'}]
+    }},
+  D: {nome: 'Ricerca dimezzando', tipo: 'cerca', icona: 'dimezza',
+    idea: 'Gira la carta in mezzo: se non è quella cercata, butta via la metà dove il numero non può essere e ricomincia dall’altra metà. Ogni carta girata dimezza le carte rimaste.',
+    righe: ['considera tutta la fila', 'gira la carta in mezzo e confrontala con il numero cercato', 'se è quella: trovata!', 'se è più piccola del numero cercato, tieni la metà {dir}, altrimenti l’altra', 'ripeti finché resta almeno una carta; se non resta niente: «non c’è»'],
+    slot: {
+      dir: [{v: 'dx', t: 'a destra'}, {v: 'sx', t: 'a sinistra', bug: 'Se la carta in mezzo è più piccola del numero cercato, in una fila in ordine crescente il numero sta a destra: tenendo la metà sinistra lo butti via.'}]
+    }}
+};
+
+/* Le squadre avversarie (il gioco le simula). La tua squadra è la Blu (B). */
+const SQUADRE = {
+  B: {nome: 'Blu', tu: true},
+  R: {nome: 'Rossi'},
+  V: {nome: 'Verdi'},
+  G: {nome: 'Gialli'}
+};
+
+/* Le sei gare. file: 4 varianti della fila (una per partita, scelta a caso); per le ricerche x = numero cercato.
+   strategie: quelle che puoi usare (un’idea nuova per gara). avv: gli algoritmi delle squadre avversarie.
+   Si vince con la fila in ordine (o la risposta giusta) e MENO passi di tutte le squadre avversarie che non hanno sbagliato.
+   Un passo = un confronto o uno scambio (nelle ricerche: una carta girata e confrontata). */
+const GARE = [
+ {titolo: 'Le altezze della squadra', novita: 'Algoritmo: sequenza, scelta e ciclo', forma: 'mescolata', oggetto: 'altezze', unita: 'cm',
+  brief: 'Sei compagni in fila devono mettersi in ordine di altezza, dal più basso al più alto. Tutte le squadre usano gli scambi tra vicini, ma ognuna ha scritto l’algoritmo in modo diverso. Leggi lo pseudocodice e scegli i pezzi.',
+  lezione: 'Un algoritmo deve essere preciso: la condizione giusta (scambia se la sinistra è più grande) e un ciclo che si ferma quando la fila è in ordine. Smettere quando una passata non scambia niente risparmia passi.',
+  file: [[160, 141, 155, 163, 148, 152], [152, 163, 141, 160, 148, 155], [155, 148, 163, 141, 160, 152], [163, 152, 148, 160, 141, 155]],
+  strategie: ['A'], avv: {R: {s: 'A', cond: 'gt', corta: 'no', fine: 'n1'}, V: {s: 'A', cond: 'gt', corta: 'no', fine: 'uno'}, G: {s: 'A', cond: 'gt', corta: 'no', fine: 'stop'}}},
+ {titolo: 'Lo scaffale dei libri', novita: 'Una seconda strategia: scelta del minimo', forma: 'quasi', oggetto: 'libri', unita: 'pagine',
+  brief: 'I libri dello scaffale erano in ordine di pagine, ma un libro è stato rimesso nel posto sbagliato. Ora puoi scegliere tra due strategie: guarda bene la fila prima di decidere.',
+  lezione: 'Con una fila quasi in ordine gli scambi tra vicini si fermano presto: bastano una o due passate. La scelta del minimo invece fa sempre tutti i confronti, anche quando la fila è già quasi pronta.',
+  file: [[96, 175, 210, 128, 240, 288, 330, 412], [96, 128, 210, 240, 175, 288, 330, 412], [96, 128, 175, 240, 288, 210, 330, 412], [128, 175, 96, 210, 240, 288, 330, 412]],
+  strategie: ['A', 'B'], avv: {R: {s: 'A', cond: 'gt', corta: 'si', fine: 'n1'}, V: {s: 'B', cosa: 'min', dove: 'resto', scambio: 'sempre'}, G: {s: 'B', cosa: 'min', dove: 'resto', scambio: 'serve'}}},
+ {titolo: 'Le maglie al contrario', novita: 'Una terza strategia: inserimento', forma: 'contrario', oggetto: 'maglie', unita: 'numero di maglia',
+  brief: 'La squadra si è messa in fila con i numeri di maglia dal più grande al più piccolo: esattamente al contrario. Ora le strategie sono tre. Quale sposta meno le carte?',
+  lezione: 'Con una fila al contrario ogni carta deve fare tanta strada. Scambi tra vicini e inserimento la spostano un posto alla volta, con tantissimi scambi; la scelta del minimo la porta al suo posto con un solo scambio.',
+  file: [[23, 19, 17, 14, 11, 8, 5, 2], [30, 27, 21, 18, 12, 9, 6, 4], [25, 22, 20, 15, 13, 10, 7, 3], [28, 24, 16, 14, 12, 9, 7, 1]],
+  strategie: ['A', 'B', 'C'], avv: {R: {s: 'A', cond: 'gt', corta: 'si', fine: 'stop'}, V: {s: 'B', cosa: 'min', dove: 'resto', scambio: 'sempre'}, G: {s: 'C', cond: 'gt', stop: 'si'}}},
+ {titolo: 'Il mazzo mescolato', novita: 'Tutte e tre le strategie, dati mescolati', forma: 'mescolata', oggetto: 'carte', unita: 'punti',
+  brief: 'Otto carte numerate, mescolate. Nessuna forma speciale: questa volta devi contare. Prova a immaginare quanti confronti e quanti scambi farà ogni strategia su questa fila.',
+  lezione: 'Con poche carte fuori posto l’inserimento si ferma presto e scambia solo quando serve. Il migliore dipende dai dati: per scegliere bisogna immaginare i passi su quella fila.',
+  file: [[3, 7, 12, 1, 15, 9, 18, 21], [7, 3, 12, 15, 1, 18, 9, 21], [3, 12, 7, 15, 9, 1, 18, 21], [7, 3, 1, 12, 15, 9, 21, 18]],
+  strategie: ['A', 'B', 'C'], avv: {R: {s: 'A', cond: 'gt', corta: 'si', fine: 'stop'}, V: {s: 'B', cosa: 'min', dove: 'resto', scambio: 'serve'}, G: {s: 'C', cond: 'gt', stop: 'no'}}},
+ {titolo: 'Il registro in ordine', novita: 'Cercare: una per una o dimezzando', forma: 'ordinata', oggetto: 'cartellini', unita: 'numero di iscrizione',
+  brief: 'Quindici cartellini coperti, in ordine crescente di numero di iscrizione. Bisogna trovare il cartellino con il numero indicato. Ogni carta girata è un passo.',
+  lezione: 'In una fila in ordine, ogni carta girata in mezzo dice da che parte sta il numero: si butta via metà fila. Con 15 carte bastano al massimo 4 carte girate.',
+  file: [{f: [4, 9, 13, 18, 22, 27, 31, 36, 40, 44, 49, 53, 58, 62, 67], x: 27}, {f: [5, 8, 14, 17, 23, 26, 32, 35, 41, 45, 48, 54, 57, 63, 66], x: 45}, {f: [3, 10, 12, 19, 21, 28, 30, 37, 39, 46, 50, 52, 59, 61, 68], x: 21}, {f: [6, 11, 15, 16, 24, 29, 33, 34, 42, 43, 51, 55, 56, 64, 69], x: 51}],
+  strategie: ['S', 'D'], avv: {R: {s: 'S', da: 'sx', stop: 'si'}, V: {s: 'S', da: 'dx', stop: 'si'}, G: {s: 'S', da: 'sx', stop: 'no'}}},
+ {titolo: 'Il registro mescolato', novita: 'Quando dimezzare non funziona', forma: 'mescolata', oggetto: 'cartellini', unita: 'numero di iscrizione',
+  brief: 'Gli stessi cartellini coperti, ma qualcuno li ha mescolati: non sono più in ordine. Bisogna trovare il cartellino con il numero indicato.',
+  lezione: 'Dimezzare funziona solo se la fila è in ordine: è l’ordine che dice da che parte sta il numero. In una fila mescolata l’unico modo sicuro è guardare le carte una per una.',
+  file: [{f: [36, 9, 58, 22, 67, 4, 31, 13, 62, 18, 44, 53, 27, 40, 49], x: 31}, {f: [45, 17, 63, 8, 35, 57, 23, 66, 5, 48, 32, 14, 54, 26, 41], x: 23}, {f: [52, 19, 37, 3, 61, 28, 46, 10, 68, 21, 39, 12, 59, 30, 50], x: 46}, {f: [29, 56, 6, 43, 16, 64, 33, 11, 51, 24, 69, 34, 15, 42, 55], x: 16}],
+  strategie: ['S', 'D'], avv: {R: {s: 'S', da: 'sx', stop: 'no'}, V: {s: 'D', dir: 'dx'}, G: {s: 'S', da: 'dx', stop: 'no'}}}
+];
+
+/* Perché una strategia giusta ha perso su questi dati (feedback dopo una gara persa), per strategia e forma della fila. */
+const PERCHE_DATI = {
+  A: {mescolata: 'Gli scambi tra vicini spostano una carta di un solo posto alla volta: una carta piccola che sta in fondo ha bisogno di tante passate.',
+      quasi: 'Gli scambi tra vicini sono la strategia giusta per una fila quasi in ordine, ma solo se si fermano appena la fila è pronta.',
+      contrario: 'Con la fila al contrario gli scambi tra vicini devono scambiare ogni coppia: una carta fa tanti piccoli scambi per arrivare al suo posto.'},
+  B: {mescolata: 'La scelta del minimo fa sempre tutti i confronti (28 con 8 carte), qualunque sia la fila: con poche carte fuori posto spreca tempo.',
+      quasi: 'La scelta del minimo fa sempre tutti i confronti (28 con 8 carte), anche se la fila è quasi pronta: non si accorge che è già quasi in ordine.',
+      contrario: 'La scelta del minimo è la strategia giusta per una fila al contrario: pochi scambi. Controlla gli scambi inutili.'},
+  C: {mescolata: 'L’inserimento è veloce quando le carte sono vicine al loro posto e lento quando devono fare tanta strada.',
+      quasi: 'L’inserimento è veloce con una fila quasi in ordine, se si ferma appena la carta trova il suo posto.',
+      contrario: 'Con la fila al contrario ogni carta deve scorrere fino all’inizio: l’inserimento fa tanti scambi quanti gli scambi tra vicini.'},
+  S: {ordinata: 'Una per una non sfrutta l’ordine della fila: se il numero sta lontano dal capo da cui parti, giri tante carte.',
+      mescolata: 'Una per una è la strategia giusta in una fila mescolata, ma conviene fermarsi appena si trova il numero.'},
+  D: {ordinata: 'Dimezzando è la strategia giusta in una fila in ordine. Controlla da che parte tieni la metà.',
+      mescolata: 'Dimezzare funziona solo se la fila è in ordine. Qui la carta in mezzo non dice niente su dove sta il numero: buttando via metà fila, puoi buttare via proprio il cartellino cercato.'}
+};
+
+/* Primo minuto guidato (gara 1): il testo dipende dai pezzi scelti (vedi MOTORE.guidaPasso). */
+const GUIDA = {
+  inizio: 'La tua squadra è la <b>Blu</b> (lettera B). Lo pseudocodice qui sotto è il vostro algoritmo: i pezzi con il bordo tratteggiato si possono cambiare. Leggilo riga per riga: con <b>1 passata sola</b> la fila sarà in ordine? Cambia il pezzo dell’ultima riga.',
+  cond: 'Guarda la condizione: si deve scambiare quando le due carte sono nell’ordine sbagliato. In una fila dal più basso al più alto, quando la coppia è sbagliata?',
+  passate: 'L’algoritmo ora è corretto, ma fa sempre 5 passate, anche quando la fila è già pronta. I Gialli smettono quando una passata non fa scambi: come potete fare meno passi di loro?',
+  corta: 'Bene: vi fermate quando la fila è pronta. Un ultimo risparmio: dopo ogni passata la carta più grande è arrivata in fondo. Serve confrontarla ancora?',
+  pronto: 'L’algoritmo è pronto. Premi <b>Via!</b>: le quattro squadre partono insieme e ogni passo (un confronto o uno scambio) dura lo stesso tempo.'
+};
+
+/* Suggerimento della prima prova di ogni gara dopo la prima (la novità). */
+const NOVITA = [
+  '',
+  'Due libri soli sono fuori posto. Quale strategia se ne accorge e si ferma presto? Quale invece fa sempre tutti i confronti?',
+  'Immagina la carta più piccola, che ora è in fondo: quanti scambi le servono per arrivare al primo posto con gli scambi tra vicini? E con la scelta del minimo?',
+  'Conta le carte fuori posto e quanto sono lontane dal loro posto. Poche e vicine: quale strategia si ferma presto?',
+  'Le carte sono in ordine. Girare la carta in mezzo ti dice da che parte sta il numero cercato.',
+  'Attenzione: ora le carte sono mescolate. La carta in mezzo dice ancora da che parte sta il numero?'
+];
+
+/* Aiuti della modalità da soli: dopo CFG.aiutoDopo prove perse per la stessa causa compare il primo gradino,
+   dal terzo il secondo, più esplicito. Suggeriscono il concetto, non la soluzione; spariscono alla prima gara vinta.
+   Non cambiano il motore né le stelle. Chiavi = cause di MOTORE.analizza(). */
+const AIUTI = {
+  disordine: {t: 'un algoritmo preciso', l: [
+    'Leggi l’algoritmo come farebbe un esecutore che non pensa: fa esattamente quello che c’è scritto. Prova a eseguirlo a mente sulle prime tre carte.',
+    'Controlla due cose: la condizione (si scambia quando la coppia è nell’ordine sbagliato) e il ciclo (si ripete finché la fila non è tutta in ordine).']},
+  ricerca: {t: 'quando si può dimezzare', l: [
+    'Buttare via metà fila ha senso solo se sei sicuro che il numero non è lì. Che cosa te lo garantisce?',
+    'Dimezzare funziona solo se le carte sono in ordine. Se la fila è mescolata, l’unico modo sicuro è guardarle una per una.']},
+  dati: {t: 'il migliore dipende dai dati', l: [
+    'Guarda la forma della fila prima di scegliere: è quasi in ordine, al contrario o mescolata? Ogni strategia ha una fila preferita.',
+    'Conta a mente: quanti confronti fa sempre la scelta del minimo con 8 carte (28)? E quanti scambi servono agli scambi tra vicini se una carta deve fare tutta la fila?']},
+  sprechi: {t: 'passi sprecati', l: [
+    'La strategia va bene, ma il tuo algoritmo fa passi inutili. Nell’elenco dei passi cerca i confronti che non portano a uno scambio.',
+    'Un buon algoritmo si ferma appena ha finito: smette quando la fila è in ordine, non riconfronta le carte già a posto, non scambia una carta con se stessa.']}
+};
+
+/* Parole degli algoritmi (glossario, pagina «Parole»). */
+const PAROLE = [
+  ['Algoritmo', 'Una sequenza finita di istruzioni precise e non ambigue che risolve un problema in un numero finito di passi. Chi lo esegue non deve pensare: fa quello che c’è scritto.'],
+  ['Pseudocodice', 'Un algoritmo scritto con parole normali ma in modo ordinato, una istruzione per riga, con le strutture del programma (ripeti, se… allora). Non è ancora un linguaggio di programmazione.'],
+  ['Sequenza', 'Le istruzioni si eseguono una dopo l’altra, nell’ordine scritto.'],
+  ['Selezione (se… allora)', 'Una scelta: si controlla una condizione e si fa una cosa se è vera, un’altra (o niente) se è falsa. Qui: «se la sinistra è più grande, allora scambiale».'],
+  ['Condizione', 'Una domanda che può essere vera o falsa. Se è scritta al contrario, l’algoritmo fa il contrario di quello che vuoi.'],
+  ['Iterazione (ciclo)', 'Un gruppo di istruzioni ripetuto: un numero fisso di volte, oppure finché una condizione resta vera.'],
+  ['Bug e debug', 'Il bug è un errore nell’algoritmo: una condizione sbagliata, un ciclo che si ferma troppo presto. Il debug è trovarlo e correggerlo, per esempio seguendo l’algoritmo passo per passo.'],
+  ['Passo', 'Nel gioco, un confronto tra due carte o uno scambio. Contare i passi serve a confrontare algoritmi diversi che risolvono lo stesso problema.'],
+  ['Efficienza', 'Quanti passi servono a un algoritmo per finire. Due algoritmi corretti possono avere efficienze molto diverse, e il migliore può dipendere dai dati.'],
+  ['Ordinamento', 'Mettere gli elementi in ordine (crescente o decrescente). Ci sono tante strategie: scambi tra vicini, scelta del minimo, inserimento e molte altre.'],
+  ['Ricerca sequenziale', 'Guardare gli elementi uno per uno finché si trova quello cercato. Funziona sempre, anche se la fila non è in ordine.'],
+  ['Ricerca binaria (dimezzando)', 'In una fila in ordine si guarda l’elemento in mezzo e si butta via la metà sbagliata. Con 15 carte bastano 4 sguardi, con 1000 ne bastano 10.']
+];
+
+/* ===================== motore ===================== */
+const MOTORE = {
+  /* Testo dello slot (con {n1} = carte meno una). */
+  optTesto(o, n) { return o.t.replace('{n1}', n - 1); },
+  /* Le righe di pseudocodice con i pezzi scelti. */
+  righe(cfg, n) {
+    const S = STRATEGIE[cfg.s];
+    return S.righe.map(r => r.replace(/\{(\w+)\}/g, (m, k) => MOTORE.optTesto(S.slot[k].find(o => o.v === cfg[k]), n)));
+  },
+  /* Configurazione di partenza di una strategia (primo valore di ogni slot). */
+  base(s) { const c = {s}; Object.entries(STRATEGIE[s].slot).forEach(([k, o]) => c[k] = o[0].v); return c; },
+  /* Tutte le configurazioni di una strategia (per il bilanciamento e per l’analisi). */
+  tutte(s) {
+    let out = [{s}];
+    Object.entries(STRATEGIE[s].slot).forEach(([k, os]) => { out = out.flatMap(c => os.map(o => ({...c, [k]: o.v}))); });
+    return out;
+  },
+  chiave(c) { return Object.keys(c).sort().map(k => c[k]).join('|'); },
+  /* Esegue l’algoritmo e restituisce la lista dei passi.
+     passo: {op: 'c' confronto | 's' scambio | 'g' carta girata, i, j, r: riga dello pseudocodice, v: esito del confronto} */
+  esegui(cfg, fila, x) {
+    const a = fila.slice(), P = [], n = a.length;
+    const cmp = (i, j, r, v) => P.push({op: 'c', i, j, r, v});
+    const swp = (i, j, r) => { P.push({op: 's', i, j, r}); const t = a[i]; a[i] = a[j]; a[j] = t; };
+    let trovato = -1;
+    if (cfg.s === 'A') {
+      const passate = cfg.fine === 'uno' ? 1 : n - 1;
+      for (let p = 0; cfg.fine === 'stop' ? true : p < passate; p++) {
+        const fino = cfg.corta === 'si' ? n - 1 - p : n - 1; let sc = 0;
+        if (fino <= 0) break;
+        for (let i = 0; i < fino; i++) {
+          const v = cfg.cond === 'gt' ? a[i] > a[i + 1] : a[i] < a[i + 1];
+          cmp(i, i + 1, 2, v); if (v) { swp(i, i + 1, 3); sc++; }
+        }
+        if (cfg.fine === 'stop' && sc === 0) break;
+      }
+    } else if (cfg.s === 'B') {
+      for (let p = 0; p < n - 1; p++) {
+        const da = cfg.dove === 'resto' ? p : 0; let m = da;
+        for (let k = da + 1; k < n; k++) {
+          const v = cfg.cosa === 'min' ? a[k] < a[m] : a[k] > a[m];
+          cmp(m, k, 2, v); if (v) m = k;
+        }
+        if (cfg.scambio === 'sempre' || m !== p) swp(p, m, 3);
+      }
+    } else if (cfg.s === 'C') {
+      for (let i = 1; i < n; i++) {
+        let j = i;
+        while (j > 0) {
+          const v = cfg.cond === 'gt' ? a[j - 1] > a[j] : a[j - 1] < a[j];
+          cmp(j - 1, j, 1, v);
+          if (v) { swp(j - 1, j, 2); j--; } else if (cfg.stop === 'si') break; else j--;
+        }
+      }
+    } else if (cfg.s === 'S') {
+      const ord = cfg.da === 'sx' ? [...a.keys()] : [...a.keys()].reverse();
+      for (const i of ord) { const v = a[i] === x; P.push({op: 'g', i, r: 1, v}); if (v) { if (trovato < 0) trovato = i; if (cfg.stop === 'si') break; } }
+    } else if (cfg.s === 'D') {
+      let lo = 0, hi = n - 1;
+      while (lo <= hi) {
+        const m = Math.floor((lo + hi) / 2), v = a[m] === x; P.push({op: 'g', i: m, r: 1, v, lo, hi});
+        if (v) { trovato = m; break; }
+        const destra = (a[m] < x) === (cfg.dir === 'dx');
+        if (destra) lo = m + 1; else hi = m - 1;
+      }
+    }
+    const tipo = STRATEGIE[cfg.s].tipo;
+    const ok = tipo === 'ordina' ? a.every((v, i) => i === 0 || a[i - 1] <= v) : trovato === fila.indexOf(x);
+    return {passi: P, fila: a, trovato, ok, n: P.length, confronti: P.filter(p => p.op !== 's').length, scambi: P.filter(p => p.op === 's').length};
+  },
+  /* La gara: tutti gli algoritmi partono insieme sulla stessa fila. Vince chi finisce con il risultato giusto e meno passi
+     di tutte le squadre avversarie che non hanno sbagliato. */
+  gara(G, k, cfgTu) {
+    const V = G.file[k], fila = Array.isArray(V) ? V : V.f, x = Array.isArray(V) ? null : V.x;
+    const corsie = [{sq: 'B', cfg: cfgTu}, ...Object.entries(G.avv).map(([sq, cfg]) => ({sq, cfg}))]
+      .map(c => ({...c, ris: MOTORE.esegui(c.cfg, fila, x)}));
+    const avv = corsie.slice(1).filter(c => c.ris.ok), migliore = avv.length ? Math.min(...avv.map(c => c.ris.n)) : Infinity;
+    const tu = corsie[0].ris, vinta = tu.ok && tu.n < migliore;
+    // classifica: prima i risultati giusti per passi, poi gli sbagliati
+    const ord = corsie.slice().sort((p, q) => (q.ris.ok - p.ris.ok) || (p.ris.n - q.ris.n));
+    return {fila, x, corsie, vinta, migliore, ord, record: MOTORE.record(G, k)};
+  },
+  /* Il minimo di passi possibile su questa fila con le strategie della gara (configurazioni corrette). */
+  record(G, k) {
+    const V = G.file[k], fila = Array.isArray(V) ? V : V.f, x = Array.isArray(V) ? null : V.x;
+    let best = Infinity;
+    G.strategie.forEach(s => MOTORE.tutte(s).forEach(c => { const r = MOTORE.esegui(c, fila, x); if (r.ok && r.n < best) best = r.n; }));
+    return best;
+  },
+  /* Sconfitta che spiega: causa, che cosa è successo, perché, che cosa provare. */
+  analizza(G, k, cfg, R) {
+    const tu = R.corsie[0], S = STRATEGIE[cfg.s], n = R.fila.length, nome = sq => SQUADRE[sq].nome;
+    const vinc = R.ord.find(c => c.ris.ok);
+    const opz = k2 => S.slot[k2].find(o => o.v === cfg[k2]);
+    const bugs = Object.keys(S.slot).map(opz).filter(o => o.bug), sprechi = Object.keys(S.slot).map(opz).filter(o => o.spreco);
+    const desc = r => S.tipo === 'ordina' ? `${r.n} passi (${r.confronti} confronti e ${r.scambi} scambi)` : `${r.n} ${r.n === 1 ? 'carta girata' : 'carte girate'}`;
+    if (R.vinta) {
+      const sec = R.ord.filter(c => c.sq !== 'B' && c.ris.ok)[0];
+      return {causa: 'ok', cosa: `La fila Blu ha finito per prima: ${desc(tu.ris)}${sec ? `; seconda la squadra ${nome(sec.sq)} con ${sec.ris.n}` : ''}.`,
+        perche: G.lezione, prova: tu.ris.n > R.record ? `Il record possibile su questa fila è ${R.record} passi: si poteva fare ancora meglio.` : 'Hai fatto il minimo di passi possibile su questa fila.'};
+    }
+    if (!tu.ris.ok) {
+      if (S.tipo === 'ordina') {
+        const fuori = tu.ris.fila.map((v, i) => ({v, i})).filter(({v, i}) => v !== R.fila.slice().sort((p, q) => p - q)[i]).map(o => o.v);
+        return {causa: 'disordine', cosa: `Dopo ${desc(tu.ris)} l’algoritmo Blu si è fermato, ma la fila non è in ordine: ${tu.ris.fila.join(' · ')}. Fuori posto: ${fuori.join(', ')}.`,
+          perche: bugs.length ? bugs[0].bug : 'L’algoritmo si è fermato prima di finire.', prova: 'Esegui a mente l’algoritmo sulle prime carte e cerca la riga che fa la cosa sbagliata. Poi cambia un pezzo solo.'};
+      }
+      const dove = R.fila.indexOf(R.x);
+      return {causa: 'ricerca', cosa: `Dopo ${desc(tu.ris)} l’algoritmo Blu ha risposto «non c’è», ma il cartellino ${R.x} era al posto ${dove + 1}.`,
+        perche: G.forma === 'mescolata' && cfg.s === 'D' ? PERCHE_DATI.D.mescolata : bugs.length ? bugs[0].bug : PERCHE_DATI[cfg.s][G.forma],
+        prova: G.forma === 'mescolata' ? 'In una fila mescolata nessuna carta ti dice dove sono le altre: serve una strategia che non salti nessuna carta.' : 'Segui l’algoritmo carta per carta: dopo ogni carta girata, dove può essere ancora il numero?'};
+    }
+    // giusto ma lento: la stessa strategia con altri pezzi avrebbe vinto? allora sono sprechi, altrimenti è la scelta della strategia
+    const vinceStessa = MOTORE.tutte(cfg.s).some(c => { const r = MOTORE.esegui(c, R.fila, R.x); return r.ok && r.n < R.migliore; });
+    const cosa = `La fila Blu è giusta, ma con ${desc(tu.ris)}. Ha vinto la squadra ${nome(vinc.sq)} (${STRATEGIE[vinc.cfg.s].nome.toLowerCase()}) con ${vinc.ris.n}.`;
+    if (vinceStessa && sprechi.length) return {causa: 'sprechi', cosa, perche: sprechi[0].spreco, prova: 'Tieni la stessa strategia e cambia il pezzo che fa passi inutili.'};
+    return {causa: 'dati', cosa, perche: PERCHE_DATI[cfg.s][G.forma] || '',
+      prova: vinceStessa ? 'Cerca nei pezzi dell’algoritmo quello che fa passi inutili.' : 'Guarda la forma della fila e prova un’altra strategia: quale sposta meno le carte, o le guarda meno volte?'};
+  },
+  /* Primo minuto guidato: quale testo di GUIDA mostrare per l’algoritmo attuale (gara 1). */
+  guidaPasso(cfg) {
+    if (cfg.fine === 'uno') return 'inizio';
+    if (cfg.cond !== 'gt') return 'cond';
+    if (cfg.fine === 'n1' && cfg.corta === 'no') return 'passate';
+    if (cfg.corta === 'no') return 'corta';
+    return 'pronto';
+  }
+};
+
+if (typeof module !== 'undefined') module.exports = {CFG, STRATEGIE, SQUADRE, GARE, PERCHE_DATI, GUIDA, NOVITA, AIUTI, PAROLE, MOTORE};
+
+</script>
+<script>
+{
+const SAVE='torneo-degli-ordinamenti-v1';
+const M=MOTORE;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let RIDOTTO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TC={B:'var(--tB)',R:'var(--tR)',V:'var(--tV)',G:'var(--tG)'};
+
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
+  return {seed,k:GARE.map(G=>Math.floor(r()*G.file.length)),l:0,prova:1,cfg:GARE.map(()=>null),ris:[],storico:{},aiuti:{},sbagli:0,fase:'intro'};}
+let S=nuovo(),started=false,CFGT=null,E=null,anim=null;
+const app=document.getElementById('app');
+const G=()=>GARE[S.l];
+const filaDi=(g,k)=>{const V=GARE[g].file[k];return Array.isArray(V)?{f:V,x:null}:V;};
+const FV=()=>filaDi(S.l,S.k[S.l]);
+const cerca=()=>STRATEGIE[G().strategie[0]].tipo==='cerca';
+
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started){S.cfg[S.l]=CFGT;localStorage.setItem(SAVE,JSON.stringify({...S,fase:S.fase==='intro'?'intro':'prog'}));}}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.k&&d.fase==='prog'?d:null;}catch(e){return null;}}
+function stats(){const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'||S.fase==='fine'){el.innerHTML='';return}
+  el.innerHTML=`<div>Gara<b>${S.l+1} / ${GARE.length}</b></div><div>Prova<b>${S.prova} / ${CFG.prove}</b></div>`;}
+
+/* aiuto che si ritira: contatori per causa di sconfitta, azzerati alla prima gara vinta */
+function aiutoHtml(){const a=S.aiuti||{};const k=Object.keys(AIUTI).filter(x=>(a[x]||0)>=CFG.aiutoDopo).sort((x,y)=>a[y]-a[x])[0];if(!k)return '';
+  const A=AIUTI[k],g=a[k]>CFG.aiutoDopo?1:0;
+  return `<div class="aiuto" role="status" id="aiuto"><div class="kick">Aiuto · ${esc(A.t)}${g?' (più preciso)':''}</div><div>${esc(A.l[g])}</div><div class="muted">Compare dopo ${CFG.aiutoDopo} prove perse per lo stesso motivo e sparisce alla prima gara vinta.</div></div>`;}
+
+/* ===================== disegni ===================== */
+/** icone delle strategie */
+function iconaSvg(s){
+  const bar=(x,h,c='var(--acc)')=>`<rect x="${x}" y="${30-h}" width="7" height="${h}" rx="1.5" fill="${c}"/>`;
+  if(s==='A')return `<svg viewBox="0 0 44 34" aria-hidden="true">${bar(4,10)}${bar(13,22,'var(--sun)')}${bar(22,16,'var(--sun)')}${bar(31,26)}<path d="M15 6 q6 -6 12 0" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M25 3 l2 3 -3 1" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>`;
+  if(s==='B')return `<svg viewBox="0 0 44 34" aria-hidden="true">${bar(4,8,'var(--sun)')}${bar(13,22)}${bar(22,16)}${bar(31,26)}<circle cx="8" cy="11" r="5" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M11.5 14.5 l4 4" stroke="var(--ink)" stroke-width="2.5"/></svg>`;
+  if(s==='C')return `<svg viewBox="0 0 44 34" aria-hidden="true">${bar(4,8)}${bar(13,16)}${bar(22,24)}${bar(33,12,'var(--sun)')}<path d="M34 10 q-6 -8 -14 -6" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M22 1 l-3 3 3 2" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>`;
+  const carta=(x,c,t='')=>`<rect x="${x}" y="10" width="7" height="18" rx="1.5" fill="${c}"/>${t}`;
+  if(s==='S')return `<svg viewBox="0 0 44 34" aria-hidden="true">${carta(2,'var(--sun)')}${carta(11,'var(--sun)')}${carta(20,'var(--back)')}${carta(29,'var(--back)')}<path d="M4 6 h22" stroke="var(--ink)" stroke-width="2"/><path d="M23 3 l3 3 -3 3" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>`;
+  return `<svg viewBox="0 0 44 34" aria-hidden="true">${carta(2,'var(--back)')}${carta(11,'var(--back)')}${carta(20,'var(--sun)')}${carta(29,'var(--back)')}${carta(37,'var(--back)')}<path d="M23.5 2 v6" stroke="var(--ink)" stroke-width="2"/><path d="M1 31 h18" stroke="var(--bad)" stroke-width="2.5"/></svg>`;}
+
+/* una fila di carte: barre alte come il valore (ordinamenti) o carte coperte (ricerche) */
+const CWs=60,CWc=44,HH=120;
+function filaSvg(fila,opt={}){
+  const n=fila.length,cer=opt.cerca,cw=cer?CWc:CWs,W=n*cw,H=cer?78:HH+30,max=Math.max(...fila),min=Math.min(...fila);
+  const col=opt.col||'var(--acc)';
+  let g='';
+  fila.forEach((v,i)=>{const id=v;
+    if(cer){g+=`<g class="carta" data-v="${id}" data-i="${i}" style="transform:translate(${i*cw}px,0px)"><rect class="fr" x="3" y="14" width="${cw-6}" height="56" rx="6" fill="var(--back)" stroke="var(--line)" stroke-width="2"/><text class="tx" x="${cw/2}" y="50" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)" font-family="Baloo 2, sans-serif">?</text></g>`;}
+    else{const h=24+(v-min)/(max-min||1)*(HH-34);
+      g+=`<g class="carta" data-v="${id}" style="transform:translate(${i*cw}px,0px)"><rect class="fr" x="6" y="${HH-h}" width="${cw-12}" height="${h}" rx="6" fill="color-mix(in srgb, ${col} 30%, var(--card))" stroke="${col}" stroke-width="2.5"/><text x="${cw/2}" y="${HH+22}" text-anchor="middle" font-size="21" font-weight="800" fill="var(--ink)" font-family="Baloo 2, sans-serif">${v}</text></g>`;}});
+  const lab=opt.label||(cer?`Fila di ${n} carte coperte`:`Fila di ${n} carte: ${fila.join(', ')}`);
+  return `<svg viewBox="-4 0 ${W+8} ${H}" role="img" aria-label="${esc(lab)}"><g class="seg"></g>${g}<g class="seg2"></g></svg>`;}
+
+function heroSvg(){
+  const lane=(y,c,L,vals,fin)=>{let s=`<rect x="20" y="${y}" width="440" height="58" rx="12" fill="color-mix(in srgb, ${c} 12%, var(--card))" stroke="${c}" stroke-width="2"/><circle cx="44" cy="${y+29}" r="15" fill="${c}"/><text x="44" y="${y+36}" text-anchor="middle" font-size="19" font-weight="800" fill="var(--card)" font-family="Baloo 2, sans-serif">${L}</text>`;
+    vals.forEach((v,i)=>s+=`<rect x="${72+i*34}" y="${y+50-v*4.2}" width="24" height="${v*4.2}" rx="4" fill="color-mix(in srgb, ${c} 45%, var(--card))" stroke="${c}" stroke-width="2"/>`);
+    if(fin)s+=`<text x="430" y="${y+37}" text-anchor="middle" font-size="20" font-weight="800" fill="var(--ink)" font-family="Baloo 2, sans-serif">${fin}</text>`;return s;};
+  let chk='';for(let y=0;y<14;y++)for(let x=0;x<2;x++)if((x+y)%2)chk+=`<rect x="${398+x*9}" y="${74+y*18.5}" width="9" height="18.5" fill="var(--ink)" opacity=".75"/>`;
+  return `<svg viewBox="0 0 480 340" role="img" aria-label="Quattro corsie una sopra l'altra, una per squadra (B, R, V, G): in ognuna una fila di barre di altezze diverse che si stanno mettendo in ordine. La squadra B ha già la fila in ordine e taglia per prima il traguardo a scacchi; sopra, una coppa.">
+  <rect width="480" height="340" fill="light-dark(#e9e2fb,#1d1538)"/>
+  <circle cx="60" cy="30" r="80" fill="light-dark(#ddd2fa,#271d4a)"/>
+  <text x="24" y="46" font-size="26" font-weight="800" fill="var(--ink)" font-family="Baloo 2, sans-serif">Pronti… via!</text>
+  <rect x="396" y="74" width="20" height="260" fill="var(--card)"/>${chk}
+  ${lane(74,'var(--tB)','B',[3,4,5,6,7,8,9,10],'1°')}${lane(140,'var(--tR)','R',[4,3,6,5,8,7,10,9])}${lane(206,'var(--tV)','V',[3,4,10,9,8,7,6,5])}${lane(272,'var(--tG)','G',[5,3,4,7,6,10,8,9])}
+  <g transform="translate(408 8)"><path d="M-22 4 h44 v10 a22 22 0 0 1 -44 0Z" fill="var(--sun)" stroke="light-dark(#8a5b00,#1d1538)" stroke-width="2.5"/><path d="M-22 8 h-8 a8 10 0 0 0 10 16 M22 8 h8 a8 10 0 0 1 -10 16" fill="none" stroke="var(--sun)" stroke-width="3.5"/><rect x="-5" y="36" width="10" height="10" fill="var(--sun)"/><rect x="-14" y="46" width="28" height="8" rx="2" fill="var(--sun)" stroke="light-dark(#8a5b00,#1d1538)" stroke-width="2"/></g>
+  <g transform="translate(300 40)"><rect x="-90" y="-26" width="128" height="30" rx="8" fill="var(--card)" stroke="var(--acc)" stroke-width="2"/><text x="-26" y="-6" text-anchor="middle" font-size="14" font-weight="800" fill="var(--acc)" font-family="Nunito Sans, sans-serif">se sinistra &gt; destra</text></g>
+  </svg>`;}
+
+/* ===================== l'algoritmo: strategia e pseudocodice ===================== */
+function pseudoHtml(cfg,n,opt={}){
+  const St=STRATEGIE[cfg.s],ed=opt.edit,now=opt.now;
+  const kw=t=>t.replace(/^(\s*)(ripeti|per ogni|se|altrimenti|considera|parti|gira|cerca|confronta)(?![a-zà-ù])/,(m,a,b)=>`${a}<span class="kw">${b}</span>`);
+  return `<div class="pseudo" ${ed?'role="group" aria-label="Pseudocodice dell’algoritmo Blu"':''}>${St.righe.map((r,i)=>{
+    const ind=(r.match(/^\s*/)[0].length/2);
+    let h=esc(r.trim()).replace(/\{(\w+)\}/g,(m,k)=>{const os=St.slot[k],v=cfg[k];
+      if(ed)return `<select data-slot="${k}" aria-label="Pezzo da scegliere nella riga ${i+1}">${os.map(o=>`<option value="${o.v}" ${o.v===v?'selected':''}>${esc(M.optTesto(o,n))}</option>`).join('')}</select>`;
+      return `<span class="slotv">${esc(M.optTesto(os.find(o=>o.v===v),n))}</span>`;});
+    return `<div class="rg${now===i?' now':''}"><span style="padding-left:${ind*18}px;display:block">${kw(h)}</span></div>`;}).join('')}</div>`;}
+function riassunto(cfg,n){const St=STRATEGIE[cfg.s];return St.nome+': '+Object.keys(St.slot).map(k=>M.optTesto(St.slot[k].find(o=>o.v===cfg[k]),n)).join(' · ');}
+
+/* ===================== flusso ===================== */
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='prog')return renderProg();
+  if(S.fase==='fine')return renderFine();}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-INF-1-02 · classe prima</div>
+   <h2>Quattro squadre, la stessa fila, un solo vincitore</h2>
+   <p>Nel torneo ogni squadra mette in ordine la stessa fila di carte, o ci cerca un numero. Vince l’algoritmo che finisce giusto con meno passi. Tu guidi la squadra <b>Blu</b>: non sposti le carte a mano, scrivi l’algoritmo; poi tutti gli algoritmi partono insieme.</p>
+   <ol class="regole">
+    <li>Scegli una <b>strategia</b> (scambi tra vicini, scelta del minimo, inserimento; per cercare: una per una o dimezzando) e completa il suo <b>pseudocodice</b>: la condizione del «se», quando fermare il ciclo.</li>
+    <li>Premi <b>Via!</b>: le quattro squadre partono insieme. Ogni <b>passo</b> (un confronto o uno scambio, oppure una carta girata) dura lo stesso tempo.</li>
+    <li>Vinci se la fila finisce in ordine (o trovi il numero giusto) con <b>meno passi</b> di tutte le altre squadre.</li>
+    <li>Le file cambiano: quasi in ordine, al contrario, mescolate. Il migliore dipende dai dati: guarda la fila prima di scegliere.</li>
+    <li>Sei gare, ${CFG.prove} prove ciascuna. Alla fine una stella per ogni capacità: algoritmo che vince; scegli in base ai dati (${CFG.primaProva} gare alla prima prova); istruzioni precise (al massimo ${CFG.sbagliMax} prova con il risultato sbagliato).</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Comincia il torneo</button>${sv?`<button class="b" id="resume">Riprendi dalla gara ${sv.l+1}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;entraGara();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;S.aiuti=S.aiuti||{};started=true;S.fase='prog';CFGT=S.cfg[S.l]||M.base(G().strategie[0]);render();};
+}
+function entraGara(){S.prova=1;S.fase='prog';CFGT=S.cfg[S.l]||M.base(G().strategie[0]);E=null;render();window.scrollTo(0,0);}
+function livelliBar(){return `<div class="livelli" aria-label="Gare del torneo">${GARE.map((d,i)=>{const x=S.ris[i];const cur=i===S.l&&S.fase!=='fine';return `<div class="${cur?'cur':x?(x.ok?'done':'ko'):''}">Gara ${i+1}${x&&!cur?(x.ok?' ✓':' ✗'):''}<span class="sr">${x?(x.ok?', vinta':', persa'):''}</span></div>`}).join('')}</div>`;}
+function avvHtml(){const g=G(),n=FV().f.length;
+  return `<div class="avv"><div class="kick">Le squadre avversarie · tocca per leggere il loro algoritmo</div>${Object.entries(g.avv).map(([sq,c])=>`<details style="--c:${TC[sq]}"><summary><span class="badge" aria-hidden="true">${sq}</span><b>${SQUADRE[sq].nome}</b><span class="muted">${esc(riassunto(c,n))}</span></summary>${pseudoHtml(c,n)}</details>`).join('')}</div>`;}
+function regoleHtml(){const c=cerca();return `<details class="regole-g"><summary>Le regole della gara</summary><ul>
+   <li>Tutte le squadre partono insieme sulla stessa fila. A ogni tempo ogni algoritmo fa <b>un passo</b>.</li>
+   ${c?'<li>Un passo = girare una carta e confrontarla con il numero cercato.</li><li>Se un algoritmo risponde «non c’è» ma il numero c’era, la risposta è sbagliata: quella squadra non può vincere.</li>'
+     :'<li>Un passo = un <b>confronto</b> tra due carte oppure uno <b>scambio</b> di due carte. Uno scambio di una carta con se stessa conta lo stesso.</li><li>La fila va messa dal più piccolo al più grande. Se alla fine non è in ordine, la squadra non può vincere.</li>'}
+   <li>Vinci con il risultato giusto e <b>meno passi</b> di tutte le squadre avversarie che non hanno sbagliato. La parità non basta.</li>
+   <li>Hai ${CFG.prove} prove per ogni gara. La fila e gli algoritmi avversari restano gli stessi.</li></ul></details>`;}
+
+/* ---------- scrivere l'algoritmo ---------- */
+function renderProg(){
+  const g=G(),fv=FV();
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${livelliBar()}
+    <div class="kick">Gara ${S.l+1} di ${GARE.length} · prova ${S.prova} di ${CFG.prove} · novità: ${esc(g.novita)}</div>
+    <h2 style="font-size:30px">${esc(g.titolo)}</h2>
+    <div>${esc(g.brief)}</div>
+    ${fv.x!=null?`<div class="row"><span class="cerca">Numero da trovare: <b>${fv.x}</b></span><span class="muted">${g.forma==='ordinata'?'Le carte coperte sono in ordine crescente.':'Le carte coperte sono mescolate.'}</span></div>`:''}
+    <div class="fila-prev">${filaSvg(fv.f,{cerca:fv.x!=null,label:fv.x!=null?`Fila di ${fv.f.length} carte coperte, ${g.forma==='ordinata'?'in ordine crescente':'mescolate'}`:`La fila di partenza: ${fv.f.join(', ')} ${g.unita}`})}</div>
+    <div class="muted" style="text-align:center;margin-top:-6px">${fv.x!=null?'carte coperte: si scoprono solo girandole':`la fila di partenza · ${esc(g.unita)} · da mettere dal più piccolo al più grande`}</div>
+    ${avvHtml()}
+  </div>
+  <div class="side">${aiutoHtml()}<div id="hint"></div><div class="panel" id="editor"></div>${regoleHtml()}</div></div>`;
+  ridisegnaEditor();
+}
+function ridisegnaEditor(){
+  const g=G(),el=app.querySelector('#editor'),n=FV().f.length,St=STRATEGIE[CFGT.s];
+  const nuove=S.l>0?g.strategie.filter(s=>!GARE[S.l-1].strategie.includes(s)):[];
+  el.innerHTML=`<div class="kick">L’algoritmo della squadra Blu</div>
+   <div class="strat" role="group" aria-label="Strategia">${g.strategie.map(s=>`<button data-s="${s}" aria-pressed="${s===CFGT.s}" class="${nuove.includes(s)?'nuova':''}">${iconaSvg(s)}<span>${esc(STRATEGIE[s].nome)}</span></button>`).join('')}</div>
+   <div class="muted">${esc(St.idea)}</div>
+   <div class="muted"><b>Completa lo pseudocodice:</b> i pezzi con il bordo tratteggiato si scelgono dal menu.</div>
+   ${pseudoHtml(CFGT,n,{edit:true})}
+   <div class="row"><button class="b p" id="via">▶ Via!</button></div>`;
+  el.querySelectorAll('.strat button').forEach(b=>b.onclick=()=>{CFGT=S.cfg[S.l]&&S.cfg[S.l].s===b.dataset.s?S.cfg[S.l]:M.base(b.dataset.s);ridisegnaEditor();const f=el.querySelector(`.strat button[data-s="${b.dataset.s}"]`);if(f)f.focus();});
+  el.querySelectorAll('select[data-slot]').forEach(s=>s.onchange=()=>{CFGT={...CFGT,[s.dataset.slot]:s.value};ridisegnaEditor();const f=el.querySelector(`select[data-slot="${s.dataset.slot}"]`);if(f)f.focus();});
+  el.querySelector('#via').onclick=via;
+  disegnaHint();salva();
+}
+function disegnaHint(){
+  const box=app.querySelector('#hint');if(!box)return;let h='';
+  if(S.l===0&&S.prova===1)h=GUIDA[M.guidaPasso(CFGT)];
+  else if(S.prova===1&&S.l>0&&!(S.storico[S.l]||[]).length)h=`<b>Novità: ${esc(G().novita)}.</b> ${esc(NOVITA[S.l])}`;
+  box.innerHTML=h?`<div class="hint" role="status">${h}</div>`:'';
+}
+
+/* ---------- la gara: tutti insieme ---------- */
+function via(){
+  const g=G(),cfg={...CFGT},R=M.gara(g,S.k[S.l],cfg),an=M.analizza(g,S.k[S.l],cfg,R);
+  R.corsie.forEach(c=>{const sn=[c.ris&&R.fila.slice()];const a=R.fila.slice();c.ris.passi.forEach(p=>{if(p.op==='s'){const t=a[p.i];a[p.i]=a[p.j];a[p.j]=t;}sn.push(a.slice());});c.snap=sn;});
+  E={R,an,cfg,i:0,max:Math.max(...R.corsie.map(c=>c.ris.n)),play:true,mostrato:false};S.fase='run';
+  const tu=R.corsie[0].ris;
+  const h=(S.storico[S.l]=S.storico[S.l]||[]);h.push({cfg,ok:R.vinta,giusto:tu.ok,c:an.causa,n:tu.n,best:R.migliore,rec:R.record});
+  if(!tu.ok)S.sbagli++;
+  if(R.vinta){S.ris[S.l]={ok:true,prova:S.prova,n:tu.n};S.aiuti={};}
+  else{S.aiuti[an.causa]=(S.aiuti[an.causa]||0)+1;if(S.prova>=CFG.prove)S.ris[S.l]={ok:false,prova:S.prova,n:tu.n};}
+  S.cfg[S.l]=cfg;salva();stats();renderRun();
+}
+function renderRun(){
+  const g=G(),R=E.R,n=R.fila.length,cer=R.x!=null;
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${livelliBar()}
+    <div class="kick">Gara ${S.l+1} · prova ${S.prova} di ${CFG.prove} · tutti gli algoritmi partono insieme</div>
+    <h2 style="font-size:30px">${esc(g.titolo)}</h2>
+    ${cer?`<div class="row"><span class="cerca">Numero da trovare: <b>${R.x}</b></span></div>`:''}
+    <div class="corsie" id="corsie">${R.corsie.map((c,k)=>`<div class="corsia${k===0?' tu':''}" style="--c:${TC[c.sq]}" data-k="${k}"><div class="ch"><span class="badge" aria-hidden="true">${c.sq}</span><span class="nome">${SQUADRE[c.sq].nome}${k===0?' (tu)':''}</span><span class="st">${esc(STRATEGIE[c.cfg.s].nome)}</span><span class="cnt"></span><span class="esito"></span></div>${filaSvg(R.fila,{cerca:cer,col:TC[c.sq]})}</div>`).join('')}</div>
+    <div id="esito" aria-live="polite"></div>
+  </div>
+  <div class="side"><div class="panel"><div class="kick">Il tempo della gara</div>
+    <div class="orologio" id="clock">passo 0</div>
+    <div class="ctrl"><button class="b" id="pausa">Pausa</button><button class="b" id="prima" aria-label="Passo prima">◀ Passo</button><button class="b" id="dopo" aria-label="Passo dopo">Passo ▶</button><button class="b" id="tutto">Vai alla fine</button></div>
+    <div class="kick">L’algoritmo Blu al passo scelto</div><div id="progrun"></div>
+    <div class="kick">I passi della squadra Blu · tocca un passo</div><div class="trace" id="trace"></div></div>${regoleHtml()}</div></div>`;
+  const tu=R.corsie[0];
+  app.querySelector('#trace').innerHTML=tu.ris.passi.map((p,t)=>`<button data-t="${t+1}">${rigaTraccia(tu,t)}</button>`).join('')||'<div class="muted">Nessun passo.</div>';
+  const ferma=()=>{E.play=false;app.querySelector('#pausa').textContent='Riprendi';};
+  app.querySelectorAll('#trace button').forEach(b=>b.onclick=()=>{ferma();E.i=+b.dataset.t;frame();});
+  app.querySelector('#pausa').onclick=()=>{E.play=!E.play;app.querySelector('#pausa').textContent=E.play?'Pausa':'Riprendi';if(E.play){if(E.i>=E.max)E.i=0;tick();}};
+  app.querySelector('#dopo').onclick=()=>{ferma();E.i=Math.min(E.max,E.i+1);frame();};
+  app.querySelector('#prima').onclick=()=>{ferma();E.i=Math.max(0,E.i-1);frame();};
+  app.querySelector('#tutto').onclick=()=>{ferma();E.i=E.max;frame();};
+  if(RIDOTTO){E.play=false;app.querySelector('#pausa').textContent='Riprendi';}
+  frame();tick();
+}
+function rigaTraccia(c,t){const p=c.ris.passi[t],a=c.snap[t];
+  let s,cl='';
+  if(p.op==='c'){s=`confronta ${a[p.i]} e ${a[p.j]}`;}
+  else if(p.op==='s'){s=p.i===p.j?`scambia ${a[p.i]} con se stessa (non si muove)`:`scambia ${a[p.i]} e ${a[p.j]}`;if(p.i===p.j)cl='k';}
+  else{s=`gira la carta ${p.i+1}: è ${a[p.i]}${p.v?' → trovata!':''}`;if(p.v)cl='g';}
+  return `<b>P${t+1}</b><span class="${cl}">${esc(s)}</span>`;}
+function tick(){clearTimeout(anim);if(!E||!E.play||S.fase!=='run')return;if(E.i>=E.max){E.play=false;const p=app.querySelector('#pausa');if(p)p.textContent='Riprendi';return;}
+  anim=setTimeout(()=>{if(!E||!E.play||S.fase!=='run'||E.i>=E.max)return;E.i++;frame();tick();},CFG.passoMs);}
+function posto(c){const R=E.R;if(!c.ris.ok)return 0;return R.corsie.filter(o=>o.ris.ok&&o.ris.n<c.ris.n).length+1;}
+function frame(){
+  const R=E.R,i=E.i,cer=R.x!=null,box=app.querySelector('#corsie');if(!box)return;
+  R.corsie.forEach((c,k)=>{
+    const el=box.querySelector(`.corsia[data-k="${k}"]`),svg=el.querySelector('svg'),t=Math.min(i,c.ris.n),a=c.snap[t],P=c.ris.passi,p=i<=c.ris.n&&t>0?P[t-1]:null,cw=cer?CWc:CWs;
+    if(!cer){a.forEach((v,pos)=>{const g=svg.querySelector(`.carta[data-v="${v}"]`);g.style.transform=`translate(${pos*cw}px,0px)`;});}
+    else{const vis=new Set(P.slice(0,t).map(q=>q.i));let lo=0,hi=a.length-1;
+      if(c.cfg.s==='D'&&t>0){if(t<c.ris.n){lo=P[t].lo;hi=P[t].hi;}else{lo=1;hi=0;}}
+      const trov=c.ris.trovato>=0&&vis.has(c.ris.trovato)?c.ris.trovato:-1;
+      svg.querySelectorAll('.carta').forEach(g=>{const j=+g.dataset.i,fr=g.querySelector('.fr'),tx=g.querySelector('.tx'),vista=vis.has(j);
+        tx.textContent=vista?a[j]:'?';fr.setAttribute('fill',vista?'var(--card)':'var(--back)');
+        fr.setAttribute('stroke',j===trov?'var(--sun)':vista?TC[c.sq]:'var(--line)');fr.setAttribute('stroke-width',j===trov?5:2);
+        g.style.opacity=c.cfg.s==='D'&&t>0&&(j<lo||j>hi)&&!vista?.35:1;});}
+    // evidenzia il passo in corso
+    let seg='';
+    if(p){if(p.op==='g'){seg=`<rect x="${p.i*cw}" y="2" width="${cw}" height="${cer?74:HH+28}" rx="8" fill="none" stroke="var(--sun)" stroke-width="4"/>`;}
+      else{const x1=Math.min(p.i,p.j)*cw,x2=(Math.max(p.i,p.j)+1)*cw,sw=p.op==='s';
+        seg=`<rect x="${x1}" y="0" width="${x2-x1}" height="${HH+28}" rx="10" fill="${sw?'color-mix(in srgb, var(--sun) 22%, transparent)':'none'}" stroke="var(--sun)" stroke-width="${sw?3:4}" ${sw?'':'stroke-dasharray="7 4"'}/>`;}}
+    svg.querySelector('.seg').innerHTML=seg;
+    const pc=P.slice(0,t),nc=pc.filter(q=>q.op!=='s').length,ns=pc.filter(q=>q.op==='s').length;
+    el.querySelector('.cnt').textContent=cer?`${t} ${t===1?'carta girata':'carte girate'}`:`${t} ${t===1?'passo':'passi'} · ${nc} ${nc===1?'confronto':'confronti'} · ${ns} ${ns===1?'scambio':'scambi'}`;
+    const es=el.querySelector('.esito'),fin=i>=c.ris.n;
+    if(fin){const ps=posto(c);es.className='esito '+(!c.ris.ok?'sbagliato':ps===1?'primo':'giusto');
+      es.textContent=!c.ris.ok?(cer?'✗ risposta sbagliata':'✗ fila in disordine'):(cer&&c.ris.trovato>=0?'✓ trovata, ':'✓ in ordine, ')+ps+'°';}
+    else{es.className='esito';es.textContent='';}
+    svg.setAttribute('aria-label',`Squadra ${SQUADRE[c.sq].nome}, passo ${t}: ${cer?'carte girate '+t:'fila '+a.join(', ')}${fin?(c.ris.ok?', finito giusto':', finito sbagliato'):''}`);
+  });
+  app.querySelector('#clock').innerHTML=`passo ${i}<span class="muted" style="font-family:inherit;font-size:14px;font-weight:800"> / ${E.max}</span>`;
+  const tu=R.corsie[0],t=Math.min(i,tu.ris.n),p=t>0&&i<=tu.ris.n?tu.ris.passi[t-1]:null;
+  app.querySelector('#progrun').innerHTML=pseudoHtml(E.cfg,R.fila.length,{now:p?p.r:-1});
+  app.querySelectorAll('#trace button').forEach(b=>b.setAttribute('aria-current',+b.dataset.t===t&&p?'true':'false'));
+  const cur=app.querySelector('#trace button[aria-current=true]');if(cur){const bx=app.querySelector('#trace');bx.scrollTop=cur.offsetTop-bx.offsetTop-bx.clientHeight/2;}
+  if(i>=E.max&&!E.mostrato){E.mostrato=true;mostraEsito();}
+}
+function mostraEsito(){
+  const g=G(),R=E.R,an=E.an,ok=R.vinta,ultima=S.prova>=CFG.prove;
+  const box=app.querySelector('#esito');
+  box.innerHTML=`<div class="fb" style="--c:${ok?'var(--ok)':'var(--bad)'}"><h3 style="font-size:24px">${ok?'Gara vinta':'Gara persa'}: squadra Blu ${R.corsie[0].ris.ok?posto(R.corsie[0])+'ª':'squalificata'}</h3>
+   <div><b>Che cosa è successo.</b> ${esc(an.cosa)}</div>
+   <div><b>Perché.</b> ${esc(an.perche)}</div>
+   ${an.prova?`<div><b>${ok?'Il record.':'Da provare.'}</b> ${esc(an.prova)}</div>`:''}
+   ${!ok?`<div class="muted">Riguarda la gara passo per passo: nell’elenco dei passi Blu vedi che cosa ha fatto ogni riga dell’algoritmo.</div>`:''}
+   ${!ok&&ultima?`<details><summary><b>Vedi un algoritmo che vince</b> (non conta per le stelle)</summary>${pseudoHtml(vincente(),R.fila.length)}</details>`:''}
+   <div class="row">${ok||ultima?`<button class="b p" id="next">${S.l+1<GARE.length?'Prossima gara':'Vai al risultato'}</button>`:`<button class="b p" id="corr">Cambia l’algoritmo (prova ${S.prova+1} di ${CFG.prove})</button>`}</div></div>`;
+  const nx=box.querySelector('#next');if(nx)nx.onclick=()=>{E=null;if(S.l+1<GARE.length){S.l++;entraGara();}else{S.fase='fine';render();window.scrollTo(0,0);}};
+  const co=box.querySelector('#corr');if(co)co.onclick=()=>{S.prova++;S.fase='prog';CFGT=E.cfg;E=null;render();window.scrollTo(0,0);};
+  const nb=box.querySelector('button');if(nb&&!RIDOTTO)nb.scrollIntoView({block:'nearest'});
+}
+function vincente(){const g=G(),k=S.k[S.l];return g.strategie.flatMap(s=>M.tutte(s)).filter(c=>M.gara(g,k,c).vinta).sort((a,b)=>M.esegui(a,FV().f,FV().x).n-M.esegui(b,FV().f,FV().x).n)[0];}
+
+/* ---------- fine del torneo ---------- */
+const LEZ={
+ disordine:['un algoritmo con un bug','Un esecutore fa esattamente quello che c’è scritto: una condizione rovesciata o un ciclo che si ferma presto lasciano la fila in disordine.'],
+ ricerca:['una ricerca sbagliata','Dimezzare funziona solo in una fila in ordine: è l’ordine che dice da che parte sta il numero.'],
+ dati:['la strategia non adatta a quella fila','Il migliore dipende dai dati: quasi in ordine, al contrario o mescolata cambiano il numero di passi.'],
+ sprechi:['dei passi sprecati','Un buon algoritmo si ferma appena ha finito e non rifà confronti inutili.']
+};
+function decisive(){const out=[];
+  GARE.forEach((d,i)=>{const h=S.storico[i]||[];if(!h.length)return;const p=h[0];
+    if(!p.ok){const w=h.find(z=>z.ok),cambio=w?(w.cfg.s!==p.cfg.s?`passando da «${STRATEGIE[p.cfg.s].nome.toLowerCase()}» a «${STRATEGIE[w.cfg.s].nome.toLowerCase()}»`:'cambiando un pezzo dello pseudocodice'):'';
+      out.push({i,peso:3,ok:!!w,txt:`Gara ${i+1}, «${d.titolo}»: la prima prova è andata male per ${LEZ[p.c][0]}. ${w?`Hai vinto ${cambio}.`:`Non sei riuscito a vincere in ${CFG.prove} prove.`}`,lez:LEZ[p.c][1]});}
+    else if(i>=1)out.push({i,peso:1+(i>=2),ok:true,txt:`Gara ${i+1}, «${d.titolo}»: vinta alla prima prova con «${STRATEGIE[p.cfg.s].nome.toLowerCase()}», ${p.n} passi contro ${p.best}.`,lez:d.lezione});});
+  return out.sort((a,b)=>b.peso-a.peso||b.i-a.i).slice(0,2);}
+function grafico(){
+  const W=560,H=230,l=34,r=10,t=14,b=50;
+  const ult=GARE.map((_,i)=>{const h=S.storico[i]||[];return h[h.length-1];});
+  const max=Math.max(10,...ult.filter(Boolean).map(x=>Math.max(x.n,x.best===Infinity?0:x.best)));
+  const X=i=>l+(i+.5)*(W-l-r)/GARE.length,Y=v=>t+(max-v)*(H-t-b)/max,bw=(W-l-r)/GARE.length*.3;let g='';
+  [0,Math.round(max/2),max].forEach(v=>g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`);
+  GARE.forEach((d,i)=>{const x=ult[i];if(x){
+      g+=`<rect x="${X(i)-bw-2}" y="${Y(x.n)}" width="${bw}" height="${Y(0)-Y(x.n)}" rx="3" fill="var(--tB)" opacity="${x.giusto?1:.35}"/>`;
+      if(!x.giusto)g+=`<text x="${X(i)-bw/2-2}" y="${Y(x.n)-4}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--bad)">✗</text>`;
+      if(x.best!==Infinity)g+=`<rect x="${X(i)+2}" y="${Y(x.best)}" width="${bw}" height="${Y(0)-Y(x.best)}" rx="3" fill="var(--soft)" opacity=".55"/>`;}
+    g+=`<text x="${X(i)}" y="${H-30}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">Gara ${i+1}</text><text x="${X(i)}" y="${H-13}" text-anchor="middle" font-size="12" fill="var(--soft)">${x?(x.ok?'vinta':'persa'):'—'}</text>`;});
+  const desc=GARE.map((d,i)=>{const x=ult[i];return `gara ${i+1}: ${x?`Blu ${x.n} passi${x.giusto?'':' con risultato sbagliato'}, migliore avversario ${x.best}, ${x.ok?'vinta':'persa'}`:'non giocata'}`}).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Passi dell'ultima prova di ogni gara: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${g}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--tB)">■ squadra Blu (chiaro con ✗ = risultato sbagliato)</span><span>■ migliore squadra avversaria</span></div>`;}
+function stelle(){const ris=GARE.map((_,i)=>S.ris[i]||{ok:false});
+  const vinte=ris.filter(x=>x.ok).length,prime=ris.filter(x=>x.ok&&x.prova===1).length;
+  return [[vinte===GARE.length,`<b>Algoritmo che vince.</b> Gare vinte: ${vinte} su ${GARE.length}.`],
+    [prime>=CFG.primaProva,`<b>Scegli in base ai dati.</b> Gare vinte alla prima prova: ${prime} (ne servivano ${CFG.primaProva}). Vuol dire guardare la fila e prevedere i passi prima di partire.`],
+    [S.sbagli<=CFG.sbagliMax,`<b>Istruzioni precise.</b> Prove con la fila in disordine o la ricerca sbagliata: ${S.sbagli} (al massimo ${CFG.sbagliMax}). Un algoritmo corretto non ha bisogno di qualcuno che lo aggiusti mentre lavora.`]];}
+function renderFine(){
+  const ob=stelle(),st=ob.filter(o=>o[0]).length,dec=decisive();
+  app.innerHTML=`<div class="panel"><div class="kick">Fine del torneo</div><h2 style="font-size:34px">I tuoi algoritmi in gara</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span>${o[0]?'Raggiunto':'Non raggiunto'}. ${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Gara per gara: i passi</div>${grafico()}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso il torneo</div>
+     ${dec.map(d=>`<div class="dec" style="--c:${d.ok?'var(--ok)':'var(--bad)'}"><b>${esc(d.txt)}</b> <span class="muted">${esc(d.lez)}</span></div>`).join('')||'<div class="muted">Nessuna gara giocata fino in fondo.</div>'}
+     <div><b>Per riflettere.</b> Il torneo della scuola ha 64 iscritti e l’elenco è quasi in ordine alfabetico: arriva un nuovo iscritto da mettere al suo posto. Quale strategia useresti, e quanti passi pensi che servano? E se l’elenco fosse al contrario?</div>
+     <div class="muted">Un indizio sulla ricerca: dimezzando, 64 cartellini in ordine si controllano con al massimo 7 carte girate, 1000 con al massimo 10.</div>
+     <div class="row"><button class="b p" id="again">Gioca un altro torneo</button><a class="b" href="#parole">Le parole degli algoritmi</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();started=true;S.l=0;entraGara();};
+}
+
+/* ===================== stampa e glossario ===================== */
+function buildPrint(){
+  const carta=s=>{const St=STRATEGIE[s];const righe=St.righe.map(r=>{const ind=r.match(/^\s*/)[0].length/2;return `<div class="rg"><span style="padding-left:${ind*16}px;display:block">${esc(r.trim()).replace(/\{(\w+)\}/g,(m,k)=>St.slot[k].map(o=>`<span class="opz">${esc(M.optTesto(o,8))}</span>`).join(' oppure '))}</span></div>`}).join('');
+    return `<div class="pc"><div class="row">${iconaSvg(s)}<h3>${esc(St.nome)}</h3></div><div>${esc(St.idea)}</div><div class="pseudo">${righe}</div><div><b>Cerchiate un pezzo</b> in ogni riquadro tratteggiato. Squadra: ____________</div></div>`;};
+  const cart=(v,u,t)=>`<div class="cartellino"><div><b>${v}</b><br><span>${esc(u)}</span><br><span style="font-weight:400">${esc(t)}</span></div></div>`;
+  let h=`<h2 class="print-only">Torneo degli ordinamenti · carte strategia</h2>
+   <p class="muted">Una copia per squadra. Ogni squadra sceglie una carta e cerchia i pezzi del suo algoritmo prima della gara.</p>
+   <div class="pcards">${['A','B','C','S','D'].map(carta).join('')}</div>
+   <h2 class="pbreak" style="margin-top:18px">Scheda contapassi</h2><p class="muted">Una per squadra. Una tacca per ogni passo, nella colonna giusta.</p>
+   <div class="scheda"><b style="font-size:16px">Squadra ____________ · Strategia ____________________ · Previsione: ____ passi</b>
+   <table><thead><tr><th style="width:16%">Gara / fila</th><th>Confronti (tacche)</th><th>Scambi (tacche)</th><th style="width:12%">Totale passi</th><th style="width:14%">Fila giusta?</th></tr></thead><tbody>${GARE.map((g,i)=>`<tr><td>${i+1}. ${esc(g.titolo)}</td><td></td><td></td><td></td><td></td></tr>`).join('')}${Array.from({length:4},()=>'<tr><td></td><td></td><td></td><td></td><td></td></tr>').join('')}</tbody></table>
+   <div>Il primo passo in cui l’algoritmo ha fatto una cosa sbagliata: ____ · la riga responsabile: ______________________</div></div>`;
+  GARE.forEach((g,i)=>{const V=filaDi(i,0);if(i===5)return;
+    h+=`<h2 class="pbreak" style="margin-top:18px">Cartellini · gara ${i+1}: ${esc(g.titolo)}</h2><p class="muted">${V.x!=null?`Ordine di partenza in ordine crescente (gara 6: mescolateli). Numero da trovare: ${V.x}. Si tengono coperti.`:`Ordine di partenza, da sinistra a destra: ${V.f.join(' · ')}.`}</p><div class="cartellini">${V.f.map(v=>cart(v,g.unita,'Gara '+(i+1))).join('')}</div>`;});
+  document.getElementById('printcards').innerHTML=h;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=PAROLE.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+document.getElementById('tema').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('torneo-tema',r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem('torneo-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+buildPrint();buildGloss();route();render();
+window.__TDO={S:()=>S,M,GARE,start:seed=>{S=nuovo(seed);started=true;entraGara();},salta:l=>{S.l=l;entraGara();},
+  setCfg:c=>{CFGT={...c};ridisegnaEditor();},vincente:()=>vincente(),via:()=>via(),ridotto:v=>{RIDOTTO=v}};
+}
+
+</script>
+</body>
+</html>

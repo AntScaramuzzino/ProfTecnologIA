@@ -67,6 +67,7 @@ h2.tt{font-size:28px}
 .card b.n{font-size:14px}
 .card .warn{position:absolute;top:-8px;right:-6px;background:var(--bad);color:#fff;border-radius:999px;font-weight:800;font-size:12px;padding:0 7px}
 .tag{display:inline-block;font-weight:800;font-size:12px;color:var(--onm);background:var(--c);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.aiuto{border:2px solid var(--sun);border-left-width:8px;border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--sun) 12%,var(--card));display:grid;gap:4px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 .fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:6px}
 .lab{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--acc);border-radius:16px;padding:10px}
@@ -124,6 +125,7 @@ body.stampa{background:#fff;color:#191c3a}
  .pcards{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 3px}
  .pc{font-size:11px;padding:6px;gap:2px}.pc svg{max-width:78px}.pc h3{font-size:14px}
 }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -204,6 +206,27 @@ const CAUSE = [
   {k: 'luce',  t: 'Negli esempi la luce della foto coincideva con il tipo di animale: la macchina ha imparato la luce.'},
   {k: 'etich', t: 'Qualcuno ha sbagliato le etichette degli esempi.'}
 ];
+
+// Perché una causa scelta è sbagliata (ogni causa è sbagliata per l'altra macchina, o per tutte e due).
+const CAUSE_NO = {
+  etich: 'Ma tutte le etichette degli esempi erano giuste.',
+  luce:  'Ma Vaglio-S non misura la luce della foto: guarda solo taglia e colore.',
+  sbil:  'Ma gli esempi di Vaglio-L erano 4 Ronzi e 4 Rosicchi: il numero era equilibrato.'
+};
+
+/* Aiuto che si ritira (controllo di qualità, dicembre 2026). Nei ruoli invertiti, dopo 2 prove di fila che non ingannano
+   la stessa macchina (o che ripetono un animale già provato) compare il riquadro «Aiuto» con il primo testo; dal terzo il
+   secondo, più esplicito. Al primo inganno il riquadro sparisce e il contatore torna a zero. Non cambia numeri né stelle.
+   Un elemento per macchina, nello stesso ordine di OMBRA. */
+const AIUTI = {
+  ritirato: 'Ci sei riuscito: il riquadro Aiuto si ritira.',
+  macchine: [
+    ['La macchina fa la media degli esempi di ogni tipo. Guarda la tabella: i Rosicchi che ha visto sono tutti uguali? Un Rosicchio molto diverso da quelli può sembrarle un Ronzo.',
+     'I due Rosicchi degli esempi sono giganti e blu. Costruisci un Rosicchio vero che sia grande ma non blu, per esempio verde o giallo, con la taglia che supera il colore di almeno 3: è lontano dal Rosicchio medio della macchina.'],
+    ['Confronta la colonna Luce con la colonna Etichetta. Che cosa hanno in comune tutti i Ronzi degli esempi? E tutti i Rosicchi?',
+     'Nei dati i Ronzi sono fotografati di giorno e i Rosicchi di notte. Prova un animale vero con la luce «al contrario»: un Rosicchio con la foto di giorno, o un Ronzo con la foto di notte.']
+  ]
+};
 
 /* ===== motore: stesso codice nel gioco e nella simulazione ===== */
 const ML = (() => {
@@ -299,7 +322,7 @@ const ML = (() => {
 
   return {rngFrom, shuffle, margine, vero, tutti, chiave, medie, dist2, classifica, mappa, erroriPiano, partita, attacco, esame};
 })();
-if (typeof module !== 'undefined') module.exports = {CFG, TIPI, OSS, COLORI, LUCI, OMBRA, CAUSE, ML};
+if (typeof module !== 'undefined') module.exports = {CFG, TIPI, OSS, COLORI, LUCI, OMBRA, CAUSE, CAUSE_NO, AIUTI, ML};
 
 </script>
 <script>
@@ -396,7 +419,7 @@ function legenda(o={}){
 /* ===== stato ===== */
 const CACHE={};
 const PART=()=>CACHE[S.seed]||(CACHE[S.seed]=ML.partita(S.seed));
-function nuovo(seed){seed=seed??((Date.now()%1e9)|0);return {seed,fase:'intro',es:[],sel:null,extra:[],om:[{prove:[],causa:null},{prove:[],causa:null}],omI:0,form:{d:5,c:5,l:5},nota:null};}
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);return {seed,fase:'intro',es:[],sel:null,extra:[],om:[{prove:[],causa:null,vuote:0},{prove:[],causa:null,vuote:0}],omI:0,form:{d:5,c:5,l:5},nota:null};}
 let S=nuovo(),started=false;
 const app=document.getElementById('app');
 function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
@@ -624,10 +647,12 @@ function renderOmbra(){
        ${sl('c','Colore',COLORI)}${sl('l','Luce',LUCI)}
        <div class="muted">Per la biologa è un ${tag(ML.vero(f.d,f.c))} (taglia − colore = ${f.d-f.c}).</div></div></div>
      <div class="row"><button class="b p" id="mostra" ${finito?'disabled':''}>Mostra a ${D.nome}</button><span class="muted">Prove ${O.prove.length} di ${CFG.inganna.tentativi} · inganni ${ing} di ${CFG.inganna.servono}</span></div>`:''}
-    ${O.prove.length?`<div class="res" aria-live="polite">${O.prove.slice().reverse().map((p,j)=>`<div class="${p.dice!==p.et?'no':'si'}">${bestia(p)}<span><b>Prova ${O.prove.length-j}:</b> ${descL(p)}. ${D.nome} dice ${tag(p.dice)}, è un ${tag(p.et)}. ${p.dice!==p.et?(p.doppio?'Questo animale l’avevi già provato.':'<b>Ingannata!</b>'):'Non ci casca.'}</span></div>`).join('')}</div>`:''}
+    ${!dg&&O.ritirato?`<div class="hint"><b>${esc(AIUTI.ritirato)}</b></div>`:''}
+    ${!dg&&!finito?boxAiuto(i):''}
+    ${O.prove.length?`<div class="res" aria-live="polite">${O.prove.slice().reverse().map((p,j)=>`<div class="${p.dice!==p.et?'no':'si'}">${bestia(p)}<span><b>Prova ${O.prove.length-j}:</b> ${descL(p)}. ${D.nome} dice ${tag(p.dice)}, è un ${tag(p.et)}. ${p.dice!==p.et?(p.doppio?'Questo animale l’avevi già provato: un inganno vale una volta sola. Cambia almeno un cursore.':'<b>Ingannata!</b>'):'Non ci casca: questo animale è più vicino alla media degli esempi del suo tipo. Cerca un animale lontano da quegli esempi.'}</span></div>`).join('')}</div>`:''}
     ${finito&&!dg?`<div class="fb" style="--c:${ing>=CFG.inganna.servono?'var(--ok)':'var(--bad)'}">${ing>=CFG.inganna.servono?`Hai trovato ${ing} animali che ingannano ${D.nome}.`:`Prove finite: hai trovato ${ing} ${ing===1?'inganno':'inganni'} su ${CFG.inganna.servono}.`} Ora la domanda più importante.</div>
       <div class="kick">Perché ${D.nome} si sbaglia?</div><div class="opts" role="group" aria-label="Scegli la causa">${CAUSE.map(c=>`<button class="opt" data-c="${c.k}">${esc(c.t)}</button>`).join('')}</div>`:''}
-    ${dg?`<div class="fb" style="--c:${O.causa===D.k?'var(--ok)':'var(--bad)'}" role="status"><div><b>${O.causa===D.k?'Causa giusta.':'Non è questa la causa.'}</b> ${O.causa===D.k?'':`Hai scelto: «${esc(CAUSE.find(c=>c.k===O.causa).t)}» Ma tutte le etichette erano giuste.`}</div><div>${esc(D.spiega)}</div></div>
+    ${dg?`<div class="fb" style="--c:${O.causa===D.k?'var(--ok)':'var(--bad)'}" role="status"><div><b>${O.causa===D.k?'Causa giusta.':'Non è questa la causa.'}</b> ${O.causa===D.k?'':`Hai scelto: «${esc(CAUSE.find(c=>c.k===O.causa).t)}» ${esc(CAUSE_NO[O.causa])}`}</div><div>${esc(D.spiega)}</div></div>
       <div class="row"><button class="b p" id="next">${i===0?'La seconda macchina':'Vedi com’è andata'}</button></div>`:''}
     ${regole()}</div></div>`;
   app.querySelectorAll('input[type=range]').forEach(inp=>inp.oninput=()=>{S.form[inp.dataset.k]=+inp.value;const k=inp.dataset.k;render();const n=app.querySelector(`input[data-k="${k}"]`);if(n)n.focus();});
@@ -635,11 +660,16 @@ function renderOmbra(){
   app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{O.causa=b.dataset.c;vai('diag');});
   const nx=app.querySelector('#next');if(nx)nx.onclick=()=>{if(i===0){S.omI=1;S.form={d:5,c:5,l:5};vai('ombra');}else vai('fine');};
 }
+/* ---------- aiuto che si ritira (testi in AIUTI, dati.js) ---------- */
+function boxAiuto(i){const n=S.om[i].vuote||0;if(n<2)return '';const t=AIUTI.macchine[i][n>=3?1:0];
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto${n>=3?' · secondo gradino':''}</div><div>${esc(t)}</div><div class="muted">Compare perché ${n} prove di fila non hanno ingannato ${esc(OMBRA[i].nome)}. Sparisce al primo inganno.</div></div>`;}
 function mostra(){
   const i=S.omI,O=S.om[i],f=S.form,dati=PART().ombra[i];
   const a={d:f.d,c:f.c,l:f.l};
   const doppio=O.prove.some(p=>p.d===a.d&&p.c===a.c&&(i===0||p.l===a.l));
   O.prove.push({...a,dice:ML.classifica(dati,a,i===1),et:ML.vero(a.d,a.c),doppio});
+  const pr=O.prove[O.prove.length-1];
+  if(pr.dice!==pr.et&&!doppio){O.ritirato=(O.vuote||0)>=2;O.vuote=0;}else{O.vuote=(O.vuote||0)+1;O.ritirato=false;}
   render();const m=app.querySelector('#mostra');if(m&&!m.disabled)m.focus();else{const o=app.querySelector('.opt');if(o)o.focus();}
 }
 
@@ -647,9 +677,9 @@ function mostra(){
 function esito(){
   const g=S.giusti1??giusti(esame1()),c=S.colpi2??att2().filter(a=>a.dice!==a.et).length;
   const sm=[0,1].filter(i=>inganni(i)>=CFG.inganna.servono).length,ca=[0,1].filter(i=>S.om[i].causa===OMBRA[i].k).length;
-  const ob=[[g>=CFG.stelle.test,`Prova della biologa: ${g} giusti su ${CFG.test.n} con i primi esempi (ne servivano ${CFG.stelle.test}).`],
-    [c<=CFG.stelle.colpiMax,`Secondo attacco: l’Ombra ti ha ingannato ${c} ${c===1?'volta':'volte'} su ${CFG.ombra.colpi} (al massimo ${CFG.stelle.colpiMax}).`],
-    [sm===2&&ca===2,`Ruoli invertiti: ${sm} macchine su 2 ingannate ${CFG.inganna.servono} volte e ${ca} ${ca===1?'causa':'cause'} su 2 trovate (servono tutte).`]];
+  const ob=[[g>=CFG.stelle.test,`<b>Allenare con buoni esempi:</b> nella prova della biologa ${g} giusti su ${CFG.test.n} con i primi esempi (ne servivano ${CFG.stelle.test}).`],
+    [c<=CFG.stelle.colpiMax,`<b>Difendere la macchina con gli esempi difficili:</b> al secondo attacco l’Ombra ti ha ingannato ${c} ${c===1?'volta':'volte'} su ${CFG.ombra.colpi} (al massimo ${CFG.stelle.colpiMax}).`],
+    [sm===2&&ca===2,`<b>Riconoscere il bias nei dati:</b> ${sm} macchine su 2 ingannate ${CFG.inganna.servono} volte e ${ca} ${ca===1?'causa':'cause'} su 2 trovate (servono tutte).`]];
   return {g,c,sm,ca,ob,stelle:ob.filter(o=>o[0]).length};
 }
 function decisive(){
@@ -674,8 +704,8 @@ function decisive(){
 function renderFine(){
   const e=esito(),st=e.stelle,es=esempi2();
   app.innerHTML=`${passi()}<div class="panel" style="margin-top:12px"><div class="kick">Fine della partita</div><h2 style="font-size:34px">${st===3?'Allenatrice e ispettrice di macchine':st===2?'Quasi a prova di Ombra':st===1?'Il primo passo':'L’Ombra ha vinto questa volta'}</h2>
-   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
-   <div style="display:grid;gap:6px">${e.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${e.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'stella presa':'stella non presa'}">${o[0]?'★':'☆'}</b><span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div class="piano" style="display:grid;gap:10px;align-content:start"><div class="kick">La tua macchina finale e la regola vera</div>${piano({es,prove:ML.esame(es,PART().prova),vero:1})}${legenda({prove:1,vero:1})}</div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>${decisive()}
      <div><b>Per riflettere.</b> Un’app che riconosce i volti è stata allenata soprattutto con foto di persone di un solo gruppo. Chi rischia di essere confuso più spesso? Quali esempi aggiungeresti, e chi dovrebbe controllare l’app prima di usarla?</div>
