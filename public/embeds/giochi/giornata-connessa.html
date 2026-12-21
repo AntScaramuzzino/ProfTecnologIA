@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · La giornata connessa (MC-DIG-2-05) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La giornata connessa</title>
+<meta name="claude:search" content="Gioco didattico di benessere digitale e cittadinanza responsabile per la classe seconda della scuola media (MC-DIG-2-05). Sei giornate di Nina, una studentessa inventata: regoli le impostazioni del telefono (notifiche, telefono di notte, limite delle app, riproduzione automatica) e rispondi a notifiche, catene, inviti, video consigliati e a un caso di cyberbullismo su un compagno. Sonno, concentrazione, umore, relazioni e impronta digitale reagiscono con ritardo. Il design persuasivo viene svelato. Versione da soli e materiali da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f3fb,#131221);--ink:light-dark(#1f1d33,#ecebf5);--soft:light-dark(#57546f,#b6b3cb);
+--band:light-dark(#2e2a6b,#1c1944);--bandink:#fff;--card:light-dark(#fff,#1d1b30);--line:light-dark(#dcd8ef,#3a375c);
+--acc:light-dark(#c2334f,#ff8fa6);--sun:#ffb547;--ok:light-dark(#1f7a45,#7fd69f);--bad:light-dark(#b3301c,#ff8f78);--mid:light-dark(#9a6500,#f2c14e);
+--mint:light-dark(#17737a,#6fd6d6);--screen:light-dark(#ebe8fb,#26234a);--night:light-dark(#3d3a8c,#a9a4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(255,143,166,.45),transparent 45%),radial-gradient(circle at 10% 140%,rgba(111,214,214,.25),transparent 40%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,5vw,46px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.9;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:800;font-size:14px;align-items:end}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.6);border-radius:10px;min-height:36px;padding:4px 10px;cursor:pointer}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 14px;border-radius:12px 12px 0 0;opacity:.85}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#2a0a12)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.nota{border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-size:14.5px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:980px){.play{grid-template-columns:minmax(0,1fr)}}
+.week{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.week div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:12px;background:var(--line);color:var(--ink);display:grid;justify-items:center;line-height:1.1;gap:2px}
+.week div svg{width:24px;height:24px}
+.week div.key{box-shadow:inset 0 0 0 2px var(--sun)}
+.week div.done{background:color-mix(in srgb,var(--ok) 20%,var(--card))}
+.week div.cur{background:var(--acc);color:light-dark(#fff,#2a0a12)}
+.event{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--sun);border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--sun) 9%,var(--card))}
+.event svg{width:52px;height:52px}
+.aiuto{border:2px solid var(--mint);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--mint) 8%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--mint)}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.news{display:grid;gap:6px}
+.news div{border-radius:12px;padding:7px 12px;border:2px solid var(--c,var(--line));background:color-mix(in srgb,var(--c,var(--line)) 8%,var(--card));font-size:15px}
+.sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.sets{grid-template-columns:minmax(0,1fr)}}
+.set{border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:6px;align-content:start}
+.set.cambiato{border-color:var(--mint)}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:4px}
+legend{font-weight:800;font-size:14px;padding:0;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;width:100%;height:100%}
+.chip span{display:inline-flex;align-items:center;min-height:38px;padding:3px 12px;border-radius:999px;border:2px solid var(--line);font-weight:800;font-size:14px;cursor:pointer;background:var(--card)}
+.chip input:checked+span{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 20%,var(--card))}
+.chip input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.set .muted{font-size:13.5px}
+/* il telefono */
+.scena{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.scena{grid-template-columns:minmax(0,1fr)}}
+.phone{border:10px solid #1b1930;border-radius:36px;background:var(--screen);padding:10px 10px 18px;display:grid;gap:10px;max-width:300px;width:100%;margin:auto;box-shadow:0 10px 30px rgba(30,20,80,.18);position:relative}
+.phone .bar{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--soft);padding:0 8px}
+.phone .notch{width:90px;height:16px;border-radius:0 0 12px 12px;background:#1b1930;margin:-10px auto 0}
+.phone .ora{font-family:"Baloo 2",sans-serif;font-size:46px;font-weight:800;text-align:center;line-height:1;color:var(--ink)}
+.notif{background:var(--card);border-radius:16px;padding:10px 12px;display:grid;gap:4px;box-shadow:0 2px 8px rgba(30,20,80,.12)}
+.notif .hd{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:800;color:var(--soft)}
+.notif .hd svg{width:26px;height:26px;flex:none}
+.notif .hd b{color:var(--ink)}
+.notif p{margin:0;font-size:15px}
+.notif.dopo{opacity:.75}
+.badge{position:absolute;top:96px;right:22px;background:#e23b4e;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:0 7px;line-height:20px}
+.opzs{display:grid;gap:8px}
+button.opz{font:inherit;text-align:left;font-weight:700;font-size:15.5px;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center}
+button.opz:hover:not(:disabled){border-color:var(--acc)}
+button.opz .n{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:800;font-size:14px}
+button.opz:disabled{cursor:not-allowed;opacity:.55}
+button.opz.scelta{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));opacity:1}
+button.opz.scelta .n{background:var(--acc);color:light-dark(#fff,#2a0a12)}
+.esito{border-radius:14px;padding:12px 14px;border:2px solid var(--night);background:color-mix(in srgb,var(--night) 8%,var(--card));display:grid;gap:8px}
+.eff{display:flex;flex-wrap:wrap;gap:5px}
+.eff span{font-size:13px;font-weight:800;border-radius:999px;padding:1px 9px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.trucco{border-radius:14px;padding:10px 14px;border:2px dashed var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--card));display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}
+.trucco svg{width:44px;height:44px}
+/* cruscotto */
+.side{display:grid;gap:14px}
+.meters{display:grid;gap:9px}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14.5px;align-items:center}
+.meter .tr{grid-column:1/-1;height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter .tr i{display:block;height:100%;border-radius:999px;background:var(--c)}
+.meter b{font-family:"Baloo 2",sans-serif;font-size:19px;line-height:1}
+.leo{border-radius:12px;border:2px solid var(--c);padding:6px 10px;font-size:14px;background:color-mix(in srgb,var(--c) 8%,var(--card))}
+.trl{display:flex;flex-wrap:wrap;gap:5px}
+.trl span{font-size:12.5px;font-weight:800;border-radius:999px;padding:1px 8px;border:2px solid var(--line);color:var(--soft)}
+.trl span.on{border-color:var(--acc);color:var(--ink);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+details.memo summary{cursor:pointer;font-weight:800}
+details.memo ul{padding-left:18px;margin:6px 0 0;font-size:14px;display:grid;gap:3px}
+/* sera */
+.tl svg{width:100%;height:auto;display:block}
+.cnt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px}
+.cnt b.ok{color:var(--ok)}.cnt b.no{color:var(--bad)}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--night);background:color-mix(in srgb,var(--night) 8%,var(--card));display:grid;gap:6px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.tsett{width:100%;border-collapse:collapse;font-size:13.5px;text-align:center}
+.tsett th,.tsett td{padding:4px 3px;border-bottom:1px solid var(--line)}
+.tsett td b{display:block;border-radius:6px;padding:1px 0;background:color-mix(in srgb,var(--c) 28%,var(--card))}
+.tsett th:first-child,.tsett td:first-child{text-align:left}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.prose table{border-collapse:collapse;width:100%;font-size:14.5px}.prose td,.prose th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pc{border:2px solid var(--c,#2e2a6b);border-radius:14px;padding:10px;display:grid;gap:5px;break-inside:avoid;background:#fff;color:#1f1d33;font-size:12.5px;line-height:1.35;align-content:start}
+.pc h3{font-size:16px;display:flex;gap:8px;align-items:center}.pc h3 svg{width:30px;height:30px;flex:none}
+.pc ol{margin:0;padding-left:18px;display:grid;gap:2px}
+.pc .tg{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#57546f}
+.plancia{border:2px solid #1f1d33;border-radius:14px;padding:10px;background:#fff;color:#1f1d33;display:grid;gap:8px;break-inside:avoid;font-size:13px}
+.reg{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff;color:#1f1d33}.reg td,.reg th{border:1px solid #1f1d33;padding:3px 4px;height:26px;text-align:center}
+.reg td:first-child,.reg th:first-child{text-align:left}
+.arb{border-collapse:collapse;width:100%;font-size:11px;background:#fff;color:#1f1d33}.arb td,.arb th{border:1px solid #1f1d33;padding:2px 4px;text-align:left;vertical-align:top}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;color:#1f1d33;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca,#regole{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#dcd8ef;background:#fff;color:#1f1d33}
+ .prose{max-width:none}
+ .gloss .panel{break-inside:avoid}
+ .arb tr{break-inside:avoid}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>La giornata <span>connessa</span></h1>
+    <div class="sub">MC-DIG-2-05 · Benessere digitale e cittadinanza responsabile · il telefono lo regoli tu</div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#regole" id="t-regole">Come funziona</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole del benessere digitale</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+<section id="regole" hidden><div class="prose" id="regoletxt"></div></section>
+<section id="classe" hidden><div class="prose" id="classetxt"></div></section>
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Plancia della giornata per squadra, carte impostazioni, carte situazione e tabella di arbitraggio per il docente. Si stampa da qui con Ctrl+P (A4), oppure si usa il PDF.</p></div>
+  <div id="printcards"></div>
+</section>
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole del benessere digitale</h2></div>
+  <h2 class="print-only pbreak">Le parole del benessere digitale</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   La giornata connessa · dati e regole del gioco (MC-DIG-2-05 Benessere digitale e cittadinanza responsabile).
+   Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
+   Le stesse funzioni (nuovaPartita, iniziaGiorno, scegli, chiudiGiorno, stelle) le usa bilanciamento.js.
+   È un modello a punteggio: umore, relazioni, concentrazione e impronta vanno da 0 a 10 e servono a
+   confrontare le scelte, non sono misure reali. Le relazioni seguono la scheda della MC: il sonno che
+   manca pesa sul giorno dopo, le interruzioni rubano concentrazione, notifiche, scorrimento infinito,
+   ricompense variabili e serie sono progettati per trattenere; il cyberbullismo si contrasta da
+   testimoni (non ridere, sostenere, salvare le prove, segnalare, chiedere aiuto a un adulto).
+   La tecnologia non è il nemico: le stesse app servono anche a stare con gli amici. */
+const CFG = {
+  giorni: 6,               // da lunedì a sabato
+  sonnoBisogno: 9,         // ore di sonno che servono a 12 anni (indicazioni pediatriche 9-12 ore: il modello usa 9)
+  oraLetto: 22,            // Nina va a letto alle 22 se nessuna scelta la tiene sveglia
+  ritMax: 150,             // il ritardo di una sera si ferma a due ore e mezza
+  ritCamera: 15,           // telefono in camera: ci si addormenta un quarto d'ora più tardi
+  debitoMax: 3,            // il sonno arretrato si ferma a 3 ore
+  scuolaBase: 8,           // concentrazione a scuola dopo notti piene
+  scuolaPerOra: 2,         // ogni ora di sonno arretrato toglie 2 punti di concentrazione
+  umoreBasso: 3,           // con l'umore a 3 o meno: −1 alla concentrazione
+  debitoUmore: 2,          // da 2 ore di sonno arretrato: −1 all'umore la mattina
+  socTroppo: 120,          // più di 2 ore di video, social e giochi in un giorno: −1 all'umore il giorno dopo
+  calaRelazioni: 0.5,      // un giorno senza nessun contatto dal vivo: −0,5 alle relazioni
+  chatBase: 30,            // minuti di messaggi «normali» di ogni giorno (solo per il conto del tempo schermo)
+  riepilogo: 10,           // con le notifiche raggruppate il riepilogo si legge in 10 minuti
+  inizio: {umore: 6, relazioni: 5, impronta: 10},
+  stella1Verifica: 6,      // stella «testa sveglia»: preparazione alla verifica almeno 6 ...
+  stella1Compiti: 5,       // ... e concentrazione nei compiti almeno 5 ...
+  stella1Giorni: 4,        // ... in almeno 4 giorni di scuola su 5
+  stella2Umore: 6,         // stella «bene con gli altri»: umore almeno 6 ...
+  stella2Relazioni: 7.5,   // ... e relazioni almeno 7,5 a fine settimana
+  stella3Impronta: 8,      // stella «cittadina digitale»: impronta almeno 8 ...
+  stella3Leo: 2,           // ... Leo sostenuto (almeno 2) e un adulto avvisato entro mercoledì
+  giornoAdulto: 2          // mercoledì (0 = lunedì)
+};
+const GIORNI = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'];
+
+/* impostazioni del telefono: si cambiano ogni mattina. Le prime sono quelle «di fabbrica». */
+const IMPOSTAZIONI = {
+  notifiche: {n: 'Notifiche', ops: [
+    {v: 'tutte', t: 'Tutte, subito', d: 'Ogni messaggio e ogni app suonano appena arriva qualcosa, anche durante i compiti.'},
+    {v: 'raggruppate', t: 'Raggruppate', d: 'Arrivano tutte insieme in un riepilogo alle 16:30 e alle 21. Chiamate e messaggi dei preferiti passano sempre.'},
+    {v: 'silenzioso', t: 'Sempre silenzioso', d: 'Non arriva niente: guardi i messaggi quando apri tu il telefono, a fine pomeriggio e la sera.'}]},
+  camera: {n: 'Di notte il telefono sta…', ops: [
+    {v: 'dentro', t: 'Sul comodino', d: 'Nina si addormenta più tardi e di notte il telefono può accendersi.'},
+    {v: 'fuori', t: 'In carica in cucina', d: 'In camera niente schermi; come sveglia una radiosveglia. Le notifiche della notte si leggono a colazione.'}]},
+  limite: {n: 'Limite giornaliero per video, social e giochi', ops: [
+    {v: 0, t: 'Nessun limite', d: 'Le app non si fermano mai da sole.'},
+    {v: 60, t: '1 ora', d: 'Dopo un’ora al giorno le app di video, social e giochi si bloccano. Messaggi e chiamate no.'},
+    {v: 120, t: '2 ore', d: 'Dopo due ore al giorno le app di video, social e giochi si bloccano. Messaggi e chiamate no.'}]},
+  auto: {n: 'Video: riproduzione automatica', ops: [
+    {v: true, t: 'Attiva', d: 'Finito un video ne parte subito un altro.'},
+    {v: false, t: 'Spenta', d: 'Finito un video, ti fermi e scegli tu.'}]}
+};
+const FABBRICA = {notifiche: 'tutte', camera: 'dentro', limite: 0, auto: true};
+
+/* trucchi del design persuasivo: si svelano dopo la scelta */
+const TRUCCHI = {
+  notifica: {n: 'Notifiche e pallini rossi', d: 'Il pallino rosso con il numero è fatto per farti aprire l’app: lasciare una cosa a metà dà fastidio. Raggruppare le notifiche spegne il richiamo.', prova: 'Un’altra volta prova a raggruppare le notifiche o a silenziare il gruppo: i messaggi li leggi quando decidi tu.'},
+  scorrimento: {n: 'Scorrimento infinito e avvio automatico', d: 'La pagina non finisce mai e un video parte dopo l’altro: manca un punto naturale per fermarsi, quindi devi mettercelo tu (un timer, un limite, l’avvio automatico spento).', prova: 'Un’altra volta prova a decidere prima quanto guardare: un limite, l’avvio automatico spento, oppure «dopo i compiti».'},
+  ricompensa: {n: 'Ricompensa variabile', d: 'Come in una slot: non sai che cosa uscirà (un premio raro, tanti like, niente) e proprio per questo riprovi. Il premio grande è raro apposta.', prova: 'Un’altra volta prova a chiederti: se il premio è raro apposta, quanto tempo vale la pena di spenderci?'},
+  serie: {n: 'Serie da non interrompere', d: 'Contare i giorni di fila ti fa sentire che perdi qualcosa se ti fermi una sera. Ci guadagna l’app, che ti fa tornare ogni giorno.', prova: 'Un’altra volta prova a lasciar perdere la serie una sera: chi ci perde davvero? Tu o l’app?'},
+  urgenza: {n: 'Fretta e scarsità', d: '«Solo per oggi», «entro un’ora», «inoltra subito»: la fretta serve a non farti pensare.', prova: 'Un’altra volta prova a fermarti un minuto: la fretta è il segnale che qualcuno non vuole farti pensare.'},
+  confronto: {n: 'Like e confronto', d: 'Il numero di like mette a confronto il tuo «dietro le quinte» con la vetrina degli altri. I like non misurano quanto vale un disegno, né una persona.', prova: 'Un’altra volta prova a guardare chi ti ha scritto, non quanti like hai: un commento vero vale più di un numero.'}
+};
+
+/* agenda della settimana: è visibile fin dall'inizio */
+const AGENDA = [
+  {n: 'Giornata normale', d: 'Scuola fino alle 14, compiti nel pomeriggio.', ic: 'zaino'},
+  {n: 'Allenamento di pallavolo', d: 'Dalle 17 alle 18:30 in palestra con la squadra: un contatto dal vivo.', ic: 'palla', contatto: true, um: 0.5},
+  {n: 'Domani verifica di scienze', d: 'Per la verifica di giovedì contano lo studio di oggi pomeriggio e il sonno di stanotte.', ic: 'libro'},
+  {n: 'Verifica di scienze ★', d: 'Alle 9 la verifica: serve una preparazione di almeno 6 (studio di ieri + concentrazione di oggi).', ic: 'verifica', verifica: true},
+  {n: 'Pizza di classe', d: 'La sera tutta la classe in pizzeria: un contatto dal vivo. Sabato niente scuola, sveglia alle 9.', ic: 'pizza', contatto: true, rel: 0.5},
+  {n: 'Sabato libero', d: 'Niente scuola. In serata il bilancio della settimana.', ic: 'sole', festa: true}
+];
+/* rumore: quante notifiche interrompono i compiti se arrivano «tutte, subito» */
+const RUMORE = [2, 3, 2, 2, 3, 1];
+
+/* ===================== le carte situazione =====================
+   Ogni opzione: soc = minuti di video, social o giochi (contano per il limite), msg = minuti di messaggi e chiamate,
+   auto = minuti in più se la riproduzione automatica è attiva, rit = minuti in più prima di dormire,
+   int = interruzioni dei compiti, um / rel / imp = umore, relazioni, impronta digitale, leo = sostegno a Leo,
+   adulto = un adulto viene informato, contatto = un contatto dal vivo, presto = possibile solo se il messaggio
+   si vede in tempo (non con «sempre silenzioso»), poi = effetto che arriva un giorno dopo.
+   s = etichetta per le strategie del bilanciamento (tel = sempre connessa, eq = equilibrio, off = stacca tutto,
+   no = scelta che fa male a qualcuno). */
+const CARTE = {
+  /* ---------- pomeriggio, durante i compiti ---------- */
+  gruppo: {slot: 'pom', app: 'chat', da: 'Gruppo «2B ufficiale»', gancio: 'notifica', notif: true,
+    t: '64 messaggi nuovi nel gruppo della classe, quasi tutti adesivi. Il pallino rosso continua a salire mentre fai matematica.',
+    op: [
+      {t: 'Leggo tutto subito, non voglio perdermi niente', msg: 20, int: 1, s: 'tel', e: 'Venti minuti di adesivi e una sola notizia utile: domani serve il compasso. Il problema di matematica riparte da capo.'},
+      {t: 'Silenzio il gruppo fino a stasera e lo leggo dopo cena', msg: 10, silenzia: true, s: 'eq', e: 'Alle 21 leggi tutto in dieci minuti: c’era solo da portare il compasso. Da oggi il gruppo ti interrompe meno.'},
+      {t: 'Esco dal gruppo: troppi messaggi', rel: -1, esci: true, s: 'off', e: 'Silenzio totale. Ma nel gruppo passano anche le notizie della classe, e i compagni si chiedono perché te ne sei andata.', poi: 'compasso'}]},
+  video: {slot: 'pom', app: 'video', da: 'App di video', gancio: 'scorrimento', notif: true,
+    t: '«Ti potrebbe piacere: 10 trucchi per vincere sempre.» Sei a metà del riassunto di storia.',
+    op: [
+      {t: 'Lo guardo adesso, dura solo 8 minuti', soc: 8, auto: 25, int: 1, s: 'tel', e: 'Ti sei fermata a metà riassunto e il filo si è perso.', eAuto: 'Finito il video ne è partito un altro, poi un altro ancora: 33 minuti, e il riassunto è fermo.'},
+      {t: 'Lo salvo e lo guardo a compiti finiti', soc: 8, auto: 15, s: 'eq', e: 'Otto minuti a compiti finiti, quando decidi tu.', eAuto: 'A compiti finiti: il video e altri due che sono partiti da soli.'},
+      {t: 'Non mi interessa: lo ignoro', s: 'off', e: 'Notifica ignorata. Domani te ne proporrà un altro: l’app impara che cosa ti fa cliccare.'}]},
+  forziere: {slot: 'pom', app: 'gioco', da: 'Il tuo gioco', gancio: 'ricompensa', notif: true,
+    t: '«Forziere gratis! Dentro potrebbe esserci la skin leggendaria. Solo per oggi.» Lo apri: due monete. «Il prossimo forziere tra 5 minuti…»',
+    op: [
+      {t: 'Aspetto il prossimo forziere: magari è quello buono', soc: 30, int: 2, um: -0.5, s: 'tel', e: 'Sei forzieri, sei premi piccoli, compiti a pezzi. La skin leggendaria esce di rado proprio perché tu continui a provare.'},
+      {t: 'Chiudo il gioco e finisco i compiti', s: 'off', e: 'Due monete in tasca e compiti finiti. Il forziere di domani sarà uguale a quello di oggi.'},
+      {t: 'Dopo i compiti gioco mezz’ora con mio cugino', soc: 30, rel: 0.5, s: 'eq', e: 'Mezz’ora di gioco in compagnia, con un inizio e una fine. Il gioco non è il problema: lo è quando decide lui quando smetti.'}]},
+  catena: {slot: 'pom', app: 'chat', da: 'Un numero che non conosci', gancio: 'urgenza', notif: true,
+    t: '«ATTENZIONE! Inoltra questo messaggio a 10 contatti entro un’ora o il tuo account verrà chiuso. È ufficiale!!!»',
+    op: [
+      {t: 'Lo inoltro, non si sa mai', msg: 5, imp: -1, s: 'tel', e: 'Hai fatto arrivare la stessa paura a dieci persone, con il tuo nome sopra.', poi: 'bufala'},
+      {t: 'Lo cancello', s: 'off', e: 'Nessuna app chiude un account perché non hai inoltrato una catena. La fretta e le maiuscole sono i segni della bufala.'},
+      {t: 'Lo cancello e avviso in privato chi me l’ha girato che è una bufala', msg: 5, rel: 0.5, s: 'eq', e: 'Con gentilezza e in privato: nessuno fa brutta figura e la catena si ferma lì.'}]},
+  invito: {slot: 'pom', app: 'chat', da: 'Bea', gancio: null, presto: true,
+    t: '«Ci vediamo al campetto alle 17? Ci sono anche Marco e Sami.» Hai ancora un’ora di compiti.',
+    op: [
+      {t: 'Vado subito, i compiti li finisco stasera', presto: true, int: 1, rit: 20, rel: 2, um: 1, contatto: true, s: 'tel', e: 'Un pomeriggio al campetto. I compiti finiti di sera vengono peggio e vai a letto un po’ più tardi.'},
+      {t: 'Finisco i compiti e arrivo alle 17:45', presto: true, rel: 1.5, um: 1, contatto: true, s: 'eq', e: 'Arrivi un po’ dopo, ma con la testa libera. Un’ora al campetto vale più di cento messaggi.'},
+      {t: 'No, resto a casa a guardare video', soc: 40, auto: 20, rel: -0.5, s: 'off', e: 'Bea ci resta male. I video saranno lì anche domani, il pomeriggio al campetto no.'}]},
+  nonna: {slot: 'pom', app: 'chiamata', da: 'Nonna Ada', gancio: null,
+    t: 'La nonna ti videochiama mentre studi: vuole farti vedere i pomodori del suo orto.',
+    op: [
+      {t: 'Rispondo e la saluto per dieci minuti', msg: 10, int: 1, rel: 1, um: 0.5, contatto: true, s: 'tel', e: 'Dieci minuti di pomodori e risate. I compiti si interrompono, ma ne valeva la pena.'},
+      {t: 'Le scrivo «Ti chiamo alle 18!» e la chiamo davvero', msg: 15, rel: 1, um: 0.5, contatto: true, s: 'eq', e: 'Alle 18 la chiami tu, con calma. Anche una videochiamata è un contatto vero.'},
+      {t: 'Non rispondo, sto studiando', rel: -0.5, s: 'off', e: 'Compiti in pace, ma la nonna non sa perché non hai risposto. Bastava una riga.'}]},
+
+  /* ---------- sera ---------- */
+  episodio: {slot: 'sera', app: 'video', da: 'App di serie', gancio: 'scorrimento',
+    t: 'L’episodio della tua serie finisce alle 21:40 e parte il conto alla rovescia: «Il prossimo tra 5… 4… 3…»',
+    op: [
+      {t: 'Ancora uno, poi smetto davvero', soc: 45, auto: 45, rit: 30, s: 'tel', e: 'Un episodio, poi a letto con mezz’ora di ritardo.', eAuto: 'Ancora uno… e poi un altro, partito da solo prima che tu decidessi. A letto quasi alle 23:30.'},
+      {t: 'Guardo tutta la stagione, tanto domani si vede', soc: 150, rit: 120, s: 'tel', e: 'Una maratona fino a mezzanotte passata. Domani si vede, sì: sulla faccia.'},
+      {t: 'Spengo: il prossimo lo guardo domani', s: 'eq', e: 'Hai fermato tu il conto alla rovescia. La serie aspetta, il sonno no.'}]},
+  scorrimento: {slot: 'sera', app: 'video', da: 'Video brevi', gancio: 'scorrimento',
+    t: 'Alle 21 apri i video brevi «solo per cinque minuti». Il dito scorre da solo.',
+    op: [
+      {t: 'Scorro finché mi viene sonno', soc: 90, rit: 60, um: -0.5, s: 'tel', e: 'Novanta minuti spariti. Il sonno arriva tardi, perché ogni video sveglia di nuovo il cervello.'},
+      {t: 'Metto un timer di 15 minuti e mi fermo quando suona', soc: 15, s: 'eq', e: 'Quindici minuti e stop: il punto per fermarti l’hai messo tu.'},
+      {t: 'Chiudo e gioco a carte con mio fratello', rel: 0.5, um: 0.5, contatto: true, s: 'off', e: 'Tre partite e una vittoria contestata. A letto all’ora giusta.'}]},
+  torneo: {slot: 'sera', app: 'gioco', da: 'La tua squadra online', gancio: 'ricompensa',
+    t: '«Stasera torneo alle 20:30! Tre partite, circa un’ora. Ci sei?» Chi vince le partite extra riceve un baule a sorpresa.',
+    op: [
+      {t: 'Gioco il torneo con la squadra e poi chiudo', soc: 60, rel: 1, um: 1, s: 'eq', e: 'Un’ora di gioco con gli amici, con un inizio e una fine: anche questo è stare insieme.'},
+      {t: 'Gioco anche tutte le partite extra per il baule', soc: 130, rit: 70, rel: 1, s: 'tel', e: 'Il baule a sorpresa conteneva un adesivo. Per averlo hai giocato fino a tardi.'},
+      {t: 'Stasera no: lo scrivo alla squadra', msg: 5, s: 'off', e: 'La squadra trova un sostituto. Dire di no con un messaggio è normale.'}]},
+  amico: {slot: 'sera', app: 'chat', da: 'Marco', gancio: null, presto: true,
+    t: 'Alle 21:30 Marco ti scrive: «Sono giù. Mi hanno escluso dalla festa di sabato e tutti ne parlano.»',
+    op: [
+      {t: 'Gli rispondo e ci scriviamo finché sta meglio', presto: true, msg: 40, rit: 40, rel: 1.5, um: 0.5, s: 'tel', e: 'Marco si sente meno solo. Avete scritto fino alle 22:40.'},
+      {t: 'Gli scrivo due righe e gli propongo di vederci domani a ricreazione', presto: true, msg: 10, rel: 1.5, s: 'eq', e: '«Ci sono. Domani ne parliamo a ricreazione.» Marco risponde con un pollice in su. Domani parlerete di persona.'},
+      {t: 'Lo leggo e gli rispondo domani', rel: -1, s: 'off', e: 'Marco ha visto le due spunte e nessuna risposta. Anche il silenzio è un messaggio.'}]},
+  like: {slot: 'sera', app: 'social', da: 'Il tuo profilo', gancio: 'confronto',
+    t: 'Hai pubblicato il disegno di cui sei più fiera: 4 like in un’ora. La foto di una ragazza della 3A ne ha 230.',
+    op: [
+      {t: 'Controllo ogni cinque minuti se ne arrivano altri', soc: 30, rit: 20, um: -1, s: 'tel', e: 'Ogni controllo è una piccola delusione. Alle 22:20 i like sono 6.'},
+      {t: 'Cancello il disegno: è brutto', um: -1, s: 'off', e: 'Il disegno ti piaceva prima dei like. Ti piace ancora, se ci pensi.'},
+      {t: 'Chiudo l’app e faccio vedere il disegno a mia sorella', um: 0.5, contatto: true, s: 'eq', e: '«Me lo regali?» Un parere vero vale più di 230 cuori.'}]},
+
+  /* ---------- notte (solo se il telefono dorme in camera) ---------- */
+  serie: {slot: 'notte', app: 'social', da: 'App di foto', gancio: 'serie',
+    t: '23:05. «La tua serie di 87 giorni con Luca sta per finire! Mandagli una foto prima di mezzanotte.»',
+    op: [
+      {t: 'Accendo la luce e mando una foto qualsiasi', rit: 20, s: 'tel', e: 'Serie salvata: 88 giorni. Il sonno invece è ripartito da capo.'},
+      {t: 'Lascio perdere e dormo', s: 'eq', um: -0.5, e: 'Il contatore torna a zero. Domani a scuola Luca ti saluta come sempre: l’amicizia non era nel contatore.'}]},
+  tardi: {slot: 'notte', app: 'chat', da: 'Gruppo «Calcetto»', gancio: 'notifica',
+    t: '23:30. Il telefono si illumina sul comodino: nel gruppo commentano un video.',
+    op: [
+      {t: 'Leggo e rispondo', msg: 25, rit: 35, s: 'tel', e: 'Mezz’ora di messaggi al buio. Ogni risposta ne chiama un’altra.'},
+      {t: 'Attivo «non disturbare» e giro il telefono', rit: 5, s: 'eq', e: 'Cinque secondi e lo schermo resta spento. La risposta può aspettare la colazione.'}]},
+  insonnia: {slot: 'notte', app: 'video', da: 'Il telefono sul comodino', gancio: 'scorrimento',
+    t: 'Non riesci ad addormentarti. Il telefono è lì, a portata di mano.',
+    op: [
+      {t: 'Scorro un po’ di video, tanto non dormo', soc: 40, rit: 50, s: 'tel', e: 'La luce e i video tengono sveglio il cervello: ti addormenti quasi un’ora dopo.'},
+      {t: 'Ascolto musica tranquilla a schermo spento', rit: 15, s: 'eq', e: 'Schermo spento, occhi chiusi: il sonno arriva in un quarto d’ora.'},
+      {t: 'Leggo qualche pagina di un libro', rit: 15, s: 'off', e: 'Due capitoli e gli occhi si chiudono da soli.'}]},
+  vocale: {slot: 'notte', app: 'chat', da: 'Bea', gancio: null,
+    t: '23:15. Un vocale di 4 minuti da Bea. Si vede solo l’inizio: «Devo raccontarti una cosa…»',
+    op: [
+      {t: 'Lo ascolto e rispondo con un vocale', msg: 10, rit: 25, rel: 0.5, s: 'tel', e: 'Era il racconto di un sogno strano. Bello, ma poteva aspettare.'},
+      {t: 'Lo ascolto domattina a colazione', s: 'eq', e: 'A colazione: era il racconto di un sogno strano. Ne ridete insieme in classe.'}]},
+  sfida: {slot: 'notte', app: 'chat', da: 'Gruppo «2B ufficiale»', gancio: 'notifica',
+    t: 'Mezzanotte. Nel gruppo della classe parte una gara a chi resta sveglio più a lungo.',
+    op: [
+      {t: 'Partecipo: non voglio essere la prima ad andare a dormire', msg: 30, rit: 50, s: 'tel', e: 'Hai resistito fino all’una. Domani la vincitrice dormirà sul banco.'},
+      {t: 'Scrivo «buonanotte» e spengo', rit: 5, s: 'eq', e: 'Un «buonanotte» e via. Il giorno dopo nessuno si ricorda chi ha vinto.'}]},
+
+  /* ---------- il caso di Leo (cyberbullismo, il ruolo del testimone) ---------- */
+  leo1: {slot: 'sera', app: 'chat', da: 'Gruppo «2B ufficiale»', gancio: null, leo: true,
+    t: 'Qualcuno pubblica un fotomontaggio di Leo con una scritta che lo prende in giro per la voce. In due minuti: 14 faccine che ridono.',
+    tFuori: 'Non sei più nel gruppo, ma Sami ti inoltra un fotomontaggio di Leo con una scritta che lo prende in giro per la voce. Nel gruppo: 14 faccine che ridono.',
+    op: [
+      {t: 'Metto anch’io una faccina che ride: è solo uno scherzo', imp: -2, leo: -2, s: 'no', e: 'Per Leo non è uno scherzo: sono 15 risate, compresa la tua. Ogni reazione dice all’autore che funziona, e resta salvata con il tuo nome.'},
+      {t: 'Non faccio niente, non sono affari miei', leo: -1, s: 'off', e: 'Non hai riso, ma il fotomontaggio resta lì. Chi guarda in silenzio lascia Leo da solo, anche senza volerlo.'},
+      {t: 'Scrivo nel gruppo: «Non fa ridere, toglietelo»', msg: 5, leo: 1, um: -0.5, s: 'eq', e: 'Due compagni ti danno ragione, uno ti prende in giro. Ci vuole coraggio: il fotomontaggio però è ancora lì.'},
+      {t: 'Scrivo a Leo in privato: «Ho visto. Mi dispiace, non sei solo»', msg: 10, leo: 1, rel: 0.5, s: 'eq', e: 'Leo risponde dopo un po’: «Grazie». È la prima persona che gli scrive.'},
+      {t: 'Salvo uno screenshot e lo faccio vedere ai miei genitori', leo: 1, adulto: true, s: 'eq', e: 'Lo screenshot è una prova: il fotomontaggio si può cancellare, la prova resta. I tuoi genitori ti aiutano a parlarne con la scuola.'}]},
+  leo2: {slot: 'pom', app: 'scuola', da: 'Oggi a scuola', gancio: null, leo: true,
+    t: 'Leo è stato zitto tutta la mattina e a ricreazione è rimasto da solo. Il fotomontaggio gira ancora nel gruppo.',
+    op: [
+      {t: 'Segnalo il fotomontaggio all’app come contenuto offensivo', leo: 1, s: 'eq', e: 'La segnalazione è anonima: l’app la esamina e può togliere il contenuto. È un passo, ma da sola non basta.'},
+      {t: 'Ne parlo con la prof di tecnologia, che è la referente per il cyberbullismo', leo: 1, adulto: true, s: 'eq', e: 'La prof ti ascolta, ti ringrazia e ti dice che non sei una spia: hai protetto un compagno. Ci pensa lei, con discrezione.'},
+      {t: 'Domani a ricreazione sto con lui', leo: 1, rel: 0.5, contatto: true, s: 'eq', e: 'A ricreazione parlate di pallavolo e di tutt’altro. Per Leo non essere da solo conta moltissimo.'},
+      {t: 'Ormai è passato un giorno, lascio perdere', leo: -1, s: 'off', e: 'Il giorno dopo il fotomontaggio è ancora lì, e Leo ancora da solo.'}]},
+  leo3ok: {slot: 'pom', app: 'scuola', da: 'Oggi a scuola', gancio: null, leo: true,
+    t: 'La prof ha parlato con la classe e con le famiglie: il fotomontaggio è stato cancellato e chi l’ha fatto ha chiesto scusa a Leo. Ora il gruppo deve darsi delle regole.',
+    op: [
+      {t: 'Propongo tre regole per il gruppo: niente prese in giro, niente foto senza permesso, niente messaggi dopo le 22', msg: 10, rel: 0.5, um: 0.5, s: 'eq', e: 'Le regole passano con 20 voti su 23. Leo vota per primo.'},
+      {t: 'Lascio decidere agli altri', s: 'off', e: 'Le regole le scrivono altri. Vanno bene lo stesso, ma la tua idea non c’è.'}]},
+  leo3no: {slot: 'pom', app: 'scuola', da: 'Oggi a scuola', gancio: null, leo: true,
+    t: 'Il fotomontaggio è arrivato anche nel gruppo della 2C. Leo oggi non è venuto a scuola.',
+    op: [
+      {t: 'Ne parlo subito con un adulto: prof o genitori', leo: 1, adultoTardi: true, s: 'eq', e: 'Ora la scuola interviene. Meglio tardi che mai, ma Leo ha passato tre giorni da solo con quel fotomontaggio.'},
+      {t: 'Scrivo a Leo per sostenerlo', msg: 10, leo: 1, s: 'eq', e: 'Leo ti ringrazia, ma il fotomontaggio continua a girare: senza un adulto nessuno lo ferma.'},
+      {t: 'Non c’entro: non l’ho fatto io', leo: -1, s: 'off', e: 'È vero, non l’hai fatto tu. Ma anche chi lo vede e lo lascia girare fa parte della storia.'}]},
+  foto: {slot: 'sera', app: 'social', da: 'La tua galleria', gancio: null,
+    t: 'In pizzeria Giulia si addormenta sul divanetto con la bocca aperta. Hai una foto buffissima.',
+    op: [
+      {t: 'La pubblico nella storia con una scritta divertente', imp: -2, rel: -1, soc: 10, s: 'no', e: 'Duecento visualizzazioni in un’ora. Una storia sparisce dopo 24 ore, ma qualcuno l’ha già salvata.', poi: 'giulia'},
+      {t: 'La mando solo nel gruppo dei miei amici', imp: -1, rel: -0.5, msg: 5, s: 'tel', e: 'Anche un gruppo piccolo è pubblico: basta una persona che la inoltri.', poi: 'giulia'},
+      {t: 'La faccio vedere a Giulia e le chiedo se posso pubblicarla', rel: 0.5, s: 'eq', e: 'Giulia ride, poi ti chiede di cancellarla. La cancelli: ti fidi di lei e lei di te.'},
+      {t: 'La cancello', s: 'off', e: 'Foto cancellata. Restano le risate della serata, che non avevano bisogno di una storia.'}]},
+  lago: {slot: 'pom', app: 'chat', da: 'Bea', gancio: 'urgenza', presto: true,
+    t: '«Andiamo in bici al lago alle 15?» scrive Bea. Intanto il tuo gioco annuncia: «Ricompense doppie solo fino alle 18!»',
+    op: [
+      {t: 'Vado al lago', presto: true, rel: 2, um: 1, contatto: true, s: 'eq', e: 'Un pomeriggio di sole, gelato e chiacchiere. Le ricompense doppie torneranno la settimana prossima: tornano sempre.'},
+      {t: 'Resto a casa: le ricompense doppie non tornano', soc: 120, rel: -0.5, s: 'tel', e: 'Due ore di gioco per le ricompense doppie. La fretta l’ha creata l’app.'},
+      {t: 'Resto a casa a riposare, senza schermi', um: 0.5, s: 'off', e: 'Un pomeriggio tranquillo con un libro. Riposarsi va bene; Bea però ci teneva.'}]}
+};
+/* effetti che arrivano il giorno dopo */
+const POI = {
+  bufala: {n: 'La catena era una bufala', d: 'Tre compagni ti chiedono perché gliel’hai mandata. Nessun account è stato chiuso.', rel: -0.5},
+  compasso: {n: 'Nessuno ti ha avvisato', d: 'Nel gruppo dicevano di portare il compasso: oggi sei l’unica senza.', um: -0.5},
+  giulia: {n: 'Giulia ha visto la foto', d: 'Giulia ci è rimasta male e non ti saluta. Una foto si pubblica in un secondo, ma poi non si controlla più dove va.', rel: -1, um: -0.5}
+};
+/* carte fisse e mazzi da cui si pesca */
+const FISSE = {'1-sera': 'leo1', '2-pom': 'leo2', '4-pom': 'leo3', '4-sera': 'foto', '5-pom': 'lago'};
+const MAZZI = {pom: ['gruppo', 'video', 'forziere', 'catena', 'invito', 'nonna'], sera: ['episodio', 'scorrimento', 'torneo', 'amico', 'like'], notte: ['serie', 'tardi', 'insonnia', 'vocale', 'sfida']};
+
+/* ===================== regole (funzioni pure, usate dal gioco e dal bilanciamento) ===================== */
+function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mescola(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const arr = x => Math.round(x * 10) / 10;
+const fmtOra = h => { h = ((h % 24) + 24) % 24; const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm === 60 ? (hh + 1) % 24 + ':00' : hh + ':' + String(mm).padStart(2, '0'); };
+
+/** Nuova partita: la settimana di Nina con le carte pescate dal seme. */
+function nuovaPartita(seed) {
+  const r = rngFrom(seed);
+  const pom = mescola(MAZZI.pom, r), sera = mescola(MAZZI.sera, r), notte = mescola(MAZZI.notte, r);
+  // nei giorni senza carta fissa si pesca dal mazzo: 3 carte del pomeriggio, 4 della sera, 5 della notte
+  const prog = [];
+  for (let d = 0; d < CFG.giorni; d++) {
+    prog.push({pom: FISSE[d + '-pom'] || pom.shift(), sera: FISSE[d + '-sera'] || sera.shift(), notte: d < CFG.giorni - 1 ? notte.shift() : null});
+  }
+  return {
+    seed, giorno: 0, prog, set: Object.assign({}, FABBRICA),
+    debito: 0, umore: CFG.inizio.umore, relazioni: CFG.inizio.relazioni, impronta: CFG.inizio.impronta,
+    leo: 0, adulto: -1, adultoTardi: false, silenziata: false, fuoriGruppo: false, pendenti: [],
+    oggi: null, storia: [], scelte: [], trucchi: []
+  };
+}
+/** La carta effettiva di uno slot (il caso di Leo dipende da come è andata). */
+function cartaId(S, d, slot) {
+  const id = S.prog[d][slot];
+  if (id === 'leo3') return S.adulto >= 0 && S.adulto <= CFG.giornoAdulto && S.leo >= 1 ? 'leo3ok' : 'leo3no';
+  return id;
+}
+/** Le carte della giornata: la carta della notte arriva solo se il telefono dorme in camera. */
+function slotDelGiorno(S) {
+  const d = S.giorno, out = ['pom', 'sera'];
+  if (S.prog[d].notte && S.set.camera === 'dentro') out.push('notte');
+  return out;
+}
+/** La mattina: effetti in ritardo dalla notte e dai giorni prima, concentrazione a scuola. */
+function iniziaGiorno(S) {
+  const d = S.giorno, A = AGENDA[d], note = [];
+  const prima = d ? S.storia[d - 1] : null;
+  S.pendenti.filter(p => p.giorno === d).forEach(p => {
+    const P = POI[p.id]; note.push({k: 'poi', n: P.n, d: P.d, um: P.um || 0, rel: P.rel || 0});
+    S.umore = clamp(S.umore + (P.um || 0), 0, 10); S.relazioni = clamp(S.relazioni + (P.rel || 0), 0, 10);
+  });
+  S.pendenti = S.pendenti.filter(p => p.giorno !== d);
+  if (prima) {
+    if (S.debito >= CFG.debitoUmore) { S.umore = clamp(S.umore - 1, 0, 10); note.push({k: 'sonno', n: 'Sveglia difficile', d: `${arr(S.debito)} ore di sonno arretrato: Nina è stanca e irritabile.`, um: -1}); }
+    if (prima.soc > CFG.socTroppo) { S.umore = clamp(S.umore - 1, 0, 10); note.push({k: 'schermo', n: 'Ieri tanti schermi', d: `Ieri ${prima.soc} minuti di video, social e giochi: stamattina Nina si sente svuotata.`, um: -1}); }
+    if (prima.notteFuori) note.push({k: 'notte', n: 'Una notte tranquilla', d: 'Il telefono ha dormito in cucina: le notifiche della notte si leggono in cinque minuti a colazione.'});
+  }
+  if (A.um) S.umore = clamp(S.umore + A.um, 0, 10);
+  if (A.rel) S.relazioni = clamp(S.relazioni + A.rel, 0, 10);
+  const malUm = S.umore <= CFG.umoreBasso ? 1 : 0;
+  const scuola = A.festa ? null : clamp(arr(CFG.scuolaBase - CFG.scuolaPerOra * S.debito - malUm), 0, 10);
+  S.oggi = {giorno: d, set: Object.assign({}, S.set), note, scuola, malUm, debitoMattina: S.debito,
+    soc: 0, msg: 0, rit: 0, int: 0, contatto: !!A.contatto, tagliati: 0, carte: [], slot: 0};
+  return S.oggi;
+}
+/** Le opzioni di una carta, con quelle che non si possono scegliere (messaggio visto troppo tardi). */
+function opzioni(S, id) {
+  const C = CARTE[id];
+  return C.op.map((o, i) => ({i, o, ok: !(o.presto && S.set.notifiche === 'silenzioso')}));
+}
+/** Sceglie un'opzione: applica gli effetti subito e restituisce che cosa è successo. */
+function scegli(S, id, i) {
+  const C = CARTE[id], o = C.op[i], O = S.oggi, set = S.set;
+  if (o.presto && set.notifiche === 'silenzioso') throw new Error('opzione non disponibile');
+  const res = {id, i, giorno: S.giorno, slot: C.slot, d: {}};
+  // video, social e giochi: riproduzione automatica e limite giornaliero
+  let soc = (o.soc || 0) + (set.auto && o.auto ? o.auto : 0);
+  let rit = (o.rit || 0) + (set.auto && o.auto && o.rit ? o.auto : 0);
+  res.auto = !!(set.auto && o.auto);
+  if (set.limite && soc > 0) {
+    const resto = Math.max(0, set.limite - O.soc);
+    if (soc > resto) { res.tagliati = soc - resto; if (rit) rit = Math.round(rit * resto / soc); soc = resto; O.tagliati += res.tagliati; }
+  }
+  // le notifiche dei compiti: con «raggruppate» o «silenzioso» arrivano a compiti finiti
+  const int = C.notif && set.notifiche !== 'tutte' ? 0 : (o.int || 0);
+  res.d = {soc, msg: o.msg || 0, rit, int, um: o.um || 0, rel: o.rel || 0, imp: o.imp || 0, leo: o.leo || 0};
+  O.soc += soc; O.msg += o.msg || 0; O.rit += rit; O.int += int;
+  if (o.contatto) O.contatto = true;
+  S.umore = clamp(S.umore + (o.um || 0), 0, 10);
+  S.relazioni = clamp(S.relazioni + (o.rel || 0), 0, 10);
+  S.impronta = clamp(S.impronta + (o.imp || 0), 0, 10);
+  S.leo += o.leo || 0;
+  if (o.adulto && S.adulto < 0) S.adulto = S.giorno;
+  if (o.adultoTardi) S.adultoTardi = true;
+  if (o.silenzia) S.silenziata = true;
+  if (o.esci) S.fuoriGruppo = true;
+  if (o.poi) { S.pendenti.push({giorno: S.giorno + 1, id: o.poi}); res.poi = o.poi; }
+  if (C.gancio && !S.trucchi.includes(C.gancio)) { S.trucchi.push(C.gancio); res.nuovoTrucco = true; }
+  res.e = res.auto && o.eAuto ? o.eAuto : o.e;
+  O.carte.push(res); O.slot++;
+  S.scelte.push(res);
+  return res;
+}
+/** La sera: compiti, ora di andare a letto, sonno arretrato per domani, relazioni. */
+function chiudiGiorno(S) {
+  const d = S.giorno, O = S.oggi, A = AGENDA[d], set = S.set;
+  // interruzioni dei compiti: le notifiche del giorno (se arrivano subito) più quelle scelte
+  const rumore = set.notifiche === 'tutte' ? Math.max(0, RUMORE[d] - (S.silenziata ? 1 : 0) - (S.fuoriGruppo ? 1 : 0)) : 0;
+  const intTot = O.int + rumore;
+  const compiti = A.festa ? null : clamp(arr(O.scuola - intTot), 0, 10);
+  if (set.notifiche === 'raggruppate') O.msg += CFG.riepilogo;
+  const schermo = CFG.chatBase + O.msg + O.soc;
+  if (!O.contatto) S.relazioni = clamp(S.relazioni - CFG.calaRelazioni, 0, 10);
+  // la notte (l'ultima sera il gioco finisce prima di dormire)
+  let letto = null, ore = null, debito1 = S.debito, debito2 = S.debito, camera = set.camera === 'dentro';
+  if (d < CFG.giorni - 1) {
+    const sveglia = AGENDA[d + 1].festa ? 9 : 7;
+    letto = CFG.oraLetto + (Math.min(CFG.ritMax, O.rit) + (camera ? CFG.ritCamera : 0)) / 60;
+    ore = 24 + sveglia - letto;
+    debito2 = clamp(arr(S.debito + CFG.sonnoBisogno - ore), 0, CFG.debitoMax);
+    S.debito = debito2;
+  }
+  const verifica = A.verifica ? arr(((S.storia[d - 1] ? S.storia[d - 1].compiti : O.scuola) - (S.fuoriGruppo ? 1 : 0) + O.scuola) / 2) : null;
+  const rep = {giorno: d, set: Object.assign({}, set), note: O.note, scuola: O.scuola, malUm: O.malUm, rumore, int: O.int, intTot, compiti, verifica,
+    soc: O.soc, msg: O.msg, schermo, tagliati: O.tagliati, rit: O.rit, contatto: O.contatto, letto, ore, debito1, debito2,
+    notteFuori: !camera && d < CFG.giorni - 1, carte: O.carte,
+    umore: S.umore, relazioni: S.relazioni, impronta: S.impronta, leo: S.leo};
+  S.storia.push(rep);
+  S.giorno++;
+  S.oggi = null;
+  return rep;
+}
+/** Obiettivi di fine settimana (tre stelle). */
+function stelle(S) {
+  const H = S.storia;
+  const scuola = H.filter(h => h.compiti !== null);
+  const giorniOk = scuola.filter(h => h.compiti >= CFG.stella1Compiti).length;
+  const ver = H.find(h => h.verifica !== null);
+  const verifica = ver ? ver.verifica : 0;
+  const oreMedia = H.filter(h => h.ore !== null).reduce((t, h, _, a) => t + h.ore / a.length, 0);
+  const adultoInTempo = S.adulto >= 0 && S.adulto <= CFG.giornoAdulto;
+  const ob = [
+    {k: 'testa', ok: verifica >= CFG.stella1Verifica && giorniOk >= CFG.stella1Giorni, verifica, giorniOk, oreMedia},
+    {k: 'altri', ok: S.umore >= CFG.stella2Umore && S.relazioni >= CFG.stella2Relazioni, umore: S.umore, relazioni: S.relazioni},
+    {k: 'citt', ok: S.impronta >= CFG.stella3Impronta && adultoInTempo && S.leo >= CFG.stella3Leo, impronta: S.impronta, adultoInTempo, adultoTardi: S.adultoTardi, leo: S.leo}
+  ];
+  return {ob, n: ob.filter(o => o.ok).length};
+}
+/* Aiuto che si ritira (gioco da soli). Due punti dove si sbaglia più volte:
+   - il richiamo: 2 volte di fila Nina cede al trucco di una notifica (opzione «tel» su una carta con un trucco) → gradino 1; 3 o più → gradino 2.
+     Il riquadro si vede sulle carte con un trucco e sparisce quando Nina sceglie un’altra strada.
+   - il sonno: 2 notti di fila sotto le ore che servono → gradino 1 la mattina dopo; 3 o più → gradino 2; sparisce dopo una notte piena.
+   Gli aiuti spiegano il concetto, non dicono quale opzione scegliere, e non cambiano i numeri del modello. */
+const AIUTI = {
+  richiamo: ['Le app sono progettate per trattenerti: pallini, video che partono da soli, premi a sorpresa, fretta. Prima di scegliere, chiediti: questa notifica arriva quando serve a me o quando serve all’app?',
+    'Cerca la risposta che sposta la decisione a un momento scelto da te (dopo i compiti, dopo cena) o che usa un’impostazione del telefono. Non serve spegnere tutto: serve decidere tu quando.'],
+  sonno: ['Il sonno che manca non si vede subito: pesa sulla concentrazione del giorno dopo e si accumula. Guarda le impostazioni del telefono: quale tiene Nina sveglia la sera?',
+    'Due impostazioni accorciano la notte: il telefono sul comodino (minuti in più per addormentarsi e una situazione di notte) e nessun limite a video, social e giochi. Prova a cambiarne una stamattina e stasera guarda a che ora Nina va a letto.']
+};
+/** Aiuto sul richiamo: conta le carte con un trucco di fila, dall’ultima, in cui Nina ha ceduto (opzione «tel»). */
+function aiutoRichiamo(S) {
+  let n = 0;
+  for (let i = S.scelte.length - 1; i >= 0; i--) { const x = S.scelte[i], C = CARTE[x.id]; if (!C.gancio) continue; if (C.op[x.i].s === 'tel') n++; else break; }
+  return n >= 2 ? {gradino: n >= 3 ? 2 : 1, volte: n, t: AIUTI.richiamo[n >= 3 ? 1 : 0]} : null;
+}
+/** Aiuto sul sonno: conta le notti di fila, dall’ultima, con meno ore di quelle che servono. */
+function aiutoSonno(S) {
+  let n = 0;
+  for (let i = S.storia.length - 1; i >= 0; i--) { const h = S.storia[i]; if (h.ore === null) continue; if (h.ore < CFG.sonnoBisogno - 1e-9) n++; else break; }
+  return n >= 2 ? {gradino: n >= 3 ? 2 : 1, volte: n, t: AIUTI.sonno[n >= 3 ? 1 : 0]} : null;
+}
+if (typeof module !== 'undefined') module.exports = {CFG, GIORNI, IMPOSTAZIONI, FABBRICA, TRUCCHI, AGENDA, RUMORE, CARTE, POI, FISSE, MAZZI, rngFrom, mescola, clamp, arr, fmtOra, nuovaPartita, cartaId, slotDelGiorno, iniziaGiorno, opzioni, scegli, chiudiGiorno, stelle, AIUTI, aiutoRichiamo, aiutoSonno};
+
+</script>
+<script>
+{
+const SAVE='giornata-connessa-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>(Math.round(x*10)/10).toString().replace('.',',');
+const sgn=x=>(x>0?'+':x<0?'−':'')+num(Math.abs(x));
+const pl=(n,a,b)=>n===1?a:b;
+const oreTxt=h=>{const i=Math.floor(h+1e-9),m=Math.round((h-i)*60);return m?`${i} h e ${m} min`:`${i} ore`;};
+const minTxt=m=>m>=60?`${Math.floor(m/60)} h${m%60?' '+(m%60)+' min':''}`:`${m} min`;
+const TIT={gruppo:'Il gruppo classe esplode',video:'Il video consigliato',forziere:'Il forziere gratis',catena:'La catena',invito:'L’invito al campetto',nonna:'La videochiamata della nonna',episodio:'Il prossimo episodio',scorrimento:'Solo cinque minuti',torneo:'Il torneo online',amico:'Marco è giù',like:'I like del disegno',serie:'La serie da non perdere',tardi:'La notifica delle 23:30',insonnia:'Non riesco a dormire',vocale:'Il vocale di mezzanotte',sfida:'La gara a chi resta sveglio',leo1:'Il fotomontaggio di Leo',leo2:'Leo da solo',leo3ok:'Le regole del gruppo',leo3no:'Il fotomontaggio gira ancora',foto:'La foto di Giulia',lago:'Il lago o le ricompense doppie'};
+const SLOTN={pom:'Pomeriggio, durante i compiti',sera:'Sera',notte:'Notte'};
+const SLOTORA={pom:'16:10',sera:'21:00',notte:'23:15'};
+
+/* ===================== disegni ===================== */
+const P=(b,vb='0 0 48 48')=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const K='#1f1d33';
+const ICA={
+ chat:P(`<rect x="3" y="3" width="42" height="42" rx="11" fill="#2fa36b" stroke="none"/><path d="M12 15h24a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3H22l-7 6v-6h-3a3 3 0 0 1-3-3V18a3 3 0 0 1 3-3z" fill="#fff" stroke="none"/><path d="M16 22h16M16 27h10" stroke="#2fa36b"/>`),
+ video:P(`<rect x="3" y="3" width="42" height="42" rx="11" fill="#e2483a" stroke="none"/><path d="M19 15l15 9-15 9z" fill="#fff" stroke="none"/>`),
+ gioco:P(`<rect x="3" y="3" width="42" height="42" rx="11" fill="#6c4ad6" stroke="none"/><path d="M14 18h20a6 6 0 0 1 6 6v3a5 5 0 0 1-9 3l-2-3H19l-2 3a5 5 0 0 1-9-3v-3a6 6 0 0 1 6-6z" fill="#fff" stroke="none"/><path d="M15 23v5M12.5 25.5h5" stroke="#6c4ad6"/><circle cx="31" cy="24" r="1.6" fill="#6c4ad6" stroke="none"/><circle cx="34" cy="27" r="1.6" fill="#6c4ad6" stroke="none"/>`),
+ social:P(`<rect x="3" y="3" width="42" height="42" rx="11" fill="#e0559b" stroke="none"/><rect x="12" y="12" width="24" height="24" rx="7" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="5.5" stroke="#fff" stroke-width="3"/><circle cx="31" cy="17" r="1.6" fill="#fff" stroke="none"/>`),
+ chiamata:P(`<rect x="3" y="3" width="42" height="42" rx="11" fill="#1d8fb8" stroke="none"/><path d="M17 12l4 7-3 3c2 4 5 7 9 9l3-3 7 4-2 5c-12 1-24-11-23-23z" fill="#fff" stroke="none"/>`),
+ scuola:P(`<rect x="3" y="3" width="42" height="42" rx="11" fill="#d98a1c" stroke="none"/><path d="M10 22l14-9 14 9" stroke="#fff" stroke-width="3"/><path d="M13 22v14h22V22" fill="#fff" stroke="none"/><rect x="21" y="27" width="6" height="9" fill="#d98a1c" stroke="none"/>`)
+};
+const ICG={
+ zaino:P(`<path d="M14 16h20a4 4 0 0 1 4 4v20H10V20a4 4 0 0 1 4-4z" fill="#c2334f" stroke="${K}"/><path d="M18 16v-3a6 6 0 0 1 12 0v3" stroke="${K}"/><rect x="16" y="26" width="16" height="9" rx="2" fill="#ffb547" stroke="${K}"/>`),
+ palla:P(`<circle cx="24" cy="24" r="17" fill="#fff" stroke="${K}"/><path d="M24 7c-4 7-4 14 0 17s10 4 16 1M24 24c-6 3-10 9-9 15M8 20c6-1 12 0 16 4" stroke="#2e6fd1"/>`),
+ libro:P(`<path d="M8 12c6-2 11-1 16 3 5-4 10-5 16-3v26c-6-2-11-1-16 3-5-4-10-5-16-3z" fill="#e9f2ff" stroke="${K}"/><path d="M24 15v26" stroke="${K}"/><path d="M12 19h8M12 24h8M28 19h8M28 24h8" stroke="#2e6fd1" stroke-width="1.8"/>`),
+ verifica:P(`<rect x="11" y="6" width="26" height="36" rx="3" fill="#fff" stroke="${K}"/><path d="M16 15h16M16 21h16M16 27h10" stroke="#57546f" stroke-width="1.8"/><path d="M30 31l3 3 6-8" stroke="#1f7a45" stroke-width="3"/><path d="M36 4l5 5-14 14-6 1 1-6z" fill="#ffb547" stroke="${K}" stroke-width="2"/>`),
+ pizza:P(`<path d="M24 6 42 40H6z" fill="#f4c35a" stroke="${K}"/><path d="M8 37h32" stroke="#c97b1c" stroke-width="4"/><circle cx="22" cy="22" r="3" fill="#c2334f" stroke="none"/><circle cx="29" cy="31" r="3" fill="#c2334f" stroke="none"/><circle cx="17" cy="32" r="3" fill="#c2334f" stroke="none"/>`),
+ sole:P(`<circle cx="24" cy="24" r="9" fill="#ffb547" stroke="${K}"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4" stroke="#d98a1c"/>`),
+ luna:P(`<path d="M30 6a18 18 0 1 0 12 26A15 15 0 0 1 30 6z" fill="#f4d27a" stroke="${K}"/>`)
+};
+const ICT={
+ notifica:P(`<path d="M24 6a11 11 0 0 1 11 11v8l4 7H9l4-7v-8A11 11 0 0 1 24 6z" fill="#ffd27a" stroke="${K}"/><path d="M20 36a4 4 0 0 0 8 0" stroke="${K}"/><circle cx="36" cy="10" r="6" fill="#e23b4e" stroke="none"/>`),
+ scorrimento:P(`<rect x="13" y="4" width="22" height="40" rx="5" fill="#fff" stroke="${K}"/><path d="M17 11h14M17 17h14M17 23h14M17 29h14M17 35h14" stroke="#57546f" stroke-width="1.8"/><path d="M41 14v20M38 30l3 4 3-4" stroke="#c2334f"/>`),
+ ricompensa:P(`<rect x="8" y="20" width="32" height="20" rx="3" fill="#d98a1c" stroke="${K}"/><path d="M8 26h32M24 20v20" stroke="${K}"/><path d="M10 20c0-8 28-8 28 0" fill="#f4c35a" stroke="${K}"/><path d="M24 4v6M14 8l3 4M34 8l-3 4" stroke="#ffb547"/><text x="24" y="37" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" stroke="none">?</text>`),
+ serie:P(`<path d="M24 4c3 8 12 12 12 23a12 12 0 0 1-24 0c0-6 3-9 5-12 1 4 3 5 4 5 0-7 1-11 3-16z" fill="#ff8a3d" stroke="${K}"/><text x="24" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" stroke="none">87</text>`),
+ urgenza:P(`<circle cx="24" cy="26" r="16" fill="#fff" stroke="${K}"/><path d="M24 26V16M24 26l7 4" stroke="#c2334f"/><path d="M18 5h12M24 5v5" stroke="${K}"/>`),
+ confronto:P(`<path d="M24 40S7 30 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-17 22-17 22z" fill="#e0559b" stroke="${K}"/><text x="24" y="26" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" stroke="none">230</text>`)
+};
+function heroSvg(){
+  const bubble=(x,y,w,ic,t1)=>`<g transform="translate(${x} ${y})"><rect width="${w}" height="40" rx="12" fill="var(--card)" stroke="${K}" stroke-width="2"/><g transform="translate(6 6)">${ICA[ic].replace('<svg ','<svg width="28" height="28" ')}</g><text x="42" y="25" font-family="Nunito Sans,sans-serif" font-size="14" font-weight="800" fill="var(--ink)">${t1}</text></g>`;
+  return `<svg viewBox="0 0 480 340" role="img" aria-label="La camera di Nina la sera: una finestra con la luna, il letto, lo zaino e una palla da pallavolo. Sul comodino il telefono acceso da cui escono notifiche di chat, video, giochi e like. Una freccia mostra la strada verso la cucina, dove il telefono può dormire in carica.">
+  <rect width="480" height="340" fill="light-dark(#e6e2fb,#1d1a3c)"/>
+  <rect x="300" y="26" width="150" height="104" rx="8" fill="light-dark(#2e2a6b,#0d0b22)" stroke="${K}" stroke-width="4"/><path d="M375 26v104M300 78h150" stroke="${K}" stroke-width="3"/>
+  <path d="M420 44a16 16 0 1 0 12 26 13 13 0 0 1-12-26z" fill="#f4d27a"/>
+  <circle cx="330" cy="50" r="2" fill="#fff"/><circle cx="350" cy="100" r="2" fill="#fff"/><circle cx="400" cy="108" r="1.6" fill="#fff"/><circle cx="318" cy="112" r="1.6" fill="#fff"/>
+  <rect x="0" y="250" width="480" height="90" fill="light-dark(#cfc7ef,#2a2650)"/>
+  <path d="M260 214h200v62H260z" fill="#c2334f" stroke="${K}" stroke-width="3"/><path d="M250 190h40v86h-40z" fill="light-dark(#fff,#3a375c)" stroke="${K}" stroke-width="3"/><path d="M290 214c20-14 60-14 80 0" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M260 238h200" stroke="${K}" stroke-width="2"/>
+  <rect x="160" y="222" width="70" height="54" rx="6" fill="#b98a5a" stroke="${K}" stroke-width="3"/><path d="M160 244h70" stroke="${K}" stroke-width="2"/><circle cx="195" cy="257" r="3" fill="${K}"/>
+  <rect x="180" y="176" width="30" height="48" rx="6" fill="#1b1930" stroke="${K}" stroke-width="2"/><rect x="184" y="182" width="22" height="34" rx="3" fill="#a9f0ff"/>
+  <path d="M195 172c-10-20-30-30-54-34M195 172c-6-28-14-48-30-70M195 172c6-30 16-50 34-70" stroke="var(--acc)" stroke-width="3" stroke-dasharray="4 6" fill="none"/>
+  ${bubble(18,110,128,'chat','64 messaggi')}${bubble(70,52,124,'video','Ancora uno?')}${bubble(170,10,118,'gioco','Forziere!')}${bubble(210,64,88,'social','♥ 230')}
+  <g transform="translate(36 232)"><path d="M8 0h44a8 8 0 0 1 8 8v40H0V8a8 8 0 0 1 8-8z" fill="#2e6fd1" stroke="${K}" stroke-width="3"/><rect x="14" y="16" width="32" height="16" rx="3" fill="#ffb547" stroke="${K}" stroke-width="2"/></g>
+  <g transform="translate(110 246)"><circle cx="18" cy="18" r="17" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M18 1c-4 7-4 14 0 17s10 4 16 1M18 18c-6 3-10 9-9 15" stroke="#2e6fd1" stroke-width="2.5" fill="none"/></g>
+  <text x="240" y="318" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="20" font-weight="800" fill="var(--ink)">notifiche · sonno · umore · amici · impronta</text>
+  </svg>`;
+}
+
+/* ===================== stato ===================== */
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);const G=nuovaPartita(seed);iniziaGiorno(G);return {G,fase:'mattina',slots:null,k:0,res:null,rep:null,setIeri:Object.assign({},G.set)};}
+let U=nuovo(),started=false;
+const app=document.getElementById('app');
+function salva(){try{if(!started)return;if(U.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify(U));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.G&&d.fase&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+const S=()=>U.G;
+
+function stats(){
+  const el=document.getElementById('stats');
+  const t=`<button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="#fff"/></svg> Tema</button>`;
+  if(!started){el.innerHTML=t;bindTema();return}
+  const g=S(),d=Math.min(g.giorno+(U.fase==='sera'?0:1),CFG.giorni);
+  el.innerHTML=`<div>Giorno<b>${d} / ${CFG.giorni}</b></div><div>Sonno arretrato<b>${num(g.debito)} h</b></div><div>Trucchi svelati<b>${g.trucchi.length} / ${Object.keys(TRUCCHI).length}</b></div>${t}`;
+  bindTema();
+}
+function bindTema(){const b=document.getElementById('tema');if(b)b.onclick=()=>{const r=document.documentElement;const d=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('giornata-connessa-tema',r.dataset.theme)}catch(e){}};}
+try{const t=localStorage.getItem('giornata-connessa-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+
+function render(focusId){stats();salva();
+  if(!started)renderIntro();
+  else if(U.fase==='mattina')renderMattina();
+  else if(U.fase==='carta'||U.fase==='esito')renderCarta();
+  else if(U.fase==='sera')renderSera();
+  else renderFine();
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus();}
+}
+const top0=()=>window.scrollTo(0,0);
+
+/* ===================== intro ===================== */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIG-2-05 · classe seconda</div>
+   <h2>Sei giornate con Nina: il telefono lo regoli tu</h2>
+   <p>Nina ha 12 anni, fa la seconda media e ha il telefono da poco. Questa settimana ha un allenamento, una <b>verifica di scienze</b> giovedì e la pizza di classe venerdì. Arrivano notifiche, video, catene, inviti. E nel gruppo della classe succede una cosa brutta a un compagno.</p>
+   <ol class="regole">
+    <li>Ogni mattina regoli le <b>impostazioni del telefono</b>: notifiche, dove dorme il telefono, limite delle app, riproduzione automatica. Le prime sono quelle «di fabbrica».</li>
+    <li>Nel pomeriggio, la sera e (se il telefono è in camera) la notte arriva una <b>situazione</b>: scegli che cosa fa Nina. Vedi subito che cosa succede e quale <b>trucco di design</b> c’era dietro.</li>
+    <li>Molte cose arrivano <b>in ritardo</b>: il sonno di stanotte decide la concentrazione di domani, un messaggio di oggi torna domani.</li>
+    <li>Tieni d’occhio il cruscotto: <b>concentrazione, umore, relazioni, impronta digitale</b> e sonno arretrato.</li>
+    <li>Sabato sera una stella per ogni obiettivo: <b>testa sveglia</b>, <b>bene con gli altri</b>, <b>cittadina digitale</b>.</li>
+   </ol>
+   <div class="nota">Il telefono non è il nemico: con le stesse app Nina parla con la nonna, gioca con la squadra, organizza le uscite. L’obiettivo è decidere tu, non spegnere tutto.</div>
+   <div class="row"><button class="b p" id="go">Comincia da lunedì</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI[Math.min(sv.G.giorno,CFG.giorni-1)].toLowerCase()}</button>`:''}<a class="b" href="#regole">Come funziona</a></div>
+   <div class="muted">Modello a punteggio: i valori da 0 a 10 servono a confrontare le scelte, non misurano davvero una persona.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{U=nuovo();started=true;render();top0();};
+  if(sv)app.querySelector('#resume').onclick=()=>{U=sv;started=true;render();top0();};
+}
+
+/* ===================== cruscotto ===================== */
+const colV=(v,soglia)=>v>=soglia?'var(--ok)':v>=soglia-1.5?'var(--mid)':'var(--bad)';
+/** Segno che ripete il colore: ✓ bene, ~ poco sotto, ✗ troppo basso. */
+const segV=(v,soglia)=>v>=soglia?' ✓':v>=soglia-1.5?' ~':' ✗';
+function meter(lab,v,soglia,nota){return `<div class="meter" style="--c:${colV(v,soglia)}" role="group" aria-label="${esc(lab)}: ${num(v)} su 10"><span>${lab}</span><b>${num(v)}</b><div class="tr"><i style="width:${v*10}%"></i></div>${nota?`<span class="muted" style="grid-column:1/-1;font-size:12.5px">${nota}</span>`:''}</div>`;}
+function leoStato(){const g=S();if(!g.scelte.some(s=>CARTE[s.id].leo))return '';
+  const ok=g.adulto>=0&&g.adulto<=CFG.giornoAdulto,c=ok&&g.leo>=CFG.stella3Leo?'var(--ok)':g.leo>0?'var(--mid)':'var(--bad)';
+  return `<div class="leo" style="--c:${c}"><b>Il caso di Leo.</b> Sostegno ${sgn(g.leo)}. ${g.adulto>=0?`Un adulto lo sa da ${GIORNI[g.adulto].toLowerCase()}.`:g.adultoTardi?'Un adulto lo sa, ma tardi.':'Nessun adulto lo sa.'}</div>`;}
+function cruscotto(){
+  const g=S(),O=g.oggi;
+  const sc=O&&O.scuola!==null?meter('Concentrazione a scuola oggi',O.scuola,6,`dipende dal sonno arretrato (${num(O.debitoMattina)} h)`):'';
+  return `<div class="panel"><div class="kick">Il cruscotto di Nina</div><div class="meters">${sc}
+   ${meter('Umore',g.umore,CFG.stella2Umore)}${meter('Relazioni dal vivo',g.relazioni,CFG.stella2Relazioni)}${meter('Impronta digitale',g.impronta,CFG.stella3Impronta,'10 = pulita; quello che pubblichi resta')}</div>
+   <div class="cnt"><span>Sonno arretrato</span><b class="${g.debito?'no':'ok'}">${num(g.debito)} h</b>${O?`<span>Video, social e giochi oggi</span><b>${O.soc} min${g.set.limite?` / ${g.set.limite}`:''}</b><span>Interruzioni scelte nei compiti</span><b>${O.int}</b>`:''}</div>
+   ${leoStato()}
+   <div><div class="kick" style="margin-bottom:4px">Trucchi svelati</div><div class="trl">${Object.keys(TRUCCHI).map(k=>`<span class="${g.trucchi.includes(k)?'on':''}">${g.trucchi.includes(k)?TRUCCHI[k].n:'?'}</span>`).join('')}</div></div>
+   </div>
+   <div class="panel"><details class="memo"><summary>Promemoria delle regole</summary><ul>
+    <li>Servono ${CFG.sonnoBisogno} ore di sonno: a letto alle ${CFG.oraLetto} se niente ti tiene sveglia. Telefono in camera: +${CFG.ritCamera} min e la carta della notte.</li>
+    <li>Concentrazione a scuola = ${CFG.scuolaBase} − ${num(CFG.scuolaPerOra)} × sonno arretrato (−1 se l’umore è a ${CFG.umoreBasso} o meno).</li>
+    <li>Compiti = concentrazione − interruzioni. Con «tutte, subito» le notifiche del giorno interrompono i compiti.</li>
+    <li>Più di ${CFG.socTroppo} minuti di video, social e giochi: −1 all’umore domani. ${CFG.debitoUmore} ore di sonno arretrato: −1 all’umore.</li>
+    <li>Un giorno senza nessun contatto dal vivo: −${num(CFG.calaRelazioni)} alle relazioni.</li>
+    <li>L’impronta digitale scende e non risale: quello che pubblichi resta.</li></ul>
+    <a class="b" href="#regole" style="margin-top:8px">Tutte le regole</a></details></div>`;
+}
+function weekStrip(){
+  const g=S();
+  return `<div class="week" aria-label="L’agenda della settimana">${AGENDA.map((A,i)=>{const h=g.storia[i];const cur=i===g.giorno&&U.fase!=='sera'&&U.fase!=='fine';
+    return `<div class="${h?'done':cur?'cur':''} ${A.verifica?'key':''}" title="${esc(GIORNI[i]+': '+A.n)}">${GIORNI[i].slice(0,3)}${ICG[A.ic]}<span>${h?'✓':A.verifica?'★':''}</span></div>`}).join('')}</div>`;
+}
+
+/** Riquadro «Aiuto»: compare dopo 2 errori sullo stesso punto, diventa più preciso al 3°, sparisce quando riesci. */
+function aiutoBox(a,cosa){
+  if(!a)return '';
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto${a.gradino>1?' · più preciso':''}</div><div>${esc(a.t)}</div><div class="muted">Compare perché ${cosa} ${a.volte} volte di fila. Sparisce quando cambia.</div></div>`;
+}
+/* ===================== mattina: le impostazioni ===================== */
+function renderMattina(){
+  const g=S(),i=g.giorno,A=AGENDA[i],O=g.oggi;
+  const domani=i+1<CFG.giorni?AGENDA[i+1]:null;
+  const news=O.note.map(n=>{const c=n.k==='notte'?'var(--ok)':'var(--bad)';const fx=[n.um?`umore ${sgn(n.um)}`:'',n.rel?`relazioni ${sgn(n.rel)}`:''].filter(Boolean).join(', ');return `<div style="--c:${c}"><b>${esc(n.n)}.</b> ${esc(n.d)}${fx?` <b>(${fx})</b>`:''}</div>`}).join('');
+  const sets=Object.keys(IMPOSTAZIONI).map(k=>{const I=IMPOSTAZIONI[k],cur=g.set[k],op=I.ops.find(o=>o.v===cur);const camb=cur!==FABBRICA[k];
+    return `<div class="set ${camb?'cambiato':''}"><fieldset><legend>${I.n}</legend><div class="chips">${I.ops.map(o=>`<label class="chip"><input type="radio" name="set-${k}" id="set-${k}-${o.v}" value="${o.v}" ${o.v===cur?'checked':''} aria-label="${esc(I.n+': '+o.t+'. '+o.d)}"><span>${o.t}</span></label>`).join('')}</div></fieldset><div class="muted">${esc(op.d)}${camb?'':' <i>(di fabbrica)</i>'}</div></div>`}).join('');
+  const sc=O.scuola;
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${weekStrip()}
+    <div class="kick">${GIORNI[i]} mattina · giorno ${i+1} di ${CFG.giorni}</div>
+    <div class="event">${ICG[A.ic]}<div><b>${esc(A.n)}.</b> ${esc(A.d)}${domani?`<div class="muted" style="margin-top:3px"><b>Domani:</b> ${esc(domani.n)}</div>`:''}</div></div>
+    ${news?`<div class="news" role="status">${news}</div>`:''}
+    ${sc!==null?`<div class="fb"><div><b>A scuola oggi la concentrazione di Nina è ${num(sc)}</b> su 10${g.oggi.debitoMattina?`: ${num(g.oggi.debitoMattina)} ${pl(g.oggi.debitoMattina,'ora','ore')} di sonno arretrato tolgono ${num(CFG.scuolaPerOra*g.oggi.debitoMattina)} punti`:': ha dormito abbastanza'}${O.malUm?', e l’umore basso toglie un altro punto':''}.${A.verifica?` <b>Oggi c’è la verifica.</b>`:''}</div></div>`:''}
+    ${i===0?`<div class="hint"><b>Primo giorno: prova così.</b> Queste sono le impostazioni <b>di fabbrica</b>, scelte da chi ha fatto il telefono e le app. Cambiane almeno una e leggi sotto che cosa cambia. Valgono fino a domattina: poi potrai ritoccarle.</div>`:''}
+    ${aiutoBox(aiutoSonno(g),'Nina ha dormito meno di '+CFG.sonnoBisogno+' ore')}
+    <h3 style="font-size:24px">Le impostazioni del telefono</h3>
+    <div class="sets">${sets}</div>
+    <div class="row"><button class="b p" id="avanti">Vai al pomeriggio</button><span class="muted">${slotDelGiorno(g).length} situazioni oggi${g.set.camera==='dentro'&&g.prog[i].notte?' (una di notte: il telefono è sul comodino)':''}.</span></div>
+  </div><div class="side">${cruscotto()}</div></div>`;
+  app.querySelectorAll('input[type=radio]').forEach(inp=>inp.onchange=()=>{const k=inp.name.slice(4),I=IMPOSTAZIONI[k];g.set[k]=I.ops.find(o=>String(o.v)===inp.value).v;render(inp.id);});
+  app.querySelector('#avanti').onclick=()=>{U.slots=slotDelGiorno(g);U.k=0;U.fase='carta';U.res=null;render('op-0');top0();};
+}
+
+/* ===================== le situazioni ===================== */
+function effChips(d,res){
+  const out=[];
+  const c=(t,good)=>`<span style="--c:${good?'var(--ok)':'var(--bad)'}">${t}</span>`;
+  if(d.um)out.push(c(`umore ${sgn(d.um)}`,d.um>0));
+  if(d.rel)out.push(c(`relazioni ${sgn(d.rel)}`,d.rel>0));
+  if(d.imp)out.push(c(`impronta ${sgn(d.imp)}`,d.imp>0));
+  if(d.leo)out.push(c(`Leo ${sgn(d.leo)}`,d.leo>0));
+  if(d.int)out.push(c(`${d.int} ${pl(d.int,'interruzione','interruzioni')} dei compiti`,false));
+  if(d.rit)out.push(c(`a letto ${d.rit} min più tardi`,false));
+  if(d.soc)out.push(`<span style="--c:var(--mid)">${d.soc} min di video, social o giochi</span>`);
+  if(d.msg)out.push(`<span style="--c:var(--line)">${d.msg} min di messaggi o chiamate</span>`);
+  if(!out.length)out.push(`<span style="--c:var(--line)">nessun effetto sui numeri</span>`);
+  return `<div class="eff">${out.join('')}</div>`;
+}
+function renderCarta(){
+  const g=S(),slot=U.slots[U.k],id=cartaId(g,g.giorno,slot),C=CARTE[id],ops=opzioni(g,id),res=U.fase==='esito'?U.res:null;
+  const testo=id==='leo1'&&g.fuoriGruppo?C.tFuori:C.t;
+  const tardiNotif=C.notif&&g.set.notifiche!=='tutte'&&slot==='pom';
+  const silenzio=g.set.notifiche==='silenzioso'&&ops.some(x=>!x.ok);
+  const ora=slot==='pom'&&tardiNotif?(g.set.notifiche==='raggruppate'?'16:30':'18:30'):SLOTORA[slot];
+  const firstCard=g.giorno===0&&U.k===0;
+  let esito='';
+  if(res){const T=C.gancio?TRUCCHI[C.gancio]:null;
+    esito=`<div class="esito" role="status"><div><b>Che cosa succede.</b> ${esc(res.e)}</div>${effChips(res.d,res)}
+     ${res.tagliati?`<div><b>Il limite ti ha fermata:</b> ${res.tagliati} minuti in meno di quelli che l’app ti avrebbe tenuta lì. Il limite l’avevi deciso tu, la mattina.</div>`:''}
+     ${C.notif&&g.set.notifiche!=='tutte'&&C.op[res.i].int?`<div class="muted">Con le notifiche ${g.set.notifiche==='raggruppate'?'raggruppate':'spente'} questa notifica è arrivata a compiti finiti: nessuna interruzione.</div>`:''}
+     ${res.poi?`<div><b>Domani:</b> questa scelta avrà un seguito.</div>`:''}</div>
+     ${T?`<div class="trucco">${ICT[C.gancio]}<div><b>Trucco svelato: ${esc(T.n)}.</b> ${esc(T.d)}${res.nuovoTrucco?' <span class="muted">(nuovo nel cruscotto)</span>':''}${C.op[res.i].s==='tel'?`<div style="margin-top:4px"><b>${esc(T.prova)}</b></div>`:''}</div></div>`:''}`;}
+  const aiuto=C.gancio?aiutoBox(aiutoRichiamo(g),'Nina ha ceduto al trucco di una notifica'):'';
+  const ultimo=U.k===U.slots.length-1;
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${weekStrip()}
+    <div class="kick">${GIORNI[g.giorno]} · ${SLOTN[slot]} · situazione ${U.k+1} di ${U.slots.length}</div>
+    <h2 style="font-size:30px">${esc(TIT[id])}</h2>
+    ${firstCard&&!res?`<div class="hint"><b>Scegli che cosa fa Nina.</b> Non c’è una risposta da indovinare: ogni scelta ha un prezzo e un guadagno. Dopo vedrai che cosa succede e, se c’è, il trucco di design che stava dietro alla notifica.</div>`:''}
+    <div class="scena"><div class="phone" aria-label="Lo schermo del telefono di Nina"><div class="notch"></div><div class="bar"><span>${ora}</span><span>${g.set.notifiche==='silenzioso'?'silenzioso · ':''}▮▮▮ 78%</span></div>
+      <div class="ora">${ora}</div>
+      ${id==='gruppo'?'<span class="badge">64</span>':''}
+      <div class="notif"><div class="hd">${ICA[C.app]}<span><b>${esc(C.da)}</b><br>${slot==='notte'?'adesso':'ora'}</span></div><p>${esc(testo)}</p></div>
+      ${tardiNotif?`<div class="notif dopo"><p style="font-size:13px">${g.set.notifiche==='raggruppate'?'Arrivata nel riepilogo delle 16:30, a compiti finiti.':'Vista quando hai aperto tu il telefono, a compiti finiti.'}</p></div>`:''}
+    </div>
+    <div style="display:grid;gap:10px;align-content:start">
+      ${silenzio?`<div class="hint">Con il telefono <b>sempre silenzioso</b> hai visto questo messaggio troppo tardi: alcune risposte non sono più possibili.</div>`:''}
+      <div class="opzs" role="group" aria-label="Che cosa fa Nina?">${ops.map(({i,o,ok})=>`<button class="opz ${res&&res.i===i?'scelta':''}" id="op-${i}" data-i="${i}" ${!ok||res?'disabled':''} ${res&&res.i===i?'aria-pressed="true"':''}><span class="n">${String.fromCharCode(65+i)}</span><span>${esc(o.t)}${!ok?' <small>(troppo tardi)</small>':''}</span></button>`).join('')}</div>
+      ${esito}
+      ${aiuto}
+      ${res?`<div class="row"><button class="b p" id="avanti">${ultimo?'Com’è andata la giornata':'Avanti'}</button></div>`:''}
+    </div></div>
+  </div><div class="side">${cruscotto()}</div></div>`;
+  app.querySelectorAll('button.opz').forEach(b=>b.onclick=()=>{U.res=scegli(g,id,+b.dataset.i);U.fase='esito';render('avanti');});
+  const av=app.querySelector('#avanti');
+  if(av)av.onclick=()=>{if(ultimo){U.rep=chiudiGiorno(g);U.fase='sera';render('avanti');}else{U.k++;U.fase='carta';U.res=null;render('op-0');}top0();};
+  if(!res){const f=app.querySelector('button.opz:not(:disabled)');if(f&&document.activeElement===document.body)f.focus({preventScroll:true});}
+}
+
+/* ===================== la sera: il bilancio della giornata ===================== */
+function timeline(rep){
+  const W=480,H=118,x0=20,x1=W-14,h0=14,h1=26;   // dalle 14 alle 2 di notte
+  const X=h=>x0+(h-h0)*(x1-x0)/(h1-h0);
+  const ticks=[14,16,18,20,22,24,26].map(h=>`<line x1="${X(h)}" x2="${X(h)}" y1="18" y2="86" stroke="var(--line)"/><text x="${X(h)}" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="var(--soft)">${h%24}:00</text>`).join('');
+  const bloc=(a,b,y,c,t)=>`<rect x="${X(a)}" y="${y}" width="${X(b)-X(a)}" height="22" rx="6" fill="${c}"/><text x="${(X(a)+X(b))/2}" y="${y+15}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${t}</text>`;
+  const A=AGENDA[rep.giorno];
+  let s=ticks+(rep.letto!==null?`<line x1="${X(CFG.oraLetto)}" x2="${X(CFG.oraLetto)}" y1="18" y2="90" stroke="var(--ok)" stroke-width="3" stroke-dasharray="5 4"/><text x="${X(CFG.oraLetto)-4}" y="14" text-anchor="end" font-size="12" font-weight="800" fill="var(--ok)">a letto ideale</text>`:'');
+  if(rep.compiti!==null)s+=bloc(15,17,24,'#2e6fd1','compiti');
+  if(A.ic==='palla')s+=bloc(17,18.5,24,'#1f7a45','pallavolo');
+  if(A.ic==='pizza')s+=bloc(19.5,22,24,'#d98a1c','pizza');
+  if(rep.soc)s+=bloc(20,Math.min(20+rep.soc/60,25.8),54,'#c2334f',`video e social ${minTxt(rep.soc)}`);
+  if(rep.letto!==null){
+    s+=`<line x1="${X(rep.letto)}" x2="${X(rep.letto)}" y1="18" y2="90" stroke="var(--night)" stroke-width="4"/><text x="${Math.min(X(rep.letto)+4,W-60)}" y="${rep.letto>CFG.oraLetto+0.4?14:84}" font-size="12" font-weight="800" fill="var(--night)">${fmtOra(rep.letto)}</text>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`La giornata dalle 14 alle 2: ${rep.compiti!==null?'compiti dalle 15 alle 17, ':''}${rep.soc} minuti di video, social e giochi${rep.letto!==null?`, a letto alle ${fmtOra(rep.letto)} (l’ora giusta è le ${CFG.oraLetto})`:''}.`)}">${s}</svg>`;
+}
+function renderSera(){
+  const g=S(),rep=U.rep,ultimo=g.giorno>=CFG.giorni,A=AGENDA[rep.giorno];
+  const domani=ultimo?null:AGENDA[g.giorno];
+  const scDom=ultimo?null:Math.max(0,CFG.scuolaBase-CFG.scuolaPerOra*rep.debito2);
+  const camera=rep.set.camera==='dentro';
+  const compTxt=rep.compiti===null?'':`<div><b>Compiti: concentrazione ${num(rep.compiti)}</b> ${rep.compiti>=CFG.stella1Compiti?'✓':'(sotto 5)'}. Partiva da ${num(rep.scuola)}${rep.intTot?`, meno ${rep.intTot} ${pl(rep.intTot,'interruzione','interruzioni')}: ${[rep.rumore?`${rep.rumore} ${pl(rep.rumore,'notifica arrivata','notifiche arrivate')} subito`:'',rep.int?`${rep.int} per tue scelte`:''].filter(Boolean).join(' e ')}`:': nessuna interruzione'}.${rep.set.notifiche!=='tutte'&&!rep.int?' Le notifiche raggruppate o spente hanno lasciato i compiti in pace.':''}</div>`;
+  const verTxt=rep.verifica!==null?`<div class="hint"><b>Verifica di scienze: preparazione ${num(rep.verifica)}</b> ${rep.verifica>=CFG.stella1Verifica?'— è andata bene.':'— è andata male: servono almeno 6.'} È la media tra lo studio di ieri pomeriggio (${num(g.storia[rep.giorno-1].compiti)}) e la concentrazione di stamattina (${num(rep.scuola)})${g.fuoriGruppo?', meno 1 perché fuori dal gruppo nessuno ti ha detto che c’era anche il capitolo 5':''}.</div>`:'';
+  const notte=rep.letto===null?`<div><b>Stasera il gioco finisce prima di dormire:</b> è il momento del bilancio.</div>`:
+   `<div><b>La notte.</b> Nina va a letto alle ${fmtOra(rep.letto)}${rep.rit||camera?` (${[rep.rit?`${Math.min(rep.rit,CFG.ritMax)} min per le scelte della sera`:'',camera?`${CFG.ritCamera} min per il telefono sul comodino`:''].filter(Boolean).join(' + ')})`:''} e dorme ${oreTxt(rep.ore)}. Ne servono ${CFG.sonnoBisogno}. Sonno arretrato ${num(rep.debito1)} → <b>${num(rep.debito2)} ore</b>: domani a scuola la concentrazione partirà da <b>${num(scDom)}</b>.</div>`;
+  app.innerHTML=`<div class="play"><div class="panel">${weekStrip()}
+   <div class="kick">${GIORNI[rep.giorno]} sera · ${esc(A.n)}</div>
+   <h2 style="font-size:32px">La giornata di Nina</h2>
+   ${rep.giorno===0?'<div class="hint"><b>Leggi la riga «la notte»:</b> l’ora in cui Nina va a letto stasera decide la concentrazione di domani. È l’effetto in ritardo più importante del gioco.</div>':''}
+   <div class="tl">${timeline(rep)}</div>
+   ${verTxt}
+   <div class="fb" role="status">${compTxt}${notte}</div>
+   <div class="cnt"><span>Tempo schermo totale</span><b>${minTxt(rep.schermo)}</b>
+    <span>· di cui video, social e giochi</span><b class="${rep.soc>CFG.socTroppo?'no':''}">${minTxt(rep.soc)}${rep.soc>CFG.socTroppo?' (domani umore −1)':''}</b>
+    <span>· messaggi e chiamate</span><b>${minTxt(CFG.chatBase+rep.msg)}</b>
+    ${rep.tagliati?`<span>Tagliati dal tuo limite</span><b class="ok">${rep.tagliati} min</b>`:''}
+    <span>Contatto dal vivo oggi</span><b class="${rep.contatto?'ok':'no'}">${rep.contatto?'sì':`no (relazioni −${num(CFG.calaRelazioni)})`}</b></div>
+   <div class="muted">Il tempo schermo da solo non dice se una giornata è andata bene: conta che cosa ci fai e che cosa ti toglie.</div>
+   ${ultimo?'':`<div class="event">${ICG[domani.ic]}<div><b>Domani, ${GIORNI[g.giorno].toLowerCase()}: ${esc(domani.n)}.</b> ${esc(domani.d)}</div></div>`}
+   <div class="row"><button class="b p" id="avanti">${ultimo?'Il bilancio della settimana':'Buonanotte: vai a '+GIORNI[g.giorno].toLowerCase()}</button></div>
+  </div><div class="side">${cruscotto()}</div></div>`;
+  app.querySelector('#avanti').onclick=()=>{if(ultimo)U.fase='fine';else{iniziaGiorno(g);U.fase='mattina';}U.rep=null;render('avanti');top0();};
+}
+
+/* ===================== fine ===================== */
+function decisive(st){
+  const g=S(),c=[];
+  g.scelte.forEach(s=>{const o=CARTE[s.id].op[s.i],d=s.d;
+    const neg=2*Math.max(0,-d.imp)+1.5*Math.max(0,-d.leo)+d.rit/30+d.int+Math.max(0,-d.rel)+Math.max(0,-d.um)+(d.soc>=60?1:0)+(s.poi?1:0);
+    const pos=(o.adulto?3:0)+1.5*Math.max(0,d.leo)+Math.max(0,d.rel)+Math.max(0,d.um)+(s.tagliati?1:0);
+    c.push({s,neg,pos});});
+  const out=[],usa=(x,tipo)=>{if(out.length<2&&!out.some(o=>o.x.s.id===x.s.id))out.push({x,tipo});};
+  if(st.n<3)c.slice().sort((a,b)=>b.neg-a.neg).filter(x=>x.neg>=1).forEach(x=>usa(x,'neg'));
+  c.slice().sort((a,b)=>b.pos-a.pos).filter(x=>x.pos>0).forEach(x=>usa(x,'pos'));
+  c.forEach(x=>usa(x,'pos'));
+  return out;
+}
+function decTxt({x,tipo}){const s=x.s,C=CARTE[s.id],o=C.op[s.i];
+  return `<div class="dec" style="--c:${tipo==='neg'?'var(--bad)':'var(--ok)'}"><b>${GIORNI[s.giorno]}, ${esc(TIT[s.id].charAt(0).toLowerCase()+TIT[s.id].slice(1))}:</b> «${esc(o.t)}». ${esc(s.e)}${effChips(s.d,s)}</div>`;}
+function renderFine(){
+  const g=S(),st=stelle(g),[o1,o2,o3]=st.ob;
+  const ad=o3.adultoInTempo?`un adulto avvisato ${GIORNI[g.adulto].toLowerCase()}`:o3.adultoTardi?'un adulto avvisato solo venerdì, troppo tardi':'nessun adulto avvisato';
+  const ob=[[o1.ok,`<b>Proteggere sonno e concentrazione.</b> Preparazione alla verifica ${num(o1.verifica)} (almeno ${CFG.stella1Verifica}) e concentrazione nei compiti almeno ${CFG.stella1Compiti} in ${o1.giorniOk} ${pl(o1.giorniOk,'giorno','giorni')} di scuola su 5 (almeno ${CFG.stella1Giorni}). Sonno medio: ${oreTxt(o1.oreMedia)}.`],
+    [o2.ok,`<b>Tenere l’equilibrio tra schermo e relazioni dal vivo.</b> Umore ${num(o2.umore)} (almeno ${CFG.stella2Umore}) e relazioni dal vivo ${num(o2.relazioni)} (almeno ${num(CFG.stella2Relazioni)}).`],
+    [o3.ok,`<b>Curare l’impronta digitale e aiutare chi è preso di mira.</b> Impronta ${num(o3.impronta)} (almeno ${CFG.stella3Impronta}); Leo: sostegno ${sgn(o3.leo)} (almeno +${CFG.stella3Leo}) e ${ad} (entro mercoledì).`]];
+  const dec=decisive(st).map(decTxt);
+  const tab=`<div class="tw"><table class="tsett"><tr><th>Giorno</th><th>Scuola</th><th>Compiti</th><th>A letto</th><th>Sonno arretr.</th><th>Video e social</th><th>Umore</th><th>Relaz.</th><th>Impronta</th></tr>
+   ${g.storia.map(h=>`<tr><td><b>${GIORNI[h.giorno].slice(0,3)}</b>${AGENDA[h.giorno].verifica?' ★':''}</td><td>${h.scuola===null?'–':`<b style="--c:${colV(h.scuola,6)}">${num(h.scuola)}${segV(h.scuola,6)}</b>`}</td><td>${h.compiti===null?'–':`<b style="--c:${colV(h.compiti,CFG.stella1Compiti)}">${num(h.compiti)}${segV(h.compiti,CFG.stella1Compiti)}</b>`}</td><td>${h.letto===null?'–':fmtOra(h.letto)}</td><td>${h.letto===null?'–':num(h.debito2)+' h'}</td><td>${minTxt(h.soc)}</td><td>${num(h.umore)}</td><td>${num(h.relazioni)}</td><td>${num(h.impronta)}</td></tr>`).join('')}</table></div>
+   <div class="muted">Verde ✓: bene · giallo ~: poco sotto · rosso ✗: troppo basso. Umore, relazioni e impronta sono quelli della sera.</div>`;
+  const set=g.storia[g.storia.length-1].set;
+  const setTxt=Object.keys(IMPOSTAZIONI).map(k=>`${IMPOSTAZIONI[k].n.replace('…','')}: <b>${IMPOSTAZIONI[k].ops.find(o=>o.v===set[k]).t.toLowerCase()}</b>`).join(' · ');
+  app.innerHTML=`<div class="panel"><div class="kick">Sabato sera · il bilancio della settimana</div><h2 style="font-size:34px">La settimana di Nina</h2>
+   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'☆'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'stella presa':'stella non presa'}">${o[0]?'★':'☆'}</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">La settimana giorno per giorno</div>${tab}
+     <div class="muted">Impostazioni dell’ultimo giorno: ${setTxt}.</div>
+     <div><div class="kick" style="margin-bottom:4px">Trucchi del design svelati: ${g.trucchi.length} su ${Object.keys(TRUCCHI).length}</div><div class="trl">${Object.keys(TRUCCHI).map(k=>`<span class="${g.trucchi.includes(k)?'on':''}">${TRUCCHI[k].n}</span>`).join('')}</div></div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la settimana</div>
+     ${dec.join('')}
+     <div><b>Per riflettere.</b> Quale impostazione del tuo telefono (o del telefono di casa) cambieresti per prima, e che cosa ti costerebbe? E se vedessi un fotomontaggio come quello di Leo, a quale adulto lo diresti?</div>
+     <div class="muted">Il modello è semplificato: i valori da 0 a 10 servono a confrontare le scelte. Le relazioni sono quelle della scheda: il sonno pesa sul giorno dopo, le interruzioni rubano concentrazione, il design persuasivo trattiene, contro il cyberbullismo il testimone può fare molto.</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra settimana</button><a class="b" href="#parole">Le parole del benessere digitale</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{U=nuovo();render();top0();};
+}
+
+/* ===================== regole consultabili ===================== */
+function effTxt(o){const f=[];if(o.soc)f.push(`${o.soc} min schermo`);if(o.auto)f.push(`+${o.auto} con avvio autom.`);if(o.msg)f.push(`${o.msg} min msg`);if(o.rit)f.push(`letto +${o.rit} min`);if(o.int)f.push(`${o.int} interr.`);if(o.um)f.push(`umore ${sgn(o.um)}`);if(o.rel)f.push(`rel. ${sgn(o.rel)}`);if(o.imp)f.push(`impronta ${sgn(o.imp)}`);if(o.leo)f.push(`Leo ${sgn(o.leo)}`);if(o.adulto)f.push('adulto avvisato');if(o.adultoTardi)f.push('adulto (tardi)');if(o.contatto)f.push('contatto dal vivo');if(o.silenzia)f.push('gruppo silenziato: −1 notifica al giorno');if(o.esci)f.push('fuori dal gruppo');if(o.presto)f.push('solo se visto in tempo');if(o.poi)f.push(`domani: ${POI[o.poi].n.toLowerCase()} (${[POI[o.poi].rel?'rel. '+sgn(POI[o.poi].rel):'',POI[o.poi].um?'umore '+sgn(POI[o.poi].um):''].filter(Boolean).join(', ')})`);return f.join(' · ')||'nessun effetto';}
+function buildRegole(){
+  document.getElementById('regoletxt').innerHTML=`<h2>Come funziona la settimana di Nina</h2>
+  <p>Sei giornate, da lunedì a sabato. Ogni mattina scegli le impostazioni del telefono; poi arrivano due o tre situazioni e scegli che cosa fa Nina. La sera vedi il bilancio della giornata e che cosa passa al giorno dopo.</p>
+  <h3>Le impostazioni</h3><ul>${Object.keys(IMPOSTAZIONI).map(k=>`<li><b>${IMPOSTAZIONI[k].n}</b>: ${IMPOSTAZIONI[k].ops.map(o=>`<i>${o.t}</i> (${o.d.replace(/\.$/,'')})`).join('; ')}.</li>`).join('')}</ul>
+  <p>Le impostazioni di fabbrica sono: notifiche tutte e subito, telefono sul comodino, nessun limite, riproduzione automatica attiva.</p>
+  <h3>Il sonno e la concentrazione</h3>
+  <ul><li>Nina va a letto alle ${CFG.oraLetto}:00 più i minuti di ritardo delle scelte della sera e della notte (al massimo ${CFG.ritMax}); con il telefono sul comodino si aggiungono ${CFG.ritCamera} minuti. Sveglia alle 7 (sabato alle 9). Servono ${CFG.sonnoBisogno} ore (i pediatri indicano da 9 a 12 ore fino a 12 anni, da 8 a 10 dai 13 anni).</li>
+  <li>Le ore che mancano diventano <b>sonno arretrato</b> (al massimo ${CFG.debitoMax}); dormire di più lo recupera.</li>
+  <li><b>Concentrazione a scuola</b> = ${CFG.scuolaBase} − ${num(CFG.scuolaPerOra)} × sonno arretrato, −1 se l’umore è a ${CFG.umoreBasso} o meno.</li>
+  <li><b>Compiti</b> = concentrazione a scuola − interruzioni. Con le notifiche «tutte, subito» ogni giorno arrivano ${RUMORE.slice(0,5).join(', ')} notifiche durante i compiti (da lunedì a venerdì; una in meno se hai silenziato il gruppo o ne sei uscita). Con le notifiche raggruppate o spente le notifiche delle app arrivano a compiti finiti. Si aggiungono le interruzioni che scegli tu.</li>
+  <li><b>Verifica di giovedì</b>: preparazione = media tra i compiti di mercoledì e la concentrazione di giovedì mattina.</li></ul>
+  <h3>Umore, relazioni, impronta</h3>
+  <ul><li>Umore e relazioni partono da ${CFG.inizio.umore} e ${CFG.inizio.relazioni} e cambiano con le scelte. La mattina: −1 all’umore con ${CFG.debitoUmore} ore o più di sonno arretrato, −1 se il giorno prima Nina ha passato più di ${CFG.socTroppo} minuti su video, social e giochi.</li>
+  <li>Un giorno senza nessun contatto dal vivo (anche una videochiamata con la nonna conta): relazioni −${num(CFG.calaRelazioni)}.</li>
+  <li><b>Impronta digitale</b>: parte da 10 e scende con quello che pubblichi o inoltri. Non risale: quello che è online resta.</li>
+  <li><b>Limite delle app</b>: quando video, social e giochi arrivano al limite del giorno, l’app si blocca e i minuti in più (e il ritardo a letto che portavano) non ci sono. <b>Riproduzione automatica</b>: alcune scelte durano di più.</li>
+  <li><b>Sempre silenzioso</b>: inviti e richieste di aiuto si vedono troppo tardi, alcune risposte non sono possibili.</li></ul>
+  <h3>Il caso di Leo</h3>
+  <p>Martedì sera nel gruppo compare un fotomontaggio che prende in giro Leo. Mercoledì e venerdì il caso continua. Ogni scelta cambia il sostegno a Leo. Se entro mercoledì un adulto è stato avvisato e Leo ha avuto almeno un segno di sostegno, venerdì la scuola è intervenuta; altrimenti il fotomontaggio gira ancora.</p>
+  <h3>Le tre stelle</h3><ul><li><b>Testa sveglia:</b> preparazione alla verifica almeno ${CFG.stella1Verifica} e compiti almeno ${CFG.stella1Compiti} in almeno ${CFG.stella1Giorni} giorni di scuola su 5.</li><li><b>Bene con gli altri:</b> a fine settimana umore almeno ${CFG.stella2Umore} e relazioni almeno ${num(CFG.stella2Relazioni)}.</li><li><b>Cittadina digitale:</b> impronta almeno ${CFG.stella3Impronta}, sostegno a Leo almeno +${CFG.stella3Leo} e un adulto avvisato entro mercoledì.</li></ul>
+  <h3>Tutte le situazioni</h3>
+  <div class="tw"><table><tr><th>Situazione</th><th>Scelte ed effetti</th></tr>${Object.keys(CARTE).map(k=>`<tr><td><b>${esc(TIT[k])}</b><br><span class="muted">${SLOTN[CARTE[k].slot].split(',')[0]}${CARTE[k].gancio?' · trucco: '+TRUCCHI[CARTE[k].gancio].n.toLowerCase():''}</span></td><td>${CARTE[k].op.map((o,i)=>`<b>${String.fromCharCode(65+i)}</b> ${esc(o.t)} <span class="muted">(${effTxt(o)})</span>`).join('<br>')}</td></tr>`).join('')}</table></div>
+  <p class="muted">Modello a punteggio: i numeri non misurano davvero una persona. Le regole seguono la scheda della MC: sonno, interruzioni, design persuasivo, cyberbullismo. Se qualcosa online ti fa stare male, o lo vedi succedere a un compagno, non devi risolverlo da solo: parlane con un adulto di cui ti fidi. In ogni scuola c’è un docente referente per il cyberbullismo.</p>
+  <p class="noprint"><a class="b" href="#gioca">Torna al gioco</a></p>`;
+}
+
+/* ===================== in classe ===================== */
+function buildClasse(){
+  document.getElementById('classetxt').innerHTML=`<div class="print-only"><h2>La giornata connessa · regole per la classe</h2><p>MC-DIG-2-05 · Benessere digitale e cittadinanza responsabile</p></div>
+  <h2 class="noprint">In classe: la giornata di Nina a squadre</h2>
+  <p>Squadre da 4. Ogni squadra ha la plancia della giornata e le quattro carte impostazioni. Il docente legge le stesse carte situazione a tutte le squadre: alla fine si confrontano le plance. Durata: sei giornate in circa 40 minuti (6-7 minuti l’una), più 10 minuti di discussione. Con meno tempo si giocano lunedì, martedì, mercoledì e giovedì (il caso di Leo e la verifica).</p>
+  <h3>Ruoli nella squadra (ruotano ogni giorno)</h3>
+  <ul><li><b>Tecnico delle impostazioni:</b> propone le impostazioni del mattino e le segna sulla plancia.</li><li><b>Portavoce:</b> legge le opzioni ad alta voce e, dopo la discussione, alza la carta con la lettera scelta.</li><li><b>Custode del sonno:</b> somma i minuti di ritardo e calcola l’ora di andare a letto e il sonno arretrato.</li><li><b>Contabile:</b> aggiorna concentrazione, compiti, umore, relazioni, impronta e sostegno a Leo con la tabella di arbitraggio letta dal docente.</li></ul>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: la plancia della giornata, le carte impostazioni, quattro cartoncini con le lettere A, B, C, D (o le dita), matita e gomma.</li><li>Per il docente: le carte situazione (si mescolano i mazzi del pomeriggio, della sera e della notte; quelle del caso di Leo, della pizza e del lago sono fisse) e la tabella di arbitraggio.</li><li>Tutto si stampa dalla pagina «Da stampare».</li></ul>
+  <h3>Una giornata (6-7 minuti)</h3>
+  <ol><li><b>Mattina (1 minuto).</b> Il docente legge l’agenda del giorno e gli effetti in ritardo. Le squadre segnano le impostazioni e la concentrazione a scuola.</li>
+  <li><b>Situazioni (2-3 minuti).</b> Il docente legge la carta del pomeriggio, poi quella della sera. Le squadre discutono 40 secondi e mostrano tutte insieme la lettera. Il docente legge gli effetti dalla tabella. La carta della notte vale solo per le squadre con il telefono sul comodino.</li>
+  <li><b>Sera (2 minuti).</b> Il contabile calcola i compiti, il custode del sonno l’ora di andare a letto e il sonno arretrato di domani.</li></ol>
+  <h3>Fine (10 minuti)</h3>
+  <p>Ogni squadra conta le stelle (stesse soglie della versione da soli). Poi si confrontano le plance: chi ha dormito di più e perché? Chi ha avvisato un adulto per Leo, e quando? Una squadra che ha spento tutto è andata davvero meglio?</p>
+  <p><b>Per discutere.</b> Chi sceglie le impostazioni di fabbrica, e perché sono quelle? Quali trucchi del design avete riconosciuto nella vostra vita? Che cosa può fare un testimone di cyberbullismo, oltre a non ridere? Collegate il gioco al compito di realtà della MC: il diario digitale di una settimana.</p>
+  <p class="muted">Clima della discussione: si parla di Nina e di Leo, personaggi inventati, non di episodi veri della classe. Se dalla discussione emerge un caso reale di cyberbullismo, non se ne parla davanti a tutti: si segue la procedura della scuola con il referente per il cyberbullismo. Nessuno deve mostrare il proprio telefono o il proprio tempo schermo.</p>`;
+}
+
+/* ===================== stampa ===================== */
+function buildPrint(){
+  const righe=[['Impostazioni (N T/R/S · C dentro/fuori · L 0/1/2 h · A sì/no)',1],['Concentrazione a scuola',0],['Scelte: pomeriggio · sera · notte (lettere)',1],['Interruzioni dei compiti',0],['Compiti',0],['Minuti di video, social, giochi',0],['Ritardo a letto (min) → ora',0],['Sonno arretrato per domani',0],['Contatto dal vivo? (sì/no)',0],['Umore (parte da 6)',0],['Relazioni (parte da 5)',0],['Impronta (parte da 10)',0],['Leo: sostegno / adulto',0]];
+  const plancia=`<table class="reg"><tr><th style="width:30%">La giornata di Nina</th>${GIORNI.map((d,i)=>`<th>${d}${AGENDA[i].verifica?' ★':''}</th>`).join('')}</tr>${righe.map(([r,h])=>`<tr style="height:${h?40:28}px"><td>${r}</td>${GIORNI.map(()=>'<td></td>').join('')}</tr>`).join('')}</table>
+  <table class="reg" style="margin-top:6px"><tr><th>Fine settimana</th><th>Verifica (media compiti mer. + scuola gio.)</th><th>Giorni con compiti ≥ 5</th><th>Umore finale</th><th>Relazioni finali</th><th>Impronta</th><th>Adulto entro mercoledì?</th></tr><tr><td>Stelle: ☐ ☐ ☐</td>${'<td></td>'.repeat(6)}</tr></table>`;
+  const agenda=AGENDA.map((A,i)=>`<b>${GIORNI[i]}</b>: ${esc(A.n)}`).join(' · ');
+  const carte=k=>{const C=CARTE[k];return `<div class="pc" style="--c:${C.leo?'#c2334f':C.slot==='notte'?'#3d3a8c':C.slot==='sera'?'#17737a':'#d98a1c'}"><span class="tg">${SLOTN[C.slot].split(',')[0]}${C.leo?' · il caso di Leo':''}${FISSEINV[k]?' · '+FISSEINV[k]:''}</span><h3>${ICA[C.app]}${esc(TIT[k])}</h3><div><b>${esc(C.da)}:</b> ${esc(k==='leo1'?C.t:C.t)}</div><ol type="A">${C.op.map(o=>`<li>${esc(o.t)}</li>`).join('')}</ol></div>`;};
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">La giornata connessa · la plancia della squadra</h2>
+  <div class="plancia"><b style="font-size:16px">Squadra ______________________ · la settimana di Nina</b><div>${agenda}</div>${plancia}
+   <div style="font-size:12px"><b>Promemoria:</b> a letto alle 22 + ritardi (max 150 min) + 15 min se il telefono è sul comodino; sveglia 7 (sabato 9); servono 9 ore; sonno arretrato max 3. Scuola = 8 − 2 × sonno arretrato (−1 se umore ≤ 3). Compiti = scuola − interruzioni. Con notifiche «tutte»: ${RUMORE.slice(0,5).join(', ')} interruzioni da lun a ven. Giorno senza contatto dal vivo: relazioni −0,5. Più di 120 min di video e social: umore −1 domani. Sonno arretrato ≥ 2: umore −1 la mattina.</div></div>
+  <h2 class="pbreak" style="margin-top:14px">Carte impostazioni (una serie per squadra)</h2>
+  <div class="pcards">${Object.keys(IMPOSTAZIONI).map(k=>{const I=IMPOSTAZIONI[k];return `<div class="pc" style="--c:#17737a"><h3>${esc(I.n)}</h3>${I.ops.map(o=>`<div>☐ <b>${esc(o.t)}</b>${o.v===FABBRICA[k]?' <i>(di fabbrica)</i>':''}: ${esc(o.d)}</div>`).join('')}</div>`}).join('')}
+   <div class="pc" style="--c:#c2334f"><h3>${ICT.notifica}I trucchi del design</h3>${Object.keys(TRUCCHI).map(k=>`<div><b>${TRUCCHI[k].n}.</b> ${esc(TRUCCHI[k].d)}</div>`).join('')}</div></div>
+  <h2 class="pbreak" style="margin-top:14px">Carte situazione (il docente le legge)</h2>
+  <div class="pcards">${Object.keys(CARTE).map(carte).join('')}</div>
+  <h2 class="pbreak" style="margin-top:14px">Tabella di arbitraggio · effetti delle scelte (solo per il docente)</h2>
+  <table class="arb"><tr><th style="width:22%">Situazione</th><th>Effetti di ogni lettera</th></tr>${Object.keys(CARTE).map(k=>`<tr><td><b>${esc(TIT[k])}</b>${CARTE[k].gancio?`<br><i>trucco: ${TRUCCHI[CARTE[k].gancio].n.toLowerCase()}</i>`:''}${CARTE[k].notif?'<br><i>notifica: con «raggruppate» o «silenzioso» niente interruzioni</i>':''}</td><td>${CARTE[k].op.map((o,i)=>`<b>${String.fromCharCode(65+i)}</b> ${effTxt(o)}`).join('<br>')}</td></tr>`).join('')}</table>
+  <p style="font-size:11.5px">Limite delle app: i minuti di schermo oltre il limite del giorno si tolgono, e con loro la stessa parte del ritardo a letto. «Sempre silenzioso»: le scelte «solo se visto in tempo» non si possono fare. Caso di Leo: venerdì si legge «Le regole del gruppo» se un adulto è stato avvisato entro mercoledì e il sostegno è almeno +1, altrimenti «Il fotomontaggio gira ancora».</p>`;
+}
+const FISSEINV={leo1:'martedì sera',leo2:'mercoledì',leo3ok:'venerdì (se un adulto sa)',leo3no:'venerdì (se nessun adulto sa)',foto:'venerdì sera',lago:'sabato'};
+const GLOSS=[
+ ['Benessere digitale','Usare la tecnologia in modo che ti faccia stare bene: dormire, studiare, stare con gli altri e divertirti, anche online, senza che lo schermo si prenda il resto.'],
+ ['Tempo schermo','Il tempo passato davanti a telefono, computer, tablet e console. Da solo non dice tutto: conta che cosa ci fai e che cosa ti toglie (sonno, compiti, persone).'],
+ ['Notifica','L’avviso con cui un’app ti chiama. Si può scegliere quali ricevere, quando e come: raggruppate, silenziose, solo dai preferiti.'],
+ ['Design persuasivo','Le scelte di progettazione che servono a farti restare in un’app il più a lungo possibile: pallini rossi, scorrimento infinito, avvio automatico, ricompense a sorpresa, serie di giorni.'],
+ ['Scorrimento infinito','Una pagina che non finisce mai: toglie il punto naturale in cui fermarsi.'],
+ ['Ricompensa variabile','Un premio che a volte c’è e a volte no, come in una slot. È il meccanismo che fa riprovare più di tutti.'],
+ ['Impronta digitale','Le tracce che lasci online: post, commenti, like, foto inoltrate. Restano a lungo, anche dopo averle cancellate, perché qualcuno può averle salvate.'],
+ ['Netiquette','Le regole di buona educazione in rete: rispetto, niente prese in giro, niente foto di altri senza permesso, niente messaggi a ore impossibili.'],
+ ['Cyberbullismo','Prese in giro, minacce, esclusioni o fotomontaggi ripetuti contro qualcuno, fatti con strumenti digitali. In Italia c’è una legge apposta (legge 71 del 2017) e in ogni scuola un docente referente.'],
+ ['Testimone (spettatore)','Chi vede il cyberbullismo senza esserne vittima né autore. Può fare molto: non ridere e non condividere, sostenere la vittima, salvare le prove, segnalare, chiedere aiuto a un adulto.'],
+ ['Segnalare','Avvisare la piattaforma che un contenuto è offensivo: si fa dal menu del post, di solito in modo anonimo. Da sola non basta: con i minorenni serve anche un adulto.'],
+ ['Catena e bufala','Un messaggio che chiede di essere inoltrato con urgenza («entro un’ora», «o ti chiudono l’account»). La fretta serve a non farti controllare.'],
+ ['Sonno','Mentre dormi il cervello fissa quello che hai imparato. A 12-13 anni servono circa 9 ore. Lo schermo e i messaggi a letto spostano l’addormentamento.'],
+ ['Diritto a disconnettersi','Il diritto di non rispondere subito, di staccare la sera e di non essere sempre raggiungibili. Vale anche per i gruppi della classe.'],
+ ['Chiedere aiuto','Se qualcosa online ti fa stare male, o lo vedi succedere a un compagno, parlane con un adulto di cui ti fidi: un genitore, un insegnante, il referente per il cyberbullismo. Non sei una spia: proteggi qualcuno.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','regole','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',()=>{route();top0();});
+buildRegole();buildClasse();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__GIORNATA={U:()=>U,G:()=>U.G,render,start:(seed)=>{U=nuovo(seed);started=true;render();},
+ set:(o)=>{Object.assign(U.G.set,o);render();},
+ scegli:i=>app.querySelector('#op-'+i).click(),avanti:()=>app.querySelector('#avanti').click(),carta:()=>U.slots?cartaId(U.G,U.G.giorno,U.slots[U.k]):null};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Dal campo allo scaffale (MC-ALI-2-04) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dal campo allo scaffale</title>
+<meta name="claude:search" content="Gioco didattico sulla filiera alimentare e sull'etichetta per la classe seconda della scuola media (MC-ALI-2-04). Guidi pasta, yogurt o sugo dal campo allo scaffale trattando con agricoltori, trasformatori, confezionatori, trasportatori e negozi; ogni contratto lascia una traccia; alla fine componi l'etichetta e un ispettore controlla che dica il vero. Versione da soli e materiali da stampare per la classe a squadre-anello.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf4e6,#17120b);--ink:light-dark(#2b1d0e,#f3e8d6);--soft:light-dark(#6b5640,#c4ae93);
+--band:light-dark(#8c2f17,#3d1a0c);--bandink:#fff;--card:light-dark(#fff,#231a10);--line:light-dark(#ead8ba,#4a3a25);
+--acc:light-dark(#2c7443,#86d9a1);--sun:#f2b632;--ok:light-dark(#227a46,#6fd49a);--bad:light-dark(#b8321f,#ff8a76);
+--tom:light-dark(#d4442a,#ff7a5c);--wheat:light-dark(#f6e3b4,#4d3d1c);--field:light-dark(#dcefd5,#1e3524)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -40%,rgba(242,182,50,.45),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:800;font-size:14px;align-items:end}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1.05}
+.stats .tardi b{color:#ffb3a3}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.85}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible+span,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d2416)}
+button.b[disabled]{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.prods{grid-template-columns:minmax(0,1fr)}}
+.prod{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:16px;padding:10px;display:grid;justify-items:center;gap:4px;text-align:center;font-weight:800;background:var(--card)}
+.prod svg{width:54px;height:54px}
+.prod small{font-weight:400;color:var(--soft);font-size:13px;line-height:1.3}
+.prod[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.prod:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.play{grid-template-columns:minmax(0,1fr)}}
+.chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.chain div{border-radius:12px;padding:6px 2px 4px;text-align:center;font-weight:800;font-size:12px;background:var(--line);color:var(--soft);display:grid;justify-items:center;gap:2px;line-height:1.1}
+.chain svg{width:26px;height:26px}
+@media(max-width:560px){.chain div span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.chain div{padding:6px 2px}}
+.chain div.done{background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink)}
+.chain div.cur{background:var(--acc);color:light-dark(#fff,#0d2416)}
+.stage h2{font-size:clamp(24px,3.4vw,32px)}
+.offs{display:grid;gap:10px}
+.off{border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px;background:var(--card)}
+.off.sel{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.off.no{opacity:.6}
+.oh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.oh h3{font-size:21px}
+.price{font-family:"Baloo 2";font-weight:800;font-size:24px;line-height:1;text-align:right;white-space:nowrap}
+.price small{display:block;font-family:"Nunito Sans";font-size:12px;color:var(--soft);font-weight:700}
+.price s{color:var(--soft);font-size:16px;margin-right:4px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12.5px;font-weight:800;border-radius:999px;padding:2px 9px;border:1.5px solid var(--c,var(--line));color:var(--ink);background:color-mix(in srgb,var(--c,var(--line)) 12%,var(--card));white-space:nowrap}
+.tag.bad{--c:var(--bad)}.tag.good{--c:var(--ok)}.tag.neu{--c:var(--soft)}
+.car{border-left:5px solid var(--c);padding:4px 10px;font-size:14px;background:color-mix(in srgb,var(--c) 9%,var(--card));border-radius:0 10px 10px 0}
+.neg{border-top:2px dashed var(--line);padding-top:10px;display:grid;gap:8px}
+.bubble{border-radius:14px;padding:8px 12px;background:color-mix(in srgb,var(--sun) 18%,var(--card));border:1.5px solid color-mix(in srgb,var(--sun) 60%,var(--line));font-size:15px}
+.bubble.no{background:color-mix(in srgb,var(--bad) 10%,var(--card));border-color:color-mix(in srgb,var(--bad) 50%,var(--line))}
+.chk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;cursor:pointer;font-size:15px}
+.chk input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+.aiuto{border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
+.aiuto b.t{font-family:"Baloo 2",sans-serif;font-size:19px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.event{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--tom);border-radius:16px;padding:10px 12px}
+.event svg{width:48px;height:48px;color:var(--tom)}
+.side{display:grid;gap:14px}
+.trace{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:start;font-size:14px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.tr svg{width:28px;height:28px}
+.tr .tags{margin-top:3px}
+.bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar.tardi i{background:var(--bad)}
+.fb{border-radius:16px;padding:12px 14px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 9%,var(--card));display:grid;gap:8px}
+/* etichetta */
+.lab{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.lab{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0;display:grid;gap:6px}
+legend{font-family:"Baloo 2";font-weight:800;font-size:18px;padding:0 6px}
+.radio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start;cursor:pointer}
+.radio input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--acc)}
+.ing{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:4px 6px 4px 10px}
+.ing button{min-width:40px;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.ing button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ing.allerg span{font-weight:800;text-decoration:underline}
+.etich{background:light-dark(#fffdf6,#fff8e8);color:#2b1d0e;border:3px solid #2b1d0e;border-radius:14px;padding:14px;display:grid;gap:6px;font-size:14px;line-height:1.35;box-shadow:6px 6px 0 color-mix(in srgb,var(--tom) 60%,transparent)}
+.etich h3{font-size:24px;color:#8c2f17}
+.etich .vuoto{color:#a08868;font-style:italic}
+.etich .claims{display:flex;flex-wrap:wrap;gap:6px}
+.etich .claim{border:2px solid #227a46;color:#227a46;border-radius:999px;padding:1px 10px;font-weight:800;font-size:13px}
+.etich small{font-size:12px}
+.sched table,.ptab,.verita{border-collapse:collapse;width:100%;font-size:14px}
+.sched td,.sched th,.ptab td,.ptab th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.sched td:last-child{text-align:right;white-space:nowrap}
+.chkl{display:grid;gap:8px}
+.ck{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:8px 10px;border-radius:12px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card))}
+.ck b.i{font-size:20px;line-height:1;color:var(--c)}
+.ck.ok{--c:var(--ok)}.ck.ko{--c:var(--bad)}.ck.grave{--c:var(--bad);border-width:3px}
+/* fine */
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.decis{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0;display:grid;gap:2px}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.split svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+details.regole summary{cursor:pointer;font-weight:800}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pc{border:2px solid var(--c,#8c2f17);border-radius:12px;padding:8px 10px;display:grid;gap:4px;break-inside:avoid;background:#fff;color:#2b1d0e;font-size:12px;line-height:1.3;align-content:start}
+.pc h3{font-size:16px;display:flex;gap:6px;align-items:center}.pc h3 svg{width:28px;height:28px;flex:none}
+.pc .ln{border-bottom:1px solid #b9a37f;height:20px}
+.ruolo{break-inside:avoid;border:2px solid #8c2f17;border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#fff;color:#2b1d0e}
+.ruolo h3{font-size:20px;display:flex;gap:8px;align-items:center}.ruolo h3 svg{width:32px;height:32px}
+.ptab{font-size:12px}.ptab th{background:#f6e3b4;color:#2b1d0e}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@media print{
+ @page{size:A4;margin:11mm}
+ body{background:#fff;color:#2b1d0e;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#ead8ba;background:#fff;color:#2b1d0e}
+ .prose{max-width:none}
+ .gloss{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gloss .panel{padding:8px;gap:4px;font-size:11px}.gloss h3{font-size:15px}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Dal campo <span>allo scaffale</span></h1>
+    <div class="sub">MC-ALI-2-04 · La filiera alimentare e l’etichetta · tratta, traccia, e scrivi solo il vero</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Materiali da stampare</a>
+    <a href="#parole" id="t-parole">Le parole della filiera</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+<section id="classe" hidden><div class="prose" id="regoleClasse"></div></section>
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Materiali da stampare</h2><p>Schede ruolo delle cinque squadre-anello, carte contratto, carte evento, scheda dell’etichetta e tabella dell’ispettore. Il PDF si genera da <code>index.html?stampa</code>.</p></div>
+  <div id="printcards"></div>
+</section>
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole della filiera e dell’etichetta</h2></div>
+  <h2 class="print-only pbreak">Le parole della filiera e dell’etichetta</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Dal campo allo scaffale · dati e regole del gioco (MC-ALI-2-04 · La filiera alimentare e l'etichetta).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto anche da bilanciamento.js:
+   numeri, prodotti, offerte ed eventi si cambiano qui. In fondo (REGOLE) le funzioni pure della partita.
+   Aziende, negozi e luoghi sono inventati. Prezzi, chilometri e giorni sono un MODELLO A PUNTEGGIO
+   (centesimi per confezione) per confrontare le scelte, non listini reali. */
+const CFG = {
+  passoSconto: 0.10,     // ogni richiesta di sconto chiede il 10 % del listino
+  passoAumento: 0.08,    // al negozio: ogni richiesta chiede l'8 % in più
+  giornoRichiesta: 1,    // ogni richiesta (sconto o aumento) costa un giorno di trattativa
+  km0: 70,               // «Km 0»: dal campo allo scaffale al massimo 70 km (soglia indicata dalla MC)
+  ricarico: 1.5,         // il negozio rivende i premi delle dichiarazioni con questo ricarico
+  multaRichiamo: 9,      // centesimi per confezione se scatta il richiamo e i lotti non sono separati
+  rincaroGrandine: 0.15, // +15 % sul listino dei produttori italiani con la grandinata
+  ritardoPorto: 4,       // giorni in più per la materia prima che arriva via nave con lo sciopero
+  rincaroGasolio: 3,     // centesimi in più per i trasporti oltre 200 km
+  anticipo: 2            // giorni in meno se il negozio anticipa la consegna
+};
+
+// Carattere di chi tratta: quante volte cede a una richiesta. È il potere negoziale dell'anello.
+const CARATTERI = {
+  debole:     { n: 'Ha bisogno di vendere', d: 'È piccolo e ha pochi clienti: cede fino a due volte.', cede: 2, col: '#2e7d4f' },
+  trattabile: { n: 'Tratta', d: 'Ha i conti in ordine: cede una volta sola.', cede: 1, col: '#b07800' },
+  rigido:     { n: 'Fa i prezzi lui', d: 'È grande e ha tanti clienti: non cede.', cede: 0, col: '#b8432a' },
+  fisso:      { n: 'Prezzi fissi', d: 'Al mercato i prezzi sono quelli del banco: non si tratta.', cede: 0, col: '#6b7280' }
+};
+
+// Condizioni che si possono aggiungere a un contratto (dp centesimi, dg giorni)
+const PATTI = {
+  equo:  { t: 'Contratto equo per tre anni', d: 'Prezzo garantito più alto: la differenza va tutta all’agricoltore.', dp: 4, dg: 0 },
+  linea: { t: 'Linea dedicata e lotti separati', d: 'La tua materia prima non si mescola con quella di altri clienti.', dp: 4, dg: 1 },
+  lotti: { t: 'Lotti separati e registro', d: 'Ogni lotto ha il suo codice e non si mescola con altri.', dp: 2, dg: 0 },
+  frigo: { t: 'Camion frigorifero', d: 'Il carico viaggia tra 0 e 4 °C.', dp: 3, dg: 0 }
+};
+
+const ANELLI = [
+  { k: 'campo', n: 'Campo', t: 'Produzione agricola', d: 'Compri la materia prima da chi la coltiva o la alleva, o da un commerciante.' },
+  { k: 'trasf', n: 'Trasformazione', t: 'Trasformazione', d: 'Un’industria o un laboratorio trasforma la materia prima secondo la sua ricetta.' },
+  { k: 'conf', n: 'Confezione', t: 'Confezionamento', d: 'Il prodotto entra nella confezione e riceve il codice del lotto.' },
+  { k: 'distr', n: 'Trasporto', t: 'Distribuzione', d: 'Qualcuno porta le confezioni fino al negozio: la strada decide dove puoi vendere.' },
+  { k: 'vend', n: 'Negozio', t: 'Vendita', d: 'Tratti con chi vende al consumatore: è lui che fa il prezzo sullo scaffale.' }
+];
+
+// Le dichiarazioni volontarie che puoi stampare. Devono essere vere.
+const DICH = {
+  ita:  { n: '100 % italiano', d: 'Materia prima italiana, lavorata in Italia senza mescolarla con altra.' },
+  bio:  { n: 'Biologico', d: 'Ogni anello, dal campo alla confezione, ha la certificazione biologica.' },
+  km0:  { n: 'Km 0', d: 'Dal campo allo scaffale al massimo ' + 70 + ' km.' },
+  equo: { n: 'Prezzo giusto all’agricoltore', d: 'Comprato direttamente dall’agricoltore con un contratto equo.' }
+};
+
+// Distribuzione e vendita sono uguali per i tre prodotti; cambiano solo i prezzi (p per prodotto).
+const DISTR = [
+  { id: 'naz', chi: 'Piattaforma Logistica Nazionale', ruolo: 'magazzini e camion della grande distribuzione', dove: 'centro di smistamento a 700 km', km: 700, g: 3, freddo: true, car: ['rigido'], p: { pasta: 6, yogurt: 7, sugo: 7 }, arriva: ['naz'], patti: [],
+    d: 'Porta le confezioni ai supermercati di tutta Italia. Camion frigoriferi.' },
+  { id: 'reg', chi: 'Corriere della Regione', ruolo: 'autotrasportatore', dove: 'consegne in regione, 120 km', km: 120, g: 2, freddo: false, car: ['trattabile', 'debole'], p: { pasta: 5, yogurt: 5, sugo: 6 }, arriva: ['reg', 'loc'], patti: ['frigo'],
+    d: 'Consegna ai negozi della regione e della zona. Furgoni non refrigerati.' },
+  { id: 'loc', chi: 'Furgone del Paese', ruolo: 'piccolo trasportatore', dove: 'consegne in zona, 25 km', km: 25, g: 1, freddo: false, car: ['debole', 'trattabile'], p: { pasta: 7, yogurt: 7, sugo: 8 }, arriva: ['loc', 'reg'], patti: ['frigo'],
+    d: 'Un furgone che gira in zona: botteghe, GAS e mercato. Non refrigerato.' }
+];
+// p e pc sono per qualità 1 (industriale) e 2 (artigianale); premi = quanto paga in più per ogni dichiarazione vera
+const VEND = [
+  { id: 'gdo', chi: 'Supermercati Granbene', ruolo: 'catena della grande distribuzione', area: 'naz', car: ['rigido'], richiede: [], g: 1, patti: [],
+    d: 'Vende moltissimo e impone i prezzi ai fornitori.',
+    pasta: { p: [52, 56], pc: [99, 109], premi: { ita: 4, bio: 6, km0: 0, equo: 2 } },
+    yogurt: { p: [40, 44], pc: [95, 109], premi: { ita: 3, bio: 5, km0: 0, equo: 2 } },
+    sugo: { p: [82, 90], pc: [159, 179], premi: { ita: 6, bio: 8, km0: 0, equo: 3 } } },
+  { id: 'bot', chi: 'Bottega Sotto Casa', ruolo: 'negozio di vicinato', area: 'reg', car: ['trattabile'], richiede: [], g: 1, patti: [],
+    d: 'Clienti affezionati che leggono le etichette.',
+    pasta: { p: [56, 74], pc: [140, 175], premi: { ita: 10, bio: 10, km0: 6, equo: 6 } },
+    yogurt: { p: [44, 56], pc: [120, 150], premi: { ita: 6, bio: 8, km0: 5, equo: 5 } },
+    sugo: { p: [92, 118], pc: [230, 290], premi: { ita: 12, bio: 14, km0: 8, equo: 8 } } },
+  { id: 'gas', chi: 'Gruppo di acquisto «Spesa Giusta»', ruolo: 'GAS: famiglie che comprano insieme', area: 'loc', car: ['trattabile', 'rigido'], richiede: ['equo'], g: 1, patti: [],
+    d: 'Paga un prezzo concordato e rivende quasi senza ricarico. Vuole un contratto equo con l’agricoltore.',
+    pasta: { p: [62, 76], pc: [80, 94], premi: { ita: 4, bio: 8, km0: 6, equo: 0 } },
+    yogurt: { p: [48, 56], pc: [62, 72], premi: { ita: 3, bio: 6, km0: 5, equo: 0 } },
+    sugo: { p: [100, 120], pc: [128, 150], premi: { ita: 6, bio: 10, km0: 8, equo: 0 } } },
+  { id: 'mer', chi: 'Mercato contadino del sabato', ruolo: 'vendi tu al banco, senza intermediari', area: 'loc', car: ['fisso'], richiede: ['km0'], g: 1, patti: [],
+    d: 'Ci vendono solo i produttori della zona: serve il Km 0. Tolto il costo del banco, il prezzo resta a te.',
+    pasta: { p: [64, 80], pc: [120, 150], premi: { ita: 4, bio: 8, km0: 0, equo: 4 } },
+    yogurt: { p: [50, 58], pc: [95, 115], premi: { ita: 3, bio: 6, km0: 0, equo: 3 } },
+    sugo: { p: [104, 124], pc: [190, 230], premi: { ita: 6, bio: 10, km0: 0, equo: 6 } } }
+];
+
+const PRODOTTI = {
+  pasta: {
+    n: 'Pasta di semola', formato: 'pacco da 500 g', materia: 'grano duro', fresco: false, giorniMax: 14,
+    quotaAgr: 0.20, margine: 20,
+    nota: 'Secca: si conserva a temperatura ambiente per molti mesi.',
+    campo: [
+      { id: 'tq', chi: 'Masseria Tre Querce', ruolo: 'azienda agricola', dove: 'Puglia, grano duro dei suoi campi', or: 'IT', bio: false, p: 26, agr: 1, km: 0, g: 1, car: ['debole', 'trattabile'], patti: ['equo'],
+        d: 'Coltiva grano duro da tre generazioni. Vende direttamente a chi trasforma.' },
+      { id: 'mb', chi: 'Cooperativa Murgia Bio', ruolo: 'cooperativa di agricoltori', dove: 'Puglia, grano duro biologico', or: 'IT', bio: true, p: 31, agr: 1, km: 0, g: 1, car: ['trattabile', 'debole'], patti: ['equo'],
+        d: 'Dodici aziende agricole biologiche certificate che vendono insieme.' },
+      { id: 'go', chi: 'Granaria Oltremare', ruolo: 'commerciante di cereali', dove: 'porto di Bari, grano duro del Canada', or: 'CA', bio: false, p: 18, agr: 0.4, km: 7000, g: 3, car: ['rigido', 'trattabile'], patti: [], nave: true,
+        d: 'Compra grano in tutto il mondo e lo rivende. All’agricoltore canadese arriva meno della metà di quello che paghi.' }
+    ],
+    trasf: [
+      { id: 'vf', chi: 'Pastificio Valle Verde', ruolo: 'pastificio di media grandezza', dove: 'Campania, 150 km dal campo', km: 150, bio: true, sep: true, q: 2, ric: 'art', p: 22, g: 4, car: ['trattabile', 'rigido'], patti: [],
+        d: 'Trafila al bronzo ed essiccazione lenta. Certificato biologico, lavora a lotti separati.' },
+      { id: 'gp', chi: 'Grande Pastificio di Pianura', ruolo: 'industria alimentare', dove: 'Nord Italia, 750 km dal campo', km: 750, bio: false, sep: false, q: 1, ric: 'ind', p: 13, g: 2, car: ['rigido'], patti: ['linea'],
+        d: 'Milioni di pacchi al giorno. Nei silos mescola grano di molti fornitori, se non paghi una linea dedicata.' },
+      { id: 'pb', chi: 'Pastificio del Borgo', ruolo: 'laboratorio artigiano', dove: 'in Puglia, 30 km dal campo', km: 30, bio: true, sep: true, q: 2, ric: 'art', p: 27, g: 5, car: ['debole', 'trattabile'], patti: [],
+        d: 'Piccolo, lento e preciso. Certificato biologico. Ha appena perso un cliente.' }
+    ],
+    conf: [
+      { id: 'cs', chi: 'Confeziona il pastificio', ruolo: 'nella stessa sede', dove: 'stesso stabilimento', km: 0, eredita: true, p: 5, g: 1, car: ['trattabile'], patti: [],
+        d: 'Sacchetto di carta. Valgono le stesse certificazioni del pastificio.' },
+      { id: 'cl', chi: 'Confezioni Lampo', ruolo: 'confezionatore per conto terzi', dove: '60 km', km: 60, bio: false, sep: false, p: 3, g: 1, car: ['rigido'], patti: ['lotti'],
+        d: 'Film di plastica. Velocissimo, ma confeziona insieme lotti di clienti diversi se non chiedi il registro.' },
+      { id: 'cb', chi: 'Cartotecnica del Borgo', ruolo: 'piccolo confezionatore', dove: '10 km', km: 10, bio: true, sep: true, p: 6, g: 1, car: ['debole', 'trattabile'], patti: [],
+        d: 'Scatole di cartone riciclato. Certificata per il biologico, lotti sempre separati.' }
+    ],
+    ricette: {
+      art: [{ n: 'semola di grano duro', q: 80, all: 'glutine' }, { n: 'acqua', q: 20 }],
+      ind: [{ n: 'semola di grano duro', q: 81, all: 'glutine' }, { n: 'acqua', q: 19 }]
+    },
+    etichetta: {
+      den: [['Pasta di semola di grano duro', ''], ['Pasta', 'Troppo generica: la denominazione deve dire che cos’è il prodotto.'], ['Pasta fresca all’uovo', 'Falsa: è pasta secca e non contiene uova.']],
+      qta: [['500 g', ''], ['512 g (con la confezione)', 'Va scritto il peso netto, senza la confezione.'], ['Circa mezzo chilo', 'La quantità va scritta precisa, in grammi.']],
+      or: { IT: 'Paese di coltivazione del grano: Italia', CA: 'Paese di coltivazione del grano: Canada', MIX: 'Paese di coltivazione del grano: UE e non UE' },
+      cons: 'asciutto', data: 'tmc',
+      nutri: 'Per 100 g: energia 1500 kJ / 355 kcal · grassi 1,5 g · carboidrati 71 g · proteine 13 g · sale 0 g'
+    }
+  },
+  yogurt: {
+    n: 'Yogurt alla fragola', formato: 'due vasetti da 125 g', materia: 'latte', fresco: true, giorniMax: 8,
+    quotaAgr: 0.15, margine: 16,
+    nota: 'Fresco: deve restare tra 0 e 4 °C dal caseificio al frigo di casa (catena del freddo).',
+    campo: [
+      { id: 'pa', chi: 'Stalla Prato Alto', ruolo: 'azienda agricola', dove: 'colline del Nord Italia, latte delle sue mucche', or: 'IT', bio: false, p: 12, agr: 1, km: 0, g: 1, car: ['debole', 'trattabile'], patti: ['equo'],
+        d: 'Quaranta mucche. Il latte va venduto ogni giorno: non può aspettare.' },
+      { id: 'lb', chi: 'Latte Bio delle Colline', ruolo: 'cooperativa di allevatori', dove: 'Nord Italia, latte biologico', or: 'IT', bio: true, p: 15, agr: 1, km: 0, g: 1, car: ['trattabile', 'debole'], patti: ['equo'],
+        d: 'Allevatori biologici certificati: pascolo e mangimi bio.' },
+      { id: 'ce', chi: 'Centrale Latte Europa', ruolo: 'commerciante di latte', dove: 'latte da Paesi UE, 900 km in autocisterna', or: 'UE', bio: false, p: 8, agr: 0.5, km: 900, g: 2, car: ['rigido', 'trattabile'], patti: [],
+        d: 'Compra latte dove costa meno in Europa. All’allevatore arriva circa metà del prezzo.' }
+    ],
+    trasf: [
+      { id: 'cv', chi: 'Caseificio della Valle', ruolo: 'caseificio artigiano', dove: '20 km dalla stalla', km: 20, bio: true, sep: true, q: 2, ric: 'art', p: 18, g: 2, car: ['debole', 'trattabile'], patti: [],
+        d: 'Fragole vere al 10 %, niente aromi. Certificato biologico.' },
+      { id: 'li', chi: 'Latteria Industriale Pianura', ruolo: 'industria alimentare', dove: '300 km dalla stalla', km: 300, bio: false, sep: false, q: 1, ric: 'ind', p: 10, g: 1, car: ['rigido'], patti: ['linea'],
+        d: 'Ricetta economica con meno fragole, zucchero e aromi. Mescola latte di molti fornitori.' },
+      { id: 'cs', chi: 'Caseificio Sociale', ruolo: 'caseificio cooperativo', dove: '60 km dalla stalla', km: 60, bio: true, sep: true, q: 2, ric: 'coop', p: 15, g: 2, car: ['trattabile', 'rigido'], patti: [],
+        d: 'Fragole all’8 %. Certificato biologico, lotti separati.' }
+    ],
+    conf: [
+      { id: 'vc', chi: 'Vasetti nel caseificio', ruolo: 'nella stessa sede', dove: 'stesso stabilimento', km: 0, eredita: true, p: 4, g: 0, car: ['trattabile'], patti: [],
+        d: 'Vasetti di plastica riciclabile. Valgono le certificazioni del caseificio.' },
+      { id: 'vr', chi: 'Vasetti Rapidi', ruolo: 'confezionatore per conto terzi', dove: '40 km', km: 40, bio: false, sep: false, p: 3, g: 1, car: ['rigido'], patti: ['lotti'],
+        d: 'Riempie vasetti per molti caseifici: senza registro i lotti si mescolano.' },
+      { id: 've', chi: 'Vetro a Rendere', ruolo: 'piccolo confezionatore', dove: '10 km', km: 10, bio: true, sep: true, p: 7, g: 1, car: ['debole', 'trattabile'], patti: [],
+        d: 'Vasetti di vetro che tornano indietro e si lavano. Certificato biologico.' }
+    ],
+    ricette: {
+      art: [{ n: 'latte intero', q: 84, all: 'latte' }, { n: 'fragole', q: 10 }, { n: 'zucchero', q: 6 }, { n: 'fermenti lattici vivi', q: 0.1, poco: true }],
+      ind: [{ n: 'latte intero', q: 78, all: 'latte' }, { n: 'zucchero', q: 9 }, { n: 'fragole', q: 5 }, { n: 'latte scremato in polvere', q: 4, all: 'latte' }, { n: 'amido di mais', q: 2.5 }, { n: 'aromi', q: 1.5 }, { n: 'fermenti lattici vivi', q: 0.1, poco: true }],
+      coop: [{ n: 'latte intero', q: 86, all: 'latte' }, { n: 'fragole', q: 8 }, { n: 'zucchero', q: 6 }, { n: 'fermenti lattici vivi', q: 0.1, poco: true }]
+    },
+    etichetta: {
+      den: [['Yogurt intero alla fragola', ''], ['Dessert alla fragola', 'Nasconde che cos’è: il prodotto è uno yogurt.'], ['Yogurt', 'Incompleta: non dice che c’è la fragola.']],
+      qta: [['250 g (2 × 125 g)', ''], ['2 vasetti', 'La quantità va scritta in grammi.'], ['270 g (con i vasetti)', 'Va scritto il peso netto, senza i vasetti.']],
+      or: { IT: 'Origine del latte: Italia', UE: 'Origine del latte: Paesi UE', MIX: 'Origine del latte: Paesi UE e non UE' },
+      cons: 'frigo', data: 'scad',
+      nutri: 'Per 100 g: energia 400 kJ / 95 kcal · grassi 3,3 g · carboidrati 12 g · proteine 3,8 g · sale 0,1 g'
+    }
+  },
+  sugo: {
+    n: 'Sugo al basilico', formato: 'vasetto di vetro da 300 g', materia: 'pomodoro', fresco: false, giorniMax: 14,
+    quotaAgr: 0.12, margine: 64,
+    nota: 'Sterilizzato nel vasetto chiuso: si conserva a temperatura ambiente; aperto va in frigorifero.',
+    campo: [
+      { id: 'cr', chi: 'Azienda agricola Campo Rosso', ruolo: 'azienda agricola', dove: 'Sud Italia, pomodori dei suoi campi', or: 'IT', bio: false, p: 20, agr: 1, km: 0, g: 1, car: ['debole', 'trattabile'], patti: ['equo'],
+        d: 'Raccoglie ad agosto: i pomodori maturi non possono aspettare.' },
+      { id: 'pb', chi: 'Cooperativa Pomodoro Bio', ruolo: 'cooperativa di agricoltori', dove: 'Sud Italia, pomodoro biologico', or: 'IT', bio: true, p: 24, agr: 1, km: 0, g: 1, car: ['trattabile', 'debole'], patti: ['equo'],
+        d: 'Agricoltori biologici certificati. Raccolta a mano.' },
+      { id: 'ci', chi: 'Conserve Import', ruolo: 'commerciante', dove: 'polpa e concentrato da Paesi UE e non UE, 3000 km in nave', or: 'MIX', bio: false, p: 11, agr: 0.35, km: 3000, g: 3, car: ['rigido', 'trattabile'], patti: [], nave: true,
+        d: 'Polpa di pomodoro in fusti, comprata dove costa meno. Ai campi arriva circa un terzo.' }
+    ],
+    trasf: [
+      { id: 'ca', chi: 'Conservificio Artigiano', ruolo: 'laboratorio artigiano', dove: '25 km dal campo', km: 25, bio: true, sep: true, q: 2, ric: 'art', p: 34, g: 3, car: ['debole', 'trattabile'], patti: [],
+        d: 'Pomodoro fresco, olio extravergine, basilico dell’orto. Certificato biologico.' },
+      { id: 'gi', chi: 'Grande Industria Conserviera', ruolo: 'industria alimentare', dove: '400 km dal campo', km: 400, bio: false, sep: false, q: 1, ric: 'ind', p: 18, g: 2, car: ['rigido'], patti: ['linea'],
+        d: 'Polpa, concentrato, olio di semi e un po’ di zucchero. Mescola pomodoro di molti fornitori.' },
+      { id: 'cc', chi: 'Conservificio Cooperativo', ruolo: 'conservificio cooperativo', dove: '90 km dal campo', km: 90, bio: true, sep: true, q: 2, ric: 'coop', p: 28, g: 3, car: ['trattabile', 'rigido'], patti: [],
+        d: 'Ricetta semplice con olio extravergine. Certificato biologico, lotti separati.' }
+    ],
+    conf: [
+      { id: 'vs', chi: 'Invasa il conservificio', ruolo: 'nella stessa sede', dove: 'stesso stabilimento', km: 0, eredita: true, p: 10, g: 1, car: ['trattabile'], patti: [],
+        d: 'Vasetto di vetro e tappo. Valgono le certificazioni del conservificio.' },
+      { id: 'vr', chi: 'Vetreria Rapida', ruolo: 'confezionatore per conto terzi', dove: '50 km', km: 50, bio: false, sep: false, p: 7, g: 1, car: ['rigido'], patti: ['lotti'],
+        d: 'Riempie vasetti per molti marchi: senza registro i lotti si mescolano.' },
+      { id: 'vb', chi: 'Vasetti del Borgo', ruolo: 'piccolo confezionatore', dove: '10 km', km: 10, bio: true, sep: true, p: 11, g: 1, car: ['debole', 'trattabile'], patti: [],
+        d: 'Vetro riutilizzabile. Certificato biologico, lotti sempre separati.' }
+    ],
+    ricette: {
+      art: [{ n: 'pomodoro', q: 87 }, { n: 'cipolla', q: 5 }, { n: 'olio extravergine di oliva', q: 4 }, { n: 'basilico', q: 2 }, { n: 'sedano', q: 1.5, all: 'sedano' }, { n: 'sale', q: 0.5 }],
+      ind: [{ n: 'polpa di pomodoro', q: 72 }, { n: 'concentrato di pomodoro', q: 10 }, { n: 'olio di semi di girasole', q: 7 }, { n: 'cipolla', q: 5 }, { n: 'zucchero', q: 2.5 }, { n: 'sale', q: 1.5 }, { n: 'sedano', q: 1.2, all: 'sedano' }, { n: 'basilico', q: 0.8 }],
+      coop: [{ n: 'pomodoro', q: 85 }, { n: 'cipolla', q: 6 }, { n: 'olio extravergine di oliva', q: 4 }, { n: 'sedano', q: 2.5, all: 'sedano' }, { n: 'basilico', q: 1.5 }, { n: 'sale', q: 1 }]
+    },
+    etichetta: {
+      den: [['Sugo di pomodoro al basilico', ''], ['Passata di pomodoro', 'Falsa: la passata è solo pomodoro, qui ci sono altri ingredienti.'], ['Sugo', 'Troppo generica: non dice di che cosa è fatto.']],
+      qta: [['300 g', ''], ['520 g (con il vasetto)', 'Va scritto il peso netto, senza il vetro.'], ['1 vasetto', 'La quantità va scritta in grammi.']],
+      or: { IT: 'Origine del pomodoro: Italia', UE: 'Origine del pomodoro: Paesi UE', MIX: 'Origine del pomodoro: Paesi UE e non UE' },
+      cons: 'aperto', data: 'tmc',
+      nutri: 'Per 100 g: energia 250 kJ / 60 kcal · grassi 3 g · carboidrati 7 g · proteine 1,5 g · sale 0,9 g'
+    }
+  }
+};
+const CONSERVA = {
+  asciutto: 'Conservare in luogo fresco e asciutto.',
+  frigo: 'Conservare in frigorifero tra 0 e 4 °C.',
+  aperto: 'Dopo l’apertura conservare in frigorifero e consumare entro 3 giorni.'
+};
+const DATE = {
+  scad: { t: 'Da consumarsi entro il …', d: 'Data di scadenza: per i cibi deperibili. Dopo, il prodotto può fare male.' },
+  tmc: { t: 'Da consumarsi preferibilmente entro il …', d: 'Termine minimo di conservazione: dopo, il prodotto può perdere qualità ma di solito si può ancora mangiare.' }
+};
+/* Aiuto che si ritira (solo interfaccia, non cambia i numeri). Due testi per punto: il primo dopo 2 errori sullo stesso punto,
+   il secondo, più esplicito, dal terzo. Quando lo studente fa giusto quel punto il contatore torna a zero e l'aiuto sparisce.
+   Etichetta, catena del freddo e quota dell'agricoltore si contano da una partita all'altra (le partite sono brevi);
+   le richieste di sconto rifiutate si contano dentro la partita. I testi suggeriscono il concetto, non la risposta. */
+const AIUTI = {
+  soglia: 2,
+  etichetta: {
+    'Denominazione': ['La denominazione dice con precisione che cos’è il prodotto: non è un nome di fantasia o pubblicitario.', 'Scegli il nome che descrive il prodotto come farebbe la legge: che cosa è e di che cosa è fatto, senza aggettivi per vendere.'],
+    'Ingredienti': ['Gli ingredienti si scrivono in ordine di peso, dal più abbondante al meno abbondante.', 'Apri la scheda di produzione: le percentuali sono lì. In cima va la percentuale più alta, poi si scende.'],
+    'Allergeni': ['Gli allergeni si evidenziano perché chi è allergico li veda subito. Sono 14, fissati dalla legge, tra cui glutine, latte, uova, sedano.', 'Per ogni ingrediente chiediti: contiene glutine (cereali come il grano), latte o sedano? Evidenzia solo quelli, non gli altri.'],
+    'Quantità': ['La quantità netta è il peso del cibo, senza la confezione.', 'Scarta le scelte che contano il vasetto o il sacchetto: serve solo il peso del prodotto.'],
+    'Data': ['Le date sono due: «da consumarsi entro» per i cibi deperibili, «preferibilmente entro» per quelli che durano a lungo.', 'Chiediti: questo prodotto va in frigo e si rovina in pochi giorni? Se sì serve la scadenza vera, se no il termine minimo di conservazione.'],
+    'Conservazione': ['Le istruzioni di conservazione dicono come tenere proprio questo prodotto.', 'Chiediti in che stato è: fresco (sempre al freddo), secco (dura in dispensa) o in un vasetto che chiuso dura, ma aperto si rovina.'],
+    'Origine': ['L’origine della materia prima si legge nel contratto del campo: non si sceglie per vendere di più.', 'Apri «Tracciabilità: i tuoi contratti» e guarda il primo contratto: da dove viene la materia prima?'],
+    'Lotto': ['Il lotto serve a ritirare solo le confezioni giuste se c’è un problema.', 'Guarda gli «Altri elementi»: un’etichetta completa riporta sempre il codice del lotto.'],
+    'Valori nutrizionali': ['La tabella nutrizionale è obbligatoria su quasi tutti i cibi confezionati.', 'Guarda gli «Altri elementi»: la dichiarazione nutrizionale per 100 g va messa.'],
+    'Produttore': ['Sull’etichetta deve esserci chi risponde del prodotto, con nome e indirizzo.', 'Guarda gli «Altri elementi»: nome e indirizzo della cooperativa vanno messi.'],
+    'dich': ['Una dichiarazione volontaria vale solo se tutti i contratti la confermano: basta un anello per renderla falsa.', 'Prima di spuntare una dichiarazione cercala nella traccia: «Biologico» vuole ogni anello certificato, «100 % italiano» anche i lotti separati, «Km 0» pochi chilometri in tutto.']
+  },
+  freddo: ['Lo yogurt è un prodotto fresco: deve restare tra 0 e 4 °C dal caseificio al negozio. È la catena del freddo.', 'Quando scegli il trasporto guarda se il mezzo è refrigerato. Se non lo è, cerca tra le condizioni quella che tiene il carico al freddo.'],
+  agricoltore: ['All’agricoltore arriva solo una parte piccola del prezzo sullo scaffale: ogni intermediario e ogni sconto la rimpiccioliscono.', 'Nel primo anello guarda chi vende: un commerciante o chi coltiva davvero? E tra le condizioni ce n’è una che protegge la parte di chi coltiva.'],
+  trattativa: ['Ogni «no» ti è costato un giorno. Il riquadro del carattere dice quanto può cedere chi tratta con te: chi è grande non cede.', 'Leggi il carattere prima di chiedere: «Fa i prezzi lui» non cede mai, «Tratta» una volta, «Ha bisogno di vendere» due. Oltre, chiedere costa giorni e il prezzo non scende.']
+};
+const COOP = 'Cooperativa Filo Verde, via dei Mulini 3, Valfiorita (Italia)';
+
+// Eventi annunciati prima dell'anello che toccano (B10). prima: annuncio all'inizio; gli altri la sera prima.
+const EVENTI = {
+  grandine: { k: 'grandine', anello: 0, t: 'Grandinata sui campi italiani', d: 'I produttori italiani hanno perso parte del raccolto: listini italiani +15 %.' },
+  porto:    { k: 'porto', anello: 0, t: 'Sciopero nei porti', d: 'La materia prima che arriva dall’estero ci mette 4 giorni in più.' },
+  richiamo: { k: 'richiamo', anello: 2, t: 'Allerta sanitaria in un magazzino', d: 'Un lotto di materia prima di un altro cliente è contaminato. Chi non tiene i lotti separati dovrà richiamare tutto: 9 centesimi a confezione.' },
+  gasolio:  { k: 'gasolio', anello: 3, t: 'Il gasolio rincara', d: 'I trasporti oltre 200 km costano 3 centesimi in più a confezione.' },
+  anticipo: { k: 'anticipo', anello: 3, t: 'I negozi anticipano gli ordini', d: 'Le consegne vanno fatte 2 giorni prima.' },
+  fiera:    { k: 'fiera', anello: 4, t: 'Settimana del biologico e del km 0', d: 'I negozi pagano il doppio i premi per «Biologico» e «Km 0».' }
+};
+
+const GLOSS = [
+  ['Filiera alimentare', 'La sequenza di tutte le fasi e di tutte le persone che un alimento attraversa dal campo alla tavola: produttore, trasformatore, distributore, dettagliante, consumatore.'],
+  ['Produttore primario', 'Agricoltore, allevatore o pescatore. È il primo anello della filiera e spesso il più debole: dipende dal meteo e da prezzi decisi da altri.'],
+  ['Trasformazione', 'L’industria o il laboratorio che cambia la materia prima: il grano diventa pasta, il latte yogurt, il pomodoro sugo. Serve a conservare, aggiungere valore e rendere uguali tutte le confezioni.'],
+  ['Catena del freddo', 'Per i cibi freschi la temperatura deve restare controllata (per lo yogurt tra 0 e 4 °C) dal produttore al frigo di casa. Se si spezza, il cibo va buttato.'],
+  ['Food miles', 'La distanza che un alimento percorre dalla produzione al consumo. Conta anche il mezzo: la nave inquina poco per ogni chilo, l’aereo moltissimo.'],
+  ['Filiera corta e Km 0', 'Pochi passaggi, o nessuno, tra chi produce e chi mangia. Km 0: prodotto a meno di 70 km dal punto vendita.'],
+  ['GAS', 'Gruppo di acquisto solidale: famiglie che comprano insieme direttamente dai produttori, a prezzi concordati.'],
+  ['Potere negoziale', 'La forza con cui un anello della filiera riesce a imporre il prezzo. I grandi supermercati ne hanno molto; il piccolo agricoltore poco.'],
+  ['Tracciabilità e lotto', 'Ogni passaggio lascia una traccia scritta. Il codice del lotto sull’etichetta dice da quale produzione viene una confezione: se c’è un problema, si richiama solo quel lotto.'],
+  ['Denominazione', 'Il nome con cui il prodotto si vende: deve dire con precisione che cos’è.'],
+  ['Elenco degli ingredienti', 'In ordine decrescente di peso: il primo è quello presente in quantità maggiore.'],
+  ['Allergeni', 'I 14 allergeni riconosciuti dall’UE (tra cui glutine, latte, uova, frutta a guscio, sedano) vanno evidenziati nell’elenco degli ingredienti, per esempio in grassetto.'],
+  ['Scadenza e TMC', '«Da consumarsi entro»: scadenza vera, per i cibi deperibili. «Da consumarsi preferibilmente entro»: termine minimo di conservazione, dopo il cibo può perdere qualità.'],
+  ['Origine', 'Il Paese da cui viene la materia prima. Se l’etichetta dice «italiano», deve essere vero per tutta la materia prima.'],
+  ['Dichiarazione nutrizionale', 'La tabella per 100 g con energia, grassi, carboidrati, zuccheri, proteine e sale.'],
+  ['Regolamento UE 1169/2011', 'La legge europea che dice che cosa deve essere scritto su ogni etichetta alimentare.']
+];
+
+const REGOLE = (() => {
+  function rnd(S) { S.rs = (S.rs + 0x6D2B79F5) | 0; let t = Math.imul(S.rs ^ S.rs >>> 15, 1 | S.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  const pesca = (S, a) => a[Math.floor(rnd(S) * a.length)];
+  const P = S => PRODOTTI[S.prod];
+
+  function nuova(seed, prod) {
+    const S = { seed, rs: seed | 0, k: 0, fase: 'anello', giorni: 0, contratti: [], tratt: {}, persa: null, label: null, storia: [] };
+    S.prod = prod || pesca(S, Object.keys(PRODOTTI));
+    S.car = {};
+    const p = PRODOTTI[S.prod];
+    [p.campo, p.trasf, p.conf, DISTR, VEND].forEach((lista, k) => lista.forEach(o => { S.car[k + ':' + o.id] = pesca(S, o.car); }));
+    S.ev = [pesca(S, ['grandine', 'porto']), pesca(S, ['richiamo', 'gasolio', 'anticipo', 'fiera'])];
+    S.giorniMax = p.giorniMax - (S.ev.includes('anticipo') ? CFG.anticipo : 0);
+    return S;
+  }
+  function lista(S, k) { const p = P(S); return [p.campo, p.trasf, p.conf, DISTR, VEND][k]; }
+  const evAttivo = (S, k) => S.ev.find(e => EVENTI[e].anello === k) || null;
+  const contratto = (S, k) => S.contratti.find(c => c.k === k) || null;
+  const offerta = (S, k, id) => lista(S, k).find(o => o.id === id);
+  // qualità del prodotto: la decide la trasformazione
+  function qualita(S) { const c = contratto(S, 1); return c ? offerta(S, 1, c.id).q : 1; }
+
+  // listino di un'offerta oggi (con gli eventi)
+  function listino(S, k, o) {
+    if (k === 4) return o[S.prod].p[qualita(S) - 1];
+    let p = typeof o.p === 'object' ? o.p[S.prod] : o.p;
+    if (k === 0 && S.ev.includes('grandine') && o.or === 'IT') p = Math.round(p * (1 + CFG.rincaroGrandine));
+    if (k === 3 && S.ev.includes('gasolio') && o.km > 200) p += CFG.rincaroGasolio;
+    return p;
+  }
+  function giorniOff(S, k, o) { let g = o.g; if (k === 0 && o.nave && S.ev.includes('porto')) g += CFG.ritardoPorto; return g; }
+  function trattativa(S, k, id) { const key = k + ':' + id; if (!S.tratt[key]) S.tratt[key] = { passi: 0, no: false, patti: [] }; return S.tratt[key]; }
+  function prezzo(S, k, id) {
+    const o = offerta(S, k, id), t = trattativa(S, k, id), L = listino(S, k, o);
+    const step = k === 4 ? CFG.passoAumento : -CFG.passoSconto;
+    let p = Math.round(L * (1 + step * t.passi));
+    t.patti.forEach(pt => p += PATTI[pt].dp);
+    return p;
+  }
+  // tracciabilità derivata dai contratti firmati fino all'anello k (escluso)
+  function traccia(S) {
+    const c = [0, 1, 2, 3, 4].map(k => contratto(S, k));
+    const o = c.map((x, k) => x ? offerta(S, k, x.id) : null);
+    const has = (k, pt) => !!(c[k] && c[k].patti.includes(pt));
+    const sep2 = o[1] ? (o[1].sep || has(1, 'linea')) : null;
+    const sep3 = o[2] ? (o[2].eredita ? sep2 : (o[2].sep || has(2, 'lotti'))) : null;
+    const bio3 = o[2] ? (o[2].eredita ? o[1].bio : o[2].bio) : null;
+    const km = o.reduce((s, x) => s + (x && x.km ? x.km : 0), 0);
+    return {
+      or: o[0] ? o[0].or : null,
+      bio: o[0] && o[1] && o[2] ? !!(o[0].bio && o[1].bio && bio3) : null,
+      sep: o[1] && o[2] ? !!(sep2 && sep3) : null,
+      km, equo: has(0, 'equo') && o[0] && o[0].agr === 1,
+      freddo: o[3] ? (o[3].freddo || has(3, 'frigo')) : null,
+      ric: o[1] ? P(S).ricette[o[1].ric] : null,
+      q: o[1] ? o[1].q : null,
+      lotto: o[2] ? 'L ' + String(S.seed % 900 + 100) + (o[0].id + o[1].id).toUpperCase() : null
+    };
+  }
+  function verita(S) {
+    const T = traccia(S);
+    return { ita: T.or === 'IT' && T.sep === true, bio: T.bio === true, km0: T.km <= CFG.km0, equo: !!T.equo };
+  }
+  // un'offerta si può firmare? (vendita: il trasporto deve arrivare lì e i requisiti devono essere veri)
+  function disponibile(S, k, o) {
+    if (k !== 4) return { ok: true };
+    const d = contratto(S, 3), r = offerta(S, 3, d.id);
+    if (!r.arriva.includes(o.area)) return { ok: false, perche: 'Il tuo trasporto non arriva fin qui.' };
+    const v = verita(S);
+    for (const q of o.richiede) {
+      if (q === 'equo' && !v.equo) return { ok: false, perche: 'Vuole un contratto equo firmato con l’agricoltore.' };
+      if (q === 'km0' && !v.km0) return { ok: false, perche: `Vende solo prodotti a Km 0: il tuo ha fatto ${traccia(S).km} km.` };
+    }
+    return { ok: true };
+  }
+  // chiedere uno sconto (o un aumento al negozio): costa un giorno
+  function chiedi(S, id) {
+    const k = S.k, t = trattativa(S, k, id);
+    if (t.no) return null;
+    S.giorni += CFG.giornoRichiesta;
+    const cede = CARATTERI[S.car[k + ':' + id]].cede;
+    if (t.passi < cede) { t.passi++; return true; }
+    t.no = true; return false;
+  }
+  function patto(S, id, pt, on) {
+    const t = trattativa(S, S.k, id);
+    t.patti = t.patti.filter(x => x !== pt);
+    if (on) t.patti.push(pt);
+  }
+  // firma: ritorna eventuali conseguenze
+  function firma(S, id) {
+    const k = S.k, o = offerta(S, k, id), t = trattativa(S, k, id);
+    if (!disponibile(S, k, o).ok) return null;
+    const dg = t.patti.reduce((s, pt) => s + PATTI[pt].dg, 0);
+    const c = { k, id, p: prezzo(S, k, id), patti: t.patti.slice(), passi: t.passi, g: giorniOff(S, k, o) + dg };
+    S.contratti.push(c);
+    S.giorni += c.g;
+    const out = { c };
+    if (k === 2 && S.ev.includes('richiamo') && !traccia(S).sep) { S.multa = CFG.multaRichiamo; out.richiamo = true; }
+    if (k === 3 && P(S).fresco && !traccia(S).freddo) { S.persa = 'freddo'; S.fase = 'persa'; out.persa = 'freddo'; return out; }
+    S.k++;
+    if (S.k > 4) S.fase = 'etichetta';
+    return out;
+  }
+  function costi(S) { return S.contratti.filter(c => c.k < 4).reduce((s, c) => s + c.p, 0) + (S.multa || 0); }
+  // quanto arriva all'agricoltore (centesimi): prezzo del campo × quota diretta
+  function agricoltore(S) { const c = contratto(S, 0); if (!c) return 0; const o = offerta(S, 0, c.id); return Math.round(c.p * o.agr); }
+
+  // ---------- etichetta ----------
+  // L = {den, qta, data, cons, or, ingr:[nomi in ordine], all:[nomi evidenziati], lotto, nutri, prod, dich:[...]}
+  function etichettaVuota(S) {
+    const T = traccia(S);
+    return { den: null, qta: null, data: null, cons: null, or: null, ingr: mescolaNomi(S, T.ric.map(x => x.n)), all: [], lotto: false, nutri: false, prod: false, dich: [] };
+  }
+  function mescolaNomi(S, a) {
+    // un ordine mescolato ma mai già giusto
+    const r = { rs: S.seed * 7 + 3 }; a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(r) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    const giusto = traccia(S).ric.map(x => x.n);
+    if (a.join() === giusto.join()) a.reverse();
+    return a;
+  }
+  function giusta(S) {
+    const p = P(S), T = traccia(S);
+    return { den: 0, qta: 0, data: p.etichetta.data, cons: p.etichetta.cons, or: T.or, ingr: T.ric.map(x => x.n), all: T.ric.filter(x => x.all).map(x => x.n) };
+  }
+  // l'ispettore: ritorna una lista di controlli {campo, ok, grave, t}
+  function ispeziona(S, L) {
+    const p = P(S), E = p.etichetta, G = giusta(S), V = verita(S), T = traccia(S), out = [];
+    const add = (campo, ok, t, grave) => out.push({ campo, ok, t, grave: !!grave });
+    add('Denominazione', L.den === 0, L.den == null ? 'Manca la denominazione.' : L.den === 0 ? 'Dice con precisione che cos’è il prodotto.' : E.den[L.den][1]);
+    const ordOk = L.ingr.join() === G.ingr.join();
+    add('Ingredienti', ordOk, ordOk ? 'In ordine decrescente di peso, come nella scheda di produzione.' : `Non sono in ordine di peso: il primo deve essere «${G.ingr[0]}», il più abbondante${G.ingr.length > 2 ? '; controlla le percentuali nella scheda' : ''}.`);
+    const allOk = L.all.slice().sort().join() === G.all.slice().sort().join();
+    const mancanti = G.all.filter(n => !L.all.includes(n)), troppi = L.all.filter(n => !G.all.includes(n));
+    add('Allergeni', allOk, allOk ? `Evidenziato: ${G.all.join(', ')}.` : mancanti.length ? `Non hai evidenziato ${mancanti.join(', ')}: è un allergene e chi è allergico deve vederlo subito.` : `${troppi.join(', ')} non è tra i 14 allergeni: si evidenziano solo quelli.`);
+    add('Quantità', L.qta === 0, L.qta == null ? 'Manca la quantità netta.' : L.qta === 0 ? 'Peso netto in grammi.' : E.qta[L.qta][1]);
+    const dOk = L.data === G.data;
+    add('Data', dOk, L.data == null ? 'Manca la data.' : dOk ? DATE[G.data].d : (G.data === 'scad' ? 'Lo yogurt è deperibile: serve la scadenza vera, «da consumarsi entro».' : 'Non è deperibile: si usa il termine minimo, «da consumarsi preferibilmente entro».'));
+    const cOk = L.cons === G.cons;
+    add('Conservazione', cOk, L.cons == null ? 'Mancano le condizioni di conservazione.' : cOk ? CONSERVA[G.cons] : 'Le istruzioni di conservazione non sono quelle di questo prodotto.');
+    if (L.or == null) add('Origine', false, `Manca l’origine della materia prima: per questo prodotto va indicata (${p.materia}).`);
+    else if (L.or === G.or) add('Origine', true, '«' + E.or[G.or] + '»: corrisponde al contratto del campo.');
+    else add('Origine', false, `Falsa: i contratti dicono «${E.or[G.or]}», non «${E.or[L.or]}».`, L.or === 'IT');
+    add('Lotto', !!L.lotto, L.lotto ? `Lotto ${T.lotto}: se c’è un problema si richiama solo questo.` : 'Manca il lotto: senza, in caso di problema non si sa quali confezioni ritirare.');
+    add('Valori nutrizionali', !!L.nutri, L.nutri ? 'Tabella per 100 g presente.' : 'Manca la dichiarazione nutrizionale.');
+    add('Produttore', !!L.prod, L.prod ? 'Nome e indirizzo di chi risponde del prodotto.' : 'Manca chi risponde del prodotto (nome e indirizzo).');
+    L.dich.forEach(d => {
+      if (V[d]) add('«' + DICH[d].n + '»', true, perche(S, d, true));
+      else add('«' + DICH[d].n + '»', false, perche(S, d, false), true);
+    });
+    return out;
+  }
+  function perche(S, d, vero) {
+    const T = traccia(S), p = P(S), o0 = offerta(S, 0, contratto(S, 0).id);
+    if (d === 'ita') return vero ? `Il ${p.materia} è italiano e i lotti restano separati in ogni anello.` : T.or !== 'IT' ? `Secondo il contratto del campo il ${p.materia} viene da: ${({ CA: 'Canada', UE: 'Paesi UE', MIX: 'Paesi UE e non UE' })[T.or]}. Non è italiano.` : `Il ${p.materia} è italiano, ma nei contratti c’è un anello che mescola i lotti con quelli di altri clienti: nessuno può garantire che sia tutto italiano.`;
+    if (d === 'bio') { if (vero) return 'Tutti gli anelli fino alla confezione sono certificati.'; const no = []; if (!o0.bio) no.push('il campo'); const o1 = offerta(S, 1, contratto(S, 1).id), c2 = contratto(S, 2), o2 = offerta(S, 2, c2.id); if (!o1.bio) no.push('la trasformazione'); if (!(o2.eredita ? o1.bio : o2.bio)) no.push('la confezione'); return `Non certificati: ${no.join(', ')}. Basta un anello per rendere falso «Biologico».`; }
+    if (d === 'km0') return vero ? `${T.km} km in tutto.` : `Il prodotto ha fatto ${T.km} km, più di ${CFG.km0}.`;
+    if (d === 'equo') return vero ? 'Contratto equo firmato direttamente con l’agricoltore.' : o0.agr < 1 ? 'Hai comprato da un commerciante: nessun contratto con l’agricoltore.' : 'Non hai firmato il contratto equo con l’agricoltore.';
+  }
+  // chiude la partita: grave → persa; altrimenti conti e stelle
+  function consegna(S, L) {
+    S.label = L;
+    S.ispezione = ispeziona(S, L);
+    if (S.ispezione.some(x => x.grave)) { S.persa = 'etichetta'; S.fase = 'persa'; }
+    else S.fase = 'fine';
+    return S.ispezione;
+  }
+  function conti(S) {
+    const cv = contratto(S, 4), o = cv ? offerta(S, 4, cv.id) : null, V = verita(S), L = S.label || { dich: [] };
+    const molt = d => (S.ev.includes('fiera') && (d === 'bio' || d === 'km0')) ? 2 : 1;
+    const premi = o ? L.dich.filter(d => V[d]).reduce((s, d) => s + o[S.prod].premi[d] * molt(d), 0) : 0;
+    const ricavo = cv ? cv.p + premi : 0;
+    const pc = o ? o[S.prod].pc[qualita(S) - 1] + Math.round(premi * CFG.ricarico) : 0;
+    const agr = agricoltore(S);
+    const c = costi(S);
+    // ripartizione del prezzo sullo scaffale tra gli anelli
+    const quota = [0, 1, 2, 3].map(k => { const x = contratto(S, k); return x ? x.p : 0; });
+    const parti = {
+      agricoltore: agr, intermediario: quota[0] - agr, trasformazione: quota[1], confezione: quota[2], trasporto: quota[3],
+      cooperativa: ricavo - c, negozio: pc - ricavo, multa: S.multa || 0
+    };
+    return { premi, ricavo, pc, agr, costi: c, margine: ricavo - c, quotaAgr: pc ? agr / pc : 0, parti };
+  }
+  function esito(S) {
+    if (S.persa) return { stelle: 0, ob: [], persa: S.persa };
+    const C = conti(S), p = P(S), isp = S.ispezione || [];
+    const errori = isp.filter(x => !x.ok);
+    const ob = [
+      [errori.length === 0, errori.length],
+      [C.quotaAgr >= p.quotaAgr, C.quotaAgr],
+      [C.margine >= p.margine && S.giorni <= S.giorniMax, C.margine]
+    ];
+    return { ob, stelle: ob.filter(o => o[0]).length, conti: C, errori };
+  }
+  return { rnd, pesca, nuova, lista, evAttivo, contratto, offerta, qualita, listino, giorniOff, trattativa, prezzo, traccia, verita, disponibile, chiedi, patto, firma, costi, agricoltore, etichettaVuota, giusta, ispeziona, consegna, conti, esito };
+})();
+
+if (typeof module !== 'undefined') module.exports = { CFG, AIUTI, CARATTERI, PATTI, ANELLI, DICH, DISTR, VEND, PRODOTTI, CONSERVA, DATE, COOP, EVENTI, GLOSS, REGOLE };
+
+</script>
+<script>
+{
+const R=REGOLE;
+const SAVE='campo-allo-scaffale-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=c=>(c<0?'−':'')+(Math.abs(c)/100).toFixed(2).replace('.',',')+' €';
+const pct=x=>Math.round(x*100)+' %';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* pittogrammi disegnati a mano */
+const P=(b,vb=48)=>`<svg viewBox="0 0 ${vb} ${vb}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ campo:P('<path d="M24 44V14"/><path d="M24 20c-5-1-8-5-8-9 5 1 8 4 8 9zM24 20c5-1 8-5 8-9-5 1-8 4-8 9zM24 30c-5-1-8-5-8-9 5 1 8 4 8 9zM24 30c5-1 8-5 8-9-5 1-8 4-8 9zM24 12c-2-3-2-6 0-8 2 2 2 5 0 8z"/><path d="M6 44h36"/>'),
+ trasf:P('<path d="M4 42V22l10 6v-6l10 6v-6l10 6V8h8v34z"/><path d="M10 36h4M20 36h4M30 36h4"/>'),
+ conf:P('<path d="M6 16l18-8 18 8v18l-18 8-18-8z"/><path d="M6 16l18 8 18-8M24 24v18"/><path d="M13 30l6 3"/>'),
+ distr:P('<path d="M2 12h26v22H2zM28 20h10l7 8v6H28z"/><circle cx="11" cy="36" r="4"/><circle cx="36" cy="36" r="4"/>'),
+ vend:P('<path d="M4 18l4-10h32l4 10"/><path d="M4 18c0 3 3 5 5 5s5-2 5-5c0 3 3 5 5 5s5-2 5-5c0 3 3 5 5 5s5-2 5-5c0 3 3 5 5 5s5-2 5-5"/><path d="M8 23v19h32V23M18 42V31h12v11"/>'),
+ pasta:P('<path d="M12 6h24l-3 36H15z"/><path d="M17 14c4 3 10 3 14 0M17 22c4 3 10 3 14 0M17 30c4 3 10 3 14 0"/>'),
+ yogurt:P('<path d="M10 14h28l-4 28H14z"/><path d="M8 8h32v6H8z"/><path d="M18 26c2-3 5-3 6 0 1-3 4-3 6 0 0 5-6 8-6 8s-6-3-6-8z"/>'),
+ sugo:P('<path d="M14 12h20v4c3 2 4 5 4 9v13c0 3-2 4-4 4H14c-2 0-4-1-4-4V25c0-4 1-7 4-9z"/><path d="M12 6h24v6H12z"/><circle cx="24" cy="31" r="6"/><path d="M24 25c1-2 3-3 5-3"/>'),
+ grandine:P('<path d="M12 26a9 9 0 0 1 2-17 12 12 0 0 1 22 4 7 7 0 0 1 0 13z"/><circle cx="16" cy="34" r="2"/><circle cx="26" cy="38" r="2"/><circle cx="34" cy="32" r="2"/><circle cx="20" cy="44" r="1.5"/>'),
+ porto:P('<path d="M4 30h40l-6 10H10z"/><path d="M10 30V20h12v10M26 30v-6h10v6M16 20V10"/><path d="M4 46c4-2 8-2 12 0s8 2 12 0 8-2 12 0"/>'),
+ richiamo:P('<path d="M24 6l20 36H4z"/><path d="M24 20v10M24 35v1"/>'),
+ gasolio:P('<path d="M8 42V8h18v34z"/><path d="M8 20h18M26 14l8 6v16a3 3 0 0 0 6 0V18l-4-4"/>'),
+ anticipo:P('<circle cx="24" cy="26" r="16"/><path d="M24 16v10l-6 4M18 4h12"/>'),
+ fiera:P('<path d="M24 42c-10 0-16-8-16-18 8 0 16 4 16 12 0-10 6-20 16-22 0 12-4 28-16 28z"/>'),
+ ispettore:P('<circle cx="20" cy="20" r="12"/><path d="M29 29l13 13"/><path d="M14 20l4 4 8-8"/>'),
+ freddo:P('<path d="M24 4v40M7 14l34 20M41 14L7 34"/><path d="M19 8l5 4 5-4M19 40l5-4 5 4"/>')
+};
+const ANICON=['campo','trasf','conf','distr','vend'];
+
+/* seme */
+let S=null,started=false,UI={sel:null,msg:null,dopo:null,L:null,isp:false,prodScelto:null,erroreEt:false};
+const app=document.getElementById('app');
+const PR=()=>PRODOTTI[S.prod];
+function avvia(seed,prod){
+  seed=seed??((Date.now()%1e9)|0);
+  S=R.nuova(seed,prod||UI.prodScelto||undefined);
+  UI={sel:null,msg:null,dopo:null,L:null,isp:false,prodScelto:UI.prodScelto,erroreEt:false};
+  started=true;render();window.scrollTo(0,0);
+}
+/* ===================== aiuto che si ritira ===================== */
+const SAVE_AIUTI='campo-allo-scaffale-aiuti';
+let AI={};try{AI=JSON.parse(localStorage.getItem(SAVE_AIUTI)||'{}')||{};}catch(e){AI={};}
+function salvaAiuti(){try{localStorage.setItem(SAVE_AIUTI,JSON.stringify(AI));}catch(e){}}
+/** Un errore alza il contatore del punto, una riuscita lo azzera. Restituisce il nome del punto se l'aiuto era attivo e si ritira. */
+function segnaAiuto(k,ok,nome){if(ok){const era=(AI[k]||0)>=AIUTI.soglia;AI[k]=0;return era?nome:null;}AI[k]=(AI[k]||0)+1;return null;}
+const gradino=n=>n>AIUTI.soglia?1:0;
+function aiutoBox(voci){
+  voci=voci.filter(v=>v.n>=AIUTI.soglia);if(!voci.length)return '';
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b class="t">Aiuto</b><span class="muted">Compare perché questo punto è andato storto più volte. Sparisce quando lo fai giusto.</span>${voci.map(v=>`<div><b>${esc(v.t)}${v.n>AIUTI.soglia?' (secondo aiuto)':''}:</b> ${esc(v.txt[gradino(v.n)])}</div>`).join('')}</div>`;
+}
+function ritiratiBox(){return UI.ritirati&&UI.ritirati.length?`<div class="hint"><b>Aiuto ritirato.</b> Questa volta ce l’hai fatta da solo: ${esc(UI.ritirati.join(', '))}.</div>`:'';}
+function aiutiAnello(k){
+  const v=[{t:'Trattativa',n:UI.no||0,txt:AIUTI.trattativa}];
+  if((k===0||k===4))v.push({t:'La parte dell’agricoltore',n:AI.agr||0,txt:AIUTI.agricoltore});
+  if(k===3&&PR().fresco)v.push({t:'Catena del freddo',n:AI.freddo||0,txt:AIUTI.freddo});
+  return aiutoBox(v);
+}
+function salva(){try{if(!S||S.fase==='fine'||S.fase==='persa')localStorage.removeItem(SAVE);else if(started)localStorage.setItem(SAVE,JSON.stringify({S,UI}));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.S&&d.S.prod&&d.S.fase!=='fine'&&d.S.fase!=='persa'?d:null;}catch(e){return null;}}
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||!S){el.innerHTML='';return}
+  const tardi=S.giorni>S.giorniMax;
+  el.innerHTML=`<div>Prodotto<b>${esc(PR().n)}</b></div><div class="${tardi?'tardi':''}">Giorni<b>${S.giorni} / ${S.giorniMax}</b></div><div>Costi a confezione<b>${eur(R.costi(S))}</b></div>`;
+}
+function catena(){
+  return `<div class="chain" aria-label="La filiera: anello ${Math.min(S.k+1,5)} di 5">${ANELLI.map((a,i)=>`<div class="${S.fase!=='anello'||i<S.k?'done':i===S.k?'cur':''}">${IC[ANICON[i]]}<span>${a.n}</span></div>`).join('')}</div>`;
+}
+function tagsOff(k,o){
+  const t=[],fresco=PR().fresco;
+  if(k===0){t.push([o.or==='IT'?'good':'neu','Origine: '+({IT:'Italia',UE:'Paesi UE',CA:'Canada',MIX:'UE e non UE'}[o.or])]);t.push([o.agr===1?'good':'bad',o.agr===1?'Vende l’agricoltore stesso':'All’agricoltore arriva il '+pct(o.agr)]);}
+  if(k===1)t.push([o.q===2?'good':'neu',o.q===2?'Qualità artigianale':'Qualità industriale']);
+  if(k<3){const bio=k===2&&o.eredita?null:o.bio;if(bio!=null)t.push([bio?'good':'neu',bio?'Certificato biologico':'Non biologico']);}
+  if((k===1||k===2)&&!o.eredita)t.push([o.sep?'good':'bad',o.sep?'Lotti separati':'Mescola i lotti']);
+  if(k===2&&o.eredita)t.push(['neu','Certificazioni e lotti del trasformatore']);
+  if(k===3){t.push([o.freddo?'good':fresco?'bad':'neu',o.freddo?'Refrigerato':'Non refrigerato']);t.push(['neu','Consegna: '+o.arriva.map(a=>({naz:'supermercati',reg:'botteghe',loc:'GAS e mercato'}[a])).join(', ')]);}
+  if(k===4&&o.richiede.length)t.push(['bad','Richiede: '+o.richiede.map(q=>q==='equo'?'contratto equo':'Km 0').join(', ')]);
+  if(k<4){t.push(['neu',o.km?o.km.toLocaleString('it-IT')+' km':'0 km']);t.push(['neu',R.giorniOff(S,k,o)+(R.giorniOff(S,k,o)===1?' giorno':' giorni')]);}
+  return `<div class="tags">${t.map(([c,x])=>`<span class="tag ${c}">${esc(x)}</span>`).join('')}</div>`;
+}
+function evBanner(k,quando){
+  const e=R.evAttivo(S,k);if(!e)return '';const E=EVENTI[e];
+  return `<div class="event">${IC[e]}<div><b>${quando}: ${esc(E.t)}.</b> ${esc(E.d)}</div></div>`;
+}
+function traccia(){
+  if(!S.contratti.length)return '<div class="muted">Ancora nessun contratto. Ogni contratto firmato lascia qui una traccia: è da qui che l’ispettore controllerà l’etichetta.</div>';
+  return `<div class="trace">${S.contratti.map(c=>{const o=R.offerta(S,c.k,c.id);return `<div class="tr">${IC[ANICON[c.k]]}<div><b>${esc(o.chi)}</b>${c.patti.length?` <span class="muted">+ ${c.patti.map(p=>PATTI[p].t.toLowerCase()).join(', ')}</span>`:''}${c.k<4?tagsTrace(c,o):''}</div><b>${c.k===4?'+':''}${eur(c.p)}</b></div>`}).join('')}</div>
+   <div class="muted">Strada percorsa finora: <b>${R.traccia(S).km.toLocaleString('it-IT')} km</b>.${S.multa?` Richiamo: <b>${eur(S.multa)}</b> a confezione.`:''}</div>`;
+}
+function tagsTrace(c,o){
+  const t=[];
+  if(c.k===0){t.push('origine '+({IT:'Italia',UE:'UE',CA:'Canada',MIX:'UE e non UE'}[o.or]));t.push(o.bio?'bio':'non bio');if(o.agr<1)t.push('da commerciante');if(c.patti.includes('equo'))t.push('contratto equo');}
+  if(c.k===1||c.k===2){const bio=c.k===2&&o.eredita?R.offerta(S,1,R.contratto(S,1).id).bio:o.bio;const sep=c.k===2&&o.eredita?R.traccia(S).sep:(o.sep||c.patti.includes('linea')||c.patti.includes('lotti'));t.push(bio?'bio':'non bio');t.push(sep?'lotti separati':'lotti mescolati');}
+  if(c.k===3)t.push((o.freddo||c.patti.includes('frigo'))?'refrigerato':'non refrigerato');
+  return `<div class="tags">${t.map(x=>`<span class="tag ${/non |mescol|commerc/.test(x)?'bad':'good'}">${esc(x)}</span>`).join('')}</div>`;
+}
+function giorniBar(){const g=S.giorni,m=S.giorniMax;return `<div class="bar ${g>m?'tardi':''}" role="img" aria-label="Giorni usati ${g} su ${m}"><i style="width:${Math.min(100,100*g/m)}%"></i></div><div class="muted">${g} ${g===1?'giorno usato':'giorni usati'} su ${m}: lo scaffale ti aspetta entro il giorno ${m}. Ogni richiesta in trattativa costa un giorno.</div>`;}
+function lato(){
+  return `<div class="side">
+   <div class="panel"><div class="kick">Tracciabilità: i tuoi contratti</div>${traccia()}</div>
+   <div class="panel"><div class="kick">Il calendario</div>${giorniBar()}</div>
+   <div class="panel"><div class="kick">${esc(PR().n)} · ${esc(PR().formato)}</div><div>${esc(PR().nota)}</div>
+    <div class="muted">Obiettivi: etichetta completa e vera; all’agricoltore almeno il ${pct(PR().quotaAgr)} del prezzo sullo scaffale; a te almeno ${eur(PR().margine)} a confezione, in tempo.</div>
+    ${regoleDetails()}</div></div>`;
+}
+function regoleDetails(){
+  return `<details class="regole"><summary>Le regole del gioco</summary><ol class="regole" style="margin-top:8px">${regoleLi()}</ol></details>`;
+}
+function regoleLi(){
+  return `<li>Cinque anelli: campo, trasformazione, confezione, trasporto, negozio. A ogni anello scegli con chi firmare tra tre offerte.</li>
+   <li>Puoi <b>trattare</b>: ogni richiesta costa un giorno. Chi è piccolo cede di più, chi è grande non cede. Puoi aggiungere <b>condizioni</b> al contratto (contratto equo, lotti separati, camion frigorifero).</li>
+   <li>Ogni contratto lascia una <b>traccia</b>: origine, certificazioni, lotti, chilometri, freddo.</li>
+   <li>Alla fine componi l’<b>etichetta</b>. Un ispettore la confronta con i contratti: una dichiarazione falsa ritira il prodotto e la partita è persa.</li>
+   <li>Tre stelle: etichetta completa e corretta; all’agricoltore almeno la quota indicata del prezzo sullo scaffale; a te il margine indicato, consegnando in tempo.</li>`;
+}
+
+function render(){stats();salva();
+  if(!started||!S)return renderIntro();
+  if(S.fase==='anello')return UI.dopo?renderDopo():renderAnello();
+  if(UI.dopo)return renderDopo();
+  if(S.fase==='etichetta')return renderEtichetta();
+  if(S.fase==='persa')return renderPersa();
+  if(S.fase==='fine')return UI.isp?renderIspezione():renderFine();
+}
+
+/* ===================== intro ===================== */
+function renderIntro(){
+  const sv=salvata();
+  const pr=UI.prodScelto;
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-ALI-2-04 · classe seconda</div>
+   <h2>Porta il tuo prodotto dal campo allo scaffale. E scrivi solo il vero.</h2>
+   <p>Sei la Cooperativa Filo Verde e lanci un nuovo prodotto. Devi trovare chi coltiva, chi trasforma, chi confeziona, chi trasporta e chi vende. Ognuno vuole la sua parte del prezzo. Alla fine un ispettore legge la tua etichetta e la confronta con i contratti.</p>
+   <ol class="regole">${regoleLi()}</ol>
+   <div class="kick">Scegli il prodotto</div>
+   <div class="prods" role="group" aria-label="Prodotto">${Object.entries(PRODOTTI).map(([k,p])=>`<button class="prod" data-p="${k}" aria-pressed="${pr===k}">${IC[k]}<span>${esc(p.n)}</span><small>${esc(p.formato)}${p.fresco?' · fresco':''}</small></button>`).join('')}</div>
+   <div class="row"><button class="b p" id="go">${pr?'Comincia con '+esc(PRODOTTI[pr].n.toLowerCase()):'Comincia con un prodotto a caso'}</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(PRODOTTI[sv.S.prod].n.toLowerCase())}, ${sv.S.fase==='etichetta'?'etichetta':'anello '+(sv.S.k+1)}</button>`:''}</div>
+   <div class="muted">Durata: 10-15 minuti. Aziende, negozi e luoghi sono inventati; prezzi, chilometri e giorni sono un modello per confrontare le scelte.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelectorAll('.prod').forEach(b=>b.onclick=()=>{UI.prodScelto=UI.prodScelto===b.dataset.p?null:b.dataset.p;renderIntro();app.querySelector(`.prod[data-p="${b.dataset.p}"]`).focus();});
+  app.querySelector('#go').onclick=()=>avvia();
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv.S;UI=sv.UI;started=true;render();};
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 340" role="img" aria-label="Un campo di grano e pomodori, una fabbrica, un camion e un negozio uniti da un filo; in primo piano un’etichetta e una lente">
+  <rect width="480" height="340" fill="light-dark(#fdeccb,#2a2112)"/>
+  <circle cx="404" cy="62" r="32" fill="var(--sun)"/>
+  <path d="M0 210 Q120 170 240 200 T480 190 V340 H0Z" fill="light-dark(#a8d39a,#2f5a35)"/>
+  <path d="M0 250 Q140 222 300 246 T480 240 V340 H0Z" fill="light-dark(#86bd78,#264a2c)"/>
+  <g stroke="light-dark(#b07800,#e0b44a)" stroke-width="3" stroke-linecap="round" fill="none">${[20,38,56,74,92].map(x=>`<path d="M${x} 236 V196"/><path d="M${x} 204 q-7 -3 -8 -11 q7 2 8 11 q1 -9 8 -11 q-1 8 -8 11"/><path d="M${x} 196 q-2 -6 0 -11 q2 5 0 11"/>`).join('')}</g>
+  <g>${[[118,226],[136,232],[152,224]].map(([x,y])=>`<path d="M${x} ${y} v-18" stroke="light-dark(#2c7443,#6fd49a)" stroke-width="3"/><circle cx="${x}" cy="${y-20}" r="8" fill="var(--tom)" stroke="light-dark(#2b1d0e,#f3e8d6)" stroke-width="2.5"/>`).join('')}</g>
+  <g stroke="light-dark(#2b1d0e,#f3e8d6)" stroke-width="3" stroke-linejoin="round">
+   <path d="M186 214 V172 l16 10 v-10 l16 10 v-10 l16 10 v-34 h12 v66 z" fill="light-dark(#fff,#d9cdb8)"/>
+   <rect x="196" y="196" width="10" height="10" fill="var(--sun)"/><rect x="216" y="196" width="10" height="10" fill="var(--sun)"/>
+   <path d="M262 196 h40 v24 h-40z M302 204 h14 l10 10 v6 h-24z" fill="light-dark(#fff,#d9cdb8)"/>
+   <circle cx="276" cy="222" r="6" fill="light-dark(#2b1d0e,#f3e8d6)"/><circle cx="314" cy="222" r="6" fill="light-dark(#2b1d0e,#f3e8d6)"/>
+   <path d="M346 176 l6-14 h64 l6 14 z" fill="var(--tom)"/><path d="M350 176 h68 v42 h-68z" fill="light-dark(#fff,#d9cdb8)"/><path d="M374 218 v-22 h20 v22" fill="var(--sun)"/>
+  </g>
+  <path d="M60 182 C 120 150, 170 150, 210 140 S 290 170, 300 186 S 360 150, 384 150" fill="none" stroke="var(--tom)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>
+  <g transform="translate(60 254) rotate(-4)"><rect width="230" height="72" rx="10" fill="#fffdf6" stroke="#2b1d0e" stroke-width="3"/>
+   <text x="14" y="26" font-family="Baloo 2, sans-serif" font-weight="800" font-size="20" fill="#8c2f17">Ingredienti</text>
+   <path d="M14 40 h130 M14 52 h170 M14 63 h90" stroke="#2b1d0e" stroke-width="3" stroke-linecap="round"/><path d="M152 40 h50" stroke="#2b1d0e" stroke-width="6" stroke-linecap="round"/>
+   <rect x="160" y="12" width="58" height="20" rx="10" fill="none" stroke="#227a46" stroke-width="2.5"/><text x="189" y="27" font-size="12" font-weight="800" fill="#227a46" text-anchor="middle" font-family="Nunito Sans, sans-serif">Lotto</text></g>
+  <g transform="translate(318 236)" stroke="light-dark(#2b1d0e,#f3e8d6)" stroke-width="5" stroke-linecap="round" fill="light-dark(#ffffffaa,#ffffff33)"><circle cx="34" cy="34" r="28"/><path d="M54 54 l26 26"/><path d="M20 34 l9 9 l17-17" fill="none" stroke="var(--acc)"/></g>
+  </svg>`;
+}
+
+/* ===================== anello ===================== */
+function renderAnello(){
+  const k=S.k,A=ANELLI[k],L=R.lista(S,k),sel=UI.sel;
+  const primo=k===0&&!S.contratti.length;
+  app.innerHTML=`<div class="play"><div class="panel stage">
+   ${catena()}
+   <div class="kick">Anello ${k+1} di 5 · ${esc(A.t)}</div>
+   <h2>${esc(cap(stageTitle(k)))}</h2>
+   <div>${esc(A.d)}</div>
+   ${evBanner(k,k===0?'Notizia di oggi':'Oggi')}
+   ${primo?`<div class="hint"><b>Come si tratta.</b> Leggi le etichette colorate di ogni offerta: origine, certificazioni, chilometri, giorni. Il riquadro del carattere dice quanto può cedere. Premi «Tratta» per aprire la trattativa: puoi chiedere uno sconto (un giorno ogni volta) o aggiungere condizioni, poi firmi. Ricorda: tutto quello che firmi finirà sotto gli occhi dell’ispettore.</div>`:''}
+   ${aiutiAnello(k)}
+   ${k===4?anteprimaNegozi():''}
+   <div class="offs">${L.map(o=>offCard(k,o,sel===o.id)).join('')}</div>
+  </div>${lato()}</div>`;
+  bindAnello();
+}
+function stageTitle(k){const p=PR();return ['da chi compri il '+p.materia+'?','chi lo trasforma in '+p.n.toLowerCase()+'?','chi lo confeziona?','chi lo porta fino al negozio?','a chi lo vendi?'][k];}
+function anteprimaNegozi(){
+  return `<div class="hint"><b>Chi vende fa il prezzo sullo scaffale.</b> Per ogni negozio vedi a quanto venderà la confezione e quale parte di quel prezzo arriverà all’agricoltore (obiettivo: almeno ${pct(PR().quotaAgr)}). Le dichiarazioni vere in etichetta aggiungono il premio del negozio.</div>`;
+}
+function offCard(k,o,isSel){
+  const d=R.disponibile(S,k,o),t=R.trattativa(S,k,o.id),car=CARATTERI[S.car[k+':'+o.id]];
+  const L=R.listino(S,k,o),p=R.prezzo(S,k,o.id),scontato=t.passi>0;
+  let extra='';
+  if(k===4){const q=R.qualita(S),x=o[S.prod];const agr=R.agricoltore(S);const quota=agr/x.pc[q-1];
+    extra=`<div class="muted">Sullo scaffale a <b>${eur(x.pc[q-1])}</b> · all’agricoltore il <b style="color:${quota>=PR().quotaAgr?'var(--ok)':'var(--bad)'}">${pct(quota)} ${quota>=PR().quotaAgr?'✓ (obiettivo raggiunto)':'✗ (sotto l’obiettivo)'}</b> · premi per dichiarazioni vere: ${Object.entries(x.premi).filter(([,v])=>v).map(([d,v])=>`${DICH[d].n} +${eur(v)}`).join(', ')||'nessuno'}</div>`;}
+  const label=k===4?'Ti paga':'Listino';
+  return `<article class="off${isSel?' sel':''}${d.ok?'':' no'}" aria-label="${esc(o.chi)}">
+   <div class="oh"><div><h3>${esc(o.chi)}</h3><div class="muted">${esc(o.ruolo)} · ${esc(o.dove||(k===4?'':''))}</div></div>
+    <div class="price">${scontato?`<s>${eur(L)}</s>`:''}${eur(p)}<small>${label} a confezione</small></div></div>
+   <div>${esc(o.d)}</div>
+   ${tagsOff(k,o)}${extra}
+   <div class="car" style="--c:${car.col}"><b>${esc(car.n)}.</b> ${esc(car.d)}</div>
+   ${!d.ok?`<div class="bubble no"><b>Non si può:</b> ${esc(d.perche)}</div>`:isSel?negozia(k,o,t,car):`<div class="row"><button class="b" data-tratta="${o.id}" aria-label="Tratta con ${esc(o.chi)}">Tratta</button></div>`}
+  </article>`;
+}
+function negozia(k,o,t,car){
+  const verbo=k===4?'Chiedi di più (+8 %)':'Chiedi uno sconto (−10 %)';
+  const msg=UI.msg&&UI.msg.id===o.id?UI.msg:null;
+  const patti=o.patti;
+  return `<div class="neg">
+   ${msg?`<div class="bubble ${msg.ok?'':'no'}" role="status">«${esc(msg.t)}»</div>`:''}
+   ${patti.length?`<div class="kick">Condizioni da aggiungere</div>${patti.map(pt=>`<label class="chk"><input type="checkbox" data-patto="${pt}" ${t.patti.includes(pt)?'checked':''}><span><b>${esc(PATTI[pt].t)}</b> (+${eur(PATTI[pt].dp)}${PATTI[pt].dg?`, +${PATTI[pt].dg} giorno`:''}). <span class="muted">${esc(PATTI[pt].d)}</span></span></label>`).join('')}`:''}
+   <div class="row">${S.car[k+':'+o.id]==='fisso'?'':`<button class="b" id="chiedi" ${t.no?'disabled':''}>${verbo} · 1 giorno</button>`}<button class="b p" id="firma">Firma a ${eur(R.prezzo(S,k,o.id))}</button></div>
+  </div>`;
+}
+function bindAnello(){
+  app.querySelectorAll('[data-tratta]').forEach(b=>b.onclick=()=>{UI.sel=b.dataset.tratta;UI.msg=null;render();const f=app.querySelector('#firma');if(f)f.focus();});
+  const ch=app.querySelector('#chiedi');
+  if(ch)ch.onclick=()=>{const id=UI.sel,ok=R.chiedi(S,id);const o=R.offerta(S,S.k,id);
+    if(ok===false)UI.no=(UI.no||0)+1;else if(ok){if((UI.no||0)>=AIUTI.soglia)UI.ritirati=['la trattativa'];UI.no=0;}
+    UI.msg={id,ok,t:ok?(S.k===4?'Va bene, te lo pago un po’ di più.':'D’accordo, scendo a '+eur(R.prezzo(S,S.k,id))+'.'):risposteNo(S.car[S.k+':'+id])};
+    render();const f=app.querySelector('#chiedi:not([disabled])')||app.querySelector('#firma');if(f)f.focus();};
+  app.querySelectorAll('[data-patto]').forEach(c=>c.onchange=()=>{R.patto(S,UI.sel,c.dataset.patto,c.checked);render();const x=app.querySelector(`[data-patto="${c.dataset.patto}"]`);if(x)x.focus();});
+  const f=app.querySelector('#firma');
+  if(f)f.onclick=()=>{const k=S.k,ev=R.evAttivo(S,k+1);const out=R.firma(S,UI.sel);if(!out)return;
+    UI.ritirati=UI.ritirati||[];if(k===3&&PR().fresco){const r=segnaAiuto('freddo',!out.persa,'la catena del freddo');if(r)UI.ritirati.push(r);salvaAiuti();}UI.dopo={k,out,annuncio:ev&&k<4?ev:null};UI.sel=null;UI.msg=null;render();window.scrollTo(0,0);};
+}
+function risposteNo(c){return c==='rigido'?'No. Il prezzo è questo: prendere o lasciare.':c==='trattabile'?'Più di così non posso: ho già fatto uno sforzo.':'Basta, sotto questo prezzo ci rimetto.';}
+
+/* dopo la firma: che traccia lascia e che cosa succede */
+function renderDopo(){
+  const {k,out,annuncio}=UI.dopo,c=out.c,o=R.offerta(S,k,c.id),T=R.traccia(S);
+  if(out.persa){UI.dopo=null;return render();}
+  const righe=[];
+  if(k===0){righe.push(o.agr<1?`Hai comprato da un commerciante: dei ${eur(c.p)} all’agricoltore arrivano circa ${eur(R.agricoltore(S))}. Il resto resta all’intermediario.`:`Compri direttamente da chi coltiva: all’agricoltore arrivano tutti i ${eur(c.p)}${c.patti.includes('equo')?', con un contratto equo':''}.`);
+    if(c.passi)righe.push(`Hai ottenuto ${c.passi} ${c.passi>1?'sconti':'sconto'}: l’anello più debole guadagna meno.`);}
+  if(k===1){righe.push(`La ricetta è quella del trasformatore: ${T.ric.map(x=>x.n+(x.poco?'':' '+String(x.q).replace('.',',')+' %')).join(', ')}.`);righe.push(T.sep===false||!(o.sep||c.patti.includes('linea'))?'Attenzione: la tua materia prima finisce nei silos insieme a quella di altri clienti.':'La tua materia prima resta separata: si può seguire lotto per lotto.');}
+  if(k===2){righe.push(`Codice del lotto: <b>${esc(T.lotto)}</b>.`);righe.push(T.sep?'I lotti restano separati dal campo alla confezione.':'Nella filiera c’è un anello che mescola i lotti.');if(out.richiamo)righe.push(`<b>Il richiamo è scattato.</b> Con i lotti mescolati non si sa quali confezioni contengono la materia prima contaminata: si richiama tutto, ${eur(CFG.multaRichiamo)} a confezione.`);else if(S.ev.includes('richiamo'))righe.push('L’allerta non ti tocca: con i lotti separati si sa che le tue confezioni non c’entrano.');}
+  if(k===3){righe.push(`Strada totale dal campo allo scaffale: <b>${T.km.toLocaleString('it-IT')} km</b>${T.km<=CFG.km0?' (Km 0)':''}.`);if(PR().fresco)righe.push('La catena del freddo regge: lo yogurt viaggia tra 0 e 4 °C.');else if(T.freddo)righe.push('Il camion è refrigerato, ma per questo prodotto non serviva.');}
+  if(k===4){righe.push(`Il negozio ti paga ${eur(c.p)} a confezione, più i premi per le dichiarazioni vere che scriverai.`);}
+  const pr=k===4?'Componi l’etichetta':'Prossimo anello: '+ANELLI[k+1].n.toLowerCase();
+  app.innerHTML=`<div class="play"><div class="panel stage">${catena()}
+   <div class="kick">Contratto firmato · ${esc(ANELLI[k].t)}</div><h2>${esc(o.chi)}</h2>
+   <div class="fb">${righe.map(r=>`<div>${r}</div>`).join('')}</div>
+   ${ritiratiBox()}
+   ${annuncio?`<div class="kick">Notizia per il prossimo anello</div>`+evBanner(k+1,'Domani'):''}
+   ${S.giorni>S.giorniMax?`<div class="fb" style="--c:var(--bad)">Sei già oltre il giorno ${S.giorniMax}: il negozio riceverà la merce in ritardo e la stella dei conti è persa.</div>`:''}
+   <div class="row"><button class="b p" id="avanti">${pr}</button></div></div>${lato()}</div>`;
+  const b=app.querySelector('#avanti');b.focus();
+  b.onclick=()=>{UI.dopo=null;UI.ritirati=null;if(S.fase==='etichetta'&&!UI.L)UI.L=R.etichettaVuota(S);render();window.scrollTo(0,0);};
+}
+
+/* ===================== etichetta ===================== */
+function renderEtichetta(){
+  if(!UI.L)UI.L=R.etichettaVuota(S);
+  const L=UI.L,E=PR().etichetta,T=R.traccia(S),neg=R.offerta(S,4,R.contratto(S,4).id)[S.prod];
+  const radio=(name,opts,val)=>opts.map(([v,t])=>`<label class="radio"><input type="radio" name="${name}" value="${v}" ${String(val)===String(v)?'checked':''}><span>${esc(t)}</span></label>`).join('');
+  app.innerHTML=`<div class="lab"><div class="panel">
+   ${catena()}
+   <div class="kick">L’etichetta · l’ultima traccia</div><h2 style="font-size:30px">Scrivi l’etichetta di ${esc(PR().n.toLowerCase())}</h2>
+   <div class="hint"><b>L’ispettore confronterà ogni riga con i tuoi contratti e con la scheda di produzione.</b> Un elemento obbligatorio che manca o è sbagliato toglie la stella dell’etichetta. Una dichiarazione falsa ritira il prodotto: partita persa.</div>
+   ${aiutoBox(Object.keys(AIUTI.etichetta).map(c=>({t:c==='dich'?'Dichiarazioni volontarie':c,n:AI['et:'+c]||0,txt:AIUTI.etichetta[c]})))}
+   <fieldset><legend>Denominazione</legend>${radio('den',E.den.map((d,i)=>[i,d[0]]),L.den)}</fieldset>
+   <fieldset><legend>Ingredienti</legend><div class="muted">Mettili in ordine con le frecce. Premi «A» sugli allergeni per evidenziarli in grassetto.</div>
+    ${L.ingr.map((n,i)=>`<div class="ing${L.all.includes(n)?' allerg':''}"><span>${esc(n)}</span><button data-su="${i}" aria-label="Sposta ${esc(n)} più in alto" ${i===0?'disabled':''}>↑</button><button data-giu="${i}" aria-label="Sposta ${esc(n)} più in basso" ${i===L.ingr.length-1?'disabled':''}>↓</button><button data-all="${esc(n)}" aria-pressed="${L.all.includes(n)}" aria-label="${esc(n)} è un allergene">A</button></div>`).join('')}</fieldset>
+   <fieldset><legend>Quantità netta</legend>${radio('qta',E.qta.map((d,i)=>[i,d[0]]),L.qta)}</fieldset>
+   <fieldset><legend>Data</legend>${radio('data',Object.entries(DATE).map(([k,d])=>[k,d.t]),L.data)}</fieldset>
+   <fieldset><legend>Conservazione</legend>${radio('cons',Object.entries(CONSERVA),L.cons)}</fieldset>
+   <fieldset><legend>Origine della materia prima</legend>${radio('or',Object.entries(E.or),L.or)}</fieldset>
+   <fieldset><legend>Altri elementi</legend>
+    <label class="chk"><input type="checkbox" data-el="lotto" ${L.lotto?'checked':''}><span>Codice del lotto: <b>${esc(T.lotto)}</b></span></label>
+    <label class="chk"><input type="checkbox" data-el="nutri" ${L.nutri?'checked':''}><span>Dichiarazione nutrizionale (tabella per 100 g)</span></label>
+    <label class="chk"><input type="checkbox" data-el="prod" ${L.prod?'checked':''}><span>Nome e indirizzo: ${esc(COOP)}</span></label></fieldset>
+   <fieldset><legend>Dichiarazioni volontarie (premio del negozio se vere)</legend>
+    ${Object.entries(DICH).map(([d,x])=>`<label class="chk"><input type="checkbox" data-dich="${d}" ${L.dich.includes(d)?'checked':''}><span><b>«${esc(x.n)}»</b> ${neg.premi[d]?`+${eur(neg.premi[d]*((S.ev.includes('fiera')&&(d==='bio'||d==='km0'))?2:1))}`:'<span class="muted">nessun premio qui</span>'}. <span class="muted">${esc(x.d)}</span></span></label>`).join('')}</fieldset>
+   <div class="row"><button class="b p" id="ispettore">${IC.ispettore.replace('<svg','<svg style="width:22px;height:22px"')} Manda all’ispettore</button></div>
+   ${UI.erroreEt?`<div class="muted" role="status">${UI.erroreEt}</div>`:''}
+  </div>
+  <div class="side"><div class="panel"><div class="kick">Anteprima</div>${anteprima()}</div>
+   <div class="panel sched"><div class="kick">Scheda di produzione (dal trasformatore)</div><div class="muted">Ingredienti in ordine alfabetico, con la percentuale sul peso.</div><table><tbody>${T.ric.slice().sort((a,b)=>a.n.localeCompare(b.n,'it')).map(x=>`<tr><td>${esc(x.n)}</td><td>${x.poco?'meno di 1 %':String(x.q).replace('.',',')+' %'}</td></tr>`).join('')}</tbody></table>
+    <div class="muted">Peso netto: ${esc(E.qta[0][0])}. ${esc(PR().nota)}</div></div>
+   <div class="panel"><div class="kick">Tracciabilità: i tuoi contratti</div>${traccia()}</div></div></div>`;
+  bindEtichetta();
+}
+function anteprima(){
+  const L=UI.L,E=PR().etichetta,T=R.traccia(S);
+  const v=(x,t)=>x==null||x===false?`<span class="vuoto">${t}</span>`:'';
+  const ingr=L.ingr.map(n=>L.all.includes(n)?`<b>${esc(n.toUpperCase())}</b>`:esc(n)).join(', ');
+  return `<div class="etich" aria-label="Anteprima dell’etichetta">
+   ${L.dich.length?`<div class="claims">${L.dich.map(d=>`<span class="claim">${esc(DICH[d].n)}</span>`).join('')}</div>`:''}
+   <h3>${L.den!=null?esc(E.den[L.den][0]):'<span class="vuoto">denominazione</span>'}</h3>
+   <div><b>Ingredienti:</b> ${ingr}.</div>
+   <div>${L.qta!=null?'<b>'+esc(E.qta[L.qta][0])+'</b>':v(null,'quantità netta')} · ${L.data?esc(DATE[L.data].t):v(null,'data')}</div>
+   <div>${L.cons?esc(CONSERVA[L.cons]):v(null,'conservazione')}</div>
+   <div>${L.or?esc(E.or[L.or]):v(null,'origine')}</div>
+   ${L.nutri?`<small>${esc(E.nutri)}</small>`:v(null,'valori nutrizionali')}
+   <div>${L.prod?'<small>'+esc(COOP)+'</small>':v(null,'produttore')} ${L.lotto?'<small> · Lotto '+esc(T.lotto)+'</small>':v(null,'· lotto')}</div>
+  </div>`;
+}
+function bindEtichetta(){
+  const L=UI.L;
+  const keep=(sel)=>{render();const x=app.querySelector(sel);if(x)x.focus();};
+  app.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>{const n=r.name;L[n]=(n==='den'||n==='qta')?+r.value:r.value;keep(`input[name="${n}"][value="${r.value}"]`);});
+  app.querySelectorAll('[data-su]').forEach(b=>b.onclick=()=>{const i=+b.dataset.su;[L.ingr[i-1],L.ingr[i]]=[L.ingr[i],L.ingr[i-1]];keep(`[data-su="${i-1}"]:not([disabled]),[data-giu="${i-1}"]`);});
+  app.querySelectorAll('[data-giu]').forEach(b=>b.onclick=()=>{const i=+b.dataset.giu;[L.ingr[i+1],L.ingr[i]]=[L.ingr[i],L.ingr[i+1]];keep(`[data-giu="${i+1}"]:not([disabled]),[data-su="${i+1}"]`);});
+  app.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{const n=b.dataset.all;L.all=L.all.includes(n)?L.all.filter(x=>x!==n):[...L.all,n];keep(`[data-all="${CSS.escape(n)}"]`);});
+  app.querySelectorAll('[data-el]').forEach(c=>c.onchange=()=>{L[c.dataset.el]=c.checked;keep(`[data-el="${c.dataset.el}"]`);});
+  app.querySelectorAll('[data-dich]').forEach(c=>c.onchange=()=>{const d=c.dataset.dich;L.dich=c.checked?[...L.dich,d]:L.dich.filter(x=>x!==d);keep(`[data-dich="${d}"]`);});
+  app.querySelector('#ispettore').onclick=()=>{
+    const manca=[];if(L.den==null)manca.push('denominazione');if(L.qta==null)manca.push('quantità');if(!L.data)manca.push('data');if(!L.cons)manca.push('conservazione');if(!L.or)manca.push('origine');
+    if(manca.length&&!UI.erroreEt){UI.erroreEt=`Non hai ancora scelto: ${manca.join(', ')}. Se mandi così, l’ispettore li conterà come mancanti. Premi di nuovo per mandarla lo stesso.`;keep('#ispettore');return;}
+    R.consegna(S,JSON.parse(JSON.stringify(L)));
+    const rit=[],visti={};
+    S.ispezione.forEach(x=>{const c=x.campo.startsWith('«')?'dich':x.campo;visti[c]=visti[c]===false?false:x.ok;});
+    Object.keys(visti).forEach(c=>{const r=segnaAiuto('et:'+c,visti[c],c==='dich'?'le dichiarazioni':c.toLowerCase());if(r)rit.push(r);});
+    if(S.fase==='fine'){const r=segnaAiuto('agr',R.esito(S).ob[1][0],'la parte dell’agricoltore');if(r)rit.push(r);}
+    salvaAiuti();UI.ritirati=rit;UI.isp=true;render();window.scrollTo(0,0);};
+}
+
+/* ===================== ispezione ===================== */
+function listaIspezione(){
+  return `<div class="chkl">${S.ispezione.map(x=>`<div class="ck ${x.ok?'ok':x.grave?'grave':'ko'}"><b class="i" aria-hidden="true">${x.ok?'✓':'✗'}</b><div><b>${esc(x.campo)}</b>${x.grave?' <b style="color:var(--bad)">· dichiarazione falsa</b>':''}<div>${esc(x.t)}</div></div></div>`).join('')}</div>`;
+}
+function renderIspezione(){
+  const err=S.ispezione.filter(x=>!x.ok).length;
+  app.innerHTML=`<div class="lab"><div class="panel">
+   <div class="row" style="gap:12px">${IC.ispettore.replace('<svg','<svg style="width:52px;height:52px;color:var(--acc)"')}<div><div class="kick">L’ispettore ha confrontato l’etichetta con i contratti</div><h2 style="font-size:30px">${err?err+(err>1?' cose da correggere':' cosa da correggere'):'Etichetta completa e vera'}</h2></div></div>
+   ${listaIspezione()}
+   ${ritiratiBox()}
+   <div class="row"><button class="b p" id="conti">Vai ai conti della filiera</button></div></div>
+   <div class="side"><div class="panel"><div class="kick">La tua etichetta</div>${anteprima()}</div></div></div>`;
+  const b=app.querySelector('#conti');b.focus();b.onclick=()=>{UI.isp=false;UI.ritirati=null;render();window.scrollTo(0,0);};
+}
+
+/* ===================== fine ===================== */
+const COLORI={agricoltore:'#2c9a4b',intermediario:'#8a7a5c',trasformazione:'#d98b1a',confezione:'#c9a227',trasporto:'#5a7fb5',cooperativa:'#8c2f17',negozio:'#7b5aa6',multa:'#b8321f'};
+const NOMI={agricoltore:'agricoltore',intermediario:'commerciante',trasformazione:'trasformazione',confezione:'confezione',trasporto:'trasporto',cooperativa:'tu (cooperativa)',negozio:'negozio',multa:'richiamo'};
+function grafico(C){
+  const W=520,H=86,tot=C.pc;let x=0;
+  const parti=Object.entries(C.parti).filter(([k,v])=>v>0&&k!=='multa');
+  const segs=parti.map(([k,v])=>{const w=W*v/tot;const s=`<rect x="${x}" y="8" width="${Math.max(0,w-1.5)}" height="44" fill="${COLORI[k]}"/>${w>44?`<text x="${x+w/2}" y="35" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${Math.round(100*v/tot)}%</text>`:''}`;x+=w;return s;}).join('');
+  return `<div class="split"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Come si divide il prezzo sullo scaffale, ${eur(tot)}: ${parti.map(([k,v])=>NOMI[k]+' '+eur(v)).join(', ')}">${segs}<text x="0" y="74" font-size="13" fill="var(--soft)" font-weight="700">0</text><text x="${W}" y="74" text-anchor="end" font-size="13" fill="var(--soft)" font-weight="700">${eur(tot)} sullo scaffale</text></svg>
+   <div class="legend">${parti.map(([k,v])=>`<span style="--c:${COLORI[k]}">${NOMI[k]} ${eur(v)}</span>`).join('')}</div></div>`;
+}
+function decisive(){
+  const e=R.esito(S),C=e.conti,p=PR(),out=[];
+  const c0=R.contratto(S,0),o0=R.offerta(S,0,c0.id),c4=R.contratto(S,4),o4=R.offerta(S,4,c4.id);
+  if(!e.ob[1][0]){
+    if(o0.agr<1)out.push([3,'var(--bad)',`Campo · ${o0.chi}`,`Hai comprato da un commerciante: all’agricoltore sono arrivati ${eur(C.agr)}, il ${pct(C.quotaAgr)} del prezzo sullo scaffale. Con un’azienda agricola diretta e un contratto equo la sua parte sarebbe stata molto più grande.`]);
+    else if(c0.passi)out.push([3,'var(--bad)',`Campo · ${o0.chi}`,`Hai chiesto ${c0.passi} ${c0.passi>1?'sconti':'sconto'} all’anello più debole: hai risparmiato ${eur(R.listino(S,0,o0)-Math.round(R.listino(S,0,o0)*(1-CFG.passoSconto*c0.passi)))}, ma all’agricoltore è rimasto il ${pct(C.quotaAgr)}.`]);
+    else out.push([2.6,'var(--bad)',`Negozio · ${o4.chi}`,`Vende a ${eur(C.pc)}: con quel prezzo i ${eur(C.agr)} dell’agricoltore sono solo il ${pct(C.quotaAgr)}. Più passaggi e ricarichi ci sono, più piccola diventa la sua parte${c0.patti.includes('equo')?'':'; un contratto equo l’avrebbe aiutata'}.`]);
+  }else out.push([1,'var(--ok)',`Campo · ${o0.chi}`,`All’agricoltore è arrivato il ${pct(C.quotaAgr)} del prezzo sullo scaffale${c0.patti.includes('equo')?', grazie al contratto equo':''}. Di solito al produttore ne arriva tra il 5 e il 15 %.`]);
+  if(!e.ob[2][0]){
+    if(S.giorni>S.giorniMax)out.push([3,'var(--bad)','Il calendario',`Hai consegnato al giorno ${S.giorni} invece che entro il ${S.giorniMax}${S.ev.includes('anticipo')?' (i negozi avevano anticipato)':''}: troppe richieste in trattativa o fornitori lenti${p.fresco?'. Per un prodotto fresco i giorni contano doppio':''}.`]);
+    else{const big=S.contratti.filter(c=>c.k<4).sort((a,b)=>b.p-a.p)[0],ob=R.offerta(S,big.k,big.id);
+      out.push([2.5,'var(--bad)',`Conti · ${ANELLI[big.k].n}`,`Ti sono rimasti ${eur(C.margine)} a confezione (obiettivo ${eur(p.margine)}). La spesa più grande è stata ${ob.chi}, ${eur(big.p)}${S.multa?`; il richiamo ti è costato ${eur(S.multa)}`:''}.`]);}
+  }else out.push([0.9,'var(--ok)',`Negozio · ${o4.chi}`,`Ti sono rimasti ${eur(C.margine)} a confezione, ${C.premi?`di cui ${eur(C.premi)} di premi per dichiarazioni vere`:'senza premi per dichiarazioni'}.`]);
+  const err=e.errori;
+  if(err.length)out.push([2.8,'var(--bad)',`Etichetta · ${err[0].campo}`,err[0].t+(err.length>1?` E non è l’unico errore: ${err.length} in tutto.`:'')]);
+  else if(S.label.dich.length)out.push([1.1,'var(--ok)','Etichetta',`Hai scritto ${S.label.dich.map(d=>'«'+DICH[d].n+'»').join(', ')}: tutto confermato dai contratti.`]);
+  else{const v=Object.entries(R.verita(S)).filter(([,x])=>x).map(([d])=>d);if(v.length)out.push([1.5,'var(--soft)','Etichetta',`Avresti potuto scrivere anche ${v.map(d=>'«'+DICH[d].n+'»').join(', ')}: era vero, e il negozio l’avrebbe pagato.`]);}
+  return out.sort((a,b)=>b[0]-a[0]).slice(0,2);
+}
+function renderFine(){
+  const e=R.esito(S),C=e.conti,p=PR();
+  const ob=[[e.ob[0][0],e.errori.length?`Etichetta: ${e.errori.length} ${e.errori.length>1?'elementi mancanti o sbagliati':'elemento mancante o sbagliato'}.`:'Etichetta completa e corretta: l’ispettore non ha trovato niente.'],
+   [e.ob[1][0],`All’agricoltore il ${pct(C.quotaAgr)} del prezzo sullo scaffale (obiettivo ${pct(p.quotaAgr)}).`],
+   [e.ob[2][0],`A te ${eur(C.margine)} a confezione (obiettivo ${eur(p.margine)}), consegna al giorno ${S.giorni} su ${S.giorniMax}.`]];
+  const st=e.stelle;
+  app.innerHTML=`<div class="panel"><div class="kick">Sullo scaffale · ${esc(p.n)}</div><h2 style="font-size:34px">${st===3?'Una filiera giusta e un’etichetta vera':'Il tuo prodotto è sullo scaffale'}</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Dove vanno i ${eur(C.pc)} dello scaffale</div>${grafico(C)}
+     <div class="muted">Strada percorsa: ${R.traccia(S).km.toLocaleString('it-IT')} km. Prezzi e quote sono un modello per confrontare le scelte, non listini reali.</div>
+     <details class="panel"><summary style="cursor:pointer;font-weight:800">Il controllo dell’ispettore</summary>${listaIspezione()}</details></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le due scelte che hanno deciso la partita</div>
+     ${decisive().map(d=>`<div class="decis" style="--c:${d[1]}"><b>${esc(d[2])}</b><div>${esc(d[3])}</div></div>`).join('')}
+     <div><b>Per riflettere.</b> Prendi un prodotto dalla dispensa di casa: che cosa dice la sua etichetta sull’origine, e chi ha guadagnato di più lungo la sua filiera? Quale riga ti fideresti di meno, e perché?</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra filiera</button><button class="b" id="cambia">Cambia prodotto</button><a class="b" href="#parole">Le parole della filiera</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>avvia(undefined,S.prod);
+  app.querySelector('#cambia').onclick=()=>{started=false;S=null;render();window.scrollTo(0,0);};
+}
+function renderPersa(){
+  const p=PR();let h,body,dec;
+  if(S.persa==='freddo'){const c=R.contratto(S,3),o=R.offerta(S,3,c.id);
+    h='La catena del freddo si è spezzata';
+    body=`<p>Il trasportatore «${esc(o.chi)}» ha portato lo yogurt in un furgone non refrigerato. Se lo yogurt resta sopra i 6-8 °C per più di due ore, i batteri si moltiplicano: tutto il carico va buttato e non arriva allo scaffale.</p>`;
+    dec=`<div class="decis" style="--c:var(--bad)"><b>Trasporto · ${esc(o.chi)}</b><div>Per un prodotto fresco la temperatura deve restare tra 0 e 4 °C dal caseificio al frigo di casa. Con la condizione «Camion frigorifero» (+${eur(PATTI.frigo.dp)}) o con la piattaforma refrigerata sarebbe arrivato intatto.</div></div>`;}
+  else{const gr=S.ispezione.filter(x=>x.grave);
+    h='L’ispettore ritira il prodotto';
+    body=`<p>L’etichetta dice una cosa che i contratti smentiscono. Una dichiarazione falsa inganna chi compra: il prodotto viene ritirato da tutti i negozi e la cooperativa paga una sanzione.</p>`;
+    dec=gr.map(x=>`<div class="decis" style="--c:var(--bad)"><b>${esc(x.campo)}</b><div>${esc(x.t)}</div></div>`).join('')+`<div class="kick">Tutti i controlli</div>${listaIspezione()}`;}
+  app.innerHTML=`<div class="play"><div class="panel">${catena()}<div class="kick">Partita persa</div><h2 style="font-size:32px">${h}</h2>${body}
+   <div class="kick">Che cosa è successo</div>${dec}
+   <div><b>Prova così:</b> prima di firmare guarda le etichette colorate di ogni offerta (origine, certificazioni, lotti, freddo); prima di scrivere una dichiarazione cercala nella traccia dei contratti.</div>
+   <div class="row"><button class="b p" id="again">Riprova con ${esc(p.n.toLowerCase())}</button><button class="b" id="cambia">Cambia prodotto</button></div></div>${lato()}</div>`;
+  app.querySelector('#again').onclick=()=>avvia(undefined,S.prod);
+  app.querySelector('#cambia').onclick=()=>{started=false;S=null;render();window.scrollTo(0,0);};
+  app.querySelector('#again').focus();
+}
+
+/* ===================== in classe, stampa, glossario ===================== */
+const COSTO=x=>Math.round(x*0.7);
+function buildRegole(){
+  document.getElementById('regoleClasse').innerHTML=`
+  <div class="print-only"><h2>Dal campo allo scaffale · regole per il docente</h2><p>MC-ALI-2-04 · La filiera alimentare e l’etichetta · cinque squadre-anello e un ispettore</p></div>
+  <h2 class="noprint">In classe: cinque squadre-anello</h2>
+  <p>La classe diventa una filiera. Cinque squadre di 4-5 studenti sono gli anelli: <b>Campo</b>, <b>Trasformazione</b>, <b>Confezione</b>, <b>Trasporto</b>, <b>Negozio</b>. Il prodotto passa da una squadra all’altra con una <b>carta contratto</b>: chi compra paga chi vende. Il docente è l’<b>ispettore</b>. Si gioca un prodotto per volta (consigliata la pasta, poi lo yogurt per la catena del freddo). Durata: circa 45 minuti più 10 di discussione. Con classi grandi si fanno due filiere parallele e si confrontano.</p>
+  <h3>Materiale</h3>
+  <ul><li>Una scheda ruolo per squadra: dice quali tre «aziende» la squadra può essere, quanto le costa lavorare e che cosa garantisce.</li>
+  <li>Le carte contratto (una per passaggio, più qualche riserva), le carte evento, la scheda dell’etichetta e la tabella dell’ispettore.</li>
+  <li>Le cifre sono in centesimi a confezione: si scrivono sulle carte, non servono soldi finti.</li></ul>
+  <h3>Come si gioca</h3>
+  <ol><li><b>Scelta dell’azienda (3 minuti).</b> Ogni squadra sceglie quale delle tre aziende della sua scheda essere e lo dichiara: origine, certificazioni, lotti, chilometri, giorni sono pubblici.</li>
+  <li><b>Il docente pesca due carte evento</b> e le legge prima dell’anello che toccano.</li>
+  <li><b>Cinque trattative (4 minuti l’una).</b> Campo vende a Trasformazione, Trasformazione a Confezione, Confezione a Trasporto, Trasporto a Negozio. Il venditore parte dal suo listino; il compratore può chiedere sconti o condizioni (contratto equo, lotti separati, camion frigorifero). Ogni proposta rifiutata costa un giorno al calendario comune (${PRODOTTI.pasta.giorniMax} giorni per pasta e sugo, ${PRODOTTI.yogurt.giorniMax} per lo yogurt). Quando si accordano, compilano e firmano la carta contratto e la consegnano al docente.</li>
+  <li><b>Il Negozio sceglie il canale</b> (supermercato, bottega, GAS, mercato contadino) secondo il trasporto e i requisiti, e fissa il prezzo sullo scaffale dalla sua scheda.</li>
+  <li><b>L’etichetta (8 minuti).</b> Trasformazione e Negozio la compilano insieme sulla scheda, usando la scheda di produzione. Ogni dichiarazione vera fa salire il prezzo di vendita del premio indicato.</li>
+  <li><b>L’ispezione.</b> Il docente confronta l’etichetta con la pila delle carte contratto: è la tracciabilità. Una dichiarazione falsa ritira il prodotto: tutte le squadre perdono il guadagno.</li></ol>
+  <h3>Il conto finale</h3>
+  <p>Ogni squadra calcola: <i>quanto ha incassato − quanto ha pagato − il suo costo di lavoro</i>. Si scrive alla lavagna la divisione del prezzo sullo scaffale tra le cinque squadre. Obiettivi della classe: etichetta completa e vera, Campo con almeno la quota indicata del prezzo sullo scaffale, nessuna squadra in perdita.</p>
+  <p><b>Per discutere.</b> Quale squadra ha avuto più potere nelle trattative, e perché? Quale dichiarazione vi tentava anche se non era vera? Che cosa avrebbe dovuto cambiare perché al Campo arrivasse di più? Quale carta contratto è servita all’ispettore per scoprire il vero?</p>
+  <p class="muted">Il modello è semplificato: aziende e negozi sono inventati, cifre e giorni servono a confrontare le scelte. Le regole sull’etichetta seguono il Regolamento UE 1169/2011 come lo spiegano le schede delle MC di alimentazione; l’obbligo di indicare l’origine della materia prima per pasta, latte e derivati del pomodoro va verificato sulla norma in vigore.</p>`;
+}
+function ruoloCard(k){
+  const A=ANELLI[k];
+  const righe=Object.entries(PRODOTTI).map(([pk,p])=>{const L=[p.campo,p.trasf,p.conf,DISTR,VEND][k];
+    return `<tr><th colspan="${k===4?6:5}">${esc(p.n)} · ${esc(p.formato)}</th></tr>`+L.map(o=>{
+      if(k===4){const x=o[pk];return `<tr><td><b>${esc(o.chi)}</b><br>${esc(o.ruolo)}</td><td>arriva con: ${DISTR.filter(d=>d.arriva.includes(o.area)).map(d=>d.chi).join(', ')}${o.richiede.length?'<br>richiede: '+o.richiede.map(q=>q==='equo'?'contratto equo':'Km 0').join(', '):''}</td><td>paga al massimo ${x.p[0]} (industriale) / ${x.p[1]} (artigianale)</td><td>scaffale ${x.pc[0]} / ${x.pc[1]}</td><td>premi: ${Object.entries(x.premi).filter(([,v])=>v).map(([d,v])=>DICH[d].n+' +'+v).join(', ')}</td><td>${esc(CARATTERI[o.car[0]].n)}</td></tr>`;}
+      const lst=typeof o.p==='object'?o.p[pk]:o.p;
+      const g=[];if(o.or)g.push('origine '+({IT:'Italia',UE:'UE',CA:'Canada',MIX:'UE e non UE'}[o.or]));if(o.agr!=null&&o.agr<1)g.push('commerciante: al campo il '+pct(o.agr));if(o.bio!=null)g.push(o.bio?'bio':'non bio');if(o.sep!=null)g.push(o.sep?'lotti separati':'mescola i lotti');if(o.eredita)g.push('certificazioni del trasformatore');if(o.freddo!=null)g.push(o.freddo?'refrigerato':'non refrigerato');if(o.q)g.push(o.q===2?'artigianale':'industriale');
+      return `<tr><td><b>${esc(o.chi)}</b><br>${esc(o.ruolo)}</td><td>${g.join(' · ')}${o.patti.length?'<br>condizioni: '+o.patti.map(pt=>PATTI[pt].t+' +'+PATTI[pt].dp).join(', '):''}</td><td>listino ${lst}<br>costo tuo ${COSTO(lst)}</td><td>${o.km} km<br>${o.g} g</td><td>${esc(CARATTERI[o.car[0]].n)}</td></tr>`;}).join('');}).join('');
+  return `<div class="ruolo"><h3>${IC[ANICON[k]]}Squadra ${esc(A.n)} · ${esc(A.t)}</h3>
+   <div style="font-size:12px">${esc(A.d)} ${k===0?'Vendi alla Trasformazione. Se vendi sotto il tuo costo ci rimetti: sei l’anello più debole, ma puoi chiedere un contratto equo.':k===4?'Compri dal Trasporto e vendi al consumatore al prezzo dello scaffale, più il premio per ogni dichiarazione vera (×1,5). Il tuo canale dipende da dove arriva il trasporto.':'Compri dall’anello prima, aggiungi il tuo costo di lavoro e vendi all’anello dopo.'} Cifre in centesimi a confezione.</div>
+   <table class="ptab" style="margin-top:6px">${righe}</table></div>`;
+}
+function buildPrint(){
+  const contratto=()=>`<div class="pc" style="--c:#8c2f17"><h3>${IC.conf}Carta contratto</h3>
+   <div>Anello: ☐ Campo ☐ Trasformazione ☐ Confezione ☐ Trasporto ☐ Negozio</div>
+   <div>Vende: <span class="ln" style="display:block"></span></div><div>Compra: <span class="ln" style="display:block"></span></div>
+   <div>Prezzo a confezione (centesimi): ______ · giorni: ____ · km: ____</div>
+   <div>Origine: ________ ☐ bio ☐ lotti separati ☐ contratto equo ☐ refrigerato</div>
+   <div>Firme: ______________ ______________</div></div>`;
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Schede ruolo delle squadre-anello</h2>
+  ${[0,1].map(ruoloCard).join('')}
+  <div class="pbreak"></div>${[2,3].map(ruoloCard).join('')}
+  <div class="pbreak"></div>${ruoloCard(4)}
+  <div class="ruolo"><h3>${IC.ispettore}Il carattere di chi tratta</h3><table class="ptab">${['debole','trattabile','rigido','fisso'].map(c=>`<tr><td><b>${CARATTERI[c].n}</b></td><td>${CARATTERI[c].d}</td></tr>`).join('')}</table><div style="font-size:12px">Nella versione da soli ogni azienda ha uno di questi caratteri. In classe trattano gli studenti: la colonna è solo un consiglio su come recitare la parte.</div></div>
+  <h2 class="pbreak" style="margin-top:6px">Carte contratto (una per passaggio)</h2>
+  <div class="pcards">${Array.from({length:9},contratto).join('')}</div>
+  <h2 class="pbreak" style="margin-top:6px">Carte evento (il docente ne pesca due)</h2>
+  <div class="pcards">${Object.values(EVENTI).map(e=>`<div class="pc" style="--c:#d4442a"><h3>${IC[e.k]}${esc(e.t)}</h3><div>${esc(e.d)}</div><div><i>Si legge prima dell’anello: ${ANELLI[e.anello].n}.</i></div></div>`).join('')}</div>
+  <h2 style="margin-top:14px">Scheda di produzione (da dare a chi scrive l’etichetta)</h2>
+  <div class="pcards">${Object.entries(PRODOTTI).flatMap(([pk,p])=>Object.entries(p.ricette).map(([rk,r])=>`<div class="pc" style="--c:#2c7443"><h3>${IC[pk]}${esc(p.n)}</h3><div><i>Ricetta di ${esc(p.trasf.find(o=>o.ric===rk).chi)} (ordine alfabetico)</i></div>${r.slice().sort((a,b)=>a.n.localeCompare(b.n,'it')).map(x=>`<div>${esc(x.n)} · ${x.poco?'meno di 1 %':String(x.q).replace('.',',')+' %'}</div>`).join('')}<div>Peso netto ${esc(p.etichetta.qta[0][0])}</div></div>`)).join('')}</div>
+  <h2 class="pbreak" style="margin-top:6px">Scheda dell’etichetta (una per filiera)</h2>
+  <div class="ruolo" style="font-size:13px;line-height:1.9">
+   <div><b>Denominazione:</b> ________________________________________________</div>
+   <div><b>Ingredienti</b> (in ordine decrescente di peso, allergeni in MAIUSCOLO): ________________________________________________ ________________________________________________</div>
+   <div><b>Quantità netta:</b> ________ g &nbsp; <b>Data:</b> ☐ Da consumarsi entro ☐ Da consumarsi preferibilmente entro</div>
+   <div><b>Conservazione:</b> ________________________________________________</div>
+   <div><b>Origine della materia prima:</b> ________________________ &nbsp; <b>Lotto:</b> __________</div>
+   <div>☐ Dichiarazione nutrizionale per 100 g &nbsp; ☐ Nome e indirizzo del produttore</div>
+   <div><b>Dichiarazioni volontarie</b> (solo se vere): ☐ 100 % italiano ☐ Biologico ☐ Km 0 ☐ Prezzo giusto all’agricoltore</div></div>
+  <h2 style="margin-top:10px">Tabella dell’ispettore (docente)</h2>
+  <table class="ptab">
+   <tr><th>Controllo</th><th>È giusto se…</th><th>Se no</th></tr>
+   <tr><td>«100 % italiano»</td><td>la carta del Campo dice origine Italia e tutte le carte di Trasformazione e Confezione hanno «lotti separati» (o la condizione comprata)</td><td>falsa: prodotto ritirato</td></tr>
+   <tr><td>«Biologico»</td><td>Campo, Trasformazione e Confezione sono tutti certificati bio (chi confeziona nella stessa sede vale come il trasformatore)</td><td>falsa: prodotto ritirato</td></tr>
+   <tr><td>«Km 0»</td><td>la somma dei km di tutte le carte è al massimo ${CFG.km0}</td><td>falsa: prodotto ritirato</td></tr>
+   <tr><td>«Prezzo giusto all’agricoltore»</td><td>il Campo è un’azienda agricola (non un commerciante) e la carta ha «contratto equo»</td><td>falsa: prodotto ritirato</td></tr>
+   <tr><td>Origine</td><td>coincide con la carta del Campo</td><td>se dice «Italia» e non è vero: ritirato; altrimenti errore</td></tr>
+   <tr><td>Ingredienti e allergeni</td><td>ordine della scheda di produzione; evidenziati glutine (grano), latte, sedano</td><td>errore</td></tr>
+   <tr><td>Data</td><td>yogurt: «entro» (scadenza); pasta e sugo: «preferibilmente entro» (TMC)</td><td>errore</td></tr>
+   <tr><td>Quantità, conservazione, lotto, valori nutrizionali, produttore</td><td>presenti; peso netto senza confezione</td><td>errore</td></tr>
+   <tr><td>Catena del freddo (yogurt)</td><td>la carta del Trasporto dice «refrigerato»</td><td>carico buttato: niente vendita</td></tr>
+   <tr><td>Richiamo (evento)</td><td>lotti separati in Trasformazione e Confezione</td><td>−${CFG.multaRichiamo} alla Trasformazione</td></tr>
+   <tr><td>Quota del Campo</td><td>prezzo pagato all’agricoltore ÷ prezzo sullo scaffale: pasta ${pct(PRODOTTI.pasta.quotaAgr)}, yogurt ${pct(PRODOTTI.yogurt.quotaAgr)}, sugo ${pct(PRODOTTI.sugo.quotaAgr)}</td><td>obiettivo della classe mancato</td></tr>
+  </table>`;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildRegole();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CAMPO={S:()=>S,UI:()=>UI,R,render,start:(seed,prod)=>avvia(seed,prod)};
+}
+</script>
+</body>
+</html>

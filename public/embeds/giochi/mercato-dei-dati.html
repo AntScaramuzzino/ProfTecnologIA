@@ -66,6 +66,8 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .pill{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:12.5px;border-radius:999px;padding:2px 9px;background:var(--c,var(--line));color:light-dark(#fff,#160c33);white-space:nowrap}
 .pill.l{background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--ink);border:1.5px solid var(--c)}
 .truth{border-left:4px solid var(--c);padding:4px 10px;margin-top:6px;background:color-mix(in srgb,var(--c) 9%,var(--card));border-radius:0 10px 10px 0;font-size:14.5px}
+.aiuto{border:2px solid var(--sun);border-left-width:8px;border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--sun) 12%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 13%,var(--card));border-radius:0 12px 12px 0}
 .fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card));display:grid;gap:6px}
 .fl{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
@@ -132,6 +134,7 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .panel{border-color:#ddd5f2;background:#fff;color:#1d1636}
  .prose{max-width:none}
 }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -312,6 +315,34 @@ const GLOSS = [
   ['Impronta digitale', 'L’insieme delle tracce che lasci online: ricerche, post, posizioni, acquisti. Racconta di te anche a chi non ti conosce.']
 ];
 
+
+/* Aiuto che si ritira (controllo di qualità, dicembre 2026). Nella partita da soli, dopo 2 errori dello stesso tipo di fila
+   compare il riquadro «Aiuto» con il primo testo; dal terzo il secondo, più esplicito. Quando lo studente riesce in quel tipo
+   di decisione il riquadro sparisce e il contatore torna a zero. Gli aiuti non toccano REGOLE né i numeri del bilanciamento.
+   troppo = concesso un dato che non serve (o lasciata accesa la raccolta nascosta) · poco = rifiutato un permesso che serviva
+   diritto = un diritto usato la sera non è andato a segno. */
+const AIUTI = {
+  troppo: {
+    titolo: 'Dare solo i dati che servono',
+    testi: [
+      'Prima di concedere chiediti: questo dato serve alla funzione che voglio usare? Se la risposta è no, il dato finisce nel tuo profilo. Si chiama minimizzazione.',
+      'Cerca nella frase dell\u2019app la funzione che vuoi usare. «Esperienza su misura», «migliorare il servizio» o un regalo non sono funzioni: sono il prezzo del dato. Se non sei sicuro, leggi l\u2019informativa.'
+    ]},
+  poco: {
+    titolo: 'Non rifiutare tutto',
+    testi: [
+      'Proteggere i dati non vuol dire dire sempre di no. Un permesso indispensabile fa funzionare l\u2019app; uno che serve a una funzione ti dà punti servizio.',
+      'Se un motivo nomina proprio la funzione che vuoi (la mappa, la foto, la chat) puoi concedere. Se il dato è anche venduto, la sera l\u2019opposizione lo toglie dalla vendita e la funzione resta.'
+    ]},
+  diritto: {
+    titolo: 'Usare i diritti dove servono',
+    testi: [
+      'Un diritto va a segno solo se cambia qualcosa. Prima di spendere minuti guarda i dati di quell\u2019app: che cosa c\u2019è da scoprire, da togliere dalla vendita o da cancellare?',
+      'Accesso: per le app di cui non hai letto l\u2019informativa. Opposizione: dove un dato è «venduto». Cancellazione: dove un dato «non serve».'
+    ]},
+  ritirato: 'Ci sei riuscito: il riquadro Aiuto si ritira.'
+};
+
 /* ===================== REGOLE (funzioni pure, usate dal gioco e dalla simulazione) ===================== */
 const REGOLE = (() => {
   const A = {}; APPS.forEach(a => A[a.id] = a);
@@ -481,7 +512,7 @@ const REGOLE = (() => {
   return { A, rnd, mescola, nuova, appOggi, richieste, serveA, letta, leggi, dichiaraEta, installa, alternativa, nonNec, inMano, inVendita, costoDiritto, puoDiritto, diritto, usate, sera, mattina, fine, servizio, tuttiItems, persi, protetti, valoreProfilo, esito, servizioMax, dirittiOk };
 })();
 
-if (typeof module !== 'undefined') module.exports = { CFG, DATI, COMBO, INSERZIONISTI, APPS, DIRITTI, EVENTI, GLOSS, REGOLE };
+if (typeof module !== 'undefined') module.exports = { CFG, DATI, COMBO, INSERZIONISTI, APPS, DIRITTI, EVENTI, GLOSS, AIUTI, REGOLE };
 
 </script>
 <script>
@@ -530,7 +561,17 @@ const dI=(d,lab)=>ico(ID,d,lab);
 
 let S=null,started=false;
 const app=document.getElementById('app');
-function nuovo(seed){const s=R.nuova(seed??((Date.now()%1e9)|0));s.bozza=null;s.msg=null;return s;}
+function nuovo(seed){const s=R.nuova(seed??((Date.now()%1e9)|0));s.bozza=null;s.msg=null;s.err={troppo:0,poco:0,diritto:0};return s;}
+/* ---------- aiuto che si ritira (testi in AIUTI, dati.js) ---------- */
+function errori(){if(!S.err)S.err={troppo:0,poco:0,diritto:0};return S.err;}
+function boxAiuto(tipo){const n=errori()[tipo];if(n<2)return '';const A=AIUTI[tipo];
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto${n>=3?' · secondo gradino':''} · ${esc(A.titolo)}</div><div>${esc(A.testi[n>=3?1:0])}</div><div class="muted">Compare perché questo tipo di scelta non è riuscito ${n} volte di fila. Sparisce quando ci riesci.</div></div>`;}
+/** Dopo un’installazione: ha concesso un dato che sapeva non servire? ha rifiutato un permesso che sapeva servire? */
+function contaInstallazione(st){const e=errori(),sa=x=>x.nasc?st.noto:!(x.dub&&!st.noto);
+  const troppo=st.items.some(x=>x.stato==='si'&&R.nonNec(x)&&sa(x)),poco=!st.funziona||st.items.some(x=>x.stato==='no'&&!x.nasc&&x.f>0&&sa(x));
+  S.ritirato=(!troppo&&e.troppo>=2)||(!poco&&e.poco>=2);
+  e.troppo=troppo?e.troppo+1:0;e.poco=poco?e.poco+1:0;}
+function contaDiritto(r){const e=errori();r.ritirato=r.eff>0&&e.diritto>=2;e.diritto=r.eff>0?0:e.diritto+1;}
 function salva(){try{if(!S||S.fase==='fine')localStorage.removeItem(SAVE);else if(started)localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
 function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.ordine&&d.fase!=='fine'?d:null;}catch(e){return null;}}
 
@@ -543,7 +584,7 @@ function stats(){
   el.innerHTML=`<div>Giorno<b>${GIORNI_L[S.g]}</b></div><div>Minuti<b>${S.tempo}</b></div><div>Servizio<b>${promesso()}</b></div>`;
 }
 function minuti(n,spesa=0){return `<span class="clock" aria-label="${n} minuti per la privacy">${'<i class="mn"></i>'.repeat(Math.max(0,n-spesa))}${'<i class="mn v"></i>'.repeat(Math.min(spesa,n))}</span>`}
-function settimana(){return `<div class="week" aria-label="Settimana: oggi ${GIORNI_L[S.g]}">${GIORNI.map((d,i)=>`<div class="${i<S.g?'done':i===S.g?'cur':''}">${d}</div>`).join('')}</div>`}
+function settimana(){return `<div class="week" aria-label="Settimana: oggi ${GIORNI_L[S.g]}">${GIORNI.map((d,i)=>`<div class="${i<S.g?'done':i===S.g?'cur':''}">${d}${i<S.g?'<span aria-hidden="true"> ✓</span>':i===S.g?'<span aria-hidden="true"> ▸</span>':''}</div>`).join('')}</div>`}
 
 /* ===================== intro ===================== */
 function render(){stats();salva();
@@ -636,6 +677,7 @@ function renderApp(){
     <div class="kick">${GIORNI_L[S.g]} · app ${S.g+1} di ${CFG.giorni}</div>
     <div class="apphead"><div class="ico" style="--c:${col}">${ico(IA,a.ic)}</div><div><h2>${esc(a.nome)}</h2><div><b>${esc(a.tipo)}.</b> ${esc(a.cosa)} <span class="muted">Gratis · ${a.base} punti servizio${rq.some(x=>x.f>0||x.dub)?' più le funzioni extra':''}</span></div></div></div>
     ${primo&&!tutte?`<div class="hint"><b>Come si gioca.</b> Leggi il motivo che scrive l’app accanto a ogni permesso e chiediti: <i>serve davvero a quello che voglio fare?</i> Un permesso indispensabile fa funzionare l’app; uno che non serve finisce nel tuo profilo. I regali (gemme, adesivi) sono il prezzo con cui l’app compra il dato.</div>`:''}
+    ${boxAiuto(errori().troppo>=2&&errori().troppo>=errori().poco?'troppo':'poco')}
     <div class="kick">${esc(a.nome)} ti chiede</div>
     <div style="display:grid;gap:10px" role="list">${rq.map((x,i)=>{const sc=b.sc[i];return `<div class="req ${sc===true?'dec-si':sc===false?'dec-no':''}" role="listitem">
       <div class="di">${dI(x.d)}</div><div><div><b>${DATI[x.d].n}</b> ${x.ind?`<span class="pill" style="--c:${col};color:#fff">indispensabile per l’app</span>`:''} ${x.premio?`<span class="pill" style="--c:var(--warn)">regalo: ${esc(x.pt)}</span>`:''}</div>
@@ -658,7 +700,7 @@ function renderApp(){
   const sp=app.querySelector('#spegni'),ac=app.querySelector('#accendi');
   if(sp){sp.onclick=()=>{b.spegni=true;render();app.querySelector('#spegni').focus();};ac.onclick=()=>{b.spegni=false;render();app.querySelector('#accendi').focus();};}
   const le=app.querySelector('#leggi');if(le)le.onclick=()=>{R.leggi(S);render();};
-  app.querySelector('#inst').onclick=()=>{if(!tutte)return;R.installa(S,b.sc,b.spegni);S.bozza=null;render();window.scrollTo(0,0);};
+  app.querySelector('#inst').onclick=()=>{if(!tutte)return;contaInstallazione(R.installa(S,b.sc,b.spegni));S.bozza=null;render();window.scrollTo(0,0);};
   app.querySelector('#alt').onclick=()=>{R.alternativa(S);S.bozza=null;render();window.scrollTo(0,0);};
 }
 function renderEta(a){
@@ -713,14 +755,14 @@ function righeEsito(st){
   if(st.scelta==='alt')return [[ '✓','var(--ok)',`Hai scelto ${a.alt.nome}: ${a.alt.base} punti servizio${a.alt.req.length?`, e ${a.alt.req.map(r=>DATI[r.d].n.toLowerCase()).join(', ')} solo per far funzionare l’app`:''}. Nessun dato in vendita, ma meno funzioni di ${a.nome}.`]];
   const rq=R.richieste(S,a),o=[];
   st.items.forEach(x=>{
-    if(x.nasc){if(st.noto)o.push(x.stato==='no'?['✓','var(--ok)',`Raccolta nascosta di ${DATI[x.d].n.toLowerCase()} spenta: l’avevi trovata solo leggendo l’informativa.`]:['✗','var(--bad)',`Hai lasciato accesa la raccolta nascosta di ${DATI[x.d].n.toLowerCase()}: non serve all’app ed è in vendita.`]);return;}
+    if(x.nasc){if(st.noto)o.push(x.stato==='no'?['✓','var(--ok)',`Raccolta nascosta di ${DATI[x.d].n.toLowerCase()} spenta: l’avevi trovata solo leggendo l’informativa.`]:['✗','var(--bad)',`Hai lasciato accesa la raccolta nascosta di ${DATI[x.d].n.toLowerCase()}: non serve all’app ed è in vendita. Stasera puoi chiedere la cancellazione.`]);return;}
     const r=rq[x.req],n=DATI[x.d].n;
     if(x.stato==='si'){
       if(x.ind)o.push(['✓','var(--ok)',`${n}: indispensabile, senza ${a.nome} non funziona.${st.noto&&x.v?' L’informativa però dice che è anche venduta: stasera puoi opporti.':''}`]);
       else if(x.dub&&!st.noto)o.push(['?','var(--warn)',`${n}: il motivo «${low(r.m)}» sembra buono, ma non sai se è vero. Solo l’informativa o una richiesta di accesso lo dicono.`]);
       else if(x.f>0)o.push(['✓','var(--ok)',`${n}: serve davvero, +${x.f} servizio.${st.noto&&x.v?' Ma è anche venduto: l’opposizione lo toglie dalla vendita senza perdere la funzione.':''}`]);
-      else if(x.premio)o.push(['✗','var(--bad)',`${n}: +${x.premio} per il regalo, ma il dato non serve a ${a.nome}. Il regalo è il prezzo con cui l’app compra la tua ${n.toLowerCase()}.`]);
-      else o.push(['✗','var(--bad)',`${n}: «${low(r.m)}» ${r.chiaro?'sembra un motivo, ma':'non dice a che cosa serve.'} ${r.chiaro?low(ART[x.d]):ART[x.d]} non serve a ciò che fa ${a.nome} (${low(a.cosa).replace(/\.$/,'')}). Ora è nel tuo profilo.`]);
+      else if(x.premio)o.push(['✗','var(--bad)',`${n}: +${x.premio} per il regalo, ma il dato non serve a ${a.nome}. Il regalo è il prezzo con cui l’app compra la tua ${n.toLowerCase()}. Stasera la cancellazione lo può togliere.`]);
+      else o.push(['✗','var(--bad)',`${n}: «${low(r.m)}» ${r.chiaro?'sembra un motivo, ma':'non dice a che cosa serve.'} ${r.chiaro?low(ART[x.d]):ART[x.d]} non serve a ciò che fa ${a.nome} (${low(a.cosa).replace(/\.$/,'')}). Ora è nel tuo profilo: stasera la cancellazione lo può togliere.`]);
     }else{
       if(x.ind)o.push(['✗','var(--bad)',`Senza ${n.toLowerCase()} ${a.nome} non funziona: 0 punti servizio. Un permesso indispensabile si può dare, se l’app ti serve.`]);
       else if(x.dub&&!st.noto)o.push(['·','var(--soft)',`${n}: rifiutato. Se serviva davvero hai perso 1 punto servizio; se era un pretesto l’hai protetto. Non lo sai senza informativa.`]);
@@ -737,11 +779,11 @@ function renderEsito(){
   app.innerHTML=`<div class="play"><div class="panel">${settimana()}
    <div class="kick">${GIORNI_L[S.g]} · com’è andato l’accordo</div>
    <div class="apphead"><div class="ico" style="--c:${COL[a.id]}">${ico(IA,a.ic)}</div><div><h2>${esc(nomeApp(a.id))}</h2><div class="muted">${st.scelta==='alt'?'Alternativa':'Installata'} · ${st.scelta==='alt'?st.servizio:promessoApp(st)} punti servizio</div></div></div>
-   ${msg}
+   ${msg}${S.ritirato?`<div class="hint"><b>${esc(AIUTI.ritirato)}</b></div>`:''}
    <div class="fb" style="--c:var(--acc)" role="status">${righeEsito(st).map(([m,c,t])=>`<div class="fl"><b class="m" style="color:${c}" aria-hidden="true">${m}</b><span>${esc(t)}</span></div>`).join('')}</div>
    <div class="row"><button class="b p" id="sera">Arriva la sera</button></div>
   </div><div class="side">${pannelloTempo()}${pannelloProfilo()}</div></div>`;
-  const b=app.querySelector('#sera');b.focus();b.onclick=()=>{S.msg=null;R.sera(S);S.ultimo=null;render();window.scrollTo(0,0);};
+  const b=app.querySelector('#sera');b.focus();b.onclick=()=>{S.msg=null;S.ritirato=false;R.sera(S);S.ultimo=null;render();window.scrollTo(0,0);};
 }
 function promessoApp(st){const a=R.A[st.id];if(!st.funziona)return 0;return a.base+st.items.reduce((t,x)=>t+(x.stato!=='si'||x.nasc||x.termini?0:((x.dub&&!st.noto)?1:x.f)+x.premio),0);}
 
@@ -765,7 +807,8 @@ function renderSera(){
    <div class="kick">${GIORNI_L[S.g]} sera</div><h2 style="font-size:30px">${ultimo?'Sabato sera: ultima occasione per i diritti':'La sera: i tuoi diritti'}</h2>
    ${ultimo?`<div class="event">${ico(IE,'scudo')}<div><b>Domani si tirano le somme.</b> Prima di chiudere puoi ancora chiedere l’accesso alle app che non conosci bene, opporti alla vendita o cancellare.</div></div>`:
      `<div class="event">${ico(IE,ev.k)}<div><b>Domani · ${esc(EVENTI[ev.k].t)}.</b> ${esc(domani)}</div></div>`}
-   ${u?`<div class="fb" style="--c:${u.eff?'var(--ok)':'var(--soft)'}" role="status">${esc(testoDiritto(u))}</div>`:''}
+   ${u?`<div class="fb" style="--c:${u.eff?'var(--ok)':'var(--soft)'}" role="status"><div>${esc(testoDiritto(u))}</div>${u.ritirato?`<div><b>${esc(AIUTI.ritirato)}</b></div>`:''}</div>`:''}
+   ${boxAiuto('diritto')}
    <div class="kick">Le tue app</div>
    <div style="display:grid;gap:10px">${ids.map(id=>{const st=S.app[id];const vis=st.items.filter(x=>x.stato!=='no'&&(noto(st,x)||!x.nasc));
      return `<div class="appl"><div class="row"><b style="font-family:'Baloo 2';font-size:20px;color:${COL[id]}">${esc(nomeApp(id))}</b><span class="muted">${st.scelta==='alt'?'alternativa':st.noto?'informativa letta':'informativa non letta'}</span></div>
@@ -773,14 +816,14 @@ function renderSera(){
       ${st.scelta==='app'?`<div class="rights" role="group" aria-label="Diritti verso ${esc(nomeApp(id))}">${Object.keys(DIRITTI).map(k=>`<button class="b" data-app="${id}" data-k="${k}" ${R.puoDiritto(S,id,k)?'':'disabled'} aria-label="${DIRITTI[k].n} verso ${esc(nomeApp(id))}, ${CFG.costi[k]} minuti${st.diritti.includes(k)?', già fatto':''}">${DIRITTI[k].n} · ${CFG.costi[k]} min${st.diritti.includes(k)?' ✓':''}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>
    <div class="row"><button class="b p" id="next">${ultimo?'Vai al riepilogo della settimana':'Buongiorno, '+GIORNI_L[S.g+1]}</button></div></div>
    <div class="side">${pannelloTempo()}${pannelloProfilo()}${regoleBreve()}</div></div>`;
-  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const r=R.diritto(S,b.dataset.app,b.dataset.k);if(r){S.ultimo=r;render();const f=app.querySelector('.fb');if(f)f.scrollIntoView({block:'nearest'});app.querySelector('#next').focus({preventScroll:true});}});
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const r=R.diritto(S,b.dataset.app,b.dataset.k);if(r){contaDiritto(r);S.ultimo=Object.assign({},r);render();const f=app.querySelector('.fb');if(f)f.scrollIntoView({block:'nearest'});app.querySelector('#next').focus({preventScroll:true});}});
   app.querySelector('#next').onclick=()=>{S.ultimo=null;if(ultimo){R.fine(S);}else R.mattina(S);render();window.scrollTo(0,0);};
 }
 function testoDiritto(r){
   const n=nomeApp(r.app),st=S.app[r.app];
-  if(r.k==='accesso'){const h=st.items.filter(x=>x.stato==='si'&&(R.nonNec(x)||x.v));return r.eff?`Accesso a ${n}: ecco che cosa ha di te. ${h.map(x=>DATI[x.d].n+(x.nasc?' (raccolta di nascosto)':'')+(R.nonNec(x)?' non serve':' serve')+(x.v&&!x.opp?' ed è in vendita':'')).join('; ')}. Ora puoi decidere se opporti o cancellare.`:`Accesso a ${n}: niente di nuovo, ${n} ha solo i dati che servono e non li vende. Diritto non a segno.`;}
-  if(r.k==='opposizione')return r.eff?`Opposizione: ${n} smette di vendere ${r.eff} ${r.eff===1?'dato':'dati'}. Le funzioni restano.`:`Opposizione: ${n} non vendeva niente di tuo in questo momento. Diritto non a segno.`;
-  return r.eff?`Cancellazione: ${n} cancella ${r.eff} ${r.eff===1?'dato che non serviva':'dati che non servivano'}. Le funzioni restano.`:`Cancellazione: ${n} non aveva dati che non servono. Diritto non a segno.`;
+  if(r.k==='accesso'){const h=st.items.filter(x=>x.stato==='si'&&(R.nonNec(x)||x.v));return r.eff?`Accesso a ${n}: ecco che cosa ha di te. ${h.map(x=>DATI[x.d].n+(x.nasc?' (raccolta di nascosto)':'')+(R.nonNec(x)?' non serve':' serve')+(x.v&&!x.opp?' ed è in vendita':'')).join('; ')}. Ora puoi decidere se opporti o cancellare.`:`Accesso a ${n}: niente di nuovo, ${n} ha solo i dati che servono e non li vende. Diritto non a segno: l’accesso serve con le app di cui non hai letto l’informativa.`;}
+  if(r.k==='opposizione')return r.eff?`Opposizione: ${n} smette di vendere ${r.eff} ${r.eff===1?'dato':'dati'}. Le funzioni restano.`:`Opposizione: ${n} non vendeva niente di tuo in questo momento. Diritto non a segno: l’opposizione serve dove un dato è «venduto».`;
+  return r.eff?`Cancellazione: ${n} cancella ${r.eff} ${r.eff===1?'dato che non serviva':'dati che non servivano'}. Le funzioni restano.`:`Cancellazione: ${n} non aveva dati che non servono. Diritto non a segno: la cancellazione serve dove un dato «non serve».`;
 }
 
 /* ===================== fine ===================== */
@@ -815,13 +858,13 @@ function grafico(){
 }
 function renderFine(){
   const e=R.esito(S);
-  const ob=[[e.ob[0][0],`Servizio: ${e.servizio} punti (obiettivo ${CFG.stelle.servizio}).${e.servizio<promessoTot()?` Le app ne avevano promessi ${promessoTot()}: qualche funzione era solo un pretesto.`:''}`],
-   [e.ob[1][0],`Dati non necessari finiti alle app o usciti: ${e.persi.length} (al massimo ${CFG.stelle.nonNecMax}). Protetti: ${e.protetti.length}.`],
-   [e.ob[2][0],`Diritti a segno: ${e.diritti.length} (ne servivano ${CFG.stelle.dirittiMin})${S.eta==='falsa'?'; ma hai dichiarato un’età falsa':''}.`]];
+  const ob=[[e.ob[0][0],`<b>Avere i servizi che volevi:</b> ${e.servizio} punti servizio (obiettivo ${CFG.stelle.servizio}).${e.servizio<promessoTot()?` Le app ne avevano promessi ${promessoTot()}: qualche funzione era solo un pretesto.`:''}`],
+   [e.ob[1][0],`<b>Dare solo i dati che servono:</b> dati non necessari finiti alle app o usciti ${e.persi.length} (al massimo ${CFG.stelle.nonNecMax}). Protetti: ${e.protetti.length}.`],
+   [e.ob[2][0],`<b>Usare i diritti del GDPR dove servono, con l’età vera:</b> diritti a segno ${e.diritti.length} (ne servivano ${CFG.stelle.dirittiMin})${S.eta==='falsa'?'; ma hai dichiarato un’età falsa':''}.`]];
   const st=e.stelle;
   app.innerHTML=`<div class="panel"><div class="kick">Domenica · il conto della settimana</div><h2 style="font-size:34px">Il mercato dei tuoi dati</h2>
    <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">${o[0]?'★':'☆'}</b><span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Servizio e dati persi, giorno per giorno</div>${grafico()}
      ${pannelloProfilo(true)}
      <div class="muted">Valore del tuo profilo per gli inserzionisti: ${e.valore} punti. Punti servizio, minuti e valori sono un modello per confrontare le scelte, non misure reali.</div></div>

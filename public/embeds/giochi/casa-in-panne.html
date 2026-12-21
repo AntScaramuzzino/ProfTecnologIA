@@ -85,6 +85,8 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .lettura{border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:2px solid var(--c)}
 .log{display:grid;gap:6px;font-size:14px;max-height:330px;overflow:auto}
 .log div{border-left:5px solid var(--c);padding:3px 8px;background:color-mix(in srgb,var(--c) 6%,var(--card));border-radius:0 8px 8px 0}
+.aiuto{border:2px solid var(--sun);border-left-width:8px;border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--sun) 12%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 .fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:8px}
 .dich{display:grid;gap:6px}
@@ -137,6 +139,7 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .gloss{grid-template-columns:repeat(3,minmax(0,1fr))}
  .gloss .panel{padding:10px;gap:6px;break-inside:avoid}
 }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -559,6 +562,36 @@ const CASI = [
    }}
 ];
 
+/* Aiuto che si ritira (controllo di qualità, dicembre 2026). Nella partita da soli, dopo 2 errori dello stesso tipo
+   compare il riquadro «Aiuto» con il primo testo; dal terzo errore di fila il secondo, più esplicito.
+   Quando lo studente riesce in quel tipo di decisione il riquadro sparisce e il contatore torna a zero.
+   {imp} = l'impianto dove sta il prossimo passo utile della chiamata (calcolato dal modello). Gli aiuti non cambiano i numeri. */
+const AIUTI = {
+  sbagliata: {
+    titolo: 'Scegliere la causa giusta',
+    testi: [
+      'La causa che dichiari deve spiegare ogni riga del taccuino. Attenzione: un sintomo può venire da un impianto diverso da quello che sembra, come l\u2019acqua nella presa o la caldaia senza corrente.',
+      'Per ogni causa possibile chiediti: «Se fosse questa, che cosa vedrei al sopralluogo?». Guarda il punto che dà risposte diverse. In questa chiamata il prossimo passo utile è nell\u2019{imp}.'
+    ]},
+  indovinata: {
+    titolo: 'Dimostrare la causa',
+    testi: [
+      'Un tecnico dichiara solo quando i sopralluoghi hanno escluso tutte le altre spiegazioni. Se ne resta più di una, serve un altro sopralluogo.',
+      'Prima di dichiarare conta le cause ancora possibili. Il quadro, il manometro della caldaia, la valvola generale e i contatori ne escludono molte con un solo sguardo. In questa chiamata il prossimo passo utile è nell\u2019{imp}.'
+    ]},
+  intervento: {
+    titolo: 'Scegliere l\u2019intervento',
+    testi: [
+      'Fai tre domande a ogni intervento: risolve proprio la causa trovata? È sicuro? Fa risparmiare energia o acqua?',
+      'Scarta prima ciò che è pericoloso (escludere il salvavita, un magnetotermico più grande, tappare le prese d\u2019aria) e ciò che aggiunge una spesa senza togliere la causa. Resta l\u2019intervento che agisce sulla causa trovata.'
+    ]},
+  prova: {
+    sbagliata: 'Prova così: prima di dichiarare, controlla che la causa scelta spieghi ogni riga del taccuino.',
+    indovinata: 'Prova così: fai un sopralluogo nel punto che separa le cause rimaste, poi dichiara.'
+  },
+  ritirato: 'Ci sei riuscito: il riquadro Aiuto si ritira.'
+};
+
 </script>
 <script>
 /* PROTOTYPE - NOT FOR PRODUCTION
@@ -722,7 +755,15 @@ function piantaSvg(o={}){
 function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function nuovo(seed){seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
-  return {seed,v:CASI.map(c=>Math.floor(r()*c.ip.length)),n:0,fase:'intro',storia:[]};}
+  return {seed,v:CASI.map(c=>Math.floor(r()*c.ip.length)),n:0,fase:'intro',storia:[],err:{sbagliata:0,indovinata:0,intervento:0}};}
+/* ---------- aiuto che si ritira ---------- */
+function errori(){if(!S.err)S.err={sbagliata:0,indovinata:0,intervento:0};return S.err;}
+/** Impianto del prossimo passo utile: il punto che divide meglio le cause rimaste, o la causa rimasta. */
+function impProssimo(){const c=caso(),P=prep(),rest=M.restanti(c,P.H,S.fatti||[]);
+  const q=rest.length>1?P.mis[M.migliore(rest,P.resp,P.mis.length)]:P.H[rest[0]].p;return IMPIANTI[PT[q].imp].n.toLowerCase();}
+function boxAiuto(tipo){const n=errori()[tipo];if(n<2)return '';const A=AIUTI[tipo],t=A.testi[n>=3?1:0].replace('{imp}',impProssimo());
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto${n>=3?' · secondo gradino':''} · ${esc(A.titolo)}</div><div>${esc(t)}</div><div class="muted">Compare perché questo tipo di decisione non è riuscito ${n} volte di fila. Sparisce quando ci riesci.</div></div>`;}
+function aiutoDiagnosi(){const e=errori();return boxAiuto(e.sbagliata>=2&&e.sbagliata>=e.indovinata?'sbagliata':'indovinata');}
 function iniziaCaso(){Object.assign(S,{fase:'caso',vista:S.n===0?'el':S.vista||'el',sel:null,fatti:[],conf:null,ris:null});}
 let S=nuovo(),started=false,PREP=null;
 const app=document.getElementById('app');
@@ -736,7 +777,8 @@ function stats(){const el=document.getElementById('stats');
   const ok=S.storia.filter(x=>x.giusto&&x.intOk).length;
   el.innerHTML=`<div>Chiamata<b>${Math.min(S.n+1,CASI.length)} / ${CASI.length}</b></div>${S.fase==='caso'?`<div>Sopralluoghi<b>${S.fatti.length} / ${CFG.sopralluoghiMax}</b></div>`:''}<div>Sistemate<b>${ok}</b></div>`;}
 function tks(n,v){return '<span aria-hidden="true">'+'<i class="tk"></i>'.repeat(n)+'<i class="tk vuoto"></i>'.repeat(v)+'</span>';}
-function barraCasi(){return `<div class="casi" aria-label="Chiamate">${CASI.map((c,i)=>{const s=S.storia[i];return `<div class="${i===S.n&&S.fase!=='fine'?'cur':s?(s.giusto&&s.intOk?'ok':'ko'):''}">${i+1}</div>`}).join('')}</div>`;}
+function barraCasi(){return `<div class="casi" role="list" aria-label="Chiamate">${CASI.map((c,i)=>{const s=S.storia[i];const st=i===S.n&&S.fase!=='fine'?'cur':s?(s.giusto&&s.intOk?'ok':'ko'):'';const sim={cur:'▸',ok:'✓',ko:'✗'}[st]||'';
+  const lab={cur:'in corso',ok:'sistemata',ko:'non sistemata'}[st]||'da fare';return `<div role="listitem" class="${st}" title="Chiamata ${i+1}: ${lab}" aria-label="Chiamata ${i+1}: ${lab}">${i+1}${sim?'<span aria-hidden="true"> '+sim+'</span>':''}</div>`}).join('')}</div>`;}
 
 function render(){stats();salva();
   if(!started||S.fase==='intro')return renderIntro();
@@ -828,7 +870,7 @@ function renderCaso(){
   }
   app.innerHTML=`<div class="play"><div class="panel">${barraCasi()}
     <div class="caso">${IC[c.ic]}<div><div class="kick">Chiamata ${S.n+1} di ${CASI.length}</div><h2>${esc(c.t)}</h2><div class="cliente">${esc(c.d)}</div></div></div>
-    ${suggerimento()}${tabs}<div class="pianta" id="vista">${piantaSvg({imp,sel:S.sel,visti,interattivo:true})}</div>${chips}
+    ${suggerimento()}${aiutoDiagnosi()}${tabs}<div class="pianta" id="vista">${piantaSvg({imp,sel:S.sel,visti,interattivo:true})}</div>${chips}
   </div><div class="side">
    <div class="panel"><div class="kick">Sopralluogo</div>${box}
     <div style="font-weight:800;font-size:14px">Sopralluoghi rimasti: ${tks(rest,S.fatti.length)} ${rest}</div>
@@ -869,6 +911,9 @@ function dichiara(d){
   S.ris={d,giusto,dimostrato:giusto&&rest.length===1,sop:S.fatti.length,min:P.min,
     altri:rest.filter(i=>i!==P.vera).map(i=>nomeCausa(P.H[i])),perche:giusto?'':percheNo(c,d,S.fatti),
     ord:shuffle([0,1,2],r),scelta:null};
+  const e=errori(),dim=S.ris.dimostrato;S.ris.ritirato=(giusto&&e.sbagliata>=2)||(dim&&e.indovinata>=2);
+  if(giusto)e.sbagliata=0;else e.sbagliata++;
+  if(dim)e.indovinata=0;else if(giusto)e.indovinata++;
   S.fase='esito';S.conf=null;render();window.scrollTo(0,0);
 }
 const TIPOINT={ok:['Risolve e fa risparmiare','var(--ok)'],spreco:['Spreco','var(--warn)'],inutile:['Non risolve','var(--warn)'],pericolo:['Pericoloso','var(--bad)']};
@@ -883,22 +928,25 @@ function renderEsito(){
    <div class="fb" style="--c:${col}" role="status">
     <div>Hai dichiarato: <b>${esc(nomeCausa(R.d))}</b>.${R.giusto?'':` La causa vera: <b>${esc(nomeCausa(h))}</b>.`}</div>
     ${R.giusto?(R.dimostrato?'<div><b>Causa dimostrata:</b> i sopralluoghi escludevano tutte le altre spiegazioni.</div>'
-      :`<div><b>Giusta, ma tirata a indovinare:</b> con quello che avevi visto erano ancora possibili anche: ${esc(R.altri.join('; '))}.</div>`)
-      :`<div>${esc(R.perche)}</div>`}
+      :`<div><b>Giusta, ma tirata a indovinare:</b> con quello che avevi visto erano ancora possibili anche: ${esc(R.altri.join('; '))}.</div><div>${esc(AIUTI.prova.indovinata)}</div>`)
+      :`<div>${esc(R.perche)}</div><div>${esc(AIUTI.prova.sbagliata)}</div>`}
+    ${R.ritirato?`<div><b>${esc(AIUTI.ritirato)}</b></div>`:''}
     <div class="muted">${sopTxt}</div></div>
-   <div class="kick">Che cosa consigli alla famiglia?</div>
+   <div class="kick">Che cosa consigli alla famiglia?</div>${R.scelta===null?boxAiuto('intervento'):''}
    <div class="opts" role="group" aria-label="Scegli l’intervento">${R.ord.map(i=>{const fatto=R.scelta!==null,x=ints[i];const cls=fatto?(x.k==='ok'?' giusta':i===R.scelta?' sbagliata':''):'';
      return `<button class="opt${cls}" data-s="${i}" ${fatto?'aria-disabled="true"':''}>${fatto?`<span class="tag" style="--c:${TIPOINT[x.k][1]}">${TIPOINT[x.k][0]}</span>`:''}${esc(x.t)}</button>`}).join('')}</div>
    ${sc?`<div class="fb" style="--c:${TIPOINT[sc.k][1]}" role="status"><div><b>${sc.k==='ok'?'Ottimo consiglio.':sc.k==='pericolo'?'Attenzione: è pericoloso.':'Non è la scelta migliore.'}</b> ${esc(sc.p)}</div>
+     ${R.intRitirato?`<div><b>${esc(AIUTI.ritirato)}</b></div>`:''}
      ${sc.k!=='ok'?`<div><b>Meglio:</b> ${esc(ints.find(x=>x.k==='ok').t)} ${esc(ints.find(x=>x.k==='ok').p)}</div>`:''}
      <div class="row"><button class="b p" id="next">${S.n+1<CASI.length?'Chiamata successiva':'Chiudi la giornata'}</button></div></div>`:''}
   </div><div class="side">
    <div class="panel"><div class="kick">Dove stava il problema</div><div class="pianta">${piantaSvg({imp:PT[h.p].imp,guasto:h.p,visti:S.fatti.map(x=>x.q)})}</div>
     <div style="--c:${colImp(PT[h.p].imp)}"><span class="tag">${IMPIANTI[PT[h.p].imp].chi}</span><b>${numero(h.p)}. ${esc(PT[h.p].n)}</b></div></div>
    <div class="panel"><div class="kick">Il taccuino della ditta</div>${S.fatti.length?`<div class="log">${S.fatti.map(x=>`<div style="--c:${colImp(PT[x.q].imp)}"><b>${esc(PT[x.q].n)}.</b> ${esc(x.r)}</div>`).join('')}</div>`:'<div class="muted">Nessun sopralluogo.</div>'}</div></div></div>`;
-  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(R.scelta!==null)return;R.scelta=+b.dataset.s;render();rifocus('#next');});
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(R.scelta!==null)return;R.scelta=+b.dataset.s;contaIntervento(R,ints[R.scelta].k==='ok');render();rifocus('#next');});
   const nx=app.querySelector('#next');if(nx)nx.onclick=avanti;
 }
+function contaIntervento(R,ok){const e=errori();R.intRitirato=ok&&e.intervento>=2;e.intervento=ok?0:e.intervento+1;}
 function avanti(){
   const R=S.ris,G=GUASTI[h0().f];
   S.storia.push({n:S.n,v:S.v[S.n],d:R.d,giusto:R.giusto,dimostrato:R.dimostrato,sop:R.sop,min:R.min,intOk:G.int[R.scelta].k==='ok',intK:G.int[R.scelta].k,scelta:R.scelta,altri:R.altri,perche:R.perche,fatti:S.fatti});
@@ -924,10 +972,11 @@ function grafico(){
   st.forEach((x,i)=>{const col=!x.giusto?'var(--bad)':x.dimostrato?'var(--ok)':'var(--warn)';
     s+=`<rect x="${X(i)-bw/2}" y="${Y(x.sop)}" width="${bw}" height="${Math.max(2,Y(0)-Y(x.sop))}" fill="${col}" rx="3"/>
       <line x1="${X(i)-bw/2-5}" x2="${X(i)+bw/2+5}" y1="${Y(x.min)}" y2="${Y(x.min)}" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 3"/>
+      <text x="${X(i)}" y="${Y(x.sop)-5}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${!x.giusto?'✗':x.dimostrato?'✓':'?'}</text>
       <text x="${X(i)}" y="${Hg-12}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--soft)">${i+1}</text>`;});
-  const desc=st.map((x,i)=>`chiamata ${i+1}: ${x.sop} sopralluoghi, minimo ${x.min}`).join('; ');
+  const desc=st.map((x,i)=>`chiamata ${i+1}: ${x.sop} sopralluoghi, minimo ${x.min}, ${!x.giusto?'sbagliata':x.dimostrato?'dimostrata':'indovinata'}`).join('; ');
   return `<svg viewBox="0 0 ${Wg} ${Hg}" role="img" aria-label="Sopralluoghi per chiamata, con il minimo tratteggiato: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${s}</svg>
-  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">■ dimostrata</span><span style="color:var(--warn)">■ indovinata</span><span style="color:var(--bad)">■ sbagliata</span><span>- - minimo</span></div>`;
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">■ ✓ dimostrata</span><span style="color:var(--warn)">■ ? indovinata</span><span style="color:var(--bad)">■ ✗ sbagliata</span><span>- - minimo</span></div>`;
 }
 function peso(x){if(!x.giusto)return 4;if(x.intK==='pericolo')return 3.5;if(!x.dimostrato)return 3;if(!x.intOk)return 2;if(x.sop>x.min+CFG.stelle.margine)return 1+(x.sop-x.min)/10;return 0;}
 function decisive(st){return st.map(x=>({x,p:peso(x)})).filter(o=>o.p>0).sort((a,b)=>b.p-a.p||a.x.n-b.x.n).slice(0,2).map(o=>o.x);}
@@ -947,7 +996,7 @@ function renderFine(){
   const st=S.storia,{ob,stelle}=valuta(st),dec=decisive(st);
   app.innerHTML=`<div class="panel"><div class="kick">Fine giornata · la ditta torna in sede</div><h2 style="font-size:34px">Le tue otto chiamate</h2>
    <div class="stars" aria-label="${stelle} stelle su 3">${'★'.repeat(stelle)}<i>${'★'.repeat(3-stelle)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'stella presa':'stella non presa'}">${o[0]?'★':'☆'}</b><span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Sopralluoghi chiamata per chiamata</div>${grafico()}
      <div class="muted">La linea tratteggiata è il minimo di sopralluoghi che garantisce di trovare la causa, qualunque essa sia.</div></div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
@@ -1030,7 +1079,7 @@ addEventListener('hashchange',route);
 buildPrint();buildGloss();route();render();
 if(location.search.includes('stampa'))document.body.classList.add('stampa');
 window.__CP={S:()=>S,setS:x=>{S=x;started=true;render();},render,prep,h0,caso,start:(seed)=>{S=nuovo(seed);started=true;iniziaCaso();render();},
-  guarda:q=>guarda(q),dichiara:d=>dichiara(d),intervento:i=>{S.ris.scelta=i;render();},avanti};
+  guarda:q=>guarda(q),dichiara:d=>dichiara(d),intervento:i=>{S.ris.scelta=i;contaIntervento(S.ris,GUASTI[h0().f].int[i].k==='ok');render();},avanti};
 }
 </script>
 </body>

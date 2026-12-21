@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Borsa dell'energia (MC-ENE-3-02) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Borsa dell'energia</title>
+<meta name="claude:search" content="Gioco didattico sulle fonti energetiche non rinnovabili per la classe terza della scuola media (MC-ENE-3-02). Gestisci per dieci anni l'energia di un paese inventato: compri carbone, petrolio, gas e uranio a pronti o con contratti, li trasformi in elettricità nelle centrali con il loro rendimento, paghi le quote di CO2, affronti crisi annunciate e prepari la transizione. Versione da soli e plance da stampare (squadre-paese e docente-mercato).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f2ec,#14110e);--ink:light-dark(#231c16,#f1e9df);--soft:light-dark(#6b5d50,#b8aa9a);
+--band:light-dark(#2b2420,#1d1815);--bandink:#fff;--card:light-dark(#fff,#211b17);--line:light-dark(#e4d9cc,#43382f);
+--acc:light-dark(#c2410c,#ff9a5c);--accink:light-dark(#fff,#1c0d02);--sun:#ffc23d;--ok:light-dark(#15803d,#5fd38d);--bad:light-dark(#c0263a,#ff8597);
+--warn:light-dark(#a35400,#ffb86b);--co2:light-dark(#57534e,#c9c2ba);--sky:light-dark(#fde9d2,#2a2019);--blue:light-dark(#1d6fb8,#7cc0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(255,154,92,.38),transparent 45%),repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.035) 46px 47px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.stats b.neg{color:#ff9aa8}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.82}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b.s{min-height:40px;padding:4px 12px;font-size:14.5px}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.play{grid-template-columns:minmax(0,1fr)}}
+.years{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.years div{border-radius:8px;padding:3px 0;text-align:center;font-weight:800;font-size:12px;background:var(--line);color:var(--soft)}
+.years div.done{background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink)}
+.years div.cur{background:var(--acc);color:var(--accink)}
+.years div.bo{box-shadow:inset 0 -4px 0 var(--bad)}
+.news{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:2px solid var(--c)}
+.news.prev{border-style:dashed;background:var(--card)}
+.news svg{width:44px;height:44px;color:var(--c)}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.hint ol{margin:4px 0 0;padding-left:20px}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.fuels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.fuels{grid-template-columns:minmax(0,1fr)}}
+.fuel{border:2px solid var(--line);border-top:8px solid var(--c);border-radius:16px;padding:12px;display:grid;gap:7px;align-content:start;background:var(--card)}
+.fuel.on{border-color:var(--c)}
+.fuel .fh{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center}
+.fuel .fh .ic{width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center}
+.fuel .fh .ic svg{width:30px;height:30px}
+.fuel h3{font-size:22px}
+.fuel .conv{font-size:14px;background:color-mix(in srgb,var(--c) 9%,var(--card));border-radius:10px;padding:5px 8px}
+.kv{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px}
+.kv b{font-size:15px}
+.up{color:var(--bad);font-weight:800}.down{color:var(--ok);font-weight:800}
+.res{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:6px;align-items:center;font-size:13px;color:var(--soft)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--c);border-radius:99px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.step .lab{font-weight:800;font-size:14.5px;line-height:1.25}
+.step .lab small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.stp{display:inline-grid;grid-template-columns:44px 40px 44px;align-items:center;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.stp button{font:inherit;font-weight:800;font-size:22px;height:42px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.stp button:disabled{opacity:.3;cursor:default}
+.stp output{text-align:center;font-family:"Baloo 2";font-size:22px;font-weight:800}
+.src{font-size:13.5px;color:var(--soft)}
+.contr{border:1.5px solid var(--c);border-radius:12px;padding:7px 10px;font-size:14px;display:grid;gap:4px;background:color-mix(in srgb,var(--c) 6%,var(--card))}
+.offer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.offer button{font:inherit;text-align:left;border:2px solid var(--c);border-radius:12px;background:var(--card);color:var(--ink);padding:8px;cursor:pointer;display:grid;gap:2px;min-height:44px}
+.offer button b{font-family:"Baloo 2";font-size:18px}
+.projs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.projs{grid-template-columns:minmax(0,1fr)}}
+.proj{font:inherit;text-align:left;border:2px solid var(--ok);border-radius:14px;padding:10px;background:var(--card);color:var(--ink);cursor:pointer;display:grid;gap:3px;min-height:44px}
+.proj[aria-pressed=true]{background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.proj:disabled{opacity:.5;cursor:default}
+.proj b{font-family:"Baloo 2";font-size:18px}
+.side{display:grid;gap:14px}
+.mini{display:none}
+@media(max-width:940px){.mini{display:grid;gap:4px;position:sticky;bottom:0;z-index:5;margin:0 -16px -16px;padding:8px 16px 10px;background:var(--card);border-top:2px solid var(--line);border-radius:0 0 20px 20px;font-size:14px;font-weight:800}}
+.ebar{position:relative;height:30px;border-radius:10px;background:var(--line);display:flex;overflow:visible}
+.ebar i{display:block;height:100%}
+.ebar i:first-child{border-radius:10px 0 0 10px}
+.ebar .goal{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--ink);border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:800}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block;background:var(--c)}
+.big{font-family:"Baloo 2";font-size:22px;font-weight:800;line-height:1.1}
+.okc{color:var(--ok)}.badc{color:var(--bad)}.warnc{color:var(--warn)}
+table.conto{width:100%;border-collapse:collapse;font-size:14.5px}
+table.conto td{padding:3px 2px;border-bottom:1px solid var(--line)}
+table.conto td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+table.conto tr.tot td{border-bottom:0;font-size:16px}
+details.rules summary,details.chain summary{cursor:pointer;font-weight:800;font-family:"Baloo 2";font-size:20px}
+details.rules ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.chainsvg svg{width:100%;height:auto;display:block}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card));display:grid;gap:4px}
+.fb .w{font-weight:800}
+.fb .tr{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px}
+@media(max-width:480px){.fb .tr{grid-template-columns:minmax(0,1fr)}}
+.fb .tr span:first-child{font-weight:800;color:var(--soft);font-size:14px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.decis{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0;display:grid;gap:4px}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pcards.q{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pcards.d{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pc{border:2px solid var(--c,#c2410c);border-radius:14px;padding:10px;display:grid;gap:5px;align-content:start;break-inside:avoid;background:#fff;color:#231c16;font-size:12.5px;line-height:1.32}
+.pc h3{font-size:18px;display:flex;gap:8px;align-items:center}.pc h3 svg{width:28px;height:28px;flex:none}
+.pc .tag{font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#6b5d50}
+.tok{border:2px solid var(--c);border-radius:50%;aspect-ratio:1;display:grid;place-items:center;align-content:center;text-align:center;background:#fff;color:#231c16;break-inside:avoid;font-size:11px;font-weight:800;line-height:1.1}
+.tok svg{width:28px;height:28px;color:var(--c)}
+.ptab{width:100%;border-collapse:collapse;font-size:12px;background:#fff;color:#231c16}
+.ptab td,.ptab th{border:1px solid #c9b9a6;padding:4px 5px;text-align:left;vertical-align:top}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.ebar i{transition:width .35s}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;color:#231c16;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#e4d9cc;background:#fff;color:#231c16}
+ .prose{max-width:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Borsa <span>dell'energia</span></h1>
+    <div class="sub">MC-ENE-3-02 · Fonti energetiche non rinnovabili · dieci anni di luce, carburanti e CO2</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Plance e carte da stampare</a>
+    <a href="#parole" id="t-parole">Le parole dell'energia</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+<section id="classe" hidden><div class="prose" id="regoleClasse"></div></section>
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Plance e carte da stampare</h2><p>Plancia del paese, listino del mercato anno per anno, carte evento, moduli di contratto, gettoni carico, la catena «dalla miniera alla presa» e la tabella di arbitraggio. Il PDF si genera da <code>index.html?stampa</code>.</p></div>
+  <div id="printcards"></div>
+</section>
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole dell'energia</h2></div>
+  <h2 class="print-only pbreak">Le parole dell'energia</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Borsa dell'energia · dati e regole del gioco (MC-ENE-3-02 · Fonti energetiche non rinnovabili).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto anche da bilanciamento.js:
+   numeri, combustibili, eventi e testi si cambiano qui. In fondo (REGOLE) le funzioni pure della partita.
+   Il paese (Valdora), i fornitori e le cifre in crediti sono inventati: è un MODELLO A PUNTEGGIO.
+   I rendimenti delle centrali (35 %, 40 %, 55 %, 33 %) e l'ordine delle emissioni (carbone > petrolio > gas,
+   nucleare quasi zero in esercizio) sono indicativi e coerenti con la scheda della MC. */
+const CFG = {
+  anni: 10,
+  annoInizio: 2027,
+  cassa0: 20,              // crediti in cassa all'inizio
+  entrate: 145,            // bollette pagate ogni anno da famiglie e imprese (crediti)
+  crescitaEntrate: 3,      // le bollette crescono di 3 crediti all'anno
+  fabbisogno: [100, 102, 104, 106, 108, 110, 112, 114, 116, 118], // unità di elettricità chieste ogni anno
+  co2: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4],      // prezzo di una quota di CO2 (crediti), anno per anno
+  rialzoRiserve: 1.0,      // quanto sale il prezzo quando il giacimento del fornitore si svuota: p = p0 × (1 + k × (1 − riserva))
+  rumore: 0.06,            // oscillazione casuale dei prezzi (± 6 %)
+  depositoMax: 4,          // carichi che si possono tenere in deposito per ogni combustibile (uranio: 2)
+  rivendita: 0.5,
+  danniBlackout: 3,       // crediti per ogni unità di elettricità mancata (fabbriche ferme, ospedali con i generatori)          // i carichi in più che non entrano nel deposito si rivendono a metà del prezzo a pronti
+  contratto: { breve: { anni: 3, f: 1.05 }, lungo: { anni: 6, f: 0.92 } },
+  progetti: {
+    eff:  { n: 'Efficienza', costo: 15, max: 3, dopo: 1, meno: 4, t: 'Lampade a LED, motori efficienti, edifici pubblici isolati' },
+    rinn: { n: 'Parco eolico e solare', costo: 40, max: 3, dopo: 2, piu: 10, t: 'Pale eoliche e pannelli: niente combustibile, niente CO2' }
+  },
+  nazionale: { carichi: 2, prezzo: 5 }, // gas del giacimento scoperto in Valdora (dall'anno della scoperta)
+  stelle: {
+    blackoutMax: 0,        // anni con blackout: nessuno
+    cassaMin: 0,           // cassa finale: almeno 0 (nessun debito)
+    co2Media: 26,          // emissioni medie degli ultimi 3 anni: al massimo 26 quote all'anno
+    co2Partenza: 37,       // emissioni tipiche del primo anno (1 carico di carbone, 5 di gas, il nucleare e la raffineria): solo per il confronto
+    anniMedia: 3
+  }
+};
+
+// I combustibili. calore = energia contenuta in un carico (unità di calore); el = elettricità prodotta da un carico
+// nella centrale (rendimento = el / calore); co2 = quote di CO2 per carico bruciato; cap = carichi massimi
+// che la centrale può bruciare in un anno; p0 = prezzo a pronti iniziale; cala = quanto si svuota ogni anno
+// il giacimento del fornitore; spot = carichi che si trovano al massimo a pronti in un anno.
+const FUEL = {
+  carbone: { n: 'Carbone', col: '#5b4636', calore: 20, el: 7, co2: 7, cap: 5, p0: 6, cala: 0.03, spot: 8,
+    centrale: 'Centrale termoelettrica a carbone', fornitore: 'Miniere dei Monti Neri', da: 'miniere a cielo aperto e in galleria',
+    origine: 'Resti di foreste di milioni di anni fa, schiacciati sotto terra e trasformati dal calore e dalla pressione.',
+    filiera: ['Estrazione in miniera', 'Trasporto in nave e treno', 'Macinazione', 'Combustione in caldaia'] },
+  petrolio: { n: 'Petrolio', col: '#b8860b', calore: 20, el: 8, co2: 5, cap: 3, p0: 12, cala: 0.07, spot: 7, raff: 2,
+    centrale: 'Centrale termoelettrica a olio combustibile', fornitore: 'Pozzi del Golfo di Sabbia', da: 'pozzi a terra e piattaforme in mare',
+    origine: 'Resti di plancton e piccoli organismi marini sepolti nei fondali, trasformati in milioni di anni.',
+    filiera: ['Trivellazione del pozzo', 'Oleodotto e petroliera', 'Raffinazione (distillazione)', 'Combustione in caldaia'] },
+  gas: { n: 'Gas naturale', col: '#2f7fc1', calore: 20, el: 11, co2: 4, cap: 5, p0: 10, cala: 0.06, spot: 6,
+    centrale: 'Centrale a gas a ciclo combinato', fornitore: 'Gasdotto della Steppa Blu', da: 'giacimenti sotto terra, spesso sopra il petrolio',
+    origine: 'Si forma come il petrolio, dai resti di organismi marini; è soprattutto metano.',
+    filiera: ['Estrazione dal giacimento', 'Gasdotto o nave metaniera', 'Pulizia e compressione', 'Turbina a gas + recupero del calore'] },
+  uranio: { n: 'Uranio', col: '#3f8f4f', calore: 60, el: 20, co2: 0, cap: 2, p0: 7, cala: 0.02, spot: 2, scorie: 3, dep: 2, solo: [0, 2],
+    centrale: 'Centrale nucleare a fissione', fornitore: 'Miniera di Pietralba', da: 'miniere di minerale di uranio',
+    origine: 'Un metallo presente nelle rocce fin dalla formazione della Terra: non è fossile, ma le riserve sono finite.',
+    filiera: ['Estrazione del minerale', 'Arricchimento', 'Barre di combustibile', 'Fissione nel reattore'] }
+};
+const ORDINE = ['carbone', 'petrolio', 'gas', 'uranio'];
+
+// Gli eventi: uno all'anno dall'anno 2, annunciati un anno prima («Previsioni»). Ognuno capita una volta.
+// Effetti letti da REGOLE: mult (prezzo a pronti), spot (carichi massimi a pronti), consegna (frazione del contratto),
+// cap (carichi massimi in centrale), domanda (+unità), co2 (moltiplica il prezzo della CO2 da quell'anno in poi), nazionale.
+const EVENTI = {
+  crisiGas:  { t: 'Crisi del gas', ic: 'crisi', fuel: 'gas', mult: 2.2, spot: 0, consegna: 0.5, anche: { carbone: 1.6, petrolio: 1.6 },
+    d: 'Il gasdotto della Steppa Blu è chiuso per una crisi politica: a pronti non si trova gas, i contratti consegnano solo metà dei carichi. Tutti cercano carbone e petrolio al posto del gas: costano il 60 % in più.',
+    prev: 'Tensioni lungo il gasdotto della Steppa Blu: l’anno prossimo il gas a pronti sparirà, i contratti consegneranno metà e carbone e petrolio rincareranno.' },
+  petrolio:  { t: 'Petrolio alle stelle', ic: 'barile', fuel: 'petrolio', mult: 2.5,
+    d: 'Una guerra nel Golfo di Sabbia fa salire il petrolio a pronti di due volte e mezzo. Anche la raffineria, che fa i carburanti, paga di più.',
+    prev: 'Guerra in vista nel Golfo di Sabbia: l’anno prossimo il petrolio a pronti costerà due volte e mezzo.' },
+  ispezione: { t: 'Ispezione nucleare', ic: 'atomo', fuel: 'uranio', cap: 0,
+    d: 'Controllo di sicurezza di dieci anni: la centrale nucleare resta ferma tutto l’anno. Le sue 40 unità vanno trovate altrove.',
+    prev: 'L’anno prossimo la centrale nucleare si ferma per l’ispezione di sicurezza: mancheranno 40 unità di elettricità.' },
+  inverno:   { t: 'Inverno freddissimo', ic: 'neve', domanda: 12,
+    d: 'Un inverno lunghissimo: riscaldamento elettrico e pompe di calore chiedono 12 unità in più.',
+    prev: 'I meteorologi annunciano un inverno freddissimo: l’anno prossimo servono 12 unità in più.' },
+  smog:      { t: 'Allarme smog', ic: 'smog', fuel: 'carbone', cap: 2,
+    d: 'Polveri sottili e ossidi di zolfo oltre i limiti in città: la centrale a carbone può bruciare al massimo 2 carichi.',
+    prev: 'L’aria della città è sempre più inquinata: l’anno prossimo la centrale a carbone sarà limitata a 2 carichi.' },
+  giacimento:{ t: 'Giacimento scoperto', ic: 'trivella', fuel: 'gas', mult: 0.85, nazionale: true,
+    d: 'Nel mare di Valdora si estrae gas: da quest’anno 2 carichi all’anno a 5 crediti, che arrivano anche in caso di crisi. Il gas a pronti cala un po’.',
+    prev: 'Le trivellazioni di prova nel mare di Valdora sono promettenti: l’anno prossimo potrebbe arrivare gas nazionale.' },
+  co2:       { t: 'Nuova regola sulla CO2', ic: 'co2', co2: 1.5,
+    d: 'Una nuova regola europea riduce le quote in circolazione: da quest’anno ogni quota di CO2 costa il 50 % in più, per sempre.',
+    prev: 'L’Europa discute una regola più severa: dall’anno prossimo le quote di CO2 costeranno il 50 % in più.' },
+  sciopero:  { t: 'Sciopero nelle miniere', ic: 'piccone', fuel: 'carbone', mult: 1.5, spot: 2,
+    d: 'I minatori dei Monti Neri scioperano per la sicurezza: a pronti si trovano solo 2 carichi di carbone, al 50 % in più.',
+    prev: 'Nelle miniere dei Monti Neri si prepara uno sciopero: l’anno prossimo il carbone a pronti sarà poco e caro.' },
+  calma:     { t: 'Anno tranquillo', ic: 'sole', d: 'Nessuna novità sui mercati.', prev: 'Le previsioni dicono: nessuna novità sui mercati.' }
+};
+
+/* Aiuto che si ritira (modalità da soli): dopo 2 anni con lo stesso tipo di errore compare un riquadro «Aiuto»
+   con un suggerimento sul concetto; dal terzo diventa più esplicito. Sparisce, e i contatori si azzerano,
+   al primo anno chiuso senza errori. Non cambia i numeri del gioco. */
+const AIUTI = {
+  blackout: ['Ogni centrale trasforma solo una parte del calore in elettricità: conta i carichi per il loro rendimento (carbone 7, petrolio 8, gas 11, uranio 20 per carico) finché la barra arriva al fabbisogno.',
+             'Prima di chiudere l’anno guarda la barra «Elettricità»: deve arrivare alla linea del fabbisogno. Se un combustibile manca (crisi, ispezione), aumenta un’altra centrale o usa il deposito.'],
+  spreco:   ['L’elettricità prodotta in più non si conserva: è combustibile bruciato per niente, pagato e con la sua CO2.',
+             'Togli un carico dalla centrale meno efficiente (di solito carbone o petrolio) finché il «di più» scende sotto un carico.'],
+  crisi:    ['Una previsione annunciata un anno prima è il momento di agire: dopo, a pronti, il combustibile costa molto o non c’è.',
+             'L’anno prima di una crisi firma un contratto per quel combustibile o compra carichi per il deposito: arriveranno anche quando il mercato è chiuso.'],
+  debito:   ['La spesa dell’anno è combustibile + quote di CO2 + progetti. Il carbone costa poco al carico ma tanto in CO2, e la CO2 rincara ogni anno.',
+             'Confronta il costo per unità di elettricità, CO2 compresa, scritto su ogni carta: brucia prima i combustibili con il costo per unità più basso.'],
+  co2:      ['Le emissioni dipendono da quale combustibile bruci: per unità di elettricità il carbone emette circa il triplo del gas, l’uranio quasi niente.',
+             'Per scendere del 30 % servono tre mosse insieme: meno carbone, più efficienza (meno fabbisogno) e un parco eolico e solare avviato per tempo (produce dopo 2 anni).']
+};
+const AIUTO_SOGLIA = 2;
+
+const GLOSS = [
+  ['Fonte non rinnovabile', 'Una fonte di energia che si consuma molto più in fretta di quanto la natura la rifaccia: carbone, petrolio, gas naturale, uranio. Le riserve sono finite.'],
+  ['Combustibili fossili', 'Carbone, petrolio e gas naturale: si sono formati in milioni di anni dai resti di piante e organismi sepolti. Bruciando liberano CO2.'],
+  ['Estrazione', 'Tirare fuori il combustibile dalla Terra: miniere per carbone e uranio, pozzi e piattaforme per petrolio e gas. Più il giacimento si svuota, più costa estrarre.'],
+  ['Raffinazione', 'La raffineria scalda il petrolio greggio e lo separa per distillazione in benzina, gasolio, cherosene, olio combustibile, bitume.'],
+  ['Centrale termoelettrica', 'Brucia un combustibile in caldaia; il calore trasforma l’acqua in vapore, il vapore fa girare la turbina, la turbina fa girare l’alternatore che produce elettricità.'],
+  ['Ciclo combinato', 'Centrale a gas con due turbine: una a gas e una a vapore che recupera il calore dei fumi. Per questo il suo rendimento è più alto (circa 55 %).'],
+  ['Rendimento', 'La parte dell’energia del combustibile che diventa elettricità. Il resto se ne va come calore, per esempio dalle torri di raffreddamento.'],
+  ['Fissione nucleare', 'Il nucleo dell’uranio si spezza e libera moltissimo calore, che fa vapore come in una centrale termoelettrica. Non emette CO2 mentre funziona.'],
+  ['Scorie radioattive', 'I resti del combustibile nucleare: restano pericolosi per migliaia di anni e vanno custoditi in depositi sicuri.'],
+  ['Riserve', 'La quantità di combustibile che si sa di poter estrarre con le tecniche di oggi. Quando calano, estrarre costa di più e il prezzo sale.'],
+  ['Dipendenza energetica', 'Quando un paese compra all’estero gran parte dell’energia che usa. Una crisi lontana può lasciarlo al buio o fargli pagare prezzi altissimi.'],
+  ['Contratto a lungo termine', 'Accordo con un fornitore per una quantità fissa all’anno a prezzo bloccato per anni. Protegge dagli aumenti, ma si paga anche quello che non si usa.'],
+  ['Acquisto a pronti', 'Comprare subito, al prezzo del giorno. Flessibile, ma nelle crisi il prezzo vola o il combustibile non si trova.'],
+  ['Quote di CO2', 'Permessi a pagamento per emettere anidride carbonica: in Europa le centrali devono comprarne una per ogni tonnellata emessa.'],
+  ['Inquinamento', 'Oltre alla CO2, che scalda il clima, carbone e petrolio liberano polveri sottili e ossidi di zolfo e di azoto, che fanno male all’aria delle città.'],
+  ['Transizione energetica', 'Il passaggio graduale da fossili a efficienza e fonti rinnovabili. Va preparato per tempo: un parco eolico non si costruisce in un giorno.']
+];
+
+/* ===================== REGOLE (funzioni pure, usate dal gioco e dalla simulazione) ===================== */
+const REGOLE = (() => {
+  function rnd(S) { S.rs = (S.rs + 0x6D2B79F5) | 0; let t = Math.imul(S.rs ^ S.rs >>> 15, 1 | S.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function mescola(S, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const r1 = x => Math.round(x * 10) / 10;
+
+  function nuova(seed) {
+    const S = { seed, rs: seed | 0, a: 0, fase: 'anno', cassa: CFG.cassa0, storia: [], contratti: {}, deposito: {}, proj: { eff: [], rinn: [] }, mosse: [] };
+    ORDINE.forEach(f => { S.contratti[f] = null; S.deposito[f] = 0; });
+    // eventi degli anni 2-10: la crisi del gas cade tra l'anno 4 e l'anno 8 (c'è il tempo di imparare),
+    // l'ispezione nucleare non negli ultimi tre anni (quelli che contano per la stella della CO2); gli altri a caso
+    let ev;
+    for (let k = 0; k < 200; k++) {
+      ev = mescola(S, Object.keys(EVENTI));
+      const g = ev.indexOf('crisiGas') + 1, i = ev.indexOf('ispezione') + 1;
+      if (g >= 3 && g <= 7 && i <= 6) break;
+    }
+    S.eventi = [null, ...ev];
+    S.rumore = {};
+    ORDINE.forEach(f => S.rumore[f] = Array.from({ length: CFG.anni }, () => 1 + (rnd(S) * 2 - 1) * CFG.rumore));
+    return S;
+  }
+  const evento = (S, a = S.a) => S.eventi[a] ? EVENTI[S.eventi[a]] : null;
+  const keyEv = (S, a = S.a) => S.eventi[a];
+  // la riserva rimasta nel giacimento del fornitore (1 = piena)
+  const riserva = (f, a) => Math.pow(1 - FUEL[f].cala, a);
+  function nazionaleDa(S) { const i = S.eventi.indexOf('giacimento'); return i < 0 ? 99 : i; }
+  function prezzo(S, f, a = S.a) {
+    let p = FUEL[f].p0 * (1 + CFG.rialzoRiserve * (1 - riserva(f, a))) * S.rumore[f][a];
+    const e = evento(S, a);
+    if (e && e.fuel === f && e.mult) p *= e.mult;
+    if (e && e.anche && e.anche[f]) p *= e.anche[f];
+    if (f === 'gas' && a > nazionaleDa(S)) p *= 0.85;
+    return r1(p);
+  }
+  function prezzoCO2(S, a = S.a) {
+    const i = S.eventi.indexOf('co2');
+    return r1(CFG.co2[a] * (i >= 0 && a >= i ? EVENTI.co2.co2 : 1));
+  }
+  function spotMax(S, f, a = S.a) { const e = evento(S, a); return e && e.fuel === f && e.spot !== undefined ? e.spot : FUEL[f].spot; }
+  function cap(S, f, a = S.a) { const e = evento(S, a); return e && e.fuel === f && e.cap !== undefined ? e.cap : FUEL[f].cap; }
+  function depMax(f) { return FUEL[f].dep ?? CFG.depositoMax; }
+  function nazionale(S, f, a = S.a) { return f === 'gas' && a >= nazionaleDa(S) ? CFG.nazionale.carichi : 0; }
+  function fabbisogno(S, a = S.a) {
+    const eff = S.proj.eff.filter(y => y + CFG.progetti.eff.dopo <= a).length;
+    const e = evento(S, a);
+    return CFG.fabbisogno[a] - eff * CFG.progetti.eff.meno + (e && e.domanda ? e.domanda : 0);
+  }
+  function rinnovabili(S, a = S.a) { return S.proj.rinn.filter(y => y + CFG.progetti.rinn.dopo <= a).length * CFG.progetti.rinn.piu; }
+  function entrate(a) { return CFG.entrate + CFG.crescitaEntrate * a; }
+  // il contratto attivo quest'anno per un combustibile
+  function contratto(S, f, a = S.a) { const c = S.contratti[f]; return c && a >= c.da && a < c.fine ? c : null; }
+  function consegna(S, f, a = S.a) {
+    const c = contratto(S, f, a); if (!c) return 0;
+    const e = evento(S, a);
+    return e && e.fuel === f && e.consegna !== undefined ? Math.floor(c.q * e.consegna) : c.q;
+  }
+  function offerta(S, f) {
+    const p = prezzo(S, f);
+    return { breve: { anni: CFG.contratto.breve.anni, p: r1(p * CFG.contratto.breve.f) }, lungo: { anni: CFG.contratto.lungo.anni, p: r1(p * CFG.contratto.lungo.f) } };
+  }
+  function puoFirmare(S, f) { return !contratto(S, f) && S.fase === 'anno'; }
+  function firma(S, f, q, durata) {
+    if (!puoFirmare(S, f)) return false;
+    const o = offerta(S, f)[durata];
+    q = Math.max(1, Math.min(q, FUEL[f].cap + (FUEL[f].raff || 0)));
+    S.contratti[f] = { q, p: o.p, da: S.a, fine: Math.min(CFG.anni, S.a + o.anni), durata };
+    S.mosse.push({ a: S.a, k: 'contratto', f, q, p: o.p, durata });
+    return true;
+  }
+  function puoProgetto(S, k) {
+    const P = CFG.progetti[k];
+    return S.proj[k].length < P.max && !S.proj.eff.concat(S.proj.rinn).includes(S.a);
+  }
+  function progetto(S, k) {
+    if (!puoProgetto(S, k)) return false;
+    S.proj[k].push(S.a); S.mosse.push({ a: S.a, k: 'progetto', p: k }); return true;
+  }
+  function annullaProgetto(S) {
+    ['eff', 'rinn'].forEach(k => { const i = S.proj[k].indexOf(S.a); if (i >= 0) { S.proj[k].splice(i, 1); S.mosse = S.mosse.filter(m => !(m.a === S.a && m.k === 'progetto')); } });
+  }
+  function progettoAnno(S, a = S.a) { return S.proj.eff.includes(a) ? 'eff' : S.proj.rinn.includes(a) ? 'rinn' : null; }
+
+  // per un combustibile: quanti carichi si possono bruciare al massimo (senza contare l'acquisto per il deposito)
+  function maxBrucia(S, f) {
+    const raff = FUEL[f].raff || 0;
+    const disp = consegna(S, f) + S.deposito[f] + nazionale(S, f) + spotMax(S, f) - raff;
+    return Math.max(0, Math.min(cap(S, f), disp));
+  }
+  // carichi che si possono ancora comprare per il deposito, dato quanti se ne bruciano
+  function maxScorta(S, f, b) {
+    const need = b + (FUEL[f].raff || 0), pool = consegna(S, f) + S.deposito[f];
+    const rem = Math.max(0, need - pool - nazionale(S, f)), sm = spotMax(S, f);
+    const avanzo = Math.max(0, pool - need);
+    return Math.max(0, Math.min(sm - Math.min(rem, sm), depMax(f) - avanzo));
+  }
+  /* Il conto di un anno. m = { brucia: {f: n}, scorta: {f: n} } (scorta = carichi comprati a pronti per il deposito).
+     Ordine d'uso: contratto (già pagato), deposito, gas nazionale, acquisto a pronti. */
+  function conto(S, m) {
+    const out = { f: {}, el: 0, co2: 0, costoFuel: 0, costoCO2: 0, scorie: 0, importati: 0, carichi: 0 };
+    const pc = prezzoCO2(S);
+    ORDINE.forEach(f => {
+      const F = FUEL[f], b = Math.min(m.brucia[f] || 0, cap(S, f)), raff = F.raff || 0, need = b + raff;
+      const cons = consegna(S, f), dep = S.deposito[f], naz = nazionale(S, f), pr = prezzo(S, f);
+      const pool = cons + dep, use1 = Math.min(need, pool);
+      let rem = need - use1;
+      const usaNaz = Math.min(rem, naz); rem -= usaNaz;
+      const sm = spotMax(S, f);
+      const spotNeed = Math.min(rem, sm), manca = rem - spotNeed;   // carichi che a pronti non si trovano
+      const scorta = Math.max(0, Math.min(m.scorta && m.scorta[f] || 0, sm - spotNeed));
+      const spotOk = spotNeed + scorta;
+      const bruciati = Math.max(0, b - manca);
+      const avanzo = pool - use1 + scorta;
+      const depNew = Math.min(avanzo, depMax(f)), venduti = avanzo - depNew;
+      const c = contratto(S, f);
+      const costo = (c ? c.q * c.p : 0) + usaNaz * CFG.nazionale.prezzo + spotOk * pr - venduti * pr * CFG.rivendita + bruciati * (F.scorie || 0);
+      const co2 = (bruciati + raff) * F.co2;
+      const el = bruciati * F.el;
+      out.f[f] = { brucia: bruciati, raff, contratto: cons, contrattoPagato: c ? c.q : 0, pc: c ? c.p : 0, deposito: dep, naz: usaNaz, spot: spotOk, manca, prezzo: pr,
+        depNew, venduti, costo: r1(costo), co2, el, scorta };
+      out.el += el; out.co2 += co2; out.costoFuel += costo; out.scorie += bruciati * (F.scorie ? 1 : 0);
+      out.importati += (bruciati + raff - Math.min(usaNaz, bruciati + raff)) * F.calore; out.carichi += (bruciati + raff) * F.calore;
+    });
+    out.rinn = rinnovabili(S);
+    out.prod = out.el + out.rinn;
+    out.D = fabbisogno(S);
+    out.deficit = Math.max(0, out.D - out.prod);
+    out.surplus = Math.max(0, out.prod - out.D);
+    out.costoCO2 = r1(out.co2 * pc);
+    const pa = progettoAnno(S);
+    out.progetto = pa ? CFG.progetti[pa].costo : 0;
+    out.costoFuel = r1(out.costoFuel);
+    out.danni = out.deficit * CFG.danniBlackout;
+    out.spesa = r1(out.costoFuel + out.costoCO2 + out.progetto + out.danni);
+    out.entrate = entrate(S.a);
+    out.saldo = r1(out.entrate - out.spesa);
+    out.dipendenza = out.carichi ? Math.round(100 * out.importati / (out.carichi + out.rinn * 2)) : 0;
+    out.pco2 = pc;
+    return out;
+  }
+  // tipo di errore dell'anno (per feedback e aiuto); l'ordine è la priorità
+  function errori(S, c) {
+    const e = [];
+    if (c.deficit > 0) e.push('blackout');
+    const ev = evento(S);
+    const crisi = ev && ev.fuel && ((ev.mult > 1 && c.f[ev.fuel].spot * c.f[ev.fuel].prezzo * (1 - 1 / ev.mult) >= 8) ||   // almeno 8 crediti pagati in più per il rincaro
+       (ev.consegna !== undefined && c.f[ev.fuel].contratto + c.f[ev.fuel].deposito === 0));
+    if (crisi) e.push('crisi');
+    if (c.surplus >= 8) e.push('spreco');
+    if (c.saldo + c.progetto + c.danni < -5) e.push('debito');   // un progetto costa subito e rende dopo: non è un errore
+    const prima = S.storia[0];
+    if (S.a >= 4 && prima && c.co2 > prima.co2 * 0.95) e.push('co2');
+    return e;
+  }
+  function chiudi(S, m) {
+    const c = conto(S, m);
+    c.err = errori(S, c);
+    c.a = S.a; c.ev = keyEv(S); c.brucia = Object.assign({}, m.brucia); c.cassaPrima = S.cassa;
+    S.cassa = r1(S.cassa + c.saldo); c.cassa = S.cassa;
+    ORDINE.forEach(f => S.deposito[f] = c.f[f].depNew);
+    S.storia[S.a] = c;
+    S.fase = 'esito';
+    return c;
+  }
+  function avanti(S) {
+    if (S.a >= CFG.anni - 1) { S.fase = 'fine'; return; }
+    S.a++; S.fase = 'anno';
+  }
+  function esito(S) {
+    const st = S.storia.filter(Boolean);
+    const blackout = st.filter(x => x.deficit > 0).length;
+    const co2Primo = st[0] ? st[0].co2 : 0;
+    const ultimi = st.slice(-CFG.stelle.anniMedia);
+    const co2Media = ultimi.length ? Math.round(10 * ultimi.reduce((s, x) => s + x.co2, 0) / ultimi.length) / 10 : 0;
+    const taglio = 1 - co2Media / CFG.stelle.co2Partenza;
+    const ob = [
+      [blackout <= CFG.stelle.blackoutMax && st.length === CFG.anni],
+      [S.cassa >= CFG.stelle.cassaMin && st.length === CFG.anni],
+      [co2Media <= CFG.stelle.co2Media && st.length === CFG.anni]
+    ];
+    const scorie = st.reduce((s, x) => s + x.scorie, 0);
+    const co2Tot = st.reduce((s, x) => s + x.co2, 0);
+    const dip = st.length ? Math.round(st.reduce((s, x) => s + x.dipendenza, 0) / st.length) : 0;
+    return { ob, stelle: ob.filter(o => o[0]).length, blackout, taglio, co2Primo, co2Media, cassa: S.cassa, scorie, co2Tot, dip };
+  }
+  // costo di un'unità di elettricità per combustibile, con la CO2 (per le carte e per le strategie)
+  function costoUnita(S, f, conContratto = true) {
+    const F = FUEL[f], c = conContratto ? contratto(S, f) : null;
+    const p = c ? c.p : prezzo(S, f);
+    return r1((p + (F.scorie || 0) + F.co2 * prezzoCO2(S)) / F.el);
+  }
+  return { nuova, evento, keyEv, prezzo, prezzoCO2, spotMax, cap, depMax, nazionale, fabbisogno, rinnovabili, entrate, contratto, consegna,
+    offerta, puoFirmare, firma, puoProgetto, progetto, annullaProgetto, progettoAnno, maxBrucia, maxScorta, conto, errori, chiudi, avanti, esito, costoUnita, riserva, rnd };
+})();
+
+if (typeof module !== 'undefined') module.exports = { CFG, FUEL, ORDINE, EVENTI, AIUTI, AIUTO_SOGLIA, GLOSS, REGOLE };
+
+</script>
+<script>
+{
+const SAVE='borsa-dell-energia-v1';
+const R=REGOLE;
+const Y=a=>CFG.annoInizio+a;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n1=x=>(Math.round(x*10)/10).toLocaleString('it-IT');
+const cr=x=>`${n1(x)} crediti`;
+const pct=x=>Math.round(x)+' %';
+const COLR='#14a3a8';
+
+/* pittogrammi disegnati a mano */
+const P=(b,lab)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" ${lab?`role="img" aria-label="${lab}"`:'aria-hidden="true"'}>${b}</svg>`;
+const IF={
+ carbone:'<path d="M8 34l6-12 9-4 9 3 8 9-3 9H12z"/><path d="M17 27l5 2M27 26l4 5M21 36l6-1"/>',
+ petrolio:'<path d="M14 10h20v30a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z"/><path d="M14 18h20M14 34h20M20 4h8v6h-8z"/>',
+ gas:'<path d="M24 44c-9 0-14-6-14-13 0-8 7-12 8-22 5 4 6 9 6 12 2-2 3-5 3-8 6 5 11 11 11 18 0 7-5 13-14 13z"/><path d="M24 44c-4 0-6-3-6-6 0-4 4-6 6-10 2 4 6 6 6 10 0 3-2 6-6 6z"/>',
+ uranio:'<circle cx="24" cy="24" r="4"/><ellipse cx="24" cy="24" rx="19" ry="7"/><ellipse cx="24" cy="24" rx="19" ry="7" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="7" transform="rotate(120 24 24)"/>'
+};
+const IE={
+ crisi:'<path d="M4 30h14M30 30h14"/><path d="M18 24h12v12H18z"/><path d="M21 16l3 5 3-5M24 4v8"/><path d="M10 14l28 28" stroke-width="3.4"/>',
+ barile:IF.petrolio,
+ atomo:IF.uranio,
+ neve:'<path d="M24 4v40M7 14l34 20M7 34l34-20"/><path d="M19 8l5 5 5-5M19 40l5-5 5 5"/>',
+ smog:'<path d="M8 40V24h8v16M22 40V16h8v24"/><path d="M14 18c-6 0-6-8 0-8 1-6 10-6 11 0 6-1 8 7 2 8"/><path d="M4 44h40"/>',
+ trivella:'<path d="M16 44l8-34 8 34M12 30h24M14 38h20M24 10V4M20 6h8"/><path d="M4 44h40"/>',
+ co2:'<path d="M14 36c-6 0-10-4-10-9 0-5 4-9 9-9 1-6 6-10 12-10 7 0 12 5 12 11 5 0 8 4 8 8 0 5-4 9-9 9z"/><path d="M15 26a3 3 0 1 0 0 5M21 28.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M30 31h4l-4 4h4"/>',
+ piccone:'<path d="M8 16c8-8 24-8 32 0"/><path d="M24 10l-6 34"/><path d="M4 44h40"/>',
+ sole:'<circle cx="24" cy="24" r="8"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/>',
+ casa:'<path d="M6 22L24 8l18 14v20H6z"/><path d="M24 26a5 5 0 0 0-3 9v3h6v-3a5 5 0 0 0-3-9z"/>',
+ vento:'<circle cx="24" cy="18" r="2"/><path d="M24 20v24M24 18l-2-14M24 18l13 6M24 18l-12 7"/><path d="M18 44h12"/>',
+ led:'<path d="M17 30a11 11 0 1 1 14 0v6H17z"/><path d="M19 40h10M21 44h6"/>',
+ lampo:'<path d="M27 4L11 27h12l-3 17 17-24H25z"/>'
+};
+const ico=(set,k,lab)=>P(set[k],lab);
+
+let S=null,started=false;
+const app=document.getElementById('app');
+function nuovo(seed){const s=R.nuova(seed??((Date.now()%1e9)|0));s.m=preset(s);s.aperto=null;s.qc=2;s.aiuto={n:{},tipo:null};return s;}
+function preset(s){const m={brucia:{},scorta:{}};const prev=s.storia[s.a-1];
+  ORDINE.forEach(f=>{const mx=R.maxBrucia(s,f);let v=prev?prev.brucia[f]:(f==='uranio'?2:0);if(f==='uranio'&&mx<2)v=0;m.brucia[f]=Math.min(v,mx);m.scorta[f]=0;});return m;}
+function salva(){try{if(!S||S.fase==='fine')localStorage.removeItem(SAVE);else if(started)localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.eventi&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||!S||S.fase==='fine'){el.innerHTML='';return}
+  const c=S.fase==='anno'?R.conto(S,S.m):S.storia[S.a];
+  el.innerHTML=`<div>Anno<b>${Y(S.a)}</b></div><div>Cassa<b class="${S.cassa<0?'neg':''}">${n1(S.cassa)}</b></div><div>CO2<b>${c.co2} quote</b></div>`;
+}
+function anni(){return `<div class="years" aria-label="Anno ${S.a+1} di ${CFG.anni}">${Array.from({length:CFG.anni},(_,i)=>{const h=S.storia[i];return `<div class="${i<S.a||(i===S.a&&S.fase==='esito')?'done':i===S.a?'cur':''} ${h&&h.deficit>0?'bo':''}">${String(Y(i)).slice(2)}</div>`}).join('')}</div>`}
+
+/* ===================== intro ===================== */
+function render(){stats();salva();
+  if(!started)return renderIntro();
+  if(S.fase==='anno')return renderAnno();
+  if(S.fase==='esito')return renderEsito();
+  if(S.fase==='fine')return renderFine();
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-ENE-3-02 · classe terza</div>
+   <h2>Dieci anni per tenere accese le luci</h2>
+   <p>Sei a capo dell’energia di <b>Valdora</b>, un paese inventato senza miniere né pozzi. Carbone, petrolio, gas naturale e uranio li compri all’estero, alla <b>borsa dell’energia</b>, e li trasformi in elettricità nelle tue quattro centrali. Le riserve dei fornitori calano, i prezzi salgono, la CO2 si paga.</p>
+   <ol class="regole">
+    <li>Ogni anno scegli quanti <b>carichi</b> bruciare in ogni centrale. Ogni centrale ha il suo <b>rendimento</b>: un carico di gas dà 11 unità di elettricità, uno di carbone solo 7.</li>
+    <li>Compri <b>a pronti</b> al prezzo del giorno, oppure firmi un <b>contratto</b>: prezzo bloccato per anni, ma paghi i carichi anche se non li usi. Il <b>deposito</b> tiene da parte qualche carico.</li>
+    <li>Ogni carico bruciato emette CO2: paghi una <b>quota</b> per ogni unità, e le quote rincarano ogni anno.</li>
+    <li>Le <b>previsioni</b> annunciano l’evento dell’anno dopo: crisi del gas, ispezione nucleare, inverno freddissimo… Puoi anche avviare progetti di <b>efficienza</b> o un <b>parco eolico e solare</b>.</li>
+    <li>Nel ${Y(CFG.anni-1)} una stella per capacità: <b>approvvigionamento sicuro</b> (nessun blackout), <b>spesa sostenibile</b> (cassa finale non in rosso), <b>transizione preparata</b> (negli ultimi tre anni al massimo ${CFG.stelle.co2Media} quote di CO2 all’anno, contro le circa ${CFG.stelle.co2Partenza} di partenza).</li>
+   </ol>
+   <p class="muted">Paese, fornitori, prezzi e crediti sono inventati: è un modello a punteggio. I rendimenti delle centrali sono indicativi.</p>
+   <div class="row"><button class="b p" id="go">Apri la borsa del ${Y(0)}</button>${sv?`<button class="b" id="resume">Riprendi dal ${Y(sv.a)}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>avvia();
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+}
+function avvia(seed){S=nuovo(seed);started=true;render();window.scrollTo(0,0);}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 330" role="img" aria-label="Il paese di Valdora: a sinistra una miniera di carbone, un pozzo di petrolio e un gasdotto; al centro una centrale con la ciminiera e una torre di raffreddamento; a destra i tralicci portano l’elettricità a una casa con la luce accesa. In alto il tabellone della borsa con i prezzi che salgono.">
+  <rect width="480" height="330" fill="var(--sky)"/>
+  <circle cx="425" cy="48" r="26" fill="var(--sun)" opacity=".85"/>
+  <path d="M0 250 Q120 228 240 246 T480 240 V330 H0z" fill="light-dark(#e3c9a8,#3a2e24)"/>
+  <!-- tabellone della borsa -->
+  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+   <rect x="104" y="14" width="272" height="86" rx="10" fill="var(--band)"/>
+  </g>
+  <text x="240" y="38" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#ffc23d">BORSA DELL’ENERGIA</text>
+  <g font-family="Nunito Sans,sans-serif" font-weight="800" font-size="16" fill="#fff">
+   <text x="116" y="62">CARBONE 6 <tspan fill="#ff9a9a">▲</tspan></text><text x="262" y="62">GAS 10 <tspan fill="#ff9a9a">▲</tspan></text>
+   <text x="116" y="88">PETROLIO 12 <tspan fill="#ff9a9a">▲</tspan></text><text x="262" y="88">URANIO 7 <tspan fill="#9ee6b4">▼</tspan></text>
+  </g>
+  <!-- miniera -->
+  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M18 250 l26-60 l26 60z" fill="#5b4636"/>
+   <path d="M34 250 v-18 a10 10 0 0 1 20 0 v18" fill="#231c16"/>
+   <path d="M66 250 h30 l-4 -12 h-22z" fill="#8a7462"/>
+   <!-- pozzo di petrolio -->
+   <path d="M104 250 l14 -62 l14 62 M108 232 h20 M112 214 h12" fill="none"/>
+   <path d="M98 196 l40 -10" fill="none"/><circle cx="138" cy="186" r="5" fill="#b8860b"/>
+   <!-- gasdotto -->
+   <path d="M0 270 H150 q14 0 14 -12 V246" fill="none" stroke="#2f7fc1" stroke-width="9"/>
+   <!-- centrale -->
+   <rect x="170" y="196" width="78" height="54" fill="light-dark(#fff,#d8cfc4)"/>
+   <path d="M182 196 v-62 h14 v62" fill="#c9b9a6"/>
+   <path d="M260 250 q8 -36 0 -72 h40 q-8 36 0 72z" fill="light-dark(#efe7dd,#bfb4a6)"/>
+   <rect x="180" y="214" width="16" height="16" fill="var(--sun)"/><rect x="206" y="214" width="16" height="16" fill="var(--sun)"/>
+  </g>
+  <!-- fumo e vapore -->
+  <g fill="light-dark(#9a8f86,#6c625a)" opacity=".85"><circle cx="190" cy="124" r="10"/><circle cx="204" cy="110" r="13"/><circle cx="224" cy="102" r="10"/></g>
+  <g fill="#fff" opacity=".9" stroke="var(--ink)" stroke-width="2"><circle cx="280" cy="166" r="12"/><circle cx="296" cy="152" r="10"/><circle cx="268" cy="150" r="9"/></g>
+  <text x="204" y="115" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#fff">CO2</text>
+  <!-- tralicci e casa -->
+  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+   <path d="M330 250 l10 -70 l10 70 M326 194 h28 M332 214 h16"/>
+   <path d="M392 250 l10 -70 l10 70 M388 194 h28 M394 214 h16"/>
+   <path d="M248 202 Q290 214 340 194 Q372 206 402 194 Q430 204 452 214"/>
+   <path d="M420 250 v-36 l22 -18 l22 18 v36z" fill="light-dark(#fff,#d8cfc4)"/>
+   <rect x="434" y="226" width="16" height="14" fill="var(--sun)"/>
+  </g>
+  <g fill="var(--sun)"><path d="M442 182 l-6 10 h6 l-3 8 l9 -12 h-6 l3 -6z" stroke="var(--ink)" stroke-width="2"/></g>
+  <text x="44" y="296" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="18" fill="var(--ink)">estrazione</text>
+  <text x="235" y="296" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="18" fill="var(--ink)">centrale</text>
+  <text x="416" y="296" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="18" fill="var(--ink)">la tua presa</text>
+  <path d="M100 290 h82 M290 290 h60" stroke="var(--acc)" stroke-width="3" stroke-dasharray="5 5" marker-end="url(#fr)"/>
+  <defs><marker id="fr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>
+  </svg>`;
+}
+
+/* ===================== la catena «dalla miniera alla presa» ===================== */
+function chainSvg(f,conTesto=true){
+  const F=FUEL[f],perso=F.calore-F.el,nuc=f==='uranio';
+  const steps=[F.filiera[0],F.filiera[1],F.filiera[2],nuc?'Reattore: fissione':(f==='gas'?'Combustione in turbina':'Caldaia: combustione'),'Vapore','Turbina','Alternatore','Trasformatore e linee','La presa di casa'];
+  const cols=3,cw=112,ch=48,gx=22,gy=30,W=10*2+cols*cw+(cols-1)*gx;
+  const pos=i=>{const r=Math.floor(i/cols),c=r%2?cols-1-(i%cols):i%cols;return [10+c*(cw+gx),10+r*(ch+gy)];};
+  let s='';
+  steps.forEach((t,i)=>{const [x,y]=pos(i);const hl=i===3||i===6;
+    s+=`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="10" fill="${hl?F.col:'var(--card)'}" stroke="${F.col}" stroke-width="2.5"/>`;
+    const words=t.split(' ');let l1='',l2='';words.forEach(w=>{if(!l1||((l1+' '+w).length<=12&&!l2))l1=(l1+' '+w).trim();else l2=(l2+' '+w).trim();});
+    s+=`<text x="${x+cw/2}" y="${y+(l2?20:29)}" text-anchor="middle" font-size="14.5" font-weight="800" fill="${hl?'#fff':'var(--ink)'}">${esc(l1)}${l2?`<tspan x="${x+cw/2}" dy="16">${esc(l2)}</tspan>`:''}</text>`;
+    if(i<steps.length-1){const [x2,y2]=pos(i+1);
+      if(y2===y)s+=`<path d="M${x2>x?x+cw:x} ${y+ch/2} H${x2>x?x2-2:x2+cw+2}" stroke="var(--soft)" stroke-width="2.5" marker-end="url(#ar${f})"/>`;
+      else s+=`<path d="M${x+cw/2} ${y+ch} V${y2-2}" stroke="var(--soft)" stroke-width="2.5" marker-end="url(#ar${f})"/>`;}
+  });
+  const H=10+3*(ch+gy)-gy+10;
+  const svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dalla miniera alla presa, ${F.n}: ${steps.join(', poi ')}."><defs><marker id="ar${f}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker></defs>${s}</svg>`;
+  return svg+(conTesto?`<div style="font-size:14px"><b>1 carico = ${F.calore} unità di calore → ${F.el} di elettricità</b> (rendimento ${Math.round(100*F.el/F.calore)} %). Le altre ${perso} se ne vanno come calore: ${nuc?'dalla torre di raffreddamento':'dai fumi del camino e dalla torre di raffreddamento'}. ${F.co2?`CO2: ${F.co2} quote per carico.`:'Niente CO2, ma scorie radioattive.'}</div>`:'');
+}
+
+/* ===================== l'anno: la borsa ===================== */
+function newsHtml(){
+  const k=R.keyEv(S),e=R.evento(S),kp=S.eventi[S.a+1],ep=kp?EVENTI[kp]:null;
+  let h='';
+  if(e)h+=`<div class="news" style="--c:${k==='calma'||k==='giacimento'?'var(--ok)':'var(--bad)'}">${ico(IE,e.ic)}<div><b>${Y(S.a)} · ${esc(e.t)}.</b> ${esc(e.d)}</div></div>`;
+  if(ep)h+=`<div class="news prev" style="--c:var(--blue)">${ico(IE,ep.ic)}<div><b>Previsioni per il ${Y(S.a+1)}:</b> ${esc(ep.prev)}</div></div>`;
+  else if(S.a===CFG.anni-1)h+=`<div class="news prev" style="--c:var(--blue)">${ico(IE,'sole')}<div><b>Ultimo anno.</b> Contano anche le emissioni di quest’anno: la stella della transizione guarda la media degli ultimi tre.</div></div>`;
+  return h;
+}
+function guida(){
+  if(S.a!==0)return '';
+  return `<div class="hint"><b>Il primo anno, passo per passo.</b><ol>
+   <li>Guarda le carte: un carico di <b>gas</b> dà 11 unità di elettricità e 4 quote di CO2, uno di <b>carbone</b> 7 unità e 7 quote. È il <b>rendimento</b> della centrale.</li>
+   <li>Usa i pulsanti + e − finché la barra <b>Elettricità</b> arriva alla linea del fabbisogno (${R.fabbisogno(S)} unità). Il nucleare è già acceso: 2 carichi di uranio, 40 unità.</li>
+   <li>Leggi le <b>previsioni</b> qui sopra: se annunciano una crisi, quest’anno puoi firmare un contratto o riempire il deposito.</li>
+   <li>Quando il conto ti convince, premi <b>Chiudi l’anno</b>.</li></ol></div>`;
+}
+function aiutoHtml(){
+  const a=S.aiuto;if(!a||!a.tipo)return '';const n=a.n[a.tipo]||0;if(n<AIUTO_SOGLIA)return '';
+  const liv=n>AIUTO_SOGLIA?1:0;
+  const nomi={blackout:'blackout',spreco:'elettricità sprecata',crisi:'crisi annunciata e non preparata',debito:'spesa oltre le bollette',co2:'emissioni che non calano'};
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché «${nomi[a.tipo]}» si è ripetuto ${n} volte. Sparisce dopo un anno chiuso senza errori.</span></div>`;
+}
+function trend(f){
+  if(S.a===0)return '';const p=R.prezzo(S,f),q=R.prezzo(S,f,S.a-1),d=Math.round(100*(p-q)/q);
+  if(Math.abs(d)<2)return '<span class="muted">stabile</span>';
+  return d>0?`<span class="up">▲ ${d} %</span>`:`<span class="down">▼ ${-d} %</span>`;
+}
+function stepper(id,val,min,max,step,lab){
+  return `<span class="stp" role="group" aria-label="${lab}"><button data-s="${id}" data-d="-${step}" ${val-step<min?'disabled':''} aria-label="${lab}: meno ${step}">−</button><output aria-live="polite">${val}</output><button data-s="${id}" data-d="${step}" ${val+step>max?'disabled':''} aria-label="${lab}: più ${step}">+</button></span>`;
+}
+function cartaFuel(f,c){
+  const F=FUEL[f],x=c.f[f],ct=R.contratto(S,f),mx=R.maxBrucia(S,f),cap=R.cap(S,f),b=S.m.brucia[f],sc=R.maxScorta(S,f,b),sm=R.spotMax(S,f);
+  const ris=R.riserva(f,S.a),cu=R.costoUnita(S,f),cuP=R.costoUnita(S,f,false);
+  const fonti=[];if(x.contratto)fonti.push(`contratto ${Math.min(x.contratto,x.brucia+x.raff)}`);if(x.deposito)fonti.push(`deposito ${Math.min(x.deposito,Math.max(0,x.brucia+x.raff-x.contratto))}`);if(x.naz)fonti.push(`gas di Valdora ${x.naz}`);if(x.spot)fonti.push(`a pronti ${x.spot}`);
+  const step=F.solo?2:1;
+  return `<div class="fuel ${b>0?'on':''}" style="--c:${F.col}">
+   <div class="fh"><div class="ic">${ico(IF,f)}</div><div><h3>${F.n}</h3><div class="muted">${esc(F.centrale)}</div></div></div>
+   <div class="conv">1 carico: ${F.calore} di calore → <b>${F.el} di elettricità</b> (${Math.round(100*F.el/F.calore)} %) · ${F.co2?`<b>${F.co2} quote di CO2</b>`:'<b>niente CO2</b>, 1 fusto di scorie'}</div>
+   <div class="kv"><span>A pronti: <b>${n1(R.prezzo(S,f))}</b> crediti al carico ${trend(f)}</span><span>se ne trovano al massimo <b>${sm}</b>${sm<F.spot?' <span class="up">(scarso)</span>':''}</span></div>
+   <div class="res" title="Quanto resta nel giacimento del fornitore"><span>Giacimento ${esc(F.fornitore)}</span><span class="bar" aria-hidden="true"><i style="width:${Math.round(ris*100)}%"></i></span><span>${Math.round(ris*100)} %</span></div>
+   <div class="kv"><span>Costo per unità di elettricità, CO2 compresa: <b>${n1(cuP)}</b>${ct&&cu!==cuP?` (col contratto ${n1(cu)})`:''}</span></div>
+   ${ct?`<div class="contr"><span><b>Contratto ${ct.durata==='lungo'?'lungo':'breve'}:</b> ${ct.q} carichi all’anno a ${n1(ct.p)}, fino al ${Y(ct.fine-1)}.</span>${R.consegna(S,f)<ct.q?`<span class="up">Quest’anno ne arrivano solo ${R.consegna(S,f)}.</span>`:''}</div>`:
+     S.aperto===f?trattativa(f):`<div class="row"><button class="b s" data-tratta="${f}">Tratta un contratto</button>${S.deposito[f]?`<span class="muted">In deposito: <b>${S.deposito[f]}</b></span>`:''}</div>`}
+   ${ct&&S.deposito[f]?`<div class="muted">In deposito: <b>${S.deposito[f]}</b> carichi</div>`:''}
+   ${F.raff?`<div class="src"><b>Raffineria:</b> ${F.raff} carichi all’anno diventano benzina e gasolio per i trasporti (obbligatori, con la loro CO2).</div>`:''}
+   <div class="step"><span class="lab">In centrale<small>${F.solo?'il reattore va a pieno o è spento':`al massimo ${cap} carichi`}${cap<F.cap?' · <span class="up">limitata quest’anno</span>':''}</small></span>${stepper('b:'+f,b,0,mx,step,'Carichi di '+F.n.toLowerCase()+' in centrale')}</div>
+   <div class="step"><span class="lab">Compra per il deposito<small>a pronti, per gli anni dopo (max ${R.depMax(f)} in deposito)</small></span>${stepper('s:'+f,S.m.scorta[f],0,sc,1,'Carichi di '+F.n.toLowerCase()+' per il deposito')}</div>
+   <div class="src">${x.brucia+x.raff?`Arrivano da: ${fonti.join(' · ')||'—'}.`:'Centrale spenta.'} Costo quest’anno <b>${n1(x.costo)}</b>${x.co2?` · CO2 <b>${x.co2}</b> quote`:''}${x.venduti?` · ${x.venduti} carichi in più rivenduti a metà prezzo`:''}.</div>
+  </div>`;
+}
+function trattativa(f){
+  const o=R.offerta(S,f),F=FUEL[f],mq=F.cap+(F.raff||0);
+  return `<div class="contr" role="group" aria-label="Trattativa con ${esc(F.fornitore)}"><b>${esc(F.fornitore)} propone</b>
+   <div class="step"><span class="lab">Carichi all’anno<small>li paghi tutti, anche se non li usi</small></span>${stepper('q:'+f,S.qc,1,mq,1,'Carichi all’anno nel contratto')}</div>
+   <div class="offer"><button data-firma="${f}" data-dur="breve"><span>${o.breve.anni} anni</span><b>${n1(o.breve.p)} al carico</b><span class="muted">${S.qc*o.breve.p>0?`${n1(S.qc*o.breve.p)} all’anno`:''}</span></button>
+   <button data-firma="${f}" data-dur="lungo"><span>${o.lungo.anni} anni</span><b>${n1(o.lungo.p)} al carico</b><span class="muted">${n1(S.qc*o.lungo.p)} all’anno</span></button></div>
+   <span class="muted">Prezzo bloccato da oggi${f==='gas'?'; in una crisi del gasdotto arriva solo metà':''}. I carichi che non bruci vanno in deposito; oltre ${R.depMax(f)} si rivendono a metà prezzo.</span>
+   <button class="b s" data-chiudi="1" style="justify-self:start">Non firmo</button></div>`;
+}
+function progetti(){
+  const pa=R.progettoAnno(S);
+  return `<div class="kick">La transizione: un progetto all’anno, se vuoi</div><div class="projs">${['eff','rinn'].map(k=>{const P=CFG.progetti[k],n=S.proj[k].length,mine=pa===k,dis=!mine&&!R.puoProgetto(S,k);
+   return `<button class="proj" data-proj="${k}" aria-pressed="${mine}" ${dis?'disabled':''}><span class="row" style="gap:6px"><span style="width:28px;color:var(--ok)">${ico(IE,k==='eff'?'led':'vento')}</span><b>${P.n}</b></span>
+    <span>${esc(P.t)}.</span><span><b>${P.costo} crediti subito</b>; ${k==='eff'?`dal ${Y(S.a+P.dopo)} servono ${P.meno} unità in meno ogni anno`:`dal ${Y(S.a+P.dopo)} produce ${P.piu} unità ogni anno`}.</span>
+    <span class="muted">${mine?'Scelto per quest’anno: premi di nuovo per annullare.':`Avviati: ${n} di ${P.max}.`}</span></button>`}).join('')}</div>`;
+}
+function bilancio(c,fine,piano){
+  const D=c.D,tot=Math.max(D,c.prod)*1.08,w=v=>Math.max(0,100*v/tot);
+  const parts=ORDINE.map(f=>[FUEL[f].n,FUEL[f].col,c.f[f].el]).concat([['Eolico e solare',COLR,c.rinn]]).filter(p=>p[2]>0);
+  const stato=c.deficit>0?(piano?`<span class="badc">ne mancano ${c.deficit}: aggiungi carichi</span>`:`<span class="badc">mancano ${c.deficit} unità: blackout</span>`):c.surplus>0?`<span class="${c.surplus>=8?'warnc':'okc'}">${c.surplus} unità in più${c.surplus>=8?': sprecate':''}</span>`:'<span class="okc">giusto</span>';
+  return `<div class="kick">Elettricità ${fine?'':'di quest’anno'}</div>
+   <div class="big">${c.prod} su ${D} unità · ${stato}</div>
+   <div class="ebar" role="img" aria-label="Elettricità prodotta ${c.prod}, fabbisogno ${D}">${parts.map(p=>`<i style="width:${w(p[2])}%;background:${p[1]}"></i>`).join('')}<span class="goal" style="left:${w(D)}%"></span></div>
+   <div class="legend">${parts.map(p=>`<span style="--c:${p[1]}"><i></i>${p[0]} ${p[2]}</span>`).join('')}<span>▍ fabbisogno ${D}</span></div>`;
+}
+function contoHtml(c){
+  const righe=ORDINE.filter(f=>c.f[f].costo).map(f=>[`${FUEL[f].n}${c.f[f].contrattoPagato?' (con contratto)':''}`,c.f[f].costo]);
+  return `<table class="conto"><tbody><tr><td>Bollette pagate dal paese</td><td class="okc">+${n1(c.entrate)}</td></tr>
+   ${righe.map(r=>`<tr><td>${r[0]}</td><td>−${n1(r[1])}</td></tr>`).join('')}
+   <tr><td>Quote di CO2: ${c.co2} × ${n1(c.pco2)}</td><td>−${n1(c.costoCO2)}</td></tr>
+   ${c.danni?`<tr><td>Danni del blackout: ${c.deficit} unità × ${CFG.danniBlackout}</td><td class="badc">−${n1(c.danni)}</td></tr>`:''}
+   ${c.progetto?`<tr><td>Progetto per la transizione</td><td>−${n1(c.progetto)}</td></tr>`:''}
+   <tr class="tot"><td><b>Saldo dell’anno</b></td><td class="${c.saldo<0?'badc':'okc'}">${c.saldo>=0?'+':''}${n1(c.saldo)}</td></tr></tbody></table>`;
+}
+function co2Html(c){
+  const max=Math.max(60,c.co2),w=v=>100*v/max;
+  return `<div class="kick">CO2 di quest’anno</div><div class="big">${c.co2} quote <span class="muted" style="font-size:15px">obiettivo finale: al massimo ${CFG.stelle.co2Media} di media</span></div>
+   <div class="ebar" role="img" aria-label="CO2 ${c.co2} quote, obiettivo ${CFG.stelle.co2Media}" style="height:18px"><i style="width:${w(c.co2)}%;background:var(--co2)"></i><span class="goal" style="left:${w(CFG.stelle.co2Media)}%"></span></div>
+   <div class="muted">La raffineria ne emette ${ORDINE.reduce((s,f)=>s+(FUEL[f].raff||0)*FUEL[f].co2,0)} da sola (i carburanti dei trasporti).</div>`;
+}
+function regoleBreve(){
+  return `<details class="panel rules"><summary>Le regole</summary><ul>
+   <li>Ogni anno il paese chiede un <b>fabbisogno</b> di elettricità. Se la produzione non ci arriva: <b>blackout</b>.</li>
+   <li>Elettricità per carico: carbone ${FUEL.carbone.el}, petrolio ${FUEL.petrolio.el}, gas ${FUEL.gas.el}, uranio ${FUEL.uranio.el}. CO2 per carico: ${FUEL.carbone.co2}, ${FUEL.petrolio.co2}, ${FUEL.gas.co2}, 0.</li>
+   <li>I carichi arrivano in quest’ordine: contratto, deposito, gas di Valdora (se scoperto), acquisto a pronti. A pronti c’è un massimo all’anno.</li>
+   <li><b>Contratto</b> breve (${CFG.contratto.breve.anni} anni, prezzo di oggi +5 %) o lungo (${CFG.contratto.lungo.anni} anni, −8 %): prezzo bloccato, carichi pagati anche se non li usi.</li>
+   <li><b>Deposito</b>: al massimo ${CFG.depositoMax} carichi per combustibile (uranio 2). Oltre, si rivendono a metà prezzo.</li>
+   <li>Il prezzo a pronti sale quando il giacimento del fornitore si svuota. Le <b>quote di CO2</b> rincarano ogni anno.</li>
+   <li>Le <b>previsioni</b> dicono l’evento dell’anno dopo. Ogni evento capita una volta.</li>
+   <li>Stelle: nessun blackout; cassa finale ≥ 0; media CO2 degli ultimi 3 anni ≤ ${CFG.stelle.co2Media} quote.</li>
+   <li>Paese, fornitori, prezzi e crediti sono inventati: modello a punteggio.</li></ul></details>`;
+}
+function renderAnno(){
+  const c=R.conto(S,S.m);
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${anni()}
+    <div class="kick">${Y(S.a)} · anno ${S.a+1} di ${CFG.anni} · fabbisogno ${c.D} unità${R.rinnovabili(S)?` · eolico e solare ${R.rinnovabili(S)}`:''}</div>
+    ${newsHtml()}${guida()}${aiutoHtml()}
+    <div class="fuels">${ORDINE.map(f=>cartaFuel(f,c)).join('')}</div>
+    ${progetti()}
+    <div class="mini" aria-hidden="true"><span>Elettricità ${c.prod} su ${c.D} · ${c.deficit?`<span class="badc">mancano ${c.deficit}</span>`:c.surplus?`${c.surplus} in più`:'<span class="okc">giusto</span>'} · saldo <span class="${c.saldo<0?'badc':'okc'}">${c.saldo>=0?'+':''}${n1(c.saldo)}</span> · CO2 ${c.co2}</span><div class="ebar" style="height:10px">${ORDINE.map(f=>[FUEL[f].col,c.f[f].el]).concat([[COLR,c.rinn]]).filter(p=>p[1]>0).map(p=>`<i style="width:${100*p[1]/(Math.max(c.D,c.prod)*1.08)}%;background:${p[0]}"></i>`).join('')}<span class="goal" style="left:${100*c.D/(Math.max(c.D,c.prod)*1.08)}%;top:-4px;bottom:-4px"></span></div></div>
+    <div class="row noprint"><button class="b p" id="chiudi">Chiudi il ${Y(S.a)}</button><span class="muted" id="avviso">${c.deficit>0?`Se chiudi così, mancano ${c.deficit} unità: blackout.`:''}</span></div>
+   </div>
+   <div class="side">
+    <div class="panel" aria-live="polite">${bilancio(c,false,true)}</div>
+    <div class="panel"><div class="kick">Il conto del ${Y(S.a)}</div>${contoHtml(c)}<div class="muted">Cassa dopo l’anno: <b class="${S.cassa+c.saldo<0?'badc':''}">${n1(S.cassa+c.saldo)}</b></div></div>
+    <div class="panel">${co2Html(c)}</div>
+    <details class="panel chain" ${S.a===0?'open':''}><summary>Dalla miniera alla presa</summary><div class="row" role="group" aria-label="Scegli il combustibile">${ORDINE.map(f=>`<button class="b s" data-catena="${f}" aria-pressed="${(S.catena||'carbone')===f}">${FUEL[f].n}</button>`).join('')}</div><div class="chainsvg">${chainSvg(S.catena||'carbone')}</div><div class="muted">${esc(FUEL[S.catena||'carbone'].origine)}</div></details>
+    ${regoleBreve()}
+   </div></div>`;
+  wire();
+}
+function wire(){
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const [k,f]=b.dataset.s.split(':'),d=Number(b.dataset.d);
+    if(k==='b'){S.m.brucia[f]=Math.max(0,Math.min(R.maxBrucia(S,f),S.m.brucia[f]+d));S.m.scorta[f]=Math.min(S.m.scorta[f],R.maxScorta(S,f,S.m.brucia[f]));}
+    else if(k==='s'){S.m.scorta[f]=Math.max(0,Math.min(R.maxScorta(S,f,S.m.brucia[f]),S.m.scorta[f]+d));}
+    else if(k==='q'){S.qc=Math.max(1,Math.min(FUEL[f].cap+(FUEL[f].raff||0),S.qc+d));}
+    rerender(b.dataset.s+':'+d);});
+  app.querySelectorAll('[data-tratta]').forEach(b=>b.onclick=()=>{S.aperto=b.dataset.tratta;S.qc=Math.min(2,FUEL[S.aperto].cap);rerender('q:'+S.aperto+':1');});
+  app.querySelectorAll('[data-chiudi]').forEach(b=>b.onclick=()=>{const f=S.aperto;S.aperto=null;rerender(null,`[data-tratta="${f}"]`);});
+  app.querySelectorAll('[data-firma]').forEach(b=>b.onclick=()=>{const f=b.dataset.firma;R.firma(S,f,S.qc,b.dataset.dur);S.aperto=null;
+    S.m.brucia[f]=Math.min(S.m.brucia[f],R.maxBrucia(S,f));S.m.scorta[f]=Math.min(S.m.scorta[f],R.maxScorta(S,f,S.m.brucia[f]));rerender('b:'+f+':1');});
+  app.querySelectorAll('[data-proj]').forEach(b=>b.onclick=()=>{const k=b.dataset.proj;if(R.progettoAnno(S)===k)R.annullaProgetto(S);else{R.annullaProgetto(S);R.progetto(S,k);}
+    ORDINE.forEach(f=>{S.m.brucia[f]=Math.min(S.m.brucia[f],R.maxBrucia(S,f));});rerender(null,`[data-proj="${k}"]`);});
+  app.querySelectorAll('[data-catena]').forEach(b=>b.onclick=()=>{S.catena=b.dataset.catena;rerender(null,`[data-catena="${S.catena}"]`);});
+  const ch=app.querySelector('#chiudi');if(ch)ch.onclick=chiudiAnno;
+}
+// ridisegna e rimette il fuoco sul pulsante premuto (per chi usa la tastiera)
+function rerender(sel,css){
+  const det=app.querySelector('details.chain');const open=det?det.open:null;const y=window.scrollY;
+  stats();salva();renderAnno();
+  const d2=app.querySelector('details.chain');if(d2&&open!==null)d2.open=open;
+  let el=null;
+  if(sel){const [k,f,d]=sel.split(':');el=app.querySelector(`[data-s="${k}:${f}"][data-d="${d}"]`);if(el&&el.disabled)el=app.querySelector(`[data-s="${k}:${f}"]:not([disabled])`);}
+  if(css)el=app.querySelector(css);
+  if(el)el.focus({preventScroll:true});
+  window.scrollTo(0,y);
+}
+function chiudiAnno(){
+  const c=R.chiudi(S,S.m);
+  // aiuto che si ritira: contatore per tipo di errore, azzerato al primo anno senza errori
+  if(!c.err.length)S.aiuto={n:{},tipo:null};
+  else{c.err.forEach(t=>S.aiuto.n[t]=(S.aiuto.n[t]||0)+1);S.aiuto.tipo=c.err.slice().sort((a,b)=>(S.aiuto.n[b]||0)-(S.aiuto.n[a]||0))[0];}
+  S.aperto=null;render();window.scrollTo(0,0);
+}
+
+/* ===================== l'esito dell'anno: cosa, perché, cosa provare ===================== */
+function feedback(c){
+  const out=[],ev=c.ev?EVENTI[c.ev]:null;
+  if(c.deficit>0){
+    let perche='La produzione delle centrali non arrivava al fabbisogno.';
+    if(c.ev==='ispezione')perche='La centrale nucleare era ferma per l’ispezione annunciata: mancavano le sue 40 unità.';
+    else if(c.ev==='crisiGas')perche='Il gasdotto era chiuso e il gas non si trovava a pronti: senza contratto né deposito la centrale a gas restava a secco.';
+    else if(c.ev==='inverno')perche='L’inverno freddissimo chiedeva 12 unità in più.';
+    else if(c.ev==='smog')perche='Per lo smog la centrale a carbone poteva bruciare solo 2 carichi.';
+    out.push({c:'var(--bad)',w:'Blackout',cosa:`Avete prodotto ${c.prod} unità su ${c.D}: ne mancavano ${c.deficit}, e una parte del paese è rimasta al buio.`,perche,prova:'Prima di chiudere guarda la barra «Elettricità»: deve toccare la linea. Se un combustibile manca, aumenta un’altra centrale; per le crisi annunciate prepara contratto o deposito l’anno prima.'});
+  }
+  if(c.err.includes('crisi')){
+    const f=ev.fuel,x=c.f[f],prima=S.storia[c.a-1];
+    if(c.ev==='crisiGas')out.push({c:'var(--warn)',w:'Crisi non preparata',cosa:`Il gas non è arrivato: niente contratto e deposito vuoto. Al suo posto avete usato ${c.f.carbone.brucia} carichi di carbone e ${c.f.petrolio.brucia} di petrolio, pagati il 60 % in più.`,perche:'Valdora dipende dalle importazioni: quando un fornitore chiude, a pronti il combustibile sparisce. La crisi era nelle previsioni dell’anno prima.',prova:'Quando le previsioni annunciano una crisi, firma un contratto o compra carichi per il deposito l’anno prima.'});
+    else out.push({c:'var(--warn)',w:'Comprato in piena crisi',cosa:`Avete comprato ${x.spot} carichi di ${FUEL[f].n.toLowerCase()} a pronti a ${n1(x.prezzo)} l’uno${prima?` (l’anno prima costava ${n1(prima.f[f].prezzo)})`:''}.`,perche:`${ev.t}: era annunciato nelle previsioni dell’anno prima.`,prova:`L’anno prima di un rincaro annunciato firma un contratto per ${FUEL[f].n.toLowerCase()}${f==='petrolio'?' (la raffineria ne usa 2 carichi ogni anno)':''} o riempi il deposito.`});
+  }
+  if(c.err.includes('spreco')){
+    out.push({c:'var(--warn)',w:'Elettricità sprecata',cosa:`Avete prodotto ${c.surplus} unità più del fabbisogno.`,perche:'L’elettricità non si conserva nella rete: quei carichi sono stati comprati e bruciati per niente, con la loro CO2.',prova:'Togli un carico dalla centrale meno efficiente o con più CO2 per unità (di solito carbone o petrolio).'});
+  }
+  if(c.err.includes('debito')){
+    const fos=ORDINE.filter(f=>c.f[f].co2).sort((a,b)=>c.f[b].co2-c.f[a].co2)[0];
+    out.push({c:'var(--warn)',w:'Spesa oltre le bollette',cosa:`Combustibili e quote di CO2 sono costati ${n1(c.spesa-c.progetto-c.danni)}, le bollette hanno portato ${n1(c.entrate)}.`,perche:`La CO2 pesa: quest’anno ${n1(c.costoCO2)} crediti, soprattutto per ${FUEL[fos].n.toLowerCase()}. E i prezzi salgono man mano che i giacimenti si svuotano.`,prova:'Confronta il «costo per unità di elettricità, CO2 compresa» sulle carte e usa prima i combustibili più convenienti; un progetto di efficienza abbassa il fabbisogno per sempre.'});
+  }
+  if(c.err.includes('co2')){
+    out.push({c:'var(--warn)',w:'Emissioni ferme',cosa:`${c.co2} quote di CO2, come all’inizio (${S.storia[0].co2}).`,perche:`Per unità di elettricità il carbone emette ${n1(FUEL.carbone.co2/FUEL.carbone.el)} quote, il gas ${n1(FUEL.gas.co2/FUEL.gas.el)}, l’uranio e l’eolico niente. Le emissioni calano solo cambiando fonti o consumando meno.`,prova:`Per la stella servono al massimo ${CFG.stelle.co2Media} quote di media negli ultimi tre anni: meno carbone, efficienza e un parco eolico e solare avviato almeno due anni prima.`});
+  }
+  if(!out.length){
+    const pos=[];
+    if(ev&&ev.fuel&&(c.f[ev.fuel].contratto||c.f[ev.fuel].deposito)&&c.ev!=='giacimento')pos.push(`${ev.t}: contratto e deposito hanno fatto arrivare ${c.f[ev.fuel].contratto+Math.min(c.f[ev.fuel].deposito,c.f[ev.fuel].brucia+c.f[ev.fuel].raff)} carichi anche con il mercato in difficoltà.`);
+    if(R.progettoAnno(S,c.a))pos.push(`Il progetto avviato costa subito ${c.progetto} crediti e rende negli anni dopo.`);
+    out.push({c:'var(--ok)',w:'Anno in equilibrio',cosa:`Luce per tutti (${c.prod} su ${c.D}), saldo ${c.saldo>=0?'+':''}${n1(c.saldo)}, ${c.co2} quote di CO2.`,perche:pos.join(' ')||'Avete coperto il fabbisogno senza sprechi e senza pagare prezzi di crisi.',prova:S.eventi[c.a+1]&&S.eventi[c.a+1]!=='calma'?`Leggi le previsioni per il ${Y(c.a+1)}: ${EVENTI[S.eventi[c.a+1]].t.toLowerCase()}.`:'Continua così, e guarda la CO2: la stella della transizione si decide negli ultimi tre anni.'});
+  }
+  return out;
+}
+function righeCalore(c){
+  const cal=ORDINE.reduce((s,f)=>s+c.f[f].brucia*FUEL[f].calore,0),el=c.el;
+  return `In centrale sono entrate ${cal} unità di calore e ne sono uscite ${el} di elettricità (rendimento medio ${cal?Math.round(100*el/cal):0} %): le altre ${cal-el} sono uscite come calore da camini e torri di raffreddamento.${c.scorie?` Il nucleare ha lasciato ${c.scorie} fusti di scorie da custodire per migliaia di anni.`:''}`;
+}
+function renderEsito(){
+  const c=S.storia[S.a],fb=feedback(c);
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${anni()}
+    <div class="kick">${Y(S.a)} · il conto dell’anno</div>
+    <h2 style="font-size:30px">${c.deficit>0?'Blackout a Valdora':c.err.length?'Luci accese, ma…':'Un anno in equilibrio'}</h2>
+    ${fb.map(x=>`<div class="fb" style="--c:${x.c}"><div class="w">${esc(x.w)}</div><div class="tr"><span>Che cosa</span><span>${esc(x.cosa)}</span></div><div class="tr"><span>Perché</span><span>${esc(x.perche)}</span></div><div class="tr"><span>Da provare</span><span>${esc(x.prova)}</span></div></div>`).join('')}
+    ${aiutoHtml()}
+    <div class="muted">${righeCalore(c)}</div>
+    <div class="row"><button class="b p" id="next">${S.a<CFG.anni-1?`Vai al ${Y(S.a+1)}`:'Il bilancio dei dieci anni'}</button></div>
+   </div>
+   <div class="side">
+    <div class="panel">${bilancio(c)}</div>
+    <div class="panel"><div class="kick">Il conto del ${Y(S.a)}</div>${contoHtml(c)}<div class="muted">Cassa: <b class="${S.cassa<0?'badc':''}">${n1(S.cassa)}</b></div></div>
+    <div class="panel">${co2Html(c)}</div>
+   </div></div>`;
+  app.querySelector('#next').onclick=()=>{R.avanti(S);if(S.fase==='anno'){S.m=preset(S);}render();window.scrollTo(0,0);app.querySelector('button')?.focus({preventScroll:true});};
+}
+
+/* ===================== fine ===================== */
+function decisive(){
+  const out=[],st=S.storia;
+  st.forEach(c=>{
+    if(c.deficit>0)out.push({w:10+c.deficit/5,col:'var(--bad)',h:`${Y(c.a)} · blackout`,t:`Mancavano ${c.deficit} unità${c.ev==='ispezione'?' con la centrale nucleare ferma':c.ev==='crisiGas'?' con il gasdotto chiuso':c.ev==='inverno'?' nell’inverno freddissimo':''}. Un paese al buio è il primo fallimento di chi gestisce l’energia: le centrali vanno riempite fino al fabbisogno, sempre.`});
+    if(c.err.includes('crisi')){const f=EVENTI[c.ev].fuel;out.push({w:8,col:'var(--warn)',h:`${Y(c.a)} · ${EVENTI[c.ev].t.toLowerCase()} senza preparazione`,t:`La crisi era annunciata dall’anno prima. ${c.ev==='crisiGas'?`Senza gas avete bruciato carbone e petrolio rincarati: ${c.co2} quote di CO2 quell’anno.`:`Avete pagato ${FUEL[f].n.toLowerCase()} a ${n1(c.f[f].prezzo)} al carico.`} Dipendere dalle importazioni vuol dire prepararsi prima.`});}
+    const ev=c.ev?EVENTI[c.ev]:null;
+    if(ev&&ev.fuel&&!c.err.includes('crisi')&&(ev.mult>1||ev.spot===0)&&(c.f[ev.fuel].contratto||c.f[ev.fuel].deposito))out.push({w:7,col:'var(--ok)',h:`${Y(c.a)} · ${ev.t.toLowerCase()} preparata`,t:`Contratto e deposito hanno portato ${FUEL[ev.fuel].n.toLowerCase()} anche con il mercato in crisi: avete letto le previsioni e agito un anno prima.`});
+  });
+  const proj=S.proj.rinn.concat(S.proj.eff).sort((a,b)=>a-b);
+  if(!proj.length)out.push({w:9,col:'var(--bad)',h:'Nessun progetto per la transizione',t:'In dieci anni Valdora ha bruciato solo combustibili importati: riserve che calano, prezzi e quote che salgono. Efficienza e rinnovabili sono gli unici modi per consumare meno fossili.'});
+  else if(proj[0]<=2){const k=S.proj.rinn.includes(proj[0])?'rinn':'eff';const P=CFG.progetti[k];const anni=CFG.anni-(proj[0]+P.dopo);
+    out.push({w:6,col:'var(--ok)',h:`${Y(proj[0])} · ${P.n.toLowerCase()} avviato presto`,t:k==='rinn'?`Dal ${Y(proj[0]+P.dopo)} ha prodotto ${P.piu} unità all’anno senza combustibile e senza CO2: ${anni*P.piu} unità in tutto. Prima si comincia, più rende.`:`Dal ${Y(proj[0]+P.dopo)} il paese ha consumato ${P.meno} unità in meno ogni anno: l’energia che non serve non si compra e non inquina.`});}
+  else out.push({w:5,col:'var(--warn)',h:`${Y(proj[0])} · transizione avviata tardi`,t:'Il primo progetto è arrivato dopo il terzo anno: un parco eolico produce solo due anni dopo, e quelli prima sono stati anni di fossili.'});
+  const coalMax=st.reduce((m,c)=>c.f.carbone.brucia>m.f.carbone.brucia?c:m,st[0]);
+  if(coalMax&&coalMax.f.carbone.brucia>=3&&coalMax.f.gas.brucia<R.cap(S,'gas',coalMax.a)&&coalMax.ev!=='crisiGas')out.push({w:4+coalMax.f.carbone.brucia,col:'var(--warn)',h:`${Y(coalMax.a)} · ${coalMax.f.carbone.brucia} carichi di carbone`,t:`La centrale a gas aveva posto libero. Il carbone costa poco al carico, ma ha il rendimento più basso (35 %) e la CO2 più alta: ${n1(FUEL.carbone.co2/FUEL.carbone.el)} quote per unità contro ${n1(FUEL.gas.co2/FUEL.gas.el)} del gas.`});
+  out.sort((a,b)=>b.w-a.w);
+  return out.slice(0,2);
+}
+function grafico(){
+  const W=540,H=230,l=36,r=40,t=16,b=30,n=CFG.anni,st=S.storia;
+  const maxC=Math.max(60,...st.map(x=>x.co2)),X=i=>l+(i+.5)*(W-l-r)/n,Yc=v=>t+(maxC-v)*(H-t-b)/maxC,bw=(W-l-r)/n*.55;
+  const cs=[];let cc=CFG.cassa0;cs.push(cc);st.forEach(x=>cs.push(x.cassa));
+  const mn=Math.min(0,...cs),mx=Math.max(40,...cs),Yk=v=>t+(mx-v)*(H-t-b)/(mx-mn);
+  const bars=st.map((x,i)=>`<rect x="${X(i)-bw/2}" y="${Yc(x.co2)}" width="${bw}" height="${Yc(0)-Yc(x.co2)}" fill="${x.deficit>0?'var(--bad)':'var(--co2)'}" opacity=".75"/><text x="${X(i)}" y="${Yc(x.co2)-4}" text-anchor="middle" font-size="12" fill="var(--soft)">${x.co2}</text>`).join('');
+  const goal=`<line x1="${X(n-3)-bw}" x2="${W-r}" y1="${Yc(CFG.stelle.co2Media)}" y2="${Yc(CFG.stelle.co2Media)}" stroke="var(--sun)" stroke-width="3" stroke-dasharray="6 4"/>`;
+  const line=st.map((x,i)=>`${X(i)},${Yk(x.cassa)}`).join(' ');
+  const zero=`<line x1="${l}" x2="${W-r}" y1="${Yk(0)}" y2="${Yk(0)}" stroke="var(--acc)" stroke-width="1" stroke-dasharray="2 4"/><text x="${W-r+4}" y="${Yk(0)+4}" font-size="12" fill="var(--acc)">0</text>`;
+  const ax=st.map((x,i)=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--soft)">${String(Y(i)).slice(2)}</text>`).join('');
+  const desc=st.map((x,i)=>`${Y(i)}: CO2 ${x.co2}, cassa ${n1(x.cassa)}${x.deficit?', blackout':''}`).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Anno per anno: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${bars}${goal}${zero}<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${line}"/>${st.map((x,i)=>`<circle cx="${X(i)}" cy="${Yk(x.cassa)}" r="4.5" fill="var(--acc)"/>`).join('')}${ax}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:800"><span>■ quote di CO2 (rosso: anno con blackout)</span><span style="color:var(--acc)">● cassa</span><span>- - - obiettivo CO2 degli ultimi tre anni</span></div>`;
+}
+function renderFine(){
+  const e=R.esito(S);
+  const ob=[[e.ob[0][0],'Approvvigionamento sicuro',e.blackout?`${e.blackout} ${e.blackout===1?'anno':'anni'} con blackout: il paese è rimasto al buio.`:'Nessun blackout in dieci anni: luce e carburanti sempre arrivati.'],
+   [e.ob[1][0],'Spesa sostenibile',`Cassa finale ${n1(e.cassa)} crediti (obiettivo: almeno 0).`],
+   [e.ob[2][0],'Transizione preparata',`Media degli ultimi tre anni: ${n1(e.co2Media)} quote di CO2 (obiettivo: al massimo ${CFG.stelle.co2Media}; il primo anno: ${e.co2Primo}).`]];
+  app.innerHTML=`<div class="panel"><div class="kick">${Y(CFG.anni-1)} · dieci anni di energia a Valdora</div><h2 style="font-size:34px">Il bilancio della borsa</h2>
+   <div class="stars" aria-label="${e.stelle} stelle su 3">${'★'.repeat(e.stelle)}<i>${'★'.repeat(3-e.stelle)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'stella guadagnata':'stella mancata'}">★</b><span><b>${o[1]}.</b> ${o[2]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">CO2 e cassa, anno per anno</div>${grafico()}
+     <div class="muted">In dieci anni: ${e.co2Tot} quote di CO2, ${e.scorie} fusti di scorie radioattive da custodire, ${e.dip} % dell’energia da combustibili importati. Prezzi, crediti e quote sono un modello per confrontare le scelte, non misure reali.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le due scelte che hanno deciso la partita</div>
+     ${decisive().map(d=>`<div class="decis" style="--c:${d.col}"><b>${esc(d.h)}</b><div>${esc(d.t)}</div></div>`).join('')}
+     <div><b>Per riflettere.</b> Le riserve dei fornitori sono calate ogni anno e i prezzi sono saliti. Se Valdora dovesse continuare per altri trent’anni, quale combustibile le darebbe più problemi e perché? Che cosa faresti già dal primo anno?</div>
+     <div class="row"><button class="b p" id="again">Gioca altri dieci anni</button><a class="b" href="#parole">Le parole dell’energia</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>avvia();
+}
+
+/* ===================== in classe, stampa e glossario ===================== */
+const SEME_CLASSE=2027;
+function buildRegole(){
+  document.getElementById('regoleClasse').innerHTML=`
+  <div class="print-only"><h2>Borsa dell’energia · regole per la classe</h2><p>MC-ENE-3-02 · Fonti energetiche non rinnovabili · squadre-paese e docente-mercato</p></div>
+  <h2 class="noprint">In classe: paesi alla borsa dell’energia</h2>
+  <p>Ogni squadra (3-4 studenti) governa l’energia di un paese come Valdora, con le stesse quattro centrali. Il <b>docente</b> è il mercato: legge eventi e previsioni, vende i carichi a pronti, firma i contratti. Si giocano 6 anni invece di 10 (circa 40 minuti) più 10 minuti di discussione.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per squadra: una plancia del paese, la catena «dalla miniera alla presa», moduli di contratto, gettoni carico (o fagioli e tappi colorati).</li>
+  <li>Per il docente: il listino anno per anno, le carte evento, la tabella di arbitraggio. Tutto si stampa dalla pagina «Plance e carte da stampare».</li></ul>
+  <h3>Un anno (6-7 minuti)</h3>
+  <ol><li><b>Notizie.</b> Il docente legge l’evento dell’anno e la previsione per l’anno dopo (carte evento, nell’ordine del listino).</li>
+  <li><b>Trattative.</b> Le squadre possono firmare un contratto per combustibile: prezzo del listino +5 % per 3 anni o −8 % per 6 anni. Una squadra può proporre al docente un prezzo diverso in cambio di più carichi o più anni: il docente accetta solo se la proposta è ragionevole (tabella di arbitraggio).</li>
+  <li><b>Borsa a pronti.</b> Il docente apre la borsa: per ogni combustibile mette in vendita pochi carichi per tutta la classe (il «max per squadra» del listino × numero di squadre ÷ 2). Se le richieste sono più dei carichi, si fa un’<b>asta</b>: offerte a voce, a partire dal prezzo del listino.</li>
+  <li><b>Centrali.</b> Le squadre mettono i gettoni sulle centrali e calcolano sulla plancia elettricità (carichi × rendimento), CO2 e spesa. Se non arrivano al fabbisogno: blackout.</li>
+  <li><b>Conto.</b> Il docente controlla un conto a caso con la tabella; le squadre aggiornano la cassa.</li></ol>
+  <h3>Il conto finale</h3>
+  <p>Stelle come nel gioco da soli: nessun blackout; cassa finale non in rosso; media di CO2 degli ultimi tre anni al massimo ${CFG.stelle.co2Media} quote.</p>
+  <p><b>Per discutere.</b> Chi ha firmato contratti e chi ha comprato a pronti: chi ha speso meno, e in quale anno si è visto? Perché il carbone sembrava conveniente e poi non lo era? Che cosa vuol dire, per un paese, dipendere dalle importazioni? Che cosa resta di una centrale nucleare dopo dieci anni?</p>
+  <p class="muted">Il modello è semplificato. Paese, fornitori, prezzi e crediti sono inventati; i rendimenti delle centrali (carbone 35 %, olio 40 %, gas a ciclo combinato 55 %, nucleare 33 %) sono indicativi.</p>`;
+}
+function listino(){
+  const T=R.nuova(SEME_CLASSE);
+  const righe=[];
+  for(let a=0;a<6;a++){T.a=a;const k=T.eventi[a];righe.push(`<tr><td><b>${a+1}</b></td><td>${k?esc(EVENTI[k].t):'—'}</td>${ORDINE.map(f=>`<td>${n1(R.prezzo(T,f,a))} · max ${R.spotMax(T,f,a)}</td>`).join('')}<td>${n1(R.prezzoCO2(T,a))}</td><td>${R.fabbisogno(T,a)}</td></tr>`);}
+  return {html:`<table class="ptab"><tr><th>Anno</th><th>Evento</th>${ORDINE.map(f=>`<th>${FUEL[f].n}<br>prezzo · max per squadra</th>`).join('')}<th>Quota CO2</th><th>Fabbisogno</th></tr>${righe.join('')}</table>`,ev:T.eventi.slice(0,7)};
+}
+function buildPrint(){
+  const L=listino();
+  const evs=Object.entries(EVENTI).map(([k,e])=>`<div class="pc" style="--c:#a35400"><div class="tag">Evento</div><h3>${ico(IE,e.ic)}${esc(e.t)}</h3><div><b>Previsione (si legge l’anno prima):</b> ${esc(e.prev)}</div><div><b>Quando arriva:</b> ${esc(e.d)}</div></div>`).join('');
+  const tok=ORDINE.map(f=>Array.from({length:f==='uranio'?5:10},()=>`<div class="tok" style="--c:${FUEL[f].col}">${ico(IF,f)}<span>${FUEL[f].n}</span><span style="font-weight:400">${FUEL[f].el} el.</span></div>`).join('')).join('');
+  const contr=Array.from({length:6},()=>`<div class="pc" style="--c:#231c16"><div class="tag">Contratto di fornitura</div><div>Paese: ______________________</div><div>Combustibile: ☐ carbone ☐ petrolio ☐ gas ☐ uranio</div><div>Carichi all’anno: ____ · Prezzo al carico: ______</div><div>Dall’anno ____ all’anno ____ (☐ 3 anni +5 % · ☐ 6 anni −8 %)</div><div style="font-size:11px">Si pagano tutti i carichi ogni anno, anche se non si usano. Crisi del gas: arriva metà.</div><div>Firma del fornitore: __________</div></div>`).join('');
+  const centrali=ORDINE.map(f=>{const F=FUEL[f];return `<tr><td><b>${esc(F.centrale)}</b></td><td>${F.calore} → ${F.el} (${Math.round(100*F.el/F.calore)} %)</td><td>${F.co2}</td><td>${F.cap}${F.solo?' (0 o 2)':''}</td><td>${F.raff?`+ ${F.raff} carichi alla raffineria ogni anno`:F.scorie?`${F.scorie} crediti di scorie per carico`:''}</td></tr>`}).join('');
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Borsa dell’energia · plancia del paese</h2>
+  ${[0].map(()=>`<div class="pc" style="--c:#c2410c"><h3>Paese: ____________________ · squadra ____________________</h3>
+   <table class="ptab"><tr><th>Centrale</th><th>1 carico: calore → elettricità</th><th>CO2 per carico</th><th>Carichi max</th><th>Note</th></tr>${centrali}</table>
+   <div>Cassa iniziale: <b>${CFG.cassa0}</b> crediti · Bollette: <b>${CFG.entrate}</b> crediti il primo anno, +${CFG.crescitaEntrate} ogni anno · Deposito: al massimo ${CFG.depositoMax} carichi per combustibile (uranio 2).</div>
+   <table class="ptab"><tr><th>Anno</th><th>Fabbisogno</th><th>Carbone</th><th>Petrolio</th><th>Gas</th><th>Uranio</th><th>Elettricità prodotta</th><th>CO2 (quote)</th><th>Spesa (combustibili + CO2 + progetti)</th><th>Bollette</th><th>Cassa</th></tr>${Array.from({length:6},(_,i)=>`<tr><td>${i+1}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>${CFG.entrate+CFG.crescitaEntrate*i}</td><td></td></tr>`).join('')}</table>
+   <div><b>Progetti:</b> Efficienza ${CFG.progetti.eff.costo} crediti (dall’anno dopo −${CFG.progetti.eff.meno} di fabbisogno) · Parco eolico e solare ${CFG.progetti.rinn.costo} crediti (dopo 2 anni +${CFG.progetti.rinn.piu} unità all’anno). Uno all’anno.</div>
+   <div><b>Stelle:</b> ☐ nessun blackout ☐ cassa finale ≥ 0 ☐ media CO2 ultimi 3 anni ≤ ${CFG.stelle.co2Media}</div></div>`).join('')}
+  <h2 class="pbreak" style="margin-top:18px">Dalla miniera alla presa</h2>
+  <p class="muted">Una catena per centrale: in evidenza il punto dove nasce il calore e l’alternatore che produce l’elettricità.</p>
+  <div class="pcards d">${ORDINE.map(f=>`<div class="pc" style="--c:${FUEL[f].col}"><h3 style="color:${FUEL[f].col}">${ico(IF,f)}${FUEL[f].n}</h3><div>${esc(FUEL[f].origine)}</div><div class="chainsvg">${chainSvg(f)}</div></div>`).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Listino del mercato (docente)</h2>
+  <p class="muted">Partita preparata (seme ${SEME_CLASSE}), 6 anni. Prezzi a pronti al carico, già con gli eventi; «max» = carichi a pronti per squadra; nella borsa a voce se ne vendono in tutto max × squadre ÷ 2.</p>
+  ${L.html}
+  <h2 style="margin-top:18px">Carte evento (docente)</h2><div class="pcards">${evs}</div>
+  <h2 class="pbreak" style="margin-top:18px">Moduli di contratto</h2><div class="pcards">${contr}</div>
+  <h2 class="pbreak" style="margin-top:18px">Gettoni carico (da ritagliare)</h2><div class="pcards q">${tok}</div>
+  <h2 class="pbreak" style="margin-top:18px">Tabella di arbitraggio (docente)</h2>
+  <table class="ptab">
+   <tr><th>Situazione</th><th>Che cosa succede</th></tr>
+   <tr><td>Elettricità</td><td>Somma di carichi × elettricità per carico (carbone ${FUEL.carbone.el}, petrolio ${FUEL.petrolio.el}, gas ${FUEL.gas.el}, uranio ${FUEL.uranio.el}) più ${CFG.progetti.rinn.piu} per ogni parco eolico e solare pronto.</td></tr>
+   <tr><td>Blackout</td><td>Elettricità minore del fabbisogno (meno ${CFG.progetti.eff.meno} per ogni progetto di efficienza). Si segna l’anno: niente prima stella.</td></tr>
+   <tr><td>CO2</td><td>Carichi bruciati × quote per carico, compresi i ${FUEL.petrolio.raff} carichi di petrolio della raffineria. Si paga quote × prezzo della quota del listino.</td></tr>
+   <tr><td>Contratto</td><td>Ogni anno si pagano tutti i carichi del contratto. Quelli non usati vanno in deposito (max ${CFG.depositoMax}); oltre si rivendono a metà del prezzo a pronti.</td></tr>
+   <tr><td>Proposta di prezzo diverso</td><td>Accettala se la squadra offre almeno 1 carico in più all’anno o 2 anni in più per ogni 5 % di sconto chiesto; altrimenti il fornitore rifiuta.</td></tr>
+   <tr><td>Asta a pronti</td><td>Quando i carichi non bastano: offerte a voce a rialzo di 1 credito. Chi vince paga la sua offerta per tutti i carichi presi.</td></tr>
+   <tr><td>Crisi del gas</td><td>A pronti niente gas; i contratti consegnano metà (arrotondata per difetto); carbone e petrolio +60 %.</td></tr>
+   <tr><td>Ispezione nucleare</td><td>Centrale nucleare ferma: niente uranio quell’anno (il contratto si paga lo stesso, i carichi vanno in deposito).</td></tr>
+   <tr><td>Scorie</td><td>Ogni carico di uranio lascia 1 fusto e costa ${FUEL.uranio.scorie} crediti di custodia.</td></tr>
+  </table>`;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildRegole();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__BORSA={S:()=>S,R,CFG,render,start:(seed)=>avvia(seed),chiudi:()=>chiudiAnno()};
+}
+</script>
+</body>
+</html>

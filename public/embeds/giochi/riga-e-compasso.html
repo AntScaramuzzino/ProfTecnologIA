@@ -65,6 +65,7 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .counter .over{color:var(--bad)}
 .msg{min-height:24px;font-weight:700}
 .fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--card));display:grid;gap:6px}
+.aiuto{border:2px solid var(--sun);border-left-width:8px;border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--sun) 12%,var(--card));display:grid;gap:4px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 16%,var(--card));border-radius:0 12px 12px 0}
 .log{margin:0;padding-left:22px;font-size:14px;display:grid;gap:2px;max-height:180px;overflow:auto}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -296,6 +297,36 @@ const LIVELLI = [
    trucco: 'M è il punto medio di OE (asse del raggio). L’arco con centro M e raggio MV taglia il diametro in N: VN è il lato del pentagono. Poi si riporta il lato da un vertice all’altro.'}
 ];
 
+/* Aiuto che si ritira (controllo di qualità, dicembre 2026). Nella partita da soli conta le mosse a vuoto nello stesso
+   livello: una mossa che non crea incroci nuovi, una retta che il gioco misura come sbagliata, una mossa oltre quelle del
+   maestro. Dopo 2 compare il riquadro «Aiuto» con il primo testo del livello; dal terzo il secondo, più esplicito.
+   Quando trovi un punto nuovo del bersaglio o finisci il livello il riquadro sparisce e il contatore torna a zero.
+   È un aiuto sul concetto, non la mossa: non toglie stelle e non cambia i numeri del bilanciamento.
+   Un testo per livello, nello stesso ordine di LIVELLI. */
+const AIUTO_RIPETUTO = {
+  ritirato: 'Ci sei riuscito: il riquadro Aiuto si ritira.',
+  livelli: [
+    ['Il terzo vertice deve stare alla stessa distanza da A e da B, e quella distanza è AB. Quale strumento disegna tutti i punti a una certa distanza da un centro?',
+     'Il compasso con la punta in A e apertura fino a B disegna tutti i punti che distano AB da A. Fai lo stesso partendo da B: dove si incontrano le due linee c’è il vertice.'],
+    ['Il punto medio sta alla stessa distanza da A e da B. Cerca prima altri punti che hanno questa proprietà: tutti insieme formano una retta, l’asse del segmento.',
+     'Due circonferenze con la stessa apertura, una con centro in A e una con centro in B, si incrociano in due punti equidistanti da A e B. La retta per quei due punti taglia AB a metà.'],
+    ['Una retta perpendicolare a r per P passa anche per il simmetrico di P rispetto a r. Come trovi il simmetrico con il compasso?',
+     'Prendi due punti di r come centri e apri il compasso fino a P. Le due circonferenze si incontrano di nuovo dall’altra parte di r: quello è il simmetrico di P.'],
+    ['La bisettrice è la diagonale di un rombo che ha il vertice in O. Comincia segnando due punti alla stessa distanza da O, uno su ciascun lato dell’angolo.',
+     'Una circonferenza con centro O taglia i due lati. Da quei due punti, con la stessa apertura, traccia due circonferenze: il loro incrocio è il quarto vertice del rombo. Uniscilo a O.'],
+    ['Nel rombo i lati opposti sono paralleli. Prova a costruire un rombo che ha un vertice in P e un lato sulla retta r.',
+     'Apri il compasso con la stessa misura (per esempio da un punto di r fino a P) e usala tre volte: ogni circonferenza ti dà un nuovo vertice del rombo. L’ultimo vertice, unito a P, dà la parallela.'],
+    ['Nell’esagono regolare il lato è lungo quanto il raggio. Che cosa succede se tieni il compasso aperto quanto il raggio?',
+     'Prima trova il vertice opposto ad A con il diametro. Poi, con la punta in A e poi nel vertice opposto, apri fino al centro: ogni circonferenza taglia la circonferenza data in due vertici.'],
+    ['Le diagonali di un quadrato inscritto sono due diametri perpendicolari. Il primo diametro passa per A: come trovi una retta perpendicolare a lui nel centro?',
+     'Traccia il diametro per A e trova il vertice opposto. L’asse di questo diametro (due circonferenze con centro nei suoi estremi) è il secondo diametro: taglia la circonferenza negli altri due vertici.'],
+    ['Dividere in quattro vuol dire dividere a metà due volte. Che costruzione hai già usato per il punto medio?',
+     'Prima l’asse di AB dà il punto medio M. Poi l’asse di AM dà il primo quarto. Per il terzo quarto non rifare tutto: basta riportare la stessa distanza dall’altra parte di M.'],
+    ['Il lato del pentagono si trova con un arco: serve prima il punto medio del raggio OE. Come trovi un punto medio con riga e compasso?',
+     'Asse del raggio OE: ecco M. Con centro M e apertura fino a V, l’arco taglia il diametro in N. La distanza VN è il lato: riportala sulla circonferenza partendo da V.']
+  ]
+};
+
 </script>
 <script>
 /* PROTOTYPE - NOT FOR PRODUCTION
@@ -522,7 +553,7 @@ document.getElementById('theme').onclick=()=>{
 
 /* ===================== stato ===================== */
 function nuova(){return {fase:'intro',i:0,ris:[],cur:null};}
-function nuovoLivello(){return {passi:[],tool:'C',sel:null,tratti:0,ricominci:0,aiutoPagato:false,suggerimenti:0,soluzione:false,fatto:false,msg:'',fb:null,hint:null};}
+function nuovoLivello(){return {passi:[],tool:'C',sel:null,tratti:0,ricominci:0,aiutoPagato:false,suggerimenti:0,soluzione:false,fatto:false,msg:'',fb:null,hint:null,vuote:0,trov:0,ritirato:false};}
 let S=nuova(),started=false,G=null,hover=-1,focusIdx=-1;
 /** Ricostruisce il foglio rifacendo le mosse salvate. */
 function ricostruisci(){G=M.nuovoStato(LIVELLI[S.i],CFG.W,CFG.H);for(const [t,a,b] of S.cur.passi)M.mossa(G,t,a,b);G.ultimiNuovi=[];}
@@ -726,10 +757,12 @@ function renderLivello(){
     <div class="kick" style="color:${gruppo(S.i).col}">Livello ${S.i+1} di ${NL} · ${esc(gruppo(S.i).n)}</div>
     <h2>${esc(liv.t)}</h2>
     <div>${esc(liv.consegna)}</div>
-    <div class="counter"><span>Mosse <b class="${over?'over':''}">${mo}</b></span><span>Maestro <b>${par}</b></span><span class="stars" style="font-size:22px" aria-label="Ora: ${stPrev} stelle se finisci">${'★'.repeat(stPrev)}<i>${'★'.repeat(3-stPrev)}</i></span></div>
+    <div class="counter"><span>Mosse <b class="${over?'over':''}">${mo}</b></span><span>Maestro <b>${par}</b></span><span class="stars" style="font-size:22px" aria-label="Ora: ${stPrev} stelle se finisci">${'★'.repeat(stPrev)}<i>${'☆'.repeat(3-stPrev)}</i></span></div>
     ${guida?`<div class="hint"><b>Primo minuto guidato</b><ol class="guide">${liv.guida.map((t,k)=>`<li class="${k<stepGuida?'done':k===stepGuida?'now':''}">${esc(t)}</li>`).join('')}</ol></div>`:''}
     ${c.fatto?esitoBox():''}
     ${!c.fatto&&c.fb?`<div class="fb" style="--c:${c.fb.col}">${c.fb.html}</div>`:''}
+    ${!c.fatto&&c.ritirato?`<div class="hint"><b>${esc(AIUTO_RIPETUTO.ritirato)}</b></div>`:''}
+    ${!c.fatto&&!guida?boxAiuto():''}
     ${!c.fatto?`<div class="msg" id="msg" role="status" aria-live="polite">${c.msg||istruzione()}</div>`:''}
     ${!c.fatto&&A.progressi&&liv.obiettivo.tipo!=='retta'&&liv.obiettivo.tipo!=='unoDi'?`<div class="muted">Punti del bersaglio trovati: <b>${ob.trovati} su ${ob.tot}</b></div>`:''}
     ${G.objs.some(o=>!o.dato)?`<div><div class="kick">Le tue mosse</div><ol class="log">${G.objs.filter(o=>!o.dato).map(o=>`<li>${o.t==='C'?`compasso, raggio ${num(o.r)} cm`:'riga'}</li>`).join('')}</ol></div>`:''}
@@ -737,6 +770,9 @@ function renderLivello(){
   </div></div>`;
   bindLivello();
 }
+/* ---------- aiuto che si ritira (testi in AIUTO_RIPETUTO, dati.js) ---------- */
+function boxAiuto(){const c=S.cur,n=c.vuote||0;if(n<2)return '';const t=AIUTO_RIPETUTO.livelli[S.i][n>=3?1:0];
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto${n>=3?' · secondo gradino':''}</div><div>${esc(t)}</div><div class="muted">Compare perché ${n} mosse di questo livello non ti hanno avvicinato al bersaglio. Non toglie stelle. Sparisce quando trovi un punto del bersaglio.</div></div>`;}
 function istruzione(){const c=S.cur;
   if(c.sel===null)return c.tool==='C'?'Compasso: tocca il centro.':'Riga: tocca il primo punto.';
   return c.tool==='C'?'Ora tocca un punto per cui deve passare la circonferenza.':'Ora tocca il secondo punto.';}
@@ -750,7 +786,7 @@ function esitoBox(){
   const nota=c.soluzione?'Le mosse sono numerate sul foglio. Prova a rifarla tu: «Riprova» ricomincia il livello.'
     :r.aiutoPagato&&st===2&&r.mosse<=par?'Hai usato il suggerimento a pagamento: la terza stella è andata.':'';
   return `<div class="fb" style="--c:${col}"><b>${esc(titolo)}</b>
-    <div class="stars" aria-label="${st} stelle">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+    <div class="stars" aria-label="${st} stelle">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></div>
     ${nota?`<div>${esc(nota)}</div>`:''}
     <div><b>Perché funziona.</b> ${esc(liv.trucco)}</div>
     ${!c.soluzione&&r.mosse>par?`<div class="muted">Il maestro ci arriva con ${par} mosse. Rileggi «perché funziona» e riprova: vale il risultato migliore.</div>`:''}
@@ -801,19 +837,22 @@ function scegli(k,daTastiera){
 }
 function dopoMossa(o,nuovi){
   const c=S.cur,liv=LIVELLI[S.i],A=aiuti(S.i),par=PAR[S.i],mo=M.mosse(G),ob=M.obiettivo(liv,G);
-  c.fb=null;
-  if(ob.fatto){finisci();return;}
+  c.fb=null;c.ritirato=false;
+  if(ob.fatto){c.vuote=0;finisci();return;}
+  const d=M.diagnosi(liv,G,o),trov=ob.trovati||0;
+  if(trov>(c.trov||0)){c.ritirato=(c.vuote||0)>=2;c.vuote=0;}
+  else if(!nuovi.length||d||mo>par)c.vuote=(c.vuote||0)+1;
+  c.trov=Math.max(c.trov||0,trov);
   const parti=[];
-  parti.push(nuovi.length?`${nuovi.length===1?'Un punto nuovo':nuovi.length+' punti nuovi'}.`:'Nessun incrocio nuovo: questa mossa non ha creato punti.');
+  parti.push(nuovi.length?`${nuovi.length===1?'Un punto nuovo':nuovi.length+' punti nuovi'}.`:'Nessun incrocio nuovo: questa mossa non ha creato punti. Una costruzione avanza solo con gli incroci: annulla (la mossa ti torna indietro) e cerca una linea che tagli quelle che hai già.');
   if(A.progressi&&liv.obiettivo.tipo==='punti'&&ob.trovati)parti.push(`Bersaglio: ${ob.trovati} su ${ob.tot}.`);
   if(mo===par)parti.push('Hai usato le mosse del maestro: da qui al massimo 2 stelle.');
   else if(mo===par+CFG.margine)parti.push('Ancora una mossa e resta 1 stella: pensa prima di tracciare, oppure annulla.');
   c.msg=parti.join(' ');
-  const d=M.diagnosi(liv,G,o);
   if(d){const P=liv.perP,rn=liv.rifNome;let h;
     if(d.tipo==='angolo')h=`<b>Quasi.</b> Questa retta passa per ${P}, ma forma ${num(d.ang)}° con ${rn}: ne servono ${d.atteso}. Il secondo punto deve essere costruito apposta, non uno qualsiasi.`;
-    else if(d.tipo==='nonPassa')h=`<b>Direzione giusta</b> (${d.atteso}° con ${rn}), ma la retta non passa per ${P}.`;
-    else h=`Questa retta ${d.passa?'passa per '+P:'non passa per '+P} e forma ${num(d.ang)}° con ${rn} (ne servono ${d.atteso}).`;
+    else if(d.tipo==='nonPassa')h=`<b>Direzione giusta</b> (${d.atteso}° con ${rn}), ma la retta non passa per ${P}. Annulla e scegli due punti costruiti di cui uno sia proprio ${P}.`;
+    else h=`Questa retta ${d.passa?'passa per '+P:'non passa per '+P} e forma ${num(d.ang)}° con ${rn} (ne servono ${d.atteso}). Annulla e costruisci prima un secondo punto apposta: rileggi la consegna.`;
     c.fb={col:'var(--miss)',html:`<div>${h}</div>`};}
   render();
 }
@@ -858,13 +897,13 @@ document.addEventListener('keydown',e=>{
 function renderFine(){
   const ob=M.obiettivi(LIVELLI.map((l,i)=>S.ris[i]),CFG);
   const st=ob.filter(o=>o[0]).length;
-  const testi=[`Costruttore: ${ob[0][1]===0?'nessuna soluzione chiesta':ob[0][1]+(ob[0][1]===1?' soluzione chiesta':' soluzioni chieste')} (ammesse: ${CFG.maxSoluzioni}).${ob[0][0]?' Tutte le figure le hai costruite tu.':''}`,
-    `Preciso: ${ob[1][1]} costruzioni su ${NL} entro le mosse del maestro + ${CFG.margine} (ne servivano ${CFG.dueStelleMin}).`,
-    `Maestro: ${ob[2][1]} costruzioni su ${NL} con le mosse del maestro, senza suggerimenti a pagamento (ne servivano ${CFG.maestroMin}).`];
+  const testi=[`Costruire da solo ogni figura: ${ob[0][1]===0?'nessuna soluzione chiesta':ob[0][1]+(ob[0][1]===1?' soluzione chiesta':' soluzioni chieste')} (ammesse: ${CFG.maxSoluzioni}).${ob[0][0]?' Tutte le figure le hai costruite tu.':''}`,
+    `Costruire con poche mosse: ${ob[1][1]} costruzioni su ${NL} entro le mosse del maestro + ${CFG.margine} (ne servivano ${CFG.dueStelleMin}).`,
+    `Trovare la costruzione più corta, come il maestro: ${ob[2][1]} costruzioni su ${NL} con le mosse del maestro, senza suggerimenti a pagamento (ne servivano ${CFG.maestroMin}).`];
   const dec=decisive();
   app.innerHTML=`<div class="panel"><div class="kick">Fine del percorso · ${NL} costruzioni</div><h2 style="font-size:34px">Il tuo foglio da maestro</h2>
-   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
-   <div style="display:grid;gap:6px">${ob.map((o,k)=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${testi[k]}</span></div>`).join('')}</div>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map((o,k)=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'stella presa':'stella non presa'}">${o[0]?'★':'☆'}</b><span>${testi[k]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Le tue mosse e quelle del maestro</div>${grafico()}</div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
      ${dec.map(decisiva).join('')}
@@ -887,7 +926,7 @@ function decisiva(i){
   if(!r||r.soluzione)txt=`Soluzione chiesta. ${l.trucco}`;
   else if(r.mosse<=r.par)txt=`${r.mosse} ${r.mosse===1?'mossa':'mosse'}, come il maestro${r.mosse<r.par?' (anzi meglio)':''}. ${l.trucco}`;
   else txt=`${r.mosse} mosse, il maestro ne usa ${r.par}. ${l.trucco}`;
-  return `<div class="dec" style="--c:${col}"><b>Livello ${i+1} · ${esc(l.t)}</b><span class="stars" style="font-size:18px;margin-left:6px" aria-label="${st} stelle">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></span><div>${esc(txt)}</div></div>`;
+  return `<div class="dec" style="--c:${col}"><b>Livello ${i+1} · ${esc(l.t)}</b><span class="stars" style="font-size:18px;margin-left:6px" aria-label="${st} stelle">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></span><div>${esc(txt)}</div></div>`;
 }
 function grafico(){
   const w=30,gap=8,hU=9,maxM=Math.max(10,...LIVELLI.map((l,i)=>S.ris[i]?S.ris[i].mosse:0)),H0=maxM*hU;

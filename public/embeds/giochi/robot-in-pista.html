@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Robot in pista (MC-DIG-1-03) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot in pista</title>
+<meta name="claude:search" content="Gioco didattico sul pensiero computazionale per la classe prima della scuola media (MC-DIG-1-03). Programmi il robot Bip con cinque carte (avanti, gira, aspetta, ripeti), poi tutti i robot della pista eseguono insieme, passo per passo: sequenza, ciclo, scomposizione, debug e precedenza. Versione da soli e carte, piste e regole da stampare per giocare sul pavimento a quadrotti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0f8,#0c1020);--ink:light-dark(#171a33,#e6e8f7);--soft:light-dark(#525675,#a5a9c9);
+--band:light-dark(#2a2466,#17143d);--bandink:#fff;--card:light-dark(#fff,#161a31);--line:light-dark(#d6d9ec,#2d3256);
+--acc:light-dark(#5a3fd1,#ab98ff);--sun:#ffc23d;--ok:light-dark(#18804f,#5fd29a);--bad:light-dark(#c2362b,#ff8a7e);
+--floor:light-dark(#f6f4ee,#20243d);--floor2:light-dark(#ebe7dc,#262a47);--grid:light-dark(#c9c3b2,#3b4066);--box:light-dark(#b87a3d,#c98b4d);
+--gem:light-dark(#0e9fb5,#4fd8ea);--bip:light-dark(#2f6fe0,#7fb0ff);--rocco:light-dark(#dd6b14,#ffa860);--gea:light-dark(#1f9455,#5fd896)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -40%,rgba(255,194,61,.32),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:14px 18px;font-weight:800;font-size:14px;align-items:end}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:6px 10px;cursor:pointer;min-height:40px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.82}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#140f33)}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.mappa svg{width:100%;max-width:520px;height:auto;display:block;margin:auto}
+.rb{transition:transform .45s ease}.rot{transition:transform .3s ease}
+.gemma{transition:opacity .3s}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.ctrl button.b{min-width:44px;padding:6px 12px}
+.passo{font-weight:800;font-family:"Baloo 2",sans-serif;font-size:18px;min-width:120px;text-align:center}
+.obi{display:flex;flex-wrap:wrap;gap:6px 14px;font-weight:700;font-size:14px}
+.obi span{display:inline-flex;gap:6px;align-items:center}
+.obi svg{width:20px;height:20px}
+/* carte */
+.carte{display:flex;flex-wrap:wrap;gap:6px}
+.carta{font:inherit;cursor:pointer;display:grid;justify-items:center;gap:2px;width:74px;min-height:78px;padding:6px 4px;border-radius:12px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 10%,var(--card));color:var(--ink);font-weight:800;font-size:12px;line-height:1.1;text-align:center}
+.carta svg{width:30px;height:30px}
+.carta:disabled{opacity:.4;cursor:default}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.slot{font:inherit;cursor:pointer;position:relative;min-height:84px;border-radius:12px;border:2px dashed var(--line);background:var(--bg);color:var(--soft);display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:800;padding:14px 2px 4px;line-height:1.1;text-align:center}
+.slot .n{position:absolute;top:2px;left:6px;font-size:11px;color:var(--soft)}
+.slot.piena{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card));color:var(--ink)}
+.slot.sel{outline:3px solid var(--sun);outline-offset:1px}
+.slot.cambiata{box-shadow:0 0 0 3px var(--bad) inset}
+.slot[aria-disabled=true]{opacity:.55;cursor:default}
+.slot svg{width:28px;height:28px}
+.msg{font-weight:700;font-size:14px;color:var(--bad);min-height:0}
+.minicarte{display:flex;flex-wrap:wrap;gap:4px}
+.mc{display:inline-grid;place-items:center;width:46px;height:50px;border-radius:9px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));font-size:10px;font-weight:800;line-height:1;text-align:center;padding:2px}
+.mc svg{width:22px;height:22px}
+.mc.cop{border-style:dashed;font-size:22px;font-family:"Baloo 2"}
+.altro{display:grid;gap:6px;border-left:6px solid var(--c);padding:4px 0 4px 10px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+.dot{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--c);color:#fff;font-size:13px;font-weight:800;font-family:"Baloo 2"}
+/* tabella dei passi */
+.tabw{overflow-x:auto}
+table.passi{border-collapse:collapse;font-size:14px;min-width:100%}
+.passi th,.passi td{border:1px solid var(--line);padding:4px 5px;text-align:center;white-space:nowrap}
+.passi th{font-size:12px;color:var(--soft)}
+.passi td.nm{text-align:left;font-weight:800}
+.passi td.g{font-size:17px;font-weight:800;min-width:30px}
+.passi .cur{background:color-mix(in srgb,var(--sun) 30%,var(--card))}
+.passi .x{color:var(--bad)}.passi .off{opacity:.3;text-decoration:line-through}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:6px}
+.fb h3{font-size:22px}
+.aiuto{border:2px dashed var(--sun);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--sun) 12%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--ink)}
+.guida{border-left:5px solid var(--acc);padding:10px 12px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border-radius:0 12px 12px 0;font-weight:700}
+details.reg summary{cursor:pointer;font-weight:800}
+details.reg ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0;display:grid;gap:6px}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pc{border:2px solid var(--c,#5a3fd1);border-radius:12px;padding:8px;display:grid;gap:4px;break-inside:avoid;background:#fff;color:#171a33;font-size:12px;line-height:1.3}
+.pc h3{font-size:17px}
+.pcard{border:2px solid var(--c);border-radius:12px;min-height:118px;display:grid;justify-items:center;align-content:center;gap:4px;background:#fff;color:#171a33;font-weight:800;font-size:13px;text-align:center;break-inside:avoid}
+.pcard svg{width:46px;height:46px}
+.ppiste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ppiste .pc svg{width:100%;height:auto}
+.ruoli{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+table.arb{border-collapse:collapse;width:100%;font-size:13px}
+.arb th,.arb td{border:1px solid #c9cbe0;padding:6px;text-align:left;vertical-align:top}
+.plancia{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.plancia div{border:2px dashed #525675;border-radius:10px;height:110px;display:grid;place-items:start;padding:4px 8px;font-weight:800;color:#525675}
+table.vuota{border-collapse:collapse;width:100%;margin-top:8px}
+.vuota td,.vuota th{border:1px solid #525675;height:34px;text-align:center;font-size:12px}
+.pett{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pett div{border:3px solid var(--c);border-radius:16px;height:150px;display:grid;place-items:center;font:800 90px/1 "Baloo 2",sans-serif;color:var(--c);background:#fff}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats,body.stampa .tema{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#171a33;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#d6d9ec}
+ .prose{max-width:none}
+}
+@media(max-width:520px){.carta{width:calc(20% - 5px);min-width:58px;font-size:11px}.slot{min-height:76px;font-size:11px}}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Robot <span>in pista</span></h1>
+    <div class="sub">MC-DIG-1-03 · Pensiero computazionale e algoritmi di base · cinque carte, tutti insieme</div></div>
+    <div class="row"><div class="stats" id="stats"></div><button class="tema" id="tema" type="button" aria-label="Cambia tema chiaro o scuro">Tema chiaro/scuro</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Parole dell’algoritmo</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Robot in pista · regole per la classe</h2><p>MC-DIG-1-03 · Pensiero computazionale e algoritmi di base · per il docente</p></div>
+  <h2 class="noprint">In classe: robot sul pavimento</h2>
+  <p>Gli studenti fanno i robot su un pavimento a quadrotti (o su una griglia di nastro di carta, quadrati da 40-50 cm). Ogni squadra di 3-4 studenti programma un robot con cinque carte; poi tutti i robot eseguono insieme, un passo alla volta, al ritmo del docente. Durata: 50-60 minuti per 4-6 piste, più 10 minuti di discussione.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: un mazzo di carte mossa (6 Avanti, 2 Gira a sinistra, 2 Gira a destra, 2 Aspetta, 1 Ripeti ×2), la plancia del programma, la tabella dei passi e una pettorina con il numero del robot.</li>
+  <li>Per il docente: le piste disegnate (da riportare sul pavimento con nastro e oggetti: scatole per le casse, una bandierina, una gemma di carta), la tabella di arbitraggio con le soluzioni.</li>
+  <li>Tutto si stampa dalla pagina «Da stampare».</li></ul>
+  <h3>Ruoli in ogni squadra (a turno, pista dopo pista)</h3>
+  <ul><li><b>Robot</b>: sta sulla pista con la pettorina. Esegue solo la carta che gli viene mostrata, senza pensare e senza correggere.</li>
+  <li><b>Programmatori</b> (1-2): scelgono e mettono in ordine le cinque carte sulla plancia, coperte.</li>
+  <li><b>Controllore</b>: compila la tabella dei passi prima della partenza e, durante l’esecuzione, mostra al robot la carta del passo.</li></ul>
+  <h3>Una pista (8-10 minuti)</h3>
+  <ol><li><b>Preparazione.</b> Il docente prepara la pista e mette i robot nelle caselle di partenza, girati come nel disegno. Le squadre vedono i programmi degli altri robot, se la pista li mostra scoperti.</li>
+  <li><b>Programmazione (3 minuti).</b> Ogni squadra mette le carte sulla plancia e compila la tabella dei passi. Si può guardare la pista, non muoversi sopra.</li>
+  <li><b>Esecuzione.</b> Il docente dice «Passo 1!»: ogni controllore mostra la prima istruzione e tutti i robot la eseguono insieme. Poi «Passo 2!», e così via. Con la carta Ripeti ×2 il controllore ricomincia dalla prima carta, una volta sola.</li>
+  <li><b>Arbitraggio.</b> Se due robot vogliono la stessa casella passa il numero più piccolo; chi frena si siede: il suo programma è finito. Chi urta il bordo o una cassa si siede. La tabella di arbitraggio ha tutti i casi.</li>
+  <li><b>Debug (2 minuti).</b> Le squadre che non sono arrivate cambiano <b>una sola carta</b> e si riprova la pista, da capo, tutti insieme.</li></ol>
+  <p><b>Punti di squadra.</b> 2 punti se il robot arriva al primo tentativo, 1 al secondo; 1 punto in più se in tutta la pista non ha fermato nessuno. Si confrontano squadre, non singoli.</p>
+  <h3>Per discutere</h3>
+  <p>Perché un programma che funzionava da solo non ha funzionato con gli altri robot? Dove vi è servito Aspetta? Che cosa ha fatto il controllore con la carta Ripeti? Quale istruzione era «troppo poco precisa» per un robot? Scrivete come algoritmo di cinque passi una cosa che fate ogni giorno insieme ad altri (uscire dall’aula, la fila in mensa): dove serve una regola di precedenza?</p>
+  <p class="muted">Le regole sono un modello semplificato: un robot vero ha sensori, velocità e tempi diversi. Qui ogni istruzione dura un passo, uguale per tutti.</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Carte mossa, plancia e tabella dei passi, ruoli e pettorine, le sei piste e la tabella di arbitraggio con le soluzioni.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Parole dell’algoritmo</h2></div>
+  <h2 class="print-only pbreak">Parole dell’algoritmo</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Robot in pista · dati e motore (MC-DIG-1-03, Pensiero computazionale e algoritmi di base).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto da bilanciamento.js e prova-partita.js:
+   piste, carte, testi e numeri si cambiano qui. */
+const CFG = {
+  slot: 5,           // carte nel programma di Bip
+  invii: 3,          // invii disponibili per ogni pista
+  passoMs: 750,      // durata di un passo nell'animazione (si può mettere in pausa e andare passo per passo)
+  stellePrimo: 5,    // piste riuscite al primo invio per la stella «pensato prima»
+  scia: 3,           // la scia del percorso di Bip (da solo) si vede fino a questa pista compresa
+  aiutoDopo: 2       // invii falliti per la stessa causa prima che compaia il riquadro «Aiuto»
+};
+
+/* Le carte. A = avanti, S = gira a sinistra, D = gira a destra, W = aspetta, R = ripeti ×2. */
+const CARTE = {
+  A: {n: 'Avanti', b: 'Avanti di una casella, nella direzione in cui guarda.'},
+  S: {n: 'Gira a sinistra', b: 'Gira di un quarto di giro verso la sua sinistra, restando nella casella.'},
+  D: {n: 'Gira a destra', b: 'Gira di un quarto di giro verso la sua destra, restando nella casella.'},
+  W: {n: 'Aspetta', b: 'Resta fermo per un passo.'},
+  R: {n: 'Ripeti ×2', b: 'Fa di nuovo, una volta, tutte le carte che stanno prima: il pezzo prima si esegue 2 volte. Una sola per programma, mai per prima.'}
+};
+
+/* I robot. num = numero sul dorso: se due robot vogliono la stessa casella nello stesso passo, passa il numero più piccolo. */
+const ROBOT = {
+  bip:   {nome: 'Bip',   col: '#2f6fe0', scuro: '#7fb0ff'},
+  rocco: {nome: 'Rocco', col: '#dd6b14', scuro: '#ffa860'},
+  gea:   {nome: 'Gea',   col: '#1f9455', scuro: '#5fd896'}
+};
+
+/* Le sei piste. Coordinate x = colonna (0 = A), y = riga (0 = riga 1, in alto). d: 0 su, 1 destra, 2 giù, 3 sinistra.
+   carte = carte disponibili; dato = programma da correggere (debug: si cambia una carta sola);
+   nascoste = carte coperte nel programma di un altro robot (si scoprono dopo il primo invio);
+   incrocio = pista in cui la strada più corta incontra un altro robot (conta per la stella «prevedi gli altri robot»);
+   garage = casella dove quel robot deve arrivare anche lui. soluzione = una soluzione verificata dal motore
+   (bilanciamento.js controlla anche tutte le altre). Ogni partita gira o ribalta le piste a caso (4 varianti). */
+const PISTE = [
+ {titolo: 'La prima pista', novita: 'Sequenza di istruzioni',
+  lezione: 'Ogni carta è un’istruzione precisa: due passi avanti, un quarto di giro, due passi avanti. Girare non sposta il robot.',
+  brief: 'Porta Bip sulla bandierina. Le carte si eseguono una dopo l’altra, nell’ordine in cui le metti. Rocco parte insieme a te, sulla sua corsia.',
+  w: 5, h: 5, carte: ['A','S','D'], casse: [[1,1],[3,3]], bandiera: [2,2], gemme: [],
+  robot: [{id:'bip',num:1,x:0,y:4,d:0},{id:'rocco',num:2,x:4,y:0,d:2,prog:['A','A','A','A']}],
+  soluzione: ['A','A','D','A','A']},
+ {titolo: 'L’incrocio', incrocio: true, novita: 'Aspetta e precedenza',
+  lezione: 'Un Aspetta prima dell’incrocio fa arrivare Bip un passo dopo Rocco: la casella è libera proprio quando serve.',
+  brief: 'La strada di Bip incrocia quella di Rocco. Rocco ha il numero 1: se volete la stessa casella nello stesso passo, passa lui e Bip frena. Leggi il programma di Rocco prima di partire.',
+  w: 5, h: 5, carte: ['A','S','D','W'], casse: [[1,1],[3,3]], bandiera: [4,2], gemme: [],
+  robot: [{id:'bip',num:2,x:0,y:2,d:1},{id:'rocco',num:1,x:2,y:0,d:2,prog:['A','A','A','A']}],
+  soluzione: ['W','A','A','A','A']},
+ {titolo: 'Il ciclo', novita: 'Ripeti ×2',
+  lezione: 'Il pezzo «tre avanti e gira» si ripete uguale: con Ripeti ×2 bastano cinque carte per otto istruzioni.',
+  brief: 'La bandierina è lontana: servono più di cinque istruzioni. Cerca il pezzo di strada che si ripete uguale e usa Ripeti ×2.',
+  w: 6, h: 6, carte: ['A','S','D','W','R'], casse: [[0,2],[3,4]], bandiera: [4,1], gemme: [],
+  robot: [{id:'bip',num:2,x:1,y:4,d:0},{id:'gea',num:1,x:5,y:5,d:3,prog:['A','A','A','A']}],
+  soluzione: ['A','A','A','D','R']},
+ {titolo: 'La gemma sulla scala', incrocio: true, novita: 'Scomposizione',
+  lezione: 'La scala si scompone in gradini uguali. Dei due modi di fare il gradino, uno passa dove Rocco arriva al passo 5: l’altro no.',
+  brief: 'Prima la gemma, poi la bandierina. Scomponi la strada in gradini uguali. Rocco ha il numero 1 e parte dopo qualche passo: controlla dove sarà.',
+  w: 6, h: 6, carte: ['A','S','D','W','R'], casse: [[0,2],[4,1]], bandiera: [2,3], gemme: [[1,4]],
+  robot: [{id:'bip',num:2,x:0,y:5,d:1},{id:'rocco',num:1,x:4,y:4,d:3,prog:['W','W','W','A','A']}],
+  soluzione: ['S','A','D','A','R']},
+ {titolo: 'Il programma rotto', novita: 'Debug',
+  lezione: 'Il bug era una sola carta, ma stava dentro il ciclo: con Ripeti l’errore si fa due volte. Cambiata quella, tutto il programma funziona.',
+  brief: 'Questo programma l’ha scritto un compagno, ma non funziona. Guardalo eseguire, trova la carta sbagliata e cambiala: puoi cambiarne una sola. Questa volta Bip ha il numero 1.',
+  w: 6, h: 6, carte: ['A','S','D','W','R'], casse: [[4,3],[0,2]], bandiera: [1,3], gemme: [[2,4]],
+  dato: ['A','A','D','R','A'],
+  robot: [{id:'bip',num:1,x:0,y:5,d:1},{id:'gea',num:2,x:4,y:0,d:2,prog:['A','A','D','R']}],
+  soluzione: ['A','A','S','R','A']},
+ {titolo: 'Gran finale', incrocio: true, novita: 'Programma coperto',
+  lezione: 'La carta coperta di Rocco si deduce dal box. Bip aspetta che Rocco attraversi la sua riga e che Gea passi, poi corre alla bandierina.',
+  brief: 'Tre robot in pista. Una carta di Rocco è coperta, ma sai dov’è il suo box: deducila. Anche Rocco deve arrivare al box, quindi non fermarlo.',
+  w: 6, h: 6, carte: ['A','S','D','W','R'], casse: [[1,1],[4,5]], bandiera: [5,3], gemme: [[4,3]],
+  robot: [{id:'bip',num:2,x:0,y:3,d:1},{id:'rocco',num:1,x:3,y:0,d:2,prog:['A','A','A','A','A'],nascoste:[2],garage:[3,5]},
+          {id:'gea',num:3,x:4,y:0,d:2,prog:['A','W','A','R']}],
+  soluzione: ['W','A','A','R','A']}
+];
+
+/* Primo minuto guidato (pista 1): un testo per ogni carta da mettere, poi l'invito a partire. */
+const GUIDA = [
+  'Bip è il robot blu con il numero 1. La punta indica dove guarda: adesso guarda in su. Tocca la carta Avanti per metterla nel primo spazio del programma.',
+  'Bene: nella tabella dei passi vedi che al passo 1 Bip va avanti. Quante caselle deve salire prima di girare? Metti la carta che serve.',
+  'Ora Bip deve girare verso la bandierina. Immagina di essere Bip, con la punta davanti a te: la bandierina è alla tua destra o alla tua sinistra?',
+  'Girare non sposta Bip: lo fa solo guardare da un’altra parte. Adesso quante caselle mancano?',
+  'Ultima carta. Conta le caselle con il dito sulla mappa.',
+  'Il programma è pronto. Premi «Via!»: Bip e Rocco eseguono le loro carte insieme, un passo alla volta.'
+];
+
+/* Aiuti della modalità da soli (domanda 6 del controllo di qualità): dopo CFG.aiutoDopo invii falliti per la stessa causa
+   compare il primo gradino, dal terzo il secondo, più esplicito. Suggeriscono il concetto, non la soluzione;
+   spariscono al primo invio riuscito. Non cambiano il motore né le stelle. Chiavi = cause di MOTORE.analizza(). */
+const AIUTI = {
+  urto: {t: 'dove guarda il robot', l: [
+    'Prima di ogni Avanti chiediti: dove guarda Bip in questo momento? Le carte Gira cambiano solo la direzione, non la casella.',
+    'Segui il programma con il dito sulla mappa, una carta alla volta, e gira il dito quando trovi una carta Gira. La riga «Bip» della tabella dei passi ti dice che cosa fa a ogni passo.']},
+  scontro: {t: 'i robot si muovono insieme', l: [
+    'I robot eseguono le carte nello stesso momento: al passo 3 tutti fanno la loro terza istruzione. Guarda la colonna del passo dello scontro nella tabella dei passi.',
+    'Trova nella tabella il passo in cui l’altro robot attraversa la tua strada. Una carta Aspetta prima di quel punto fa arrivare Bip un passo dopo, quando la casella è libera. Ricorda: con Ripeti, anche Aspetta si ripete.']},
+  blocca: {t: 'lascia passare l’altro robot', l: [
+    'Anche l’altro robot deve arrivare al suo box. Se Bip resta nella sua strada, lui si ferma. Prima di tutto deduci la carta coperta: il box ti dice dove va.',
+    'Con le carte scoperte, scrivi dove sarà Rocco a ogni passo. Bip deve entrare nella sua corsia solo dopo che Rocco l’ha lasciata.']},
+  gemma: {t: 'scomponi il percorso', l: [
+    'Dividi il problema in due pezzi: da Bip alla gemma, poi dalla gemma alla bandierina. Il percorso deve passare sopra la gemma.',
+    'Guarda la forma della strada: va a gradini. Un gradino è «un passo avanti, gira, un passo avanti, gira dall’altra parte». Quante volte si ripete?']},
+  strada: {t: 'istruzioni precise', l: [
+    'Il robot non sa dove vuoi andare: fa esattamente quello che c’è scritto. Conta le caselle e ricorda che Ripeti ×2 rifà tutte le carte che stanno prima.',
+    'Leggi la riga «Bip» della tabella dei passi: ogni colonna è un passo. Conta quanti Avanti ci sono in ogni direzione e confrontali con le caselle da percorrere sulla mappa.']}
+};
+
+/* Parole dell'algoritmo (glossario, pagina «Parole»). */
+const PAROLE = [
+  ['Algoritmo', 'Una sequenza finita di istruzioni precise che, eseguite in ordine, risolvono un problema. Il programma di Bip è un algoritmo.'],
+  ['Istruzione', 'Un ordine che l’esecutore sa fare senza pensarci: Avanti, Gira, Aspetta. Deve essere precisa: «vai lì» non è un’istruzione per un robot.'],
+  ['Sequenza', 'Le istruzioni si eseguono una dopo l’altra, nell’ordine scritto. Cambiare l’ordine cambia il risultato.'],
+  ['Esecutore', 'Chi esegue l’algoritmo: un robot, un computer, un compagno. Non interpreta e non indovina: fa quello che c’è scritto.'],
+  ['Ciclo', 'Un gruppo di istruzioni ripetuto più volte. La carta Ripeti ×2 è un ciclo: rende il programma più corto quando un pezzo di strada si ripete uguale.'],
+  ['Condizione', 'Una scelta del tipo «se… allora…». In questo gioco non c’è; la trovi nel diagramma di flusso e nei giochi della classe seconda.'],
+  ['Scomposizione', 'Dividere un problema grande in pezzi piccoli: prima la gemma, poi la bandierina; prima un gradino, poi lo stesso gradino ancora.'],
+  ['Debug', 'Cercare l’errore (bug) in un programma e correggerlo. Si guarda dove il risultato si allontana da quello atteso e si cambia una cosa alla volta.'],
+  ['Esecuzione simultanea', 'Più programmi eseguiti insieme, un passo alla volta. Un programma giusto da solo può sbagliare quando incontra gli altri.'],
+  ['Precedenza', 'La regola che decide chi passa quando due robot vogliono la stessa casella: in questo gioco passa il numero più piccolo.'],
+  ['Diagramma di flusso', 'Un disegno dell’algoritmo con frecce e blocchi: ovale per inizio e fine, rettangolo per le azioni, rombo per le condizioni.']
+];
+
+/* ===================== motore ===================== */
+const MOTORE = {
+  DX: [0, 1, 0, -1], DY: [-1, 0, 1, 0],
+  DIR: ['in su', 'a destra', 'in giù', 'a sinistra'],
+  cella(x, y) { return 'ABCDEFGH'[x] + (y + 1); },
+  /* Un programma valido: Ripeti al massimo una volta e mai per prima. */
+  valido(prog) { const p = prog.filter(Boolean), i = p.indexOf('R'); return i !== 0 && p.filter(c => c === 'R').length <= 1; },
+  /* Le azioni passo per passo: Ripeti ×2 fa di nuovo tutte le carte prima di lei. */
+  espandi(prog) {
+    const p = prog.filter(Boolean), i = p.indexOf('R');
+    if (i < 0) return p.slice();
+    const prima = p.slice(0, i).filter(c => c !== 'R'), dopo = p.slice(i + 1).filter(c => c !== 'R');
+    return prima.concat(prima, dopo);
+  },
+  /* Variante k (0-3): bit 1 ribalta destra-sinistra, bit 2 ribalta su-giù. Con un solo ribaltamento le svolte si scambiano. */
+  variante(P, k) {
+    const fx = k & 1, fy = k & 2, sw = (fx ? 1 : 0) ^ (fy ? 1 : 0);
+    const X = x => fx ? P.w - 1 - x : x, Y = y => fy ? P.h - 1 - y : y;
+    const D = d => { if (fx && (d === 1 || d === 3)) d = 4 - d; if (fy && (d === 0 || d === 2)) d = 2 - d; return d; };
+    const C = c => sw && c === 'S' ? 'D' : sw && c === 'D' ? 'S' : c;
+    const pt = p => [X(p[0]), Y(p[1])];
+    return {...P, k, casse: P.casse.map(pt), bandiera: pt(P.bandiera), gemme: P.gemme.map(pt),
+      dato: P.dato && P.dato.map(C), soluzione: P.soluzione.map(C),
+      robot: P.robot.map(r => ({...r, x: X(r.x), y: Y(r.y), d: D(r.d), prog: r.prog && r.prog.map(C), garage: r.garage && pt(r.garage)}))};
+  },
+  /* Esecuzione simultanea. Regole: a ogni passo ogni robot fa la sua istruzione; Avanti contro bordo o cassa = urto, il robot si ferma
+     (programma interrotto). Stessa casella: frena il numero più alto. Scambio di posto: frenano entrambi. Casella occupata da un robot
+     che in quel passo resta fermo: frena chi entra. Chi frena si ferma per il resto del programma. Si può entrare nella casella
+     che un altro robot sta lasciando. Solo Bip raccoglie le gemme. */
+  simula(P, progBip) {
+    const R = P.robot.map(r => ({...r, prog: r.id === 'bip' ? progBip : r.prog}));
+    const az = R.map(r => MOTORE.espandi(r.prog || []));
+    const n = Math.max(0, ...az.map(a => a.length));
+    const st = R.map(r => ({x: r.x, y: r.y, d: r.d, stop: 0}));
+    const dentro = (x, y) => x >= 0 && y >= 0 && x < P.w && y < P.h;
+    const libera = (x, y) => dentro(x, y) && !P.casse.some(c => c[0] === x && c[1] === y);
+    const gemme = new Set(), eventi = [];
+    const frames = [{t: 0, s: st.map(s => ({...s})), g: [], a: R.map(() => null)}];
+    for (let t = 0; t < n; t++) {
+      const a = az.map((q, i) => st[i].stop ? null : (q[t] || null));
+      const mov = [];
+      R.forEach((r, i) => {
+        const s = st[i], c = a[i];
+        if (c === 'S') s.d = (s.d + 3) % 4; else if (c === 'D') s.d = (s.d + 1) % 4;
+        else if (c === 'A') {
+          const tx = s.x + MOTORE.DX[s.d], ty = s.y + MOTORE.DY[s.d];
+          if (!libera(tx, ty)) { s.stop = t + 1; eventi.push({t: t + 1, r: i, tipo: 'urto', x: tx, y: ty, bordo: !dentro(tx, ty)}); }
+          else mov.push({i, tx, ty, ok: true});
+        }
+      });
+      for (const m of mov) for (const o of mov)
+        if (m !== o && m.ok && m.tx === o.tx && m.ty === o.ty && R[o.i].num < R[m.i].num) { m.ok = false; eventi.push({t: t + 1, r: m.i, tipo: 'scontro', come: 'stessa', con: o.i, x: m.tx, y: m.ty}); }
+      for (const m of mov) for (const o of mov)
+        if (m !== o && m.ok && o.ok && m.tx === st[o.i].x && m.ty === st[o.i].y && o.tx === st[m.i].x && o.ty === st[m.i].y) {
+          m.ok = o.ok = false;
+          eventi.push({t: t + 1, r: m.i, tipo: 'scontro', come: 'scambio', con: o.i, x: m.tx, y: m.ty}, {t: t + 1, r: o.i, tipo: 'scontro', come: 'scambio', con: m.i, x: o.tx, y: o.ty});
+        }
+      let cambia = true;
+      while (cambia) {
+        cambia = false;
+        for (const m of mov) {
+          if (!m.ok) continue;
+          const j = st.findIndex((s, k) => k !== m.i && s.x === m.tx && s.y === m.ty);
+          if (j < 0) continue;
+          const mj = mov.find(o => o.i === j);
+          if (mj && mj.ok) continue;
+          m.ok = false; cambia = true;
+          eventi.push({t: t + 1, r: m.i, tipo: 'scontro', come: 'occupata', con: j, x: m.tx, y: m.ty});
+        }
+      }
+      for (const m of mov) if (!m.ok) st[m.i].stop = t + 1;
+      for (const m of mov) if (m.ok) {
+        st[m.i].x = m.tx; st[m.i].y = m.ty;
+        if (R[m.i].id === 'bip') P.gemme.forEach((g, k) => { if (g[0] === m.tx && g[1] === m.ty) gemme.add(k); });
+      }
+      frames.push({t: t + 1, s: st.map(s => ({...s})), g: [...gemme], a});
+    }
+    const ib = R.findIndex(r => r.id === 'bip'), fb = st[ib] || {x: -9, y: -9};
+    const sulla = fb.x === P.bandiera[0] && fb.y === P.bandiera[1];
+    const mancano = P.gemme.map((g, k) => k).filter(k => !gemme.has(k));
+    const garage = R.map((r, i) => r.garage && !(st[i].x === r.garage[0] && st[i].y === r.garage[1]) ? i : -1).filter(i => i >= 0);
+    const fermo = !!(st[ib] && st[ib].stop);
+    return {ok: sulla && !fermo && !mancano.length && !garage.length, fermo, frames, eventi, azioni: az, n, ib, sulla, mancano, garage,
+      scontri: eventi.filter(e => e.r === ib && e.tipo === 'scontro').length, urti: eventi.filter(e => e.r === ib && e.tipo === 'urto').length};
+  },
+  /* Causa principale di un invio fallito, con il feedback: che cosa è successo, perché, che cosa provare. */
+  analizza(P, res) {
+    if (res.ok) return null;
+    const nome = i => ROBOT[P.robot[i].id].nome, num = i => P.robot[i].num;
+    const eb = res.eventi.find(e => e.r === res.ib);
+    const C = MOTORE.cella;
+    if (eb && eb.tipo === 'urto') return {causa: 'urto', t: eb.t, x: eb.x, y: eb.y,
+      cosa: `Al passo ${eb.t} Bip ha urtato ${eb.bordo ? 'il bordo della pista' : 'la cassa in ' + C(eb.x, eb.y)} e si è fermato.`,
+      perche: 'Il robot esegue le carte alla lettera: a quel passo c’era un Avanti, ma Bip guardava verso un ostacolo. Una carta Gira mancava, era in un altro punto, o girava dalla parte sbagliata.',
+      prova: `Segui le carte con il dito fino al passo ${eb.t}: dove guarda Bip prima di quell’Avanti?`};
+    if (eb && eb.tipo === 'scontro') {
+      const o = eb.con, cosa = {
+        stessa: `Al passo ${eb.t} Bip e ${nome(o)} volevano entrare insieme in ${C(eb.x, eb.y)}. ${nome(o)} ha il numero ${num(o)} e passa prima; Bip (numero ${num(res.ib)}) frena e si ferma.`,
+        scambio: `Al passo ${eb.t} Bip e ${nome(o)} volevano scambiarsi di posto: due robot non possono passarsi attraverso. Si fermano tutti e due.`,
+        occupata: `Al passo ${eb.t} Bip voleva entrare in ${C(eb.x, eb.y)}, ma lì c’era ${nome(o)} che in quel passo restava fermo. Bip frena e si ferma.`}[eb.come];
+      return {causa: 'scontro', t: eb.t, x: eb.x, y: eb.y, cosa,
+        perche: 'Da solo il tuo programma poteva anche funzionare, ma i robot eseguono le carte nello stesso momento: la strada deve essere libera proprio in quel passo.',
+        prova: `Guarda la colonna del passo ${eb.t} nella tabella dei passi: dove sono gli altri robot? Una carta Aspetta, o un’altra strada, cambia il momento in cui arrivi.`};
+    }
+    if (res.garage.length) {
+      const g = res.garage[0], eg = res.eventi.find(e => e.r === g && e.tipo === 'scontro');
+      return {causa: 'blocca', t: eg ? eg.t : res.n, x: eg ? eg.x : P.robot[g].garage[0], y: eg ? eg.y : P.robot[g].garage[1],
+        cosa: eg ? `Al passo ${eg.t} ${nome(g)} ha trovato ${eg.con === res.ib ? 'Bip' : nome(eg.con)} sulla sua strada in ${C(eg.x, eg.y)} e si è fermato: non arriva al box.` : `${nome(g)} non è arrivato al box.`,
+        perche: `Il compito era doppio: Bip sulla bandierina e ${nome(g)} nel box. Un algoritmo giusto per te può rovinare quello di un altro.`,
+        prova: `Ricostruisci il programma di ${nome(g)}, carta coperta compresa, e fai entrare Bip nella sua corsia solo dopo che l’ha lasciata.`};
+    }
+    const fb = res.frames[res.n].s[res.ib];
+    if (res.sulla && res.mancano.length) {
+      const g = P.gemme[res.mancano[0]];
+      return {causa: 'gemma', t: res.n, x: g[0], y: g[1],
+        cosa: `Bip è sulla bandierina, ma non è passato dalla gemma in ${C(g[0], g[1])}.`,
+        perche: 'L’obiettivo aveva due pezzi: la gemma e la bandierina. Il programma ha risolto solo il secondo.',
+        prova: 'Scomponi: prima trova le carte che portano Bip sulla gemma, poi quelle dalla gemma alla bandierina. Se i pezzi sono uguali, usa Ripeti.'};
+    }
+    const dist = Math.abs(fb.x - P.bandiera[0]) + Math.abs(fb.y - P.bandiera[1]);
+    return {causa: 'strada', t: res.n, x: fb.x, y: fb.y,
+      cosa: res.n === 0 ? 'Il programma è vuoto.' : `Il programma è finito con Bip in ${C(fb.x, fb.y)}, a ${dist} ${dist === 1 ? 'casella' : 'caselle'} dalla bandierina${res.mancano.length ? ', e la gemma è ancora lì' : ''}.`,
+      perche: 'Il robot non sa dove vuoi andare: fa solo le istruzioni scritte, nell’ordine. Qualche carta manca, è di troppo o è nel posto sbagliato.',
+      prova: 'Conta le caselle sulla mappa e confrontale con gli Avanti nella riga di Bip della tabella dei passi. Ricorda: Ripeti ×2 rifà tutte le carte che stanno prima.'};
+  },
+  /* Tutti i programmi validi di 1-5 carte (per i controlli e il bilanciamento). */
+  tutti(carte, max = 5) {
+    const out = [], p = [];
+    const rec = () => { if (p.length) out.push(p.slice()); if (p.length === max) return;
+      for (const c of carte) { if (c === 'R' && (p.includes('R') || !p.length)) continue; p.push(c); rec(); p.pop(); } };
+    rec(); return out;
+  }
+};
+
+if (typeof module !== 'undefined') module.exports = {CFG, CARTE, ROBOT, PISTE, GUIDA, AIUTI, PAROLE, MOTORE};
+
+</script>
+<script>
+{
+const SAVE='robot-in-pista-v1',TEMA='robot-in-pista-tema';
+const M=MOTORE;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+
+/* tema chiaro/scuro */
+const root=document.documentElement;
+try{const t=localStorage.getItem(TEMA);if(t)root.dataset.theme=t;}catch(e){}
+document.getElementById('tema').onclick=()=>{const scuro=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme=scuro?'light':'dark';try{localStorage.setItem(TEMA,root.dataset.theme);}catch(e){}};
+
+/* icone delle carte */
+const I=b=>`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const ICO={
+ A:I('<path d="M20 34V8M10 17l10-10 10 10"/>'),
+ S:I('<path d="M28 34V20a8 8 0 0 0-8-8H9"/><path d="M15 5l-7 7 7 7"/>'),
+ D:I('<path d="M12 34V20a8 8 0 0 1 8-8h11"/><path d="M25 5l7 7-7 7"/>'),
+ W:I('<circle cx="20" cy="20" r="13"/><path d="M16 14v12M24 14v12"/>'),
+ R:I('<path d="M8 18a12 12 0 0 1 21-7l3 3"/><path d="M32 7v7h-7"/><path d="M32 22a12 12 0 0 1-21 7l-3-3"/><path d="M8 33v-7h7"/>')
+};
+const CCOL={A:'#5a3fd1',S:'#0e8fa3',D:'#c4479a',W:'#8a7a2f',R:'#d1612b'};
+const GL={A:'↑',S:'↶',D:'↷',W:'‖',R:'×2'};
+const nomeR=i=>ROBOT[P().robot[i].id].nome;
+const colR=id=>`var(--${id})`;
+
+/* stato */
+let S=null,timer=null,started=false;
+function nuovo(seed){
+  let s=(seed||Date.now())>>>0;const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  return {fase:'intro',i:0,var:PISTE.map(()=>Math.floor(r()*4)),prog:[],sel:0,invii:PISTE.map(()=>0),esiti:PISTE.map(()=>null),
+    log:[],scoperte:{},aiuti:{},run:null,msg:'',sol:false};
+}
+S=nuovo();
+const P=()=>M.variante(PISTE[S.i],S.var[S.i]);
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started){const c={...S,run:null,sol:false};localStorage.setItem(SAVE,JSON.stringify(c));}}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.fase==='pista'&&d.var?d:null;}catch(e){return null;}}
+
+/* aiuto che si ritira: contatori per causa, azzerati quando lo studente riesce */
+function aiutoHtml(){const a=S.aiuti||{};const k=Object.keys(AIUTI).filter(x=>(a[x]||0)>=CFG.aiutoDopo).sort((x,y)=>a[y]-a[x])[0];if(!k)return '';
+  const A=AIUTI[k],g=a[k]>CFG.aiutoDopo?1:0;
+  return `<div class="aiuto" role="status" id="aiuto"><div class="kick">Aiuto · ${esc(A.t)}${g?' (più preciso)':''}</div><div>${esc(A.l[g])}</div><div class="muted">Compare dopo ${CFG.aiutoDopo} invii sbagliati per lo stesso motivo e sparisce quando ci riesci.</div></div>`;}
+
+/* ===================== mappa ===================== */
+const CS=56,OX=26,OY=24;
+const cx=x=>OX+x*CS+CS/2,cy=y=>OY+y*CS+CS/2;
+function robotG(i,r,s,rot,stampa){
+  const c=stampa?ROBOT[r.id].col:colR(r.id);
+  return `<g class="rb" id="rb${i}" style="transform:translate(${cx(s.x)}px,${cy(s.y)}px)">
+   <g class="rot" style="transform:rotate(${rot}deg)"><path d="M0-27l9 10H-9z" fill="${c}"/><rect x="-17" y="-17" width="34" height="34" rx="9" fill="${c}" stroke="#141733" stroke-width="2"/>
+   <rect x="-8" y="-15" width="16" height="3" rx="1.5" fill="#fff" opacity=".85"/></g>
+   <text y="9" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="19" fill="#fff">${r.num}</text>
+   <g class="ferma" style="opacity:${s.stop?1:0}"><circle cx="15" cy="-15" r="9" fill="#c2362b" stroke="#fff" stroke-width="2"/><path d="M11-19l8 8M19-19l-8 8" stroke="#fff" stroke-width="2.6"/></g></g>`;
+}
+function rotazioni(fr){ // angolo cumulativo per ogni robot fino al frame fr (le svolte animano nel verso giusto)
+  const p=P(),res=S.run?S.run.res:null;return p.robot.map((r,i)=>{let a=r.d*90;if(res)for(let t=1;t<=fr;t++){const c=res.frames[t].a[i];if(c==='S')a-=90;if(c==='D')a+=90;}return a;});
+}
+function sciaPath(p){
+  if(S.i>=CFG.scia||!S.prog.length)return '';
+  const solo={...p,robot:p.robot.filter(r=>r.id==='bip')};const r=M.simula(solo,S.prog);
+  const pts=r.frames.map(f=>`${cx(f.s[0].x)},${cy(f.s[0].y)}`);
+  return `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--bip)" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round" opacity=".85"/>`;
+}
+function mappaSvg(p,opz={}){
+  const W=OX+p.w*CS+6,H=OY+p.h*CS+6,st=opz.stampa;
+  const res=opz.run?opz.run.res:null,f=opz.run?opz.run.f:0;
+  const frame=res?res.frames[f]:{s:p.robot.map(r=>({x:r.x,y:r.y,d:r.d,stop:0})),g:[]};
+  const rot=opz.stampa?p.robot.map(r=>r.d*90):rotazioni(f);
+  let g='';
+  for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++)g+=`<rect x="${OX+x*CS}" y="${OY+y*CS}" width="${CS}" height="${CS}" fill="${st?((x+y)%2?'#efebe0':'#f8f6f0'):((x+y)%2?'var(--floor2)':'var(--floor)')}" stroke="${st?'#c9c3b2':'var(--grid)'}"/>`;
+  for(let x=0;x<p.w;x++)g+=`<text x="${cx(x)}" y="${OY-7}" text-anchor="middle" font-size="15" font-weight="800" fill="${st?'#525675':'var(--soft)'}">${'ABCDEFGH'[x]}</text>`;
+  for(let y=0;y<p.h;y++)g+=`<text x="${OX-8}" y="${cy(y)+5}" text-anchor="end" font-size="15" font-weight="800" fill="${st?'#525675':'var(--soft)'}">${y+1}</text>`;
+  p.robot.forEach(r=>{if(r.garage){const[x,y]=r.garage;const c=st?ROBOT[r.id].col:colR(r.id);
+    g+=`<rect x="${OX+x*CS+4}" y="${OY+y*CS+4}" width="${CS-8}" height="${CS-8}" rx="8" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="6 4"/><text x="${cx(x)}" y="${cy(y)+6}" text-anchor="middle" font-size="13" font-weight="800" fill="${c}">box ${r.num}</text>`;}});
+  p.casse.forEach(([x,y])=>{const X=OX+x*CS+7,Y=OY+y*CS+7,s=CS-14;g+=`<g><rect x="${X}" y="${Y}" width="${s}" height="${s}" rx="4" fill="${st?'#c98b4d':'var(--box)'}" stroke="#5c3a17" stroke-width="2"/><path d="M${X} ${Y}l${s} ${s}M${X+s} ${Y}l${-s} ${s}" stroke="#5c3a17" stroke-width="2"/></g>`;});
+  {const[x,y]=p.bandiera;const X=cx(x)-6,Y=cy(y);g+=`<g aria-hidden="true"><path d="M${X} ${Y+20}V${Y-20}" stroke="${st?'#171a33':'var(--ink)'}" stroke-width="3"/><path d="M${X+1} ${Y-20}l20 7-20 7z" fill="#e23b4e"/></g>`;}
+  p.gemme.forEach(([x,y],k)=>{const X=cx(x),Y=cy(y);g+=`<path class="gemma" id="gm${k}" style="opacity:${frame.g.includes(k)?0.15:1}" d="M${X} ${Y-14}l12 12-12 14-12-14z" fill="${st?'#0e9fb5':'var(--gem)'}" stroke="#0b4f5a" stroke-width="2"/>`;});
+  if(!st&&!res)g+=sciaPath(p);
+  if(opz.evento){const e=opz.evento;g+=`<rect id="evc" x="${OX+e.x*CS+2}" y="${OY+e.y*CS+2}" width="${CS-4}" height="${CS-4}" rx="10" fill="none" stroke="var(--bad)" stroke-width="4" stroke-dasharray="7 4" style="opacity:${f>=e.t?1:0}"/>`;}
+  p.robot.forEach((r,i)=>g+=robotG(i,r,frame.s[i],rot[i],st));
+  const desc=p.robot.map((r,i)=>`${ROBOT[r.id].nome}, numero ${r.num}, in ${M.cella(frame.s[i].x,frame.s[i].y)} guarda ${M.DIR[frame.s[i].d]}${frame.s[i].stop?', fermo':''}`).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pista ${p.w} per ${p.h}. Bandierina in ${M.cella(...p.bandiera)}${p.gemme.length?', gemma in '+p.gemme.map(g=>M.cella(...g)).join(', '):''}${p.casse.length?', casse in '+p.casse.map(c=>M.cella(...c)).join(', '):''}. ${desc}.">${g}</svg>`;
+}
+function aggiornaFrame(){
+  const res=S.run.res,f=S.run.f,fr=res.frames[f],rot=rotazioni(f);
+  fr.s.forEach((s,i)=>{const g=document.getElementById('rb'+i);if(!g)return;g.style.transform=`translate(${cx(s.x)}px,${cy(s.y)}px)`;
+    g.querySelector('.rot').style.transform=`rotate(${rot[i]}deg)`;g.querySelector('.ferma').style.opacity=s.stop?1:0;});
+  P().gemme.forEach((x,k)=>{const e=document.getElementById('gm'+k);if(e)e.style.opacity=fr.g.includes(k)?0.15:1;});
+  const ev=document.getElementById('evc');if(ev&&S.run.ev)ev.style.opacity=f>=S.run.ev.t?1:0;
+  const ps=document.getElementById('passo');if(ps)ps.textContent=`Passo ${f} di ${res.n}`;
+  const svg=document.querySelector('#mappa svg');if(svg)svg.setAttribute('aria-label',`Passo ${f}. `+P().robot.map((r,i)=>`${ROBOT[r.id].nome} in ${M.cella(fr.s[i].x,fr.s[i].y)}${fr.s[i].stop?', fermo':''}`).join('; '));
+  document.querySelectorAll('.passi [data-t]').forEach(td=>td.classList.toggle('cur',+td.dataset.t===f));
+  const pl=document.getElementById('play');if(pl)pl.textContent=timer?'Pausa':(f>=res.n?'Rivedi':'Riprendi');
+  if(f>=res.n&&!S.run.visto){S.run.visto=true;drawEsito();}
+}
+function ferma(){if(timer){clearInterval(timer);timer=null;}}
+function avvia(){ferma();if(S.run.f>=S.run.res.n)S.run.f=0;aggiornaFrame();
+  timer=setInterval(()=>{if(S.run.f>=S.run.res.n){ferma();aggiornaFrame();return;}S.run.f++;aggiornaFrame();if(S.run.f>=S.run.res.n){ferma();aggiornaFrame();}},CFG.passoMs);aggiornaFrame();}
+
+/* ===================== programma e tabella ===================== */
+function espandiIdx(prog){ // per ogni azione, l'indice della carta da cui viene
+  const idx=[];prog.forEach((c,i)=>{if(c)idx.push(i);});const p=idx.map(i=>prog[i]);const k=p.indexOf('R');
+  if(k<0)return idx;const prima=idx.slice(0,k),dopo=idx.slice(k+1);return prima.concat(prima,dopo);
+}
+function tabellaHtml(){
+  const p=P(),f=S.run?S.run.f:-1;
+  const righe=p.robot.map((r,i)=>{const prog=r.id==='bip'?S.prog:r.prog;const idx=espandiIdx(prog);
+    const cop=r.nascoste&&!S.scoperte[S.i]?r.nascoste:[];return {r,i,az:idx.map(k=>({c:prog[k],cop:cop.includes(k)}))};});
+  const n=Math.max(5,...righe.map(x=>x.az.length));
+  const ev=S.run?S.run.res.eventi:[],fin=S.run?S.run.res.frames[S.run.res.n].s:null;
+  let h=`<table class="passi"><caption class="muted" style="text-align:left;caption-side:top;padding-bottom:4px">Che cosa fa ogni robot a ogni passo: tutti eseguono la stessa colonna nello stesso momento.</caption><thead><tr><th scope="col">Robot</th>${Array.from({length:n},(_,t)=>`<th scope="col" data-t="${t+1}" class="${f===t+1?'cur':''}">${t+1}</th>`).join('')}</tr></thead><tbody>`;
+  for(const x of righe){h+=`<tr><td class="nm" style="color:${colR(x.r.id)}">${ROBOT[x.r.id].nome} ${x.r.num}</td>`;
+    for(let t=0;t<n;t++){const a=x.az[t];const e=ev.find(e=>e.r===x.i&&e.t===t+1);
+      const off=fin&&fin[x.i].stop&&t+1>fin[x.i].stop;
+      h+=`<td class="g ${f===t+1?'cur':''} ${e?'x':''} ${off?'off':''}" data-t="${t+1}" aria-label="${a?(a.cop?'carta coperta':CARTE[a.c].n):'fine'}${e?(e.tipo==='urto'?', urto':', frena'):''}${off?', non eseguita':''}">${a?(a.cop?'?':GL[a.c]):''}${e?'✕':''}</td>`;}
+    h+='</tr>';}
+  return h+`</tbody></table><div class="muted">${Object.keys(GL).filter(k=>k!=='R').map(k=>`${GL[k]} ${CARTE[k].n}`).join(' · ')} · ✕ urto o frenata</div>`;
+}
+function debugInfo(){const p=P();if(!p.dato)return null;const diff=p.dato.map((c,i)=>S.prog[i]!==c?i:-1).filter(i=>i>=0);return {dato:p.dato,diff};}
+function progHtml(){
+  const p=P(),dbg=debugInfo(),lock=S.run&&!S.run.visto;
+  const slots=Array.from({length:CFG.slot},(_,i)=>{const c=S.prog[i];const bloc=lock||(dbg&&dbg.diff.length&&!dbg.diff.includes(i));
+    return `<button class="slot ${c?'piena':''} ${S.sel===i?'sel':''} ${dbg&&dbg.diff.includes(i)?'cambiata':''}" data-s="${i}" style="--c:${c?CCOL[c]:'var(--line)'}" aria-disabled="${bloc?'true':'false'}" aria-pressed="${S.sel===i}" aria-label="Spazio ${i+1}: ${c?CARTE[c].n:'vuoto'}${S.sel===i?', selezionato':''}${dbg&&dbg.diff.includes(i)?', carta cambiata':''}"><span class="n">${i+1}</span>${c?ICO[c]+CARTE[c].n:'vuoto'}</button>`;}).join('');
+  const pal=p.carte.map(c=>{const dis=lock||(c==='R'&&S.prog.includes('R')&&S.prog[S.sel]!=='R');
+    return `<button class="carta" data-c="${c}" style="--c:${CCOL[c]}" ${dis?'disabled':''} title="${esc(CARTE[c].b)}" aria-label="${CARTE[c].n}: ${esc(CARTE[c].b)}">${ICO[c]}${CARTE[c].n}</button>`;}).join('');
+  const azioni=M.espandi(S.prog).length;
+  return `<div class="kick">Il programma di Bip · ${S.prog.filter(Boolean).length} carte su ${CFG.slot}${azioni!==S.prog.filter(Boolean).length?` · ${azioni} istruzioni con il ciclo`:''}</div>
+   ${dbg?`<div class="muted"><b>Debug:</b> puoi cambiare una carta sola. ${dbg.diff.length?'Per cambiarne un’altra, prima rimetti questa com’era.':'Scegli lo spazio, poi la carta nuova.'}</div>`:''}
+   <div class="slots" role="group" aria-label="Programma di Bip">${slots}</div>
+   <div class="carte" role="group" aria-label="Carte disponibili">${pal}</div>
+   <div class="msg" role="status">${esc(S.msg||'')}</div>
+   <div class="row">${dbg?`<button class="b" id="ripristina" ${!dbg.diff.length||lock?'disabled':''}>Rimetti com’era</button>`:`<button class="b" id="togli" ${!S.prog[S.sel]||lock?'disabled':''}>Togli la carta ${S.sel+1}</button><button class="b" id="svuota" ${!S.prog.length||lock?'disabled':''}>Svuota</button>`}
+   <button class="b p" id="via" ${!S.prog.filter(Boolean).length||lock||esitoChiuso()?'disabled':''}>Via!</button></div>`;
+}
+function esitoChiuso(){const e=S.esiti[S.i];return !!(e&&(e.ok||S.invii[S.i]>=CFG.invii));}
+function altriHtml(){
+  const p=P();return p.robot.filter(r=>r.id!=='bip').map(r=>{const cop=r.nascoste&&!S.scoperte[S.i]?r.nascoste:[];
+    return `<div class="altro" style="--c:${colR(r.id)}"><div class="tag"><span class="dot" style="--c:${colR(r.id)}">${r.num}</span>${ROBOT[r.id].nome}${r.garage?` · deve arrivare al box ${r.num} in ${M.cella(...r.garage)}`:''}</div>
+    <div class="minicarte" aria-label="Programma di ${ROBOT[r.id].nome}">${r.prog.map((c,k)=>cop.includes(k)?`<span class="mc cop" style="--c:${colR(r.id)}" aria-label="carta coperta">?</span>`:`<span class="mc" style="--c:${CCOL[c]}" aria-label="${CARTE[c].n}">${ICO[c]}</span>`).join('')}</div>
+    ${cop.length?'<div class="muted">La carta coperta si scopre dopo il primo invio. Deducila dal box dove deve arrivare.</div>':''}</div>`;}).join('');
+}
+function regoleHtml(){return `<details class="reg"><summary>Regole della pista</summary><ul>
+  <li>Le carte si eseguono in ordine; tutti i robot fanno la loro istruzione nello stesso passo.</li>
+  <li><b>Gira</b> cambia solo la direzione; <b>Aspetta</b> resta fermo un passo; <b>Ripeti ×2</b> rifà una volta tutte le carte prima di lei (una sola, mai per prima).</li>
+  <li>Avanti contro il bordo o una cassa: <b>urto</b>, il robot si ferma.</li>
+  <li>Due robot vogliono la stessa casella: passa il <b>numero più piccolo</b>, l’altro frena e si ferma. Scambiarsi di posto non si può: frenano tutti e due.</li>
+  <li>Casella occupata da un robot che resta fermo (gira, aspetta o ha finito): chi entra frena. Si può entrare nella casella che un altro sta lasciando.</li>
+  <li>Bip vince se finisce il programma sulla bandierina senza urti né frenate, dopo aver raccolto le gemme; se un robot ha un box, deve arrivarci anche lui.</li>
+  <li>${CFG.invii} invii per pista. Dopo un invio sbagliato leggi che cosa è successo e correggi.</li></ul></details>`;}
+
+/* ===================== schermate ===================== */
+function stats(){
+  const el=document.getElementById('stats');
+  if(S.fase!=='pista'){el.innerHTML='';return;}
+  const primo=S.esiti.filter((e,i)=>e&&e.ok&&S.invii[i]===1).length;
+  el.innerHTML=`<div><b>${S.i+1}/${PISTE.length}</b>pista</div><div><b>${CFG.invii-S.invii[S.i]}</b>invii rimasti</div><div><b>${primo}</b>al primo invio</div>`;
+}
+function render(){ferma();stats();salva();
+  if(S.fase==='intro')return renderIntro();
+  if(S.fase==='fine')return renderFine();
+  renderPista();
+}
+const HERO=`<svg viewBox="0 0 480 330" role="img" aria-label="Una pista a quadretti vista dall'alto: il robot blu numero 1 e il robot arancione numero 2 vanno verso la stessa casella, una bandierina rossa e una gemma; sotto, cinque carte con le frecce.">
+ <rect width="480" height="330" fill="var(--band)"/>
+ <g transform="translate(40 26)">${Array.from({length:20},(_,k)=>{const x=k%5,y=Math.floor(k/5);return `<rect x="${x*56}" y="${y*56}" width="56" height="56" fill="${(x+y)%2?'#ebe7dc':'#f6f4ee'}" stroke="#c9c3b2"/>`;}).join('')}
+ <rect x="175" y="63" width="42" height="42" rx="4" fill="#c98b4d" stroke="#5c3a17" stroke-width="2"/><path d="M175 63l42 42M217 63l-42 42" stroke="#5c3a17" stroke-width="2"/>
+ <path d="M246 196V160" stroke="#171a33" stroke-width="3"/><path d="M247 160l20 7-20 7z" fill="#e23b4e"/>
+ <path d="M84 14l12 12-12 14-12-14z" fill="#0e9fb5" stroke="#0b4f5a" stroke-width="2"/>
+ <path d="M28 140 H140" stroke="#2f6fe0" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+ <path d="M140 196 V140" stroke="#dd6b14" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+ <rect x="128" y="128" width="24" height="24" rx="6" fill="none" stroke="#c2362b" stroke-width="3" stroke-dasharray="5 3"/>
+ <g transform="translate(28 140) rotate(90)"><path d="M0-27l9 10H-9z" fill="#2f6fe0"/><rect x="-17" y="-17" width="34" height="34" rx="9" fill="#2f6fe0" stroke="#141733" stroke-width="2"/><rect x="-11" y="-14" width="22" height="4" rx="2" fill="#fff" opacity=".85"/></g><text x="28" y="149" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="19" fill="#fff">1</text>
+ <g transform="translate(140 196)"><path d="M0-27l9 10H-9z" fill="#dd6b14"/><rect x="-17" y="-17" width="34" height="34" rx="9" fill="#dd6b14" stroke="#141733" stroke-width="2"/><rect x="-11" y="-14" width="22" height="4" rx="2" fill="#fff" opacity=".85"/></g><text x="140" y="205" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="19" fill="#fff">2</text></g>
+ <g transform="translate(340 30)" fill="#fff" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="13">
+  ${['A','A','W','D','R'].map((c,k)=>`<g transform="translate(0 ${k*52})"><rect width="110" height="44" rx="10" fill="${CCOL[c]}"/><g transform="translate(8 7)" color="#fff">${ICO[c].replace('<svg ','<svg width="30" height="30" ')}</g><text x="42" y="27">${CARTE[c].n.replace('Gira a ','Gira ')}</text></g>`).join('')}</g>
+ <text x="40" y="282" fill="#fff" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22">Passo 1, passo 2, passo 3…</text>
+ <text x="40" y="306" fill="#ffc23d" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="15">tutti i robot eseguono insieme</text></svg>`;
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px"><div class="kick">Da soli · 10-15 minuti · sei piste</div>
+   <h2>Cinque carte, tre robot, una pista</h2>
+   <div>Tu programmi Bip, il robot blu. Gli altri robot hanno già il loro programma. Quando premi <b>Via!</b> tutti eseguono le carte insieme, un passo alla volta: un programma giusto da solo può scontrarsi con quello di un altro.</div>
+   <ol class="regole"><li>Metti fino a <b>5 carte</b>: Avanti, Gira a sinistra, Gira a destra, poi Aspetta e Ripeti ×2.</li>
+   <li>Leggi i programmi degli altri robot e la <b>tabella dei passi</b>: dove sarà ognuno al passo 1, 2, 3…</li>
+   <li>Se due robot vogliono la stessa casella, passa il <b>numero più piccolo</b>. Chi urta o frena si ferma.</li>
+   <li>Hai <b>3 invii</b> per pista. Dopo un errore vedi che cosa è successo, perché, e che cosa provare.</li>
+   <li>Tre stelle alla fine: piste completate, pensate prima di partire, senza scontri.</li></ol>
+   <div class="row"><button class="b p" id="go">Inizia dalla pista 1</button>${sv?`<button class="b" id="riprendi">Riprendi la partita (pista ${sv.i+1})</button>`:''}</div>
+   <div class="muted">La partita si salva solo su questo dispositivo. Nessun dato esce dal browser.</div></div>
+   <div class="hero">${HERO}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='pista';started=true;render();};
+  if(sv)app.querySelector('#riprendi').onclick=()=>{S={...nuovo(),...sv,run:null,sol:false};started=true;render();};
+  app.querySelector('#go').focus();
+}
+function obiettiviHtml(p){
+  const g=p.gemme.length?`<span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l7 7-7 9-7-9z" fill="var(--gem)" stroke="#0b4f5a"/></svg>passa dalla gemma in ${p.gemme.map(x=>M.cella(...x)).join(', ')}</span>`:'';
+  const box=p.robot.filter(r=>r.garage).map(r=>`<span>${ROBOT[r.id].nome} arriva al box in ${M.cella(...r.garage)}</span>`).join('');
+  const bip=p.robot.find(r=>r.id==='bip');
+  return `<div class="obi"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 19V2" stroke="var(--ink)" stroke-width="2"/><path d="M6 2l11 4-11 4z" fill="#e23b4e"/></svg>Bip (numero ${bip.num}) sulla bandierina in ${M.cella(...p.bandiera)}</span>${g}${box}</div>`;
+}
+function renderPista(){
+  const p=P(),guida=S.i===0&&!S.invii[0]&&!S.run;
+  app.innerHTML=`<div class="play"><div class="panel">
+    <div class="kick">Pista ${S.i+1} di ${PISTE.length} · novità: ${esc(p.novita)}</div>
+    <h2 style="font-size:30px">${esc(p.titolo)}</h2><div>${esc(p.brief)}</div>${obiettiviHtml(p)}
+    ${guida?`<div class="guida" role="status" id="guida">${esc(GUIDA[Math.min(S.prog.filter(Boolean).length,GUIDA.length-1)])}</div>`:''}
+    <div class="mappa" id="mappa">${mappaSvg(p,{run:S.run,evento:S.run&&S.run.ev})}</div>
+    <div id="ctrl"></div>
+    ${S.i<CFG.scia&&!S.run?'<div class="muted">La linea a puntini è la strada di Bip come se fosse solo in pista. Dalla pista '+(CFG.scia+1)+' la scia non c’è più: la prevedi tu.</div>':''}
+    <div id="esito"></div>${aiutoHtml()}</div>
+   <div class="side"><div class="panel" id="prog">${progHtml()}</div>
+    <div class="panel"><div class="kick">Tabella dei passi</div><div class="tabw" id="tab">${tabellaHtml()}</div></div>
+    <div class="panel"><div class="kick">Gli altri robot in pista</div>${altriHtml()}</div>
+    <div class="panel">${regoleHtml()}</div></div></div>`;
+  drawCtrl();drawEsito();bindProg();
+}
+function drawCtrl(){
+  const c=document.getElementById('ctrl');if(!c)return;
+  if(!S.run){c.innerHTML='';return;}
+  c.innerHTML=`<div class="ctrl"><button class="b" id="indietro" aria-label="Passo indietro">◀</button><span class="passo" id="passo" aria-live="polite">Passo ${S.run.f} di ${S.run.res.n}</span><button class="b" id="avanti" aria-label="Passo avanti">▶</button><button class="b" id="play">Pausa</button><button class="b" id="fine">Alla fine</button></div>`;
+  c.querySelector('#indietro').onclick=()=>{ferma();S.run.f=Math.max(0,S.run.f-1);aggiornaFrame();};
+  c.querySelector('#avanti').onclick=()=>{ferma();S.run.f=Math.min(S.run.res.n,S.run.f+1);aggiornaFrame();};
+  c.querySelector('#play').onclick=()=>{if(timer){ferma();aggiornaFrame();}else avvia();};
+  c.querySelector('#fine').onclick=()=>{ferma();S.run.f=S.run.res.n;aggiornaFrame();};
+}
+function drawEsito(){
+  const el=document.getElementById('esito');if(!el)return;
+  if(!S.run||!S.run.visto){el.innerHTML='';if(S.run)refreshProg();return;}
+  const p=P(),r=S.run.res,an=S.run.an,inv=S.invii[S.i],resta=CFG.invii-inv,ultima=S.i===PISTE.length-1;
+  let h;
+  if(S.sol)h=`<div class="fb" style="--c:var(--acc)"><h3>Una soluzione</h3><div>${esc(p.lezione)}</div><div class="muted">Questa esecuzione non conta come invio.</div>
+    <div class="row"><button class="b p" id="next">${ultima?'Vai al risultato':'Pista successiva'}</button></div></div>`;
+  else if(r.ok)h=`<div class="fb" style="--c:var(--ok)" role="status"><h3>✓ Bip è sulla bandierina${p.gemme.length?' con la gemma':''}!${p.robot.some(x=>x.garage)?' E Rocco è nel box.':''}</h3>
+    <div>${inv===1?'Riuscita al primo invio: l’hai pensata prima di eseguirla.':`Riuscita al ${inv}° invio: il debug ha funzionato.`}</div><div><b>Perché funziona.</b> ${esc(p.lezione)}</div>
+    <div class="row"><button class="b p" id="next">${ultima?'Vai al risultato':'Pista successiva'}</button></div></div>`;
+  else h=`<div class="fb" style="--c:var(--bad)" role="status"><h3>✕ ${{urto:'Urto',scontro:'Scontro',blocca:'Rocco bloccato',gemma:'Gemma saltata',strada:'Non è sulla bandierina'}[an.causa]}</h3>
+    <div><b>Che cosa è successo.</b> ${esc(an.cosa)}</div><div><b>Perché.</b> ${esc(an.perche)}</div><div><b>Da provare.</b> ${esc(an.prova)}</div>
+    ${resta>0?`<div class="muted">Ti ${resta===1?'resta':'restano'} ${resta} ${resta===1?'invio':'invii'}. Il quadrato rosso sulla mappa segna il punto; cambia il programma e premi Via!</div>`:
+    `<div>Gli invii di questa pista sono finiti. Guarda una soluzione, poi vai avanti.</div><div class="row"><button class="b" id="mostra">Mostra una soluzione</button><button class="b p" id="next">${ultima?'Vai al risultato':'Pista successiva'}</button></div>`}</div>`;
+  el.innerHTML=h;refreshProg();
+  const nx=el.querySelector('#next');if(nx){nx.onclick=()=>{ferma();if(ultima){S.fase='fine';}else{S.i++;S.prog=[];S.sel=0;S.run=null;S.sol=false;S.msg='';if(PISTE[S.i].dato){S.prog=M.variante(PISTE[S.i],S.var[S.i]).dato.slice();}}render();window.scrollTo(0,0);};}
+  const ms=el.querySelector('#mostra');if(ms)ms.onclick=()=>{S.sol=true;S.prog=p.soluzione.slice();S.scoperte[S.i]=true;const res=M.simula(p,S.prog);S.run={res,f:0,an:null,ev:null};renderPista();avvia();};
+  if(S.run.focus!==false){const b=el.querySelector('h3');if(b){b.tabIndex=-1;b.focus({preventScroll:true});}S.run.focus=false;}
+}
+function refreshProg(){const pr=document.getElementById('prog');if(pr){pr.innerHTML=progHtml();bindProg();}}
+function cambiaProg(fn){
+  if(S.run){S.run=null;S.sol=false;fn();renderPista();return;}
+  fn();refreshProg();
+  const tb=document.getElementById('tab');if(tb)tb.innerHTML=tabellaHtml();
+  const m=document.getElementById('mappa');if(m)m.innerHTML=mappaSvg(P(),{});
+  const g=document.getElementById('guida');if(g)g.textContent=GUIDA[Math.min(S.prog.filter(Boolean).length,GUIDA.length-1)];
+  salva();
+}
+function compatta(){const p=S.prog.filter(Boolean);S.prog=p;}
+function bindProg(){
+  const pr=document.getElementById('prog');if(!pr)return;
+  const dbg=debugInfo();
+  pr.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;const i=+b.dataset.s;
+    cambiaProg(()=>{S.msg='';S.sel=dbg?i:Math.min(i,S.prog.filter(Boolean).length);});
+    const nb=document.querySelector(`.slot[data-s="${S.sel}"]`);if(nb)nb.focus();});
+  pr.querySelectorAll('.carta').forEach(b=>b.onclick=()=>{const c=b.dataset.c;
+    cambiaProg(()=>{S.msg='';
+      if(dbg){if(dbg.diff.length&&!dbg.diff.includes(S.sel)){S.msg='Nel debug cambi una carta sola: prima rimetti com’era quella cambiata.';return;}
+        const q=S.prog.slice();q[S.sel]=c;if(!M.valido(q)){S.msg='Ripeti ×2 va dopo almeno una carta, e ce n’è una sola.';return;}S.prog=q;return;}
+      const q=S.prog.slice();const pos=Math.min(S.sel,q.length);q[pos]=c;
+      if(!M.valido(q)){S.msg=c==='R'?'Ripeti ×2 ripete le carte che stanno prima: mettila dopo almeno una carta.':'Ripeti ×2 non può essere la prima carta.';return;}
+      S.prog=q;S.sel=Math.min(q.length,CFG.slot-1);if(q.length>=CFG.slot)S.sel=Math.min(pos+1,CFG.slot-1);});
+    const nb=document.querySelector(`.carta[data-c="${c}"]`);if(nb&&!nb.disabled)nb.focus();});
+  const t=pr.querySelector('#togli');if(t)t.onclick=()=>cambiaProg(()=>{const q=S.prog.slice();q.splice(S.sel,1);if(!M.valido(q)){S.msg='Così Ripeti ×2 resterebbe per prima: togli prima Ripeti.';return;}S.prog=q;S.msg='';S.sel=Math.min(S.sel,q.length);});
+  const sv=pr.querySelector('#svuota');if(sv)sv.onclick=()=>cambiaProg(()=>{S.prog=[];S.sel=0;S.msg='';});
+  const rp=pr.querySelector('#ripristina');if(rp)rp.onclick=()=>cambiaProg(()=>{S.prog=P().dato.slice();S.msg='';});
+  const v=pr.querySelector('#via');if(v)v.onclick=via;
+}
+function via(){
+  const p=P();if(!p.dato)compatta();
+  const res=M.simula(p,S.prog),an=M.analizza(p,res);
+  S.invii[S.i]++;S.scoperte[S.i]=true;S.sol=false;
+  S.log.push({i:S.i,prog:S.prog.filter(Boolean),ok:res.ok,causa:an&&an.causa,cosa:an&&an.cosa,scontri:res.scontri,t:S.invii[S.i]});
+  if(res.ok){S.esiti[S.i]={ok:true,invii:S.invii[S.i]};S.aiuti={};}
+  else{S.esiti[S.i]={ok:false,invii:S.invii[S.i]};S.aiuti[an.causa]=(S.aiuti[an.causa]||0)+1;}
+  S.run={res,f:0,an,ev:an?{x:an.x,y:an.y,t:an.t}:null};
+  stats();salva();renderPista();avvia();
+  const m=document.getElementById('mappa');if(m&&m.scrollIntoView)m.scrollIntoView({block:'nearest'});
+}
+
+/* ===================== fine ===================== */
+function decisive(){
+  const out=[];
+  for(let i=0;i<PISTE.length&&out.length<2;i++){
+    const L=S.log.filter(x=>x.i===i);const f=L.find(x=>!x.ok);if(!f)continue;const ok=L.find(x=>x.ok);
+    out.push({i,html:`<b>Pista ${i+1} · ${esc(PISTE[i].titolo)}.</b> ${prog(f.prog)} ${esc(f.cosa)} ${ok?`Hai corretto con ${prog(ok.prog)} al ${ok.t}° invio. <span class="muted">${esc(PISTE[i].lezione)}</span>`:`<span class="muted">Una soluzione: ${prog(M.variante(PISTE[i],S.var[i]).soluzione)}. ${esc(PISTE[i].lezione)}</span>`}`,c:'var(--bad)'});
+  }
+  for(const i of [5,1,3,4]){if(out.length>=2)break;if(out.some(o=>o.i===i))continue;const ok=S.log.find(x=>x.i===i&&x.ok);if(!ok)continue;
+    out.push({i,html:`<b>Pista ${i+1} · ${esc(PISTE[i].titolo)}.</b> ${prog(ok.prog)} al primo invio. <span class="muted">${esc(PISTE[i].lezione)}</span>`,c:'var(--ok)'});}
+  return out;
+}
+const prog=p=>`<span class="minicarte" style="display:inline-flex;vertical-align:middle">${p.map(c=>`<span class="mc" style="--c:${CCOL[c]};width:34px;height:34px;font-size:16px" title="${CARTE[c].n}" aria-label="${CARTE[c].n}">${GL[c]}</span>`).join('')}</span>`;
+function grafico(){
+  const W=520,H=190,l=30,r=10,t=14,b=44,n=PISTE.length,max=CFG.invii;
+  const X=i=>l+(i+.5)*(W-l-r)/n,Y=v=>t+(max-v)*(H-t-b)/max,bw=(W-l-r)/n*.5;
+  let g='';for(let v=0;v<=max;v++)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`;
+  PISTE.forEach((q,i)=>{const e=S.esiti[i],v=S.invii[i];if(v)g+=`<rect x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" rx="4" fill="${e&&e.ok?'var(--ok)':'var(--bad)'}"/>`;
+    g+=`<text x="${X(i)}" y="${H-26}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${i+1} ${e&&e.ok?'✓':'✕'}</text><text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--soft)">${q.incrocio?'incrocio':''}</text>`;});
+  const desc=PISTE.map((q,i)=>`pista ${i+1}: ${S.invii[i]} invii, ${S.esiti[i]&&S.esiti[i].ok?'riuscita':'non riuscita'}`).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Invii per pista. ${desc}." style="width:100%;height:auto;background:var(--card);border-radius:12px">${g}</svg>
+   <div class="muted">Altezza = invii usati. ✓ riuscita (verde) · ✕ non riuscita (rosso).</div>`;
+}
+function renderFine(){
+  const comp=S.esiti.filter(e=>e&&e.ok).length,primo=S.esiti.filter((e,i)=>e&&e.ok&&S.invii[i]===1).length;
+  const scontri=S.log.reduce((a,x)=>a+x.scontri,0),inc=PISTE.map((q,i)=>i).filter(i=>PISTE[i].incrocio),incOk=inc.every(i=>S.esiti[i]&&S.esiti[i].ok);
+  const ob=[[comp===PISTE.length,`<b>Algoritmo che funziona.</b> Piste completate: ${comp} su ${PISTE.length}.`],
+    [primo>=CFG.stellePrimo,`<b>Pensato prima di eseguire.</b> Piste riuscite al primo invio: ${primo} (ne servivano ${CFG.stellePrimo}).`],
+    [scontri===0&&incOk,`<b>Prevedi gli altri robot.</b> Piste ${inc.map(i=>i+1).join(', ')} completate e nessuno scontro in tutta la partita (scontri: ${scontri}).`]];
+  const st=ob.filter(o=>o[0]).length,dec=decisive();
+  app.innerHTML=`<div class="panel"><div class="kick">Fine delle piste</div><h2 style="font-size:34px">Il tuo quaderno di programmatore</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><b>${o[0]?'Raggiunto':'Non raggiunto'}:</b> ${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Invii pista per pista</div>${grafico()}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.length?dec.map(d=>`<div class="dec" style="--c:${d.c}">${d.html}</div>`).join(''):'<div class="muted">Nessuna pista completata: rigioca partendo dalla tabella dei passi.</div>'}
+     <div><b>Per riflettere.</b> Pensa a una cosa che fai ogni giorno insieme ad altri, come uscire dall’aula o fare la fila in mensa. Scrivila come algoritmo di cinque istruzioni precise: in quale passo serve «aspetta» o una regola di precedenza perché nessuno si scontri?</div>
+     <div class="muted">Le regole del gioco sono un modello: ogni istruzione dura un passo, uguale per tutti i robot.</div>
+     <div class="row"><button class="b p" id="again">Gioca di nuovo (piste girate in un altro verso)</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Parole dell’algoritmo</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='pista';render();window.scrollTo(0,0);};
+}
+
+/* ===================== stampa e glossario ===================== */
+function buildPrint(){
+  const mazzo=[['A',6],['S',2],['D',2],['W',2],['R',1]];
+  const carte=[0,1].map(()=>mazzo.map(([c,n])=>Array.from({length:n},()=>`<div class="pcard" style="--c:${CCOL[c]};color:${CCOL[c]}">${ICO[c]}<span style="color:#171a33">${CARTE[c].n}</span></div>`).join('')).join('')).join('');
+  const piste=PISTE.map((q,i)=>{const p=M.variante(q,0);
+    return `<div class="pc" style="--c:#5a3fd1"><h3>Pista ${i+1} · ${esc(q.titolo)}</h3>${mappaSvg(p,{stampa:true})}
+     <div>Bip ${p.robot[0].num}: bandierina ${M.cella(...p.bandiera)}${p.gemme.length?', gemma '+p.gemme.map(g=>M.cella(...g)).join(', '):''}.${q.dato?` Programma da correggere: <b>${q.dato.map(c=>CARTE[c].n).join(' · ')}</b>.`:''}</div>
+     ${p.robot.slice(1).map(r=>`<div><b style="color:${ROBOT[r.id].col}">${ROBOT[r.id].nome} ${r.num}</b>: ${r.prog.map((c,k)=>r.nascoste&&r.nascoste.includes(k)?'<b>[coperta]</b>':CARTE[c].n).join(' · ')}${r.garage?` → box ${M.cella(...r.garage)}`:''}</div>`).join('')}</div>`;}).join('');
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Carte mossa · due mazzi da ritagliare</h2>
+  <p class="muted">Ogni mazzo: 6 Avanti, 2 Gira a sinistra, 2 Gira a destra, 2 Aspetta, 1 Ripeti ×2. Ripeti ×2: si rifanno una volta tutte le carte che stanno prima.</p>
+  <div class="pcards">${carte}</div>
+  <h2 class="pbreak" style="margin-top:18px">Plancia del programma e tabella dei passi (una per squadra)</h2>
+  ${[0,1].map(()=>`<div class="pc" style="margin-bottom:12px"><h3>Squadra ____________ · robot numero ___ · pista ___</h3><div class="plancia">${[1,2,3,4,5].map(n=>`<div>${n}</div>`).join('')}</div>
+   <table class="vuota"><tr><th>Robot</th>${Array.from({length:8},(_,k)=>`<th>passo ${k+1}</th>`).join('')}</tr>${['nostro','numero ___','numero ___'].map(n=>`<tr><th>${n}</th>${'<td></td>'.repeat(8)}</tr>`).join('')}</table>
+   <div>Il controllore scrive in ogni casella che cosa fa il robot in quel passo (↑ avanti, ↶ gira a sinistra, ↷ gira a destra, ‖ aspetta). Con Ripeti ×2 si ricopiano le carte prima. Cerchiate i passi in cui due robot sono vicini.</div></div>`).join('')}
+  <h2 class="pbreak" style="margin-top:18px">Ruoli e pettorine</h2>
+  <div class="ruoli">${[['Robot','Stai sulla pista con la pettorina. Esegui solo la carta che il controllore ti mostra: niente scorciatoie, niente correzioni. Se freni o urti, ti siedi.'],
+   ['Programmatore','Scegli e metti in ordine fino a 5 carte, coperte. Leggi i programmi degli altri robot: dove saranno a ogni passo?'],
+   ['Controllore','Compila la tabella dei passi prima della partenza. Durante l’esecuzione mostri al robot la carta del passo detto dal docente. Con Ripeti ×2 torni alla prima carta, una volta.'],
+   ['Debugger (dopo un errore)','Racconta che cosa è successo e in quale passo. La squadra cambia una sola carta e scrive perché.']].map(([t,d])=>`<div class="pc"><h3>${t}</h3><div>${d}</div></div>`).join('')}</div>
+  <div class="pett" style="margin-top:12px">${[['1','#2f6fe0'],['2','#dd6b14'],['3','#1f9455']].map(([n,c])=>`<div style="--c:${c}">${n}</div>`).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Le sei piste (per preparare il pavimento)</h2>
+  <p class="muted">Lettere = colonne, numeri = righe. Il triangolo sul robot indica dove guarda. Riportate la griglia con il nastro e usate scatole per le casse.</p>
+  <div class="ppiste">${piste}</div>
+  <h2 class="pbreak" style="margin-top:18px">Tabella di arbitraggio (per il docente)</h2>
+  <table class="arb"><tr><th>Situazione nel passo</th><th>Che cosa succede</th></tr>
+  ${[['Avanti verso il bordo o una cassa','Urto: il robot resta dov’è e si siede, il suo programma è finito.'],
+   ['Due robot vogliono entrare nella stessa casella','Passa il numero più piccolo. L’altro frena e si siede.'],
+   ['Due robot vogliono scambiarsi di posto','Non si può passare attraverso: frenano e si siedono tutti e due.'],
+   ['La casella è occupata da un robot che gira, aspetta, ha finito o si è seduto','Chi vuole entrare frena e si siede.'],
+   ['La casella è occupata da un robot che in questo passo va avanti e riesce a uscire','Si può entrare: i due robot si spostano insieme, uno dietro l’altro.'],
+   ['Carta Ripeti ×2','Il controllore torna alla prima carta e le rifà tutte fino a Ripeti, una volta sola; poi prosegue con le carte dopo.'],
+   ['Robot che ha finito le carte','Resta fermo nella sua casella fino alla fine della pista: è un ostacolo per gli altri.'],
+   ['Gemma','Si raccoglie passando sopra la casella. Conta solo per il robot che deve raccoglierla.']].map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
+  <h3 style="margin-top:14px">Soluzioni (una per pista; ne esistono altre in alcune piste)</h3>
+  <table class="arb">${PISTE.map((q,i)=>`<tr><td>Pista ${i+1} · ${esc(q.titolo)}</td><td>${q.soluzione.map(c=>CARTE[c].n).join(' · ')}${q.robot.some(r=>r.nascoste)?' · carta coperta di Rocco: '+q.robot.filter(r=>r.nascoste).map(r=>r.nascoste.map(k=>CARTE[r.prog[k]].n).join(', ')).join(''):''}</td><td>${esc(q.lezione)}</td></tr>`).join('')}</table>`;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=PAROLE.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('')+
+  `<div class="panel"><h3>Le carte</h3><div>${Object.keys(CARTE).map(k=>`<b>${CARTE[k].n}</b>: ${esc(CARTE[k].b)}`).join('<br>')}</div></div>`;}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__RIP={S:()=>S,setS:x=>{S=x},render,via,P,start:(seed)=>{S=nuovo(seed);S.fase='pista';started=true;render();},
+  setProg:p=>{S.prog=p.slice();S.run=null;render();},fine:()=>{ferma();if(S.run){S.run.f=S.run.res.n;aggiornaFrame();}}};
+}
+</script>
+</body>
+</html>

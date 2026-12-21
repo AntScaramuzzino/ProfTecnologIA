@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · La commessa (MC-DIS-3-02) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La commessa</title>
+<meta name="claude:search" content="Gioco didattico sul disegno CAD per la classe terza della scuola media (MC-DIS-3-02). Uno studio di progettazione riceve una commessa da un cliente simulato: un supporto per telefono da stampare in 3D, una targhetta o un porta-pennarelli da tagliare al laser. Lo studente fa domande per scoprire i requisiti nascosti, disegna in un piccolo CAD 2D con quote, parametri, vincoli, layer, specchia e serie, consegna il file nel formato giusto e affronta i cambi di idea del cliente: chi ha disegnato con parametri e vincoli modifica in un attimo, chi ha scritto le misure a mano deve rifare. Versione da soli e schede da stampare perché il docente reciti il cliente in classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4f6,#0f171b);--ink:light-dark(#13262e,#e4f0f3);--soft:light-dark(#4c646d,#9fb7bf);
+--band:light-dark(#0f3b4c,#0b2733);--bandink:#fff;--card:light-dark(#fff,#16232a);--line:light-dark(#d3e1e6,#2c3f47);
+--acc:light-dark(#0a7184,#5fd0df);--accink:light-dark(#fff,#062830);--sun:#ffb000;--ok:light-dark(#1d7f4c,#6fd49e);--bad:light-dark(#b8321f,#ff8a70);
+--paper:light-dark(#f3f8fa,#1b2a31);--grid:light-dark(#d9e8ee,#22343c);--grid2:light-dark(#bcd3dc,#2f4952);--link:light-dark(#0a7184,#5fd0df);--vinc:light-dark(#1d7f4c,#6fd49e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:20px 20px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b.s{min-height:38px;padding:4px 12px;font-size:14px}
+button.b:disabled{opacity:.45;cursor:default}
+.cost{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;background:color-mix(in srgb,var(--sun) 30%,var(--card));color:var(--ink);white-space:nowrap}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.play{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+h2.t{font-size:clamp(24px,3.2vw,30px)}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:820px){.ideas{grid-template-columns:minmax(0,1fr)}}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:8px;align-content:start;padding:16px;border-radius:18px;border:2px solid var(--line);background:var(--card)}
+.card:hover,.card:focus-visible{border-color:var(--acc)}
+.card .ics{display:flex;gap:10px;align-items:center}.card .ics svg{width:60px;height:60px}
+.card h3{font-size:23px}
+.tag{display:inline-flex;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;border:2px solid var(--acc);color:var(--ink)}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 9%,var(--card));display:grid;gap:6px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 13%,var(--card));border-radius:0 12px 12px 0}
+.warn{border-left:5px solid var(--bad);padding:8px 12px;background:color-mix(in srgb,var(--bad) 9%,var(--card));border-radius:0 12px 12px 0}
+.bolla{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:start}
+.bolla>svg{width:56px;height:56px}
+.bolla>div{background:var(--paper);border-radius:4px 16px 16px 16px;padding:10px 12px}
+.tempo{display:grid;gap:4px}
+.tbar{height:14px;border-radius:999px;background:var(--line);overflow:hidden;display:flex}
+.tbar i{display:block;background:var(--sun)}.tbar i.u{background:transparent}
+.tool{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lay{all:unset;box-sizing:border-box;cursor:pointer;min-height:38px;padding:4px 10px;border-radius:10px;border:2px solid var(--c);font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.lay[aria-pressed=true]{background:var(--c);color:#fff}
+.lay:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lay i{width:12px;height:12px;border-radius:3px;background:var(--c);border:1px solid #fff}
+.cad{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden;touch-action:pan-y}
+.cad svg{display:block;width:100%;height:auto;max-height:62vh}
+.cad .ph{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);font-weight:700}
+.legend b{font-weight:800}
+.pezzi{display:flex;flex-wrap:wrap;gap:6px}
+.pz{all:unset;box-sizing:border-box;cursor:pointer;min-height:38px;padding:4px 12px;border-radius:10px;border:2px solid var(--line);font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px;background:var(--card)}
+.pz[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.pz:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pz i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.qrow .v{font-family:"Baloo 2";font-size:22px;line-height:1}
+.mode{font-size:13px;font-weight:800}.mode.num{color:var(--soft)}.mode.ref{color:var(--link)}.mode.vin{color:var(--vinc)}
+.ed{border:2px solid var(--acc);border-radius:14px;padding:10px;display:grid;gap:10px;background:color-mix(in srgb,var(--acc) 5%,var(--card))}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{all:unset;box-sizing:border-box;cursor:pointer;min-height:38px;padding:4px 12px;border-radius:10px;border:2px solid var(--line);font-weight:800;font-size:14px;background:var(--card)}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--accink)}
+.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.step{display:inline-flex;align-items:center;gap:4px}
+.step button{font:inherit;font-weight:800;width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.step input{width:76px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;text-align:center}
+select{font:inherit;font-weight:700;min-height:40px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px;max-width:100%}
+table.t{border-collapse:collapse;width:100%;font-size:14px}table.t td,table.t th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:middle}
+.pt td:first-child{font-weight:700}
+.badge{font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.badge.ok{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}.badge.no{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}.badge.dub{background:color-mix(in srgb,var(--sun) 25%,var(--card))}
+.qs{display:grid;gap:6px}
+.q{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px}
+.q:hover:not([aria-disabled=true]),.q:focus-visible{border-color:var(--acc)}
+.q[aria-disabled=true]{opacity:.45;cursor:default}
+ul.quad{margin:0;padding-left:18px;font-size:14px;display:grid;gap:3px}
+.check{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-bottom:1px dashed var(--line)}
+.check b.si{color:var(--ok);font-size:20px;line-height:1.2}.check b.no{color:var(--bad);font-size:20px;line-height:1.2}
+.event{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--acc);border-radius:16px;padding:12px}
+.event svg{width:64px;height:64px;color:var(--acc)}
+.fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.fmt button{all:unset;box-sizing:border-box;cursor:pointer;border:2px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:2px;background:var(--card)}
+.fmt button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.fmt button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fmt b{font-family:"Baloo 2";font-size:22px;line-height:1}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.decis{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0;display:grid;gap:4px}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+details.rules summary{cursor:pointer;font-weight:800;min-height:28px}
+details.rules ol{margin:6px 0 0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.aiuto{border:2px solid var(--acc);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
+.aiuto .kick{color:var(--acc)}
+.prova{font-size:14px;color:var(--soft);font-weight:700}
+.toast{border-radius:12px;padding:8px 12px;background:color-mix(in srgb,var(--bad) 12%,var(--card));font-weight:700;font-size:14px}
+/* stampa */
+.pc{border:2px solid var(--c,#0a7184);border-radius:12px;padding:8px 10px;display:grid;gap:4px;align-content:start;break-inside:avoid;background:#fff;color:#13262e;font-size:12px;line-height:1.35}
+.pc h3{font-size:16px;display:flex;gap:8px;align-items:center}.pc h3 svg{width:30px;height:30px;flex:none}
+.pc .cod{display:flex;justify-content:space-between;font-weight:800;font-size:11px;color:#4c646d;text-transform:uppercase}
+.pcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.scheda{border:2px solid var(--c,#0a7184);border-radius:14px;padding:12px 14px;background:#fff;color:#13262e;display:grid;gap:6px;font-size:12.5px;line-height:1.4;margin-bottom:10px}
+.scheda h3{font-size:20px}
+.scheda table td,.scheda table th{padding:3px 5px;border-bottom:1px dashed #d3e1e6;vertical-align:top;text-align:left}
+.mm{width:100%;height:auto;display:block}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:#fff;color:#13262e;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#d3e1e6;background:#fff;color:#13262e}
+}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>La <span>commessa</span></h1>
+    <div class="sub">MC-DIS-3-02 · Disegno CAD e progettazione digitale · il cliente cambia idea, il disegno parametrico no</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Schede da stampare</a>
+    <a href="#parole" id="t-parole">Le parole del CAD</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+<section id="classe" hidden><div class="prose" id="regoleClasse"></div></section>
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Schede da stampare</h2><p>Per ogni commessa: la scheda segreta del cliente (per il docente), la scheda di collaudo con le tolleranze, il foglio di progetto con la carta millimetrata (per le squadre). In fondo le carte formato.</p></div>
+  <div id="printcards"></div>
+</section>
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole del CAD</h2></div>
+  <h2 class="print-only pbreak">Le parole del CAD</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   La commessa · dati e regole del gioco (MC-DIS-3-02, Disegno CAD e progettazione digitale).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto anche da bilanciamento.js:
+   misure, clienti, domande, risposte e cambi di idea si cambiano qui. In fondo (REGOLE) le funzioni pure della partita.
+   Nessuna IA: i clienti sono simulati con frasi scritte a mano e sempre uguali.
+   Persone, scuole e oggetti sono inventati. Le misure sono esempi realistici, non schede tecniche di prodotti veri.
+   Unità di misura del disegno: millimetri. Il tempo si conta in «turni» da 5 minuti. */
+const CFG = {
+  minuti: 5,            // minuti di lavoro per ogni unità di tempo
+  tempoProgetto: 24,    // unità per il primo disegno, domande comprese (24 × 5 = 2 ore); una commessa può avere un suo «tempo»
+  tempoOndata: 4,       // unità per adattare il disegno dopo ogni cambio di idea (20 minuti)
+  costo: {
+    domanda: 2,         // una domanda al cliente (10 minuti di telefonata)
+    pezzo: 1,           // disegnare un pezzo nuovo (esce con le misure «a occhio» dello schizzo)
+    numero: 1,          // scrivere a mano una quota (o cambiare solo il numero di una quota collegata)
+    vincolo: 2,         // collegare una quota a un parametro o a un’altra quota, centrare, specchiare
+    parametro: 1,       // aggiornare un valore nella tabella dei parametri
+    layer: 1,           // spostare un pezzo già disegnato su un altro layer
+    specchia: 2         // copia speculare di un foro: il gemello nasce già vincolato
+  },
+  snap: 5,              // passo della griglia quando si trascina un pezzo (mm)
+  gioco: [1, 3]         // regola del laboratorio: un foro o una fessura 1-3 mm più grande del pezzo che entra
+};
+
+const FORMATI = [
+  { k: 'stl', n: 'STL', d: 'modello 3D fatto di triangoli' },
+  { k: 'dxf', n: 'DXF', d: 'disegno 2D a linee (vettoriale)' },
+  { k: 'svg', n: 'SVG', d: 'disegno 2D a linee (vettoriale)' },
+  { k: 'pdf', n: 'PDF', d: 'documento da stampare su carta' },
+  { k: 'png', n: 'PNG', d: 'immagine fatta di pixel' }
+];
+
+// Nomi delle quote per tipo di primitiva (un pezzo può dare nomi suoi).
+const QUOTE = {
+  rett: { w: 'Larghezza', h: 'Profondità', x: 'Distanza dal bordo sinistro' },
+  cerchio: { d: 'Diametro', x: 'Centro dal bordo sinistro' },
+  serie: { n: 'Numero di fori', d: 'Diametro dei fori', passo: 'Passo (da centro a centro)', x: 'Inizio della fila da sinistra', ing: 'Ingombro della fila' }
+};
+
+const H = {
+  num: v => typeof v === 'number' && isFinite(v),
+  tra: (v, a, b) => H.num(v) && v >= a - 1e-6 && v <= b + 1e-6,
+  f: v => H.num(v) ? String(Math.round(v * 10) / 10).replace('.', ',') : '?',
+  pick: (r, a) => a[Math.floor(r() * a.length)]
+};
+
+/* ============================ LE TRE COMMESSE ============================ */
+const COMMESSE = [
+/* ---------- 1. Supporto per telefono: stampa 3D, pieni e vuoti ---------- */
+{
+  id: 'telefono', n: 'Il supporto per il telefono', ic: 'telefono',
+  cliente: { n: 'Il signor Aldo', chi: 'nonno di Sara, della 3ª B', col: '#3f7d6e', pelle: '#e9b991', cap: '#e8e4dc', occhiali: true, baffi: true },
+  macchina: { k: 'stampa3d', n: 'stampante 3D della scuola', nel: 'nella stampante 3D', formati: ['stl'],
+    nota: 'Disegni la vista dall’alto. La stampante alza il disegno di 30 mm (estrusione): i pezzi sul layer Pieno diventano plastica, quelli sul layer Vuoto vengono tolti dal blocco (differenza booleana). Il programma della stampante legge solo file STL.' },
+  layer: [ { k: 'pieno', n: 'Pieno', col: '#4f6475', d: 'diventa plastica' }, { k: 'vuoto', n: 'Vuoto', col: '#d0473a', d: 'si toglie: fori e fessure' } ],
+  brief: 'Buongiorno! Vorrei un supporto per tenere in piedi il telefono sul tavolo, così faccio le videochiamate con i nipoti. Una cosa semplice: un blocchetto profondo 60 mm, con una fessura dove infilare il telefono di taglio, e 10 mm di bordo a destra e a sinistra della fessura. Il telefono è uno normale, largo sui 7 centimetri.',
+  quaderno: ['Vista dall’alto, stampa 3D alta 30 mm.', 'Base profonda 60 mm.', 'Fessura per il telefono, al centro, con 10 mm di bordo per lato.', 'Telefono largo «sui 7 centimetri» (da verificare). Spessore: non detto.'],
+  par: {
+    lt: { n: 'Larghezza del telefono', presunto: 70 },
+    st: { n: 'Spessore del telefono', presunto: 8 },
+    sp: { n: 'Larghezza della spina del cavo', presunto: 8, feat: 'cavo' }
+  },
+  parti: [
+    { k: 'base', n: 'Base', forma: 'rett', layer: 'pieno', base: true, q: ['w', 'h'], qn: { w: 'Larghezza', h: 'Profondità' }, def: { w: 90, h: 60 }, y: () => 0 },
+    { k: 'fess', n: 'Fessura', forma: 'rett', layer: 'vuoto', q: ['w', 'h', 'x'], qn: { w: 'Lunghezza', h: 'Larghezza' }, def: { w: 70, h: 10, x: 10 }, y: () => 12 },
+    { k: 'cavo', n: 'Foro per il cavo', forma: 'cerchio', layer: 'vuoto', q: ['d', 'x'], def: { d: 8, x: 45 }, feat: 'cavo', y: V => 12 + (V.fess ? V.fess.h / 2 : 5) },
+    { k: 'penna', n: 'Foro per la penna', forma: 'cerchio', layer: 'vuoto', q: ['d', 'x'], def: { d: 12, x: 20 }, feat: 'penna', y: V => V.base.h - 16 }
+  ],
+  iniz(S, r) {
+    const lt = H.pick(r, [74, 76, 78]), st = H.pick(r, [8, 11, 12]), sp = H.pick(r, [10, 11]);
+    S.vero = { lt, st, sp }; S.req = { bordo: 10, prof: r() < 0.5 ? 70 : 60 }; S.feat = { cavo: r() < 2 / 3, penna: false };
+    REGOLE.ondate(S, r, ['g_tel', 'g_bordo'], ['n_penna', 'n_cavo']);
+  },
+  nascosti: [
+    { k: 'lt', da: ['calibro', 'modello'], ipotesi: B => { B.vero.lt = 70; }, attivo: S => true, dimentica: S => `Il telefono è largo ${S.vero.lt} mm, non 70: «sui 7 centimetri» era a occhio.` },
+    { k: 'st', da: ['calibro', 'custodia'], ipotesi: B => { B.vero.st = 8; }, attivo: S => S.vero.st !== 8, dimentica: S => `Dimenticavo: lo uso con la custodia di gomma, e così è spesso ${S.vero.st} mm.` },
+    { k: 'cavo', da: ['carica'], ipotesi: B => { B.feat.cavo = false; }, attivo: S => S.feat.cavo, dimentica: S => `Dimenticavo: lo tengo sempre in carica. Serve un foro sotto la fessura per la spina, che è larga ${S.vero.sp} mm.` },
+    { k: 'prof', da: ['dove'], ipotesi: B => { B.req.prof = 60; }, attivo: S => S.req.prof !== 60, dimentica: S => `Dimenticavo: il tavolo della cucina traballa. Con una base profonda 60 mm cade: ne servono ${S.req.prof}.` }
+  ],
+  domande: [
+    { k: 'calibro', t: 'Posso misurare il telefono con il calibro, custodia compresa?', rivela: ['lt', 'st'],
+      r: S => `Certo, eccolo. È largo ${S.vero.lt} mm e spesso ${S.vero.st} mm${S.vero.st > 8 ? ', con la sua custodia di gomma' : ': custodia non ne ha'}.` },
+    { k: 'modello', t: 'Che telefono ha?', rivela: ['lt'], r: S => `Uno nero, normale. Sulla scatola c’è scritto che è largo ${S.vero.lt} mm.` },
+    { k: 'custodia', t: 'Lo usa con la custodia?', rivela: ['st'], r: S => S.vero.st > 8 ? `Sì, una custodia di gomma bella spessa: con la custodia è spesso ${S.vero.st} mm.` : 'No, niente custodia: è spesso 8 mm.' },
+    { k: 'carica', t: 'Lo terrà in carica mentre è nel supporto?', rivela: ['cavo'], r: S => S.feat.cavo ? `Sì, la batteria dura poco! La spina del cavo è larga ${S.vero.sp} mm: serve un foro sotto la fessura.` : 'No, lo carico di notte sul comodino.' },
+    { k: 'dove', t: 'Dove lo appoggerà?', rivela: ['prof'], r: S => S.req.prof !== 60 ? `Sul tavolo della cucina, che traballa un po’. Meglio una base profonda ${S.req.prof} mm, se no cade.` : 'Sulla mensola, che è bella dritta: 60 mm di profondità bastano.' },
+    { k: 'cambio', t: 'Pensa di cambiare telefono, prossimamente?', rivela: [], r: S => S.ond[0].k === 'g_tel' ? 'Mia figlia dice che a Natale me ne regala uno nuovo. Chissà quanto è grande!' : 'No, questo mi basta. Ma mia moglie vuole dire la sua sul supporto…' },
+    { k: 'colore', t: 'Di che colore lo vuole?', rivela: [], r: () => 'Rosso! Ma il colore lo decide la plastica che mettete nella stampante, no? Nel disegno non c’entra.' },
+    { k: 'prezzo', t: 'Quanto vuole spendere?', rivela: [], r: () => 'La plastica la paga la scuola. Più piccolo è, meno ne serve.' }
+  ],
+  ondate: {
+    g_tel: { t: 'Il telefono nuovo', ic: 'telefono', dati: (S, r) => ({ lt: S.vero.lt + H.pick(r, [5, 6, 7]), st: H.pick(r, [9, 10, 13].filter(x => x !== S.vero.st)), prof: S.req.prof + 10 }),
+      msg: w => `Sorpresa: mia figlia mi ha regalato il telefono nuovo! È largo ${w.lt} mm e, con la custodia, spesso ${w.st} mm. È anche più alto: la base la vorrei profonda ${w.prof} mm.`,
+      applica: (S, w) => { S.vero.lt = w.lt; S.vero.st = w.st; S.req.prof = w.prof; } },
+    g_bordo: { t: 'Più robusto', ic: 'robusto', dati: S => ({ bordo: 15, prof: S.req.prof + 10, st: S.vero.st + 2 }),
+      msg: w => `Mia moglie dice che sembra fragile: lo vorremmo con un bordo di ${w.bordo} mm per lato e profondo ${w.prof} mm. E ho preso una custodia più spessa: ora il telefono è spesso ${w.st} mm.`,
+      applica: (S, w) => { S.req.bordo = w.bordo; S.req.prof = w.prof; S.vero.st = w.st; } },
+    n_penna: { t: 'Il posto per la penna', ic: 'penna',
+      msg: () => 'Ultima richiesta, promesso: un foro per la penna, Ø 12 mm, davanti alla fessura, con il bordo del foro a 10 mm dal lato destro. Così la trovo sempre.',
+      applica: S => { S.feat.penna = true; S.fn.penna = true; } },
+    n_cavo: { t: 'Il cavo nuovo', ic: 'cavo', dati: S => ({ sp: S.vero.sp + 2 }),
+      msg: (w, S) => S.feat.cavo ? `Ho comprato un cavo nuovo, più robusto: la spina è larga ${w.sp} mm.` : `Ho cambiato idea: lo voglio tenere in carica. Serve un foro sotto la fessura, al centro: la spina è larga ${w.sp} mm.`,
+      applica: (S, w) => { S.feat.cavo = true; S.fn.cavo = true; S.vero.sp = w.sp; } }
+  },
+  verifiche(S, V) {
+    const T = S.vero, R = S.req, b = V.base, f = V.fess, out = [];
+    const g = f && f.w - T.lt, s = f && f.h - T.st;
+    out.push({ k: 'lung', n: 'Il telefono entra nella fessura', parti: ['fess'], ok: !!f && H.tra(g, 1, 3),
+      perche: !f ? 'Manca la fessura.' : g < 1 ? `La fessura è lunga ${H.f(f.w)} mm e il telefono ${T.lt} mm: non entra.` : `La fessura è lunga ${H.f(f.w)} mm per un telefono di ${T.lt} mm: ${H.num(g) ? 'troppo gioco, balla di lato' : 'misura sbagliata'}.` });
+    out.push({ k: 'spess', n: 'Il telefono sta dritto senza ballare', parti: ['fess'], ok: !!f && H.tra(s, 1, 3),
+      perche: !f ? 'Manca la fessura.' : s < 1 ? `La fessura è larga ${H.f(f.h)} mm e il telefono è spesso ${T.st} mm: non entra.` : `La fessura è larga ${H.f(f.h)} mm per un telefono spesso ${T.st} mm: si piega in avanti.` });
+    const l = f && b && f.x, rr = f && b && b.w - f.x - f.w;
+    out.push({ k: 'bordo', n: `Bordo di ${R.bordo} mm per lato, fessura al centro`, parti: ['base', 'fess'], ok: !!(b && f) && H.tra(l, R.bordo - 2, R.bordo + 2) && H.tra(rr, R.bordo - 2, R.bordo + 2) && Math.abs(l - rr) <= 1,
+      perche: !(b && f) ? 'Manca un pezzo.' : `A sinistra della fessura restano ${H.f(l)} mm, a destra ${H.f(rr)} mm: ne servono ${R.bordo} per lato, uguali.` });
+    out.push({ k: 'prof', n: `Base profonda ${R.prof} mm`, parti: ['base'], ok: !!b && H.tra(b.h, R.prof, R.prof + 5),
+      perche: !b ? 'Manca la base.' : `La base è profonda ${H.f(b.h)} mm: ne servono ${R.prof}.` });
+    if (S.feat.cavo) { const c = V.cavo, cc = f && f.x + f.w / 2;
+      out.push({ k: 'cavo', n: 'Il cavo passa sotto il telefono', parti: ['cavo'], ok: !!(c && f) && H.tra(c.d - T.sp, 1, 3) && Math.abs(c.x - cc) <= 1,
+        perche: !c ? 'Non c’è il foro per il cavo.' : !H.tra(c.d - T.sp, 1, 3) ? `Il foro ha Ø ${H.f(c.d)} mm, la spina è larga ${T.sp} mm: ${c.d - T.sp < 1 ? 'non passa' : 'il foro è troppo largo'}.` : `Il foro è a ${H.f(c.x)} mm dal bordo, il centro della fessura a ${H.f(cc)} mm: il cavo tira di lato.` }); }
+    if (S.feat.penna) { const p = V.penna, e = p && b && b.w - p.x - p.d / 2;
+      out.push({ k: 'penna', n: 'Il foro per la penna: Ø 12 mm a 10 mm dal lato destro', parti: ['penna'], ok: !!p && H.tra(p.d, 12, 13) && H.tra(e, 9, 11),
+        perche: !p ? 'Non c’è il foro per la penna.' : `Il foro ha Ø ${H.f(p.d)} mm e il suo bordo è a ${H.f(e)} mm dal lato destro.` }); }
+    return out;
+  },
+  soluzione: S => ({
+    base: { w: { m: 'ref', r: 'fess.w', k: 2 * S.req.bordo }, h: { m: 'num', v: S.req.prof } },
+    fess: { w: { m: 'ref', r: 'p.lt', k: 2 }, h: { m: 'ref', r: 'p.st', k: 2 }, x: { m: 'centro' } },
+    cavo: { d: { m: 'ref', r: 'p.sp', k: 2 }, x: { m: 'centro' } },
+    penna: { d: { m: 'num', v: 12 }, x: { m: 'ref', r: 'base.w', k: -16 } }
+  }),
+  domandeBuone: ['calibro', 'carica', 'dove'],
+  prova: { lt: 5, st: 2, sp: 1 },
+  provaMsg: 'un telefono più largo di 5 mm e più spesso di 2, e una spina più larga di 1'
+},
+/* ---------- 2. Targhetta: taglio laser, taglio e incisione, specchia ---------- */
+{
+  id: 'targhetta', n: 'La targhetta del laboratorio', ic: 'targhetta', tempo: 25,
+  cliente: { n: 'La prof. Lenti', chi: 'insegna tecnologia nella vostra scuola', col: '#8a4fb0', pelle: '#c98c62', cap: '#4a2c1d', occhiali: false, chignon: true },
+  macchina: { k: 'laser', n: 'taglio laser del laboratorio di quartiere', nel: 'nel taglio laser', formati: ['dxf', 'svg'],
+    nota: 'Il laser segue le linee del disegno. Le linee sul layer Taglio attraversano la lastra; quelle sul layer Incisione segnano solo la superficie. Il laser del laboratorio legge file DXF o SVG.' },
+  layer: [ { k: 'taglio', n: 'Taglio', col: '#d0473a', d: 'il laser attraversa la lastra' }, { k: 'incisione', n: 'Incisione', col: '#2a63c9', d: 'il laser segna solo la superficie' } ],
+  brief: 'Mi serve una targhetta per la porta del laboratorio, tagliata al laser in plexiglass. Sopra, incisa, la scritta con il nome del laboratorio, con 15 mm di bordo tutto intorno. Due fori per le viti, uno per lato, con il centro a 8 mm dal bordo. La scritta sarà larga più o meno 12 centimetri.',
+  quaderno: ['Lastra tagliata al laser, scritta incisa.', '15 mm di bordo intorno alla scritta (a destra, a sinistra, sopra e sotto).', 'Due fori per le viti, uno per lato, con il centro a 8 mm dal bordo.', 'Scritta larga «più o meno 12 cm» (da verificare). Lettere e viti: non detto.'],
+  par: {
+    ls: { n: 'Larghezza della scritta', presunto: 120 },
+    hs: { n: 'Altezza delle lettere', presunto: 20 },
+    dv: { n: 'Diametro della vite', presunto: 3 }
+  },
+  parti: [
+    { k: 'lastra', n: 'Lastra', forma: 'rett', layer: 'taglio', base: true, q: ['w', 'h'], qn: { w: 'Larghezza', h: 'Altezza' }, def: { w: 150, h: 50 }, y: () => 0 },
+    { k: 'scritta', n: 'Riquadro della scritta', forma: 'rett', layer: 'incisione', q: ['w', 'h', 'x'], qn: { w: 'Larghezza', h: 'Altezza' }, def: { w: 120, h: 20, x: 15 }, y: V => (V.lastra.h - (V.scritta ? V.scritta.h : 20)) / 2 },
+    { k: 'foroS', n: 'Foro sinistro', forma: 'cerchio', layer: 'taglio', q: ['d', 'x'], def: { d: 3, x: 10 }, gemello: 'foroD', y: V => V.lastra.h / 2 },
+    { k: 'foroD', n: 'Foro destro', forma: 'cerchio', layer: 'taglio', q: ['d', 'x'], def: { d: 3, x: 140 }, y: V => V.lastra.h / 2 }
+  ],
+  iniz(S, r) {
+    const ls = H.pick(r, [140, 150]), hs = r() < 0.5 ? 25 : 20, dv = H.pick(r, [4, 5]);
+    S.vero = { ls, hs, dv }; S.req = { m: 15, fb: 8 }; S.feat = {};
+    REGOLE.ondate(S, r, ['g_nome', 'g_viti'], ['n_alta', 'n_vite']);
+  },
+  nascosti: [
+    { k: 'ls', da: ['testo'], ipotesi: B => { B.vero.ls = 120; }, attivo: () => true, dimentica: S => `Ah, la scritta: è LABORATORIO DI TECNOLOGIA, per intero. Con quelle lettere è larga ${S.vero.ls} mm, non 120.` },
+    { k: 'hs', da: ['lettere', 'sopralluogo'], ipotesi: B => { B.vero.hs = 20; }, attivo: S => S.vero.hs !== 20, dimentica: S => `Dimenticavo: la porta è in fondo al corridoio. Le lettere devono essere alte ${S.vero.hs} mm, se no non si leggono.` },
+    { k: 'dv', da: ['viti', 'sopralluogo'], ipotesi: B => { B.vero.dv = 3; }, attivo: () => true, dimentica: S => `Dimenticavo: sul telaio ci sono già i tasselli per viti da ${S.vero.dv} mm. In fori da 3 non entrano.` }
+  ],
+  domande: [
+    { k: 'testo', t: 'Che cosa c’è scritto esattamente?', rivela: ['ls'], r: S => `LABORATORIO DI TECNOLOGIA, tutto intero. Ho provato le lettere al computer: la scritta è larga ${S.vero.ls} mm.` },
+    { k: 'lettere', t: 'Quanto alte vuole le lettere?', rivela: ['hs'], r: S => S.vero.hs > 20 ? `Belle grandi: ${S.vero.hs} mm. La porta è in fondo al corridoio.` : 'Alte 20 mm vanno bene: la porta è vicina alle scale.' },
+    { k: 'viti', t: 'Con che viti la fissate alla porta?', rivela: ['dv'], r: S => `Con quelle dei tasselli che ci sono già sul telaio: viti da ${S.vero.dv} mm.` },
+    { k: 'sopralluogo', t: 'Posso venire a vedere la porta?', rivela: ['hs', 'dv'],
+      r: S => `Venga pure. ${S.vero.hs > 20 ? `La porta è in fondo al corridoio: lettere alte ${S.vero.hs} mm, per leggerle da lontano.` : 'La porta è vicino alle scale: lettere alte 20 mm bastano.'} Sul telaio ci sono già i tasselli per viti da ${S.vero.dv} mm.` },
+    { k: 'cambio', t: 'Il nome del laboratorio potrebbe cambiare?', rivela: [], r: S => S.ond[0].k === 'g_nome' ? 'Il preside ne parla da un mese: forse diventerà più lungo…' : 'No, il nome resta quello. Ma il bidello dice che le viti non lo convincono.' },
+    { k: 'materiale', t: 'Di che materiale la vuole?', rivela: [], r: () => 'Plexiglass bianco da 3 mm. Il materiale cambia la potenza del laser, mi dicono, non il disegno.' },
+    { k: 'colore', t: 'Di che colore vuole la scritta?', rivela: [], r: () => 'Nera? Ah no: il laser incide, la scritta viene del colore del plexiglass segnato. Va bene così.' },
+    { k: 'quando', t: 'Per quando le serve?', rivela: [], r: () => 'Per lunedì, se possibile.' }
+  ],
+  ondate: {
+    g_nome: { t: 'Il nome nuovo', ic: 'targhetta', dati: (S, r) => ({ ls: S.vero.ls + H.pick(r, [25, 30]), hs: S.vero.hs + 5 }),
+      msg: w => `Il preside ha deciso: il laboratorio si chiamerà LABORATORIO DI TECNOLOGIA E ROBOTICA. La scritta diventa larga ${w.ls} mm, con lettere alte ${w.hs} mm.`,
+      applica: (S, w) => { S.vero.ls = w.ls; S.vero.hs = w.hs; } },
+    g_viti: { t: 'Il telaio stretto', ic: 'vite', dati: S => ({ dv: S.vero.dv + 1, fb: 12, m: 20 }),
+      msg: w => `Il bidello ha misurato il telaio: le viti saranno da ${w.dv} mm, con il centro dei fori a ${w.fb} mm dal bordo. E per far stare i fori lontano dalla scritta, il bordo ai lati della scritta diventa di ${w.m} mm.`,
+      applica: (S, w) => { S.vero.dv = w.dv; S.req.fb = w.fb; S.req.m = w.m; } },
+    n_alta: { t: 'Lettere più grandi', ic: 'targhetta',
+      msg: (w, S) => `Ho provato a leggere una scritta finta dal fondo del corridoio: non si vede. Le lettere le vorrei alte ${S.vero.hs + 5} mm.`,
+      applica: S => { S.vero.hs += 5; } },
+    n_vite: { t: 'Viti più grosse', ic: 'vite',
+      msg: (w, S) => `I tasselli del telaio sono rotti: il bidello ne mette di nuovi, per viti da ${S.vero.dv + 1} mm.`,
+      applica: S => { S.vero.dv += 1; } }
+  },
+  verifiche(S, V) {
+    const T = S.vero, R = S.req, L = V.lastra, Sc = V.scritta, a = V.foroS, d = V.foroD, out = [];
+    out.push({ k: 'scritta', n: 'La scritta ci sta tutta', parti: ['scritta'], ok: !!Sc && H.tra(Sc.w - T.ls, 0, 2) && H.tra(Sc.h - T.hs, 0, 2),
+      perche: !Sc ? 'Manca il riquadro della scritta.' : `Il riquadro è ${H.f(Sc.w)} × ${H.f(Sc.h)} mm; la scritta è ${T.ls} × ${T.hs} mm.` });
+    const l = Sc && L && Sc.x, r = Sc && L && L.w - Sc.x - Sc.w;
+    out.push({ k: 'lati', n: `Bordo di ${R.m} mm a destra e a sinistra della scritta`, parti: ['lastra', 'scritta'], ok: !!(Sc && L) && H.tra(l, R.m - 2, R.m + 2) && H.tra(r, R.m - 2, R.m + 2) && Math.abs(l - r) <= 1,
+      perche: !(Sc && L) ? 'Manca un pezzo.' : `A sinistra della scritta ${H.f(l)} mm, a destra ${H.f(r)} mm: ne servono ${R.m}, uguali.` });
+    out.push({ k: 'alto', n: 'Bordo di 15 mm sopra e sotto la scritta', parti: ['lastra'], ok: !!(Sc && L) && H.tra(L.h - Sc.h, 28, 32),
+      perche: !(Sc && L) ? 'Manca un pezzo.' : `La lastra è alta ${H.f(L.h)} mm e la scritta ${H.f(Sc.h)}: sopra e sotto restano ${H.f((L.h - Sc.h) / 2)} mm.` });
+    out.push({ k: 'fori', n: `I fori fanno passare viti da ${T.dv} mm`, parti: ['foroS', 'foroD'], ok: !!(a && d) && H.tra(a.d - T.dv, 0.5, 2) && H.tra(d.d - T.dv, 0.5, 2),
+      perche: !(a && d) ? 'Manca un foro.' : `I fori hanno Ø ${H.f(a.d)} e ${H.f(d.d)} mm, la vite ${T.dv} mm: serve un foro tra ${H.f(T.dv + 0.5)} e ${T.dv + 2} mm.` });
+    const ea = a && a.x, ed = d && L && L.w - d.x;
+    out.push({ k: 'posfori', n: `Fori con il centro a ${R.fb} mm dal bordo, uno per lato`, parti: ['foroS', 'foroD'], ok: !!(a && d && L) && H.tra(ea, R.fb - 1, R.fb + 1) && H.tra(ed, R.fb - 1, R.fb + 1),
+      perche: !(a && d) ? 'Manca un foro.' : `I centri dei fori sono a ${H.f(ea)} mm dal bordo sinistro e a ${H.f(ed)} mm dal bordo destro: sulla porta non combaciano con i tasselli.` });
+    return out;
+  },
+  soluzione: S => ({
+    lastra: { w: { m: 'ref', r: 'scritta.w', k: 2 * S.req.m }, h: { m: 'ref', r: 'scritta.h', k: 30 } },
+    scritta: { w: { m: 'ref', r: 'p.ls', k: 0 }, h: { m: 'ref', r: 'p.hs', k: 0 }, x: { m: 'centro' } },
+    foroS: { d: { m: 'ref', r: 'p.dv', k: 1 }, x: { m: 'num', v: S.req.fb } },
+    foroD: { d: { m: 'ref', r: 'foroS.d', k: 0 }, x: { m: 'specchio', of: 'foroS' } }
+  }),
+  domandeBuone: ['testo', 'sopralluogo'],
+  prova: { ls: 20, hs: 5, dv: 1 },
+  provaMsg: 'una scritta più larga di 20 mm, lettere più alte di 5 mm e viti più grosse di 1 mm'
+},
+/* ---------- 3. Porta-pennarelli: taglio laser, copia in serie ---------- */
+{
+  id: 'pennarelli', n: 'Il porta-pennarelli della lavagna', ic: 'pennarelli', tempo: 19,
+  cliente: { n: 'Il maestro Ivo', chi: 'insegna alla primaria qui accanto', col: '#c8620e', pelle: '#f0c8a0', cap: '#2b2118', occhiali: false, barba: true },
+  macchina: { k: 'laser', n: 'taglio laser del laboratorio di quartiere', nel: 'nel taglio laser', formati: ['dxf', 'svg'],
+    nota: 'È il piano di una scatoletta di compensato vista dall’alto. Il laser taglia il contorno e i fori (layer Taglio) e incide le scritte (layer Incisione). Il laser del laboratorio legge file DXF o SVG.' },
+  layer: [ { k: 'taglio', n: 'Taglio', col: '#d0473a', d: 'il laser attraversa il legno' }, { k: 'incisione', n: 'Incisione', col: '#2a63c9', d: 'il laser segna solo la superficie' } ],
+  brief: 'Per la mia classe vorrei un porta-pennarelli da mettere sulla mensola della lavagna: il piano è di compensato tagliato al laser, con una fila di fori dove infilare i pennarelli in piedi. Intorno alla fila lasciate 10 mm di bordo. Sono 5 pennarelli, credo, di quelli normali.',
+  quaderno: ['Piano di compensato tagliato al laser, vista dall’alto.', 'Una fila di fori, al centro, con 10 mm di bordo tutto intorno.', '«5 pennarelli, credo, normali» (da verificare): un pennarello normale ha Ø 10 mm circa.', 'Regola del laboratorio: tra due fori almeno 5 mm di legno.'],
+  par: {
+    np: { n: 'Numero di pennarelli', presunto: 5, u: '' },
+    dp: { n: 'Diametro del pennarello', presunto: 10 }
+  },
+  parti: [
+    { k: 'piano', n: 'Piano', forma: 'rett', layer: 'taglio', base: true, q: ['w', 'h'], qn: { w: 'Larghezza', h: 'Profondità' }, def: { w: 100, h: 30 }, y: () => 0 },
+    { k: 'fori', n: 'Fila di fori', forma: 'serie', layer: 'taglio', q: ['n', 'd', 'passo', 'x'], def: { n: 4, d: 10, passo: 20, x: 10 }, y: V => ((V.piano.h - (V.nome ? 15 : 0)) / 2) },
+    { k: 'nome', n: 'Scritta «CLASSE 3ª»', forma: 'rett', layer: 'incisione', q: ['w', 'h', 'x'], qn: { w: 'Larghezza', h: 'Altezza' }, def: { w: 60, h: 10, x: 5 }, feat: 'nome',
+      y: V => (V.piano.h - 15) / 2 + (V.fori ? V.fori.d / 2 : 5) + 3 }
+  ],
+  iniz(S, r) {
+    const np = H.pick(r, [6, 7, 8]), dp = H.pick(r, [15, 16, 17]);
+    S.vero = { np, dp }; S.req = { b: 10, parete: r() < 0.5 ? 7 : 5 }; S.feat = { nome: false };
+    REGOLE.ondate(S, r, ['g_kit', 'g_rob'], ['n_nome', 'n_parete']);
+  },
+  nascosti: [
+    { k: 'np', da: ['quanti', 'prestito'], ipotesi: B => { B.vero.np = 5; }, attivo: () => true, dimentica: S => `Ah, li ho contati: sono ${S.vero.np}, non 5. Uno per colore.` },
+    { k: 'dp', da: ['quali', 'prestito'], ipotesi: B => { B.vero.dp = 10; }, attivo: () => true, dimentica: S => `Dimenticavo: sono pennarelli da lavagna, grossi. Hanno Ø ${S.vero.dp} mm: in fori da 10 non entrano.` },
+    { k: 'parete', da: ['legno'], ipotesi: B => { B.req.parete = 5; }, attivo: S => S.req.parete !== 5, dimentica: S => `Dimenticavo: il compensato è sottile e fragile. Tra un foro e l’altro servono almeno ${S.req.parete} mm, se no si spezza.` }
+  ],
+  domande: [
+    { k: 'quanti', t: 'Quanti pennarelli ci devono stare?', rivela: ['np'], r: S => `Li ho contati: ${S.vero.np}, uno per colore.` },
+    { k: 'quali', t: 'Che pennarelli usa?', rivela: ['dp'], r: S => `Quelli grossi da lavagna bianca: ho misurato il tappo, Ø ${S.vero.dp} mm.` },
+    { k: 'prestito', t: 'Me li porta, così li conto e ne misuro uno?', rivela: ['np', 'dp'], r: S => `Eccoli: sono ${S.vero.np}. Il più grosso, con il tappo, ha Ø ${S.vero.dp} mm.` },
+    { k: 'legno', t: 'Che compensato userete?', rivela: ['parete'], r: S => S.req.parete !== 5 ? `Quello sottile da 3 mm, che si spezza facile: tra un foro e l’altro lasciate almeno ${S.req.parete} mm.` : 'Quello robusto da 5 mm: i 5 mm di legno tra i fori bastano.' },
+    { k: 'cambio', t: 'Pensa di comprarne altri?', rivela: [], r: S => S.ond[0].k === 'g_kit' ? 'La scuola ha ordinato una confezione nuova, più grande. Non so ancora che misura…' : 'No, ma i bambini sono un po’ bruschi: deve essere robusto.' },
+    { k: 'dove', t: 'Dove lo mette?', rivela: [], r: () => 'Sulla mensola della lavagna, che è lunga un metro: lo spazio c’è.' },
+    { k: 'colore', t: 'Lo vuole colorato?', rivela: [], r: () => 'Lo dipingono i bambini dopo! Il disegno non cambia.' },
+    { k: 'quando', t: 'Per quando le serve?', rivela: [], r: () => 'Prima di Natale, così lo usiamo per i cartelloni.' }
+  ],
+  ondate: {
+    g_kit: { t: 'La confezione nuova', ic: 'pennarelli', dati: S => ({ np: S.vero.np + 2, dp: S.vero.dp + 2 }),
+      msg: w => `È arrivata la confezione nuova: ora i pennarelli sono ${w.np}, e più grossi, Ø ${w.dp} mm.`,
+      applica: (S, w) => { S.vero.np = w.np; S.vero.dp = w.dp; } },
+    g_rob: { t: 'Più robusto', ic: 'robusto', dati: S => ({ b: 15, parete: S.req.parete + 3, np: S.vero.np + 1 }),
+      msg: w => `I bambini lo strapazzano: vorrei il bordo di ${w.b} mm tutto intorno e almeno ${w.parete} mm di legno tra un foro e l’altro. E aggiungete un posto: i pennarelli ora sono ${w.np}.`,
+      applica: (S, w) => { S.req.b = w.b; S.req.parete = w.parete; S.vero.np = w.np; } },
+    n_nome: { t: 'La scritta', ic: 'targhetta',
+      msg: () => 'Un’ultima cosa: sotto i fori incidete «CLASSE 3ª», in un riquadro di 60 × 10 mm, al centro. Il piano lo fate 15 mm più profondo per farla stare.',
+      applica: S => { S.feat.nome = true; S.fn.nome = true; } },
+    n_parete: { t: 'Il compensato nuovo', ic: 'robusto',
+      msg: (w, S) => `Il compensato è finito: ne useremo uno più fragile. Tra un foro e l’altro servono almeno ${S.req.parete + 3} mm di legno.`,
+      applica: S => { S.req.parete += 3; } }
+  },
+  verifiche(S, V) {
+    const T = S.vero, R = S.req, P = V.piano, F = V.fori, N = V.nome, out = [];
+    out.push({ k: 'n', n: `Un foro per ogni pennarello (${T.np})`, parti: ['fori'], ok: !!F && F.n === T.np,
+      perche: !F ? 'Manca la fila di fori.' : `Ci sono ${H.f(F.n)} fori per ${T.np} pennarelli.` });
+    out.push({ k: 'd', n: 'Il pennarello entra senza ballare', parti: ['fori'], ok: !!F && H.tra(F.d - T.dp, 1, 3),
+      perche: !F ? 'Manca la fila di fori.' : F.d - T.dp < 1 ? `Fori da Ø ${H.f(F.d)} mm per pennarelli da ${T.dp} mm: non entrano.` : `Fori da Ø ${H.f(F.d)} mm per pennarelli da ${T.dp} mm: troppo larghi, cadono.` });
+    const pa = F && F.passo - F.d;
+    out.push({ k: 'parete', n: `Tra due fori almeno ${R.parete} mm di legno`, parti: ['fori'], ok: !!F && (F.n < 2 || H.tra(pa, R.parete, R.parete + 4)),
+      perche: !F ? 'Manca la fila di fori.' : pa < R.parete ? `Tra un foro e l’altro restano ${H.f(pa)} mm di legno: si spezza.` : `Tra un foro e l’altro restano ${H.f(pa)} mm: la fila è troppo lunga, i fori sono sparpagliati.` });
+    const l = F && P && F.x, r = F && P && P.w - F.x - F.ing, v = F && P && P.h - F.d - (S.feat.nome ? 15 : 0);
+    out.push({ k: 'bordo', n: `Bordo di ${R.b} mm intorno alla fila, fila al centro`, parti: ['piano', 'fori'], ok: !!(F && P) && H.tra(l, R.b - 2, R.b + 2) && H.tra(r, R.b - 2, R.b + 2) && Math.abs(l - r) <= 1 && H.tra(v, 2 * R.b - 2, 2 * R.b + 2),
+      perche: !(F && P) ? 'Manca un pezzo.' : `A sinistra della fila ${H.f(l)} mm, a destra ${H.f(r)} mm, sopra e sotto in tutto ${H.f(v)} mm: ne servono ${R.b} per lato.` });
+    if (S.feat.nome) out.push({ k: 'nome', n: 'La scritta 60 × 10 mm al centro', parti: ['nome'], ok: !!(N && P) && H.tra(N.w, 59, 61) && H.tra(N.h, 9, 11) && Math.abs(N.x - (P.w - N.x - N.w)) <= 1,
+      perche: !N ? 'Manca la scritta.' : `La scritta è ${H.f(N.w)} × ${H.f(N.h)} mm, a ${H.f(N.x)} mm da sinistra e ${H.f(P.w - N.x - N.w)} da destra.` });
+    return out;
+  },
+  soluzione: S => ({
+    piano: { w: { m: 'ref', r: 'fori.ing', k: 2 * S.req.b }, h: { m: 'ref', r: 'fori.d', k: 2 * S.req.b + (S.feat.nome ? 15 : 0) } },
+    fori: { n: { m: 'ref', r: 'p.np', k: 0 }, d: { m: 'ref', r: 'p.dp', k: 2 }, passo: { m: 'ref', r: 'fori.d', k: S.req.parete + 1 }, x: { m: 'centro' } },
+    nome: { w: { m: 'num', v: 60 }, h: { m: 'num', v: 10 }, x: { m: 'centro' } }
+  }),
+  domandeBuone: ['prestito', 'legno'],
+  prova: { np: 2, dp: 2 },
+  provaMsg: 'due pennarelli in più, più grossi di 2 mm'
+}
+];
+
+/* =============================== REGOLE =============================== */
+/* ---------- Aiuto che si ritira (solo per chi gioca da solo) ----------
+   Ogni requisito del collaudo appartiene a un «tipo» di errore. Se lo stesso tipo fallisce in 2 collaudi di fila
+   compare il riquadro Aiuto (gradino 1: il concetto); al 3° di fila diventa più esplicito (gradino 2).
+   Quando il tipo passa al collaudo, l’aiuto sparisce. Gli aiuti non cambiano tempo, costi né collaudi.
+   «prova» è la riga «Da provare» che segue ogni requisito non superato. */
+const TIPO_ERRORE = { lung: 'gioco', spess: 'gioco', cavo: 'gioco', fori: 'gioco', d: 'gioco',
+  bordo: 'centro', lati: 'centro', alto: 'centro', posfori: 'centro', nome: 'centro',
+  prof: 'misura', scritta: 'misura', penna: 'misura', n: 'serie', parete: 'serie', layer: 'layer', file: 'file' };
+const AIUTI = {
+  file: { n: 'Il formato del file',
+    prova: 'Da provare: alla consegna scegli il formato che la macchina sa leggere.',
+    passi: ['Ogni macchina legge solo certi formati. Una stampante 3D ha bisogno di un modello 3D; un taglio laser segue linee 2D con misure esatte. Un PDF o un’immagine servono solo a guardare.',
+      'Alla consegna leggi la descrizione sotto ogni formato e scegli quello che dice «stampa 3D» o «linee 2D» a seconda della macchina scritta in alto.'] },
+  gioco: { n: 'Il gioco nei fori',
+    prova: 'Da provare: misura vera del pezzo che entra, più 1-3 mm di gioco.',
+    passi: ['Un foro o una fessura deve essere un po’ più grande del pezzo che entra: è il gioco. Cerca nella tabella dei parametri la misura vera del pezzo (quella «come dice il cliente») e confrontala con la quota del foro.',
+      'Apri la quota del foro, scegli «Collegata» e collegala al parametro del pezzo che deve entrare, con un piccolo numero in più per il gioco. Così, se il pezzo cambia, il foro cambia con lui.'] },
+  centro: { n: 'Bordi uguali, pezzo al centro',
+    prova: 'Da provare: bordi uguali sui due lati, quindi pezzo al centro.',
+    passi: ['Bordi uguali a destra e a sinistra vogliono dire: pezzo al centro. Nel CAD non serve fare il conto a mano: esiste un vincolo che tiene il pezzo centrato anche quando le misure cambiano.',
+      'Apri la quota della posizione del pezzo interno e scegli «Al centro» (per un foro gemello, «Specchio»). Poi collega la larghezza della lastra a quella del pezzo interno, più i due bordi.'] },
+  misura: { n: 'Le misure del cliente',
+    prova: 'Da provare: riporta nella quota la misura scritta nel quaderno dei requisiti.',
+    passi: ['Il quaderno dei requisiti contiene le misure che il cliente ha chiesto, anche quelle arrivate con i cambi di idea. Confronta una per una le quote del disegno con il quaderno.',
+      'Nel collaudo la riga con la ✗ dice la misura che hai e quella che serve. Se quella misura può cambiare ancora, collegala a un parametro o a un altro pezzo invece di scriverla a mano.'] },
+  serie: { n: 'La fila di fori',
+    prova: 'Da provare: un foro per ogni pezzo, e un passo che lasci legno tra i fori.',
+    passi: ['Una fila di fori uguali si disegna con la serie: numero di fori, diametro e passo. Il passo è la distanza tra due centri: deve essere il diametro più il legno che resta tra un foro e l’altro.',
+      'Collega il numero di fori al parametro che conta i pezzi e il passo al diametro dei fori, più almeno 5 mm di legno. Così la fila si allunga da sola quando il cliente cambia idea.'] },
+  layer: { n: 'Il layer è un ordine per la macchina',
+    prova: 'Da provare: seleziona il pezzo e spostalo sul layer indicato.',
+    passi: ['Per la macchina il layer non è un colore: è un ordine. Pieno o vuoto, taglio o incisione. Chiediti per ogni pezzo: che cosa deve fare la macchina qui?',
+      'Prima di disegnare un pezzo scegli il layer corrente. Se un pezzo è già sul layer sbagliato, selezionalo e usa «Sposta sul layer» nel suo riquadro.'] }
+};
+
+const REGOLE = (() => {
+  function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const comm = S => COMMESSE.find(c => c.id === S.c);
+  const parte = (S, k) => comm(S).parti.find(p => p.k === k);
+  const baseK = S => comm(S).parti.find(p => p.base).k;
+
+  /** Pesca i due cambi di idea: uno grande (misure che cambiano), uno nuovo (un pezzo o un requisito in più). */
+  function ondate(S, r, grandi, nuovi) {
+    const C = COMMESSE.find(c => c.id === S.c) || S._C, g = H.pick(r, grandi), n = H.pick(r, nuovi);
+    S.ond = [g, n].map(k => ({ k, ...((C.ondate[k].dati || (() => ({})))(S, r)) }));
+  }
+  /** Nuova partita: ancora senza commessa. */
+  function nuova(seed) {
+    seed = seed ?? ((Date.now() % 1e9) | 0);
+    return { seed, fase: 'scelta', c: null };
+  }
+  /** Sceglie la commessa: estrae le misure vere, i requisiti nascosti e i due cambi di idea. */
+  function scegli(S, id) {
+    const C = COMMESSE.find(c => c.id === id), r = rngFrom(S.seed + id.length * 7919);
+    S.c = id; C.iniz(S, r);
+    S.tab = {}; Object.keys(C.par).forEach(k => S.tab[k] = C.par[k].presunto);
+    S.noti = {}; S.fn = {}; Object.keys(S.feat).forEach(f => { if (!C.nascosti.some(h => h.k === f)) S.fn[f] = false; });
+    S.chieste = []; S.quaderno = C.quaderno.slice(); S.parti = {}; S.lc = C.layer[0].k;
+    S.tempo = C.tempo || CFG.tempoProgetto; S.tempo0 = S.tempo; S.usato = [0, 0, 0]; S.ondata = 0; S.collaudi = []; S.formato = null; S.dimenticati = []; S.ops = [];
+    S.fase = 'progetto';
+  }
+  const visPar = (S, k) => { const p = comm(S).par[k]; return !p.feat || (S.fn[p.feat] && S.feat[p.feat]); };
+  /** I pezzi da disegnare secondo quello che si sa: lo schizzo. */
+  function schizzo(S) { return comm(S).parti.filter(p => !p.feat || (S.fn[p.feat] && S.feat[p.feat])); }
+
+  /** Il disegnatore viene a sapere una cosa: una misura, un requisito o un pezzo (con le sue misure). */
+  function rivela(S, x) {
+    S.noti[x] = true;
+    if (x in S.feat) { S.fn[x] = true; const C = comm(S); Object.keys(C.par).forEach(k => { if (C.par[k].feat === x) S.noti[k] = true; }); }
+  }
+  function spendi(S, c, op) { if (S.tempo < c) return false; S.tempo -= c; S.usato[S.ondata] += c; S.ops.push({ f: S.ondata, ...op, c }); return true; }
+
+  /** Una domanda al cliente: costa tempo, rivela misure e requisiti. */
+  function chiedi(S, k) {
+    if (S.fase !== 'progetto' || S.chieste.includes(k)) return null;
+    const C = comm(S), d = C.domande.find(x => x.k === k);
+    if (!spendi(S, CFG.costo.domanda, { t: 'domanda', k })) return null;
+    S.chieste.push(k);
+    const t = d.r(S);
+    d.rivela.forEach(x => rivela(S, x));
+    S.quaderno.push('«' + t + '»');
+    return t;
+  }
+  /** Aggiorna un valore nella tabella dei parametri. */
+  function scriviPar(S, k, v) {
+    if (S.tab[k] === v || !H.num(v)) return false;
+    if (!spendi(S, CFG.costo.parametro, { t: 'par', k })) return false;
+    S.tab[k] = v; return true;
+  }
+  /** Disegna un pezzo dello schizzo sul layer corrente, con le misure a occhio. */
+  function disegna(S, k) {
+    if (S.parti[k]) return false;
+    const p = parte(S, k);
+    if (!spendi(S, CFG.costo.pezzo, { t: 'pezzo', k })) return false;
+    const q = {}; p.q.forEach(x => q[x] = { m: 'num', v: p.def[x] });
+    S.parti[k] = { layer: S.lc, q }; return true;
+  }
+  /** Copia speculare di un foro: il gemello nasce vincolato (stesso diametro, posizione specchiata). */
+  function specchia(S, k) {
+    const p = parte(S, k);
+    if (!p.gemello || !S.parti[k] || S.parti[p.gemello]) return false;
+    if (!spendi(S, CFG.costo.specchia, { t: 'specchia', k })) return false;
+    S.parti[p.gemello] = { layer: S.parti[k].layer, q: { d: { m: 'ref', r: k + '.d', k: 0 }, x: { m: 'specchio', of: k } } };
+    return true;
+  }
+  function elimina(S, k) { if (!S.parti[k]) return false; delete S.parti[k]; S.ops.push({ f: S.ondata, t: 'elimina', k, c: 0 }); return true; }
+  /** Costo di una modifica di quota: un numero costa poco, un vincolo nuovo di più. */
+  function costoQuota(old, s) {
+    if (JSON.stringify(old) === JSON.stringify(s)) return 0;
+    if (s.m === 'num') return CFG.costo.numero;
+    if (s.m === 'ref' && old && old.m === 'ref' && old.r === s.r) return CFG.costo.numero;
+    return CFG.costo.vincolo;
+  }
+  function quota(S, k, q, s) {
+    const P = S.parti[k]; if (!P) return false;
+    const c = costoQuota(P.q[q], s); if (!c) return false;
+    if (s.m === 'num' && !H.num(s.v)) return false;
+    if (!spendi(S, c, { t: 'quota', k, q, m: s.m })) return false;
+    P.q[q] = clone(s); return true;
+  }
+  function cambiaLayer(S, k, l) {
+    const P = S.parti[k]; if (!P || P.layer === l) return false;
+    if (!spendi(S, CFG.costo.layer, { t: 'layer', k })) return false;
+    P.layer = l; return true;
+  }
+
+  /** Valori numerici di tutte le quote, seguendo numeri, collegamenti e vincoli. */
+  function valori(S, tab) {
+    tab = tab || S.tab;
+    const C = comm(S), bk = baseK(S), cache = {}, giro = new Set();
+    function q(pk, qk) {
+      const key = pk + '.' + qk; if (key in cache) return cache[key];
+      if (giro.has(key)) return NaN;
+      const P = S.parti[pk], d = parte(S, pk); if (!P) return NaN;
+      giro.add(key);
+      let v;
+      if (qk === 'ing') v = (q(pk, 'n') - 1) * q(pk, 'passo') + q(pk, 'd');
+      else {
+        const s = P.q[qk];
+        if (!s) v = NaN;
+        else if (s.m === 'num') v = s.v;
+        else if (s.m === 'ref') v = rif(s.r) + s.k;
+        else if (s.m === 'centro') { const bw = q(bk, 'w'); v = d.forma === 'cerchio' ? bw / 2 : (bw - q(pk, d.forma === 'serie' ? 'ing' : 'w')) / 2; }
+        else if (s.m === 'specchio') v = q(bk, 'w') - q(s.of, 'x');
+      }
+      giro.delete(key); cache[key] = v; return v;
+    }
+    function rif(r) { if (r.startsWith('p.')) { const x = tab[r.slice(2)]; return H.num(x) ? x : NaN; } const [a, b] = r.split('.'); return q(a, b); }
+    const V = {};
+    Object.keys(S.parti).forEach(pk => { const d = parte(S, pk); V[pk] = {}; d.q.forEach(x => V[pk][x] = q(pk, x)); if (d.forma === 'serie') V[pk].ing = q(pk, 'ing'); });
+    return V;
+  }
+  /** I riferimenti a cui si può collegare una quota. */
+  function riferimenti(S, pk, qk) {
+    const C = comm(S), out = [];
+    Object.keys(C.par).forEach(k => { if (visPar(S, k)) out.push({ r: 'p.' + k, n: C.par[k].n, par: true }); });
+    C.parti.forEach(p => { if (!S.parti[p.k]) return; const qs = p.forma === 'serie' ? [...p.q, 'ing'] : p.q;
+      qs.forEach(x => { if (x === 'x' || (p.k === pk && x === qk) || (p.k === pk && qk !== 'passo')) return; out.push({ r: p.k + '.' + x, n: p.n + ' · ' + nomeQ(S, p.k, x).toLowerCase() }); }); });
+    return out;
+  }
+  function nomeQ(S, pk, qk) { const p = parte(S, pk); return (p.qn && p.qn[qk]) || QUOTE[p.forma][qk]; }
+
+  /** Collaudo automatico: il disegno contro i requisiti veri del cliente, più layer e file. */
+  function verifica(S, fmt, V) {
+    const C = comm(S); V = V || valori(S);
+    const out = C.verifiche(S, V);
+    const sch = schizzo(S).filter(p => !p.feat || S.feat[p.feat]);
+    const sbagli = sch.filter(p => S.parti[p.k] && S.parti[p.k].layer !== p.layer);
+    out.push({ k: 'layer', n: C.macchina.k === 'laser' ? 'Ogni linea sul layer giusto (taglio o incisione)' : 'Pieni e vuoti sul layer giusto', parti: sbagli.map(p => p.k), ok: !sbagli.length,
+      perche: sbagli.map(p => `${p.n} è sul layer ${C.layer.find(l => l.k === S.parti[p.k].layer).n}: ${C.layer.find(l => l.k === p.layer).d === 'diventa plastica' ? 'deve diventare plastica' : 'deve stare sul layer ' + C.layer.find(l => l.k === p.layer).n}.`).join(' ') });
+    if (fmt !== undefined) out.push({ k: 'file', n: `Il file si apre ${C.macchina.nel}`, parti: [], ok: C.macchina.formati.includes(fmt),
+      perche: `Avete consegnato un file ${(FORMATI.find(f => f.k === fmt) || { n: '?' }).n}: ${fmt === 'pdf' || fmt === 'png' ? 'è fatto per guardare, non per una macchina' : fmt === 'stl' ? 'è un modello 3D, il laser vuole linee 2D' : 'sono linee 2D, la stampante 3D vuole un modello 3D'}. Serve ${C.macchina.formati.map(f => FORMATI.find(x => x.k === f).n).join(' o ')}.` });
+    return out;
+  }
+  /** Consegna: collaudo, poi (se resta) il cambio di idea successivo. */
+  function consegna(S, fmt) {
+    const C = comm(S); S.formato = fmt;
+    const ch = verifica(S, fmt), n = S.collaudi.length;
+    const col = { n, ok: ch.every(c => c.ok), ch, usato: S.usato[S.ondata], dimenticati: [], ondata: null };
+    if (n === 0) {
+      C.nascosti.forEach(h => { if (!S.noti[h.k] && h.attivo(S)) { const t = h.dimentica(S); col.dimenticati.push(t); S.dimenticati.push({ k: h.k, t }); } rivela(S, h.k); });
+      col.dimenticati.forEach(t => S.quaderno.push('«' + t + '»'));
+    }
+    if (n < 2) {
+      const w = S.ond[n], O = C.ondate[w.k];
+      col.ondata = { k: w.k, t: O.t, ic: O.ic, msg: O.msg(w, S) };
+      O.applica(S, w);
+      S.quaderno.push('«' + col.ondata.msg + '»');
+      S.ondata = n + 1; S.tempo = CFG.tempoOndata;
+    }
+    S.collaudi.push(col); S.fase = 'collaudo';
+    return col;
+  }
+  function riprendi(S) { S.fase = S.collaudi.length >= 3 ? 'fine' : 'progetto'; }
+
+  /** Prova del tempo: se le misure cambiassero ancora, il disegno reggerebbe da solo? */
+  function prova(S) {
+    const C = comm(S), T = clone(S), d = C.prova;
+    Object.keys(d).forEach(k => { T.vero[k] += d[k]; T.tab[k] = T.vero[k]; });
+    const ch = verifica(T, S.formato).filter(c => c.k !== 'file');
+    const rotti = ch.filter(c => !c.ok);
+    const parti = [...new Set(rotti.flatMap(c => c.parti))];
+    const fisse = [];
+    parti.forEach(pk => { const P = S.parti[pk]; if (!P) return; Object.keys(P.q).forEach(q => { if (P.q[q].m === 'num') fisse.push({ pk, q }); }); });
+    return { ok: !rotti.length && S.collaudi.length > 0 && S.collaudi[S.collaudi.length - 1].ok, rotti, fisse };
+  }
+  /** Le tre stelle. */
+  function esito(S) {
+    const c = S.collaudi, pr = prova(S);
+    const ob = [
+      [!!c[0] && c[0].ok, 'primo'],
+      [!!c[1] && !!c[2] && c[1].ok && c[2].ok, 'ondate'],
+      [pr.ok, 'prova']
+    ];
+    return { ob, stelle: ob.filter(o => o[0]).length, prova: pr };
+  }
+  /** Aiuto che si ritira: i tipi di errore falliti negli ultimi collaudi di fila (≥ 2), al massimo 2, con il gradino (1 o 2). */
+  function aiuto(S) {
+    const c = S.collaudi || [], out = [];
+    Object.keys(AIUTI).forEach(t => {
+      let n = 0;
+      for (let i = c.length - 1; i >= 0; i--) { if (c[i].ch.some(x => !x.ok && TIPO_ERRORE[x.k] === t)) n++; else break; }
+      if (n >= 2) out.push({ tipo: t, volte: n, gradino: n >= 3 ? 2 : 1, n: AIUTI[t].n, t: AIUTI[t].passi[n >= 3 ? 1 : 0] });
+    });
+    return out.sort((x, y) => y.volte - x.volte).slice(0, 2);
+  }
+  return { ondate, rngFrom, clone, comm, parte, baseK, nuova, scegli, schizzo, visPar, chiedi, scriviPar, disegna, specchia, elimina, costoQuota, quota, cambiaLayer,
+    valori, riferimenti, nomeQ, verifica, consegna, riprendi, prova, esito, aiuto };
+})();
+
+const GLOSS = [
+  ['CAD', 'Disegno assistito dal computer. Il programma non disegna al posto tuo: ricorda le misure esatte, le relazioni tra i pezzi e ti lascia cambiare idea senza ricominciare.'],
+  ['Primitive', 'Le forme semplici da cui parte ogni disegno: rettangoli, cerchi, linee. Combinandole si ottiene l’oggetto.'],
+  ['Quota', 'Una misura scritta sul disegno, in millimetri. Nel CAD la quota comanda il disegno: cambi il numero e il pezzo cambia.'],
+  ['Parametro', 'Una misura con un nome, come «Larghezza del telefono». Se le quote sono collegate al parametro, cambiandolo una volta si aggiorna tutto.'],
+  ['Vincolo', 'Una regola che il disegno deve rispettare sempre: «al centro», «uguale a», «simmetrico». Il disegno a occhio non ha vincoli: se cambia una misura, il resto non segue.'],
+  ['Specchia e serie', 'Strumenti per copiare. Specchia fa un pezzo simmetrico rispetto all’asse; la serie ripete un pezzo a passo regolare. Le copie restano legate all’originale.'],
+  ['Layer (livello)', 'Fogli trasparenti sovrapposti: ogni pezzo sta su un layer. Per una macchina il layer è un ordine: tagliare o incidere, aggiungere materiale o toglierlo.'],
+  ['Griglia e snap', 'La griglia è il foglio a quadretti del CAD; lo snap fa «agganciare» i punti alla griglia. Utile per spostare in fretta, ma per le misure esatte servono le quote.'],
+  ['Gioco e tolleranza', 'Un foro deve essere un po’ più grande del pezzo che entra, se no non entra; non troppo, se no balla. Nel gioco: 1-3 mm in più.'],
+  ['Estrusione e operazioni booleane', 'Estrudere vuol dire alzare un disegno 2D per farne un solido 3D. Le operazioni booleane uniscono solidi o li sottraggono: un foro è un cilindro tolto dal pieno.'],
+  ['STL', 'Formato per la stampa 3D: descrive la superficie dell’oggetto con tanti triangoli. Non contiene quote né layer.'],
+  ['DXF e SVG', 'Formati vettoriali 2D: linee e curve con misure esatte. Le macchine da taglio, come il laser, seguono queste linee.'],
+  ['PDF e immagini', 'Servono a guardare e stampare su carta. Un’immagine a pixel (PNG, JPG) non ha misure: una macchina non sa che farsene.'],
+  ['Brief e requisiti', 'Il brief è la richiesta del cliente, quasi sempre incompleta. I requisiti sono le condizioni precise che l’oggetto deve rispettare: si scoprono facendo domande e misurando.'],
+  ['Collaudo', 'La prova finale: si controlla l’oggetto, o il disegno, contro ogni requisito. Qui il collaudo è automatico.']
+];
+
+if (typeof module !== 'undefined') module.exports = { CFG, FORMATI, QUOTE, H, COMMESSE, REGOLE, GLOSS, AIUTI, TIPO_ERRORE };
+
+</script>
+<script>
+{
+const SAVE='la-commessa-v1';
+const R=REGOLE;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mm=v=>H.f(v)+' mm';
+const min=u=>u*CFG.minuti+' min';
+
+/* pittogrammi disegnati a mano */
+const P=b=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ telefono:P('<rect x="15" y="4" width="18" height="32" rx="3"/><path d="M21 31h6"/><path d="M6 44h36M10 44l5-8h18l5 8"/>'),
+ targhetta:P('<rect x="4" y="14" width="40" height="20" rx="2"/><circle cx="9" cy="24" r="2"/><circle cx="39" cy="24" r="2"/><path d="M15 21h18M15 27h12"/>'),
+ pennarelli:P('<rect x="4" y="30" width="40" height="12" rx="2"/><path d="M11 30V8l2-4 2 4v22M21 30V10l2-4 2 4v20M31 30V8l2-4 2 4v22"/>'),
+ robusto:P('<path d="M8 40h32M12 40V20l12-12 12 12v20"/><path d="M18 40V28h12v12"/><path d="M4 22l20-18 20 18"/>'),
+ penna:P('<path d="M34 6l8 8-24 24-10 2 2-10z"/><path d="M30 10l8 8"/>'),
+ cavo:P('<rect x="18" y="4" width="12" height="16" rx="2"/><path d="M21 4V1M27 4V1M24 20v8c0 8-14 6-14 14v4"/>'),
+ vite:P('<path d="M14 8h20l-4 8H18z"/><path d="M20 16v22l4 6 4-6V16"/><path d="M20 22l8 3M20 28l8 3M20 34l8 3"/>'),
+ stampa3d:P('<rect x="6" y="4" width="36" height="40" rx="3"/><path d="M6 12h36M20 12v8h8v-8M24 20v4"/><rect x="16" y="32" width="16" height="6"/><path d="M12 38h24"/>'),
+ laser:P('<rect x="4" y="8" width="40" height="30" rx="3"/><path d="M4 16h40M24 16v10"/><path d="M18 32l6-6 6 6"/><path d="M10 38v4M38 38v4"/>'),
+ calibro:P('<path d="M4 14h40v8H4z"/><path d="M10 22v18l6-6V22M30 14V6h6v8"/><path d="M16 14v4M22 14v4M28 14v4M34 14v4"/>')
+};
+
+function avatar(C,label=true){
+  const v=C.cliente;
+  return `<svg viewBox="0 0 80 80" ${label?`role="img" aria-label="${esc(v.n)}"`:'aria-hidden="true"'}>
+   <circle cx="40" cy="40" r="39" fill="color-mix(in srgb, ${v.col} 22%, var(--card))"/>
+   <path d="M12 80c2-18 14-24 28-24s26 6 28 24z" fill="${v.col}"/>
+   <path d="M34 56l6 8 6-8" fill="#fff"/>
+   ${v.chignon?`<circle cx="40" cy="14" r="8" fill="${v.cap}"/>`:''}
+   <ellipse cx="40" cy="36" rx="15" ry="17" fill="${v.pelle}"/>
+   ${v.barba?`<path d="M26 38c0 14 6 18 14 18s14-4 14-18c-3 5-8 6-14 6s-11-1-14-6z" fill="${v.cap}"/>`:''}
+   <path d="${v.chignon?'M25 34c0-12 7-17 15-17s15 5 15 17c-5-6-11-8-15-8s-10 2-15 8z':v.barba?'M25 32c0-10 6-15 15-15s15 5 15 15c-4-4-9-5-15-5s-11 1-15 5z':'M24 32c-1-4 1-12 6-14 2 4 4 2 10 2s9 2 10-2c5 2 7 10 6 14-2-4-4-6-6-6H30c-2 0-4 2-6 6z'}" fill="${v.cap}"/>
+   <circle cx="34" cy="37" r="2" fill="#13262e"/><circle cx="46" cy="37" r="2" fill="#13262e"/>
+   ${v.occhiali?'<g fill="none" stroke="#13262e" stroke-width="1.8"><circle cx="34" cy="37" r="5"/><circle cx="46" cy="37" r="5"/><path d="M39 37h2"/></g>':''}
+   ${v.baffi?`<path d="M31 45c4-3 6-2 9 0 3-2 5-3 9 0-3 2-6 2-9 1-3 1-6 1-9-1z" fill="${v.cap}"/>`:`<path d="M35 46c3 2 7 2 10 0" fill="none" stroke="#13262e" stroke-width="2" stroke-linecap="round"/>`}
+  </svg>`;
+}
+function heroSvg(){
+  const g=[];for(let i=0;i<=24;i++)g.push(`<path d="M${150+i*12} 40V250" stroke="#cfe0e6" stroke-width="${i%5?0.6:1.2}"/>`);for(let j=0;j<=17;j++)g.push(`<path d="M150 ${40+j*12.4}H438" stroke="#cfe0e6" stroke-width="${j%5?0.6:1.2}"/>`);
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Lo schermo di un CAD con il supporto per telefono quotato; il cliente, da una finestra, dice che ha cambiato idea">
+  <rect width="480" height="320" fill="light-dark(#dfeef3,#13232a)"/>
+  <rect x="134" y="24" width="320" height="244" rx="12" fill="#0f3b4c"/><rect x="146" y="36" width="296" height="218" rx="4" fill="#f7fbfc"/>
+  ${g.join('')}
+  <rect x="198" y="96" width="196" height="120" rx="2" fill="#c6d3da" stroke="#4f6475" stroke-width="3"/>
+  <rect x="222" y="116" width="148" height="26" fill="url(#hat)" stroke="#d0473a" stroke-width="3"/>
+  <circle cx="296" cy="129" r="8" fill="#fff" stroke="#d0473a" stroke-width="2.5"/>
+  <defs><pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fde3df"/><path d="M0 0V8" stroke="#d0473a" stroke-width="2"/></pattern></defs>
+  <g stroke="#0a7184" stroke-width="2" fill="#0a7184" font-family="Nunito Sans, sans-serif" font-weight="800" font-size="16">
+   <path d="M222 104H370M222 98v12M370 98v12"/><text x="296" y="94" text-anchor="middle" stroke="none">lt + 2</text>
+   <path d="M198 232H394M198 226v12M394 226v12"/><text x="296" y="250" text-anchor="middle" stroke="none" fill="#13262e">fessura + 20</text>
+   <path d="M410 96V216M404 96h12M404 216h12"/><text x="422" y="160" stroke="none" fill="#13262e" transform="rotate(90 422 160)" text-anchor="middle">60</text>
+  </g>
+  <rect x="160" y="44" width="120" height="30" rx="8" fill="#0a7184"/><text x="220" y="65" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="17" fill="#fff">parametri ✓</text>
+  <g transform="translate(14 150)"><rect width="120" height="150" rx="14" fill="light-dark(#fff,#1c2d34)" stroke="#0f3b4c" stroke-width="3"/>
+   <g transform="translate(20 10)">${avatar(COMMESSE[0],false).replace('<svg ','<svg width="80" height="80" ')}</g>
+   <rect x="10" y="96" width="100" height="44" rx="10" fill="#ffb000"/><text x="60" y="114" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#13262e">Ho cambiato</text><text x="60" y="132" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="15" fill="#13262e">telefono!</text></g>
+  <path d="M136 210c20-6 40-24 60-40" stroke="#ffb000" stroke-width="4" fill="none" stroke-dasharray="2 8" stroke-linecap="round"/>
+  <rect y="290" width="480" height="30" fill="light-dark(#c6dde5,#1c3039)"/>
+  </svg>`;
+}
+
+/* ============================ stato ============================ */
+let S=R.nuova(),started=false;
+let ui={sel:null,eq:null,draft:null,ask:null,cons:false,fmt:null,toast:'',quote:true,nasc:{},parDraft:{},drag:null};
+const app=document.getElementById('app');
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.c)localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.c&&d.fase&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+const C=()=>R.comm(S);
+function nomeFase(){return S.fase==='scelta'?'scelta':S.ondata===0?'primo disegno':'cambio '+S.ondata+' di 2';}
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||!S.c){el.innerHTML='';return}
+  el.innerHTML=`<div>Tempo<b>${min(S.tempo)}</b></div><div>Fase<b style="font-size:18px">${nomeFase()}</b></div><div>Collaudi<b>${S.collaudi.length} / 3</b></div>`;
+}
+function regole(){
+  return `<details class="rules panel"><summary>Le regole</summary><ol>
+   <li>Ogni azione costa tempo: domanda ${min(CFG.costo.domanda)}, pezzo nuovo ${min(CFG.costo.pezzo)}, numero scritto a mano ${min(CFG.costo.numero)}, collegamento o vincolo ${min(CFG.costo.vincolo)}, parametro aggiornato ${min(CFG.costo.parametro)}.</li>
+   <li>Primo disegno: ${min(C()?C().tempo||CFG.tempoProgetto:CFG.tempoProgetto)}. Le domande si fanno solo qui.</li>
+   <li>Una quota può essere un <b>numero</b> scritto a mano, oppure <b>collegata</b> a un parametro o a un’altra quota (più un numero), oppure <b>vincolata</b>: centrata o specchiata.</li>
+   <li>Al collaudo il disegno è controllato contro i requisiti veri del cliente, con le tolleranze, più il layer di ogni pezzo e il formato del file.</li>
+   <li>Dopo il primo e il secondo collaudo il cliente cambia idea: hai ${min(CFG.tempoOndata)} per adattare il disegno.</li>
+   <li>Stelle: primo collaudo superato; i due collaudi dopo i cambi superati; il disegno regge da solo un altro cambio di misure (prova del tempo).</li></ol></details>`;
+}
+function tempoBox(){
+  const tot=S.ondata?CFG.tempoOndata:S.tempo0, u=tot-S.tempo;
+  return `<div class="tempo"><div class="row" style="justify-content:space-between"><b>Tempo: ${min(S.tempo)} rimasti</b><span class="muted">${S.ondata?'per il cambio '+S.ondata:'per il primo disegno'}</span></div>
+   <div class="tbar" role="img" aria-label="${min(S.tempo)} su ${min(tot)}"><i style="width:${100*S.tempo/tot}%"></i></div></div>`;
+}
+
+function render(){stats();salva();
+  if(!started)return renderIntro();
+  ({scelta:renderScelta,progetto:renderProgetto,collaudo:renderCollaudo,fine:renderFine}[S.fase]||renderIntro)();
+}
+function vai(){render();window.scrollTo(0,0);}
+function reset(){ui={sel:null,eq:null,draft:null,ask:null,cons:false,fmt:null,toast:'',quote:true,nasc:{},parDraft:{},drag:null};}
+function nuovaPartita(seed){S=R.nuova(seed);started=true;reset();vai();}
+
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIS-3-02 · classe terza</div>
+   <h2>Il cliente cambia idea. Il tuo disegno regge?</h2>
+   <p>Lavori in uno studio di progettazione. Arriva una commessa: un oggetto semplice da stampare in 3D o da tagliare al laser. Il cliente spiega a metà, e poi cambia idea. Due volte.</p>
+   <ol class="regole">
+    <li>Leggi il <b>brief</b> e fai <b>domande</b> al cliente: certe misure e certi pezzi li scopri solo chiedendo.</li>
+    <li>Disegna nel <b>CAD</b>: rettangoli e cerchi, sul <b>layer</b> giusto. Ogni <b>quota</b> può essere un numero scritto a mano oppure <b>collegata</b> a un parametro, centrata, specchiata.</li>
+    <li>Consegna il file nel <b>formato</b> che la macchina legge: il collaudo controlla tutto, con le tolleranze.</li>
+    <li>Arrivano i <b>cambi di idea</b>, e il tempo è poco: chi ha collegato le quote cambia un numero, chi le ha scritte a mano rifà.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Comincia</button>${sv?`<button class="b" id="resume">Riprendi la commessa</button>`:''}</div>
+   <div class="muted">I clienti sono simulati: rispondono sempre allo stesso modo, con frasi preparate. Persone e oggetti sono inventati; le misure sono esempi realistici.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>nuovaPartita();
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;reset();vai();};
+}
+
+function renderScelta(){
+  app.innerHTML=`<div class="panel"><div class="kick">Passo 1 · la commessa</div><h2 class="t">Quale lavoro accetti?</h2>
+   <div class="hint"><b>Tre clienti, tre oggetti.</b> Il supporto per telefono si stampa in 3D; la targhetta e il porta-pennarelli si tagliano al laser. Le regole sono le stesse.</div>
+   <div class="ideas">${COMMESSE.map(c=>`<button class="card" data-id="${c.id}" aria-label="${esc(c.n+'. Cliente: '+c.cliente.n+', '+c.cliente.chi+'. Macchina: '+c.macchina.n)}">
+     <div class="ics">${avatar(c,false)}<span style="color:var(--acc)">${IC[c.ic]}</span></div><h3>${esc(c.n)}</h3>
+     <div><b>${esc(c.cliente.n)}</b>, ${esc(c.cliente.chi)}</div><div class="row"><span class="tag">${esc(c.macchina.k==='laser'?'taglio laser':'stampa 3D')}</span><span class="muted">${min(c.tempo||CFG.tempoProgetto)} per il primo disegno</span></div></button>`).join('')}</div></div>`;
+  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{R.scegli(S,b.dataset.id);ui.sel=null;vai();});
+}
+
+/* ============================ il CAD ============================ */
+function modeTxt(pk,qk,s){
+  if(!s)return '';
+  if(s.m==='num')return '<span class="mode num">numero scritto a mano</span>';
+  if(s.m==='centro')return '<span class="mode vin">vincolo: al centro</span>';
+  if(s.m==='specchio')return `<span class="mode vin">vincolo: specchio di ${esc(R.parte(S,s.of).n.toLowerCase())}</span>`;
+  const r=R.riferimenti(S,pk,qk).find(x=>x.r===s.r)||{n:s.r};
+  return `<span class="mode ref">collegata: ${esc(r.n)} ${s.k>=0?'+':'−'} ${Math.abs(s.k)}</span>`;
+}
+function vista(V){
+  const bk=R.baseK(S),bd=R.parte(S,bk);
+  const bw=V[bk]&&H.num(V[bk].w)?V[bk].w:bd.def.w, bh=V[bk]&&H.num(V[bk].h)?V[bk].h:bd.def.h;
+  const W=Math.max(bw,120),Hh=Math.max(bh,50);
+  const pxw=Math.max(300,Math.min(app.clientWidth*(innerWidth>940?0.6:1)-40,760));
+  const fs=13*(W+44)/pxw;
+  return {bw,bh,x0:-20-fs,y0:-12-fs*1.6,w:W+44+fs,h:Hh+30+fs*3.4,fs};
+}
+function cadSvg(opt={}){
+  const V=opt.V||R.valori(S), v=vista(V), fs=v.fs, Cm=C();
+  const lay=k=>Cm.layer.find(l=>l.k===k);
+  const sel=opt.sel===undefined?ui.sel:opt.sel, rossi=opt.rossi||[];
+  const g=[];
+  // griglia 5 mm
+  for(let x=Math.ceil(v.x0/5)*5;x<=v.x0+v.w;x+=5)g.push(`<path d="M${x} ${v.y0}V${v.y0+v.h}" stroke="var(${x%10?'--grid':'--grid2'})" stroke-width="${fs*0.05}"/>`);
+  for(let y=Math.ceil(v.y0/5)*5;y<=v.y0+v.h;y+=5)g.push(`<path d="M${v.x0} ${y}H${v.x0+v.w}" stroke="var(${y%10?'--grid':'--grid2'})" stroke-width="${fs*0.05}"/>`);
+  const shapes=[],dims=[];
+  const sw=fs*0.16;
+  const ordine=Cm.parti.filter(p=>S.parti[p.k]);
+  ordine.forEach(p=>{
+    const P=S.parti[p.k],q=V[p.k],L=lay(P.layer),y=p.y(V);
+    if(ui.nasc[P.layer])return;
+    const isSel=sel===p.k,red=rossi.includes(p.k);
+    const vuoto=P.layer==='vuoto',inc=P.layer==='incisione';
+    const fill=p.base?(Cm.macchina.k==='laser'?'light-dark(#f4e6cf,#3a3022)':'light-dark(#c6d3da,#3a4c56)'):vuoto?'url(#hat)':inc?'color-mix(in srgb,#2a63c9 22%,transparent)':'color-mix(in srgb,'+L.col+' 18%,transparent)';
+    const stroke=red?'var(--bad)':L.col, w=isSel?sw*2.2:sw;
+    const extra=`class="ph" data-pk="${p.k}" ${red?'stroke-dasharray="'+fs*0.6+' '+fs*0.3+'"':''}`;
+    if(p.forma==='rett'){const x=p.base?0:q.x;if([x,q.w,q.h].every(H.num))shapes.push(`<rect ${extra} x="${x}" y="${y}" width="${Math.max(0.1,q.w)}" height="${Math.max(0.1,q.h)}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`);}
+    else if(p.forma==='cerchio'){if([q.x,q.d].every(H.num))shapes.push(`<circle ${extra} cx="${q.x}" cy="${y}" r="${Math.max(0.1,q.d/2)}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`);}
+    else if(p.forma==='serie'){if([q.x,q.d,q.passo,q.n].every(H.num)&&q.n>0&&q.n<40){const c=[];for(let i=0;i<q.n;i++)c.push(`<circle cx="${q.x+q.d/2+i*q.passo}" cy="${y}" r="${Math.max(0.1,q.d/2)}"/>`);shapes.push(`<g ${extra} fill="${fill}" stroke="${stroke}" stroke-width="${w}">${c.join('')}</g>`);}}
+    if(ui.quote&&(isSel||p.base)&&opt.dims!==false)dims.push(quoteSvg(p,P,q,y,V,fs,isSel));
+  });
+  const cls=opt.small?'':'';
+  return `<svg viewBox="${v.x0} ${v.y0} ${v.w} ${v.h}" role="img" aria-label="${esc(opt.label||descrizione(V))}" ${cls} font-family="Nunito Sans, sans-serif">
+   <defs><pattern id="hat" width="${fs*0.5}" height="${fs*0.5}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${fs}" height="${fs}" fill="color-mix(in srgb,#d0473a 14%,var(--paper))"/><path d="M0 0V${fs}" stroke="#d0473a" stroke-width="${fs*0.06}"/></pattern></defs>
+   ${g.join('')}${shapes.join('')}${dims.join('')}</svg>`;
+}
+function colQ(s){return !s||s.m==='num'?'var(--ink)':s.m==='ref'?'var(--link)':'var(--vinc)';}
+/** Segno accanto al numero: la quota collegata o vincolata si riconosce anche senza colore. */
+function segQ(s){return !s||s.m==='num'?'':s.m==='ref'?'= ':'◆ ';}
+function quoteSvg(p,P,q,y,V,fs,isSel){
+  const o=[],lw=fs*0.08,a=fs*0.35;
+  const T=(x,yy,t,c,anchor='middle',rot)=>`<text x="${x}" y="${yy}" font-size="${fs}" font-weight="800" fill="${c}" text-anchor="${anchor}" ${rot?`transform="rotate(-90 ${x} ${yy})"`:''} paint-order="stroke" stroke="var(--paper)" stroke-width="${fs*0.3}">${t}</text>`;
+  const hdim=(x1,x2,yy,t,c)=>{if(![x1,x2,yy].every(H.num))return;o.push(`<path d="M${x1} ${yy}H${x2}M${x1} ${yy-a}v${2*a}M${x2} ${yy-a}v${2*a}" stroke="${c}" stroke-width="${lw}" fill="none"/>`);o.push(T((x1+x2)/2,yy-fs*0.35,t,c));};
+  const vdim=(xx,y1,y2,t,c)=>{if(![xx,y1,y2].every(H.num))return;o.push(`<path d="M${xx} ${y1}V${y2}M${xx-a} ${y1}h${2*a}M${xx-a} ${y2}h${2*a}" stroke="${c}" stroke-width="${lw}" fill="none"/>`);o.push(T(xx-fs*0.4,(y1+y2)/2,t,c,'middle',true));};
+  const Q=P.q;
+  if(p.forma==='rett'){
+    const x=p.base?0:q.x;
+    if(p.base){hdim(0,q.w,q.h+fs*1.5,segQ(Q.w)+H.f(q.w),colQ(Q.w));vdim(-fs*0.9,0,q.h,segQ(Q.h)+H.f(q.h),colQ(Q.h));}
+    else{hdim(x,x+q.w,y-fs*0.5,segQ(Q.w)+H.f(q.w),colQ(Q.w));
+      o.push(T(x+q.w+fs*0.4,y+q.h/2+fs*0.35,segQ(Q.h)+H.f(q.h),colQ(Q.h),'start'));
+      if(isSel)hdim(0,x,y+q.h+fs*1.3,segQ(Q.x)+H.f(x),colQ(Q.x));}
+  }else if(p.forma==='cerchio'){
+    o.push(T(q.x,y-q.d/2-fs*0.4,segQ(Q.d)+'Ø '+H.f(q.d),colQ(Q.d)));
+    if(isSel)hdim(0,q.x,y+q.d/2+fs*1.3,segQ(Q.x)+H.f(q.x),colQ(Q.x));
+  }else if(p.forma==='serie'){
+    o.push(T(q.x+q.ing/2,y-q.d/2-fs*0.45,`${H.f(q.n)} × Ø ${H.f(q.d)}, passo ${H.f(q.passo)}`,'var(--ink)'));
+    if(isSel)hdim(0,q.x,y+q.d/2+fs*1.3,segQ(Q.x)+H.f(q.x),colQ(Q.x));
+  }
+  return o.join('');
+}
+function descrizione(V){
+  return 'Disegno: '+C().parti.filter(p=>S.parti[p.k]).map(p=>{const q=V[p.k];return p.n+' '+R.parte(S,p.k).q.map(x=>R.nomeQ(S,p.k,x).toLowerCase()+' '+H.f(q[x])).join(', ');}).join('; ');
+}
+
+function renderProgetto(){
+  const Cm=C(),V=R.valori(S),sch=R.schizzo(S);
+  const primo=S.ondata===0&&!S.ops.length;
+  const ultimo=S.collaudi[S.collaudi.length-1];
+  if(ui.cons)return renderConsegna();
+  const daFare=sch.filter(p=>!S.parti[p.k]);
+  app.innerHTML=`<div class="play"><div class="panel">
+   <div class="row" style="justify-content:space-between"><div><div class="kick">${S.ondata?'Cambio di idea '+S.ondata+' di 2':'Passo 2 · il primo disegno'} · ${esc(Cm.n)}</div><h2 class="t">${S.ondata?'Adatta il disegno':'Disegna la commessa'}</h2></div>
+    <button class="b p" id="cons">Consegna il file</button></div>
+   ${tempoBox()}
+   ${primo?`<div class="hint"><b>Primo minuto.</b> 1) Leggi il brief del cliente (a destra) e fai qualche domanda: ogni domanda costa ${min(CFG.costo.domanda)}. 2) Disegna i pezzi dello schizzo: scegli prima il <b>layer</b>, poi «Disegna». 3) Tocca un pezzo e sistema le sue <b>quote</b>: un numero scritto a mano costa ${min(CFG.costo.numero)}, una quota collegata a un parametro ${min(CFG.costo.vincolo)}, ma poi si aggiorna da sola.</div>`:''}
+   ${S.ondata&&ultimo&&ultimo.ondata?`<div class="event">${IC[ultimo.ondata.ic]||IC.robusto}<div><b>${esc(Cm.cliente.n)}:</b> «${esc(ultimo.ondata.msg)}» <div class="muted">Hai ${min(CFG.tempoOndata)}. I parametri nella tabella non si aggiornano da soli: li cambi tu.</div></div></div>`:''}
+   ${S.ondata?aiutoBox():''}
+   ${ui.toast?`<div class="toast" role="status">${esc(ui.toast)}</div>`:''}
+   <div class="tool" role="group" aria-label="Layer corrente: i pezzi nuovi vanno qui"><span class="kick">Layer corrente</span>${Cm.layer.map(l=>`<button class="lay" style="--c:${l.col}" data-l="${l.k}" aria-pressed="${S.lc===l.k}" title="${esc(l.d)}"><i></i>${l.n}</button>`).join('')}
+    <span class="kick" style="margin-left:6px">Mostra</span>${Cm.layer.map(l=>`<button class="lay" style="--c:var(--soft)" data-eye="${l.k}" aria-pressed="${!ui.nasc[l.k]}" aria-label="Mostra il layer ${l.n}">${l.n}</button>`).join('')}<button class="lay" style="--c:var(--soft)" id="tq" aria-pressed="${ui.quote}">Quote</button></div>
+   ${daFare.length?`<div class="tool" role="group" aria-label="Pezzi dello schizzo da disegnare"><span class="kick">Schizzo</span>${daFare.map(p=>`<button class="b s" data-dis="${p.k}">Disegna: ${esc(p.n)} <span class="muted">(${p.forma==='rett'?'rettangolo':p.forma==='cerchio'?'cerchio':'serie di cerchi'})</span> <span class="cost">${min(CFG.costo.pezzo)}</span></button>`).join('')}
+     ${Cm.parti.filter(p=>p.gemello&&S.parti[p.k]&&!S.parti[p.gemello]&&daFare.some(x=>x.k===p.gemello)).map(p=>`<button class="b s" data-spe="${p.k}">Specchia: ${esc(p.n)} → ${esc(R.parte(S,p.gemello).n)} <span class="cost">${min(CFG.costo.specchia)}</span></button>`).join('')}</div>`:''}
+   <div class="cad" id="cad">${cadSvg({V})}</div>
+   <div class="legend"><span><b style="color:var(--ink)">colore del testo</b>: numero scritto a mano</span><span><b style="color:var(--link)">= azzurro</b>: collegata</span><span><b style="color:var(--vinc)">◆ verde</b>: vincolata</span><span>griglia 5 mm · trascina un pezzo per spostarlo (snap)</span></div>
+   ${Object.keys(S.parti).length?`<div class="pezzi" role="group" aria-label="Seleziona un pezzo">${Cm.parti.filter(p=>S.parti[p.k]).map(p=>`<button class="pz" style="--c:${Cm.layer.find(l=>l.k===S.parti[p.k].layer).col}" data-pk="${p.k}" aria-pressed="${ui.sel===p.k}"><i></i>${esc(p.n)}</button>`).join('')}</div>`:''}
+   ${ui.sel&&S.parti[ui.sel]?editor(V):''}
+  </div>
+  <div class="side">${clientePanel()}${parametriPanel()}
+   <div class="panel"><div class="kick">Il quaderno dei requisiti</div><ul class="quad">${S.quaderno.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="muted"><b>Regola del laboratorio:</b> un foro o una fessura ${CFG.gioco[0]}-${CFG.gioco[1]} mm più grande del pezzo che entra (il gioco). ${esc(Cm.macchina.nota)}</div></div>
+   ${regole()}</div></div>`;
+  bindProgetto();
+}
+function editor(V){
+  const p=R.parte(S,ui.sel),P=S.parti[ui.sel],q=V[ui.sel],Cm=C();
+  const rows=p.q.filter(x=>!(p.base&&x==='x')).map(x=>{
+    const open=ui.eq===x;
+    return `<div class="qrow"><div><div class="muted" style="font-weight:800">${esc(R.nomeQ(S,ui.sel,x))}</div><div class="v">${x==='n'?H.f(q[x]):mm(q[x])}</div>${modeTxt(ui.sel,x,P.q[x])}</div>
+     <button class="b s" data-eq="${x}" aria-expanded="${open}" aria-label="Modifica ${esc(R.nomeQ(S,ui.sel,x))}">${open?'Chiudi':'Modifica'}</button></div>${open?quotaEditor(x):''}`}).join('');
+  const altro=Cm.layer.find(l=>l.k!==P.layer);
+  return `<div class="panel" style="padding:12px;border-color:var(--acc)"><div class="row" style="justify-content:space-between"><h3 style="font-size:22px">${esc(p.n)}</h3>
+   <span class="muted">layer <b>${esc(Cm.layer.find(l=>l.k===P.layer).n)}</b></span></div>
+   ${p.forma==='serie'?'<div class="muted">Una serie: lo stesso foro ripetuto a passo regolare. L’ingombro della fila è (numero − 1) × passo + diametro.</div>':''}
+   <div style="display:grid;gap:8px">${rows}</div>
+   <div class="row"><button class="b s" id="lay">Sposta sul layer ${esc(altro.n)} <span class="cost">${min(CFG.costo.layer)}</span></button><button class="b s" id="del">Cancella il pezzo</button></div></div>`;
+}
+function draftFor(x){
+  const P=S.parti[ui.sel];
+  if(!ui.draft||ui.draft.q!==x){const s=P.q[x];ui.draft={q:x,m:s.m,v:s.m==='num'?s.v:Math.round(R.valori(S)[ui.sel][x]),r:s.m==='ref'?s.r:null,k:s.m==='ref'?s.k:0,of:s.m==='specchio'?s.of:null};}
+  return ui.draft;
+}
+function draftSpec(d){return d.m==='num'?{m:'num',v:d.v}:d.m==='ref'?{m:'ref',r:d.r,k:d.k}:d.m==='centro'?{m:'centro'}:{m:'specchio',of:d.of};}
+function quotaEditor(x){
+  const p=R.parte(S,ui.sel),d=draftFor(x),pos=x==='x';
+  const refs=R.riferimenti(S,ui.sel,x);
+  if(d.m==='ref'&&!d.r)d.r=refs[0]&&refs[0].r;
+  const twin=C().parti.find(z=>z.gemello===ui.sel&&S.parti[z.k]);
+  const modi=[['num','Numero'],['ref','Collegata']].concat(pos?[['centro','Al centro']]:[]).concat(pos&&twin?[['specchio','Specchio']]:[]);
+  const spec=draftSpec(d),T=R.clone(S);T.parti[ui.sel].q[x]=spec;const nv=R.valori(T)[ui.sel][x];
+  const costo=R.costoQuota(S.parti[ui.sel].q[x],spec);
+  const step=(id,val)=>`<span class="step"><button type="button" data-st="${id}" data-d="-1" aria-label="meno 1">−</button><input type="number" step="1" id="in-${id}" value="${val}" aria-label="${id==='v'?'valore in millimetri':'numero da aggiungere'}"><button type="button" data-st="${id}" data-d="1" aria-label="più 1">+</button></span>`;
+  return `<div class="ed"><div class="seg" role="group" aria-label="Come è fatta la quota">${modi.map(([k,n])=>`<button data-m="${k}" aria-pressed="${d.m===k}">${n}</button>`).join('')}</div>
+   ${d.m==='num'?`<div class="row">${step('v',d.v)} <span>mm</span></div><div class="muted">Un numero fisso: se il resto cambia, questo resta com’è.</div>`:''}
+   ${d.m==='ref'?`<div class="row"><select id="ref" aria-label="Collega a">${refs.map(r=>`<option value="${r.r}" ${r.r===d.r?'selected':''}>${r.par?'Parametro: ':''}${esc(r.n)}</option>`).join('')}</select><b>+</b>${step('k',d.k)}<span>mm</span></div><div class="muted">La quota segue sempre quello a cui è collegata. Per togliere, scrivi un numero negativo.</div>`:''}
+   ${d.m==='centro'?`<div class="muted">Il pezzo resta sempre al centro della ${esc(R.parte(S,R.baseK(S)).n.toLowerCase())}, qualunque cosa cambi.</div>`:''}
+   ${d.m==='specchio'?`<div class="muted">Il centro resta sempre alla stessa distanza dal bordo destro a cui ${esc(twin.n.toLowerCase())} sta dal sinistro.</div>`:''}
+   <div class="row" id="prev">${prevHtml(x)}</div></div>`;
+}
+function prevHtml(x){
+  const spec=draftSpec(ui.draft),T=R.clone(S);T.parti[ui.sel].q[x]=spec;const nv=R.valori(T)[ui.sel][x];
+  const costo=R.costoQuota(S.parti[ui.sel].q[x],spec);
+  return `<span aria-live="polite">Diventa: <b>${x==='n'?H.f(nv):mm(nv)}</b></span>${!H.num(nv)?'<span class="badge no">riferimento che gira in tondo o mancante</span>':''}
+    <button class="b p s" id="apply" ${costo&&H.num(nv)&&S.tempo>=costo?'':'disabled'}>Applica ${costo?`<span class="cost">${min(costo)}</span>`:''}</button>${costo>S.tempo?'<span class="muted">Non basta il tempo.</span>':''}`;
+}
+function clientePanel(){
+  const Cm=C(),dom=S.ondata===0;
+  const last=ui.ask;
+  return `<div class="panel"><div class="bolla">${avatar(Cm)}<div><div class="kick">${esc(Cm.cliente.n)} · il brief</div>${esc(Cm.brief)}</div></div>
+   ${dom?`<div class="kick">Domande al cliente <span class="cost">${min(CFG.costo.domanda)} l’una</span></div>
+   <div class="qs" role="group" aria-label="Domande">${Cm.domande.map(d=>{const gia=S.chieste.includes(d.k),no=gia||S.tempo<CFG.costo.domanda;
+     return `<button class="q" data-q="${d.k}" ${no?'aria-disabled="true"':''}><span>${esc(d.t)}</span><span class="muted">${gia?'chiesta':''}</span></button>`}).join('')}</div>
+   ${last?`<div class="bolla" role="status">${avatar(Cm,false)}<div><div class="kick">«${esc(Cm.domande.find(d=>d.k===last.k).t)}»</div>${esc(last.t)}</div></div>`:''}`
+   :'<div class="muted">Le domande si fanno prima della prima consegna. Ora il cliente parla quando cambia idea.</div>'}</div>`;
+}
+function parametriPanel(){
+  const Cm=C(),ks=Object.keys(Cm.par).filter(k=>R.visPar(S,k));
+  return `<div class="panel"><div class="kick">Tabella dei parametri</div>
+   <div class="muted">Misure con un nome. Le quote collegate a un parametro cambiano quando cambi il parametro. Aggiornare un valore: <span class="cost">${min(CFG.costo.parametro)}</span></div>
+   <table class="t pt">${ks.map(k=>{const p=Cm.par[k],v=ui.parDraft[k]??S.tab[k],noto=S.noti[k]||!Cm.nascosti.some(h=>h.k===k);
+     const detto=noto?S.vero[k]:null;
+     return `<tr><td>${esc(p.n)}<div>${detto!=null?(detto===S.tab[k]?`<span class="badge ok">come dice il cliente</span>`:`<span class="badge no">il cliente ha detto ${detto}</span>`):`<span class="badge dub">da verificare</span>`}</div></td>
+      <td><span class="step"><button type="button" data-pp="${k}" data-d="-1" aria-label="meno 1">−</button><input type="number" data-pi="${k}" value="${v}" aria-label="${esc(p.n)}"><button type="button" data-pp="${k}" data-d="1" aria-label="più 1">+</button></span>
+      <button class="b p s" data-pa="${k}" ${v!==S.tab[k]&&S.tempo>=CFG.costo.parametro?'':'disabled'} style="margin-top:4px">Applica</button></td></tr>`}).join('')}</table></div>`;
+}
+function bindProgetto(){
+  const $=s=>app.querySelector(s),$$=s=>app.querySelectorAll(s);
+  const keep=sel=>{render();const e=app.querySelector(sel);if(e)e.focus();};
+  const toast=t=>{ui.toast=t;};
+  const pocoTempo=()=>`Non basta il tempo: ne restano ${min(S.tempo)}. Usa quello che resta per le quote più importanti, poi consegna il file.`;
+  $('#cons').onclick=()=>{ui.cons=true;ui.fmt=S.formato;vai();};
+  $$('[data-l]').forEach(b=>b.onclick=()=>{S.lc=b.dataset.l;ui.toast='';keep(`[data-l="${S.lc}"]`);});
+  $$('[data-eye]').forEach(b=>b.onclick=()=>{ui.nasc[b.dataset.eye]=!ui.nasc[b.dataset.eye];keep(`[data-eye="${b.dataset.eye}"]`);});
+  $('#tq').onclick=()=>{ui.quote=!ui.quote;keep('#tq');};
+  $$('[data-dis]').forEach(b=>b.onclick=()=>{const k=b.dataset.dis;if(R.disegna(S,k)){ui.sel=k;ui.eq=null;ui.draft=null;toast(S.parti[k].layer!==R.parte(S,k).layer?'':'');}else toast(pocoTempo());render();});
+  $$('[data-spe]').forEach(b=>b.onclick=()=>{const k=b.dataset.spe;if(R.specchia(S,k)){ui.sel=R.parte(S,k).gemello;ui.eq=null;ui.draft=null;ui.toast='';}else toast(pocoTempo());render();});
+  $$('.pz').forEach(b=>b.onclick=()=>{ui.sel=b.dataset.pk===ui.sel?null:b.dataset.pk;ui.eq=null;ui.draft=null;ui.toast='';keep(`.pz[data-pk="${b.dataset.pk}"]`);});
+  $$('[data-eq]').forEach(b=>b.onclick=()=>{ui.eq=ui.eq===b.dataset.eq?null:b.dataset.eq;ui.draft=null;keep(`[data-eq="${b.dataset.eq}"]`);});
+  $$('[data-m]').forEach(b=>b.onclick=()=>{ui.draft.m=b.dataset.m;if(b.dataset.m==='specchio')ui.draft.of=C().parti.find(z=>z.gemello===ui.sel).k;keep(`[data-m="${b.dataset.m}"]`);});
+  $$('[data-st]').forEach(b=>b.onclick=()=>{const f=b.dataset.st;ui.draft[f]=(+ui.draft[f]||0)+(+b.dataset.d);keep(`[data-st="${f}"][data-d="${b.dataset.d}"]`);});
+  const bindAp=()=>{const ap=$('#apply');if(ap)ap.onclick=()=>{if(R.quota(S,ui.sel,ui.eq,draftSpec(ui.draft))){ui.eq=null;ui.draft=null;ui.toast='';}render();const e=app.querySelector(`.pz[data-pk="${ui.sel}"]`);if(e)e.focus();};};
+  const upd=()=>{const pv=$('#prev');if(pv){pv.innerHTML=prevHtml(ui.eq);bindAp();}};
+  ['v','k'].forEach(f=>{const i=$('#in-'+f);if(i)i.oninput=()=>{const n=Math.round(+i.value);if(i.value!==''&&isFinite(n)){ui.draft[f]=n;upd();}};});
+  const rf=$('#ref');if(rf)rf.onchange=()=>{ui.draft.r=rf.value;upd();};
+  bindAp();
+  const ly=$('#lay');if(ly)ly.onclick=()=>{const P=S.parti[ui.sel];const altro=C().layer.find(l=>l.k!==P.layer).k;if(!R.cambiaLayer(S,ui.sel,altro))toast(pocoTempo());keep('#lay');};
+  const dl=$('#del');if(dl)dl.onclick=()=>{R.elimina(S,ui.sel);ui.sel=null;ui.eq=null;render();};
+  $$('[data-q]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;const t=R.chiedi(S,b.dataset.q);if(t)ui.ask={k:b.dataset.q,t};keep(`[data-q="${b.dataset.q}"]`);});
+  $$('[data-pp]').forEach(b=>b.onclick=()=>{const k=b.dataset.pp;ui.parDraft[k]=(ui.parDraft[k]??S.tab[k])+(+b.dataset.d);keep(`[data-pp="${k}"][data-d="${b.dataset.d}"]`);});
+  $$('[data-pi]').forEach(i=>i.oninput=()=>{const k=i.dataset.pi,n=Math.round(+i.value);if(i.value!==''&&isFinite(n)){ui.parDraft[k]=n;const b=app.querySelector(`[data-pa="${k}"]`);if(b)b.disabled=!(n!==S.tab[k]&&S.tempo>=CFG.costo.parametro);}});
+  $$('[data-pa]').forEach(b=>b.onclick=()=>{const k=b.dataset.pa;if(R.scriviPar(S,k,ui.parDraft[k]))delete ui.parDraft[k];render();const e=app.querySelector(`[data-pi="${k}"]`);if(e)e.focus();});
+  // il disegno: tocco per selezionare, trascinamento con lo snap
+  const cad=$('#cad');
+  cad.querySelectorAll('.ph').forEach(el=>{
+    el.addEventListener('pointerdown',ev=>{const k=el.dataset.pk;ev.preventDefault();
+      if(ui.sel!==k){ui.sel=k;ui.eq=null;ui.draft=null;ui.toast='';render();return;}
+      const p=R.parte(S,k);if(p.base)return;
+      const s=S.parti[k].q.x;
+      if(s.m!=='num'){ui.toast='Questo pezzo è '+(s.m==='ref'?'collegato':'vincolato')+': per spostarlo trascinando, prima rendi la sua posizione un numero.';render();return;}
+      const toX=e=>{const svg=cad.querySelector('svg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse()).x;};
+      ui.drag={k,x0:toX(ev),v0:s.v,v:s.v};
+      const mv=e=>{const dx=toX(e)-ui.drag.x0;const nv=Math.round((ui.drag.v0+dx)/CFG.snap)*CFG.snap;if(nv!==ui.drag.v){ui.drag.v=nv;const T=R.clone(S);T.parti[k].q.x={m:'num',v:nv};cad.innerHTML=cadSvg({V:R.valori(T)});}};
+      const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);const d=ui.drag;ui.drag=null;
+        if(d.v!==d.v0){if(!R.quota(S,k,'x',{m:'num',v:d.v}))ui.toast=`Non basta il tempo per spostarlo: ne restano ${min(S.tempo)}. Consegna il file con quello che hai.`;}render();};
+      addEventListener('pointermove',mv);addEventListener('pointerup',up);
+    });
+  });
+}
+
+/* ============================ consegna e collaudo ============================ */
+function renderConsegna(){
+  const Cm=C();
+  app.innerHTML=`<div class="play"><div class="panel"><div class="kick">Consegna ${S.collaudi.length+1} di 3</div><h2 class="t">In che formato esporti il file?</h2>
+   <div>Il file va alla <b>${esc(Cm.macchina.n)}</b>. Scegli il formato: il collaudo controlla anche questo.</div>
+   <div class="fmt" role="group" aria-label="Formato del file">${FORMATI.map(f=>`<button data-f="${f.k}" aria-pressed="${ui.fmt===f.k}"><b>${f.n}</b><span class="muted">${esc(f.d)}</span></button>`).join('')}</div>
+   ${S.tempo>0?`<div class="hint">Ti restano ${min(S.tempo)}: dopo la consegna non si torna indietro.</div>`:''}
+   <div class="row"><button class="b p" id="ok" ${ui.fmt?'':'disabled'}>Consegna e collauda</button><button class="b" id="back">Torna al disegno</button></div></div>
+   <div class="side"><div class="panel"><div class="kick">Il disegno che consegni</div><div class="cad">${cadSvg({sel:null})}</div></div></div></div>`;
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ui.fmt=b.dataset.f;render();app.querySelector(`[data-f="${ui.fmt}"]`).focus();});
+  app.querySelector('#ok').onclick=()=>{R.consegna(S,ui.fmt);ui.cons=false;ui.sel=null;ui.eq=null;ui.ask=null;ui.toast='';ui.parDraft={};vai();};
+  app.querySelector('#back').onclick=()=>{ui.cons=false;vai();};
+}
+function aiutoBox(){
+  return R.aiuto(S).map(a=>`<div class="aiuto" role="note" aria-label="Aiuto"><div class="kick">Aiuto${a.gradino>1?' · più preciso':''} · ${esc(a.n)}</div><div>${esc(a.t)}</div><div class="muted">Compare perché questo tipo di requisito non è passato in ${a.volte} collaudi di fila. Sparisce quando passa.</div></div>`).join('');
+}
+function checkList(ch){
+  return `<div>${ch.map(c=>{const t=AIUTI[TIPO_ERRORE[c.k]];return `<div class="check"><b class="${c.ok?'si':'no'}" aria-label="${c.ok?'superato':'non superato'}">${c.ok?'✓':'✗'}</b><div><b>${esc(c.n)}</b>${c.ok?'':`<div>${esc(c.perche)}</div>${t?`<div class="prova">${esc(t.prova)}</div>`:''}`}</div></div>`}).join('')}</div>`;
+}
+function renderCollaudo(){
+  const Cm=C(),col=S.collaudi[S.collaudi.length-1],fin=S.collaudi.length>=3;
+  const rossi=[...new Set(col.ch.filter(c=>!c.ok).flatMap(c=>c.parti))];
+  const nok=col.ch.filter(c=>!c.ok).length;
+  app.innerHTML=`<div class="play"><div class="panel"><div class="kick">Collaudo ${col.n+1} di 3</div>
+   <div class="bolla">${avatar(Cm)}<div><h2 style="font-size:28px">${col.ok?'Perfetto: è proprio quello che volevo.':nok===1?'Quasi: c’è una cosa che non va.':'Così non va: ci sono '+nok+' cose che non tornano.'}</h2><div class="muted">${esc(Cm.cliente.n)} · ${col.ch.length-nok} requisiti su ${col.ch.length} · tempo usato ${min(col.usato)}</div></div></div>
+   ${checkList(col.ch)}
+   ${aiutoBox()}
+   ${col.dimenticati.length?`<div class="warn"><b>Requisiti che non sapevi, perché non li hai chiesti:</b><ul class="quad">${col.dimenticati.map(t=>`<li>«${esc(t)}»</li>`).join('')}</ul></div>`:col.n===0?'<div class="fb" style="--c:var(--ok)">Nessuna sorpresa: le domande hanno scoperto tutti i requisiti nascosti.</div>':''}
+   ${col.ondata?`<div class="kick">E adesso…</div><div class="event">${IC[col.ondata.ic]||IC.robusto}<div><b>${esc(col.ondata.t)}.</b> «${esc(col.ondata.msg)}»</div></div>
+     <div class="hint">Hai <b>${min(CFG.tempoOndata)}</b> per adattare il disegno${col.dimenticati.length||!col.ok?' e sistemare quello che non andava':''}. Comincia dai parametri: se le quote sono collegate, si aggiornano da sole.</div>`:''}
+   <div class="row"><button class="b p" id="next">${fin?'Com’è andata':'Adatta il disegno'}</button></div></div>
+   <div class="side"><div class="panel"><div class="kick">Il disegno collaudato ${rossi.length?'· in rosso tratteggiato i pezzi che non vanno':''}</div><div class="cad">${cadSvg({sel:null,rossi,dims:false})}</div></div></div></div>`;
+  const n=app.querySelector('#next');n.onclick=()=>{R.riprendi(S);vai();};n.focus();
+}
+
+/* ============================ fine ============================ */
+function grafico(){
+  const W=520,H0=190,l=150,r=40,rowH=52,c=S.collaudi;
+  const X=v=>l+v*(W-l-r);
+  const bars=c.map((col,i)=>{const y=10+i*rowH,ok=col.ch.filter(x=>x.ok).length,tot=col.ch.length,uso=col.usato,disp=i?CFG.tempoOndata:S.tempo0;
+    return `<text x="${l-8}" y="${y+16}" text-anchor="end" font-size="14" font-weight="800" fill="var(--ink)">${i?'Cambio '+i:'Primo disegno'}</text>
+     <rect x="${l}" y="${y+4}" width="${X(1)-l}" height="16" rx="5" fill="var(--paper)"/><rect x="${l}" y="${y+4}" width="${X(ok/tot)-l}" height="16" rx="5" fill="${col.ok?'var(--ok)':'var(--bad)'}"/>
+     <text x="${X(1)+6}" y="${y+17}" font-size="13" font-weight="800" fill="var(--ink)">${ok}/${tot}</text>
+     <rect x="${l}" y="${y+24}" width="${X(1)-l}" height="10" rx="4" fill="var(--paper)"/><rect x="${l}" y="${y+24}" width="${X(uso/disp)-l}" height="10" rx="4" fill="var(--sun)"/>
+     <text x="${l-8}" y="${y+34}" text-anchor="end" font-size="12" fill="var(--soft)">${uso*CFG.minuti} su ${disp*CFG.minuti} min</text>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H0}" role="img" aria-label="${c.map((col,i)=>(i?'Cambio '+i:'Primo disegno')+': '+col.ch.filter(x=>x.ok).length+' requisiti su '+col.ch.length+', '+col.usato*CFG.minuti+' minuti').join('; ')}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${bars}</svg>
+   <div class="muted">Barra colorata: requisiti superati a ogni collaudo. Barra gialla: tempo usato su quello disponibile.</div>`;
+}
+function decisive(){
+  const Cm=C(),out=[],e=R.esito(S),pr=e.prova;
+  if(S.dimenticati.length){const x=S.dimenticati[0],h=Cm.nascosti.find(z=>z.k===x.k),d=Cm.domande.find(z=>z.k===h.da[0]),n=S.dimenticati.length;
+    out.push({pr:5,col:'var(--bad)',h:n>1?`${n} domande che mancavano`:'Una domanda che mancava',t:`Al primo collaudo il cliente ha detto: «${x.t}» Bastava chiedere: «${d.t}»${n>1?` E non è stata l’unica sorpresa: le domande che fanno misurare o vedere l’oggetto vero scoprono più cose insieme.`:''}`});}
+  const fix={};S.ops.filter(o=>o.f>0&&o.t==='quota'&&o.m==='num').forEach(o=>{const key=o.k+'.'+o.q;fix[key]=(fix[key]||0)+1;});
+  const nfix=Object.keys(fix).length;
+  [1,2].forEach(i=>{const c=S.collaudi[i];if(c&&!c.ok){const usati=S.ops.filter(o=>o.f===i&&(o.t==='quota')).length;
+    out.push({pr:4.5,col:'var(--bad)',h:`Il cambio ${i}: il tempo non è bastato`,t:`Dopo «${S.collaudi[i-1].ondata.t.toLowerCase()}» il disegno aveva ancora ${c.ch.filter(x=>!x.ok).length} requisiti sbagliati. ${usati>=2?'Hai riscritto a mano '+usati+' quote: con le quote collegate ai parametri bastava cambiare il parametro.':'Prima i parametri: le quote collegate si aggiornano da sole.'}`});}});
+  if(!pr.ok&&pr.fisse.length){const f=pr.fisse.slice(0,3).map(x=>`${R.parte(S,x.pk).n.toLowerCase()} · ${R.nomeQ(S,x.pk,x.q).toLowerCase()}`).join(', ');
+    out.push({pr:4,col:'var(--sun)',h:'Quote scritte a mano',t:`Con ${Cm.provaMsg} il disegno non reggerebbe: queste quote sono numeri fissi (${f}). Collegate a un parametro o vincolate, si sarebbero aggiornate da sole.`});}
+  else if(!pr.ok&&pr.rotti.length)out.push({pr:3.5,col:'var(--sun)',h:'La prova del tempo',t:`Con ${Cm.provaMsg} si romperebbe: ${pr.rotti.map(x=>x.n.toLowerCase()).join(', ')}. Controlla i numeri aggiunti ai collegamenti.`});
+  const lastC=S.collaudi[S.collaudi.length-1];
+  if(lastC&&lastC.ch.some(c=>c.k==='file'&&!c.ok))out.push({pr:4.8,col:'var(--bad)',h:'Il formato del file',t:lastC.ch.find(c=>c.k==='file').perche});
+  if(lastC&&lastC.ch.some(c=>c.k==='layer'&&!c.ok))out.push({pr:4.2,col:'var(--bad)',h:'Un pezzo sul layer sbagliato',t:lastC.ch.find(c=>c.k==='layer').perche+' Per la macchina il layer è un ordine.'});
+  const link=S.ops.filter(o=>o.f===0&&o.t==='quota'&&o.m!=='num').length;
+  if(pr.ok)out.push({pr:2,col:'var(--ok)',h:'Un disegno parametrico',t:`Hai collegato o vincolato ${link} quote: con ${Cm.provaMsg} il disegno si aggiorna da solo, senza ritocchi.`});
+  [1,2].forEach(i=>{const c=S.collaudi[i];if(c&&c.ok)out.push({pr:1.5,col:'var(--ok)',h:`Il cambio ${i} assorbito in ${c.usato*CFG.minuti} minuti`,t:`«${S.collaudi[i-1].ondata.t}»: ${c.usato<=2?'è bastato aggiornare i parametri.':'aggiornati i parametri, sistemato il resto in tempo.'}`});});
+  if(!S.dimenticati.length)out.push({pr:1,col:'var(--ok)',h:'Le domande giuste',t:`Con ${S.chieste.length} domande hai scoperto tutti i requisiti nascosti prima di disegnare.`});
+  return out.sort((a,b)=>b.pr-a.pr).slice(0,2);
+}
+function renderFine(){
+  const Cm=C(),e=R.esito(S),st=e.stelle,c=S.collaudi;
+  const ob=[[e.ob[0][0],`<b>Scoprire i requisiti del cliente.</b> ${e.ob[0][0]?'Hai fatto le domande giuste e il primo disegno ha superato il collaudo':'Il primo collaudo non è passato'}: ${c[0].ch.filter(x=>x.ok).length} requisiti su ${c[0].ch.length}${S.dimenticati.length?', con '+S.dimenticati.length+' requisiti nascosti scoperti solo alla consegna':''}.`],
+   [e.ob[1][0],`<b>Adattare il disegno ai cambi di idea.</b> Collaudo ${c[1]&&c[1].ok?'superato':'non superato'} dopo il primo cambio, ${c[2]&&c[2].ok?'superato':'non superato'} dopo il secondo (con ${min(CFG.tempoOndata)} ciascuno).`],
+   [e.ob[2][0],`<b>Disegnare con parametri e vincoli.</b> Con ${Cm.provaMsg}, il disegno ${e.prova.ok?'si aggiorna da solo e resta giusto':'non reggerebbe senza ritocchi'}.`]];
+  app.innerHTML=`<div class="panel"><div class="kick">Fine della commessa</div><h2 style="font-size:34px">${esc(Cm.n)}</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'stella presa':'stella non presa'}">${o[0]?'★':'☆'}</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">I tre collaudi</div>${grafico()}
+     <div class="kick">Il disegno finale</div><div class="cad">${cadSvg({sel:null,dims:true})}</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le due scelte che hanno deciso la commessa</div>
+     ${decisive().map(d=>`<div class="decis" style="--c:${d.col}"><b>${esc(d.h)}</b><div>${esc(d.t)}</div></div>`).join('')}
+     <div><b>Per riflettere.</b> Pensa a un oggetto che hai disegnato a mano, su carta. Se adesso una misura cambiasse, che cosa dovresti cancellare e ridisegnare? Quali misure collegheresti tra loro, in un CAD, perché quel lavoro lo faccia il programma?</div>
+     <div class="row"><button class="b p" id="again">Accetta un’altra commessa</button><a class="b" href="#parole">Le parole del CAD</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>nuovaPartita();
+}
+
+/* ===================== in classe, stampa e glossario ===================== */
+function buildRegole(){
+  document.getElementById('regoleClasse').innerHTML=`
+  <div class="print-only"><h2>La commessa · regole per la classe</h2><p>MC-DIS-3-02 · Disegno CAD e progettazione digitale</p></div>
+  <h2 class="noprint">In classe: il docente fa il cliente</h2>
+  <p>Ogni squadra (2-3 studenti) è uno studio di progettazione. Il docente recita il cliente con la <b>scheda segreta</b>: legge il brief, risponde alle domande sempre con le stesse parole, e cambia idea due volte. Si disegna su carta millimetrata (il foglio di progetto) o con il CAD della scuola. Durata: circa 55 minuti più 10 di discussione.</p>
+  <h3>Prima della lezione</h3>
+  <ul><li>Scegliete una commessa (la stessa per tutte le squadre: così il confronto è più ricco). Stampate per ogni squadra il foglio di progetto e la carta millimetrata; tenete per voi la scheda segreta e la scheda di collaudo.</li>
+  <li>Ogni squadra ha <b>3 gettoni domanda</b>. Le domande si leggono dalla lista sul foglio di progetto, o si inventano: se una domanda inventata coincide con una della scheda, rispondete con quella frase; altrimenti «Non saprei».</li></ul>
+  <h3>1 · Il brief e le domande (10 minuti)</h3>
+  <p>Leggete il brief a voce. A turno ogni squadra paga un gettone e fa una domanda: rispondete per tutti, così tutte le squadre sentono tutte le risposte, ma solo chi paga sceglie la domanda.</p>
+  <h3>2 · Il primo disegno (20 minuti)</h3>
+  <p>Le squadre disegnano la vista dall’alto in scala 1:1 (o 1:2 se non ci sta) sulla carta millimetrata e compilano la <b>tabella delle quote</b>: per ogni quota scrivono il numero <b>oppure</b> la formula («larghezza del telefono + 2», «al centro», «specchio del foro sinistro»). È la differenza tra disegnare a occhio e disegnare in modo parametrico. Indicano il layer di ogni pezzo e il formato del file.</p>
+  <h3>3 · Collaudo e cambi di idea (2 × 10 minuti)</h3>
+  <p>Collaudate con la scheda di collaudo: ogni requisito con la sua tolleranza. Poi leggete il primo cambio di idea: le squadre hanno <b>5 minuti veri</b> per correggere il disegno. Si può correggere solo cancellando e riscrivendo sul foglio: chi ha le formule ricalcola, chi ha i numeri ridisegna. Secondo collaudo, secondo cambio, terzo collaudo.</p>
+  <h3>4 · Le stelle e la discussione (10 minuti)</h3>
+  <p>Una stella per: primo collaudo superato; collaudi dopo i due cambi superati; <b>prova del tempo</b>: il docente annuncia un’ultima misura nuova e le squadre devono dire in un minuto le quote nuove, senza ridisegnare: ci riesce solo chi ha le formule.</p>
+  <p><b>Per discutere.</b> Quale domanda ha scoperto di più, e perché misurare l’oggetto vero batte chiedere «com’è»? Quali quote avete collegato, e quali avreste dovuto? Perché la stampante 3D vuole un STL e il laser un disegno a linee? Che cosa fa il CAD che la carta non fa?</p>
+  <p class="muted">Clienti, scuole e oggetti sono inventati; le misure sono esempi realistici. Nel gioco al computer il cliente è simulato con frasi preparate, senza intelligenza artificiale.</p>`;
+}
+function statoStampa(cid){const T=R.nuova(2026);R.scegli(T,cid);return T;}
+function ondataTesto(Cm,T,k){const w={k,...((Cm.ondate[k].dati||(()=>({})))(T,R.rngFrom(5)))};return Cm.ondate[k].msg(w,T);}
+function quotaSol(Cm,T,pk,q,s){
+  if(s.m==='num')return `${s.v} (numero)`;if(s.m==='centro')return 'al centro';if(s.m==='specchio')return 'specchio del '+R.parte(T,s.of).n.toLowerCase();
+  const n=s.r.startsWith('p.')?Cm.par[s.r.slice(2)].n.toLowerCase():R.parte(T,s.r.split('.')[0]).n.toLowerCase()+' · '+R.nomeQ(T,s.r.split('.')[0],s.r.split('.')[1]).toLowerCase();
+  return `${n}${s.k?(s.k>0?' + ':' − ')+Math.abs(s.k):''}`;
+}
+function millimetrata(){
+  const g=[];for(let x=0;x<=180;x+=1)g.push(`<path d="M${x} 0V120" stroke="${x%10?'#cfe0e6':x%50?'#8fb3c0':'#4c7b8a'}" stroke-width="${x%10?0.12:0.3}"/>`);
+  for(let y=0;y<=120;y+=1)g.push(`<path d="M0 ${y}H180" stroke="${y%10?'#cfe0e6':y%50?'#8fb3c0':'#4c7b8a'}" stroke-width="${y%10?0.12:0.3}"/>`);
+  return `<svg class="mm" viewBox="0 0 180 120" style="width:180mm;height:120mm;max-width:100%" aria-label="Carta millimetrata 180 per 120 mm">${g.join('')}</svg>`;
+}
+function buildPrint(){
+  const out=[];
+  COMMESSE.forEach((Cm,ci)=>{
+    const T=statoStampa(Cm.id),sol=Cm.soluzione(T);
+    T.feat=Object.fromEntries(Object.keys(T.feat).map(k=>[k,true]));
+    const keys=Object.keys(Cm.ondate);
+    out.push(`<h2 class="pbreak" style="margin-top:14px">${IC[Cm.ic].replace('<svg ','<svg width="32" height="32" style="vertical-align:-6px;color:#0a7184" ')} ${esc(Cm.n)} · scheda segreta del cliente</h2>
+    <div class="scheda" style="--c:${Cm.cliente.col}"><div class="pc" style="border:0;padding:0"><div class="cod"><span>Al docente · non mostrare</span><span>${esc(Cm.cliente.n)}</span></div></div>
+     <div><b>Il brief, da leggere a voce:</b> «${esc(Cm.brief)}»</div>
+     <div><b>Le misure vere di questa scheda</b> (le squadre all’inizio non le sanno): ${Object.keys(Cm.par).map(k=>`${esc(Cm.par[k].n.toLowerCase())} ${T.vero[k]} mm`).join(' · ')}${Object.keys(T.req).length?' · '+Object.entries(T.req).map(([k,v])=>`${({bordo:'bordo per lato',prof:'profondità della base',m:'bordo ai lati della scritta',fb:'centro dei fori dal bordo',b:'bordo intorno alla fila',parete:'legno tra i fori'})[k]||k} ${v} mm`).join(' · '):''}.</div>
+     <table><tr><th style="width:38%">Domanda</th><th>Risposta (sempre uguale)</th></tr>${Cm.domande.map(d=>`<tr><td><b>${esc(d.t)}</b></td><td>${esc(d.r(T))}</td></tr>`).join('')}</table>
+     <div><b>Se una squadra non ha chiesto</b>, al primo collaudo dite: ${Cm.nascosti.filter(h=>h.attivo(T)).map(h=>`«${esc(h.dimentica(T))}»`).join(' ')}</div>
+     <div><b>I cambi di idea</b> (scegliete un cambio grande dopo il primo collaudo e uno piccolo dopo il secondo):</div>
+     <table>${keys.map((k,i)=>`<tr><td style="width:24%"><b>${i<2?'Grande':'Piccolo'} · ${esc(Cm.ondate[k].t)}</b></td><td>«${esc(ondataTesto(Cm,T,k))}»</td></tr>`).join('')}</table></div>
+    <div class="scheda" style="--c:#0a7184"><h3>Scheda di collaudo · ${esc(Cm.n)}</h3>
+     <div>Ogni requisito passa solo se è dentro la tolleranza. Gioco di fori e fessure: ${CFG.gioco[0]}-${CFG.gioco[1]} mm. Macchina: ${esc(Cm.macchina.n)}, file ${Cm.macchina.formati.map(f=>FORMATI.find(x=>x.k===f).n).join(' o ')}.</div>
+     <table><tr><th>Requisito</th><th>Come si controlla</th></tr>${tolleranze(Cm).map(([a,b])=>`<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td></tr>`).join('')}</table>
+     <div><b>Soluzione parametrica di riferimento</b> (una delle possibili):</div>
+     <table>${Cm.parti.map(p=>`<tr><td><b>${esc(p.n)}</b> · layer ${esc(Cm.layer.find(l=>l.k===p.layer).n)}</td><td>${p.q.map(q=>`${esc(R.nomeQ(T,p.k,q).toLowerCase())} = ${esc(quotaSol(Cm,T,p.k,q,sol[p.k][q]))}`).join(' · ')}</td></tr>`).join('')}</table>
+     <div><b>Prova del tempo:</b> annunciate ${esc(Cm.provaMsg)}. Chi ha le formule ricalcola in un minuto.</div></div>
+    <h2 class="pbreak" style="margin-top:14px">${esc(Cm.n)} · foglio di progetto (una copia per squadra)</h2>
+    <div class="scheda" style="--c:#0a7184"><div class="row" style="gap:10px;align-items:start"><div style="width:64px;flex:none">${avatar(Cm,false)}</div><div><b>${esc(Cm.cliente.n)}</b>, ${esc(Cm.cliente.chi)}: «${esc(Cm.brief)}»</div></div>
+     <div><b>Domande possibili</b> (3 gettoni): ${Cm.domande.map(d=>esc(d.t)).join(' · ')}</div>
+     <div><b>Macchina:</b> ${esc(Cm.macchina.nota)}</div>
+     <table><tr><th>Pezzo</th><th>Layer</th><th>Quote: numero oppure formula</th></tr>${Cm.parti.map(p=>`<tr><td>${esc(p.n)}${p.feat?' (se serve)':''}</td><td>☐ ${Cm.layer.map(l=>l.n).join(' ☐ ')}</td><td>${p.q.map(q=>`${esc(R.nomeQ(T,p.k,q).toLowerCase())} = ____________`).join('<br>')}</td></tr>`).join('')}</table>
+     <div>Formato del file: ☐ STL ☐ DXF ☐ SVG ☐ PDF ☐ PNG · Gettoni usati ☐☐☐ · Collaudi ☐ ☐ ☐ · Prova del tempo ☐</div></div>
+    <div class="scheda" style="--c:#4c7b8a;break-inside:avoid"><b>Carta millimetrata · vista dall’alto, scala 1:1 (quadretti da 1 mm, righe forti ogni 10 mm)</b>${millimetrata()}</div>`);
+  });
+  out.push(`<h2 class="pbreak" style="margin-top:14px">Carte formato (una serie per squadra)</h2><div class="pcards">${FORMATI.map(f=>`<div class="pc"><div class="cod"><span>Formato del file</span><span></span></div><h3>${f.n}</h3><div>${esc(f.d)}</div></div>`).join('')}</div>`);
+  document.getElementById('printcards').innerHTML=out.join('');
+}
+function tolleranze(Cm){
+  if(Cm.id==='telefono')return [['Il telefono entra nella fessura','lunghezza della fessura = larghezza del telefono + 1…3 mm'],['Il telefono sta dritto','larghezza della fessura = spessore del telefono + 1…3 mm'],['Bordo per lato, fessura al centro','bordo a sinistra e a destra = bordo richiesto ± 2 mm, differenza tra i due al massimo 1 mm'],['Base profonda','profondità tra quella richiesta e 5 mm in più'],['Foro per il cavo (se serve)','Ø = spina + 1…3 mm, centro allineato al centro della fessura (± 1 mm)'],['Foro per la penna (se serve)','Ø 12-13 mm, bordo del foro a 9-11 mm dal lato destro'],['Layer','base sul Pieno; fessura e fori sul Vuoto'],['File','STL']];
+  if(Cm.id==='targhetta')return [['La scritta ci sta','riquadro = scritta + 0…2 mm, in larghezza e in altezza'],['Bordo ai lati','bordo richiesto ± 2 mm a destra e a sinistra, differenza al massimo 1 mm'],['Bordo sopra e sotto','altezza della lastra = altezza del riquadro + 28…32 mm'],['Fori per le viti','Ø = vite + 0,5…2 mm, tutti e due'],['Posizione dei fori','centro a ± 1 mm dalla distanza richiesta, da tutti e due i bordi'],['Layer','scritta su Incisione; lastra e fori su Taglio'],['File','DXF o SVG']];
+  return [['Un foro per pennarello','numero di fori = numero di pennarelli'],['Il pennarello entra','Ø dei fori = Ø del pennarello + 1…3 mm'],['Legno tra i fori','passo − diametro tra il minimo richiesto e 4 mm in più'],['Bordo intorno alla fila','bordo richiesto ± 2 mm a destra e a sinistra (differenza al massimo 1 mm); sopra e sotto in tutto 2 × bordo ± 2 mm (+ 15 mm se c’è la scritta)'],['Scritta (se serve)','60 × 10 mm (± 1), al centro'],['Layer','fori e piano su Taglio, scritta su Incisione'],['File','DXF o SVG']];
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+let rz,lastW=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth!==lastW&&started&&S.c&&!ui.drag&&S.fase==='progetto'&&!app.contains(document.activeElement&&document.activeElement.tagName==='INPUT'?document.activeElement:null)){lastW=innerWidth;render();}},250);});
+buildRegole();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CAD={S:()=>S,setS:x=>{S=x},R,CFG,render,start:seed=>nuovaPartita(seed),ui:()=>ui};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · La casa che impara (MC-INF-3-01) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La casa che impara</title>
+<meta name="claude:search" content="Gioco didattico sull'Internet delle Cose per la classe terza della scuola media (MC-INF-3-01). In nove mesi si rende intelligente una casa stanza per stanza: sensori, attuatori, Wi-Fi o rete a basso consumo con l'hub, elaborazione nel cloud o in casa. Ogni catena completa sensore, trasmissione, elaborazione, azione fa risparmiare e il risparmio si reinveste; password di fabbrica, attacchi e dati nel cloud mettono alla prova sicurezza e privacy. Versione da soli e carte da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f1f8,#11121c);--ink:light-dark(#1d1f33,#ecebf7);--soft:light-dark(#585b74,#aeb0c8);
+--band:light-dark(#262b57,#151838);--bandink:#fff;--card:light-dark(#fff,#1b1d2c);--line:light-dark(#d8d8e8,#34374f);
+--acc:light-dark(#4b46c8,#a4a6ff);--accink:light-dark(#fff,#16173a);--warm:#ff9f43;
+--ok:light-dark(#1d7a4c,#62d39a);--bad:light-dark(#b8322a,#ff8378);--late:light-dark(#8f6200,#ffcf5c);--room:light-dark(#fbf7ee,#232536);
+--grid:light-dark(#9a9cb2,#6d7088)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 92% -40%,rgba(164,166,255,.16) 0 120px,transparent 121px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--warm)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+button.s{min-height:40px;padding:4px 12px;font-size:14px}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr);gap:16px;align-items:start}
+@media(max-width:960px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.turni{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.turni div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft);line-height:1.2}
+.turni div.fatto{background:color-mix(in srgb,var(--acc) 20%,var(--card));color:var(--ink)}
+.turni div.preso{background:color-mix(in srgb,var(--bad) 26%,var(--card));color:var(--ink)}
+.turni div.cur{background:var(--acc);color:var(--accink)}
+.evento{border:2px solid var(--warm);border-radius:16px;padding:10px 14px;background:color-mix(in srgb,var(--warm) 12%,var(--card));display:grid;gap:4px}
+.evento b{font-family:"Baloo 2";font-size:20px}
+.evento.allarme{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.hint{border-left:5px solid var(--warm);padding:8px 12px;background:color-mix(in srgb,var(--warm) 14%,var(--card));border-radius:0 12px 12px 0}
+.casa svg{width:100%;height:auto;display:block;border-radius:16px}
+.casa .st{cursor:pointer}
+.stanze{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.stz{all:unset;box-sizing:border-box;cursor:pointer;padding:6px 10px;border-radius:12px;border:2px solid var(--line);font-size:14px;line-height:1.25;min-height:44px;display:grid;gap:1px}
+.stz:hover{border-color:var(--acc)}
+.stz:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stz[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.stz b{font-size:15px}.stz small{color:var(--soft);font-weight:700;font-size:12.5px}
+.regs{display:grid;gap:8px}
+.reg{border:2px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.reg.on{border-color:color-mix(in srgb,var(--ok) 60%,var(--line));background:color-mix(in srgb,var(--ok) 6%,var(--card))}
+.reg h3{font-size:18px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.reg h3 small{font-family:"Nunito Sans";font-size:13px;font-weight:800;color:var(--soft)}
+.se{font-size:14px}
+.catena{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+@media(max-width:520px){.catena{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.an{border-radius:10px;padding:4px 7px;font-size:12.5px;line-height:1.25;border:2px solid var(--line);background:var(--card)}
+.an b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.an.si{border-color:var(--ok)}.an.si b{color:var(--ok)}
+.an.no{border-style:dashed;color:var(--soft)}.an.no b{color:var(--bad)}
+.disps{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.dc{border:2px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;align-items:start}
+.dc svg{width:36px;height:36px}
+.dc h4{margin:0;font-size:15px;line-height:1.2}
+.dc .muted{font-size:13px}
+.dc .row{grid-column:1/-1}
+.dc.ha{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;gap:4px;align-items:center;font-weight:800;font-size:12.5px;border-radius:12px;padding:2px 9px;background:color-mix(in srgb,var(--acc) 12%,var(--card));line-height:1.35}
+.chip.pay{background:color-mix(in srgb,var(--warm) 34%,var(--card))}
+.chip.su{background:color-mix(in srgb,var(--ok) 20%,var(--card))}.chip.giu{background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.chip.att{background:color-mix(in srgb,var(--late) 24%,var(--card))}
+.porte{display:grid;gap:6px}
+.porta{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 8px;font-size:14px}
+.porta svg{width:26px;height:26px}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi div{border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;gap:2px;font-size:13px;font-weight:700;color:var(--soft)}
+.kpi b{font-family:"Baloo 2";font-size:24px;color:var(--ink);line-height:1.05}
+.kpi div.si b{color:var(--ok)}.kpi div.no b{color:var(--bad)}
+.verdict{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:8px}
+table.conti{width:100%;border-collapse:collapse;font-size:15px}
+table.conti td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.conti td.v{text-align:right;font-weight:800;white-space:nowrap}
+table.conti tr.tot td{font-weight:800;border-bottom:0;font-size:16px}
+details.reg2{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card)}
+details.reg2 summary{font-weight:800;cursor:pointer;min-height:32px}
+details.reg2 ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:800}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:-1px;border:1px solid var(--ink)}
+.stars{color:var(--warm);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--warm);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss svg{width:52px;height:52px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cm{border:2px solid var(--c,#4b46c8);border-radius:14px;padding:10px;display:grid;gap:5px;align-content:start;break-inside:avoid;background:#fff;color:#1d1f33;font-size:12.5px;line-height:1.35}
+.cm h3{font-size:17px;display:flex;gap:8px;align-items:center}.cm h3 svg{width:32px;height:32px;flex:none}
+.cm .chip{background:#ebeaf8;font-size:11.5px}.cm .chip.pay{background:#ffe2c4}
+table.pt{width:100%;border-collapse:collapse;font-size:12px;background:#fff;color:#1d1f33}
+table.pt th,table.pt td{border:1px solid #9a9cb2;padding:3px 5px;text-align:left;vertical-align:top}
+table.pt th{background:#ebeaf8}
+table.pt td.n{text-align:right}
+table.pt.vuota td{height:30px}
+table.pt.arb td,table.pt.arb th{padding:1px 5px;font-size:11px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:#fff;color:#1d1f33;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#d8d8e8;background:#fff;color:#1d1f33;break-inside:avoid}
+ .prose{max-width:none}
+ .casa svg{max-width:160mm;margin:auto}
+}
+
+/* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>La casa <span>che impara</span></h1>
+    <div class="sub">MC-INF-3-01 · Internet delle Cose: quando gli oggetti si connettono · nove mesi per rendere intelligente una casa</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole dell’IoT</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose" id="regoleclasse"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>La plancia della casa, le carte dispositivo, le carte regola e le carte evento, la scheda dei conti di una squadra e, per il docente, la tabella di arbitraggio. Si stampano in A4 da questa pagina o dal PDF.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole dell’Internet delle Cose</h2><p>I pezzi della catena dei dati e le parole per parlarne.</p></div>
+  <h2 class="print-only pbreak">Le parole dell’Internet delle Cose</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   La casa che impara · dati e regole del gioco (MC-INF-3-01 Internet delle Cose: quando gli oggetti si connettono).
+   Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
+   Le stesse funzioni (nuovaPartita, compra, annulla, proteggi, catena, calcolaMese, chiudiMese, stelle) le usa bilanciamento.js.
+
+   È un MODELLO A PUNTEGGIO, dichiarato nel gioco. Prezzi, consumi e risparmi sono in «monete» del gioco, non in euro:
+   in una casa vera i dispositivi si ripagano in qualche anno, non in qualche mese. Restano veri i rapporti:
+   - il riscaldamento è la spesa più grande della casa e si concentra da novembre a febbraio;
+   - una valvola termostatica comandata da un sensore fa risparmiare soprattutto nelle stanze vuote per molte ore
+     e dove si aprono spesso le finestre (valori di gioco, ordine di grandezza 10-30 % del calore della stanza);
+   - le luci contano di più d'inverno, quando fa buio presto; gli apparecchi in stand-by consumano tutto l'anno;
+   - un dispositivo a batteria che trasmette in Wi-Fi consuma molto più di uno su una rete radio a basso consumo,
+     che però ha bisogno di un hub (gateway) che la colleghi al resto;
+   - ogni dispositivo raggiungibile da internet con la password di fabbrica è una porta aperta (superficie di attacco);
+     i dispositivi sulla rete a basso consumo parlano solo con l'hub: da internet si raggiunge solo l'hub.
+   Catena dei dati: sensore → trasmissione → elaborazione (nel cloud o in locale, sull'hub) → attuatore. */
+const CFG = {
+  mesi: 9,
+  nomiMesi: ['Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno'],
+  calore: [0.3, 0.75, 1, 1, 0.9, 0.6, 0.3, 0.05, 0],   // quanto si accendono i termosifoni (1 = pieno inverno)
+  buio:   [0.8, 1, 1, 1, 0.9, 0.7, 0.6, 0.5, 0.4],      // quanto si accendono le luci
+  cassaIniziale: 24,             // monete nel salvadanaio della casa
+  paghetta: 2,                   // monete che la famiglia aggiunge ogni mese al salvadanaio
+  interventi: 3,                 // installazioni e messe in sicurezza al mese (le ore di lavoro del fine settimana)
+  variabilita: 0.25,             // ± sul freddo di ogni mese rispetto alla media
+  capCalore: 0.4, capLuce: 0.45, capStandby: 1,         // risparmio massimo per stanza (quota della spesa)
+  consumo: {wifi: 0.1, pila: 0.2, bc: 0.05, hub: 0.3, abbonamento: 0.2},   // monete al mese per dispositivo
+  stelle: {regole: 12, cassa: 97, dati: 6}
+};
+/* dispositivi. ruolo: sensore | attuatore | hub. pila: funziona a batteria. dati: quanto rivela della vita in casa
+   se i suoi dati vanno nel cloud del produttore (1 poco, 3 molto: il sensore di presenza dice quando la casa è vuota). */
+const DISP = {
+  temp:     {n: 'Sensore di temperatura', breve: 'Temperatura', ruolo: 'sensore', prezzo: 3, pila: true, dati: 1, col: '#e0663a',
+             d: 'Misura la temperatura della stanza ogni pochi minuti.'},
+  finestra: {n: 'Sensore di apertura', breve: 'Finestra', ruolo: 'sensore', prezzo: 2, pila: true, dati: 2, col: '#3a8fc0',
+             d: 'Un magnete sull’anta e un contatto sul telaio: capisce se la finestra è aperta o chiusa.'},
+  presenza: {n: 'Sensore di presenza', breve: 'Presenza', ruolo: 'sensore', prezzo: 4, pila: true, dati: 3, col: '#9a4fc0',
+             d: 'Sente il calore del corpo che si muove (infrarosso). Sa quando nella stanza c’è qualcuno e quando la casa è vuota.'},
+  lux:      {n: 'Sensore di luminosità', breve: 'Luminosità', ruolo: 'sensore', prezzo: 3, pila: true, dati: 1, col: '#d6a400',
+             d: 'Misura quanta luce entra dalla finestra.'},
+  consumo:  {n: 'Misuratore di consumi', breve: 'Consumi', ruolo: 'sensore', prezzo: 4, pila: false, dati: 2, col: '#2f9a6a',
+             d: 'Misura quanta corrente usano gli apparecchi della stanza, anche quando sono «spenti» in stand-by.'},
+  valvola:  {n: 'Valvola termostatica', breve: 'Valvola', ruolo: 'attuatore', prezzo: 6, pila: true, dati: 1, col: '#c0392b',
+             d: 'Si avvita sul termosifone e apre o chiude l’acqua calda con un piccolo motore.'},
+  lampada:  {n: 'Lampadina connessa', breve: 'Lampadina', ruolo: 'attuatore', prezzo: 3, pila: false, dati: 1, col: '#c98a00',
+             d: 'Si accende, si spegne e cambia intensità quando riceve un comando.'},
+  presa:    {n: 'Presa connessa', breve: 'Presa', ruolo: 'attuatore', prezzo: 3, pila: false, dati: 1, col: '#1f7a8c',
+             d: 'Toglie la corrente agli apparecchi collegati: TV, decoder, console, computer.'},
+  tapparella: {n: 'Motore per tapparella', breve: 'Tapparella', ruolo: 'attuatore', prezzo: 10, pila: false, dati: 1, col: '#6b5b95',
+             d: 'Alza e abbassa la tapparella da solo.'},
+  hub:      {n: 'Hub (gateway)', breve: 'Hub', ruolo: 'hub', prezzo: 12, pila: false, dati: 0, col: '#24527a',
+             d: 'Il ponte della casa: parla con i dispositivi sulla rete a basso consumo, esegue le regole in casa (elaborazione locale) ed è collegato al router.'}
+};
+const TIPI_STANZA = ['temp', 'finestra', 'presenza', 'lux', 'consumo', 'valvola', 'lampada', 'presa', 'tapparella'];
+/* trasmissioni possibili per un dispositivo di stanza */
+const PROTO = {
+  wifi: {n: 'Wi-Fi', d: 'Va direttamente sul router di casa e manda i dati al cloud del produttore. Non serve l’hub, ma consuma tanto: le pile durano poco.'},
+  bc:   {n: 'Rete a basso consumo', d: 'Onde radio deboli che passano da un dispositivo all’altro fino all’hub. Le pile durano anni. Senza hub non funziona.'}
+};
+/* stanze. calore: spesa di riscaldamento in pieno inverno (monete al mese); luce: spesa per le luci (mese buio);
+   standby: spesa degli apparecchi in stand-by (ogni mese); vuota: parte del tempo in cui la stanza è vuota ma scaldata;
+   finestre: quanto calore esce dalle finestre aperte; sud: entra il sole d'inverno. x,y,w,h: disegno 600 × 360 */
+const STANZE = [
+  {id: 'soggiorno', n: 'Soggiorno', calore: 45, luce: 6, standby: 3, vuota: 0.05, finestre: 0.03, sud: true,
+   nota: 'tante ore con qualcuno, a sud, TV e console in stand-by', x: 20, y: 150, w: 250, h: 190},
+  {id: 'cucina', n: 'Cucina', calore: 27, luce: 4.5, standby: 1.2, vuota: 0.1, finestre: 0.12, sud: false,
+   nota: 'a nord, finestra aperta mentre si cucina', x: 20, y: 20, w: 190, h: 130},
+  {id: 'camera', n: 'Camera dei genitori', calore: 32, luce: 2, standby: 0.5, vuota: 0.25, finestre: 0.08, sud: false,
+   nota: 'a nord, vuota tutto il giorno', x: 380, y: 20, w: 200, h: 140},
+  {id: 'cameretta', n: 'Cameretta', calore: 27, luce: 4.5, standby: 2.2, vuota: 0.15, finestre: 0.04, sud: true,
+   nota: 'a sud, computer e console in stand-by', x: 380, y: 200, w: 200, h: 140},
+  {id: 'bagno', n: 'Bagno', calore: 18, luce: 3, standby: 0.3, vuota: 0.3, finestre: 0.12, sud: false,
+   nota: 'a nord, quasi sempre vuoto, finestra aperta dopo la doccia', x: 210, y: 20, w: 170, h: 130}
+];
+const STANZA = {}; STANZE.forEach(s => STANZA[s.id] = s);
+/* regole: si attivano da sole quando nella stessa stanza ci sono il sensore e l'attuatore e la catena è completa.
+   spesa: calore | luce | standby. q(stanza): quota della spesa della stanza che si risparmia. */
+const REGOLE = [
+  {id: 'termostato', n: 'Termostato di stanza', s: 'temp', a: 'valvola', spesa: 'calore', q: st => 0.15,
+   se: 'la stanza è più calda di 20 °C', allora: 'la valvola chiude il termosifone',
+   d: 'Ogni stanza alla sua temperatura: niente più termosifoni accesi a 23 °C.'},
+  {id: 'assenza', n: 'Scalda solo se c’è qualcuno', s: 'presenza', a: 'valvola', spesa: 'calore', q: st => st.vuota,
+   se: 'nella stanza non c’è nessuno da un’ora', allora: 'la valvola abbassa il termosifone',
+   d: 'Conviene dove la stanza resta vuota per molte ore.'},
+  {id: 'finestra', n: 'Finestra aperta, termosifone chiuso', s: 'finestra', a: 'valvola', spesa: 'calore', q: st => st.finestre,
+   se: 'la finestra è aperta', allora: 'la valvola chiude il termosifone',
+   d: 'Non si scalda l’aria che esce. Conviene dove si apre spesso la finestra.'},
+  {id: 'sole', n: 'Tapparelle col sole', s: 'lux', a: 'tapparella', spesa: 'calore', q: st => st.sud ? 0.12 : 0,
+   se: 'c’è sole d’inverno', allora: 'la tapparella si alza; di sera si abbassa e tiene il caldo',
+   d: 'Il sole d’inverno scalda gratis, ma solo nelle stanze a sud.'},
+  {id: 'luce', n: 'Luce che ti segue', s: 'presenza', a: 'lampada', spesa: 'luce', q: st => 0.35,
+   se: 'entra qualcuno ed è buio', allora: 'la luce si accende; quando esce si spegne',
+   d: 'Nessuna luce dimenticata accesa.'},
+  {id: 'crepuscolo', n: 'Luce solo quando serve', s: 'lux', a: 'lampada', spesa: 'luce', q: st => 0.15,
+   se: 'fuori c’è abbastanza luce', allora: 'la lampadina si abbassa o si spegne',
+   d: 'Si usa la luce del giorno finché basta.'},
+  {id: 'standby', n: 'Stand-by zero', s: 'consumo', a: 'presa', spesa: 'standby', q: st => 1,
+   se: 'gli apparecchi sono in stand-by da 10 minuti', allora: 'la presa toglie la corrente',
+   d: 'Gli apparecchi «spenti» con la lucina rossa consumano tutto l’anno.'},
+  {id: 'esci', n: 'Esci e si spegne tutto', s: 'presenza', a: 'presa', spesa: 'standby', q: st => 0.5,
+   se: 'nella stanza non c’è nessuno da mezz’ora', allora: 'la presa stacca TV e computer',
+   d: 'Meno preciso del misuratore, ma usa un sensore che forse hai già.'}
+];
+const REG = {}; REGOLE.forEach(r => REG[r.id] = r);
+const CAP = {calore: 'capCalore', luce: 'capLuce', standby: 'capStandby'};
+/* eventi annunciati a inizio mese */
+const EVENTI = [
+  {id: 'tranquillo', t: 'Un mese tranquillo', d: 'Nessuna sorpresa annunciata.'},
+  {id: 'bolletta', t: 'La bolletta d’inverno', d: 'Il gas è rincarato: questo mese il riscaldamento costa una volta e mezza. Ogni termosifone chiuso al momento giusto vale di più.',
+   calore: 1.5},
+  {id: 'internet', t: 'Guasto alla rete del quartiere', d: 'Lavori in strada: per due settimane la casa resta senza internet. Il router e la rete di casa funzionano, ma il cloud non si raggiunge.',
+   internet: 0.5},
+  {id: 'attacco', t: 'Attacco alle password di fabbrica', d: 'Un programma automatico prova su internet le password di fabbrica dei dispositivi connessi. Ogni dispositivo raggiungibile da internet e non messo in sicurezza verrà preso: smette di obbedire e i suoi dati finiscono a sconosciuti. Hai questo mese per proteggere quello che puoi.',
+   attacco: true},
+  {id: 'saldi', t: 'Saldi sui sensori', d: 'Questo mese i sensori costano la metà.', sconto: {ruolo: 'sensore', q: 0.5}},
+  {id: 'abbonamento', t: 'Il cloud diventa a pagamento', d: 'Il produttore dei dispositivi Wi-Fi annuncia un abbonamento: da questo mese ogni dispositivo Wi-Fi costa 0,2 monete al mese in più. I dispositivi sull’hub non usano quel cloud.',
+   abbonamento: true},
+  {id: 'pile', t: 'Pile scariche', d: 'Le pile dei dispositivi Wi-Fi sono già finite: questo mese si cambiano, 1 moneta per ogni dispositivo Wi-Fi a pila. Sulla rete a basso consumo durano anni.',
+   pile: 1}
+];
+const EV = {}; EVENTI.forEach(e => EV[e.id] = e);
+
+function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mescola(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pickIn = (r, a) => a[Math.floor(r() * a.length)];
+
+/** Prepara una partita: ottobre è tranquillo e guidato; la bolletta cade in pieno inverno, l'attacco tra febbraio e maggio. */
+function nuovaPartita(seed) {
+  const r = rngFrom(seed), ev = Array(CFG.mesi).fill(null);
+  ev[0] = 'tranquillo';
+  ev[pickIn(r, [2, 3, 4])] = 'bolletta';
+  ev[pickIn(r, [4, 5, 6, 7].filter(i => !ev[i]))] = 'attacco';
+  ev[pickIn(r, [2, 3, 4, 5, 6, 7].filter(i => !ev[i]))] = 'internet';
+  const resto = mescola(['saldi', 'abbonamento', 'pile', 'tranquillo', 'tranquillo'], r);
+  for (let i = 1; i < CFG.mesi; i++) if (!ev[i]) ev[i] = resto.pop();
+  // il tempo vero di ogni mese: più freddo o più mite della media (ottobre nella media)
+  const meteo = Array.from({length: CFG.mesi}, (_, i) => i === 0 ? 1 : Math.round((1 + (r() * 2 - 1) * CFG.variabilita) * 100) / 100);
+  return {seed, mese: 0, cassa: CFG.cassaIniziale, disp: [], usati: 0, prossimo: 1, eventi: ev, meteo,
+          abbonamento: false, violatiMai: 0, log: [], storia: [CFG.cassaIniziale]};
+}
+const evento = S => EV[S.eventi[S.mese]];
+/** Prezzo di un dispositivo questo mese (saldi compresi). */
+function prezzo(S, tipo) {
+  const e = evento(S), d = DISP[tipo];
+  if (e && e.sconto && e.sconto.ruolo === d.ruolo) return Math.ceil(d.prezzo * (1 - e.sconto.q));
+  return d.prezzo;
+}
+const hubDi = (S, disp = S.disp) => disp.find(x => x.tipo === 'hub');
+const dispIn = (S, tipo, stanza, disp = S.disp) => disp.find(x => x.tipo === tipo && x.stanza === stanza);
+/** Raggiungibile da internet: i Wi-Fi e l'hub. Sulla rete a basso consumo si arriva solo passando dall'hub. */
+const esposto = x => x.proto === 'wifi' || x.tipo === 'hub';
+const interventiLiberi = S => CFG.interventi - S.usati;
+/** Si può comprare? '' se sì, altrimenti il motivo. */
+function motivoNo(S, tipo, stanza, proto) {
+  if (tipo === 'hub' ? hubDi(S) : dispIn(S, tipo, stanza)) return tipo === 'hub' ? 'L’hub c’è già.' : 'In questa stanza c’è già.';
+  if (interventiLiberi(S) < 1) return 'Questo mese hai già fatto ' + CFG.interventi + ' interventi.';
+  if (S.cassa < prezzo(S, tipo)) return 'Non bastano le monete.';
+  return '';
+}
+function compra(S, tipo, stanza, proto) {
+  if (motivoNo(S, tipo, stanza, proto)) return null;
+  const p = prezzo(S, tipo), x = {id: S.prossimo++, tipo, stanza: tipo === 'hub' ? null : stanza, proto: tipo === 'hub' ? 'hub' : proto,
+    mese: S.mese, pagato: p, sicuro: false, protettoOra: false, violato: false};
+  S.cassa -= p; S.usati++; S.disp.push(x);
+  return x;
+}
+/** Annulla un acquisto di questo mese: rimborso pieno, interventi restituiti. */
+function annulla(S, id) {
+  const i = S.disp.findIndex(x => x.id === id && x.mese === S.mese);
+  if (i < 0) return false;
+  const x = S.disp[i];
+  S.cassa += x.pagato; S.usati -= 1 + (x.protettoOra ? 1 : 0); S.disp.splice(i, 1);
+  return true;
+}
+/** Metti in sicurezza (password nuova e aggiornamenti automatici) o ripristina un dispositivo violato: 1 intervento. */
+function motivoNoProteggi(S, id) {
+  const x = S.disp.find(d => d.id === id);
+  if (!x) return 'Non c’è.';
+  if (!esposto(x)) return 'Non serve: parla solo con l’hub.';
+  if (x.sicuro && !x.violato) return 'È già in sicurezza.';
+  if (interventiLiberi(S) < 1) return 'Questo mese hai già fatto ' + CFG.interventi + ' interventi.';
+  return '';
+}
+function proteggi(S, id) {
+  if (motivoNoProteggi(S, id)) return false;
+  const x = S.disp.find(d => d.id === id);
+  x.sicuro = true; x.violato = false; S.usati++;
+  if (x.mese === S.mese) x.protettoOra = true;
+  return true;
+}
+/**
+ * La catena dei dati di una regola in una stanza: quattro anelli.
+ * Restituisce {ok, locale, anelli:[{k, ok, t}]}: sensore, trasmissione, elaborazione, azione.
+ */
+function catena(regola, stanza, disp) {
+  const r = typeof regola === 'string' ? REG[regola] : regola;
+  const s = dispIn(null, r.s, stanza, disp), a = dispIn(null, r.a, stanza, disp), hub = hubDi(null, disp);
+  const hubOk = hub && !hub.violato;
+  const an = [];
+  an.push({k: 'sensore', ok: !!s && !s.violato, t: !s ? `manca il ${DISP[r.s].n.toLowerCase()}` : s.violato ? 'il sensore è stato violato e non risponde' : DISP[r.s].breve.toLowerCase() + ' misura'});
+  let tr = true, trT = [];
+  [s, a].forEach(x => {
+    if (!x) return;
+    if (x.proto === 'bc' && !hub) { tr = false; trT.push(`${DISP[x.tipo].breve.toLowerCase()}: la rete a basso consumo ha bisogno dell’hub`); }
+    else if (x.proto === 'bc' && !hubOk) { tr = false; trT.push('l’hub è stato violato'); }
+  });
+  const presenti = [s, a].filter(Boolean);
+  if (!presenti.length) { tr = false; trT.push('nessun dispositivo'); }
+  else if (tr) trT.push(presenti.map(x => x.proto === 'wifi' ? 'Wi-Fi' : 'basso consumo').filter((v, i, q) => q.indexOf(v) === i).join(' e '));
+  an.push({k: 'trasmissione', ok: tr && presenti.length === 2, t: trT.join('; ')});
+  const locale = presenti.length === 2 && presenti.every(x => x.proto === 'bc') && hubOk;
+  an.push({k: 'elaborazione', ok: tr && presenti.length === 2, t: presenti.length < 2 ? 'nessuna regola: serve una coppia sensore-attuatore' : locale ? 'in casa, sull’hub' : 'nel cloud del produttore (serve internet)'});
+  an.push({k: 'azione', ok: !!a && !a.violato, t: !a ? `manca: ${DISP[r.a].n.toLowerCase()}` : a.violato ? 'l’attuatore è stato violato' : r.allora});
+  return {ok: an.every(x => x.ok), locale, anelli: an};
+}
+/**
+ * Un mese con i dispositivi dati. fattori: {calore, buio, standby} (per la previsione sui mesi che restano si possono
+ * passare le somme). ev: evento del mese. Restituisce le regole attive con il risparmio, i costi e i dati che escono.
+ */
+function calcolaMese(disp, fattori, ev, abbonamento) {
+  const regole = [];
+  const net = ev && ev.internet || 1;
+  STANZE.forEach(st => {
+    const perSpesa = {calore: [], luce: [], standby: []};
+    REGOLE.forEach(r => {
+      const c = catena(r, st.id, disp);
+      if (!dispIn(null, r.s, st.id, disp) && !dispIn(null, r.a, st.id, disp)) return;
+      const q = c.ok ? r.q(st) * (c.locale ? 1 : net) : 0;
+      const x = {r: r.id, stanza: st.id, ok: c.ok, locale: c.locale, q, risp: 0, catena: c};
+      regole.push(x); if (c.ok) perSpesa[r.spesa].push(x);
+    });
+    ['calore', 'luce', 'standby'].forEach(sp => {
+      const L = perSpesa[sp]; if (!L.length) return;
+      const tot = L.reduce((t, x) => t + x.q, 0), cap = CFG[CAP[sp]], k = tot > cap ? cap / tot : 1;
+      const base = sp === 'calore' ? st.calore * fattori.calore * (ev && ev.calore || 1) : sp === 'luce' ? st.luce * fattori.buio : st.standby * fattori.standby;
+      L.forEach(x => x.risp = x.q * k * base);
+    });
+  });
+  const C = CFG.consumo;
+  let funz = 0, pile = 0, abb = 0, dati = 0;
+  disp.forEach(x => {
+    if (x.tipo === 'hub') funz += C.hub;
+    else if (x.proto === 'wifi') { funz += C.wifi + (DISP[x.tipo].pila ? C.pila : 0); if (abbonamento) abb += C.abbonamento; dati += DISP[x.tipo].dati; if (ev && ev.pile && DISP[x.tipo].pila) pile += ev.pile; }
+    else funz += C.bc;
+  });
+  const n = fattori.standby;   // i costi di funzionamento valgono per ogni mese
+  const risparmio = regole.reduce((t, x) => t + x.risp, 0);
+  const perSpesa = {calore: 0, luce: 0, standby: 0};
+  regole.forEach(x => perSpesa[REG[x.r].spesa] += x.risp);
+  const costi = funz * n + abb * n + pile;
+  return {regole, attive: regole.filter(x => x.ok), risparmio, perSpesa, funz: funz * n, abb: abb * n, pile, costi,
+          netto: risparmio - costi, dati,
+          stanzeAttive: STANZE.filter(st => regole.some(x => x.ok && x.stanza === st.id)).length};
+}
+const fattoriMese = m => ({calore: CFG.calore[m], buio: CFG.buio[m], standby: 1});
+/** Fattori sommati dal mese m alla fine (per dire quanto renderà un dispositivo nei mesi che restano). */
+function fattoriResto(m) {
+  const f = {calore: 0, buio: 0, standby: 0};
+  for (let i = m; i < CFG.mesi; i++) { f.calore += CFG.calore[i]; f.buio += CFG.buio[i]; f.standby++; }
+  return f;
+}
+/** Previsione per il mese in corso (evento annunciato compreso; l'attacco non è ancora avvenuto). */
+const previsione = (S, disp = S.disp) => calcolaMese(disp, fattoriMese(S.mese), evento(S), S.abbonamento || !!evento(S).abbonamento);
+/** Chi verrebbe preso dall'attacco: esposti e non in sicurezza. */
+const vulnerabili = S => S.disp.filter(x => esposto(x) && !x.sicuro && !x.violato);
+/** Fa passare il mese: eventuale attacco, risparmi e costi in cassa, registro. */
+function chiudiMese(S) {
+  const ev = evento(S), presi = [];
+  if (ev.abbonamento) S.abbonamento = true;
+  if (ev.attacco) vulnerabili(S).forEach(x => { x.violato = true; presi.push(x.id); S.violatiMai++; });
+  const f = fattoriMese(S.mese); f.calore *= S.meteo[S.mese];
+  const r = calcolaMese(S.disp, f, ev, S.abbonamento);
+  S.cassa = Math.round((S.cassa + r.netto + CFG.paghetta) * 100) / 100;
+  const L = {mese: S.mese, ev: ev.id, meteo: S.meteo[S.mese], nuovi: S.disp.filter(x => x.mese === S.mese).map(x => x.id), presi, r, cassa: S.cassa,
+             violati: S.disp.filter(x => x.violato).map(x => x.id)};
+  S.log.push(L); S.storia.push(S.cassa);
+  S.disp.forEach(x => x.protettoOra = false);
+  S.mese++; S.usati = 0;
+  return L;
+}
+/** Tre obiettivi di fine partita, ognuno una capacità. */
+function stelle(S) {
+  const ult = S.log[S.log.length - 1], r = ult ? ult.r : null;
+  const nReg = r ? r.attive.length : 0, stanze = r ? r.stanzeAttive : 0, dati = r ? r.dati : 0;
+  const ob = [
+    {k: 'catene', ok: nReg >= CFG.stelle.regole && stanze === STANZE.length, v: nReg, stanze},
+    {k: 'cassa', ok: S.cassa >= CFG.stelle.cassa, v: S.cassa},
+    {k: 'sicura', ok: S.violatiMai === 0 && dati <= CFG.stelle.dati, v: dati, violati: S.violatiMai}
+  ];
+  return {ob, n: ob.filter(o => o.ok).length};
+}
+/* Aiuto che si ritira (solo da soli): quando lo stesso problema torna per 2 mesi di fila compare un riquadro «Aiuto»
+   sul concetto; dal terzo mese diventa più esplicito. Nel mese in cui il problema non c'è più il suo contatore si azzera
+   e il riquadro sparisce. Non cambia il modello né il bilanciamento. */
+const AIUTI = {
+  fermo: ['Ancora nessuna regola funziona. Una regola ha bisogno di una catena intera: chi misura, chi trasmette, chi decide, chi agisce.',
+          'Scegli una stanza e compra una coppia: un sensore (per esempio di temperatura) e un attuatore (la valvola termostatica). Con il Wi-Fi funzionano subito; con la rete a basso consumo serve anche l’hub.'],
+  orfani: ['Alcuni dispositivi non fanno parte di nessuna regola: misurano o aspettano ordini, ma la catena si interrompe. Guarda gli anelli grigi nelle regole della stanza.',
+           'Un sensore da solo raccoglie dati e basta; un attuatore da solo non riceve comandi. Completa la coppia nella stessa stanza, oppure compra l’hub se hai scelto la rete a basso consumo.'],
+  esposti: ['Diversi dispositivi sono raggiungibili da internet con la password di fabbrica. Ognuno è una porta aperta.',
+            'Ogni dispositivo Wi-Fi è raggiungibile da internet e va messo in sicurezza uno per uno (password nuova e aggiornamenti). Sulla rete a basso consumo si protegge solo l’hub: meno porte da chiudere.'],
+  privacy: ['Tanti dati della casa escono verso il cloud del produttore. Chi li legge sa quando siete in casa?',
+            'I dispositivi Wi-Fi mandano tutto al cloud. Con l’hub l’elaborazione avviene in casa e i dati restano lì: vale soprattutto per il sensore di presenza, che rivela quando la casa è vuota.'],
+  tardi: ['L’inverno passa e i termosifoni non sono ancora comandati. Il riscaldamento è la spesa più grande della casa.',
+          'Il risparmio sul calore si fa da novembre a febbraio: dopo vale poco. Una valvola termostatica con il suo sensore nella stanza più grande, o in quella che resta vuota più a lungo, rende prima di tutto il resto.']
+};
+const AIUTO_SOGLIA = 2; // mesi di fila con lo stesso problema prima che compaia l'aiuto
+/** I problemi di un mese chiuso (voce di S.log) con i dispositivi di quel momento, per l'aiuto. */
+function problemiMese(L, disp) {
+  const r = L.r, out = [];
+  if (!r.attive.length) out.push('fermo');
+  const usati = new Set();
+  r.attive.forEach(x => { const R = REG[x.r]; [R.s, R.a].forEach(t => usati.add(t + '@' + x.stanza)); });
+  const orfani = disp.filter(x => x.tipo !== 'hub' && !usati.has(x.tipo + '@' + x.stanza));
+  if (r.attive.length && orfani.length >= 2 || !r.attive.length && orfani.length >= 1) out.push('orfani');
+  if (disp.filter(x => esposto(x) && !x.sicuro).length >= 3) out.push('esposti');
+  if (r.dati > CFG.stelle.dati) out.push('privacy');
+  if (L.mese >= 1 && L.mese <= 4 && r.perSpesa.calore < 3) out.push('tardi');
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = {CFG, DISP, TIPI_STANZA, PROTO, STANZE, STANZA, REGOLE, REG, EVENTI, EV, rngFrom, mescola,
+  nuovaPartita, evento, prezzo, hubDi, dispIn, esposto, interventiLiberi, motivoNo, compra, annulla, motivoNoProteggi, proteggi, catena,
+  calcolaMese, fattoriMese, fattoriResto, previsione, vulnerabili, chiudiMese, stelle, AIUTI, AIUTO_SOGLIA, problemiMese};
+
+</script>
+<script>
+{
+const SAVE='casa-che-impara-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/** Numero all'italiana con al massimo d decimali. */
+const num=(x,d=0)=>{const r=Math.round(x*10**d)/10**d;return (Object.is(r,-0)?0:r).toLocaleString('it-IT',{maximumFractionDigits:d});};
+const mon=x=>num(x,Math.abs(x)<10?1:0)+(Math.abs(Math.round(x*10)/10)===1?' moneta':' monete');
+const MESE=m=>CFG.nomiMesi[m];
+/** Schermo stretto (telefono): la piantina usa scritte più grandi. */
+const stretto=()=>innerWidth<600;
+
+/* ===================== pittogrammi ===================== */
+const P=(b,c='currentColor')=>`<svg viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const ICB={
+ temp:'<path d="M20 29V10a4 4 0 0 1 8 0v19"/><circle cx="24" cy="35" r="7"/><path d="M24 30V17"/>',
+ finestra:'<rect x="10" y="7" width="28" height="34" rx="2"/><path d="M24 7v34M10 24h28"/>',
+ presenza:'<circle cx="24" cy="10" r="5"/><path d="M24 16v14M15 22h18M24 30l-7 11M24 30l7 11"/>',
+ lux:'<circle cx="24" cy="24" r="7"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M11 37l4-4"/>',
+ consumo:'<circle cx="24" cy="24" r="17"/><path d="M27 11l-9 15h8l-4 12"/>',
+ valvola:'<path d="M10 16v22M18 16v22M26 16v22M34 16v22M7 16h30M7 38h30"/><path d="M38 12h4v8h-4z"/>',
+ lampada:'<path d="M16 28a11 11 0 1 1 16 0c-2 2-3 4-3 6H19c0-2-1-4-3-6z"/><path d="M19 39h10M21 44h6"/>',
+ presa:'<rect x="7" y="7" width="34" height="34" rx="9"/><circle cx="18" cy="24" r="3"/><circle cx="30" cy="24" r="3"/>',
+ tapparella:'<rect x="8" y="6" width="32" height="36"/><path d="M8 12h32M8 18h32M8 24h32"/><path d="M24 24v12"/>',
+ hub:'<rect x="6" y="24" width="36" height="16" rx="4"/><path d="M15 24l-4-12M33 24l4-12"/><circle cx="15" cy="32" r="2"/><path d="M23 32h12"/>',
+ router:'<rect x="6" y="26" width="36" height="14" rx="4"/><path d="M14 18a14 14 0 0 1 20 0M18 22a8 8 0 0 1 12 0"/><circle cx="14" cy="33" r="1.5"/><circle cx="20" cy="33" r="1.5"/>',
+ cloud:'<path d="M14 36h22a8 8 0 0 0 0-16 12 12 0 0 0-23-2A9 9 0 0 0 14 36z"/>',
+ lucchetto:'<rect x="10" y="21" width="28" height="21" rx="4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><path d="M24 29v6"/>',
+ aperto:'<rect x="10" y="21" width="28" height="21" rx="4"/><path d="M16 21v-6a8 8 0 0 1 15-4"/><path d="M24 29v6"/>',
+ rotto:'<rect x="10" y="21" width="28" height="21" rx="4"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><path d="M18 26l12 12M30 26L18 38"/>'
+};
+const IC=(k,c)=>P(ICB[k],c);
+
+/* ===================== stato ===================== */
+let S=null;              // stato della partita (vedi nuovaPartita in dati.js)
+let U={fase:'intro'};    // interfaccia: fase, stanza scelta
+let started=false;
+const app=document.getElementById('app');
+function salva(){try{if(!started||U.fase==='intro')return;if(U.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify({S,U}));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.S&&d.U&&d.U.fase!=='fine'&&d.U.fase!=='intro'?d:null;}catch(e){return null;}}
+function nuova(seed){S=nuovaPartita(seed??((Date.now()%1e9)|0));U={fase:'mese',stanza:'soggiorno'};started=true;}
+const ultimo=()=>S.log[S.log.length-1];
+const nomeDisp=x=>x.tipo==='hub'?'Hub':`${DISP[x.tipo].breve} · ${STANZA[x.stanza].n}`;
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||U.fase==='intro'){el.innerHTML='';return}
+  const L=ultimo(),reg=U.fase==='mese'?previsione(S).attive.length:L?L.r.attive.length:0;
+  el.innerHTML=`<div>Mese<b>${Math.min(S.mese+(U.fase==='esito'||U.fase==='fine'?0:1),CFG.mesi)} / ${CFG.mesi}</b></div><div>Monete<b>${num(S.cassa,1)}</b></div><div>Regole attive<b>${reg}</b></div>${U.fase==='mese'?`<div>Interventi liberi<b>${interventiLiberi(S)} / ${CFG.interventi}</b></div>`:''}`;
+}
+function turni(){
+  return `<div class="turni" aria-label="Mesi: ${S.log.length} passati su ${CFG.mesi}">${CFG.nomiMesi.map((n,i)=>{const L=S.log[i];const cl=L?(L.presi.length?'preso':'fatto'):i===S.mese?'cur':'';
+    return `<div class="${cl}"${!L&&i===S.mese?' aria-current="step"':''}>${n.slice(0,3)}${L?`<br><span aria-hidden="true">${L.presi.length?'✗':L.r.attive.length}</span><span class="sr">: ${L.r.attive.length} regole attive${L.presi.length?', attacco subito':''}</span>`:''}</div>`}).join('')}</div>`;
+}
+function regoleBox(open){
+  const C=CFG.consumo;
+  return `<details class="reg2"${open?' open':''}><summary>Regole e numeri del modello</summary><ul>
+  <li><b>La catena dei dati</b>: un <b>sensore</b> misura, la misura viaggia (<b>trasmissione</b>), qualcuno decide (<b>elaborazione</b>: nel cloud del produttore o in casa, sull’hub), un <b>attuatore</b> agisce. Una regola funziona solo se sensore e attuatore sono nella stessa stanza e tutti e quattro gli anelli ci sono.</li>
+  <li><b>Wi-Fi</b>: il dispositivo va sul router e manda i dati al cloud del produttore. Funziona subito, ma consuma ${num(C.wifi,1)} monete al mese (${num(C.wifi+C.pila,1)} se va a pile), si ferma se manca internet ed è raggiungibile da internet.</li>
+  <li><b>Rete a basso consumo</b>: consuma ${num(C.bc,2)} monete al mese, ma ha bisogno dell’<b>hub</b> (${DISP.hub.prezzo} monete, ${num(C.hub,1)} al mese). Se sensore e attuatore sono tutti e due sull’hub, la regola gira in casa: funziona anche senza internet e i dati non escono.</li>
+  <li><b>Interventi</b>: ogni mese ${CFG.interventi}. Installare un dispositivo è un intervento; mettere in sicurezza (password nuova e aggiornamenti automatici) o ripristinare un dispositivo raggiungibile da internet è un intervento.</li>
+  <li><b>Dati che escono</b>: ogni dispositivo Wi-Fi manda al cloud ciò che misura o fa: 1 punto, 2 per finestre e consumi, 3 per il sensore di presenza (dice quando la casa è vuota).</li>
+  <li>Il risparmio di ogni mese va nel salvadanaio, con ${CFG.paghetta} monete che aggiunge la famiglia: si reinveste. Il calore conta da novembre a febbraio, le luci quando fa buio presto, lo stand-by tutto l’anno.</li>
+  <li>È un modello a punteggio: casa e prezzi sono inventati e le monete non sono euro. In una casa vera questi dispositivi si ripagano in qualche anno.</li></ul></details>`;
+}
+
+/* ===================== piantina della casa ===================== */
+const HUB_XY=[325,215],ROUTER_XY=[325,305],CLOUD_XY=[520,382];
+/** Posizione del dispositivo di tipo t nella stanza st (griglia 3 × 3, sempre lo stesso posto per lo stesso tipo). */
+function slot(st,t){const i=TIPI_STANZA.indexOf(t),c=i%3,r=Math.floor(i/3);return [st.x+28+c*36,st.y+58+r*30];}
+function piantina(sel,stampa){
+  const big=stretto()&&!stampa,fs=big?24:17;
+  const disp=S&&!stampa?S.disp:[];
+  const prev=S&&!stampa&&U.fase==='mese'?previsione(S):S&&!stampa&&ultimo()?ultimo().r:null;
+  let linee='',punti='';
+  disp.forEach(x=>{if(x.tipo==='hub')return;const st=STANZA[x.stanza],[px,py]=slot(st,x.tipo),[tx,ty]=x.proto==='wifi'?ROUTER_XY:HUB_XY;
+    linee+=`<line x1="${px}" y1="${py}" x2="${tx}" y2="${ty}" stroke="${x.proto==='wifi'?'var(--warm)':'var(--acc)'}" stroke-width="2" ${x.proto==='wifi'?'stroke-dasharray="2 5"':''} opacity=".55"/>`;
+    punti+=`<g transform="translate(${px} ${py}) scale(${big?1.3:1})"><circle r="14" fill="${x.violato?'var(--bad)':DISP[x.tipo].col}" stroke="var(--ink)" stroke-width="1.5"/><svg x="-10" y="-10" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${ICB[x.violato?'rotto':x.tipo]}</svg>${x.proto==='wifi'?'<circle cx="11" cy="-11" r="4.5" fill="var(--warm)" stroke="var(--ink)" stroke-width="1"/>':''}</g>`;});
+  const hub=S&&!stampa?hubDi(S):null;
+  const stanze=STANZE.map(st=>{const n=prev?prev.attive.filter(x=>x.stanza===st.id).length:0;
+    return `<g class="st" data-stanza="${st.id}"><rect x="${st.x}" y="${st.y}" width="${st.w}" height="${st.h}" fill="var(--room)" stroke="${st.id===sel?'var(--acc)':'var(--ink)'}" stroke-width="${st.id===sel?6:2.5}"/>
+     <text x="${st.x+10}" y="${st.y+fs+6}" font-size="${fs}" font-weight="800" fill="var(--ink)">${esc(st.n.replace(' dei genitori',''))}</text>
+     ${!stampa&&n?`<g transform="translate(${st.x+st.w-22} ${st.y+20})"><circle r="15" fill="var(--ok)"/><text y="6" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${n}</text></g>`:''}
+     ${stampa?TIPI_STANZA.map(t=>{const [px,py]=slot(st,t);return `<g transform="translate(${px} ${py})"><circle r="13" fill="#fff" stroke="#9a9cb2" stroke-dasharray="3 3"/><svg x="-9" y="-9" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#9a9cb2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${ICB[t]}</svg></g>`}).join(''):''}
+     <title>${esc(st.n+': '+st.nota)}</title></g>`;}).join('');
+  return `<svg viewBox="0 0 600 410" role="img" aria-label="Piantina della casa con ${STANZE.length} stanze: ${STANZE.map(s=>s.n).join(', ')}. ${S&&!stampa?`${S.disp.length} dispositivi installati${hub?', con l’hub':', senza hub'}.`:''} La lista sotto la piantina ha le stesse stanze.">
+   <rect width="600" height="410" fill="light-dark(#e9e7f3,#171827)"/>
+   <rect x="280" y="150" width="90" height="200" fill="light-dark(#efece4,#1e2030)" stroke="var(--ink)" stroke-width="2"/>
+   <text x="325" y="${big?178:172}" text-anchor="middle" font-size="${big?20:13}" font-weight="800" fill="var(--soft)">Ingresso</text>
+   ${stanze}
+   ${linee}
+   <line x1="${ROUTER_XY[0]}" y1="${ROUTER_XY[1]}" x2="${CLOUD_XY[0]}" y2="${CLOUD_XY[1]}" stroke="var(--warm)" stroke-width="3" stroke-dasharray="6 5"/>
+   ${hub?`<line x1="${HUB_XY[0]}" y1="${HUB_XY[1]}" x2="${ROUTER_XY[0]}" y2="${ROUTER_XY[1]}" stroke="var(--acc)" stroke-width="3"/>`:''}
+   ${punti}
+   <g transform="translate(${ROUTER_XY[0]} ${ROUTER_XY[1]})"><circle r="20" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><svg x="-14" y="-14" width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round">${ICB.router}</svg><title>Router Wi-Fi</title></g>
+   ${hub||stampa?`<g transform="translate(${HUB_XY[0]} ${HUB_XY[1]})"><circle r="22" fill="${hub&&hub.violato?'var(--bad)':stampa?'#fff':DISP.hub.col}" stroke="var(--ink)" stroke-width="2" ${stampa?'stroke-dasharray="4 3"':''}/><svg x="-15" y="-15" width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="${stampa?'#9a9cb2':'#fff'}" stroke-width="3.4" stroke-linecap="round">${ICB.hub}</svg><title>Hub</title></g>`:''}
+   <g transform="translate(${CLOUD_XY[0]} ${CLOUD_XY[1]})"><svg x="-26" y="-24" width="52" height="44" viewBox="0 0 48 48" fill="var(--card)" stroke="var(--ink)" stroke-width="2.6">${ICB.cloud}</svg></g>
+   <text x="${CLOUD_XY[0]-34}" y="${CLOUD_XY[1]+6}" text-anchor="end" font-size="${big?22:14}" font-weight="800" fill="var(--soft)">internet, cloud</text>
+   <text x="20" y="${CLOUD_XY[1]+6}" font-size="${big?22:14}" font-weight="800" fill="var(--soft)">▼ sud: sole d’inverno</text>
+  </svg>`;
+}
+function listaStanze(sel){
+  const prev=U.fase==='mese'?previsione(S):null;
+  return `<div class="stanze" role="group" aria-label="Stanze">${STANZE.map(st=>{const nd=S.disp.filter(x=>x.stanza===st.id).length,nr=prev?prev.attive.filter(x=>x.stanza===st.id).length:0;
+    return `<button class="stz" data-stanza="${st.id}" aria-pressed="${st.id===sel}"><b>${esc(st.n)}</b><small>${nd?`${nd} dispositiv${nd===1?'o':'i'} · ${nr} regol${nr===1?'a':'e'} attiv${nr===1?'a':'e'}`:'niente di connesso'}</small></button>`}).join('')}</div>`;
+}
+
+/* ===================== una stanza: regole e dispositivi ===================== */
+/** Che cosa renderebbe la regola se la catena fosse completa (proto: quello che si userebbe adesso). */
+function seCompleta(R,st){
+  const proto=hubDi(S)&&!hubDi(S).violato?'bc':'wifi';
+  const manca=[R.s,R.a].filter(t=>!dispIn(S,t,st)),extra=manca.map((t,i)=>({id:-1-i,tipo:t,stanza:st,proto,sicuro:true,violato:false}));
+  const ripar=S.disp.map(x=>x.stanza===st&&(x.tipo===R.s||x.tipo===R.a)&&x.violato?{...x,violato:false}:x);
+  const d=ripar.concat(extra),ev=evento(S),f=fattoriMese(S.mese),fr=fattoriResto(S.mese);
+  const ab=S.abbonamento||!!ev.abbonamento;
+  const ora=calcolaMese(d,f,ev,ab).regole.find(x=>x.r===R.id&&x.stanza===st),resto=calcolaMese(d,fr,null,ab).regole.find(x=>x.r===R.id&&x.stanza===st);
+  const costo=manca.reduce((t,k)=>t+prezzo(S,k),0);
+  return {ora:ora?ora.risp:0,resto:resto?resto.risp:0,manca,costo};
+}
+const ANELLI={sensore:'Sensore',trasmissione:'Trasmissione',elaborazione:'Elaborazione',azione:'Azione'};
+function regolaHtml(R,st,prev){
+  const c=catena(R,st,S.disp),att=prev.regole.find(x=>x.r===R.id&&x.stanza===st);
+  const sc=seCompleta(R,st);
+  const stima=c.ok?`<span class="chip su">questo mese ${mon(att?att.risp:0)}</span><span class="chip">fino a giugno circa ${mon(sc.resto)}</span>${!c.locale?'<span class="chip att">nel cloud: si ferma senza internet</span>':'<span class="chip su">in casa, sull’hub</span>'}`
+    :sc.resto<0.05?`<span class="chip giu">qui non rende: ${R.id==='sole'?'la stanza è a nord, il sole non entra':'in questi mesi non serve più'}</span>`
+    :`<span class="chip">se completi la catena: ${mon(sc.ora)} questo mese, circa ${mon(sc.resto)} fino a giugno</span>${sc.manca.length?`<span class="chip pay">mancano ${sc.manca.map(t=>DISP[t].breve.toLowerCase()).join(' e ')}: ${sc.costo} monete</span>`:''}`;
+  return `<div class="reg ${c.ok?'on':''}"><h3>${esc(R.n)} <small>${c.ok?'✓ funziona':'✗ catena interrotta'}</small></h3>
+   <div class="se"><b>SE</b> ${esc(R.se)} <b>ALLORA</b> ${esc(R.allora)}. <span class="muted">${esc(R.d)}</span></div>
+   <div class="catena" aria-label="Catena dei dati">${c.anelli.map(a=>`<div class="an ${a.ok?'si':'no'}"><b><span aria-hidden="true">${a.ok?'✓ ':'✗ '}</span>${ANELLI[a.k]}</b>${esc(a.t)}</div>`).join('')}</div>
+   <div class="chips">${stima}</div></div>`;
+}
+function dispCard(t,st){
+  const D=DISP[t],x=dispIn(S,t,st),stz=STANZA[st];
+  if(x){
+    const stato=x.violato?'<span class="chip giu">violato: non obbedisce</span>':esposto(x)?(x.sicuro?'<span class="chip su">in sicurezza</span>':'<span class="chip att">password di fabbrica</span>'):'<span class="chip su">parla solo con l’hub</span>';
+    return `<div class="dc ha">${IC(t,D.col)}<div><h4>${esc(D.n)}</h4><div class="chips"><span class="chip">${x.proto==='wifi'?'Wi-Fi':'basso consumo'}</span>${stato}</div></div>
+     ${x.mese===S.mese?`<div class="row"><button class="b s" data-annulla="${x.id}" aria-label="Annulla l’acquisto di ${esc(D.n)} in ${esc(stz.n)}: rimborso di ${x.pagato} monete">Annulla (rimborso ${x.pagato})</button></div>`:''}</div>`;
+  }
+  const p=prezzo(S,t),no=motivoNo(S,t,st,'wifi');
+  return `<div class="dc">${IC(t,D.col)}<div><h4>${esc(D.n)} <span class="chip pay">${p!==D.prezzo?`<s>${D.prezzo}</s> `:''}${p} monete</span></h4><div class="muted">${D.ruolo==='sensore'?'Sensore':'Attuatore'}${D.pila?' a pile':''}. ${esc(D.d)}</div></div>
+   <div class="row"><button class="b s" data-compra="${t}" data-proto="wifi" ${no?'disabled':''} aria-label="${esc(`Compra ${D.n} Wi-Fi per ${stz.n}, ${p} monete${no?'. '+no:''}`)}">Wi-Fi</button><button class="b s" data-compra="${t}" data-proto="bc" ${no?'disabled':''} aria-label="${esc(`Compra ${D.n} sulla rete a basso consumo per ${stz.n}, ${p} monete${no?'. '+no:''}`)}">Basso consumo</button></div></div>`;
+}
+function stanzaHtml(prev){
+  const st=STANZA[U.stanza];
+  const regs=REGOLE.filter(R=>R.q(st)>0||dispIn(S,R.s,st.id)&&dispIn(S,R.a,st.id));
+  return `<div id="stanza" style="display:grid;gap:10px">
+   <div><div class="kick">${esc(st.n)}</div><div class="muted">${esc(st.nota)} · riscaldamento ${num(st.calore)} monete in pieno inverno, luci ${num(st.luce,1)} nei mesi bui, stand-by ${num(st.standby,1)} al mese</div></div>
+   <h3 style="font-size:20px">Le regole possibili qui</h3>
+   <div class="regs">${regs.map(R=>regolaHtml(R,st.id,prev)).join('')}</div>
+   <h3 style="font-size:20px">I dispositivi della stanza</h3>
+   <div class="disps">${TIPI_STANZA.map(t=>dispCard(t,st.id)).join('')}</div></div>`;
+}
+/* ===================== hub e sicurezza ===================== */
+function hubHtml(){
+  const h=hubDi(S);
+  if(!h){const no=motivoNo(S,'hub',null,'hub');
+    return `<div class="dc">${IC('hub',DISP.hub.col)}<div><h4>${esc(DISP.hub.n)} <span class="chip pay">${DISP.hub.prezzo} monete</span></h4><div class="muted">${esc(DISP.hub.d)} Senza hub i dispositivi a basso consumo non funzionano.</div></div><div class="row"><button class="b s p" id="comprahub" ${no?'disabled':''} aria-label="${esc('Compra l’hub, '+DISP.hub.prezzo+' monete'+(no?'. '+no:''))}">Compra l’hub</button>${no?`<span class="muted">${esc(no)}</span>`:''}</div></div>`;}
+  return `<div class="dc ha">${IC('hub',DISP.hub.col)}<div><h4>Hub installato</h4><div class="muted">Le regole tra dispositivi a basso consumo girano qui, in casa.</div></div>${h.mese===S.mese?`<div class="row"><button class="b s" data-annulla="${h.id}">Annulla (rimborso ${h.pagato})</button></div>`:''}</div>`;
+}
+function porteHtml(){
+  const es=S.disp.filter(esposto),ev=evento(S);
+  if(!es.length)return `<div class="muted">Nessun dispositivo è raggiungibile da internet.</div>`;
+  return `<div class="porte">${es.map(x=>{const no=motivoNoProteggi(S,x.id);
+    const st=x.violato?['rotto','var(--bad)','violato']:x.sicuro?['lucchetto','var(--ok)','in sicurezza']:['aperto','var(--late)','password di fabbrica'];
+    return `<div class="porta">${IC(st[0],st[1])}<div><b>${esc(nomeDisp(x))}</b><div class="muted">${st[2]}</div></div>${x.sicuro&&!x.violato?'':`<button class="b s ${ev.attacco&&!x.sicuro?'p':''}" data-proteggi="${x.id}" ${no?'disabled':''} aria-label="${esc((x.violato?'Ripristina ':'Metti in sicurezza ')+nomeDisp(x)+': 1 intervento'+(no?'. '+no:''))}">${x.violato?'Ripristina':'Proteggi'}</button>`}</div>`}).join('')}</div>
+   <div class="muted">Proteggere = password nuova e aggiornamenti automatici: 1 intervento.${ev.attacco?` <b>Questo mese arriva l’attacco: ${vulnerabili(S).length} dispositiv${vulnerabili(S).length===1?'o è ancora aperto':'i sono ancora aperti'}.</b>`:''}</div>`;
+}
+function kpi(r,prev){
+  const T=CFG.stelle;
+  return `<div class="kpi"><div class="${r.netto>0?'si':''}">${prev?'Risparmio previsto':'Risparmio del mese'}<b>${mon(r.risparmio)}</b>meno ${mon(r.costi)} di consumi e pile</div>
+  <div class="${r.attive.length>=T.regole&&r.stanzeAttive===STANZE.length?'si':''}">Regole attive<b>${r.attive.length}</b>in ${r.stanzeAttive} stanze su ${STANZE.length} · obiettivo ${T.regole}</div>
+  <div class="${r.dati>T.dati?'no':'si'}">Dati che escono<b>${r.dati}</b>punti verso il cloud · al massimo ${T.dati}</div>
+  <div>${prev?'Nel salvadanaio':'Salvadanaio'}<b>${num(S.cassa,1)}</b>${prev?`a fine mese circa ${num(S.cassa+r.netto+CFG.paghetta,1)}`:'monete'}</div></div>`;
+}
+
+/* ===================== schermate ===================== */
+function render(focusId){stats();salva();
+  if(!started||U.fase==='intro')renderIntro();
+  else if(U.fase==='mese')renderMese();
+  else if(U.fase==='esito')renderEsito();
+  else renderFine();
+  if(focusId){const el=document.getElementById(focusId)||document.querySelector(focusId);if(el)el.focus();}
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-INF-3-01 · classe terza</div>
+   <h2>Nove mesi per una casa che impara</h2>
+   <p>La casa di via dei Gelsi ha un router Wi-Fi e niente altro. La famiglia vi affida il salvadanaio, ${mon(CFG.cassaIniziale)}, e un obiettivo: spendere meno di riscaldamento e luce, senza regalare i propri dati a nessuno.</p>
+   <ol class="regole">
+    <li>Ogni mese hai ${CFG.interventi} <b>interventi</b>: installare un <b>sensore</b> (temperatura, finestra, presenza, luce, consumi) o un <b>attuatore</b> (valvola, lampadina, presa, tapparella) in una stanza, oppure proteggere un dispositivo.</li>
+    <li>Una regola funziona solo con la <b>catena dei dati</b> completa: sensore → trasmissione → elaborazione → azione, nella stessa stanza. Le regole complete fanno risparmiare e il risparmio torna nel salvadanaio.</li>
+    <li>Ogni dispositivo si collega in <b>Wi-Fi</b> (subito, ma consuma, manda i dati al cloud ed è raggiungibile da internet) o sulla <b>rete a basso consumo</b> (serve l’hub; le regole girano in casa).</li>
+    <li>Ogni mese si annuncia un imprevisto: la bolletta d’inverno, internet che salta, un attacco alle password di fabbrica.</li>
+    <li>A giugno, una stella per obiettivo: almeno <b>${CFG.stelle.regole} regole</b> attive e una in ogni stanza; almeno <b>${CFG.stelle.cassa} monete</b> nel salvadanaio; <b>nessun dispositivo violato</b> e al massimo ${CFG.stelle.dati} punti di dati che escono di casa.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Comincia da ottobre</button>${sv?`<button class="b" id="resume">Riprendi da ${MESE(Math.min(sv.S.mese,CFG.mesi-1)).toLowerCase()}</button>`:''}</div>
+   <div class="muted">È un modello a punteggio: casa e prezzi sono inventati e le monete non sono euro. Veri sono i pezzi della catena e i rischi.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{nuova();render('top');window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv.S;U=sv.U;started=true;render();};
+}
+function heroSvg(){
+  const onda=(x,y,c)=>`<g fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"><path d="M${x+10} ${y-10}a14 14 0 0 1 0 20"/><path d="M${x+18} ${y-18}a26 26 0 0 1 0 36"/></g>`;
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una casa in sezione: un termometro e una valvola sul termosifone, un sensore sulla finestra, una lampadina, le onde radio che vanno all’hub e al router, e il cloud fuori casa">
+  <rect width="480" height="320" fill="light-dark(#e9e7f3,#171827)"/>
+  <circle cx="420" cy="58" r="26" fill="var(--warm)"/>
+  <g transform="translate(330 28)"><svg width="90" height="70" viewBox="0 0 48 48" fill="var(--card)" stroke="var(--ink)" stroke-width="2">${ICB.cloud}</svg></g>
+  <path d="M40 140 L200 40 L360 140Z" fill="light-dark(#c86a4a,#7a3f33)" stroke="var(--ink)" stroke-width="3"/>
+  <rect x="60" y="140" width="280" height="160" fill="var(--room)" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M200 140v160M60 220h280" stroke="var(--ink)" stroke-width="3"/>
+  <rect x="90" y="160" width="60" height="44" fill="light-dark(#cfe6f7,#24405a)" stroke="var(--ink)" stroke-width="2.5"/><path d="M120 160v44" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="146" y="176" width="10" height="16" rx="2" fill="${DISP.finestra.col}"/>
+  <g transform="translate(80 248)" stroke="var(--ink)" stroke-width="2.5" fill="light-dark(#f2f2f2,#3b3d52)"><rect width="70" height="38" rx="4"/><path d="M14 0v38M28 0v38M42 0v38M56 0v38" fill="none"/></g>
+  <rect x="150" y="252" width="14" height="22" rx="3" fill="${DISP.valvola.col}" stroke="var(--ink)" stroke-width="2"/>
+  <g transform="translate(170 232)"><rect x="-6" y="-16" width="12" height="28" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><circle cy="14" r="7" fill="${DISP.temp.col}" stroke="var(--ink)" stroke-width="2.5"/></g>
+  <g transform="translate(270 150)"><line y1="-10" y2="10" stroke="var(--ink)" stroke-width="2.5"/><circle cy="22" r="13" fill="light-dark(#ffe08a,#c98a00)" stroke="var(--ink)" stroke-width="2.5"/></g>
+  <g transform="translate(300 200)"><circle r="9" fill="${DISP.presenza.col}" stroke="var(--ink)" stroke-width="2"/></g>
+  <g transform="translate(250 262)"><rect x="-26" y="-10" width="52" height="22" rx="6" fill="${DISP.hub.col}" stroke="var(--ink)" stroke-width="2.5"/><text y="6" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">HUB</text></g>
+  <g transform="translate(310 272)"><rect x="-20" y="-8" width="40" height="18" rx="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><path d="M-10 -14a14 14 0 0 1 20 0" fill="none" stroke="var(--warm)" stroke-width="3"/></g>
+  ${onda(170,232,'var(--acc)')}${onda(150,184,'var(--acc)')}${onda(300,200,'var(--acc)')}
+  <path d="M310 258 C 330 200 360 140 372 92" fill="none" stroke="var(--warm)" stroke-width="3" stroke-dasharray="6 6"/>
+  <path d="M176 264 L224 262" stroke="var(--acc)" stroke-width="3" stroke-dasharray="4 4"/>
+  <rect y="300" width="480" height="20" fill="light-dark(#cbc6b4,#2c2b26)"/>
+  </svg>`;
+}
+function renderMese(){
+  const ev=evento(S),prev=previsione(S),primo=S.mese===0;
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">${MESE(S.mese)} · mese ${S.mese+1} di ${CFG.mesi} · interventi ${S.usati} di ${CFG.interventi}</div>
+   <h2 style="font-size:28px" tabindex="-1" id="top">Che cosa colleghi a ${MESE(S.mese).toLowerCase()}?</h2>
+   <div class="evento ${ev.attacco?'allarme':''}" role="note"><span class="kick">Annunciato per ${MESE(S.mese).toLowerCase()}</span><b>${esc(ev.t)}</b><span>${esc(ev.d)}</span></div>
+   ${aiutoHtml()}
+   ${primo?`<div class="hint"><b>Primo mese.</b> Il soggiorno è già scelto. Guarda la regola «Termostato di stanza»: tutti gli anelli sono grigi. Compra il sensore di temperatura e la valvola termostatica (in Wi-Fi funzionano subito; sulla rete a basso consumo serve anche l’hub, nel pannello della previsione: a destra, o più in basso sul telefono) e guarda gli anelli diventare verdi. Si può annullare finché il mese non comincia.</div>`:''}
+   <div class="casa">${piantina(U.stanza)}</div>
+   <div class="leg"><span style="--c:var(--acc)">rete a basso consumo → hub</span><span style="--c:var(--warm)">Wi-Fi → router → cloud</span><span style="--c:var(--ok)">regole attive nella stanza</span></div>
+   ${listaStanze(U.stanza)}
+   ${stanzaHtml(prev)}
+   <div class="row"><button class="b p" data-avvia>Avvia ${MESE(S.mese).toLowerCase()}</button><span class="muted">Interventi rimasti: ${interventiLiberi(S)}.</span></div>
+  </div>
+  <div class="side">
+   <div class="panel"><div class="kick">Previsione di ${MESE(S.mese).toLowerCase()} (tempo nella media)</div>
+    ${kpi(prev,true)}
+    <h3 style="font-size:19px">Il cervello della casa</h3>${hubHtml()}
+    <h3 style="font-size:19px">Porte su internet</h3>${porteHtml()}
+    <div class="row"><button class="b p" id="avvia">Avvia ${MESE(S.mese).toLowerCase()}</button><span class="muted">Salvadanaio: ${mon(S.cassa)}</span></div>
+   </div>
+   ${regoleBox(false)}
+  </div></div>`;
+  const scegli=id=>{U.stanza=id;render();const c=document.getElementById('stanza');if(c&&innerWidth<960)c.scrollIntoView({block:'start'});const b=document.querySelector(`.stz[data-stanza="${id}"]`);if(b)b.focus({preventScroll:innerWidth<960});};
+  app.querySelectorAll('[data-stanza]').forEach(b=>b.onclick=()=>scegli(b.dataset.stanza));
+  app.querySelectorAll('[data-compra]').forEach(b=>b.onclick=()=>{const t=b.dataset.compra,p=b.dataset.proto;compra(S,t,U.stanza,p);render();const x=document.querySelector(`[data-compra]:not([disabled])`)||document.getElementById('avvia');if(x)x.focus({preventScroll:true});});
+  app.querySelectorAll('[data-annulla]').forEach(b=>b.onclick=()=>{annulla(S,+b.dataset.annulla);render();});
+  app.querySelectorAll('[data-proteggi]').forEach(b=>b.onclick=()=>{proteggi(S,+b.dataset.proteggi);render();const x=document.querySelector('[data-proteggi]:not([disabled])')||document.getElementById('avvia');if(x)x.focus({preventScroll:true});});
+  const ch=document.getElementById('comprahub');if(ch)ch.onclick=()=>{compra(S,'hub',null,'hub');render();};
+  app.querySelectorAll('#avvia,[data-avvia]').forEach(b=>b.onclick=avvia);
+}
+function avvia(){const L=chiudiMese(S);aggiornaAiuto(L);U={fase:'esito',stanza:U.stanza};render('avanti');window.scrollTo(0,0);}
+/* aiuto che si ritira: un contatore per problema; si azzera nel mese in cui il problema non c'è più */
+function aggiornaAiuto(L){
+  const tipi=problemiMese(L,S.disp),n={},prima=(S.aiuto&&S.aiuto.n)||{};
+  tipi.forEach(t=>n[t]=(prima[t]||0)+1);
+  const tipo=tipi.length?tipi.reduce((m,t)=>n[t]>n[m]?t:m,tipi[0]):null;
+  S.aiuto={tipo,n};
+}
+function aiutoHtml(){
+  const a=S.aiuto;if(!a||!a.tipo)return '';const n=a.n[a.tipo]||0;if(n<AIUTO_SOGLIA)return '';
+  const liv=n>AIUTO_SOGLIA?1:0;
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché lo stesso problema è tornato per ${n} mesi di fila. Sparisce nel mese in cui il problema non c’è più.</span></div>`;
+}
+/** Il primo anello che si rompe in una catena, in parole. */
+const rotto=c=>{const a=c.anelli.find(x=>!x.ok);return a?`${ANELLI[a.k].toLowerCase()}: ${a.t}`:'';};
+/** Il perché del mese: attacco, catene interrotte, cloud e internet, dati, la regola che ha reso di più. */
+function perche(L){
+  const r=L.r,o=[],ev=EV[L.ev];
+  if(L.presi.length){const presi=L.presi.map(id=>S.disp.find(x=>x.id===id)).filter(Boolean);
+    o.push(`<div><b>L’attacco ha preso ${presi.length} dispositiv${presi.length===1?'o':'i'}: ${presi.slice(0,3).map(x=>esc(nomeDisp(x).toLowerCase())).join('; ')}${presi.length>3?` e altri ${presi.length-3}`:''}.</b> Erano raggiungibili da internet con la password di fabbrica, che è uguale per migliaia di dispositivi ed è scritta nei manuali. Ora non obbediscono più${presi.some(x=>x.tipo==='hub')?' e, senza hub, si fermano tutte le regole sulla rete a basso consumo':''}. Ripristinali (1 intervento ciascuno). Ogni dispositivo raggiungibile da internet è una porta: meno porte, meno rischi.</div>`);}
+  else if(ev.attacco)o.push(`<div><b>L’attacco non ha trovato porte aperte.</b> Ogni dispositivo raggiungibile da internet aveva una password nuova e gli aggiornamenti. I dispositivi sulla rete a basso consumo non si vedono da internet: si raggiunge solo l’hub.</div>`);
+  const inter=r.regole.filter(x=>!x.ok&&!(L.presi.length&&x.catena.anelli.some(a=>/violat/.test(a.t))));
+  if(inter.length){const es=inter.slice(0,2).map(x=>`${esc(REG[x.r].n)} in ${esc(STANZA[x.stanza].n.toLowerCase())}: ${esc(rotto(x.catena))}`);
+    o.push(`<div><b>Catene interrotte.</b> ${es.join('; ')}${inter.length>2?` e altre ${inter.length-2}`:''}. Un sensore senza attuatore raccoglie dati e basta; un attuatore senza sensore non riceve ordini. Intanto i dispositivi consumano.</div>`);}
+  if(ev.internet){const cl=r.attive.filter(x=>!x.locale).length,lo=r.attive.length-cl;
+    o.push(`<div><b>Senza internet per due settimane.</b> ${cl?`${cl} regol${cl===1?'a':'e'} nel cloud ${cl===1?'ha':'hanno'} funzionato solo metà mese: la decisione si prendeva fuori casa.`:''} ${lo?`${lo} regol${lo===1?'a':'e'} sull’hub ${lo===1?'ha':'hanno'} funzionato sempre: l’elaborazione locale non ha bisogno di internet.`:''}</div>`);}
+  if(r.dati>CFG.stelle.dati){const pres=S.disp.filter(x=>x.proto==='wifi'&&x.tipo==='presenza');
+    o.push(`<div><b>Dati che escono: ${r.dati} punti.</b> Ogni dispositivo Wi-Fi manda al cloud del produttore quello che misura${pres.length?`; il sensore di presenza in ${esc(STANZA[pres[0].stanza].n.toLowerCase())} dice a chi legge quei dati quando la casa è vuota`:''}. Sull’hub l’elaborazione avviene in casa e i dati restano lì.</div>`);}
+  if(r.attive.length){const best=r.attive.slice().sort((a,b)=>b.risp-a.risp)[0];
+    o.push(`<div><b>La regola che ha reso di più:</b> ${esc(REG[best.r].n.toLowerCase())} in ${esc(STANZA[best.stanza].n.toLowerCase())}, ${mon(best.risp)}. ${REG[best.r].spesa==='calore'?(CFG.calore[L.mese]>=0.9?'In pieno inverno il calore è la spesa più grande.':CFG.calore[L.mese]>0?'Il riscaldamento conta, ma meno che in pieno inverno.':'Il riscaldamento è spento: conta poco.'):REG[best.r].spesa==='standby'?'Lo stand-by consuma tutto l’anno, anche quando non ci si pensa.':'Le luci contano di più quando fa buio presto.'}</div>`);}
+  else if(!L.presi.length)o.push(`<div><b>Nessuna regola ha funzionato.</b> Senza una catena completa la casa non impara niente: compra una coppia sensore e attuatore nella stessa stanza.</div>`);
+  const note=[];
+  if(ev.calore)note.push('Con la bolletta d’inverno ogni termosifone chiuso al momento giusto ha valso una volta e mezza.');
+  if(ev.pile&&r.pile)note.push(`Pile cambiate: ${mon(r.pile)}, solo per i dispositivi Wi-Fi.`);
+  if(ev.abbonamento)note.push('Da questo mese il cloud dei dispositivi Wi-Fi è a pagamento.');
+  if(L.meteo&&Math.abs(L.meteo-1)>=0.08&&CFG.calore[L.mese]>0)note.push(`Il mese è stato ${L.meteo>1?'più freddo':'più mite'} del solito (${L.meteo>1?'+':''}${num((L.meteo-1)*100)} % di riscaldamento).`);
+  if(note.length)o.push(`<div class="muted">${note.join(' ')}</div>`);
+  return o.join('');
+}
+function renderEsito(){
+  const L=ultimo(),r=L.r,fine=S.mese>=CFG.mesi;
+  const col=L.presi.length?'var(--bad)':r.netto>3?'var(--ok)':'var(--late)';
+  const tit=L.presi.length?'La casa è stata attaccata':r.attive.length>=CFG.stelle.regole?'La casa impara':r.attive.length?'La casa comincia a imparare':'La casa non ha ancora imparato niente';
+  const righe=r.attive.slice().sort((a,b)=>b.risp-a.risp).map(x=>`<tr><td>${esc(REG[x.r].n)} · ${esc(STANZA[x.stanza].n)}<div class="muted">${x.locale?'in casa, sull’hub':'nel cloud'}</div></td><td class="v">+${num(x.risp,1)}</td></tr>`).join('');
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">${MESE(L.mese)} · com’è andata · ${esc(EV[L.ev].t)}</div>
+   <h2 style="font-size:30px;color:${col}">${tit}</h2>
+   ${kpi(r,false)}
+   <div class="verdict" style="--c:${col}" role="status">${perche(L)}</div>
+   ${aiutoHtml()}
+   <div class="casa">${piantina(U.stanza)}</div>
+  </div>
+  <div class="side"><div class="panel"><div class="kick">I conti di ${MESE(L.mese).toLowerCase()}</div>
+   <table class="conti">${righe||'<tr><td>Nessuna regola attiva</td><td class="v">0</td></tr>'}
+    <tr><td>Consumo dei dispositivi${r.abb?' e abbonamento al cloud':''}</td><td class="v">−${num(r.funz+r.abb,1)}</td></tr>
+    ${r.pile?`<tr><td>Pile nuove (Wi-Fi)</td><td class="v">−${num(r.pile,1)}</td></tr>`:''}
+    <tr><td>Dalla famiglia</td><td class="v">+${CFG.paghetta}</td></tr>
+    <tr class="tot"><td>Nel salvadanaio</td><td class="v">${r.netto+CFG.paghetta>=0?'+':''}${num(r.netto+CFG.paghetta,1)}</td></tr></table>
+   <div style="font-family:'Baloo 2';font-size:26px;font-weight:800">Salvadanaio: ${mon(S.cassa)}</div>
+   <div class="row"><button class="b p" id="avanti">${fine?'Il bilancio di giugno':MESE(S.mese)+': nuovi interventi'}</button></div></div>
+   ${regoleBox(false)}</div></div>`;
+  app.querySelector('#avanti').onclick=()=>{U={fase:fine?'fine':'mese',stanza:U.stanza};render(fine?'again':'top');window.scrollTo(0,0);};
+}
+function graficoFine(){
+  const W=stretto()?340:520,H=220,l=40,rr=40,t=14,b=30;
+  const X=i=>l+i*(W-l-rr)/CFG.mesi;
+  const mxR=Math.max(10,...S.log.map(L=>L.r.risparmio))*1.1,Yr=v=>t+(1-v/mxR)*(H-t-b);
+  const mxC=Math.max(CFG.stelle.cassa+20,...S.storia),mnC=Math.min(0,...S.storia),Yc=v=>t+(mxC-v)*(H-t-b)/(mxC-mnC);
+  let g=[0,Math.round(mxR/2),Math.round(mxR/1.1)].map(v=>`<line x1="${l}" x2="${W-rr}" y1="${Yr(v)}" y2="${Yr(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Yr(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`).join('');
+  g+=S.log.map((L,i)=>`<rect x="${X(i+0.5)-12}" y="${Yr(L.r.risparmio)}" width="24" height="${Yr(0)-Yr(L.r.risparmio)}" rx="3" fill="color-mix(in srgb,var(--acc) 70%,transparent)"/>`).join('');
+  g+=`<line x1="${l}" x2="${W-rr}" y1="${Yc(CFG.stelle.cassa)}" y2="${Yc(CFG.stelle.cassa)}" stroke="var(--ok)" stroke-dasharray="5 4" stroke-width="2"/>`;
+  g+=`<polyline fill="none" stroke="var(--warm)" stroke-width="3" points="${S.storia.map((v,i)=>`${X(i)},${Yc(v)}`).join(' ')}"/>`;
+  g+=S.storia.map((v,i)=>`<circle cx="${X(i)}" cy="${Yc(v)}" r="4" fill="var(--warm)" stroke="var(--ink)" stroke-width="1.5"/>`).join('');
+  g+=[CFG.stelle.cassa,Math.round(mxC)].map(v=>`<text x="${W-rr+6}" y="${Yc(v)+4}" font-size="12" fill="var(--late)">${num(v)}</text>`).join('');
+  g+=CFG.nomiMesi.map((n,i)=>`<text x="${X(i+0.5)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--soft)">${n.slice(0,3)}</text>`).join('');
+  const desc=S.log.map((L,i)=>`${MESE(i)}: risparmio ${num(L.r.risparmio,1)}, salvadanaio ${num(L.cassa,1)}`).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(desc)}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${g}</svg>
+  <div class="leg"><span style="--c:var(--acc)">risparmio del mese (a sinistra)</span><span style="--c:var(--warm)">salvadanaio (a destra)</span><span style="--c:var(--ok)">obiettivo ${CFG.stelle.cassa}</span></div>`;
+}
+/** Risparmio di ogni regola in tutta la partita, con il mese in cui la catena si è chiusa. */
+function rese(){
+  const m={};
+  S.log.forEach(L=>L.r.attive.forEach(x=>{const k=x.r+'@'+x.stanza;if(!m[k])m[k]={r:x.r,stanza:x.stanza,da:L.mese,tot:0};m[k].tot+=x.risp;}));
+  return Object.values(m);
+}
+function decisive(){
+  const out=[],R=rese(),L=ultimo(),r=L.r;
+  if(R.length){const best=R.sort((a,b)=>b.tot-a.tot)[0],Rg=REG[best.r];
+    out.push(`<div class="dec" style="--c:var(--ok)"><b>La catena che ha reso di più: ${esc(Rg.n.toLowerCase())} in ${esc(STANZA[best.stanza].n.toLowerCase())}</b>, completa da ${MESE(best.da).toLowerCase()}: ${mon(best.tot)} in tutto. <span class="muted">${Rg.spesa==='calore'?(best.da<=1?'Chiusa prima dell’inverno: ha lavorato nei mesi in cui il riscaldamento costa di più.':'Chiusa a inverno avanzato: a ottobre avrebbe reso molto di più.'):'Lo stand-by e le luci rendono poco al mese, ma tutto l’anno.'}</span></div>`);}
+  else out.push(`<div class="dec" style="--c:var(--bad)"><b>Nessuna catena completa.</b> In nove mesi nessun sensore ha mai comandato un attuatore: la casa ha raccolto dati, ma non ha imparato niente.</div>`);
+  const orf=S.disp.filter(x=>x.tipo!=='hub'&&!r.attive.some(a=>a.stanza===x.stanza&&(REG[a.r].s===x.tipo||REG[a.r].a===x.tipo)));
+  if(S.violatiMai){const pres=S.log.find(x=>x.presi.length);
+    out.push(`<div class="dec" style="--c:var(--bad)"><b>Le porte lasciate aperte.</b> A ${MESE(pres.mese).toLowerCase()} l’attacco ha preso ${pres.presi.length} dispositiv${pres.presi.length===1?'o':'i'} con la password di fabbrica${pres.presi.some(id=>{const x=S.disp.find(d=>d.id===id);return x&&x.tipo==='hub';})?', hub compreso: senza di lui si è fermata tutta la rete a basso consumo':''}. Ogni dispositivo Wi-Fi è una porta da chiudere; con l’hub la porta è una sola.</div>`);}
+  else if(r.dati>CFG.stelle.dati)out.push(`<div class="dec" style="--c:var(--bad)"><b>I dati della casa fuori casa.</b> A giugno ${r.dati} punti di dati andavano al cloud del produttore${S.disp.some(x=>x.proto==='wifi'&&x.tipo==='presenza')?', compreso il sensore di presenza che dice quando la casa è vuota':''}. Con l’hub le regole girano in casa e i dati restano lì.</div>`);
+  else if(orf.length)out.push(`<div class="dec" style="--c:var(--late)"><b>Dispositivi senza catena.</b> ${orf.slice(0,3).map(x=>esc(nomeDisp(x).toLowerCase())).join(', ')}${orf.length>3?' e altri':''}: misurano o aspettano ordini, ma non fanno parte di nessuna regola. Consumano e basta.</div>`);
+  else out.push(`<div class="dec" style="--c:var(--ok)"><b>Una casa sicura e riservata.</b> Nessun dispositivo violato e a giugno solo ${r.dati} punti di dati verso il cloud: ${hubDi(S)?'l’hub ha tenuto in casa le regole e i dati':'pochi dispositivi Wi-Fi, tutti protetti'}.</div>`);
+  return out.join('');
+}
+function renderFine(){
+  const st=stelle(S),[o1,o2,o3]=st.ob;
+  const ob=[[o1.ok,`Catene complete: a giugno ${o1.v} regole funzionanti in ${o1.stanze} stanze su ${STANZE.length} (almeno ${CFG.stelle.regole}, e una in ogni stanza).`],
+    [o2.ok,`Investire nell’ordine giusto: ${mon(S.cassa)} nel salvadanaio dopo aver pagato tutti i dispositivi (almeno ${CFG.stelle.cassa}).`],
+    [o3.ok,`Proteggere dispositivi e dati: ${o3.violati?`${o3.violati} dispositiv${o3.violati===1?'o violato':'i violati'}`:'nessun dispositivo violato'}, ${o3.v} punti di dati che escono a giugno (nessuno violato e al massimo ${CFG.stelle.dati}).`]];
+  app.innerHTML=`<div class="panel"><div class="kick">Giugno · la casa di via dei Gelsi</div><h2 style="font-size:34px" tabindex="-1" id="top">La vostra casa che impara</h2>
+   <div class="stars" aria-label="${st.n===1?'1 stella':st.n+' stelle'} su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="sr">${o[0]?'Ottenuta: ':'Mancata: '}</span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Risparmio e salvadanaio, mese per mese</div>${graficoFine()}
+     <div class="kick">La casa a giugno</div><div class="casa">${piantina(null)}</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${decisive()}
+     <div><b>Per riflettere.</b> Nella vostra casa la valvola termostatica decide nel cloud del produttore o in casa? Che cosa succede alle regole quando internet non c’è, e che cosa sa di voi chi legge i dati del sensore di presenza?</div>
+     <div class="muted">Il modello è semplificato: casa e prezzi sono inventati, le monete non sono euro.</div>
+     <div class="row"><button class="b p" id="again">Ricomincia con una casa nuova</button><a class="b" href="#parole">Le parole dell’IoT</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{nuova();render('top');window.scrollTo(0,0);};
+}
+
+/* ===================== classe, stampa, glossario ===================== */
+const MESI_CLASSE=6;   // in classe: da ottobre a marzo
+const r1=x=>Math.round(x);
+const r05=x=>num(Math.round(x*2)/2,1);
+function buildClasse(){
+  document.getElementById('regoleclasse').innerHTML=`
+  <div class="print-only"><h2>La casa che impara · regole per la classe</h2><p>MC-INF-3-01 · Internet delle Cose: quando gli oggetti si connettono</p></div>
+  <h2 class="noprint">In classe: la squadra dei tecnici</h2>
+  <p>Ogni squadra (4 studenti) rende intelligente la stessa casa, con la sua plancia e il suo salvadanaio. Tutte le squadre vivono gli stessi mesi e gli stessi imprevisti. Si gioca in <b>${MESI_CLASSE} mesi</b> (da ottobre a marzo), circa 45 minuti più 10 di discussione. I numeri sono arrotondati e il tempo è sempre nella media.</p>
+  <h3>Ruoli (ruotano ogni mese)</h3>
+  <ul><li><b>Installatore</b>: mette le carte dispositivo sulla plancia e scrive Wi-Fi o basso consumo.</li>
+  <li><b>Analista dei dati</b>: per ogni regola controlla i quattro anelli della catena (sensore, trasmissione, elaborazione, azione).</li>
+  <li><b>Tesoriere</b>: paga i dispositivi e scrive i conti del mese.</li>
+  <li><b>Responsabile della sicurezza</b>: tiene la lista delle porte su internet e dei dati che escono.</li></ul>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: la plancia della casa, una serie di carte dispositivo (2 copie), le carte regola, la scheda dei conti, una matita.</li>
+  <li>Per il docente: il mazzo degli eventi (ottobre «Un mese tranquillo»; l’attacco va messo tra gennaio e marzo) e la tabella di arbitraggio.</li></ul>
+  <h3>Un mese (6-7 minuti)</h3>
+  <ol><li><b>L’imprevisto.</b> Il docente legge la carta evento del mese.</li>
+  <li><b>Tre interventi.</b> Comprare e installare un dispositivo (un posto per tipo in ogni stanza), comprare l’hub, oppure proteggere un dispositivo raggiungibile da internet (Wi-Fi o hub): ognuno è un intervento. Si paga dal salvadanaio (si parte con ${CFG.cassaIniziale} monete).</li>
+  <li><b>Le catene.</b> Una regola (carta regola) funziona se nella stessa stanza ci sono il suo sensore e il suo attuatore e, per i dispositivi a basso consumo, l’hub. Se sono entrambi a basso consumo la regola è <b>in casa</b>; altrimenti è <b>nel cloud</b>.</li>
+  <li><b>I conti.</b> Risparmio di ogni regola dalla tabella di arbitraggio (le regole nel cloud valgono metà nel mese senza internet). Meno: 1 moneta ogni 5 dispositivi Wi-Fi e 1 per l’hub; più ${CFG.paghetta} dalla famiglia. Il docente controlla.</li>
+  <li><b>Sicurezza e dati.</b> Il responsabile somma i punti dei dati dei dispositivi Wi-Fi. Nel mese dell’attacco ogni dispositivo Wi-Fi e l’hub non protetti vengono girati a faccia in giù: non funzionano finché non si spende un intervento per ripristinarli.</li></ol>
+  <p><b>Fine.</b> Si contano le stelle: almeno 8 regole attive e una in ogni stanza; almeno 60 monete; nessun dispositivo violato e al massimo ${CFG.stelle.dati} punti di dati che escono. (In 6 mesi le soglie sono più basse.)</p>
+  <h3>Per discutere</h3>
+  <p>Perché la squadra con più dispositivi non ha per forza risparmiato di più? Che cosa è successo alle regole nel cloud quando internet non c’era? Chi ha protetto meno porte: chi aveva tutto in Wi-Fi o chi aveva l’hub? Che cosa può sapere di una famiglia chi legge i dati di un sensore di presenza? Poi il compito di realtà della MC: un sistema IoT per i consumi della scuola.</p>
+  <p class="muted">Il modello è semplificato: casa e prezzi sono inventati e le monete non sono euro.</p>`;
+}
+function cartaDisp(k){const D=DISP[k];
+  return `<div class="cm" style="--c:${D.col}"><h3>${IC(k,D.col)}${esc(D.n)}</h3><div class="chips"><span class="chip pay">${D.prezzo} monete</span><span class="chip">${D.ruolo}${D.pila?' a pile':''}</span>${k!=='hub'?`<span class="chip">dati in Wi-Fi: ${D.dati}</span>`:''}</div><div>${esc(D.d)}</div>${k!=='hub'?'<div>□ Wi-Fi &nbsp; □ basso consumo &nbsp; □ protetto</div>':'<div>□ protetto</div>'}</div>`;}
+function cartaRegola(R){
+  const stanze=STANZE.filter(st=>R.q(st)>0).map(st=>st.n).join(', ');
+  return `<div class="cm" style="--c:#4b46c8"><h3>${esc(R.n)}</h3><div><b>Sensore:</b> ${esc(DISP[R.s].n)} · <b>Attuatore:</b> ${esc(DISP[R.a].n)}</div><div><b>SE</b> ${esc(R.se)} <b>ALLORA</b> ${esc(R.allora)}.</div><div class="muted">${esc(R.d)} Rende in: ${esc(stanze)}.</div></div>`;}
+function buildPrint(){
+  const righe=[];
+  STANZE.forEach(st=>REGOLE.forEach(R=>{if(R.q(st)<=0)return;
+    const v=[];for(let m=0;m<MESI_CLASSE;m++){const d=[{id:1,tipo:R.s,stanza:st.id,proto:'wifi'},{id:2,tipo:R.a,stanza:st.id,proto:'wifi'}];const x=calcolaMese(d,fattoriMese(m),null,false).regole.find(y=>y.r===R.id);v.push(x?x.risp:0);}
+    righe.push(`<tr><td>${esc(st.n)}</td><td>${esc(R.n)}</td>${v.map(x=>`<td class="n">${r05(x)}</td>`).join('')}</tr>`);}));
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">La casa che impara · la plancia della casa</h2>
+  <h2 class="noprint">La plancia della casa</h2>
+  <div class="casa">${piantina(null,true)}</div>
+  <table class="pt" style="margin-top:8px"><tr><th>Stanza</th><th>Com’è</th><th>Riscaldamento (pieno inverno)</th><th>Luci (mese buio)</th><th>Stand-by</th></tr>${STANZE.map(st=>`<tr><td>${esc(st.n)}</td><td>${esc(st.nota)}</td><td class="n">${num(st.calore)}</td><td class="n">${num(st.luce,1)}</td><td class="n">${num(st.standby,1)}</td></tr>`).join('')}</table>
+  <p>Nella piantina, ogni cerchio tratteggiato è il posto di un tipo di dispositivo. Al centro l’hub (se lo comprate) e il router, collegato a internet.</p>
+  <h2 class="pbreak" style="margin-top:18px">Carte dispositivo (due serie per squadra)</h2>
+  <div class="pcards">${Object.keys(DISP).map(cartaDisp).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Carte regola</h2>
+  <div class="pcards">${REGOLE.map(cartaRegola).join('')}</div>
+  <h2 style="margin-top:18px">Carte evento (mazzo del docente)</h2>
+  <div class="pcards">${EVENTI.map(e=>`<div class="cm" style="--c:${e.attacco?'#b8322a':'#d07a1a'}"><h3>${esc(e.t)}</h3><div>${esc(e.d)}</div></div>`).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Scheda dei conti · squadra ______________________</h2>
+  <table class="pt vuota"><tr><th>Mese</th><th>Interventi (che cosa, dove, Wi-Fi o basso consumo)</th><th>Regole attive</th><th>Risparmio</th><th>Consumi</th><th>+${CFG.paghetta}</th><th>Salvadanaio</th><th>Porte aperte</th><th>Dati che escono</th></tr>${CFG.nomiMesi.slice(0,MESI_CLASSE).map(n=>`<tr><td>${n}</td>${'<td></td>'.repeat(8)}</tr>`).join('')}</table>
+  <h3>La catena di una regola</h3>
+  <table class="pt vuota"><tr><th>Regola e stanza</th><th>Sensore</th><th>Trasmissione</th><th>Elaborazione (cloud o casa)</th><th>Azione</th></tr>${'<tr><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(5)}</table>
+  <h2 class="pbreak" style="margin-top:18px">Tabella di arbitraggio (docente)</h2>
+  <p>Risparmio di ogni regola completa, monete arrotondate a mezza moneta, tempo nella media. Se nella stessa stanza ci sono più regole sul calore, il risparmio sul calore non supera il ${num(CFG.capCalore*100)} % della stanza (sulle luci il ${num(CFG.capLuce*100)} %): in pratica, al massimo ${STANZE.map(st=>`${st.n.split(' ')[0].toLowerCase()} ${r1(st.calore*CFG.capCalore)}`).join(', ')} in pieno inverno.</p>
+  <table class="pt arb"><tr><th>Stanza</th><th>Regola</th>${CFG.nomiMesi.slice(0,MESI_CLASSE).map(n=>`<th>${n.slice(0,3)}</th>`).join('')}</tr>${righe.join('')}</table>
+  <p>Imprevisti: bolletta d’inverno → regole sul calore × 1,5; guasto alla rete → regole nel cloud a metà; attacco → Wi-Fi e hub non protetti girati; saldi → sensori a metà prezzo; cloud a pagamento → 1 moneta in più al mese ogni 5 dispositivi Wi-Fi; pile scariche → 1 moneta per ogni dispositivo Wi-Fi a pile.</p>`;
+}
+const GLOSS=[
+ ['cloud','Internet delle Cose (IoT)','Oggetti con sensori, un piccolo computer (microcontrollore) e una connessione, che raccolgono dati e li scambiano attraverso internet.'],
+ ['temp','Sensore','Misura una grandezza fisica (temperatura, luce, movimento, apertura, corrente) e la trasforma in un segnale digitale.'],
+ ['valvola','Attuatore','Fa un’azione nel mondo fisico quando riceve un comando: apre una valvola, accende una luce, stacca una presa, muove una tapparella.'],
+ ['lampada','La catena dei dati','Sensore → microcontrollore → trasmissione → gateway → cloud o elaborazione locale → applicazione → attuatore. Se manca un anello, la casa non impara.'],
+ ['router','Wi-Fi e Bluetooth','Il Wi-Fi porta molti dati lontano, ma consuma: le pile durano poco. Il Bluetooth consuma poco ma arriva a pochi metri: serve per collegare il telefono.'],
+ ['hub','Rete a basso consumo e gateway','Onde radio deboli che passano di dispositivo in dispositivo; le pile durano anni. Il gateway (hub) collega questa rete al router e a internet, e può prendere decisioni in casa.'],
+ ['presenza','Cloud ed elaborazione locale','Nel cloud i dati vengono elaborati sui computer del produttore: servono internet e fiducia. In locale (edge computing) si decide in casa: più veloce, funziona senza internet, i dati non escono.'],
+ ['aperto','Password di fabbrica e firmware','Molti dispositivi escono di fabbrica con la stessa password. Il firmware è il programma dentro il dispositivo: va aggiornato, perché le falle scoperte si chiudono con gli aggiornamenti.'],
+ ['rotto','Superficie di attacco','Tutti i punti da cui qualcuno può provare a entrare. Ogni dispositivo raggiungibile da internet la allarga: con tanti oggetti connessi è molto ampia.'],
+ ['consumo','Privacy dei dati','Anche dati «innocui» raccontano molto: i consumi di corrente dicono quando cucinate, il sensore di presenza quando la casa è vuota. Conviene sapere dove vanno e chi li legge.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([k,t,d])=>`<div class="panel">${IC(k,DISP[k]?DISP[k].col:'var(--acc)')}<h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+let eraStretto=stretto();addEventListener('resize',()=>{if(stretto()!==eraStretto){eraStretto=stretto();if(started&&U.fase!=='intro')render();}});
+buildClasse();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CI={S:()=>S,U:()=>U,render,start:(seed)=>{nuova(seed);render();},stanza:id=>{U.stanza=id;render();},compra:(t,st,p)=>{const x=compra(S,t,st,p);render();return x;},proteggi:id=>{const ok=proteggi(S,id);render();return ok;},avvia,avanti:()=>document.querySelector('#avanti').click()};
+}
+</script>
+</body>
+</html>

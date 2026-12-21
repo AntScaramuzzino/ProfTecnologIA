@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Cavi e consorzi (MC-COM-3-05) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cavi e consorzi</title>
+<meta name="claude:search" content="Gioco didattico su internet come infrastruttura fisica per la classe terza della scuola media (MC-COM-3-05). Il consorzio dello studente tratta quote di cavi sottomarini in fibra con consorzi simulati, sceglie dove costruire data center e un punto di interscambio, e prepara la ridondanza contro ancore, terremoti, guasti e picchi di traffico, misurando latenza, banda e costi. Versione da soli e materiali da stampare per squadre-consorzio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4f7,#0b141b);--ink:light-dark(#0f2230,#e3eef5);--soft:light-dark(#4d6475,#9fb5c4);
+--band:light-dark(#0b2a43,#0a1e30);--bandink:#fff;--card:light-dark(#fff,#132230);--line:light-dark(#d3e0e8,#2c4152);
+--acc:light-dark(#0b7285,#4fd1e3);--accink:light-dark(#fff,#04222a);--sun:#ffd43b;--ok:light-dark(#237a3b,#69db7c);--bad:light-dark(#c92a2a,#ff8787);
+--warn:light-dark(#a8540a,#ffb565);--sea:light-dark(#cfe6f1,#0f2a3d);--land:light-dark(#f4ecd8,#283a2f);--landline:light-dark(#c8b98f,#4f6b58);--old:light-dark(#7b8a96,#8a9aa6);--blue:light-dark(#1c64b0,#74b9ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 85% -40%,rgba(79,209,227,.35),transparent 45%),repeating-linear-gradient(0deg,transparent 0 30px,rgba(255,255,255,.03) 30px 31px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.stats b.neg{color:#ffa8a8}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.82}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b.s{min-height:40px;padding:4px 12px;font-size:14.5px}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:16px;align-items:start}
+@media(max-width:960px){.play{grid-template-columns:minmax(0,1fr)}}
+.years{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
+.years div{border-radius:8px;padding:3px 0;text-align:center;font-weight:800;font-size:12.5px;background:var(--line);color:var(--soft)}
+.years div.done{background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink)}
+.years div.cur{background:var(--acc);color:var(--accink)}
+.years div.bad{box-shadow:inset 0 -4px 0 var(--bad)}
+.news{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:2px solid var(--c)}
+.news.prev{border-style:dashed;background:var(--card)}
+.news svg{width:44px;height:44px;color:var(--c)}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.hint ol{margin:4px 0 0;padding-left:20px}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;background:var(--card);display:grid;gap:4px}
+.map svg{width:100%;height:auto;display:block;border-radius:16px}
+.map .lp{font-size:27px}.map .lc{font-size:23px}
+@media(max-width:600px){.map .lp{font-size:34px}.map .lc{font-size:29px}}
+.maplegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:800;color:var(--soft)}
+.maplegend span{display:inline-flex;align-items:center;gap:6px}
+.maplegend svg{width:30px;height:10px}
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.offers{grid-template-columns:minmax(0,1fr)}}
+.offer{border:2px solid var(--line);border-top:8px solid var(--acc);border-radius:16px;padding:12px;display:grid;gap:7px;align-content:start;background:var(--card)}
+.offer.presa{border-color:var(--ok);border-top-color:var(--ok)}
+.offer.ritirata{border-style:dashed;border-top-style:solid;border-top-color:var(--warn)}
+.offer h3{font-size:20px}
+.kv{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14px}
+.quote{border-left:4px solid var(--blue);padding:4px 10px;font-style:italic;background:color-mix(in srgb,var(--blue) 7%,var(--card));border-radius:0 10px 10px 0;font-size:14.5px}
+.moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:5px}
+.moves button{font:inherit;text-align:left;border:2px solid var(--acc);border-radius:12px;background:var(--card);color:var(--ink);padding:4px 8px;cursor:pointer;display:grid;gap:0;min-height:44px;font-size:13px;line-height:1.25}
+.moves button b{font-size:14px}
+.moves button:disabled{opacity:.42;cursor:default;border-style:dashed}
+label.dbl{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:800;min-height:40px;cursor:pointer}
+label.dbl input{width:22px;height:22px;accent-color:var(--acc)}
+.projs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.projs{grid-template-columns:minmax(0,1fr)}}
+.proj{font:inherit;text-align:left;border:2px solid var(--ok);border-radius:14px;padding:10px;background:var(--card);color:var(--ink);cursor:pointer;display:grid;gap:3px;min-height:44px;font-size:14.5px}
+.proj[aria-pressed=true]{background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.proj:disabled{opacity:.5;cursor:default}
+.proj b{font-family:"Baloo 2";font-size:18px}
+.side{display:grid;gap:14px}
+table.fl{width:100%;border-collapse:collapse;font-size:14px}
+table.fl th{font-size:12.5px;text-align:left;color:var(--soft);font-weight:800;padding:2px}
+table.fl td{padding:4px 2px;border-top:1px solid var(--line);vertical-align:top}
+table.fl td.n{text-align:right;font-weight:800;white-space:nowrap}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:5px;vertical-align:baseline}
+.path{font-size:12.5px;color:var(--soft);display:block}
+.big{font-family:"Baloo 2";font-size:22px;font-weight:800;line-height:1.1}
+.okc{color:var(--ok)}.badc{color:var(--bad)}.warnc{color:var(--warn)}
+table.conto{width:100%;border-collapse:collapse;font-size:14.5px}
+table.conto td{padding:3px 2px;border-bottom:1px solid var(--line)}
+table.conto td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+table.conto tr.tot td{border-bottom:0;font-size:16px}
+details.rules summary{cursor:pointer;font-weight:800;font-family:"Baloo 2";font-size:20px}
+details.rules ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card));display:grid;gap:4px}
+.fb .w{font-weight:800}
+.fb .tr{display:grid;grid-template-columns:100px minmax(0,1fr);gap:6px}
+@media(max-width:480px){.fb .tr{grid-template-columns:minmax(0,1fr)}}
+.fb .tr span:first-child{font-weight:800;color:var(--soft);font-size:14px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.decis{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0;display:grid;gap:4px}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pcards.d{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pc{border:2px solid var(--c,#0b7285);border-radius:14px;padding:10px;display:grid;gap:5px;align-content:start;break-inside:avoid;background:#fff;color:#0f2230;font-size:12.5px;line-height:1.32}
+.pc h3{font-size:18px;display:flex;gap:8px;align-items:center}.pc h3 svg{width:28px;height:28px;flex:none}
+.pc .tag{font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#4d6475}
+.ptab{width:100%;border-collapse:collapse;font-size:12px;background:#fff;color:#0f2230}
+.ptab td,.ptab th{border:1px solid #a9bccb;padding:4px 5px;text-align:left;vertical-align:top}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+.offer,.proj{transition:background .25s,border-color .25s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{
+ @page{size:A4;margin:12mm}
+ :root{color-scheme:light}
+ body{background:#fff;color:#0f2230;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#d3e0e8;background:#fff;color:#0f2230}
+ .prose{max-width:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Cavi <span>e consorzi</span></h1>
+    <div class="sub">MC-COM-3-05 · Reti globali, internet e infrastrutture · otto anni sotto il mare</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Mappa e carte da stampare</a>
+    <a href="#parole" id="t-parole">Le parole della rete</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+<section id="classe" hidden><div class="prose" id="regoleClasse"></div></section>
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Mappa e carte da stampare</h2><p>Mappa della rete, carte cavo e carte interesse dei consorzi, carte evento, plancia del consorzio, cantieri e tabella di arbitraggio. Il PDF si genera da <code>index.html?stampa</code>.</p></div>
+  <div id="printcards"></div>
+</section>
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole della rete</h2></div>
+  <h2 class="print-only pbreak">Le parole della rete</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Cavi e consorzi · dati e regole del gioco (MC-COM-3-05 · Reti globali, internet e infrastrutture).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto anche da bilanciamento.js:
+   numeri, luoghi, cavi, eventi e testi si cambiano qui. In fondo (REGOLE) le funzioni pure della partita.
+   Il mondo (Aurora, Nordia, Ponente, Isole Meridiane, Levante), i consorzi e le cifre in crediti e in Tbit/s
+   sono INVENTATI: è un MODELLO A PUNTEGGIO. Unico numero fisico usato: nella fibra la luce viaggia a circa
+   200.000 km/s, cioè 200 km in un millisecondo (dato della scheda della MC). Il ritardo di 3 ms per ogni
+   salto (router, stazioni di approdo) è una semplificazione del modello. */
+const CFG = {
+  anni: 8,
+  annoInizio: 2027,
+  cassa0: 60,            // crediti in cassa all'inizio
+  kmPerMs: 200,          // la luce nella fibra: circa 200 km ogni millisecondo
+  msSalto: 3,            // ritardo aggiunto da ogni salto (modello)
+  msLocale: 2,           // ritardo del traffico servito dentro Aurora (IXP o data center in città)
+  ricavo: 0.8,           // abbonamenti: crediti per ogni Tbit/s servito in un anno
+  transito: 0.6,         // affitto di capacità sui vecchi cavi: crediti per Tbit/s per ogni vecchio cavo attraversato
+  guastoDC: 0.5,         // con il guasto resta accesa metà dei server: il data center serve al massimo metà del traffico dei servizi
+  rimborso: 6,           // rimborsi ai clienti per ogni regione isolata in un anno
+  lento: { daAnno: 5, ms: 20, taglio: 0.5 }, // dal 6° anno (2032) i clienti vogliono una rete veloce: oltre 20 ms di latenza media metà degli abbonati se ne va (ricavi dimezzati)
+  doppia: { cap: 2, prezzo: 1.7 },   // quota doppia: il doppio della capacità a 1,7 volte il prezzo
+  rincaro: 0.1,          // un'offerta rifiutata torna più cara del 10 %
+  sconto: 0.75,          // «chiedi uno sconto» accettato: −25 %
+  scambio: 0.6,          // scambio che interessa al consorzio: −40 %
+  offerteAnno: 5,
+  // traffico chiesto dagli utenti di Aurora, anno per anno (Tbit/s, modello)
+  domanda: {
+    servizi: [24, 27, 30, 34, 38, 42, 46, 50],   // video, cloud, giochi: verso il data center più vicino
+    locale:  [10, 11, 12, 13, 14, 15, 16, 17],   // tra i fornitori di Aurora (ISP diversi)
+    levante: [8, 9, 10, 11, 12, 13, 14, 15],     // verso Levante
+    isole:   [6, 6, 7, 7, 8, 8, 9, 9]            // le Isole Meridiane, quando sono collegate
+  },
+  stelle: {
+    latenza: 16,         // ms di latenza media, al massimo, in ognuno degli ultimi anni
+    servito: 0.95,       // e almeno il 95 % del traffico servito (niente congestione)
+    anniVeloce: 2,       // quanti anni finali contano per la stella della rete veloce
+    cassa: 120           // cassa finale: almeno 120 crediti (la riserva per il prossimo guasto e i cavi nuovi)
+  }
+};
+
+// I luoghi della mappa (inventati). x, y: posizione sulla mappa (viewBox 800 × 470).
+const LUOGHI = {
+  A: { n: 'Aurora', x: 390, y: 235, t: 'La tua regione: tanti utenti, clima caldo, energia cara.', utenti: 'molti' },
+  N: { n: 'Nordia', x: 430, y: 72, t: 'Clima freddo ed energia rinnovabile a buon prezzo. Pochi utenti.', utenti: 'pochi' },
+  P: { n: 'Ponente', x: 92, y: 150, t: 'Oltre l’oceano: qui ci sono i grandi data center dei servizi più usati.', utenti: 'molti' },
+  M: { n: 'Isole Meridiane', x: 450, y: 395, t: 'Arcipelago ancora offline: nessun cavo arriva fin qui.', utenti: 'pochi' },
+  L: { n: 'Levante', x: 700, y: 250, t: 'Città e mercati a est, oltre lo Stretto delle Ancore.', utenti: 'molti' }
+};
+
+/* I collegamenti. km = lunghezza del cavo; corr = corridoio (cavi nello stesso corridoio si rompono insieme);
+   cap = capacità in Tbit/s (per i cavi nuovi: la quota che si compra); i vecchi cavi sono in affitto (transito).
+   prezzo = prezzo di listino della quota; man = manutenzione all'anno. path = disegno sulla mappa. */
+const CAVI = {
+  vecchioOceano:  { n: 'Vecchio cavo dell’Oceano', a: 'A', b: 'P', km: 6400, corr: 'oceano', cap: 40, affitto: true },
+  vecchioStretto: { n: 'Vecchio cavo dello Stretto', a: 'A', b: 'L', km: 4000, corr: 'stretto', cap: 12, affitto: true },
+  oceano:  { n: 'Cavo Grande Oceano', a: 'A', b: 'P', km: 6400, corr: 'oceano', cap: 30, prezzo: 36, man: 2, cons: 'Consorzio Grande Oceano' },
+  boreale: { n: 'Dorsale Boreale', a: 'A', b: 'N', km: 1800, corr: 'boreale', cap: 30, prezzo: 18, man: 1, cons: 'Consorzio Boreale', terra: true },
+  polare:  { n: 'Cavo Polare', a: 'N', b: 'P', km: 4600, corr: 'polare', cap: 30, prezzo: 28, man: 2, cons: 'Consorzio Polare' },
+  isole:   { n: 'Cavo delle Isole', a: 'A', b: 'M', km: 800, corr: 'isole', cap: 20, prezzo: 12, man: 1, cons: 'Consorzio delle Isole' },
+  stretto: { n: 'Cavo Nuovo dello Stretto', a: 'A', b: 'L', km: 4000, corr: 'stretto', cap: 20, prezzo: 22, man: 1, cons: 'Consorzio dello Stretto' },
+  sud:     { n: 'Cavo del Sud', a: 'M', b: 'L', km: 3600, corr: 'sud', cap: 20, prezzo: 20, man: 1, cons: 'Consorzio del Sud' }
+};
+const NUOVI = ['oceano', 'boreale', 'polare', 'isole', 'stretto', 'sud'];
+const CORRIDOI = { oceano: 'Corridoio dell’Oceano', stretto: 'Stretto delle Ancore', isole: 'Costa delle Isole', boreale: 'Dorsale Boreale', polare: 'Rotta Polare', sud: 'Rotta del Sud' };
+
+// I cantieri: uno all'anno. Funzionano dall'anno dopo, come i cavi (la posa e la costruzione richiedono tempo).
+const PROGETTI = {
+  ixp: { n: 'Punto di interscambio (IXP) ad Aurora', breve: 'IXP ad Aurora', costo: 15, anno: 1,
+    t: 'Una sala dove i fornitori di Aurora collegano le loro reti: il traffico locale resta in città invece di fare il giro oltre l’oceano.' },
+  dcA: { n: 'Data center ad Aurora', breve: 'Data center ad Aurora', costo: 30, anno: 8, dove: 'A',
+    t: 'Vicinissimo agli utenti (2 ms), ma qui fa caldo e l’energia è cara: 8 crediti all’anno di elettricità e raffreddamento.' },
+  dcN: { n: 'Data center a Nordia', breve: 'Data center a Nordia', costo: 30, anno: 3, dove: 'N',
+    t: 'Aria fredda ed energia rinnovabile: 3 crediti all’anno. È lontano dagli utenti: serve la Dorsale Boreale per raggiungerlo.' }
+};
+// moltiplicatore dell'energia del data center di Aurora nell'anno dell'ondata di caldo
+const CALDO_DCA = 3;
+
+/* Gli eventi: uno all'anno dal secondo anno, annunciati un anno prima dal «Bollettino». Ognuno capita una volta.
+   taglia = corridoio dove i cavi si rompono per tutto l'anno; dc = metà dei server del tuo data center più usato si ferma;
+   servizi = moltiplica il traffico verso i servizi; caldo = l'energia del data center di Aurora costa il triplo. */
+const EVENTI = {
+  terremoto: { t: 'Terremoto sottomarino nell’Oceano', ic: 'onda', taglia: 'oceano', dopo: 3,
+    d: 'Una frana sul fondale dell’oceano ha tranciato tutti i cavi del Corridoio dell’Oceano. Restano rotti per tutto l’anno: la nave posacavi è in viaggio.',
+    prev: 'I sismologi segnalano scosse sotto l’oceano: l’anno prossimo i cavi del Corridoio dell’Oceano saranno tranciati.' },
+  ancoraStretto: { t: 'Un’ancora nello Stretto', ic: 'ancora', taglia: 'stretto', dopo: 3,
+    d: 'Una nave in tempesta ha trascinato l’ancora sul fondale dello Stretto: tutti i cavi dello Stretto delle Ancore sono interrotti per l’anno.',
+    prev: 'Nello Stretto delle Ancore ci sono navi ferme per il maltempo: l’anno prossimo un’ancora trancerà i cavi dello Stretto.' },
+  ancoraIsole: { t: 'Un’ancora davanti alle Isole', ic: 'ancora', taglia: 'isole', dopo: 3,
+    d: 'Un peschereccio ha agganciato il Cavo delle Isole vicino alla costa, dove il fondale è basso: interrotto per l’anno.',
+    prev: 'Davanti alle Isole Meridiane arriva la stagione della pesca a strascico: l’anno prossimo il Cavo delle Isole verrà agganciato.' },
+  guastoDC: { t: 'Guasto in un data center', ic: 'server', dc: true, dopo: 3,
+    d: 'Si è rotto l’impianto di raffreddamento del tuo data center più usato: per tutto l’anno resta accesa solo metà dei server. Il resto del traffico va al data center più vicino ancora libero.',
+    prev: 'I tecnici avvisano: l’impianto di raffreddamento del tuo data center più usato non reggerà un altro anno. Metà dei server dovrà restare spenta.' },
+  caldo: { t: 'Ondata di caldo', ic: 'sole', caldo: true, dopo: 1,
+    d: 'Un’estate torrida: raffreddare un data center ad Aurora costa il triplo. A Nordia l’aria fredda basta ancora.',
+    prev: 'Le previsioni stagionali annunciano un’estate torrida: l’anno prossimo raffreddare i server ad Aurora costerà il triplo.' },
+  picco: { t: 'Picco di traffico', ic: 'picco', servizi: 1.4, dopo: 1,
+    d: 'La finale del campionato mondiale in diretta: il traffico verso i servizi video cresce del 40 % per tutto l’anno.',
+    prev: 'L’anno prossimo Aurora ospita la finale del campionato mondiale: il traffico video crescerà del 40 %.' },
+  calma: { t: 'Anno tranquillo', ic: 'calma', dopo: 1, d: 'Nessun guasto, nessuna sorpresa.', prev: 'Il bollettino dice: anno tranquillo.' }
+};
+
+/* Gli interessi dei consorzi nelle trattative. L'indizio è la frase che lo studente legge sulla carta dell'offerta.
+   mossa = la richiesta che il consorzio accetta. Le altre richieste lo fanno ritirare (torna l'anno dopo, +10 %). */
+const INTERESSI = {
+  fretta:  { p: 0.25, mossa: 'sconto', ind: 'Deve chiudere il finanziamento entro l’anno: le navi posacavi sono già prenotate.' },
+  approdo: { p: 0.25, mossa: 'approdo', ind: 'Gli serve una stazione di approdo ad Aurora, dove il cavo esce dal mare e si collega alla rete di terra.' },
+  ixp:     { p: 0.15, mossa: 'ixp', ind: 'Vuole collegare la sua rete a quelle dei fornitori di Aurora, senza pagare il transito a nessuno.' },
+  dc:      { p: 0.15, mossa: 'dc', ind: 'Le aziende del consorzio cercano spazio per i loro server vicino agli utenti.' },
+  contesa: { p: 0.20, mossa: 'accetta', ind: 'Altri due compratori aspettano la tua risposta: il consorzio non tratta.' }
+};
+const MOSSE = {
+  accetta: { n: 'Accetta il listino' },
+  sconto:  { n: 'Chiedi uno sconto', f: 'sconto' },
+  approdo: { n: 'Offri l’approdo ad Aurora', f: 'scambio' },
+  ixp:     { n: 'Offri una porta nel tuo IXP', f: 'scambio', serve: 'ixp' },
+  dc:      { n: 'Offri spazio nel tuo data center', f: 'scambio', serve: 'dc' }
+};
+
+const FLUSSI = {
+  servizi: { n: 'Servizi (video, cloud)', breve: 'Servizi', col: '#d9480f' },
+  locale:  { n: 'Traffico locale', breve: 'Locale', col: '#7048e8' },
+  levante: { n: 'Verso Levante', breve: 'Levante', col: '#0c8599' },
+  isole:   { n: 'Isole Meridiane', breve: 'Isole', col: '#2b8a3e' }
+};
+const ORDINE_FLUSSI = ['isole', 'levante', 'locale', 'servizi'];
+
+/* Aiuto che si ritira (modalità da soli): dopo 2 anni con lo stesso tipo di errore compare un riquadro «Aiuto»
+   con un suggerimento sul concetto; dal terzo diventa più esplicito. Sparisce, e i contatori si azzerano,
+   al primo anno chiuso senza errori. Non cambia i numeri del gioco. */
+const AIUTI = {
+  isolata: ['Una regione resta isolata quando tutti i suoi percorsi passano dallo stesso punto. Due cavi nello stesso corridoio si rompono insieme: non sono ridondanza.',
+            'Guarda la mappa: per ogni regione cerca due strade che non condividono nessun corridoio. Per esempio Levante si raggiunge anche dalle Isole con il Cavo del Sud, e Ponente anche passando da Nordia.'],
+  congestione: ['Quando il traffico supera la capacità (la banda) dei cavi, una parte non passa. Più banda non accorcia il viaggio, ma evita la coda.',
+                'Leggi nella tabella quale cavo è pieno. Puoi aggiungere una quota su un altro percorso, comprare una quota doppia, oppure togliere traffico dal cavo: un data center vicino o l’IXP tengono i dati più vicini.'],
+  lenta: ['La latenza dipende dalla strada: chilometri di fibra (200 km ogni millisecondo) più i salti. La banda non la cambia.',
+          'Il traffico che pesa di più è quello verso i servizi e quello locale. Un data center vicino agli utenti accorcia la strada dei servizi; un IXP tiene in città il traffico tra i fornitori di Aurora.'],
+  rosso: ['Ogni anno entrano gli abbonamenti ed escono transito, manutenzione ed energia. Il transito sui vecchi cavi in affitto si paga per ogni Tbit/s.',
+          'Compra solo quello che risolve un problema che vedi nella previsione, e tratta: leggi l’indizio del consorzio e chiedi la cosa che gli interessa.'],
+  rifiuto: ['Un consorzio accetta solo la richiesta che gli interessa davvero: l’indizio sulla carta dice che cosa cerca.',
+            'Fretta → chiedi uno sconto. Cerca un approdo → offri l’approdo. Vuole collegarsi alle reti di Aurora → offri l’IXP. Cerca spazio per i server → offri il data center. Altri compratori → accetta o lascia.']
+};
+const AIUTO_SOGLIA = 2;
+
+const GLOSS = [
+  ['Internet, rete di reti', 'Internet non è una nuvola: è fatta di migliaia di reti diverse (di aziende, università, fornitori) collegate tra loro e che usano le stesse regole per scambiarsi i dati.'],
+  ['Cavo sottomarino', 'Un fascio di fibre ottiche protetto da acciaio e plastica, posato sul fondo del mare. Trasporta oltre il 95 % del traffico tra i continenti.'],
+  ['Fibra ottica', 'Un filo di vetro sottilissimo dove i dati viaggiano come impulsi di luce, a circa 200.000 km al secondo: 200 km in un millisecondo.'],
+  ['Dorsale', 'Un collegamento ad alta capacità che porta il traffico tra regioni o paesi: la «spina dorsale» della rete. Può correre sotto terra o sotto il mare.'],
+  ['Stazione di approdo', 'Il punto sulla costa dove il cavo esce dal mare e si collega alla rete di terra. Chi ha un approdo ha qualcosa da offrire ai consorzi.'],
+  ['Consorzio', 'Un gruppo di aziende che si divide il costo di un cavo. Ognuna compra una quota di capacità e la usa per il suo traffico.'],
+  ['Data center', 'Un edificio pieno di server accesi giorno e notte: è lì che stanno davvero i dati «nel cloud». Consuma molta energia, soprattutto per il raffreddamento.'],
+  ['Raffreddamento', 'I server scaldano: bisogna togliere il calore. Nei paesi freddi basta l’aria esterna, nei paesi caldi servono impianti che consumano elettricità.'],
+  ['Latenza', 'Il tempo che un dato impiega ad arrivare, in millisecondi (ms). Dipende dalla distanza percorsa nella fibra e dai salti tra un nodo e l’altro.'],
+  ['Banda (capacità)', 'Quanti dati passano in un secondo, per esempio in terabit al secondo (Tbit/s). Più banda non fa arrivare prima un dato: evita che si formi la coda.'],
+  ['Salto', 'Il passaggio da un nodo di rete al successivo (router, stazione di approdo). Ogni salto aggiunge un piccolo ritardo. Il comando traceroute li elenca.'],
+  ['Congestione', 'Quando il traffico supera la capacità di un collegamento: i dati in più restano in coda o vanno persi, e tutto rallenta.'],
+  ['Ridondanza', 'Avere una seconda strada pronta. Funziona solo se la seconda strada non passa dallo stesso punto della prima: due cavi nello stesso stretto si rompono insieme.'],
+  ['Fornitore (ISP)', 'L’azienda che porta internet a case e scuole. Una regione ne ha di solito più di uno, ognuno con la sua rete.'],
+  ['Transito', 'Capacità affittata sulla rete di un altro per raggiungere il resto di internet. Si paga per la quantità di traffico.'],
+  ['Punto di interscambio (IXP)', 'Un luogo dove fornitori e reti diverse si collegano direttamente e si scambiano traffico (peering). Il traffico locale resta locale: più veloce, meno caro.'],
+  ['Sovranità digitale', 'Il diritto di un paese di decidere sui dati dei suoi cittadini. Dove sta un data center, e di chi è un cavo, conta anche per questo.']
+];
+
+/* ===================== REGOLE (funzioni pure, usate dal gioco e dalla simulazione) ===================== */
+const REGOLE = (() => {
+  function rnd(S) { S.rs = (S.rs + 0x6D2B79F5) | 0; let t = Math.imul(S.rs ^ S.rs >>> 15, 1 | S.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function mescola(S, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const r1 = x => Math.round(x * 10) / 10;
+
+  function nuova(seed) {
+    const S = { seed, rs: seed | 0, a: 0, fase: 'anno', cassa: CFG.cassa0, storia: [], quote: {}, prog: {}, progAnno: {}, ritiri: {}, mercato: [], mosse: [] };
+    // eventi degli anni 2-8: ognuno non prima del suo anno minimo («dopo»): c'è il tempo di prepararsi
+    let ev;
+    for (let k = 0; k < 500; k++) {
+      ev = mescola(S, Object.keys(EVENTI));
+      if (ev.every((e, i) => i + 1 >= EVENTI[e].dopo)) break;
+    }
+    S.eventi = [null, ...ev];
+    S.mercato = generaMercato(S);
+    return S;
+  }
+  const evento = (S, a = S.a) => S.eventi[a] ? EVENTI[S.eventi[a]] : null;
+  const keyEv = (S, a = S.a) => S.eventi[a];
+
+  // le offerte dei consorzi di quest'anno: 3 cavi in cui non hai ancora una quota (l'ultimo anno niente mercato)
+  function generaMercato(S) {
+    if (S.a >= CFG.anni - 1) return [];
+    const liberi = mescola(S, NUOVI.filter(l => !S.quote[l]));
+    return liberi.slice(0, CFG.offerteAnno).map(l => {
+      let x = rnd(S), int = 'contesa';
+      for (const [k, v] of Object.entries(INTERESSI)) { if (x < v.p) { int = k; break; } x -= v.p; }
+      return { l, int, stato: 'aperta' };
+    });
+  }
+  // un collegamento funziona nell'anno a? (comprato almeno l'anno prima, corridoio non tranciato)
+  function attivo(S, l, a = S.a, ignoraGuasti = false) {
+    const C = CAVI[l];
+    if (!C.affitto && !(S.quote[l] && S.quote[l].da <= a)) return false;
+    if (ignoraGuasti) return true;
+    const e = evento(S, a);
+    return !(e && e.taglia === C.corr);
+  }
+  function capacita(S, l) { return CAVI[l].affitto ? CAVI[l].cap : S.quote[l].cap; }
+  function progAttivo(S, k, a = S.a) { return S.prog[k] !== undefined && S.prog[k] < a; }
+  // il data center a metà servizio per il guasto: il più usato (quello di Aurora se c'è, altrimenti Nordia)
+  function dcGuasto(S, a = S.a) {
+    const e = evento(S, a); if (!e || !e.dc) return null;
+    return progAttivo(S, 'dcA', a) ? 'dcA' : progAttivo(S, 'dcN', a) ? 'dcN' : null;
+  }
+  const latCavo = l => CAVI[l].km / CFG.kmPerMs + CFG.msSalto;
+  // tutti i percorsi semplici da A a dest con i cavi attivi
+  function percorsi(S, dest, a) {
+    const out = [], links = Object.keys(CAVI).filter(l => attivo(S, l, a));
+    (function vai(nodo, visti, strada) {
+      if (nodo === dest) { out.push(strada.slice()); return; }
+      for (const l of links) {
+        const C = CAVI[l], altro = C.a === nodo ? C.b : C.b === nodo ? C.a : null;
+        if (!altro || visti.includes(altro)) continue;
+        strada.push(l); vai(altro, visti.concat(altro), strada); strada.pop();
+      }
+    })('A', ['A'], []);
+    return out.map(ls => ({ links: ls, lat: r1(ls.reduce((s, l) => s + latCavo(l), 0)), nodi: nodiDi(ls) }));
+  }
+  function nodiDi(ls) { const n = ['A']; ls.forEach(l => { const C = CAVI[l], u = n[n.length - 1]; n.push(C.a === u ? C.b : C.a); }); return n; }
+  // le Isole sono collegate quando arriva almeno un cavo (delle Isole o del Sud), anche se quest'anno è rotto
+  function isoleCollegate(S, a = S.a) { return ['isole', 'sud'].some(l => attivo(S, l, a, true)); }
+  function domanda(S, k, a = S.a) {
+    if (k === 'isole' && !isoleCollegate(S, a)) return 0;
+    const e = evento(S, a);
+    return Math.round(CFG.domanda[k][a] * (k === 'servizi' && e && e.servizi ? e.servizi : 1));
+  }
+  /* La rete nell'anno a: per ogni flusso, i percorsi possibili ordinati per latenza; il traffico riempie
+     prima il più veloce, poi il successivo, finché la capacità dei cavi lo permette (instradamento semplice). */
+  function rete(S, a = S.a) {
+    const resid = {}; Object.keys(CAVI).forEach(l => { if (attivo(S, l, a)) resid[l] = capacita(S, l); });
+    const carico = {}; Object.keys(resid).forEach(l => carico[l] = 0);
+    const guasto = dcGuasto(S, a), fl = {};
+    for (const k of ORDINE_FLUSSI) {
+      const D = domanda(S, k, a);
+      let cand = [];
+      if (k === 'isole') cand = percorsi(S, 'M', a);
+      else if (k === 'levante') cand = percorsi(S, 'L', a);
+      else if (k === 'locale') {
+        if (progAttivo(S, 'ixp', a)) cand = [{ links: [], lat: CFG.msLocale, nodi: ['A'], via: 'ixp' }];
+        else cand = percorsi(S, 'P', a).map(p => ({ links: p.links, lat: r1(2 * p.lat), nodi: p.nodi.concat(p.nodi.slice(0, -1).reverse()), via: 'giro' }));
+      } else {
+        // un data center guasto lavora solo con una parte dei server (CFG.guastoDC): il resto del traffico va altrove
+        const tetto = k2 => guasto === k2 ? Math.round(D * CFG.guastoDC) : Infinity;
+        if (progAttivo(S, 'dcA', a) && tetto('dcA') > 0) cand.push({ links: [], lat: CFG.msLocale, nodi: ['A'], via: 'dcA', tetto: tetto('dcA') });
+        if (progAttivo(S, 'dcN', a) && tetto('dcN') > 0) percorsi(S, 'N', a).forEach(p => cand.push(Object.assign(p, { via: 'dcN', tetto: tetto('dcN') })));
+        percorsi(S, 'P', a).forEach(p => cand.push(Object.assign(p, { via: 'P' })));
+      }
+      cand.sort((x, y) => x.lat - y.lat);
+      let resta = D; const usati = []; let tettoN = cand.length && cand.find(p => p.via === 'dcN') ? cand.find(p => p.via === 'dcN').tetto : Infinity;
+      for (const p of cand) {
+        if (resta <= 0) break;
+        let room = p.links.length ? Math.min(...p.links.map(l => resid[l])) : Infinity;
+        if (p.tetto !== undefined) { room = Math.min(room, p.via === 'dcN' ? tettoN : p.tetto); }
+        const q = Math.min(resta, room);
+        if (q <= 0) continue;
+        p.links.forEach(l => { resid[l] -= q; carico[l] += q; });
+        if (p.via === 'dcN') tettoN -= q;
+        usati.push(Object.assign({}, p, { q })); resta -= q;
+      }
+      const servito = D - resta;
+      const lat = servito ? r1(usati.reduce((s, p) => s + p.q * p.lat, 0) / servito) : null;
+      fl[k] = { k, D, servito, lat, usati, migliore: cand[0] || null, isolata: D > 0 && cand.length === 0, attivo: D > 0 };
+    }
+    const D = ORDINE_FLUSSI.reduce((s, k) => s + fl[k].D, 0), sv = ORDINE_FLUSSI.reduce((s, k) => s + fl[k].servito, 0);
+    const latMedia = sv ? r1(ORDINE_FLUSSI.reduce((s, k) => s + (fl[k].lat || 0) * fl[k].servito, 0) / sv) : 0;
+    const pieni = Object.keys(carico).filter(l => carico[l] >= capacita(S, l) - 1e-9 && carico[l] > 0);
+    return { a, fl, D, servito: sv, pct: D ? sv / D : 1, latMedia, carico, pieni, isolate: ORDINE_FLUSSI.filter(k => fl[k].isolata), guasto };
+  }
+
+  // ---- mercato e cantieri ----
+  function listino(S, o, doppia) { return r1(CAVI[o.l].prezzo * (doppia ? CFG.doppia.prezzo : 1) * (1 + CFG.rincaro * (S.ritiri[o.l] || 0))); }
+  function prezzoMossa(S, o, mossa, doppia) {
+    const f = MOSSE[mossa].f; return r1(listino(S, o, doppia) * (f === 'sconto' ? CFG.sconto : f === 'scambio' ? CFG.scambio : 1));
+  }
+  function haGettone(S, mossa) {
+    const s = MOSSE[mossa].serve;
+    if (!s) return true;
+    if (s === 'ixp') return S.prog.ixp !== undefined && S.prog.ixp <= S.a;
+    return ['dcA', 'dcN'].some(k => S.prog[k] !== undefined && S.prog[k] <= S.a);
+  }
+  function spesoAnno(S) {
+    return r1(S.mosse.filter(m => m.a === S.a && m.k === 'quota').reduce((s, m) => s + m.prezzo, 0) + (S.progAnno[S.a] ? PROGETTI[S.progAnno[S.a]].costo : 0));
+  }
+  const disponibile = S => r1(S.cassa - spesoAnno(S));
+  function puoTrattare(S, i, mossa, doppia) {
+    const o = S.mercato[i];
+    return !!o && o.stato === 'aperta' && S.fase === 'anno' && haGettone(S, mossa) && prezzoMossa(S, o, mossa, doppia) <= disponibile(S) + 1e-9;
+  }
+  // la trattativa: il consorzio accetta solo la richiesta che gli interessa; altrimenti si ritira (torna l'anno dopo, +10 %)
+  function tratta(S, i, mossa, doppia) {
+    if (!puoTrattare(S, i, mossa, doppia)) return null;
+    const o = S.mercato[i], ok = mossa === 'accetta' || INTERESSI[o.int].mossa === mossa;
+    if (!ok) {
+      o.stato = 'ritirata'; o.mossa = mossa; S.ritiri[o.l] = (S.ritiri[o.l] || 0) + 1;
+      S.mosse.push({ a: S.a, k: 'rifiuto', l: o.l, mossa, int: o.int });
+      return { ok: false };
+    }
+    const prezzo = prezzoMossa(S, o, mossa, doppia);
+    o.stato = 'presa'; o.mossa = mossa; o.prezzo = prezzo; o.doppia = !!doppia;
+    S.quote[o.l] = { cap: CAVI[o.l].cap * (doppia ? CFG.doppia.cap : 1), da: S.a + 1, prezzo, doppia: !!doppia };
+    S.mosse.push({ a: S.a, k: 'quota', l: o.l, mossa, prezzo, doppia: !!doppia, listino: listino(S, o, doppia) });
+    return { ok: true, prezzo };
+  }
+  function puoProgetto(S, k) {
+    return S.fase === 'anno' && S.a < CFG.anni - 1 && S.prog[k] === undefined && !S.progAnno[S.a] && PROGETTI[k].costo <= disponibile(S) + 1e-9;
+  }
+  function progetto(S, k) {
+    if (!puoProgetto(S, k)) return false;
+    S.prog[k] = S.a; S.progAnno[S.a] = k; S.mosse.push({ a: S.a, k: 'progetto', p: k }); return true;
+  }
+  // un cantiere si può annullare nello stesso anno, ma non dopo averlo offerto in una trattativa
+  function puoAnnullare(S) {
+    const k = S.progAnno[S.a]; if (!k) return false;
+    const g = k === 'ixp' ? 'ixp' : 'dc';
+    return !S.mosse.some(m => m.a === S.a && m.k === 'quota' && m.mossa === g);
+  }
+  function annullaProgetto(S) {
+    if (!puoAnnullare(S)) return;
+    const k = S.progAnno[S.a];
+    delete S.prog[k]; delete S.progAnno[S.a]; S.mosse = S.mosse.filter(m => !(m.a === S.a && m.k === 'progetto'));
+  }
+
+  // ---- il conto dell'anno ----
+  function conto(S, a = S.a, R0 = rete(S, a)) {
+    const e = evento(S, a);
+    const lento = a >= CFG.lento.daAnno && R0.latMedia > CFG.lento.ms;
+    const ricavi = r1(R0.servito * CFG.ricavo * (lento ? 1 - CFG.lento.taglio : 1));
+    let transito = 0; Object.keys(R0.carico).forEach(l => { if (CAVI[l].affitto) transito += R0.carico[l] * CFG.transito; });
+    transito = r1(transito);
+    const manut = r1(NUOVI.filter(l => S.quote[l] && S.quote[l].da <= a).reduce((s, l) => s + CAVI[l].man * (S.quote[l].doppia ? 1.5 : 1), 0) + (progAttivo(S, 'ixp', a) ? PROGETTI.ixp.anno : 0));
+    const energia = r1((progAttivo(S, 'dcA', a) ? PROGETTI.dcA.anno * (e && e.caldo ? CALDO_DCA : 1) : 0) + (progAttivo(S, 'dcN', a) ? PROGETTI.dcN.anno : 0));
+    const rimborsi = R0.isolate.length * CFG.rimborso;
+    const investimenti = a === S.a ? spesoAnno(S) : 0;
+    const saldo = r1(ricavi - transito - manut - energia - rimborsi - investimenti);
+    return { ricavi, transito, manut, energia, rimborsi, investimenti, saldo, lento };
+  }
+  // tipi di errore dell'anno (per feedback e aiuto); l'ordine è la priorità
+  function errori(S, R0, c) {
+    const e = [];
+    if (R0.isolate.length) e.push('isolata');
+    if (R0.pct < CFG.stelle.servito) e.push('congestione');
+    if (S.a >= 2 && R0.latMedia > CFG.stelle.latenza) e.push('lenta');
+    if (S.cassa + c.saldo < 0) e.push('rosso');
+    if (S.mosse.some(m => m.a === S.a && m.k === 'rifiuto')) e.push('rifiuto');
+    return e;
+  }
+  function chiudi(S) {
+    const R0 = rete(S), c = conto(S, S.a, R0);
+    const h = Object.assign({ a: S.a, ev: keyEv(S), rete: R0, cassaPrima: S.cassa }, c);
+    h.err = errori(S, R0, c);
+    S.cassa = r1(S.cassa + c.saldo); h.cassa = S.cassa;
+    S.storia[S.a] = h; S.fase = 'esito';
+    return h;
+  }
+  function avanti(S) {
+    if (S.a >= CFG.anni - 1) { S.fase = 'fine'; return; }
+    S.a++; S.fase = 'anno'; S.mercato = generaMercato(S);
+  }
+  function esito(S) {
+    const st = S.storia.filter(Boolean), ult = st[st.length - 1];
+    const isolamenti = st.filter(h => h.rete.isolate.length).length;
+    const isoleOk = !!ult && isoleCollegate(S, ult.a);
+    const ob = [
+      [st.length === CFG.anni && st.slice(-CFG.stelle.anniVeloce).every(h => h.rete.latMedia <= CFG.stelle.latenza && h.rete.pct >= CFG.stelle.servito)],
+      [st.length === CFG.anni && isolamenti === 0 && isoleOk],
+      [st.length === CFG.anni && S.cassa >= CFG.stelle.cassa]
+    ];
+    const spesa = S.mosse.filter(m => m.k === 'quota').reduce((s, m) => s + m.prezzo, 0);
+    const risparmio = S.mosse.filter(m => m.k === 'quota').reduce((s, m) => s + m.listino - m.prezzo, 0);
+    return { ob, stelle: ob.filter(o => o[0]).length, lat: ult ? ult.rete.latMedia : 0, pct: ult ? ult.rete.pct : 0, isolamenti, isoleOk, cassa: S.cassa, spesa: r1(spesa), risparmio: r1(risparmio) };
+  }
+  return { nuova, evento, keyEv, attivo, capacita, progAttivo, dcGuasto, latCavo, percorsi, isoleCollegate, domanda, rete,
+    listino, prezzoMossa, haGettone, spesoAnno, disponibile, puoTrattare, tratta, puoProgetto, progetto, puoAnnullare, annullaProgetto,
+    conto, errori, chiudi, avanti, esito, rnd, nodiDi };
+})();
+
+if (typeof module !== 'undefined') module.exports = { CFG, LUOGHI, CAVI, NUOVI, CORRIDOI, PROGETTI, CALDO_DCA, EVENTI, INTERESSI, MOSSE, FLUSSI, ORDINE_FLUSSI, AIUTI, AIUTO_SOGLIA, GLOSS, REGOLE };
+
+</script>
+<script>
+{
+const SAVE='cavi-e-consorzi-v1';
+const R=REGOLE;
+const Y=a=>CFG.annoInizio+a;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n1=x=>(Math.round(x*10)/10).toLocaleString('it-IT');
+const pct=x=>Math.round(100*x)+' %';
+const ms=x=>x==null?'—':`${n1(x)} ms`;
+const nomeL=k=>LUOGHI[k].n;
+
+/* pittogrammi disegnati a mano */
+const P=(b,lab)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" ${lab?`role="img" aria-label="${lab}"`:'aria-hidden="true"'}>${b}</svg>`;
+const IE={
+ onda:'<path d="M4 30c6-6 10-6 16 0s10 6 16 0 6-4 8-4"/><path d="M4 40c6-6 10-6 16 0s10 6 16 0 6-4 8-4"/><path d="M14 20l6-12 4 8 4-6 6 10"/>',
+ ancora:'<circle cx="24" cy="9" r="4"/><path d="M24 13v29M16 20h16"/><path d="M8 30c2 8 9 12 16 12s14-4 16-12"/><path d="M8 30l-3 4M40 30l3 4"/>',
+ server:'<rect x="10" y="6" width="28" height="11" rx="2"/><rect x="10" y="19" width="28" height="11" rx="2"/><rect x="10" y="32" width="28" height="11" rx="2"/><path d="M15 11.5h2M15 24.5h2M15 37.5h2M26 11.5h7M26 24.5h7"/><path d="M30 34l4 6M34 34l-4 6"/>',
+ sole:'<circle cx="24" cy="24" r="8"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M10 38l4-4M34 14l4-4"/>',
+ picco:'<path d="M4 42h40"/><path d="M6 36l8-8 6 5 8-14 6 6 8-17"/><path d="M36 8h6v6"/>',
+ calma:'<path d="M6 30h36"/><path d="M10 24c4-3 8-3 12 0s8 3 12 0"/><circle cx="34" cy="12" r="5"/>',
+ cavo:'<circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="2.5"/><path d="M24 8v-4M24 44v-4"/>',
+ ixp:'<rect x="6" y="18" width="36" height="12" rx="3"/><path d="M12 24h2M18 24h2M24 24h2M30 24h2"/><path d="M10 18V8M24 18V6M38 18V8M10 30v10M24 30v12M38 30v10"/>',
+ dc:'<rect x="8" y="6" width="32" height="36" rx="3"/><path d="M8 18h32M8 30h32M14 12h4M14 24h4M14 36h4M26 12h8M26 24h8M26 36h8"/>',
+ stretta:'<path d="M8 16h32M8 32h32"/><path d="M14 10l-6 6 6 6M34 26l6 6-6 6"/>',
+ soldi:'<circle cx="24" cy="24" r="16"/><path d="M29 17c-2-2-9-3-10 1-1 5 11 3 10 9-1 4-8 4-11 1M24 12v4M24 32v4"/>',
+ orologio:'<circle cx="24" cy="24" r="17"/><path d="M24 13v11l7 5"/>'
+};
+const ico=(k,lab)=>P(IE[k],lab);
+
+let S=null,started=false;
+const app=document.getElementById('app');
+function nuovo(seed){const s=R.nuova(seed??((Date.now()%1e9)|0));s.ui={doppia:{}};s.aiuto={n:{},tipo:null};return s;}
+function salva(){try{if(!S||S.fase==='fine')localStorage.removeItem(SAVE);else if(started)localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.eventi&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||!S||S.fase==='fine'){el.innerHTML='';return}
+  const r=S.fase==='anno'?R.rete(S):S.storia[S.a].rete;
+  const cassa=S.fase==='anno'?R.disponibile(S):S.cassa;
+  el.innerHTML=`<div>Anno<b>${Y(S.a)}</b></div><div>${S.fase==='anno'?'Da spendere':'Cassa'}<b class="${cassa<0?'neg':''}">${n1(cassa)}</b></div><div>Latenza<b>${ms(r.latMedia)}</b></div>`;
+}
+function anni(){return `<div class="years" aria-label="Anno ${S.a+1} di ${CFG.anni}">${Array.from({length:CFG.anni},(_,i)=>{const h=S.storia[i];return `<div class="${i<S.a||(i===S.a&&S.fase==='esito')?'done':i===S.a?'cur':''} ${h&&h.rete.isolate.length?'bad':''}">${String(Y(i)).slice(2)}${h&&h.rete.isolate.length?'<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"> regione isolata</span>':''}</div>`}).join('')}</div>`}
+
+/* ===================== la mappa ===================== */
+const CURVA={vecchioOceano:-46,oceano:46,boreale:0,polare:-60,isole:0,vecchioStretto:-34,stretto:34,sud:40};
+function geo(l){const C=CAVI[l],a=LUOGHI[C.a],b=LUOGHI[C.b];const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),k=CURVA[l]||0;
+  const cx=mx-dy/len*k,cy=my+dx/len*k;return {d:`M${a.x} ${a.y} Q${cx} ${cy} ${b.x} ${b.y}`,lx:(a.x+2*cx+b.x)/4,ly:(a.y+2*cy+b.y)/4};}
+function terre(){
+  return `<rect width="800" height="470" fill="var(--sea)"/>
+   <g fill="var(--land)" stroke="var(--landline)" stroke-width="3" stroke-linejoin="round">
+    <path d="M0 30 C70 18 170 50 196 112 C214 170 160 228 96 262 C56 282 0 276 0 276 Z"/>
+    <path d="M318 18 C392 2 498 8 540 38 C566 88 528 138 506 168 C526 214 488 286 424 300 C362 312 314 284 304 232 C286 184 326 142 316 100 C306 70 300 36 318 18 Z"/>
+    <path d="M646 110 C706 84 800 92 800 92 V430 C760 410 700 386 662 344 C632 304 624 200 646 110 Z"/>
+    <ellipse cx="428" cy="398" rx="26" ry="14"/><ellipse cx="472" cy="384" rx="18" ry="11"/><ellipse cx="458" cy="424" rx="16" ry="9"/>
+   </g>
+   <g fill="none" stroke="var(--landline)" stroke-width="2" opacity=".6"><path d="M40 420c20-8 40-8 60 0s40 8 60 0M560 440c20-8 40-8 60 0s40 8 60 0M220 330c20-8 40-8 60 0"/></g>`;
+}
+/* stato: 'prossimo' mostra la rete dell'anno dopo con le scelte fatte; altrimenti la rete dell'anno a */
+function mappa(a,opz={}){
+  const rr=R.rete(S,a),e=R.evento(S,a),off=opz.offerte?S.mercato.filter(o=>o.stato!=='ritirata').map(o=>o.l):[];
+  let s=terre();
+  if(e&&e.taglia){const cs=Object.keys(CAVI).filter(l=>CAVI[l].corr===e.taglia);const g=geo(cs[0]);s+=`<circle cx="${g.lx}" cy="${g.ly}" r="44" fill="var(--bad)" opacity=".16"/>`;}
+  const ordine=Object.keys(CAVI).sort((x,y)=>(R.attivo(S,x,a,true)?1:0)-(R.attivo(S,y,a,true)?1:0));
+  ordine.forEach(l=>{const C=CAVI[l],g=geo(l),posato=R.attivo(S,l,a,true),rotto=posato&&!R.attivo(S,l,a),offerto=!posato&&off.includes(l);
+    if(!posato&&!offerto&&!(S.quote[l]))return;
+    const pieno=rr.pieni.includes(l);
+    const cap=posato?R.capacita(S,l):C.cap,w=Math.max(4,Math.min(14,cap/4));
+    if(!posato){s+=`<path d="${g.d}" fill="none" stroke="var(--soft)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;return;}
+    const col=rotto?'var(--bad)':C.affitto?'var(--old)':'var(--acc)';
+    s+=`<path d="${g.d}" fill="none" stroke="${col}" stroke-width="${w}" ${C.affitto?'stroke-dasharray="14 7"':''} stroke-linecap="round" opacity="${rotto?.55:1}"/>`;
+    if(pieno&&!rotto)s+=`<path d="${g.d}" fill="none" stroke="var(--warn)" stroke-width="3" stroke-dasharray="4 6"/>`;
+    if(rotto)s+=`<g stroke="var(--bad)" stroke-width="6" stroke-linecap="round"><path d="M${g.lx-11} ${g.ly-11}l22 22M${g.lx+11} ${g.ly-11}l-22 22"/></g>`;
+  });
+  // etichette dei corridoi
+  const visti={};Object.keys(CAVI).forEach(l=>{const c=CAVI[l].corr;if(visti[c])return;visti[c]=1;const g=geo(l);const lab=CORRIDOI[c].replace('Corridoio dell’','').replace('Stretto delle Ancore','Stretto').replace('Costa delle ','Costa ').replace('Dorsale ','').replace('Rotta ','');
+    const ox={oceano:[0,-30],stretto:[0,-26],isole:[-58,4],boreale:[-62,0],polare:[0,-34],sud:[24,28]}[c]||[0,0];
+    s+=`<text x="${g.lx+ox[0]}" y="${g.ly+ox[1]}" text-anchor="middle" class="lc" font-size="23" font-weight="800" fill="var(--soft)" stroke="var(--sea)" stroke-width="5" paint-order="stroke">${esc(lab)}</text>`;});
+  // luoghi
+  const dcs=[['dcA','A'],['dcN','N']];
+  Object.entries(LUOGHI).forEach(([k,L])=>{
+    const isolata=(k==='L'&&rr.fl.levante.isolata)||(k==='M'&&rr.fl.isole.isolata);
+    const offline=k==='M'&&!R.isoleCollegate(S,a);
+    s+=`<circle cx="${L.x}" cy="${L.y}" r="${k==='A'?17:13}" fill="${k==='A'?'var(--sun)':offline?'var(--card)':'var(--ink)'}" stroke="var(--ink)" stroke-width="3"/>`;
+    const dy=k==='N'?-24:k==='M'?44:k==='A'?-28:-24, dx=k==='P'?18:k==='M'?60:0;
+    s+=`<text x="${L.x+dx}" y="${L.y+dy}" text-anchor="middle" class="lp" font-size="27" font-weight="800" font-family="Baloo 2,sans-serif" fill="var(--ink)" stroke="var(--land)" stroke-width="6" paint-order="stroke">${esc(L.n)}${isolata?' ✕':''}</text>`;
+  });
+  dcs.forEach(([k,l])=>{if(S.prog[k]===undefined)return;const L=LUOGHI[l],pronto=R.progAttivo(S,k,a),g=rr.guasto===k;
+    s+=`<g transform="translate(${L.x+(l==='A'?-62:22)} ${L.y+(l==='A'?6:-12)})" opacity="${pronto?1:.55}"><rect width="40" height="36" rx="5" fill="${g?'var(--bad)':'var(--blue)'}" stroke="var(--ink)" stroke-width="2.5"/><path d="M7 12h26M7 24h26" stroke="#fff" stroke-width="3"/>${pronto?'':`<text x="${l==='A'?-6:0}" y="${l==='A'?26:58}" text-anchor="${l==='A'?'end':'start'}" font-size="20" font-weight="800" fill="var(--ink)" stroke="var(--land)" stroke-width="5" paint-order="stroke">in cantiere</text>`}</g>`;});
+  if(S.prog.ixp!==undefined){const L=LUOGHI.A,pronto=R.progAttivo(S,'ixp',a);s+=`<g transform="translate(${L.x+24} ${L.y+8})" opacity="${pronto?1:.55}"><rect width="46" height="22" rx="5" fill="var(--ok)" stroke="var(--ink)" stroke-width="2.5"/><text x="23" y="17" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">IXP</text></g>`;}
+  const desc=`Mappa del ${Y(a)}. Cavi in funzione: ${Object.keys(CAVI).filter(l=>R.attivo(S,l,a)).map(l=>CAVI[l].n).join(', ')||'nessuno'}.${e&&e.taglia?` Tranciati: ${CORRIDOI[e.taglia]}.`:''}${rr.pieni.length?` Pieni: ${rr.pieni.map(l=>CAVI[l].n).join(', ')}.`:''}${rr.isolate.length?` Isolate: ${rr.isolate.map(k=>FLUSSI[k].breve).join(', ')}.`:''}`;
+  return `<div class="map"><svg viewBox="0 0 800 470" role="img" aria-label="${esc(desc)}">${s}</svg></div>
+   <div class="maplegend" aria-hidden="true"><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--old)" stroke-width="5" stroke-dasharray="7 4"/></svg>vecchio cavo in affitto</span><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--acc)" stroke-width="6"/></svg>tua quota (più spesso = più banda)</span><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--soft)" stroke-width="3" stroke-dasharray="2 6"/></svg>${opz.offerte?'offerto quest’anno':'in posa: funziona dall’anno dopo'}</span><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--warn)" stroke-width="3" stroke-dasharray="4 4"/></svg>pieno</span><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--bad)" stroke-width="5" opacity=".6"/></svg>tranciato ✕</span></div>`;
+}
+
+/* ===================== intro ===================== */
+function render(){stats();salva();
+  if(!started)return renderIntro();
+  if(S.fase==='anno')return renderAnno();
+  if(S.fase==='esito')return renderEsito();
+  if(S.fase==='fine')return renderFine();
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-COM-3-05 · classe terza</div>
+   <h2>Otto anni per tenere collegata Aurora</h2>
+   <p>Internet non è una nuvola: è una rete di reti fatta di cavi in fondo al mare, edifici pieni di server e sale dove i fornitori si scambiano i dati. Guidi il <b>consorzio di Aurora</b>, una regione inventata con tanti utenti e pochi cavi vecchi, presi in affitto.</p>
+   <ol class="regole">
+    <li>Ogni anno i <b>consorzi</b> ti offrono quote di cavi in fibra. Leggi che cosa cercano e <b>tratta</b>: se chiedi la cosa giusta il prezzo scende, se sbagli si ritirano.</li>
+    <li>Puoi aprire un cantiere all’anno: un <b>punto di interscambio (IXP)</b> o un <b>data center</b>, ad Aurora (vicino, ma caldo) o a Nordia (freddo, lontano).</li>
+    <li>La <b>latenza</b> dipende dalla strada: 200 km di fibra = 1 ms, più 3 ms per ogni salto. La <b>banda</b> decide quanto traffico passa senza coda.</li>
+    <li>Il <b>bollettino</b> annuncia l’evento dell’anno dopo: un’ancora che trancia i cavi, un terremoto, un guasto, un picco di traffico. Quello che compri funziona dall’anno dopo.</li>
+    <li>Nel ${Y(CFG.anni-1)} una stella per capacità: <b>rete veloce</b> (negli ultimi ${CFG.stelle.anniVeloce} anni latenza media al massimo ${CFG.stelle.latenza} ms e ${pct(CFG.stelle.servito)} del traffico servito), <b>rete ridondante</b> (nessuna regione mai isolata, Isole Meridiane collegate), <b>conti solidi</b> (almeno ${CFG.stelle.cassa} crediti in cassa).</li>
+   </ol>
+   <p class="muted">Regioni, consorzi, prezzi e traffico sono inventati: è un modello a punteggio. È vera la velocità della luce nella fibra: circa 200.000 km al secondo.</p>
+   <div class="row"><button class="b p" id="go">Apri le trattative del ${Y(0)}</button>${sv?`<button class="b" id="resume">Riprendi dal ${Y(sv.a)}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>avvia();
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+}
+function avvia(seed){S=nuovo(seed);started=true;render();window.scrollTo(0,0);}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 330" role="img" aria-label="Sezione del mare: in superficie una nave posacavi srotola un cavo che scende sul fondale fino a una stazione di approdo sulla costa; sulla terra un data center con i server accesi e una torre di raffreddamento; nel cavo tagliato in sezione si vedono le fibre ottiche con impulsi di luce. Sul fondo, un’ancora pericolosamente vicina al cavo.">
+  <defs><linearGradient id="hsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="light-dark(#9fd3e6,#16425e)"/><stop offset="1" stop-color="light-dark(#2f7fa6,#071d2c)"/></linearGradient></defs>
+  <rect width="480" height="330" fill="light-dark(#e6f3f8,#0d1d29)"/>
+  <rect y="96" width="480" height="234" fill="url(#hsea)"/>
+  <path d="M0 96 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+  <!-- costa e data center -->
+  <path d="M330 330 V150 q20 -40 50 -60 H480 V330z" fill="light-dark(#f4ecd8,#283a2f)" stroke="var(--ink)" stroke-width="3"/>
+  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+   <rect x="380" y="34" width="84" height="56" rx="4" fill="light-dark(#fff,#c9d6df)"/>
+   <path d="M388 46h26M388 58h26M388 70h26" stroke-width="2"/>
+   <rect x="342" y="56" width="30" height="34" fill="light-dark(#dfe9ef,#9fb5c4)"/>
+  </g>
+  <g fill="#4fd1e3"><circle cx="426" cy="46" r="3"/><circle cx="438" cy="46" r="3"/><circle cx="426" cy="58" r="3"/><circle cx="450" cy="58" r="3"/><circle cx="438" cy="70" r="3"/><circle cx="450" cy="70" r="3"/></g>
+  <g fill="#fff" opacity=".85" stroke="var(--ink)" stroke-width="2"><circle cx="352" cy="44" r="8"/><circle cx="364" cy="34" r="7"/></g>
+  <text x="422" y="110" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16" fill="var(--ink)">data center</text>
+  <!-- stazione di approdo -->
+  <rect x="332" y="128" width="34" height="22" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>
+  <text x="372" y="146" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="14" fill="var(--ink)">approdo</text>
+  <path d="M349 150 V170" stroke="var(--ink)" stroke-width="5"/>
+  <!-- nave posacavi -->
+  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+   <path d="M40 86 h120 l-14 20 h-94z" fill="light-dark(#fff,#c9d6df)"/>
+   <rect x="96" y="60" width="34" height="26" fill="light-dark(#fff,#c9d6df)"/>
+   <circle cx="66" cy="78" r="12" fill="#0b7285"/>
+  </g>
+  <!-- il cavo -->
+  <path d="M66 90 C80 160 90 250 150 284 C210 312 290 300 320 250 C336 222 344 196 349 170" fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M66 90 C80 160 90 250 150 284 C210 312 290 300 320 250 C336 222 344 196 349 170" fill="none" stroke="#4fd1e3" stroke-width="3" stroke-dasharray="3 14" stroke-linecap="round"/>
+  <!-- sezione del cavo -->
+  <g transform="translate(206 168)" stroke="var(--ink)" stroke-width="3">
+   <circle r="44" fill="#3b4b57"/><circle r="34" fill="#c0ccd4"/><circle r="22" fill="#e9eef2"/>
+   <g fill="#4fd1e3" stroke-width="1.5"><circle cx="-8" cy="-6" r="5"/><circle cx="8" cy="-6" r="5"/><circle cx="0" cy="8" r="5"/></g>
+  </g>
+  <text x="206" y="234" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="14" fill="#fff">fibre ottiche</text>
+  <!-- ancora -->
+  <g transform="translate(284 252) rotate(-20)" stroke="var(--ink)" stroke-width="3.5" fill="none" stroke-linecap="round"><circle cx="0" cy="-26" r="6" fill="#9fb5c4"/><path d="M0 -20v40M-12 -10h24M-20 8c3 12 12 16 20 16s17-4 20-16"/></g>
+  <path d="M284 226 L262 96" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="34" y="318" font-family="Baloo 2,sans-serif" font-weight="800" font-size="17" fill="#fff">fondale: 3-6 km di profondità</text>
+  </svg>`;
+}
+
+/* ===================== l'anno: trattative e cantieri ===================== */
+function newsHtml(){
+  const k=R.keyEv(S),e=R.evento(S),kp=S.eventi[S.a+1],ep=kp?EVENTI[kp]:null;
+  let h='';
+  if(e)h+=`<div class="news" style="--c:${k==='calma'?'var(--ok)':'var(--bad)'}">${ico(e.ic)}<div><b>${Y(S.a)} · ${esc(e.t)}.</b> ${esc(e.d)}</div></div>`;
+  if(ep)h+=`<div class="news prev" style="--c:var(--blue)">${ico(ep.ic)}<div><b>Bollettino per il ${Y(S.a+1)}:</b> ${esc(ep.prev)}</div></div>`;
+  else if(S.a===CFG.anni-1)h+=`<div class="news prev" style="--c:var(--blue)">${ico('calma')}<div><b>Ultimo anno.</b> Niente trattative né cantieri: la rete del ${Y(S.a)} è quella che hai costruito. Chiudi l’anno e guarda il bilancio.</div></div>`;
+  if(S.a===CFG.lento.daAnno-1)h+=`<div class="news prev" style="--c:var(--warn)">${ico('orologio')}<div><b>Dal ${Y(CFG.lento.daAnno)} i clienti pretendono una rete veloce:</b> se la latenza media supera ${CFG.lento.ms} ms, metà degli abbonati passa ad altri e i ricavi si dimezzano.</div></div>`;
+  return h;
+}
+function guida(){
+  if(S.a!==0)return '';
+  return `<div class="hint"><b>Il primo anno, passo per passo.</b><ol>
+   <li>Guarda la mappa: per ora Aurora usa solo due <b>vecchi cavi in affitto</b>. Il riquadro «Quest’anno» mostra la latenza: ${ms(R.rete(S).latMedia)}, perché tutto passa da cavi lunghi e anche il traffico locale fa il giro fino a Ponente. E il traffico cresce ogni anno.</li>
+   <li>Scegli un’offerta e leggi la frase del consorzio (in corsivo): ti dice <b>che cosa cerca</b>. Premi la richiesta giusta e il prezzo scende.</li>
+   <li>Se vuoi, apri un cantiere: un <b>IXP</b> costa poco e tiene in città il traffico tra i fornitori di Aurora.</li>
+   <li>Controlla «L’anno prossimo con le tue scelte»: è lì che vedi l’effetto. Poi premi <b>Chiudi il ${Y(0)}</b>.</li></ol></div>`;
+}
+function aiutoHtml(){
+  const a=S.aiuto;if(!a||!a.tipo)return '';const n=a.n[a.tipo]||0;if(n<AIUTO_SOGLIA)return '';
+  const liv=n>AIUTO_SOGLIA?1:0;
+  const nomi={isolata:'regione isolata',congestione:'traffico che non passa',lenta:'rete lenta',rosso:'cassa in rosso',rifiuto:'consorzio che si ritira'};
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché «${nomi[a.tipo]}» è successo ${n} volte. Sparisce dopo un anno chiuso senza errori.</span></div>`;
+}
+const latCavo=l=>n1(R.latCavo(l));
+function offerHtml(o,i){
+  const C=CAVI[o.l],I=INTERESSI[o.int],dop=!!S.ui.doppia[i];
+  const head=`<h3>${esc(C.n)}</h3><div class="kv"><span>${esc(nomeL(C.a))} – ${esc(nomeL(C.b))}</span><span>${n1(C.km)} km · <b>${latCavo(o.l)} ms</b> (${n1(C.km/CFG.kmPerMs)} di fibra + ${CFG.msSalto} di salto)</span><span>${esc(CORRIDOI[C.corr])}${C.terra?' (via terra)':''}</span></div>`;
+  if(o.stato==='presa')return `<div class="offer presa">${head}<div><b class="okc">✓ Quota presa</b> da ${n1(o.prezzo)} crediti${o.doppia?' (doppia)':''} con «${esc(MOSSE[o.mossa].n)}». Funziona dal ${Y(S.a+1)}.</div></div>`;
+  if(o.stato==='ritirata')return `<div class="offer ritirata">${head}<div><b class="warnc">✕ Il ${esc(C.cons)} si è ritirato.</b> Hai chiesto «${esc(MOSSE[o.mossa].n)}», ma non era quello che cercava. Tornerà più avanti, più caro del ${Math.round(CFG.rincaro*100)} %.</div></div>`;
+  const mv=Object.keys(MOSSE).map(m=>{const ok=R.puoTrattare(S,i,m,dop),p=R.prezzoMossa(S,o,m,dop);const why=!R.haGettone(S,m)?(MOSSE[m].serve==='ixp'?'serve un IXP':'serve un data center'):p>R.disponibile(S)+1e-9?'cassa insufficiente':'';
+    return `<button data-tratta="${i}" data-mossa="${m}" ${ok?'':'disabled'} aria-label="${esc(MOSSE[m].n)}: ${n1(p)} crediti${why?', '+why:''}"><b>${esc(MOSSE[m].n)}</b><span>${why?why:`${n1(p)} crediti`}</span></button>`;}).join('');
+  return `<div class="offer">${head}
+   <div class="kv"><span>Quota: <b>${C.cap*(dop?CFG.doppia.cap:1)} Tbit/s</b></span><span>Listino: <b>${n1(R.listino(S,o,dop))}</b> crediti</span><span>Manutenzione: ${n1(C.man*(dop?1.5:1))} all’anno</span></div>
+   <div class="quote">${esc(C.cons)}: «${esc(I.ind)}»</div>
+   <label class="dbl"><input type="checkbox" data-doppia="${i}" ${dop?'checked':''}> Quota doppia: ${C.cap*CFG.doppia.cap} Tbit/s a ${n1(CFG.doppia.prezzo)} volte il prezzo</label>
+   ${Object.keys(MOSSE).some(m=>R.puoTrattare(S,i,m,dop))?`<div class="moves" role="group" aria-label="Trattativa per il ${esc(C.n)}">${mv}</div>`:`<div class="muted"><b>Cassa insufficiente:</b> anche con lo scambio migliore servono ${n1(R.prezzoMossa(S,o,'approdo',dop))} crediti, ne hai ${n1(R.disponibile(S))}.</div>`}</div>`;
+}
+function progettiHtml(){
+  if(S.a>=CFG.anni-1)return '';
+  const pa=S.progAnno[S.a];
+  return `<div class="kick">Cantieri: uno all’anno, funziona dal ${Y(S.a+1)}</div><div class="projs">${Object.entries(PROGETTI).map(([k,P])=>{const fatto=S.prog[k]!==undefined&&S.prog[k]<S.a,mine=pa===k,dis=fatto||(mine?!R.puoAnnullare(S):!R.puoProgetto(S,k));
+   return `<button class="proj" data-proj="${k}" aria-pressed="${mine||fatto}" ${dis?'disabled':''}><span class="row" style="gap:6px"><span style="width:28px;color:var(--ok)">${ico(k==='ixp'?'ixp':'dc')}</span><b>${esc(P.breve)}</b></span>
+    <span>${esc(P.t)}</span><span><b>${P.costo} crediti subito</b>, poi ${P.anno} all’anno.</span>
+    <span class="muted">${fatto?`Costruito nel ${Y(S.prog[k])}.`:mine?(R.puoAnnullare(S)?'Scelto per quest’anno: premi di nuovo per annullare.':'Scelto e già offerto in una trattativa.'):pa?'Quest’anno hai già un cantiere.':''}</span></button>`}).join('')}</div>`;
+}
+function percorsoTxt(f){
+  if(f.isolata)return '<span class="badc">✕ isolata: nessuna strada</span>';
+  if(!f.usati.length)return '—';
+  return f.usati.map(p=>{const via=p.via==='ixp'?'IXP in città':p.via==='dcA'?'data center di Aurora':p.via==='giro'?`giro fino a Ponente e ritorno`:p.nodi.map(nomeL).join(' → ')+(p.via==='dcN'?' (data center)':'');return `${esc(via)} · ${n1(p.q)} Tbit/s a ${ms(p.lat)}`;}).join('<br>');
+}
+function reteHtml(rr,tit,nota){
+  const righe=ORDINE_FLUSSI.slice().reverse().filter(k=>rr.fl[k].D>0||k==='isole').map(k=>{const f=rr.fl[k];
+    if(!f.D)return `<tr><td><span class="dot" style="--c:${FLUSSI[k].col}"></span>${esc(FLUSSI[k].breve)}</td><td colspan="3" class="muted">offline: nessun cavo arriva alle Isole</td></tr>`;
+    const ok=f.servito>=f.D-1e-9;
+    return `<tr><td><span class="dot" style="--c:${FLUSSI[k].col}"></span>${esc(FLUSSI[k].breve)}<span class="path">${percorsoTxt(f)}</span></td><td class="n">${n1(f.D)}</td><td class="n ${ok?'':'badc'}">${n1(f.servito)}${ok?'':' ⚠'}</td><td class="n">${ms(f.lat)}</td></tr>`;}).join('');
+  const lc=rr.latMedia<=CFG.stelle.latenza?'okc':'badc',pc=rr.pct>=CFG.stelle.servito?'okc':'badc';
+  return `<div class="kick">${tit}</div>
+   <div class="big"><span class="${lc}">${ms(rr.latMedia)}</span> · <span class="${pc}">${pct(rr.pct)} servito</span>${rr.isolate.length?` · <span class="badc">${rr.isolate.length} isolata</span>`:''}</div>
+   ${nota?`<div class="muted">${nota}</div>`:''}
+   <table class="fl"><thead><tr><th>Traffico (Tbit/s)</th><th style="text-align:right">chiesto</th><th style="text-align:right">passa</th><th style="text-align:right">latenza</th></tr></thead><tbody>${righe}</tbody></table>
+   ${rr.pieni.length?`<div class="muted"><b class="warnc">Pieni:</b> ${rr.pieni.map(l=>esc(CAVI[l].n)).join(', ')}.</div>`:''}`;
+}
+function contoHtml(c,anno){
+  return `<table class="conto"><tbody><tr><td>Abbonamenti${c.lento?` (dimezzati: latenza oltre ${CFG.lento.ms} ms)`:''}</td><td class="okc">+${n1(c.ricavi)}</td></tr>
+   ${c.transito?`<tr><td>Affitto dei vecchi cavi (transito)</td><td>−${n1(c.transito)}</td></tr>`:''}
+   ${c.manut?`<tr><td>Manutenzione di cavi e IXP</td><td>−${n1(c.manut)}</td></tr>`:''}
+   ${c.energia?`<tr><td>Energia e raffreddamento dei data center</td><td>−${n1(c.energia)}</td></tr>`:''}
+   ${c.rimborsi?`<tr><td>Rimborsi per le regioni isolate</td><td class="badc">−${n1(c.rimborsi)}</td></tr>`:''}
+   ${c.investimenti?`<tr><td>Quote e cantieri del ${Y(anno)}</td><td>−${n1(c.investimenti)}</td></tr>`:''}
+   <tr class="tot"><td><b>Saldo dell’anno</b></td><td class="${c.saldo<0?'badc':'okc'}">${c.saldo>=0?'+':''}${n1(c.saldo)}</td></tr></tbody></table>`;
+}
+function regoleBreve(){
+  return `<details class="panel rules"><summary>Le regole</summary><ul>
+   <li><b>Latenza</b> di un cavo = km ÷ ${CFG.kmPerMs} (la luce nella fibra fa ${CFG.kmPerMs} km in un millisecondo) + ${CFG.msSalto} ms per il salto. Il traffico locale servito ad Aurora: ${CFG.msLocale} ms.</li>
+   <li>Senza IXP il traffico tra i fornitori di Aurora fa il giro fino a Ponente e torna indietro: andata e ritorno.</li>
+   <li>Il traffico prende la strada più veloce; quando un cavo è pieno, il resto passa dalla strada dopo. Se nessuna strada ha posto, quel traffico non passa (<b>congestione</b>).</li>
+   <li>I cavi nello stesso <b>corridoio</b> si rompono insieme: la ridondanza vera passa da un corridoio diverso.</li>
+   <li><b>Trattativa</b>: «Accetta» paga il listino. «Chiedi uno sconto» (−${Math.round((1-CFG.sconto)*100)} %) e gli scambi (approdo, porta nell’IXP, spazio nel data center: −${Math.round((1-CFG.scambio)*100)} %) funzionano solo se è ciò che il consorzio cerca. Altrimenti si ritira e torna più caro.</li>
+   <li>Quote e cantieri funzionano dall’<b>anno dopo</b>. Un cantiere all’anno. Ogni anno ti costano anche manutenzione ed energia.</li>
+   <li>Abbonamenti: ${n1(CFG.ricavo)} crediti per Tbit/s servito; transito sui vecchi cavi: ${n1(CFG.transito)} per Tbit/s; rimborsi: ${CFG.rimborso} per ogni regione isolata. Dal ${Y(CFG.lento.daAnno)}, oltre ${CFG.lento.ms} ms di latenza media, abbonamenti dimezzati.</li>
+   <li>Stelle: latenza ≤ ${CFG.stelle.latenza} ms e ${pct(CFG.stelle.servito)} servito negli ultimi ${CFG.stelle.anniVeloce} anni; nessuna regione mai isolata e Isole collegate; cassa finale ≥ ${CFG.stelle.cassa}.</li>
+   <li>Regioni, consorzi, prezzi e traffico sono inventati: modello a punteggio.</li></ul></details>`;
+}
+function renderAnno(){
+  const c=R.conto(S),r0=R.rete(S),ult=S.a>=CFG.anni-1;
+  const r1=ult?null:R.rete(S,S.a+1);
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${anni()}
+    <div class="kick">${Y(S.a)} · anno ${S.a+1} di ${CFG.anni} · da spendere ${n1(R.disponibile(S))} crediti</div>
+    ${newsHtml()}${guida()}${aiutoHtml()}
+    ${mappa(ult?S.a:S.a+1,{offerte:!ult})}
+    <div class="muted">${ult?`La rete del ${Y(S.a)}.`:`La mappa mostra la rete del <b>${Y(S.a+1)}</b> con le scelte che fai adesso, e l’evento annunciato dal bollettino.`}</div>
+    ${S.mercato.length?`<div class="kick">Le offerte dei consorzi</div><div class="offers">${S.mercato.map(offerHtml).join('')}</div>`:''}
+    ${progettiHtml()}
+    <div class="row noprint"><button class="b p" id="chiudi">Chiudi il ${Y(S.a)}</button><span class="muted">Il ${Y(S.a)} si gioca con la rete già costruita: quello che compri ora lavora dal ${Y(S.a+1)}.</span></div>
+   </div>
+   <div class="side">
+    ${r1?`<div class="panel" aria-live="polite">${reteHtml(r1,`L’anno prossimo (${Y(S.a+1)}) con le tue scelte`,R.evento(S,S.a+1)&&S.eventi[S.a+1]!=='calma'?`Con l’evento annunciato: ${esc(EVENTI[S.eventi[S.a+1]].t.toLowerCase())}.`:'')}</div>`:''}
+    <div class="panel">${reteHtml(r0,`Quest’anno (${Y(S.a)}): la rete è già decisa`)}</div>
+    <div class="panel"><div class="kick">Il conto del ${Y(S.a)}</div>${contoHtml(c,S.a)}<div class="muted">Cassa dopo l’anno: <b class="${S.cassa+c.saldo<0?'badc':''}">${n1(S.cassa+c.saldo)}</b></div></div>
+    ${regoleBreve()}
+   </div></div>`;
+  wire();
+}
+function wire(){
+  app.querySelectorAll('[data-tratta]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.tratta);R.tratta(S,i,b.dataset.mossa,!!S.ui.doppia[i]);rerender(`[data-doppia="${i}"]`,`.offer:nth-child(${i+1})`);});
+  app.querySelectorAll('[data-doppia]').forEach(b=>b.onchange=()=>{const i=Number(b.dataset.doppia);S.ui.doppia[i]=b.checked;rerender(`[data-doppia="${i}"]`);});
+  app.querySelectorAll('[data-proj]').forEach(b=>b.onclick=()=>{const k=b.dataset.proj;if(S.progAnno[S.a]===k)R.annullaProgetto(S);else R.progetto(S,k);rerender(`[data-proj="${k}"]`);});
+  const ch=app.querySelector('#chiudi');if(ch)ch.onclick=chiudiAnno;
+}
+// ridisegna e rimette il fuoco (per chi usa la tastiera)
+function rerender(css,css2){
+  const y=window.scrollY;const det=app.querySelector('details.rules');const open=det?det.open:false;
+  stats();salva();renderAnno();
+  const d2=app.querySelector('details.rules');if(d2)d2.open=open;
+  let el=app.querySelector(css);if(!el&&css2)el=app.querySelector(css2);
+  if(el){if(!el.matches('button,input'))el.setAttribute('tabindex','-1');el.focus({preventScroll:true});}
+  window.scrollTo(0,y);
+}
+function chiudiAnno(){
+  const h=R.chiudi(S);
+  // aiuto che si ritira: contatore per tipo di errore, azzerato al primo anno senza errori (il primo anno non conta: la rete era ereditata)
+  if(h.a>0){
+    if(!h.err.length)S.aiuto={n:{},tipo:null};
+    else{h.err.forEach(t=>S.aiuto.n[t]=(S.aiuto.n[t]||0)+1);S.aiuto.tipo=h.err.slice().sort((a,b)=>(S.aiuto.n[b]||0)-(S.aiuto.n[a]||0))[0];}
+  }
+  S.ui.doppia={};render();window.scrollTo(0,0);
+}
+
+/* ===================== l'esito dell'anno: cosa, perché, cosa provare ===================== */
+function feedback(h){
+  const out=[],ev=h.ev?EVENTI[h.ev]:null,rr=h.rete;
+  if(h.a===0)out.push({c:'var(--blue)',w:'La rete che hai ereditato',cosa:`Nel ${Y(0)} hanno lavorato solo i vecchi cavi in affitto: ${pct(rr.pct)} del traffico servito, latenza media ${ms(rr.latMedia)}.`,perche:'Un cavo sottomarino non si posa in un giorno: le quote comprate quest’anno funzionano dal prossimo.',prova:'Guarda il riquadro «L’anno prossimo con le tue scelte» prima di chiudere: lì vedi se le quote accorciano le strade e reggono il traffico, che cresce ogni anno.'});
+  if(rr.isolate.length){
+    const nomi=rr.isolate.map(k=>FLUSSI[k].breve==='Isole'?'le Isole Meridiane':'Levante');
+    const cors=new Set();Object.keys(CAVI).forEach(l=>{if(R.attivo(S,l,h.a,true)&&!R.attivo(S,l,h.a))cors.add(CORRIDOI[CAVI[l].corr]);});
+    const perche=ev&&ev.taglia?`${ev.t}: ${[...cors].join(', ')||CORRIDOI[ev.taglia]} fuori uso. Tutte le strade verso ${nomi.join(' e ')} passavano da lì: due cavi nello stesso corridoio non sono ridondanza.`:`Nessun cavo funzionante arrivava fin lì.`;
+    out.push({c:'var(--bad)',w:'Regione isolata',cosa:`${nomi.join(' e ')} ${nomi.length>1?'sono rimaste':'è rimasta'} senza collegamento per tutto l’anno: ${CFG.rimborso*rr.isolate.length} crediti di rimborsi.`,perche,prova:'Per ogni regione cerca una seconda strada che passi da un altro corridoio: Levante anche dalle Isole con il Cavo del Sud; le Isole anche da Levante.'});
+  }
+  if(rr.pct<CFG.stelle.servito){
+    const tot=rr.D-rr.servito;
+    out.push({c:'var(--warn)',w:'Traffico in coda',cosa:`${n1(tot)} Tbit/s su ${n1(rr.D)} non sono passati (servito ${pct(rr.pct)}).${rr.pieni.length?` Pieni: ${rr.pieni.map(l=>CAVI[l].n).join(', ')}.`:''}`,perche:`La banda dei cavi era meno del traffico chiesto${ev&&ev.servizi?', gonfiato dal picco':ev&&ev.taglia&&Object.keys(CAVI).some(l=>CAVI[l].corr===ev.taglia&&R.attivo(S,l,h.a,true))?', con un corridoio tranciato':''}. Quando un collegamento è pieno i dati in più restano in coda.`,prova:'Aggiungi banda su una strada diversa (o una quota doppia), oppure togli traffico dai cavi lunghi: un data center vicino e l’IXP tengono i dati in casa.'});
+  }
+  if(h.err.includes('lenta')){
+    const peg=ORDINE_FLUSSI.filter(k=>rr.fl[k].lat!=null).sort((a,b)=>rr.fl[b].lat*rr.fl[b].servito-rr.fl[a].lat*rr.fl[a].servito)[0];
+    const f=rr.fl[peg];const p=f.usati[0];
+    out.push({c:'var(--warn)',w:'Rete lenta',cosa:`Latenza media ${ms(rr.latMedia)} (obiettivo: al massimo ${CFG.stelle.latenza}). Pesa soprattutto «${FLUSSI[peg].breve}»: ${n1(f.servito)} Tbit/s a ${ms(f.lat)}${p&&p.nodi.length>1?`, via ${p.nodi.map(nomeL).join(' → ')}`:''}.${h.lento?' Gli abbonati, scontenti, hanno pagato la metà.':''}`,perche:`La luce fa ${CFG.kmPerMs} km in un millisecondo: ${p&&p.links.length?`quella strada è lunga ${n1(p.links.reduce((s,l)=>s+CAVI[l].km,0)*(p.via==='giro'?2:1))} km di fibra, più i salti`:'la strada è lunga'}. Più banda non accorcia la strada.`,prova:peg==='servizi'?'Avvicina i dati agli utenti: un data center (ad Aurora o a Nordia con la Dorsale Boreale).':peg==='locale'?'Costruisci un IXP: il traffico tra i fornitori di Aurora resta in città (2 ms) invece di fare il giro.':'Cerca un cavo più corto verso quella regione.'});
+  }
+  if(h.err.includes('rosso'))out.push({c:'var(--bad)',w:'Cassa in rosso',cosa:`Cassa a ${n1(h.cassa)} crediti a fine anno.`,perche:`Quest’anno: abbonamenti +${n1(h.ricavi)}, ma transito −${n1(h.transito)}, manutenzione −${n1(h.manut)}, energia −${n1(h.energia)}, investimenti −${n1(h.investimenti)}.`,prova:'Compra solo ciò che risolve un problema visibile nella previsione, e tratta leggendo che cosa cerca il consorzio.'});
+  const rif=S.mosse.filter(m=>m.a===h.a&&m.k==='rifiuto');
+  if(rif.length){const m=rif[0];out.push({c:'var(--warn)',w:'Trattativa fallita',cosa:`Il ${CAVI[m.l].cons} si è ritirato quando hai chiesto «${MOSSE[m.mossa].n}».`,perche:`Cercava altro: «${INTERESSI[m.int].ind}» Chi tratta ottiene uno sconto solo offrendo ciò che interessa all’altra parte.`,prova:`Con quell’indizio la mossa giusta era «${MOSSE[INTERESSI[m.int].mossa].n}». L’offerta torna più avanti, più cara.`});}
+  if(!out.length){
+    const pos=[];
+    if(ev&&ev.taglia&&Object.keys(CAVI).some(l=>CAVI[l].corr===ev.taglia&&R.attivo(S,l,h.a,true)))pos.push(`${ev.t}, ma il traffico ha preso un’altra strada: la ridondanza ha funzionato.`);
+    if(ev&&ev.dc&&rr.guasto)pos.push('Il data center a metà servizio è stato compensato dall’altra strada.');
+    const pres=S.mosse.filter(m=>m.a===h.a&&m.k==='quota');if(pres.length)pos.push(`Quote prese quest’anno: ${pres.length}, con ${n1(pres.reduce((s,m)=>s+m.listino-m.prezzo,0))} crediti risparmiati trattando.`);
+    out.push({c:'var(--ok)',w:'Rete in forma',cosa:`${pct(rr.pct)} del traffico servito, latenza media ${ms(rr.latMedia)}, nessuna regione isolata. Saldo ${h.saldo>=0?'+':''}${n1(h.saldo)}.`,perche:pos.join(' ')||'Banda sufficiente, strade corte e nessun corridoio rotto.',prova:S.eventi[h.a+1]&&S.eventi[h.a+1]!=='calma'?`Leggi il bollettino per il ${Y(h.a+1)}: ${EVENTI[S.eventi[h.a+1]].t.toLowerCase()}.`:'Continua così: guarda sempre la previsione prima di chiudere.'});
+  }
+  return out;
+}
+function renderEsito(){
+  const h=S.storia[S.a],fb=feedback(h);
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${anni()}
+    <div class="kick">${Y(S.a)} · com’è andata la rete</div>
+    <h2 style="font-size:30px">${h.rete.isolate.length?'Una regione è rimasta isolata':h.err.length&&h.a>0?'Collegati, ma…':'Un anno di traffico'}</h2>
+    ${fb.map(x=>`<div class="fb" style="--c:${x.c}"><div class="w">${esc(x.w)}</div><div class="tr"><span>Che cosa</span><span>${esc(x.cosa)}</span></div><div class="tr"><span>Perché</span><span>${esc(x.perche)}</span></div><div class="tr"><span>Da provare</span><span>${esc(x.prova)}</span></div></div>`).join('')}
+    ${aiutoHtml()}
+    ${mappa(S.a)}
+    <div class="row"><button class="b p" id="next">${S.a<CFG.anni-1?`Vai al ${Y(S.a+1)}`:'Il bilancio degli otto anni'}</button></div>
+   </div>
+   <div class="side">
+    <div class="panel">${reteHtml(h.rete,`La rete del ${Y(S.a)}`)}</div>
+    <div class="panel"><div class="kick">Il conto del ${Y(S.a)}</div>${contoHtml(h,h.a)}<div class="muted">Cassa: <b class="${S.cassa<0?'badc':''}">${n1(S.cassa)}</b></div></div>
+   </div></div>`;
+  app.querySelector('#next').onclick=()=>{R.avanti(S);render();window.scrollTo(0,0);app.querySelector('button')?.focus({preventScroll:true});};
+}
+
+/* ===================== fine ===================== */
+function decisive(){
+  const out=[],st=S.storia.filter(Boolean);
+  const iso=st.find(h=>h.rete.isolate.length);
+  if(iso){const ev=iso.ev?EVENTI[iso.ev]:null;out.push({w:10,col:'var(--bad)',h:`${Y(iso.a)} · ${iso.rete.isolate.map(k=>k==='isole'?'Isole Meridiane':'Levante').join(' e ')} isolat${iso.rete.isolate.length>1?'e':'a'}`,t:`${ev&&ev.taglia?`${ev.t}: tutte le strade passavano dallo stesso corridoio.`:'Nessun cavo arrivava fin lì.'} ${ev&&ev.prev?'Il bollettino l’aveva annunciato l’anno prima: una quota su un corridoio diverso avrebbe tenuto la regione collegata.':''}`});}
+  else if(st.some(h=>h.ev&&EVENTI[h.ev].taglia))out.push({w:7,col:'var(--ok)',h:'Ridondanza che ha retto',t:'Quando un corridoio è stato tranciato, il traffico è passato da un altro: nessuna regione isolata in otto anni.'});
+  const primoDC=['dcA','dcN'].filter(k=>S.prog[k]!==undefined).sort((a,b)=>S.prog[a]-S.prog[b])[0];
+  if(primoDC&&S.prog[primoDC]<=2)out.push({w:6,col:'var(--ok)',h:`${Y(S.prog[primoDC])} · ${PROGETTI[primoDC].breve.toLowerCase()}`,t:primoDC==='dcA'?`I servizi più usati sono arrivati a ${CFG.msLocale} ms invece di oltre 30 da Ponente: avvicinare i dati agli utenti accorcia la strada più di qualsiasi banda. In cambio, l’energia per raffreddarlo nel caldo di Aurora costa ${PROGETTI.dcA.anno} crediti all’anno.`:`Aria fredda ed energia rinnovabile: ${PROGETTI.dcN.anno} crediti all’anno invece di ${PROGETTI.dcA.anno}. Con la Dorsale Boreale i servizi arrivano in ${n1(R.latCavo('boreale'))} ms.`});
+  else if(!primoDC)out.push({w:8,col:'var(--warn)',h:'Nessun data center',t:'Per otto anni i servizi più usati sono arrivati da Ponente, oltre l’oceano: più di 6.000 km di fibra a ogni richiesta. Nessuna banda accorcia quella strada.'});
+  if(S.prog.ixp===undefined)out.push({w:7,col:'var(--warn)',h:'Nessun punto di interscambio',t:'Il traffico tra i fornitori di Aurora ha fatto ogni anno il giro fino a Ponente e ritorno, pagando il transito: un IXP lo avrebbe tenuto in città.'});
+  const rif=S.mosse.filter(m=>m.k==='rifiuto').length,ris=R.esito(S).risparmio;
+  if(rif>=3)out.push({w:5+rif,col:'var(--warn)',h:`${rif} trattative fallite`,t:'I consorzi si ritiravano quando chiedevi qualcosa che non cercavano, e tornavano più cari. Leggere l’interesse dell’altra parte è metà della trattativa.'});
+  else if(ris>=20)out.push({w:5,col:'var(--ok)',h:`${n1(ris)} crediti risparmiati trattando`,t:'Hai offerto ai consorzi quello che cercavano: approdo, porte nell’IXP, spazio nei data center. Chi possiede l’infrastruttura ha qualcosa da scambiare.'});
+  const g=st.find(h=>h.rete.guasto);
+  if(g){const lat=g.rete.latMedia;out.push({w:lat>CFG.stelle.latenza?8:4,col:lat>CFG.stelle.latenza?'var(--warn)':'var(--ok)',h:`${Y(g.a)} · guasto nel data center`,t:lat>CFG.stelle.latenza?`Con metà dei server spenti, la latenza media è salita a ${ms(lat)}: un solo data center è un punto debole, come un solo cavo.`:'Con metà dei server spenti, il resto del traffico ha trovato un altro data center vicino.'});}
+  out.sort((a,b)=>b.w-a.w);
+  return out.slice(0,2);
+}
+function grafico(){
+  const W=540,H=230,l=36,r=44,t=16,b=30,n=CFG.anni,st=S.storia;
+  const maxL=Math.max(45,...st.map(x=>x.rete.latMedia)),X=i=>l+(i+.5)*(W-l-r)/n,Yl=v=>t+(maxL-v)*(H-t-b)/maxL,bw=(W-l-r)/n*.55;
+  const cs=st.map(x=>x.cassa);const mn=Math.min(0,...cs),mx=Math.max(CFG.stelle.cassa+20,...cs),Yk=v=>t+(mx-v)*(H-t-b)/(mx-mn);
+  const bars=st.map((x,i)=>`<rect x="${X(i)-bw/2}" y="${Yl(x.rete.latMedia)}" width="${bw}" height="${Yl(0)-Yl(x.rete.latMedia)}" fill="${x.rete.isolate.length?'var(--bad)':'var(--blue)'}" opacity=".7"/><text x="${X(i)}" y="${Yl(x.rete.latMedia)-4}" text-anchor="middle" font-size="12" fill="var(--soft)">${Math.round(x.rete.latMedia)}</text>`).join('');
+  const goal=`<line x1="${l}" x2="${W-r}" y1="${Yl(CFG.stelle.latenza)}" y2="${Yl(CFG.stelle.latenza)}" stroke="var(--sun)" stroke-width="3" stroke-dasharray="6 4"/><text x="${W-r+4}" y="${Yl(CFG.stelle.latenza)+4}" font-size="12" fill="var(--soft)">${CFG.stelle.latenza} ms</text>`;
+  const line=st.map((x,i)=>`${X(i)},${Yk(x.cassa)}`).join(' ');
+  const ax=st.map((x,i)=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--soft)">${String(Y(i)).slice(2)}</text>`).join('');
+  const desc=st.map((x,i)=>`${Y(i)}: latenza ${n1(x.rete.latMedia)} ms, servito ${pct(x.rete.pct)}, cassa ${n1(x.cassa)}${x.rete.isolate.length?', regione isolata':''}`).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Anno per anno: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${bars}${goal}<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${line}"/>${st.map((x,i)=>`<circle cx="${X(i)}" cy="${Yk(x.cassa)}" r="4.5" fill="var(--acc)"/>`).join('')}${ax}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:800"><span>■ latenza media in ms (rossa: anno con regione isolata)</span><span style="color:var(--acc)">● cassa</span><span>- - - obiettivo di latenza</span></div>`;
+}
+function renderFine(){
+  const e=R.esito(S),st=S.storia,ul=st.slice(-CFG.stelle.anniVeloce);
+  const ob=[[e.ob[0][0],'Rete veloce',`Ultimi ${CFG.stelle.anniVeloce} anni: ${ul.map(h=>`${Y(h.a)} ${ms(h.rete.latMedia)} e ${pct(h.rete.pct)} servito`).join('; ')} (obiettivo: al massimo ${CFG.stelle.latenza} ms e almeno ${pct(CFG.stelle.servito)}).`],
+   [e.ob[1][0],'Rete ridondante',e.isolamenti?`${e.isolamenti} ${e.isolamenti===1?'anno':'anni'} con una regione isolata.`:e.isoleOk?'Nessuna regione mai isolata, e le Isole Meridiane sono collegate.':'Nessuna regione isolata, ma le Isole Meridiane sono rimaste offline.'],
+   [e.ob[2][0],'Conti solidi',`Cassa finale ${n1(e.cassa)} crediti (obiettivo: almeno ${CFG.stelle.cassa}). Spesi in quote ${n1(e.spesa)}, risparmiati trattando ${n1(e.risparmio)}.`]];
+  app.innerHTML=`<div class="panel"><div class="kick">${Y(CFG.anni-1)} · otto anni di rete ad Aurora</div><h2 style="font-size:34px">Il bilancio del consorzio</h2>
+   <div class="stars" aria-label="${e.stelle} stelle su 3">${'★'.repeat(e.stelle)}<i>${'★'.repeat(3-e.stelle)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><b>${o[1]}: ${o[0]?'raggiunto':'non raggiunto'}.</b> ${esc(o[2])}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Latenza e cassa, anno per anno</div>${grafico()}
+     ${mappa(CFG.anni-1)}
+     <div class="muted">Regioni, prezzi e traffico sono un modello per confrontare le scelte, non misure reali. Vera è la regola di fondo: la luce nella fibra fa circa 200 km in un millisecondo.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le due scelte che hanno deciso la partita</div>
+     ${decisive().map(d=>`<div class="decis" style="--c:${d.col}"><b>${esc(d.h)}</b><div>${esc(d.t)}</div></div>`).join('')}
+     <div><b>Per riflettere.</b> Le Isole Meridiane sono rimaste collegate solo se qualcuno ha pagato un cavo che rendeva poco. Chi dovrebbe decidere dove passano i cavi e dove stanno i data center: le aziende dei consorzi, i governi, gli abitanti? E che cosa succede a una regione che dipende da un solo cavo?</div>
+     <div class="row"><button class="b p" id="again">Gioca altri otto anni</button><a class="b" href="#parole">Le parole della rete</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>avvia();
+}
+
+/* ===================== in classe, stampa e glossario ===================== */
+const SEME_CLASSE=2027;
+function buildRegole(){
+  document.getElementById('regoleClasse').innerHTML=`
+  <div class="print-only"><h2>Cavi e consorzi · regole per la classe</h2><p>MC-COM-3-05 · Reti globali, internet e infrastrutture · squadre-consorzio e docente-mercato</p></div>
+  <h2 class="noprint">In classe: consorzi al tavolo</h2>
+  <p>Ogni squadra (3-4 studenti) è il <b>consorzio di Aurora</b> e costruisce la sua rete sulla stessa mappa. Il <b>docente</b> fa i consorzi che vendono i cavi: pesca una carta interesse per ogni cavo offerto e la tiene coperta (poi la rimette nel mazzo e rimescola: due cavi possono avere lo stesso interesse). Si giocano 5 anni (circa 40 minuti) più 10 minuti di discussione.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per squadra: la mappa della rete, la plancia del consorzio, la tabella del traffico, una matita.</li>
+  <li>Per il docente: le carte cavo, le carte interesse (una per cavo, coperte), le carte evento in un ordine preparato, la tabella di arbitraggio.</li></ul>
+  <h3>Un anno (7-8 minuti)</h3>
+  <ol><li><b>Notizie.</b> Il docente legge l’evento dell’anno e il bollettino dell’anno dopo.</li>
+  <li><b>Trattative.</b> Il docente mostra 3 carte cavo e legge l’<b>indizio</b> della carta interesse coperta. Una squadra alla volta fa la sua richiesta: accetta il listino, chiede uno sconto o offre uno scambio (approdo, porta nell’IXP, spazio nel data center). Se è la richiesta giusta il prezzo scende; altrimenti il consorzio non tratta più con quella squadra per quell’anno.</li>
+  <li><b>Cantiere.</b> Ogni squadra può avviare un cantiere: IXP, data center ad Aurora o a Nordia.</li>
+  <li><b>Traffico.</b> Le squadre compilano la tabella del traffico con la rete dell’anno (cavi comprati negli anni prima): per ogni flusso la strada più corta con posto, la latenza (km ÷ 200 + 3 per salto) e quanto passa.</li>
+  <li><b>Conto.</b> Abbonamenti meno transito, manutenzione ed energia. Il docente controlla un conto a caso con la tabella di arbitraggio.</li></ol>
+  <h3>Il conto finale</h3>
+  <p>Stelle come nel gioco da soli: rete veloce negli ultimi due anni (latenza media ≤ ${CFG.stelle.latenza} ms, ${pct(CFG.stelle.servito)} servito); nessuna regione isolata e Isole collegate; cassa finale ≥ ${CFG.stelle.cassa} crediti (in 5 anni: ≥ 80).</p>
+  <p><b>Per discutere.</b> Quale squadra ha avuto la latenza più bassa, e perché: più banda o strada più corta? Chi ha pagato il cavo per le Isole, e conveniva? Che cosa ha fatto l’ancora nello Stretto a chi aveva due cavi nello stesso corridoio? Chi possiede davvero i cavi di internet?</p>
+  <p class="muted">Il modello è semplificato. Regioni, consorzi, prezzi e traffico sono inventati; la velocità della luce nella fibra (circa 200.000 km/s) è reale.</p>`;
+}
+function tabellaCavi(){
+  return `<table class="ptab"><tr><th>Cavo</th><th>Da – a</th><th>km</th><th>Latenza</th><th>Corridoio</th><th>Quota</th><th>Listino</th><th>Manutenzione</th></tr>${Object.entries(CAVI).map(([l,C])=>`<tr><td><b>${esc(C.n)}</b>${C.affitto?' (in affitto)':''}</td><td>${nomeL(C.a)} – ${nomeL(C.b)}</td><td>${C.km}</td><td>${n1(R.latCavo(l))} ms</td><td>${esc(CORRIDOI[C.corr])}</td><td>${C.cap} Tbit/s</td><td>${C.affitto?`transito ${n1(CFG.transito)} per Tbit/s`:C.prezzo}</td><td>${C.man||'—'}</td></tr>`).join('')}</table>`;
+}
+function buildPrint(){
+  const T=R.nuova(SEME_CLASSE);const ordineEv=T.eventi.slice(1,5).map(k=>EVENTI[k].t);
+  const cavi=NUOVI.map(l=>{const C=CAVI[l];return `<div class="pc" style="--c:#0b7285"><div class="tag">Carta cavo</div><h3>${ico('cavo')}${esc(C.n)}</h3><div><b>${esc(C.cons)}</b></div><div>${nomeL(C.a)} – ${nomeL(C.b)} · ${C.km} km · <b>${n1(R.latCavo(l))} ms</b></div><div>${esc(CORRIDOI[C.corr])}${C.terra?' (via terra)':''}</div><div>Quota ${C.cap} Tbit/s · listino <b>${C.prezzo}</b> crediti · manutenzione ${C.man} all’anno</div><div>Quota doppia: ${C.cap*2} Tbit/s a ${n1(C.prezzo*CFG.doppia.prezzo)} crediti</div></div>`;}).join('');
+  const inter=Object.entries(INTERESSI).map(([k,I])=>`<div class="pc" style="--c:#1c64b0"><div class="tag">Carta interesse (coperta)</div><h3>${ico(k==='fretta'?'orologio':k==='approdo'?'ancora':k==='ixp'?'ixp':k==='dc'?'dc':'soldi')}${esc(MOSSE[I.mossa].n)}</h3><div><b>Indizio da leggere:</b> «${esc(I.ind)}»</div><div><b>Accetta:</b> ${I.mossa==='accetta'?'solo il listino.':`«${esc(MOSSE[I.mossa].n)}», prezzo ${I.mossa==='sconto'?'−25 %':'−40 %'}${MOSSE[I.mossa].serve?` (la squadra deve avere ${MOSSE[I.mossa].serve==='ixp'?'un IXP':'un data center'}, anche in cantiere)`:''}. Sempre anche il listino.`}</div></div>`).join('');
+  const evs=Object.entries(EVENTI).map(([k,e])=>`<div class="pc" style="--c:#a8540a"><div class="tag">Evento</div><h3>${ico(e.ic)}${esc(e.t)}</h3><div><b>Bollettino (si legge l’anno prima):</b> ${esc(e.prev)}</div><div><b>Quando arriva:</b> ${esc(e.d)}</div></div>`).join('');
+  const prog=Object.entries(PROGETTI).map(([k,P])=>`<div class="pc" style="--c:#237a3b"><div class="tag">Cantiere</div><h3>${ico(k==='ixp'?'ixp':'dc')}${esc(P.breve)}</h3><div>${esc(P.t)}</div><div><b>${P.costo} crediti</b> subito, ${P.anno} all’anno. Funziona dall’anno dopo.</div></div>`).join('');
+  const flussi=['servizi','locale','levante','isole'];
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Cavi e consorzi · la mappa della rete</h2>
+  <div class="pc" style="--c:#0b7285"><div id="pmap"></div>${tabellaCavi()}
+   <div>Latenza di un cavo = km ÷ ${CFG.kmPerMs} + ${CFG.msSalto} ms di salto. Traffico servito ad Aurora (IXP o data center ad Aurora): ${CFG.msLocale} ms. Data center a Nordia: latenza della Dorsale Boreale. Senza IXP, il traffico locale va a Ponente e torna (latenza × 2).</div></div>
+  <h2 class="pbreak" style="margin-top:18px">Plancia del consorzio</h2>
+  <div class="pc" style="--c:#0b2a43"><h3>Consorzio di Aurora · squadra ____________________</h3>
+   <div>Cassa iniziale: <b>${CFG.cassa0}</b> crediti · Abbonamenti: ${n1(CFG.ricavo)} per Tbit/s servito · Transito sui vecchi cavi: ${n1(CFG.transito)} per Tbit/s · Rimborsi: ${CFG.rimborso} per regione isolata.</div>
+   <table class="ptab"><tr><th>Anno</th><th>Traffico chiesto: servizi · locale · Levante · Isole (Tbit/s)</th><th>Quote e cantieri comprati</th><th>Latenza media</th><th>% servito</th><th>Abbonamenti</th><th>Spese</th><th>Cassa</th></tr>${Array.from({length:5},(_,i)=>`<tr><td>${i+1}</td><td>${flussi.map(k=>CFG.domanda[k][i]).join(' · ')}</td><td style="height:34px"></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>
+   <h3 style="font-size:15px;margin-top:6px">Tabella del traffico (una per anno)</h3>
+   <table class="ptab"><tr><th>Flusso</th><th>Chiesto</th><th>Strada 1 (cavi)</th><th>ms</th><th>Tbit/s</th><th>Strada 2 (cavi)</th><th>ms</th><th>Tbit/s</th><th>Non passa</th></tr>${flussi.map(k=>`<tr><td>${FLUSSI[k].n}</td><td></td><td style="height:30px"></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>
+   <div>Latenza media = somma di (Tbit/s × ms) ÷ Tbit/s serviti. <b>Stelle:</b> ☐ latenza ≤ ${CFG.stelle.latenza} ms e ${pct(CFG.stelle.servito)} servito negli ultimi 2 anni ☐ nessuna regione isolata, Isole collegate ☐ cassa finale ≥ 80 (5 anni)</div></div>
+  <h2 class="pbreak" style="margin-top:18px">Carte cavo (docente)</h2><div class="pcards">${cavi}</div>
+  <h2 style="margin-top:18px">Carte interesse dei consorzi (docente, coperte)</h2><div class="pcards">${inter}</div>
+  <h2 class="pbreak" style="margin-top:18px">Carte evento (docente)</h2>
+  <p class="muted">Ordine consigliato per 5 anni (partita preparata, seme ${SEME_CLASSE}): anno 1 nessun evento, poi ${ordineEv.map(esc).join(', ')}.</p>
+  <div class="pcards">${evs}</div>
+  <h2 class="pbreak" style="margin-top:18px">Cantieri</h2><div class="pcards">${prog}</div>
+  <h2 style="margin-top:18px">Tabella di arbitraggio (docente)</h2>
+  <table class="ptab">
+   <tr><th>Situazione</th><th>Che cosa succede</th></tr>
+   <tr><td>Quota comprata</td><td>Funziona dall’anno dopo. Manutenzione ogni anno (quota doppia: × 1,5).</td></tr>
+   <tr><td>Strada del traffico</td><td>Ogni flusso prende la strada con meno ms; se un cavo è pieno, il resto passa sulla strada dopo. Ordine di riempimento: Isole, Levante, locale, servizi.</td></tr>
+   <tr><td>Congestione</td><td>Traffico che non trova posto: non paga l’abbonamento. Stella della rete veloce solo con almeno ${pct(CFG.stelle.servito)} servito.</td></tr>
+   <tr><td>Corridoio tranciato</td><td>Tutti i cavi del corridoio sono fuori uso per l’anno, anche le quote doppie e i vecchi cavi in affitto.</td></tr>
+   <tr><td>Regione isolata</td><td>Nessuna strada funzionante: ${CFG.rimborso} crediti di rimborsi e niente stella della ridondanza.</td></tr>
+   <tr><td>Guasto nel data center</td><td>Il data center più usato serve al massimo metà del traffico dei servizi; il resto va all’altro data center o a Ponente.</td></tr>
+   <tr><td>Ondata di caldo</td><td>Energia del data center di Aurora × ${CALDO_DCA}.</td></tr>
+   <tr><td>Picco di traffico</td><td>Traffico verso i servizi × 1,4.</td></tr>
+   <tr><td>Clienti esigenti</td><td>Dal quarto anno in classe (dal ${Y(CFG.lento.daAnno)} da soli): oltre ${CFG.lento.ms} ms di latenza media, abbonamenti dimezzati.</td></tr>
+   <tr><td>Richiesta sbagliata</td><td>Il consorzio si ritira per l’anno; torna l’anno dopo con il listino +${Math.round(CFG.rincaro*100)} %.</td></tr>
+  </table>`;
+  // mappa stampabile: tutti i cavi come offerti, nessun evento
+  const T2=R.nuova(SEME_CLASSE);T2.eventi=T2.eventi.map(()=>null);const salvaS=S;S=T2;S.mercato=NUOVI.map(l=>({l,stato:'aperta'}));
+  document.getElementById('pmap').innerHTML=mappa(0,{offerte:true});S=salvaS;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildRegole();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CAVI={S:()=>S,R,CFG,render,start:(seed)=>avvia(seed),chiudi:()=>chiudiAnno()};
+}
+</script>
+</body>
+</html>
