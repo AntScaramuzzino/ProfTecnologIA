@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Il campione misterioso (MC-MAT-1-01) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il campione misterioso</title>
+<meta name="claude:search" content="Gioco didattico sulle proprietà dei materiali per la classe prima della scuola media (MC-MAT-1-01). Nel laboratorio prove arrivano campioni chiusi in scatole: con pochi test (densità, calamita, corrente, calore, graffio, piegatura, luce) riconosci il materiale per esclusione e scegli un impiego adatto motivandolo con una proprietà. Versione da soli e carte da stampare per la classe a ruoli.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1e8,#15120e);--ink:light-dark(#231c14,#f0e8dc);--soft:light-dark(#66594a,#b9ab98);
+--band:light-dark(#3b3128,#241d17);--bandink:#fff;--card:light-dark(#fff,#201a14);--line:light-dark(#e3d8c6,#3f352b);
+--acc:light-dark(#a84a17,#ff9b5e);--accink:light-dark(#fff,#2a1406);--sun:#ffc94a;--ok:light-dark(#1d7a4c,#62d39b);--bad:light-dark(#b3302a,#ff8a7e);
+--bench:light-dark(#e9dcc6,#2c241c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(255,155,94,.35),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:#ffb07a}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;background:transparent;color:var(--bandink);border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.camp{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+.camp svg{width:84px;height:84px}
+.camp h2{font-size:28px}
+.tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tb{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center;padding:8px 10px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:52px;font-weight:800;font-size:15px;line-height:1.15}
+.tb svg{width:34px;height:34px;color:var(--c)}
+.tb small{display:block;font-weight:700;color:var(--soft);font-size:12px}
+.tb:hover:not([aria-disabled=true]),.tb:focus-visible{border-color:var(--c)}
+.tb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tb[aria-disabled=true]{cursor:default;opacity:.45}
+.tb.fatto{opacity:1;background:color-mix(in srgb,var(--c) 12%,var(--card));border-color:var(--c)}
+.ref{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;border-left:5px solid var(--c);padding:6px 10px;background:color-mix(in srgb,var(--c) 9%,var(--card));border-radius:0 12px 12px 0;font-size:15px}
+.ref svg{width:28px;height:28px;color:var(--c)}
+.tk{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sun);border:2px solid light-dark(#b07800,#ffd77a);vertical-align:-2px;margin-left:2px}
+.tk.vuoto{background:transparent;border-style:dashed;opacity:.6}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+/* tabella che si sfoltisce */
+.tab{display:grid;gap:6px}
+.tabh{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:800}
+.mr{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px minmax(110px,170px) minmax(0,1fr) 26px;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+@media(max-width:520px){.mr{grid-template-columns:36px minmax(0,1fr) 22px;grid-template-areas:'i n x' 'i c x';row-gap:4px;padding:6px}.mr svg.mi{grid-area:i;width:34px;height:34px}.mr .nm{grid-area:n}.mr .cells{grid-area:c}.mr .x{grid-area:x}.mr .nm small{display:none}.tb small.str{display:none}.tests{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mr svg.mi{width:38px;height:38px}
+.mr .nm{font-weight:800;line-height:1.15}.mr .nm small{display:block;font-weight:700;color:var(--soft);font-size:12px}
+.mr:hover,.mr:focus-visible{border-color:var(--acc)}
+.mr:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mr[aria-pressed=true]{opacity:.42;background:transparent;border-style:dashed}
+.mr[aria-pressed=true] .nm{text-decoration:line-through}
+.mr .x{font-weight:800;font-size:20px;color:var(--soft);text-align:center}
+.mr[aria-pressed=true] .x{color:var(--bad)}
+.cells{display:flex;flex-wrap:wrap;gap:4px}
+.cell{font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;background:color-mix(in srgb,var(--c) 16%,var(--card));border:1px solid color-mix(in srgb,var(--c) 50%,var(--card));white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-weight:800;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--acc);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip svg{width:26px;height:26px}
+.chip.uno{background:var(--acc);color:var(--accink)}
+.res{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:6px}
+.res h3{font-size:22px}
+.opz{display:grid;gap:8px}
+.op{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:48px}
+.op svg{width:28px;height:28px;color:var(--c,var(--acc))}
+.op:hover,.op:focus-visible{border-color:var(--acc)}
+.op:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.op[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.op.giusto{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.op.sbagliato{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.op[aria-disabled=true]{cursor:default}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--soft);display:inline-block}
+.op[aria-pressed=true] .dot{border:7px solid var(--acc)}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss .panel h3{display:flex;gap:8px;align-items:center}.gloss .panel h3 svg{width:36px;height:36px;flex:none}
+details.regbox{border:1px dashed var(--line);border-radius:14px;padding:8px 12px}
+details.regbox summary{cursor:pointer;font-weight:800;min-height:32px}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pc{border:2px solid var(--c,#a84a17);border-radius:14px;padding:10px;display:grid;gap:6px;break-inside:avoid;background:#fff;color:#231c14;font-size:13px;line-height:1.35;align-content:start}
+.pc h3{font-size:17px;display:flex;gap:8px;align-items:center}.pc h3 svg{width:34px;height:34px;flex:none}
+.pc .tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--c,#a84a17)}
+.pc .big{font-family:"Baloo 2",sans-serif;font-size:20px;font-weight:800;line-height:1.1}
+table.pt{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff;color:#231c14}
+table.pt th,table.pt td{border:1px solid #bfb2a0;padding:3px 5px;text-align:left;vertical-align:middle}
+table.pt th{background:#f3eadb}
+table.pt td.ck{width:26px;text-align:center;font-size:16px}
+.tok{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.tok div{aspect-ratio:1;border-radius:50%;border:2px dashed #b07800;background:#ffe39a}
+.print-only{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.stampa nav,body.stampa header .stats,body.stampa .tema{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#231c14;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#e3d8c6;background:#fff;color:#231c14}
+ .pc,.panel,tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Il campione <span>misterioso</span></h1>
+    <div class="sub">MC-MAT-1-01 · Classificare i materiali per proprietà · pochi test, ragionando per esclusione</div></div>
+    <div class="row"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Proprietà e materiali</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Il campione misterioso · regole per la classe</h2><p>MC-MAT-1-01 · Classificare i materiali per proprietà</p></div>
+  <h2 class="noprint">In classe: un laboratorio a ruoli</h2>
+  <p>Ogni squadra (3-4 studenti) è un laboratorio prove. Il campione è chiuso in una scatola: nessuno lo vede. Ogni ruolo possiede alcuni strumenti e <b>vede solo i referti dei suoi test</b>. Per riconoscere il materiale la squadra deve parlare: chi ha il referto lo racconta con parole sue, senza mostrare la carta. Il docente fa l’arbitro e conosce la soluzione. Durata: 3 campioni in circa 40 minuti, più 10 di discussione.</p>
+  <h3>I ruoli</h3>
+  <ul id="ruoliClasse"></ul>
+  <p>Con 3 studenti, chi ha «Tatto e torcia» prende anche l’«Officina».</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: la plancia (la tabella dei 12 materiali), una scheda per ruolo, 8 gettoni.</li>
+  <li>Per il docente: le 12 carte campione, le carte risultato (una serie per ogni squadra o una sola serie da passare), le carte impiego e la tabella di arbitraggio.</li>
+  <li>Tutto si stampa dalla pagina «Da stampare».</li></ul>
+  <h3>Un campione (10-12 minuti)</h3>
+  <ol><li><b>Il campione arriva.</b> Il docente pesca di nascosto una carta campione: è lo stesso per tutte le squadre, così alla fine si confrontano.</li>
+  <li><b>La squadra sceglie un test.</b> Decide insieme quale prova fare. Il ruolo che ha lo strumento paga 1 gettone e alza la mano.</li>
+  <li><b>Il referto.</b> Il docente consegna di nascosto a quel ruolo la carta risultato giusta (la trova nella tabella di arbitraggio). Il ruolo la legge da solo e la racconta alla squadra. Niente carte mostrate.</li>
+  <li><b>La tabella si sfoltisce.</b> Sulla plancia la squadra barra i materiali che non tornano con il referto. Poi decide: un altro test o consegnare?</li>
+  <li><b>La consegna.</b> La squadra scrive il materiale, sceglie tra le carte impiego un uso adatto e scrive <b>la proprietà che lo giustifica</b>. Il docente controlla con la tabella di arbitraggio.</li></ol>
+  <h3>Punti</h3>
+  <p>Per ogni campione: 3 punti se il materiale è giusto, meno 1 punto per ogni test oltre il secondo. 1 punto per l’uso adatto e 1 per la proprietà giusta. I gettoni (8 per 3 campioni) non bastano per fare tutti i test ogni volta.</p>
+  <p><b>Per discutere.</b> Quale test avete fatto per primo, e perché? Quale test non vi è servito quasi mai? Quale proprietà spiega l’uso che avete scelto? C’è un oggetto in classe fatto di quel materiale?</p>
+  <p class="muted">Il modello è semplificato: i referti danno fasce, non misure precise; la durezza è la prova del graffio con unghia e chiodo; l’acciaio è quello comune (alcuni acciai inox non sono attirati dalla calamita).</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Schede ruolo, carte risultato, plancia della squadra, carte impiego, carte campione, tabella di arbitraggio e gettoni. Con <a href="?stampa">index.html?stampa</a> si vedono tutte le pagine insieme, pronte per la stampa su A4.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Proprietà e materiali</h2><p>Le parole dei test e la carta d’identità dei 12 materiali. Puoi consultarle anche durante la partita.</p></div>
+  <h2 class="print-only pbreak">Proprietà e materiali</h2>
+  <div class="gloss" id="gloss"></div>
+  <h3 style="margin:22px 0 10px;font-size:24px">I dodici materiali</h3>
+  <div class="gloss" id="schede"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Il campione misterioso · dati del gioco (MC-MAT-1-01 Classificare i materiali per proprietà).
+   Questo blocco è copiato tale e quale in index.html da build.py, e letto anche da bilanciamento.js e test-casi.js:
+   contenuti e numeri si modificano qui. In fondo ci sono le funzioni pure condivise (nessun accesso alla pagina). */
+const CFG = {
+  campioni: 5,        // campioni da identificare in una partita da soli
+  gettoni: 14,        // gettoni-prova per tutta la partita: ogni test costa 1 gettone
+  stella1: 4,         // campioni riconosciuti giusti per la stella «occhio da tecnico»
+  stella2: 11,        // test usati in tutto, al massimo, per la stella «laboratorio efficiente»
+  stella3: 4,         // impieghi scelti e motivati giusti per la stella «materiale giusto al posto giusto»
+  scelteUso: 3        // usi proposti per ogni campione (1 adatto e 2 no)
+};
+
+/* I sette test. out = esiti possibili: t testo del referto, b proprietà in breve (per la motivazione), c etichetta corta in tabella.
+   Le soglie sono volutamente larghe: il gioco non dà il valore preciso, che da solo riconoscerebbe il materiale. */
+const TEST = [
+ {k:'dens', n:'Densità', ruolo:'acqua', str:'Bilancia, cilindro graduato e vasca d’acqua',
+  d:'Si pesa il campione, si misura il suo volume con l’acqua e si guarda se galleggia.',
+  out:{
+   A:{c:'galleggia, quasi tutto fuori', t:'Galleggia quasi tutto fuori dall’acqua. Densità molto bassa: meno di 0,3 g/cm³.', b:'è leggerissimo: galleggia quasi tutto fuori dall’acqua'},
+   B:{c:'galleggia, a metà', t:'Galleggia, immerso più o meno a metà. Densità tra 0,3 e 1 g/cm³.', b:'è leggero: galleggia immerso a metà'},
+   C:{c:'si inzuppa', t:'Prima galleggia, poi si inzuppa d’acqua e affonda piano: assorbe l’acqua, la densità non si misura bene.', b:'assorbe l’acqua e si inzuppa'},
+   D:{c:'affonda, 1-2', t:'Affonda. Densità tra 1 e 2 g/cm³.', b:'affonda, ma è poco più denso dell’acqua (1-2 g/cm³)'},
+   E:{c:'affonda, 2-3', t:'Affonda. Densità tra 2 e 3 g/cm³.', b:'affonda: densità tra 2 e 3 g/cm³'},
+   F:{c:'affonda, oltre 7', t:'Affonda subito. Densità molto alta: più di 7 g/cm³.', b:'è molto denso: più di 7 g/cm³'}
+  }},
+ {k:'mag', n:'Calamita', ruolo:'elettro', str:'Una calamita',
+  d:'Si avvicina una calamita al campione.',
+  out:{
+   s:{c:'attirato', t:'La calamita lo attira.', b:'è attirato dalla calamita'},
+   n:{c:'non attirato', t:'La calamita non lo attira.', b:'non è attirato dalla calamita'}
+  }},
+ {k:'ele', n:'Corrente elettrica', ruolo:'elettro', str:'Una pila, una lampadina e due fili',
+  d:'Si chiude il circuito passando attraverso il campione.',
+  out:{
+   s:{c:'conduce', t:'La lampadina si accende: il campione conduce la corrente elettrica.', b:'conduce la corrente elettrica'},
+   n:{c:'isola', t:'La lampadina resta spenta: il campione è un isolante elettrico.', b:'non conduce la corrente: è un isolante elettrico'}
+  }},
+ {k:'ter', n:'Calore', ruolo:'tatto', str:'La mano e un cubetto di ghiaccio',
+  d:'Si tocca il campione e ci si appoggia sopra un cubetto di ghiaccio.',
+  out:{
+   c:{c:'conduce molto', t:'Sembra freddo e il ghiaccio si scioglie in fretta: conduce bene il calore.', b:'conduce bene il calore'},
+   f:{c:'conduce poco', t:'Sembra fresco e il ghiaccio si scioglie piano: conduce poco il calore.', b:'conduce poco il calore'},
+   i:{c:'isola', t:'Sembra tiepido e il ghiaccio resta quasi intatto: isola il calore.', b:'isola il calore'}
+  }},
+ {k:'dur', n:'Graffio', ruolo:'officina', str:'L’unghia e la punta di un chiodo d’acciaio',
+  d:'Si prova a graffiare il campione, prima con l’unghia e poi con il chiodo.',
+  out:{
+   t:{c:'tenero', t:'L’unghia lo segna: è tenero.', b:'è tenero: l’unghia lo segna'},
+   m:{c:'medio', t:'L’unghia non lo segna, il chiodo sì: durezza media.', b:'ha durezza media: lo graffia il chiodo, non l’unghia'},
+   d:{c:'duro', t:'Il chiodo non lo graffia, al massimo lascia un segno leggero: è duro.', b:'è duro: il chiodo non lo graffia'}
+  }},
+ {k:'fle', n:'Piegatura', ruolo:'officina', str:'Le mani e una striscia sottile del campione',
+  d:'Si piega con le mani una striscia sottile del campione.',
+  out:{
+   e:{c:'torna com’era', t:'Si piega e poi torna com’era: è elastico.', b:'è elastico: si piega e torna com’era'},
+   p:{c:'resta piegato', t:'Si piega e resta piegato: si deforma senza rompersi.', b:'si piega e resta piegato, senza rompersi'},
+   f:{c:'si spezza', t:'Non si piega: si spezza di colpo. È fragile.', b:'è fragile: si spezza senza piegarsi'},
+   m:{c:'morbido', t:'È morbido: si piega in ogni direzione, come un tessuto.', b:'è morbido e si piega in ogni direzione'}
+  }},
+ {k:'luc', n:'Luce', ruolo:'tatto', str:'Una torcia accesa dietro il campione',
+  d:'Si accende una torcia dietro il campione e si guarda dall’altra parte.',
+  out:{
+   T:{c:'trasparente', t:'Si vede attraverso: è trasparente.', b:'è trasparente: ci si vede attraverso'},
+   l:{c:'traslucido', t:'Passa un po’ di luce, ma non si vede attraverso: è traslucido.', b:'è traslucido: lascia passare un po’ di luce'},
+   o:{c:'opaco', t:'Non passa luce: è opaco.', b:'è opaco: non lascia passare la luce'}
+  }}
+];
+
+/* I quattro ruoli della modalità in classe: ognuno possiede i suoi strumenti e vede solo i suoi referti. */
+const RUOLI = {
+  acqua:   {n:'Vasca e bilancia', col:'#2f7fc1', test:['dens'], frasi:['Il campione galleggia / affonda…','È più o meno denso dell’acqua…','Assorbe l’acqua: la misura non riesce…']},
+  elettro: {n:'Calamita e circuito', col:'#c2362b', test:['mag','ele'], frasi:['La calamita lo attira / non lo attira…','La lampadina si accende: conduce…','La lampadina resta spenta: isola…']},
+  tatto:   {n:'Tatto e torcia', col:'#d98a00', test:['ter','luc'], frasi:['Al tatto sembra freddo / fresco / tiepido…','Il ghiaccio si scioglie in fretta / piano…','Con la torcia: trasparente, traslucido, opaco…']},
+  officina:{n:'Officina', col:'#3d8a4f', test:['dur','fle'], frasi:['L’unghia lo segna / il chiodo lo segna…','Si piega e torna com’era: è elastico…','Si spezza di colpo: è fragile…']}
+};
+
+/* I dodici materiali. p = esito di ogni test (codici di TEST). es = com’è fatto il campione nella scatola.
+   Dati di riferimento (densità in g/cm³): sughero 0,12-0,25 · polistirolo espanso 0,015-0,035 · abete 0,45 · gomma piena 1,1-1,2 ·
+   PET 1,38 · ceramica (piastrella, porcellana) 2,3 · vetro 2,5 · alluminio 2,7 · acciaio 7,85 · rame 8,96. */
+const MAT = [
+ {k:'legno',   n:'Legno di abete', fam:'Legno',   es:'un listello di legno', p:{dens:'B',mag:'n',ele:'n',ter:'i',dur:'t',fle:'e',luc:'o'},
+  sc:'Legno di conifera, leggero e facile da lavorare. Isola il calore e la corrente, ma teme l’acqua e brucia.'},
+ {k:'sughero', n:'Sughero', fam:'Legno',   es:'un tappo di sughero', p:{dens:'A',mag:'n',ele:'n',ter:'i',dur:'t',fle:'e',luc:'o'},
+  sc:'La corteccia della quercia da sughero: piena di piccole celle d’aria. Leggerissimo, elastico, impermeabile e isolante.'},
+ {k:'polist',  n:'Polistirolo espanso', fam:'Plastica', es:'un pezzo di imballaggio bianco', p:{dens:'A',mag:'n',ele:'n',ter:'i',dur:'t',fle:'f',luc:'l'},
+  sc:'Una plastica gonfiata di aria (circa il 95% del volume). Leggerissima e isolante, ma si spezza e si sbriciola. Quasi mai riciclata.'},
+ {k:'carta',   n:'Carta', fam:'Carta',   es:'un foglio piegato', p:{dens:'C',mag:'n',ele:'n',ter:'i',dur:'t',fle:'p',luc:'l'},
+  sc:'Fibre di cellulosa ricavate dal legno. Assorbe l’acqua, si piega e resta piegata. Si ricicla, ma solo 6-7 volte.'},
+ {k:'lana',    n:'Lana', fam:'Tessuto', es:'un gomitolo di lana', p:{dens:'C',mag:'n',ele:'n',ter:'i',dur:'t',fle:'m',luc:'o'},
+  sc:'Fibra naturale del vello delle pecore. Tra le fibre resta aria: per questo isola il calore. Assorbe l’umidità.'},
+ {k:'gomma',   n:'Gomma', fam:'Gomma',   es:'un pezzo di ruota di gomma piena', p:{dens:'D',mag:'n',ele:'n',ter:'i',dur:'t',fle:'e',luc:'o'},
+  sc:'Materiale elastico per eccellenza: si deforma e torna alla sua forma. Isola il calore e la corrente.'},
+ {k:'pet',     n:'Plastica PET', fam:'Plastica', es:'un pezzo di bottiglia dell’acqua', p:{dens:'D',mag:'n',ele:'n',ter:'i',dur:'m',fle:'e',luc:'T'},
+  sc:'La plastica delle bottiglie (simbolo 1). Trasparente, leggera, non si rompe se cade. Si ricicla, ma resta nell’ambiente per secoli.'},
+ {k:'vetro',   n:'Vetro', fam:'Ceramica e vetro', es:'un pezzo di vetro con i bordi levigati', p:{dens:'E',mag:'n',ele:'n',ter:'f',dur:'d',fle:'f',luc:'T'},
+  sc:'Fatto fondendo la sabbia. Trasparente e duro, ma fragile: si rompe senza piegarsi. Si ricicla all’infinito.'},
+ {k:'ceram',   n:'Ceramica', fam:'Ceramica e vetro', es:'un pezzo di piastrella', p:{dens:'E',mag:'n',ele:'n',ter:'f',dur:'d',fle:'f',luc:'o'},
+  sc:'Argilla cotta ad alta temperatura. Dura e resistente al calore, ma fragile. Opaca.'},
+ {k:'allum',   n:'Alluminio', fam:'Metallo', es:'una lamina di alluminio', p:{dens:'E',mag:'n',ele:'s',ter:'c',dur:'m',fle:'p',luc:'o'},
+  sc:'Metallo leggero: 2,7 g/cm³, circa un terzo dell’acciaio. Conduce calore e corrente. Non è attirato dalla calamita. Riciclarlo costa il 95% di energia in meno.'},
+ {k:'rame',    n:'Rame', fam:'Metallo', es:'un filo di rame', p:{dens:'F',mag:'n',ele:'s',ter:'c',dur:'m',fle:'p',luc:'o'},
+  sc:'Ottimo conduttore di corrente (meglio di lui solo l’argento) e di calore. Si tira in fili sottilissimi. Non è attirato dalla calamita.'},
+ {k:'acciaio', n:'Acciaio', fam:'Metallo', es:'una graffetta di acciaio', p:{dens:'F',mag:'s',ele:'s',ter:'c',dur:'d',fle:'p',luc:'o'},
+  sc:'Ferro con un po’ di carbonio. Resistente e duro; l’acciaio comune è attirato dalla calamita (alcuni acciai inox no). Arrugginisce, se non è protetto.'}
+];
+
+/* Un impiego adatto per ogni materiale. mot = test le cui proprietà spiegano l’impiego (motivazioni accettate).
+   no = esiti che rendono l’impiego chiaramente sbagliato per un altro materiale: servono a scegliere gli usi «trappola». */
+const USI = {
+ legno:  {u:'Manico di una pentola', mot:['ter'], w:'Il legno isola il calore: il manico resta tiepido anche quando la pentola scotta.',
+          no:{ter:{c:'conduce bene il calore: il manico scotterebbe'}}},
+ sughero:{u:'Tappo per bottiglie', mot:['fle'], w:'Il sughero è elastico: si schiaccia per entrare nel collo della bottiglia e poi preme sulle pareti, così chiude bene.',
+          no:{}},
+ polist: {u:'Cassetta per tenere freddo il pesce', mot:['ter'], w:'Il polistirolo espanso è pieno d’aria e isola il calore: il ghiaccio nella cassetta dura di più.',
+          no:{ter:{c:'conduce bene il calore: il ghiaccio si scioglierebbe in fretta'}}},
+ carta:  {u:'Paralume di una lanterna', mot:['luc'], w:'La carta è traslucida: lascia passare la luce e la rende morbida, senza abbagliare.',
+          no:{luc:{o:'è opaco: la luce resterebbe chiusa dentro'}}},
+ lana:   {u:'Maglione per l’inverno', mot:['ter','fle'], w:'Tra le fibre di lana resta aria: isola il calore e tiene caldo. Ed è morbida, si muove con il corpo.',
+          no:{ter:{c:'conduce bene il calore: porterebbe via il calore del corpo'},fle:{f:'è fragile: si spezzerebbe al primo movimento',p:'resta piegato e rigido: non si muoverebbe con il corpo'}}},
+ gomma:  {u:'Ruota di un carrello', mot:['fle'], w:'La gomma è elastica: assorbe i colpi e torna alla sua forma.',
+          no:{fle:{f:'è fragile: al primo urto si spezzerebbe',m:'è morbido: si affloscerebbe sotto il peso'}}},
+ pet:    {u:'Bottiglia per l’acqua da portare in gita', mot:['fle','luc'], w:'Il PET è trasparente e, se la bottiglia cade, si ammacca ma non va in pezzi come il vetro.',
+          no:{dens:{C:'assorbe l’acqua e si inzuppa: non potrebbe contenerla'}}},
+ vetro:  {u:'Vetro di una finestra', mot:['luc','dur'], w:'Il vetro è trasparente: fa entrare la luce e lascia vedere fuori. Ed è duro: non si graffia facilmente.',
+          no:{luc:{o:'è opaco: dalla finestra non passerebbe la luce'}}},
+ ceram:  {u:'Piastrella del pavimento', mot:['dur'], w:'La ceramica è dura: non si graffia quando ci cammini sopra o trascini una sedia.',
+          no:{dur:{t:'è tenero: si rovinerebbe subito sotto i piedi'}}},
+ allum:  {u:'Telaio di una bicicletta leggera', mot:['dens'], w:'Tra i metalli l’alluminio è leggero: 2,7 g/cm³, circa un terzo dell’acciaio. Il telaio pesa poco.',
+          no:{fle:{f:'è fragile: si spezzerebbe alla prima buca',m:'è morbido: non reggerebbe il peso di chi pedala'}}},
+ rame:   {u:'Filo dentro un cavo elettrico', mot:['ele','fle'], w:'Il rame conduce benissimo la corrente e si piega senza rompersi: per questo è dentro quasi tutti i fili elettrici.',
+          no:{ele:{n:'non conduce la corrente: la lampadina resterebbe spenta'}}},
+ acciaio:{u:'Lavagna magnetica', mot:['mag'], w:'L’acciaio comune è attirato dalla calamita: i magneti restano attaccati alla lavagna.',
+          no:{mag:{n:'non è attirato dalla calamita: i magneti cadrebbero'}}}
+};
+
+/* Testi della guida del primo campione (B06). */
+const GUIDA = {
+  test: 'Scegli un test: costa 1 gettone. Il migliore è quello che divide i 12 materiali in tanti gruppi piccoli. Quale proprietà cambia di più da un materiale all’altro?',
+  escludi: 'Nella tabella è comparsa la colonna del test. Tocca i materiali che danno un risultato diverso dal referto: li escludi.',
+  altro: 'Quale test darebbe risultati diversi tra quelli rimasti? Fallo, oppure rischia e consegna: se sbagli, il campione non conta.',
+  consegna: 'Quando resta un solo materiale, consegnalo. Puoi anche consegnare prima per risparmiare gettoni, ma se sbagli il campione non conta.'
+};
+
+/* ===================== funzioni pure condivise (pagina, bilanciamento.js, test-casi.js) ===================== */
+const MATK = Object.fromEntries(MAT.map(m=>[m.k,m]));
+const TESTK = Object.fromEntries(TEST.map(t=>[t.k,t]));
+/** Materiali (chiavi) compatibili con i referti ottenuti: referti = [{t:'dens', v:'E'}, ...] */
+function compatibili(referti, cand = MAT.map(m=>m.k)){
+  return cand.filter(k=>referti.every(r=>MATK[k].p[r.t]===r.v));
+}
+/** Gruppi in cui un test divide un insieme di materiali: {esito: [chiavi]} */
+function dividi(t, cand){
+  const g={};for(const k of cand){const v=MATK[k].p[t];(g[v]=g[v]||[]).push(k);}return g;
+}
+/** Strategia migliore (meno test in media, materiali equiprobabili). Restituisce {somma, t}: somma = test totali sommati su tutti i candidati. */
+const _memo=new Map();
+function ottimo(cand, fatti=[]){
+  if(cand.length<=1)return {somma:0,t:null};
+  const key=cand.slice().sort().join(',')+'|'+fatti.slice().sort().join(',');
+  if(_memo.has(key))return _memo.get(key);
+  let best={somma:Infinity,t:null};
+  for(const T of TEST){if(fatti.includes(T.k))continue;
+    const g=dividi(T.k,cand);const gr=Object.values(g);if(gr.length<2)continue;
+    let s=cand.length;for(const x of gr)s+=ottimo(x,[...fatti,T.k]).somma;
+    if(s<best.somma)best={somma:s,t:T.k};
+  }
+  _memo.set(key,best);return best;
+}
+/** Quanti test usa la strategia migliore per riconoscere il materiale vero, e quali. */
+function percorsoMigliore(vero, cand=MAT.map(m=>m.k), fatti=[]){
+  const seq=[];cand=cand.slice();fatti=fatti.slice();
+  while(cand.length>1){const o=ottimo(cand,fatti);if(!o.t)break;seq.push(o.t);fatti.push(o.t);const v=MATK[vero].p[o.t];cand=cand.filter(k=>MATK[k].p[o.t]===v);}
+  return seq;
+}
+/** Usi «trappola» possibili per un materiale: impieghi di altri materiali che hanno un esito che li rende sbagliati. */
+function trappole(k){
+  const out=[];
+  for(const [altro,U] of Object.entries(USI)){if(altro===k)continue;
+    for(const [t,es] of Object.entries(U.no)){const v=MATK[k].p[t];if(es[v]){out.push({da:altro,t,perche:es[v]});break;}}
+  }
+  return out;
+}
+/** Generatore pseudocasuale con seme (mulberry32). */
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function mescola(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/** Prepara la partita: campioni, usi proposti (1 adatto + trappole) e ordine delle motivazioni. */
+function preparaPartita(seed){
+  const r=rngFrom(seed);
+  const ks=mescola(MAT.map(m=>m.k),r).slice(0,CFG.campioni);
+  return ks.map(k=>{
+    const tr=mescola(trappole(k),r).slice(0,CFG.scelteUso-1);
+    const usi=mescola([{da:k,ok:true},...tr.map(x=>({da:x.da,ok:false,t:x.t,perche:x.perche}))],r);
+    return {k,usi};
+  });
+}
+if(typeof module!=='undefined')module.exports={CFG,TEST,RUOLI,MAT,USI,GUIDA,MATK,TESTK,compatibili,dividi,ottimo,percorsoMigliore,trappole,rngFrom,mescola,preparaPartita};
+
+</script>
+<script>
+{
+const SAVE='campione-misterioso-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const COLT={dens:RUOLI.acqua.col,mag:RUOLI.elettro.col,ele:RUOLI.elettro.col,ter:RUOLI.tatto.col,luc:RUOLI.tatto.col,dur:RUOLI.officina.col,fle:RUOLI.officina.col};
+const MAIUSC=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------- pittogrammi dei test (tratto) ---------- */
+const P=b=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IT={
+ dens:P('<path d="M12 8v32a4 4 0 0 0 4 4h16a4 4 0 0 0 4-4V8"/><path d="M12 22c4 2 8 2 12 0s8-2 12 0"/><rect x="18" y="15" width="10" height="7" rx="1.5" fill="currentColor" opacity=".35"/><path d="M8 8h8M32 8h8"/>'),
+ mag:P('<path d="M12 8v16a12 12 0 0 0 24 0V8"/><path d="M12 8h7v16a5 5 0 0 0 10 0V8h7"/><path d="M12 14h7M29 14h7"/>'),
+ ele:P('<circle cx="30" cy="16" r="9"/><path d="M27 25v5h6v-5M28 34h4"/><rect x="6" y="26" width="10" height="16" rx="2"/><path d="M11 26v-3M16 34h8l3-4"/>'),
+ ter:P('<path d="M20 30V9a4 4 0 0 1 8 0v21a8 8 0 1 1-8 0z"/><circle cx="24" cy="36" r="3" fill="currentColor"/><path d="M24 33V18M34 12h6M34 18h4M34 24h6"/>'),
+ dur:P('<path d="M30 6l6 6-14 14-6-6z"/><path d="M16 20l-6 6 2 2"/><path d="M8 40c6-2 10-6 16-6s10 4 16 4" stroke-dasharray="3 3"/>'),
+ fle:P('<path d="M6 34c8-14 28-14 36 0"/><path d="M6 40c8-14 28-14 36 0" opacity=".4"/><path d="M6 34v6M42 34v6"/><path d="M18 14l6-6 6 6"/>'),
+ luc:P('<path d="M4 20h10l6-6v20l-6-6H4z"/><path d="M24 18l8-4M24 24h10M24 30l8 4"/><rect x="36" y="10" width="6" height="28" rx="2"/>')
+};
+/* ---------- pittogrammi dei materiali (a colori) ---------- */
+const S48=(b,lab)=>`<svg class="mi" viewBox="0 0 48 48" role="img" aria-label="${esc(lab)}">${b}</svg>`;
+const K='stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"';
+const IM={
+ legno:'<rect x="6" y="14" width="36" height="20" rx="3" fill="#d39a5c" '+K+'/><path d="M10 20c8 2 14-2 22 0s6 2 8 1M10 28c6-2 12 2 18 0s8-1 12 0" fill="none" stroke="#8a5523" stroke-width="1.6"/>',
+ sughero:'<path d="M14 10h20l-3 30H17z" fill="#c59a6a" '+K+'/><g fill="#7d5330"><circle cx="20" cy="17" r="1.6"/><circle cx="27" cy="22" r="1.4"/><circle cx="21" cy="29" r="1.5"/><circle cx="28" cy="33" r="1.3"/><circle cx="25" cy="14" r="1.1"/></g>',
+ polist:'<path d="M8 16l16-6 16 6v18l-16 6-16-6z" fill="#f7f7f2" '+K+'/><g fill="none" stroke="#b8c0c8" stroke-width="1.4"><circle cx="16" cy="22" r="2.5"/><circle cx="24" cy="27" r="3"/><circle cx="32" cy="21" r="2.2"/><circle cx="19" cy="32" r="2"/><circle cx="30" cy="32" r="2.4"/></g>',
+ carta:'<path d="M10 8h20l8 8v24H10z" fill="#fbf8ef" '+K+'/><path d="M30 8v8h8" fill="none" '+K+'/><path d="M15 22h18M15 28h18M15 34h12" stroke="#9aa6b2" stroke-width="1.8"/>',
+ lana:'<circle cx="24" cy="25" r="15" fill="#e7a7c3" '+K+'/><path d="M12 18c8 2 16 10 20 20M15 31c6-8 14-12 23-10M20 11c0 10 6 18 16 22" fill="none" stroke="#b35a85" stroke-width="1.8"/><path d="M38 34c4 2 6 6 4 8" fill="none" '+K+'/>',
+ gomma:'<circle cx="24" cy="24" r="17" fill="#3b3d42" '+K+'/><circle cx="24" cy="24" r="7" fill="#9aa0a8" '+K+'/><path d="M24 7v4M24 37v4M7 24h4M37 24h4" stroke="#6b6f76" stroke-width="2"/>',
+ pet:'<path d="M20 4h8v6l5 6v26a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V16l5-6z" fill="#cfe9f7" fill-opacity=".7" '+K+'/><path d="M15 24h18M15 32h18" stroke="#6fb3dc" stroke-width="2"/>',
+ vetro:'<rect x="8" y="8" width="32" height="32" rx="2" fill="#bfe6ee" fill-opacity=".55" '+K+'/><path d="M14 22l8-8M14 30l14-14" stroke="#fff" stroke-width="2.6"/>',
+ ceram:'<rect x="7" y="7" width="34" height="34" rx="3" fill="#efe6d6" '+K+'/><path d="M24 13l11 11-11 11-11-11z" fill="#3f78b5" stroke="none"/><circle cx="24" cy="24" r="3" fill="#efe6d6"/>',
+ allum:'<path d="M13 10h22v30a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3z" fill="#c7ced6" '+K+'/><ellipse cx="24" cy="10" rx="11" ry="3" fill="#e3e8ee" '+K+'/><path d="M17 16v22" stroke="#fff" stroke-width="2.4"/>',
+ rame:'<path d="M8 36c0-14 32-14 32 0M12 36c0-10 24-10 24 0M16 36c0-6 16-6 16 0" fill="none" stroke="#c4672b" stroke-width="3.4" stroke-linecap="round"/><path d="M40 36l4 4" stroke="#c4672b" stroke-width="3.4" stroke-linecap="round"/>',
+ acciaio:'<path d="M18 40V14a6 6 0 0 1 12 0v22a3 3 0 0 1-6 0V16" fill="none" stroke="#6d7a86" stroke-width="3.4" stroke-linecap="round"/><path d="M30 34V12" fill="none" stroke="#6d7a86" stroke-width="3.4" stroke-linecap="round"/>'
+};
+const imat=k=>S48(IM[k],MATK[k].n);
+const scatola=(n)=>`<svg viewBox="0 0 84 84" role="img" aria-label="Scatola chiusa del campione ${n}">
+ <path d="M10 30l32-14 32 14v34l-32 14-32-14z" fill="light-dark(#d9b98c,#7d6142)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M10 30l32 14 32-14M42 44v34" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M26 23l32 14" stroke="light-dark(#a84a17,#ff9b5e)" stroke-width="5"/>
+ <text x="58" y="66" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" text-anchor="middle" fill="var(--ink)">?</text>
+ <text x="25" y="62" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" text-anchor="middle" fill="var(--ink)">${n}</text></svg>`;
+
+/* ---------- stato ---------- */
+function nuovo(seed){
+  seed=seed??((Date.now()%1e9)|0);
+  return {seed,camp:preparaPartita(seed),i:0,gettoni:CFG.gettoni,fase:'indagine',ref:[],escl:[],sel:{uso:null,mot:null},log:[],cur:null};
+}
+let S=nuovo(),started=false;
+const app=$('app');
+const C=()=>S.camp[S.i];
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started)localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.camp&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+function stats(){
+  const el=$('stats');
+  if(!started){el.innerHTML='';return}
+  const ok=S.log.filter(L=>L.idOk).length;
+  el.innerHTML=`<div>Campione<b>${Math.min(S.i+1,CFG.campioni)} / ${CFG.campioni}</b></div><div>Gettoni<b>${S.gettoni}</b></div><div>Riconosciuti<b>${ok}</b></div>`;
+}
+const tks=(n,v=0)=>'<span aria-hidden="true">'+'<i class="tk"></i>'.repeat(n)+'<i class="tk vuoto"></i>'.repeat(v)+'</span>';
+const outT=(t,v)=>TESTK[t].out[v];
+const restanti=()=>MAT.map(m=>m.k).filter(k=>!S.escl.includes(k));
+
+function render(){stats();salva();
+  if(!started)return renderIntro();
+  if(S.fase==='indagine')return renderIndagine();
+  if(S.fase==='uso')return renderUso();
+  if(S.fase==='fine')return renderFine();
+}
+
+/* ---------- intro ---------- */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-MAT-1-01 · classe prima</div>
+   <h2>Nel laboratorio prove arrivano scatole senza etichetta</h2>
+   <p>Sei il tecnico del laboratorio. Dal magazzino arrivano ${CFG.campioni} campioni chiusi in scatole: dentro c’è uno di 12 materiali, ma non lo puoi vedere. Puoi solo misurarlo con gli strumenti. Riconoscilo con meno test possibile, poi decidi a che cosa può servire.</p>
+   <ol class="regole">
+    <li>Ogni test (densità, calamita, corrente, calore, graffio, piegatura, luce) costa <b>1 gettone</b>. Ne hai ${CFG.gettoni} per tutta la partita.</li>
+    <li>Il referto ti dice una <b>proprietà</b> del campione. Nella tabella compare che cosa darebbe quel test con ogni materiale.</li>
+    <li>Tocca i materiali che non tornano per escluderli: la tabella si sfoltisce. Quando ne resta uno, consegnalo.</li>
+    <li>Poi scegli l’<b>uso</b> adatto al materiale e la proprietà che lo spiega.</li>
+    <li>Alla fine una stella per ogni obiettivo: almeno ${CFG.stella1} campioni riconosciuti, al massimo ${CFG.stella2} test in tutto, almeno ${CFG.stella3} usi giusti e motivati.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Apri il laboratorio</button>${sv?`<button class="b" id="resume">Riprendi dal campione ${sv.i+1}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  $('go').onclick=()=>{S=nuovo();started=true;render();};
+  if(sv)$('resume').onclick=()=>{S=sv;started=true;render();};
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Un banco di laboratorio con una scatola chiusa con il punto di domanda, una calamita, una pila con la lampadina, un cilindro d’acqua, una torcia e un chiodo">
+  <rect width="480" height="320" fill="light-dark(#f1e3cc,#221b14)"/>
+  <g opacity=".5" stroke="light-dark(#d8c3a2,#3a2f24)" stroke-width="2"><path d="M0 60h480M0 120h480"/><path d="M60 0v120M180 0v120M300 0v120M420 0v120"/></g>
+  <rect x="0" y="210" width="480" height="110" fill="var(--bench)"/><rect x="0" y="206" width="480" height="10" fill="light-dark(#a8794a,#5a4129)"/>
+  <g transform="translate(176 92)"><path d="M0 50l64-28 64 28v68l-64 28-64-28z" fill="light-dark(#d9b98c,#7d6142)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M0 50l64 28 64-28M64 78v68" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M32 36l64 28" stroke="light-dark(#a84a17,#ff9b5e)" stroke-width="9"/><text x="98" y="126" font-family="Baloo 2,sans-serif" font-weight="800" font-size="48" text-anchor="middle" fill="var(--ink)">?</text></g>
+  <g transform="translate(40 120)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"><path d="M0 0v80a8 8 0 0 0 8 8h28a8 8 0 0 0 8-8V0" fill="light-dark(#cfe9f7,#21465c)"/><path d="M0 36c8 4 14 4 22 0s14-4 22 0" fill="none"/><rect x="12" y="24" width="18" height="14" rx="2" fill="#d39a5c"/><path d="M-6 0h12M38 0h12" fill="none"/></g>
+  <g transform="translate(112 160)" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round"><path d="M0 0v22a18 18 0 0 0 36 0V0" stroke="#c2362b" stroke-width="12"/><path d="M0 0v6M36 0v6" stroke="#e8e8e8" stroke-width="12"/></g>
+  <g transform="translate(340 120)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"><rect x="0" y="40" width="30" height="50" rx="4" fill="#3d8a4f"/><rect x="9" y="34" width="12" height="7" fill="var(--ink)"/><circle cx="74" cy="34" r="18" fill="#ffe27a"/><path d="M68 52v10h12V52" fill="#bbb"/><path d="M15 34c0-20 30-30 52-10M30 80h44V62" fill="none"/><g stroke="#ffc94a" stroke-width="3"><path d="M74 6V-4M98 30h10M52 30H42M92 14l7-7M56 14l-7-7"/></g></g>
+  <g transform="translate(330 232) rotate(-8)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"><rect x="0" y="0" width="70" height="22" rx="6" fill="#4f5a66"/><path d="M70 -4h16v30H70z" fill="#d6dce2"/><path d="M90 4l40-12M90 11h44M90 18l40 12" stroke="#ffc94a" stroke-width="3"/></g>
+  <g transform="translate(60 250) rotate(12)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><path d="M0 0h80l10 5-10 5H0z" fill="#9aa6b2"/><rect x="-8" y="-5" width="10" height="20" rx="2" fill="#9aa6b2"/></g>
+  <g transform="translate(212 252)" stroke="var(--ink)" stroke-width="3"><rect x="0" y="0" width="22" height="22" rx="4" fill="light-dark(#e6f6ff,#9fd3ee)" transform="rotate(10 11 11)"/></g>
+  <g transform="translate(262 246)"><circle cx="8" cy="8" r="9" fill="var(--sun)" stroke="light-dark(#b07800,#ffd77a)" stroke-width="3"/><circle cx="30" cy="12" r="9" fill="var(--sun)" stroke="light-dark(#b07800,#ffd77a)" stroke-width="3"/><circle cx="18" cy="26" r="9" fill="var(--sun)" stroke="light-dark(#b07800,#ffd77a)" stroke-width="3"/></g>
+  </svg>`;
+}
+
+/* ---------- indagine ---------- */
+function guida(){
+  if(S.i!==0)return '';
+  if(!S.ref.length)return `<div class="hint"><b>Primo campione.</b> ${esc(GUIDA.test)}</div>`;
+  const incompatibili=restanti().filter(k=>!compatibili(S.ref,[k]).length);
+  if(incompatibili.length)return `<div class="hint"><b>Sfoltisci.</b> ${esc(GUIDA.escludi)} <span class="muted">(ne restano ${incompatibili.length} da togliere)</span></div>`;
+  const n=restanti().length;
+  if(n>1)return `<div class="hint"><b>Restano ${n} materiali.</b> ${esc(GUIDA.altro)}</div>`;
+  return `<div class="hint"><b>Decidi.</b> ${esc(GUIDA.consegna)}</div>`;
+}
+function renderIndagine(){
+  const fatti=S.ref.map(r=>r.t),rest=restanti();
+  const regole=`<details class="regbox"><summary>Regole</summary><ol class="regole" style="margin-top:6px"><li>Ogni test costa 1 gettone; ne restano ${S.gettoni} per ${CFG.campioni-S.i} campioni.</li><li>Il referto è una proprietà vera del campione: escludi i materiali che darebbero un risultato diverso.</li><li>Puoi consegnare quando vuoi. Se il materiale è sbagliato, il campione non conta, ma scegli comunque l’uso del materiale vero.</li><li>Le proprietà dei materiali sono spiegate nella scheda <a href="#parole">Proprietà e materiali</a>.</li></ol></details>`;
+  app.innerHTML=`<div class="play"><div class="panel">
+    <div class="camp">${scatola(S.i+1)}<div><div class="kick">Campione ${S.i+1} di ${CFG.campioni}</div><h2>Che materiale c’è nella scatola?</h2><div class="muted">Gettoni: ${tks(S.gettoni)} ${S.gettoni?S.gettoni:'finiti'}</div></div></div>
+    ${guida()}
+    <div class="kick">Scegli un test · 1 gettone</div>
+    <div class="tests" role="group" aria-label="Test">${TEST.map(T=>{const f=fatti.includes(T.k),no=f||!S.gettoni;
+      return `<button class="tb${f?' fatto':''}" style="--c:${COLT[T.k]}" data-t="${T.k}" ${no?'aria-disabled="true"':''} aria-label="${esc(T.n+': '+T.d+(f?' Già fatto.':!S.gettoni?' Gettoni finiti.':' Costa 1 gettone.'))}">${IT[T.k]}<span>${esc(T.n)}<small class="${f?'':'str'}">${f?'fatto':esc(T.str)}</small></span></button>`}).join('')}</div>
+    ${!S.gettoni?'<div class="hint"><b>Gettoni finiti.</b> Devi consegnare con quello che sai: scegli tra i materiali rimasti.</div>':''}
+    <div class="kick">Referti</div>
+    ${S.ref.length?S.ref.map(r=>`<div class="ref" style="--c:${COLT[r.t]}">${IT[r.t]}<div><b>${esc(TESTK[r.t].n)}:</b> ${esc(outT(r.t,r.v).t)}</div></div>`).join(''):'<div class="muted">Ancora nessun test.</div>'}
+    ${regole}
+  </div>
+  <div class="panel"><div class="kick">La tabella dei 12 materiali · tocca per escludere</div>
+    ${S.ref.length?`<div class="tabh">Il campione: ${S.ref.map(r=>`<span class="cell" style="--c:${COLT[r.t]}">${esc(TESTK[r.t].n)}: ${esc(outT(r.t,r.v).c)}</span>`).join('')}</div>`:'<div class="muted">Dopo ogni test qui compare che cosa darebbe quel test con ogni materiale.</div>'}
+    <div class="tab" role="group" aria-label="Materiali candidati">${MAT.map(m=>{const ex=S.escl.includes(m.k);
+      return `<button class="mr" data-k="${m.k}" aria-pressed="${ex}" aria-label="${esc(m.n+(ex?', escluso. Tocca per rimetterlo.':', in gara. Tocca per escluderlo.')+(fatti.length?' '+S.ref.map(r=>TESTK[r.t].n+': '+outT(r.t,m.p[r.t]).c).join(', '):''))}">${imat(m.k)}<span class="nm">${esc(m.n)}<small>${esc(m.fam)}</small></span><span class="cells">${S.ref.map(r=>`<span class="cell" style="--c:${COLT[r.t]}">${esc(outT(r.t,m.p[r.t]).c)}</span>`).join('')}</span><span class="x" aria-hidden="true">${ex?'✕':'○'}</span></button>`}).join('')}</div>
+    <div class="kick">Consegna · restano ${rest.length} ${rest.length===1?'materiale':'materiali'}</div>
+    ${rest.length?`<div class="chips">${rest.map(k=>`<button class="chip${rest.length===1?' uno':''}" data-id="${k}" aria-label="Consegna: il campione è ${esc(MATK[k].n)}">${imat(k)}${rest.length===1?'È ':''}${esc(MATK[k].n)}</button>`).join('')}</div>`:'<div class="hint">Hai escluso tutti i materiali: rimetti in gara qualcuno toccandolo nella tabella.</div>'}
+  </div></div>`;
+  app.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;faiTest(b.dataset.t);});
+  app.querySelectorAll('.mr').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.escl=S.escl.includes(k)?S.escl.filter(x=>x!==k):[...S.escl,k];render();const nb=app.querySelector(`.mr[data-k="${k}"]`);nb&&nb.focus();});
+  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>consegna(b.dataset.id));
+}
+function faiTest(t){
+  if(!S.gettoni||S.ref.some(r=>r.t===t))return;
+  S.gettoni--;S.ref.push({t,v:MATK[C().k].p[t]});render();
+  const b=app.querySelector(`.tb[data-t="${t}"]`);b&&b.focus();
+}
+function consegna(id){
+  const vero=C().k,ok=id===vero;
+  const fatti=S.ref.map(r=>r.t);
+  const best=percorsoMigliore(vero);
+  S.cur={k:vero,id,idOk:ok,test:fatti,best,esclusoVero:S.escl.includes(vero)};
+  S.sel={uso:null,mot:null};S.fase='uso';render();window.scrollTo(0,0);
+}
+
+/* ---------- spiegazione della consegna (sconfitta che spiega) ---------- */
+function spiegaId(c){
+  const v=MATK[c.k],m=MATK[c.id];
+  const bestTxt=c.best.map(t=>TESTK[t].n.toLowerCase()).join(' + ');
+  if(c.idOk){
+    const n=c.test.length,b=c.best.length;
+    return `<div class="res" style="--c:var(--ok)"><h3>Giusto: è ${esc(v.n.toLowerCase())}</h3><div>Riconosciuto con ${n} ${n===1?'test':'test'}. ${n>b?`Con la strategia migliore ne bastavano ${b}: ${esc(bestTxt)}.`:n<b?'Hai rischiato e ti è andata bene: con i test fatti restava più di un materiale possibile.':'Meglio di così non si poteva.'}</div></div>`;
+  }
+  const contra=S.ref.find(r=>m.p[r.t]!==r.v);
+  let perche;
+  if(contra)perche=`Il referto «${esc(TESTK[contra.t].n)}» diceva: ${esc(outT(contra.t,contra.v).b)}. Con ${esc(m.n.toLowerCase())} invece il risultato sarebbe «${esc(outT(contra.t,m.p[contra.t]).c)}»: andava escluso.`;
+  else{
+    const sep=TEST.find(T=>T.k!==undefined&&!S.ref.some(r=>r.t===T.k)&&m.p[T.k]!==v.p[T.k]);
+    perche=`Con i test fatti ${esc(m.n.toLowerCase())} e ${esc(v.n.toLowerCase())} davano gli stessi risultati. ${sep?`Serviva un test che li separa, per esempio «${esc(sep.n)}»: con ${esc(m.n.toLowerCase())} «${esc(outT(sep.k,m.p[sep.k]).c)}», con ${esc(v.n.toLowerCase())} «${esc(outT(sep.k,v.p[sep.k]).c)}».`:''}`;
+  }
+  return `<div class="res" style="--c:var(--bad)"><h3>Non è ${esc(m.n.toLowerCase())}: era ${esc(v.n.toLowerCase())}</h3><div>${perche}</div>${c.esclusoVero?`<div class="muted">Attenzione: avevi escluso ${esc(v.n.toLowerCase())}, che invece tornava con tutti i referti.</div>`:''}<div class="muted">Strategia migliore per questo campione: ${esc(bestTxt)}.</div></div>`;
+}
+
+/* ---------- uso e motivazione ---------- */
+function renderUso(){
+  const c=S.cur,v=MATK[c.k],cam=C(),ver=c.verdetto;
+  const usoTxt=u=>USI[u.da].u;
+  app.innerHTML=`<div class="play"><div class="panel">
+    <div class="camp">${scatola(S.i+1)}<div><div class="kick">Campione ${S.i+1} di ${CFG.campioni} · consegna</div><h2>${esc(v.n)}</h2><div class="muted">Nella scatola c’era ${esc(v.es)}.</div></div></div>
+    ${spiegaId(c)}
+    <div class="row" style="align-items:center;gap:12px">${S48(IM[c.k],v.n).replace('class="mi"','class="mi" style="width:64px;height:64px"')}<div class="muted">${esc(v.sc)}</div></div>
+  </div>
+  <div class="panel"><div class="kick">A che cosa può servire?</div>
+    <div>Il magazzino propone tre usi per ${esc(v.n.toLowerCase())}. Uno solo è adatto.</div>
+    <div class="opz" role="group" aria-label="Usi proposti">${cam.usi.map((u,i)=>{const sel=S.sel.uso===i;const cls=ver?(u.ok?' giusto':sel?' sbagliato':''):'';
+      return `<button class="op${cls}" data-u="${i}" aria-pressed="${sel}" ${ver?'aria-disabled="true"':''}><span class="dot" aria-hidden="true"></span><span><b>${esc(usoTxt(u))}</b>${ver&&!u.ok?`<br><span class="muted">No. ${esc(MAIUSC(u.perche))}.</span>`:''}</span></button>`}).join('')}</div>
+    <div class="kick">Perché? La proprietà che lo spiega</div>
+    <div class="opz" role="group" aria-label="Proprietà">${TEST.map(T=>{const val=v.p[T.k],sel=S.sel.mot===T.k,giusta=USI[c.k].mot.includes(T.k);const cls=ver?(giusta?' giusto':sel?' sbagliato':''):'';
+      return `<button class="op${cls}" style="--c:${COLT[T.k]}" data-m="${T.k}" aria-pressed="${sel}" ${ver?'aria-disabled="true"':''}>${IT[T.k]}<span>${esc(MAIUSC(outT(T.k,val).b))}</span></button>`}).join('')}</div>
+    ${ver?verdettoHTML(c):`<div class="row"><button class="b p" id="cons" ${S.sel.uso===null||S.sel.mot===null?'disabled':''}>Consegna il referto</button><span class="muted">Scegli un uso e una proprietà.</span></div>`}
+  </div></div>`;
+  if(!ver){
+    app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.sel.uso=+b.dataset.u;render();app.querySelector(`[data-u="${b.dataset.u}"]`).focus();});
+    app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.sel.mot=b.dataset.m;render();app.querySelector(`[data-m="${b.dataset.m}"]`).focus();});
+    const cb=$('cons');if(cb)cb.onclick=()=>{if(S.sel.uso===null||S.sel.mot===null)return;chiudi();};
+  }else{$('avanti').onclick=avanti;$('avanti').focus();}
+}
+function chiudi(){
+  const c=S.cur,u=C().usi[S.sel.uso];
+  c.uso=u.da;c.usoOk=u.ok;c.mot=S.sel.mot;c.motOk=USI[c.k].mot.includes(S.sel.mot);
+  c.verdetto=true;
+  S.log.push({k:c.k,id:c.id,idOk:c.idOk,test:c.test,best:c.best,uso:c.uso,usoOk:c.usoOk,mot:c.mot,motOk:c.motOk,usoPerche:u.ok?null:u.perche});
+  render();
+}
+function verdettoHTML(c){
+  const v=MATK[c.k],U=USI[c.k];
+  let h;
+  if(c.usoOk&&c.motOk)h=`<div class="res" style="--c:var(--ok)"><h3>Uso giusto, e ben motivato</h3><div>${esc(U.w)}</div></div>`;
+  else if(c.usoOk)h=`<div class="res" style="--c:var(--sun)"><h3>Uso giusto, ma il perché no</h3><div>È vero che il campione ${esc(outT(c.mot,v.p[c.mot]).b)}, ma non è questo che conta per «${esc(U.u.toLowerCase())}». ${esc(U.w)}</div></div>`;
+  else h=`<div class="res" style="--c:var(--bad)"><h3>Uso sbagliato</h3><div>«${esc(USI[c.uso].u)}»: no, il campione ${esc(S.log[S.log.length-1].usoPerche)}. L’uso adatto era «${esc(U.u.toLowerCase())}». ${esc(U.w)}</div></div>`;
+  const ult=S.i+1>=CFG.campioni;
+  return h+`<div class="row"><button class="b p" id="avanti">${ult?'Vedi il risultato':'Prossimo campione'}</button></div>`;
+}
+function avanti(){
+  S.i++;S.ref=[];S.escl=[];S.cur=null;S.sel={uso:null,mot:null};
+  S.fase=S.i>=CFG.campioni?'fine':'indagine';
+  render();window.scrollTo(0,0);
+}
+
+/* ---------- fine partita ---------- */
+function stelle(){
+  const id=S.log.filter(L=>L.idOk).length,tt=S.log.reduce((a,L)=>a+L.test.length,0),us=S.log.filter(L=>L.usoOk&&L.motOk).length;
+  const ob=[[id>=CFG.stella1,`Occhio da tecnico: ${id} campioni su ${CFG.campioni} riconosciuti (ne servivano ${CFG.stella1}).`],
+    [tt<=CFG.stella2,`Laboratorio efficiente: ${tt} test in tutto (al massimo ${CFG.stella2}). Con la strategia migliore: ${S.log.reduce((a,L)=>a+L.best.length,0)}.`],
+    [us>=CFG.stella3,`Il materiale giusto al posto giusto: ${us} usi giusti e motivati su ${CFG.campioni} (ne servivano ${CFG.stella3}).`]];
+  return {ob,n:ob.filter(o=>o[0]).length,id,tt,us};
+}
+function danno(L){return (L.idOk?0:4)+Math.max(0,L.test.length-L.best.length)+(L.usoOk?0:2)+(L.motOk?0:1)}
+function decisiva(L){
+  const v=MATK[L.k],n=S.log.indexOf(L)+1,U=USI[L.k];
+  const bestTxt=L.best.map(t=>TESTK[t].n.toLowerCase()).join(' + ');
+  let t,col;
+  if(!L.idOk){col='var(--bad)';t=`hai consegnato ${esc(MATK[L.id].n.toLowerCase())}, ma era ${esc(v.n.toLowerCase())}. ${L.test.length?`Test fatti: ${esc(L.test.map(x=>TESTK[x].n.toLowerCase()).join(', '))}.`:'Nessun test.'} Bastavano ${esc(bestTxt)}.`;}
+  else if(L.test.length>L.best.length){col='var(--sun)';t=`${esc(v.n)} riconosciuto con ${L.test.length} test (${esc(L.test.map(x=>TESTK[x].n.toLowerCase()).join(', '))}); ne bastavano ${L.best.length}: ${esc(bestTxt)}.`;}
+  else if(!L.usoOk){col='var(--bad)';t=`hai scelto «${esc(USI[L.uso].u.toLowerCase())}», ma il campione ${esc(L.usoPerche)}. Andava bene «${esc(U.u.toLowerCase())}».`;}
+  else if(!L.motOk){col='var(--sun)';t=`«${esc(U.u)}» era giusto, ma il perché è un altro: ${esc(U.w)}`;}
+  else{col='var(--ok)';t=`${esc(v.n)} riconosciuto con ${L.test.length} ${L.test.length===1?'test':'test'} e «${esc(U.u.toLowerCase())}» motivato bene: ${esc(outT(L.mot,v.p[L.mot]).b)}.`;}
+  return `<div class="dec" style="--c:${col}"><b>Campione ${n} · ${esc(v.n)}:</b> ${t}</div>`;
+}
+function grafico(){
+  const W=520,H=210,l=30,r=12,t=16,b=44,max=Math.max(4,...S.log.map(L=>L.test.length));
+  const n=S.log.length,cw=(W-l-r)/n,X=i=>l+i*cw,Y=v=>t+(max-v)*(H-t-b)/max,bw=cw*.3;
+  let g='';
+  for(let v=0;v<=max;v++)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--soft)">${v}</text>`;
+  S.log.forEach((L,i)=>{const x=X(i)+cw/2;
+    g+=`<rect x="${x-bw-2}" y="${Y(L.test.length)}" width="${bw}" height="${Y(0)-Y(L.test.length)}" fill="${L.idOk?'var(--acc)':'var(--bad)'}" rx="3"/>`;
+    g+=`<rect x="${x+2}" y="${Y(L.best.length)}" width="${bw}" height="${Y(0)-Y(L.best.length)}" fill="var(--soft)" opacity=".5" rx="3"/>`;
+    g+=`<text x="${x}" y="${H-24}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">${i+1}</text><text x="${x}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="var(--soft)">${esc(MATK[L.k].n.split(' ')[0])}</text>`;});
+  const desc=S.log.map((L,i)=>`campione ${i+1}, ${MATK[L.k].n}: ${L.test.length} test, strategia migliore ${L.best.length}`).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Test usati per ogni campione confrontati con la strategia migliore: ${esc(desc)}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${g}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--acc)">■ i tuoi test</span><span style="color:var(--bad)">■ campione sbagliato</span><span>■ strategia migliore</span></div>`;
+}
+function renderFine(){
+  const st=stelle();
+  const ord=S.log.slice().sort((a,b)=>danno(b)-danno(a));
+  const errori=ord.filter(L=>danno(L)>0);
+  const dec=(errori.length>=2?errori:[...errori,...S.log.filter(L=>!danno(L)).sort((a,b)=>a.test.length-b.test.length)]).slice(0,2);
+  const conta={};S.log.forEach(L=>L.test.forEach(t=>conta[t]=(conta[t]||0)+1));
+  app.innerHTML=`<div class="panel"><div class="kick">Fine turno in laboratorio</div><h2 style="font-size:34px">I tuoi ${CFG.campioni} campioni</h2>
+   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${st.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span>${o[0]?'':'<span class="sr">Non raggiunto: </span>'}${esc(o[1])}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Test per campione</div>${grafico()}
+     <div class="kick">I test che hai usato</div><div class="row">${TEST.filter(T=>conta[T.k]).map(T=>`<span class="cell" style="--c:${COLT[T.k]}">${esc(T.n)}: ${conta[T.k]}</span>`).join(' ')||'<span class="muted">nessuno</span>'}</div>
+     ${(conta.dens||0)<S.log.length/2?'<div class="hint">La densità divide i 12 materiali in sei gruppi: spesso è il primo test più utile.</div>':''}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.map(decisiva).join('')}
+     <div><b>Per riflettere.</b> Quale test ti ha aiutato di più a sfoltire la tabella, e perché? Pensa a un oggetto di casa: quale proprietà del suo materiale lo rende adatto al suo lavoro?</div>
+     <div class="muted">Il modello è semplificato: i referti danno fasce di valori, non misure precise.</div>
+     <div class="row"><button class="b p" id="again">Nuovi campioni</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink);min-height:44px">Proprietà e materiali</a></div></div></div></div>`;
+  $('again').onclick=()=>{S=nuovo();render();window.scrollTo(0,0);};
+}
+
+/* ===================== stampa e glossario ===================== */
+function buildPrint(){
+  const rc=(t,v)=>{const T=TESTK[t],o=T.out[v],R=RUOLI[T.ruolo];return `<div class="pc" style="--c:${R.col}"><div class="tag">${esc(R.n)} · referto</div><h3>${IT[t].replace('<svg','<svg style="color:'+R.col+'"')}${esc(T.n)}</h3><div class="big">${esc(MAIUSC(o.c))}</div><div>${esc(o.t)}</div></div>`;};
+  const ruoli=Object.entries(RUOLI).map(([rk,R])=>`<div class="pc" style="--c:${R.col}"><div class="tag">Scheda ruolo</div><h3>${esc(R.n)}</h3>
+    ${R.test.map(t=>{const T=TESTK[t];return `<div><b>${esc(T.n)}</b> · ${esc(T.str)}. ${esc(T.d)}<br><span style="color:#66594a">Risultati possibili: ${Object.values(T.out).map(o=>esc(o.c)).join(' · ')}</span></div>`}).join('')}
+    <div><b>Regole del ruolo.</b> Paghi tu il gettone dei tuoi test. Leggi il referto da solo, non mostrarlo: raccontalo con parole tue.</div>
+    <div><b>Frasi utili:</b> ${R.frasi.map(esc).join(' ')}</div></div>`).join('');
+  const intest=`<tr><th>Materiale</th>${TEST.map(T=>`<th>${esc(T.n)}</th>`).join('')}<th>Escluso</th></tr>`;
+  const plancia=`<table class="pt">${intest}${MAT.map(m=>`<tr><td><b>${esc(m.n)}</b></td>${TEST.map(T=>`<td>${esc(T.out[m.p[T.k]].c)}</td>`).join('')}<td class="ck">☐</td></tr>`).join('')}</table>`;
+  const arb=`<table class="pt"><tr><th>Materiale</th>${TEST.map(T=>`<th>${esc(T.n)}</th>`).join('')}<th>Uso adatto</th><th>Proprietà che lo giustifica</th></tr>${MAT.map(m=>`<tr><td><b>${esc(m.n)}</b></td>${TEST.map(T=>`<td>${esc(T.out[m.p[T.k]].c)}</td>`).join('')}<td>${esc(USI[m.k].u)}</td><td>${USI[m.k].mot.map(t=>esc(TESTK[t].out[m.p[t]].b)).join('; oppure ')}</td></tr>`).join('')}</table>`;
+  $('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Il campione misterioso · schede ruolo</h2>
+  <h2 class="noprint" style="margin:10px 0">Schede ruolo (una per studente)</h2>
+  <div class="pcards" style="grid-template-columns:repeat(2,minmax(0,1fr))">${ruoli}</div>
+  <h2 class="pbreak" style="margin:18px 0 6px">Carte risultato (le tiene il docente)</h2>
+  <p class="muted">Una carta per ogni esito possibile. Il docente consegna di nascosto quella giusta al ruolo che ha fatto il test.</p>
+  <div class="pcards">${TEST.map(T=>Object.keys(T.out).map(v=>rc(T.k,v)).join('')).join('')}</div>
+  <h2 class="pbreak" style="margin:18px 0 6px">Plancia della squadra: la tabella che si sfoltisce</h2>
+  <p>Barrate i materiali che non tornano con i referti. Per classi esperte: coprite ogni colonna con una striscia di carta e scopritela solo dopo aver fatto quel test.</p>
+  ${plancia}
+  <div class="pc" style="margin-top:10px"><div><b>Gettoni:</b> ○○○○○○○○ (8 per 3 campioni)</div><div><b>Campione 1.</b> Test fatti: ______________________ Il materiale è: ______________ Uso: ______________ Perché: ______________________________</div><div><b>Campione 2.</b> Test fatti: ______________________ Il materiale è: ______________ Uso: ______________ Perché: ______________________________</div><div><b>Campione 3.</b> Test fatti: ______________________ Il materiale è: ______________ Uso: ______________ Perché: ______________________________</div></div>
+  <h2 class="pbreak" style="margin:18px 0 6px">Carte impiego (sul tavolo, scoperte)</h2>
+  <p class="muted">La squadra sceglie l’uso adatto al materiale che ha riconosciuto e scrive la proprietà che lo giustifica.</p>
+  <div class="pcards">${MAT.map(m=>`<div class="pc"><div class="tag">Impiego</div><div class="big">${esc(USI[m.k].u)}</div><div>Quale materiale? Quale proprietà serve?</div></div>`).join('')}</div>
+  <h2 class="pbreak" style="margin:18px 0 6px">Carte campione (solo per il docente)</h2>
+  <p class="muted">Il docente ne pesca una di nascosto: è il campione che tutte le squadre devono riconoscere.</p>
+  <div class="pcards">${MAT.map(m=>`<div class="pc"><div class="tag">Campione</div><h3>${S48(IM[m.k],m.n)}${esc(m.n)}</h3><div>Nella scatola: ${esc(m.es)}.</div></div>`).join('')}</div>
+  <h2 class="pbreak" style="margin:18px 0 6px">Tabella di arbitraggio (solo per il docente)</h2>
+  <p class="muted">Cercate la riga del campione pescato e consegnate la carta risultato della colonna del test richiesto. Alla consegna controllate uso e proprietà.</p>
+  ${arb}
+  <h2 class="pbreak" style="margin:18px 0 6px">Gettoni da ritagliare</h2><div class="tok">${"<div></div>".repeat(80)}</div>`;
+  $('ruoliClasse').innerHTML=Object.values(RUOLI).map(R=>`<li><b>${esc(R.n)}</b>: ${R.test.map(t=>esc(TESTK[t].n.toLowerCase())+' ('+esc(TESTK[t].str.toLowerCase())+')').join(' e ')}.</li>`).join('');
+}
+const GLOSS=[
+ ['dens','Densità','Quanto pesa un pezzo di materiale di una certa grandezza (massa diviso volume, in g/cm³). L’acqua ha densità 1: ciò che è meno denso galleggia, ciò che è più denso affonda. Un cubetto di acciaio pesa circa dieci volte uno di legno grande uguale.'],
+ ['mag','Magnetico','Un materiale è attirato dalla calamita se contiene ferro (o pochi altri metalli). Tra i metalli comuni lo è l’acciaio; alluminio e rame no. Attenzione: alcuni acciai inox non sono attirati.'],
+ ['ele','Conduttore e isolante elettrico','Un conduttore lascia passare la corrente: tutti i metalli. Un isolante la ferma: plastica, gomma, legno secco, vetro, ceramica. Per questo i fili elettrici hanno il rame dentro e la plastica fuori.'],
+ ['ter','Conducibilità termica','Un buon conduttore di calore porta via in fretta il calore della mano: per questo i metalli sembrano freddi anche se hanno la stessa temperatura del banco. Vetro e ceramica conducono poco; legno, sughero, lana e polistirolo isolano.'],
+ ['dur','Durezza','Quanto è difficile graffiare un materiale. Si prova con oggetti sempre più duri: l’unghia, poi un chiodo d’acciaio. Duro non vuol dire resistente: il vetro è duro ma si rompe.'],
+ ['fle','Elastico, plastico, fragile','Elastico: si deforma e torna com’era (gomma, sughero). Plastico o duttile: si deforma e resta deformato senza rompersi (rame, alluminio, carta piegata). Fragile: si rompe senza piegarsi (vetro, ceramica).'],
+ ['luc','Trasparente, traslucido, opaco','Trasparente: lascia passare la luce e ci si vede attraverso (vetro, PET). Traslucido: lascia passare un po’ di luce ma non le immagini (carta sottile). Opaco: la luce non passa.']
+];
+function buildGloss(){
+  $('gloss').innerHTML=GLOSS.map(([k,t,d])=>`<div class="panel"><h3><span style="color:${COLT[k]}">${IT[k]}</span>${t}</h3><div>${d}</div></div>`).join('');
+  $('schede').innerHTML=MAT.map(m=>`<div class="panel"><h3>${S48(IM[m.k],m.n)}${esc(m.n)}</h3><div class="muted">${esc(m.fam)} · ${esc(m.es)}</div><div>${esc(m.sc)}</div><div><b>Un uso:</b> ${esc(USI[m.k].u.toLowerCase())}.</div></div>`).join('');
+}
+
+/* tema chiaro/scuro */
+(function(){const k='campione-misterioso-tema';let t=null;try{t=localStorage.getItem(k)}catch(e){}
+  if(t)document.documentElement.dataset.theme=t;
+  $('tema').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const n=cur==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem(k,n)}catch(e){}};})();
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{$(x).hidden=x!==t;const a=$('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CAMPIONE={S:()=>S,setS:x=>{S=x},CFG,render,start:(seed)=>{S=nuovo(seed);started=true;render();},faiTest,consegna,
+  escludi:k=>{if(!S.escl.includes(k))S.escl.push(k);render();},scegliUso:i=>{S.sel.uso=i;render();},scegliMot:t=>{S.sel.mot=t;render();},chiudi,avanti};
+}
+</script>
+</body>
+</html>

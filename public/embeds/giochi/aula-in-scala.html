@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · L'aula in scala (MC-DIS-1-02) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'aula in scala</title>
+<meta name="claude:search" content="Gioco didattico sulle scale di rappresentazione e sulla quotatura per la classe prima della scuola media (MC-DIS-1-02). Arredi un'aula, un angolo lettura e un laboratorio sulla pianta in scala 1:50, 1:20 e a scelta: ritagli le sagome dei mobili in scala, rispetti passaggi e distanze del brief, scrivi le quote e collaudi il progetto. Versione da soli e fogli da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f0e8,#0f141d);--ink:light-dark(#1b2433,#e6ebf3);--soft:light-dark(#566175,#a5afc2);
+--band:light-dark(#1d3a6e,#12234a);--bandink:#fff;--card:light-dark(#fffdf8,#171f2c);--line:light-dark(#dcd5c6,#2d3749);
+--acc:light-dark(#b9481f,#ff9466);--sun:#f2b705;--ok:light-dark(#1a7f4f,#5fd29a);--bad:light-dark(#c0322a,#ff7f73);
+--paper:light-dark(#fffefa,#1b2433);--grid:light-dark(#d4e3f1,#2b3b55);--wall:light-dark(#1b2433,#dfe6f2);--blue:light-dark(#1d3a6e,#8fb4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:20px 20px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;background:transparent;color:var(--bandink);border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.82}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden],.panel[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1b0e06)}
+button.b:disabled{opacity:.45;cursor:default}
+button.s{min-height:40px;padding:4px 12px;font-size:15px}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.play{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.steps div{border-radius:10px;padding:4px 6px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.steps div.done{background:color-mix(in srgb,var(--ok) 25%,var(--card));color:var(--ink)}
+.steps div.cur{background:var(--blue);color:light-dark(#fff,#0f141d)}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px;touch-action:none}
+.sheet svg{width:100%;height:auto;display:block;max-height:72vh}
+.pz{cursor:grab}.pz:focus{outline:none}.pz:focus-visible rect.f,.pz.sel rect.f{stroke:var(--acc);stroke-width:.9}
+.ctrl{display:grid;gap:8px;border:2px solid var(--acc);border-radius:16px;padding:10px 12px}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,40px);gap:4px}
+.pad button{font:inherit;font-weight:800;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.brief li{margin:2px 0}
+table.sg{width:100%;border-collapse:collapse;font-size:14px}
+table.sg td,table.sg th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.num{width:62px;font:inherit;font-weight:800;padding:6px 6px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:40px}
+.tray{display:grid;gap:8px}
+.tray>div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+.sw{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:800;font-family:"Baloo 2"}
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.score{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.score .big{font:800 52px/1 "Baloo 2",sans-serif}
+.crit{display:grid;gap:10px}
+.cr{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:4px}
+.cr .h{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%}
+.cr ul{margin:2px 0 0;padding-left:18px;font-size:14.5px}
+.fb{border-radius:14px;padding:10px 14px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 10%,var(--card))}
+.lock{border:2px solid var(--sun);border-radius:16px;padding:12px;background:color-mix(in srgb,var(--sun) 10%,var(--card));display:grid;gap:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{font:inherit;font-weight:700;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.opt[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.hist{width:100%;border-collapse:collapse;font-size:14px}.hist td,.hist th{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.scale4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+details.reg summary{cursor:pointer;font-weight:800;min-height:32px}
+/* stampa */
+.print-only{display:none}
+.pp{background:#fff;color:#1b2433;border:1px solid #ddd;border-radius:10px;padding:10px;margin:12px 0;break-inside:avoid}
+.pp h3{font-size:20px;margin:0 0 6px}
+.pp table{border-collapse:collapse;width:100%;font-size:12.5px}.pp td,.pp th{border:1px solid #9aa6b8;padding:4px 6px;text-align:left;vertical-align:top}
+.cut{display:flex;flex-wrap:wrap;gap:4mm;align-items:flex-start}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:8mm}
+@media print{
+ body{background:#fff;color:#1b2433;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#ddd;background:#fff}
+ .pp{border:none;padding:0;margin:0 0 6mm}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>L’aula <span>in scala</span></h1>
+    <div class="sub">MC-DIS-1-02 · Scale di rappresentazione e quotatura di base · il disegno è piccolo, le misure sono vere</div></div>
+    <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#fogli" id="t-fogli">Fogli da stampare</a>
+    <a href="#parole" id="t-parole">Le parole del disegno</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>L’aula in scala · regole per la classe</h2><p>MC-DIS-1-02 · Scale di rappresentazione e quotatura di base</p></div>
+  <h2 class="noprint">In classe: studi di progettazione</h2>
+  <p>Ogni squadra (3-4 studenti) è uno studio di progettazione e riceve le stesse tre commesse della versione da soli. Le squadre lavorano su carta, con righello, matita, forbici e i fogli stampati al 100 % (senza «adatta alla pagina»: le misure del disegno devono restare vere). Durata: due ore, oppure un’ora per l’aula della 1ª B e un’ora per le altre due.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: le schede delle commesse, la pianta vuota della 1ª B in scala 1:50 con le sue sagome già ritagliabili, la pianta dell’angolo lettura in scala 1:20 con il catalogo in scala 1:5, il riquadro del laboratorio, un foglio quadrettato per le sagome, la scheda revisione.</li>
+  <li>Per il collaudo: la tabella di arbitraggio (una per squadra collaudatrice) e la tabella delle soluzioni, che resta al docente.</li></ul>
+  <h3>Una commessa (circa 30 minuti)</h3>
+  <ol><li><b>Brief, 3 minuti.</b> La squadra legge la scheda: mobili, passaggi, distanze, quote richieste. Prima di toccare le forbici scrive a margine quanti millimetri sono, in quella scala, il passaggio e le distanze del brief.</li>
+  <li><b>Sagome, 7 minuti.</b> Aula 1ª B: le sagome sono già pronte; la squadra le misura e controlla che siano giuste (28 mm a 1:50 sono quanti cm?). Angolo lettura: si misurano i disegni del catalogo (1:5), si trova la misura vera e la si riduce a 1:20. Laboratorio: la squadra sceglie la scala, disegna il riquadro dell’aula e ritaglia le sagome sul foglio quadrettato.</li>
+  <li><b>Pianta, 10 minuti.</b> Si dispongono le sagome sulla pianta. Le zone tratteggiate (sedie, ante, spazio per prendere i libri) si disegnano a matita: non vanno coperte e devono essere raggiungibili dalla porta.</li>
+  <li><b>Quote, 3 minuti.</b> Linee di riferimento, linea di quota con le frecce e la cifra sopra la linea: la cifra è la misura vera in centimetri, non quella del disegno.</li>
+  <li><b>Collaudo, 5 minuti.</b> Le squadre si scambiano le piante. La squadra collaudatrice usa la tabella di arbitraggio e il righello, assegna i punti per criterio e scrive una frase per ogni criterio non superato.</li></ol>
+  <h3>Revisione</h3>
+  <p>Prima di modificare, la squadra scrive sulla scheda revisione che cosa vuole migliorare e quale causa pensa ci sia. Poi cambia la pianta e chiede un nuovo collaudo. Al massimo due revisioni per commessa: chi ottiene il collaudo pieno al primo colpo lo dice ad alta voce e spiega come ha fatto i conti.</p>
+  <h3>Punti e stelle</h3>
+  <p>Le stesse della versione da soli: una stella se tutte le sagome sono in scala (e la scala del laboratorio è adatta al foglio), una se ogni pianta rispetta mobili, passaggi e distanze, una se tutte le quote sono giuste e almeno due commesse sono passate al primo collaudo.</p>
+  <p><b>Per discutere.</b> Dove avete sbagliato i conti: nel passare da centimetri a millimetri o nel dividere per la scala? Perché la cifra di quota scrive la misura vera e non quella del disegno? Quale scala avreste usato per disegnare tutta la scuola su un A4?</p>
+  <p class="muted">Passaggi e distanze sono le richieste del brief della preside, scelte per il gioco: non sono le norme di sicurezza degli edifici scolastici, che il docente può leggere a parte con la classe.</p>
+</div></section>
+
+<section id="fogli" hidden>
+  <div class="prose noprint"><h2>Fogli da stampare</h2><p>Le tre commesse, la pianta della 1ª B in scala 1:50 con le sagome, la pianta e il catalogo dell’angolo lettura, il riquadro del laboratorio, il foglio quadrettato, la tabella di arbitraggio, la scheda revisione e le soluzioni per il docente. Stampare in A4 al 100 %.</p></div>
+  <div id="printpages"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole del disegno</h2><p>Le parole della MC che si usano giocando. Usatele nella revisione: «il passaggio era 14 mm, cioè 70 cm: allarghiamo le file».</p></div>
+  <h2 class="print-only pbreak">Le parole del disegno</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   L'aula in scala · dati e collaudo del gioco (MC-DIS-1-02).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto da bilanciamento.js:
+   i numeri si cambiano qui. Misure vere in centimetri, misure del disegno in millimetri. */
+const CFG = {
+  collaudi: 3,          // collaudi per ogni aula: il primo progetto e due revisioni
+  primoColpo: 2,        // aule approvate al primo collaudo per la terza stella
+  foglioA4: {w: 180, h: 120}, // riquadro utile del foglio per il laboratorio (mm), cartiglio escluso
+  tolleranzaMm: 0.05    // una sagoma è giusta se differisce meno di così (la matematica delle scale è esatta)
+};
+
+/* Le tre commesse. pareti: top (lavagna), right, bottom, left. Le misure delle pareti sono in cm.
+   tipi: w = larghezza, d = profondità del mobile vero (cm); acc = spazio d'uso (cm) per lato,
+   nell'orientamento di partenza (down = verso il basso della pianta); rot = si può ruotare. */
+const AULE = [
+ {id:'1b', nome:'L’aula della 1ª B', scala:50, W:600, H:800,
+  storia:'La 1ª B cambia aula. La preside ti dà la pianta vuota disegnata in scala 1:50 e l’elenco dei mobili: devi disporli sul disegno, che poi andrà ai bidelli per spostarli davvero.',
+  lavagna:{wall:'top', from:150, to:450}, porta:{wall:'right', from:40, to:130},
+  finestre:[{wall:'left', from:150, to:330},{wall:'left', from:450, to:630}],
+  passaggio:90,
+  tipi:[
+   {id:'banco', n:'Banco doppio', s:'B', w:140, d:50, acc:{down:50}, accN:'sedie', rot:false, count:11, posti:2},
+   {id:'catt',  n:'Cattedra', s:'C', w:140, d:70, acc:{down:60}, accN:'sedia', rot:true, count:1, posti:0},
+   {id:'arm',   n:'Armadio', s:'A', w:100, d:50, acc:{down:60}, accN:'ante', rot:true, count:1, posti:0}],
+  distanze:[{tipi:['banco'], wall:'top', min:200, n:'Banchi ad almeno 2 m dalla lavagna', perche:'per vedere tutta la lavagna senza alzare la testa'}],
+  quote:[
+   {id:'largh', n:'Larghezza dell’aula', tipo:'fisso', wall:'bottom'},
+   {id:'porta', n:'Larghezza della porta', tipo:'porta'},
+   {id:'lav', n:'Dalla lavagna alla prima fila', tipo:'parete', wall:'top', tipi:['banco']}]
+ },
+ {id:'lettura', nome:'L’angolo lettura', scala:20, W:360, H:280,
+  storia:'Il ripostiglio in fondo al corridoio diventa l’angolo lettura. È piccolo: la pianta è in scala 1:20. I mobili arrivano dal catalogo del fornitore, che li disegna in scala 1:5.',
+  catalogo:5,
+  porta:{wall:'left', from:180, to:260},
+  finestre:[{wall:'right', from:60, to:220}],
+  passaggio:80,
+  tipi:[
+   {id:'lib',  n:'Libreria', s:'L', w:90, d:30, acc:{down:60}, accN:'spazio per prendere i libri', rot:true, count:3, posti:0},
+   {id:'pouf', n:'Pouf', s:'P', w:40, d:40, acc:{down:40}, accN:'spazio per sedersi', rot:true, count:6, posti:1},
+   {id:'tav',  n:'Tavolino', s:'T', w:80, d:60, acc:{}, rot:true, count:1, posti:0}],
+  distanze:[{tipi:['tav'], wall:'right', max:100, n:'Tavolino a non più di 1 m dalla finestra', perche:'per leggere con la luce del giorno'}],
+  quote:[
+   {id:'lung', n:'Lunghezza della stanza', tipo:'fisso', wall:'bottom'},
+   {id:'libw', n:'Lunghezza di una libreria', tipo:'pezzo', t:'lib'},
+   {id:'fin', n:'Dal tavolino alla finestra', tipo:'parete', wall:'right', tipi:['tav']}]
+ },
+ {id:'lab', nome:'Il laboratorio di tecnologia', scala:null, scale:[20,50,100,200], W:1200, H:800,
+  storia:'Il laboratorio è grande: 12 m × 8 m. Questa volta la scala la scegli tu, in modo che la pianta stia nel riquadro del foglio (180 × 120 mm) e si legga bene.',
+  lavagna:{wall:'top', from:400, to:800}, porta:{wall:'bottom', from:1000, to:1120},
+  finestre:[{wall:'right', from:100, to:700}],
+  passaggio:120,
+  tipi:[
+   {id:'bl',   n:'Banco da lavoro', s:'B', w:160, d:80, acc:{down:60, up:60}, accN:'sgabelli sui due lati', rot:true, count:6, posti:4},
+   {id:'arm',  n:'Armadio degli attrezzi', s:'A', w:120, d:60, acc:{down:80}, accN:'ante', rot:true, count:1, posti:0},
+   {id:'lav',  n:'Lavello', s:'V', w:120, d:60, acc:{down:60}, accN:'spazio per lavarsi le mani', rot:true, count:1, posti:0}],
+  distanze:[{tipi:['bl'], wall:'top', min:200, n:'Banchi ad almeno 2 m dalla lavagna', perche:'per vedere le dimostrazioni alla lavagna'}],
+  quote:[
+   {id:'lung', n:'Lunghezza del laboratorio', tipo:'fisso', wall:'bottom'},
+   {id:'blw', n:'Lunghezza di un banco da lavoro', tipo:'pezzo', t:'bl'},
+   {id:'lavb', n:'Dalla lavagna al primo banco', tipo:'parete', wall:'top', tipi:['bl']}]
+ }
+];
+
+const CRIT = {
+  scala:   {n:'Scala adatta al foglio', c:'#7a4fb8'},
+  sagome:  {n:'Sagome in scala', c:'#c4572c'},
+  arredi:  {n:'Mobili al loro posto', c:'#2a6fb8'},
+  passaggi:{n:'Passaggi', c:'#1a8a57'},
+  distanze:{n:'Distanze del brief', c:'#b07800'},
+  quote:   {n:'Quote', c:'#1d3a6e'}
+};
+// cause tra cui scegliere prima di modificare: il collaudo successivo dice se l'ipotesi era giusta
+const CAUSE = {
+  scala:   ['La scala è troppo piccola: il disegno usa poco foglio', 'La scala è troppo grande: il disegno esce dal foglio'],
+  sagome:  ['Ho diviso per la scala ma ho lasciato i centimetri', 'Ho copiato la misura vera senza ridurla', 'Ho scambiato larghezza e profondità', 'Ho sbagliato un calcolo'],
+  arredi:  ['Manca qualche mobile', 'Due mobili si sovrappongono', 'Un mobile sporge dal muro'],
+  passaggi:['Le file sono troppo vicine', 'Un mobile chiude la strada verso la porta', 'Ho convertito male la larghezza del passaggio', 'Lo spazio d’uso di un mobile è occupato'],
+  distanze:['Ho messo i mobili troppo vicini (o lontani) dalla parete', 'Ho convertito male la distanza in millimetri'],
+  quote:   ['Ho scritto i millimetri del disegno invece dei centimetri veri', 'Ho sbagliato la moltiplicazione per la scala', 'Ho misurato il disegno sbagliato']
+};
+
+/* ===================== funzioni del collaudo (pure: le usa anche bilanciamento.js) ===================== */
+const LATI = ['down','left','up','right'];
+const cmMm = s => s / 10;                       // quanti cm veri vale 1 mm del disegno
+const sagomaGiusta = (cm, s) => cm * 10 / s;    // mm sul disegno di una misura vera in cm
+const tipoDi = (A, id) => A.tipi.find(t => t.id === id);
+function scalaMigliore(A){ return A.scale.filter(s => A.W*10/s <= CFG.foglioA4.w && A.H*10/s <= CFG.foglioA4.h).sort((a,b)=>a-b)[0]; }
+function entraNelFoglio(A, s){ return A.W*10/s <= CFG.foglioA4.w && A.H*10/s <= CFG.foglioA4.h; }
+
+/* impronta di un pezzo: dims = {w,d} in unità qualsiasi; r rotazione oraria di 90° */
+function impronta(p, w, d){ return p.r % 2 ? {w:d, h:w} : {w, h:d}; }
+function latoRuotato(lato, r){ return LATI[(LATI.indexOf(lato) + r) % 4]; }
+function strisce(x, y, fw, fh, acc, r){
+  const out = [];
+  for (const [lato, a] of Object.entries(acc || {})) {
+    const L = latoRuotato(lato, r);
+    if (L === 'down') out.push({x, y:y+fh, w:fw, h:a});
+    if (L === 'up') out.push({x, y:y-a, w:fw, h:a});
+    if (L === 'left') out.push({x:x-a, y, w:a, h:fh});
+    if (L === 'right') out.push({x:x+fw, y, w:a, h:fh});
+  }
+  return out;
+}
+const sovrapp = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+/* distanza (sul disegno, mm) tra una parete e il bordo più vicino di un rettangolo disegnato */
+function distParete(wall, R, Wm, Hm){
+  if (wall === 'top') return R.y; if (wall === 'left') return R.x;
+  if (wall === 'bottom') return Hm - (R.y + R.h); return Wm - (R.x + R.w);
+}
+/* rettangolo disegnato (mm) di un pezzo, con la sagoma ritagliata dallo studente */
+function rettDisegno(A, st, p){ const sg = st.sag[p.t]; const f = impronta(p, sg.w, sg.d); return {x:p.x, y:p.y, w:f.w, h:f.h}; }
+
+/* le quote richieste, misurate sul disegno dello studente */
+function quoteGeo(A, st){
+  const s = st.scala, c = cmMm(s), Wm = A.W / c, Hm = A.H / c;
+  return A.quote.map(q => {
+    let g = null;
+    if (q.tipo === 'fisso') {
+      if (q.wall === 'bottom') g = {x1:0, y1:Hm, x2:Wm, y2:Hm, mm:Wm, verso:'giu'};
+      else g = {x1:0, y1:0, x2:Wm, y2:0, mm:Wm, verso:'su'};
+    } else if (q.tipo === 'porta') {
+      const P = A.porta, a = P.from / c, b = P.to / c;
+      if (P.wall === 'right') g = {x1:Wm, y1:a, x2:Wm, y2:b, mm:b-a, verso:'dx'};
+      else if (P.wall === 'left') g = {x1:0, y1:a, x2:0, y2:b, mm:b-a, verso:'sx'};
+      else if (P.wall === 'bottom') g = {x1:a, y1:Hm, x2:b, y2:Hm, mm:b-a, verso:'giu'};
+      else g = {x1:a, y1:0, x2:b, y2:0, mm:b-a, verso:'su'};
+    } else if (q.tipo === 'pezzo') {
+      const tutti = st.pezzi.filter(p => p.t === q.t), p = tutti[tutti.length - 1]; // l'ultimo: di solito lontano dalla quota «parete»
+      if (p && st.sag[q.t]) { const R = rettDisegno(A, st, p); const vert = p.r % 2 === 1;
+        g = vert ? {x1:R.x, y1:R.y, x2:R.x, y2:R.y+R.h, mm:R.h, verso:'sx', interno:true} : {x1:R.x, y1:R.y, x2:R.x+R.w, y2:R.y, mm:R.w, verso:'su', interno:true}; }
+    } else if (q.tipo === 'parete') {
+      let best = null, bd = Infinity;
+      for (const p of st.pezzi) if (q.tipi.includes(p.t) && st.sag[p.t]) { const R = rettDisegno(A, st, p); const d = distParete(q.wall, R, Wm, Hm); if (d < bd) { bd = d; best = R; } }
+      if (best) {
+        const cx = best.x + best.w / 2, cy = best.y + best.h / 2;
+        if (q.wall === 'top') g = {x1:cx, y1:0, x2:cx, y2:best.y, mm:bd, verso:'dx', interno:true};
+        if (q.wall === 'bottom') g = {x1:cx, y1:best.y+best.h, x2:cx, y2:Hm, mm:bd, verso:'dx', interno:true};
+        if (q.wall === 'left') g = {x1:0, y1:cy, x2:best.x, y2:cy, mm:bd, verso:'su', interno:true};
+        if (q.wall === 'right') g = {x1:best.x+best.w, y1:cy, x2:Wm, y2:cy, mm:bd, verso:'su', interno:true};
+      }
+    }
+    if (g) { g.mm = Math.round(g.mm * 1000) / 1000; g.atteso = Math.round(g.mm * c * 1000) / 1000; }
+    return Object.assign({q}, g || {mm:null, atteso:null});
+  });
+}
+const numero = v => { if (v === null || v === undefined || v === '') return NaN; return parseFloat(String(v).replace(',', '.')); };
+
+/* Perché una sagoma è sbagliata: confronta con gli errori tipici */
+function diagnosiSagoma(A, s, tipo, sg){
+  const e = {w:sagomaGiusta(tipo.w, s), d:sagomaGiusta(tipo.d, s)}, T = CFG.tolleranzaMm;
+  const eq = (a, b) => Math.abs(a - b) < T;
+  if (eq(sg.w, e.w) && eq(sg.d, e.d)) return null;
+  if (eq(sg.w, e.d) && eq(sg.d, e.w)) return 'scambio';
+  if (eq(sg.w, tipo.w) && eq(sg.d, tipo.d)) return 'vera';
+  if (A.catalogo && eq(sg.w, tipo.w*10/A.catalogo) && eq(sg.d, tipo.d*10/A.catalogo)) return 'catalogo';
+  if (eq(sg.w, e.w/10) && eq(sg.d, e.d/10)) return 'cm';
+  if (eq(sg.w, e.w*10) && eq(sg.d, e.d*10)) return 'x10';
+  return 'calcolo';
+}
+
+/* Il collaudo: il costruttore legge il disegno e mette i mobili VERI dove li hai disegnati */
+function collaudo(A, st){
+  const s = st.scala, c = cmMm(s);
+  const gx = Math.round(A.W / c), gy = Math.round(A.H / c), k = Math.round(A.passaggio / c);
+  const res = {crit:{}, note:{}, pezzi:[], zone:[], scala:s};
+  // scala adatta al foglio (solo dove la sceglie lo studente)
+  if (A.scale) {
+    const m = scalaMigliore(A); const ok = s === m;
+    res.crit.scala = ok ? 1 : 0; res.note.scala = {ok, scelta:s, migliore:m, dimW:A.W*10/s, dimH:A.H*10/s};
+  }
+  // sagome
+  const sag = A.tipi.map(t => ({t:t.id, err: st.sag[t.id] ? diagnosiSagoma(A, s, t, st.sag[t.id]) : 'manca'}));
+  res.crit.sagome = sag.filter(x => !x.err).length / A.tipi.length; res.note.sagome = sag;
+  // occupazione vera (celle = 1 mm del disegno)
+  const occ = new Uint8Array(gx * gy), own = new Int16Array(gx * gy).fill(-1);
+  const P = st.pezzi.map((p, i) => {
+    const T = tipoDi(A, p.t), f = impronta(p, T.w / c, T.d / c);
+    const R = {x:p.x, y:p.y, w:f.w, h:f.h};
+    const fuori = R.x < 0 || R.y < 0 || R.x + R.w > gx + 1e-9 || R.y + R.h > gy + 1e-9;
+    return {i, t:p.t, R, fuori, sovr:false, zone:strisce(R.x, R.y, R.w, R.h, Object.fromEntries(Object.entries(T.acc).map(([l,a]) => [l, a / c])), p.r)};
+  });
+  P.forEach(o => {
+    const x0 = Math.max(0, Math.floor(o.R.x)), y0 = Math.max(0, Math.floor(o.R.y)), x1 = Math.min(gx, Math.ceil(o.R.x + o.R.w)), y1 = Math.min(gy, Math.ceil(o.R.y + o.R.h));
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const j = y * gx + x; if (occ[j]) { o.sovr = true; P[own[j]].sovr = true; } occ[j] = 1; own[j] = o.i; }
+  });
+  // arredi: tutti presenti, dentro i muri, senza sovrapporsi
+  let richiesti = 0, buoni = 0; const mancano = [];
+  A.tipi.forEach(t => { const n = P.filter(o => o.t === t.id).length; richiesti += t.count; if (n < t.count) mancano.push({t:t.id, n:t.count - n}); });
+  P.forEach(o => { if (!o.fuori && !o.sovr) buoni++; });
+  res.crit.arredi = Math.min(buoni, richiesti) / richiesti;
+  res.note.arredi = {mancano, fuori:P.filter(o => o.fuori).map(o => o.i), sovr:P.filter(o => o.sovr).map(o => o.i)};
+  // passaggi: finestre libere k×k (una persona con il passaggio richiesto), visita a partire dalla porta
+  const ps = new Int32Array((gx + 1) * (gy + 1));
+  for (let y = 0; y < gy; y++) for (let x = 0; x < gx; x++) ps[(y+1)*(gx+1)+x+1] = occ[y*gx+x] + ps[y*(gx+1)+x+1] + ps[(y+1)*(gx+1)+x] - ps[y*(gx+1)+x];
+  const somma = (x, y, w, h) => ps[(y+h)*(gx+1)+x+w] - ps[y*(gx+1)+x+w] - ps[(y+h)*(gx+1)+x] + ps[y*(gx+1)+x];
+  const nx = gx - k + 1, ny = gy - k + 1, vis = new Uint8Array(Math.max(0, nx * ny)), coda = [];
+  const libera = (x, y) => x >= 0 && y >= 0 && x < nx && y < ny && somma(x, y, k, k) === 0;
+  const D = A.porta, d0 = Math.round(D.from / c), d1 = Math.round(D.to / c), need = Math.min(k, d1 - d0);
+  const ov = (a) => Math.min(a + k, d1) - Math.max(a, d0) >= need;
+  if (nx > 0 && ny > 0) {
+    if (D.wall === 'right' || D.wall === 'left') { const x = D.wall === 'right' ? nx - 1 : 0; for (let y = 0; y < ny; y++) if (ov(y) && libera(x, y)) { vis[y*nx+x] = 1; coda.push(x, y); } }
+    else { const y = D.wall === 'bottom' ? ny - 1 : 0; for (let x = 0; x < nx; x++) if (ov(x) && libera(x, y)) { vis[y*nx+x] = 1; coda.push(x, y); } }
+  }
+  for (let q = 0; q < coda.length; q += 2) {
+    const x = coda[q], y = coda[q+1];
+    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < nx && Y < ny && !vis[Y*nx+X] && libera(X, Y)) { vis[Y*nx+X] = 1; coda.push(X, Y); } }
+  }
+  // celle coperte da una persona che passa (differenze 2D)
+  const dif = new Int32Array((gx + 1) * (gy + 1));
+  for (let q = 0; q < coda.length; q += 2) { const x = coda[q], y = coda[q+1]; dif[y*(gx+1)+x]++; dif[y*(gx+1)+x+k]--; dif[(y+k)*(gx+1)+x]--; dif[(y+k)*(gx+1)+x+k]++; }
+  const cop = new Uint8Array(gx * gy);
+  { const acc = new Int32Array((gx + 1) * (gy + 1));
+    for (let y = 0; y <= gy; y++) for (let x = 0; x <= gx; x++) { const j = y*(gx+1)+x; acc[j] = dif[j] + (x ? acc[j-1] : 0) + (y ? acc[j-gx-1] : 0) - (x && y ? acc[j-gx-2] : 0); }
+    for (let y = 0; y < gy; y++) for (let x = 0; x < gx; x++) cop[y*gx+x] = acc[y*(gx+1)+x] > 0 ? 1 : 0; }
+  res.coperte = cop; res.gx = gx; res.gy = gy; res.porteAperte = coda.length > 0;
+  // ogni spazio d'uso: libero da mobili, dentro l'aula, raggiunto da chi passa
+  let zTot = 0, zOk = 0;
+  P.forEach(o => o.zone.forEach(z => {
+    zTot++;
+    const fuori = z.x < -1e-9 || z.y < -1e-9 || z.x + z.w > gx + 1e-9 || z.y + z.h > gy + 1e-9;
+    let occupata = false, raggiunta = false;
+    const x0 = Math.max(0, Math.floor(z.x)), y0 = Math.max(0, Math.floor(z.y)), x1 = Math.min(gx, Math.ceil(z.x + z.w)), y1 = Math.min(gy, Math.ceil(z.y + z.h));
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const j = y*gx+x; if (occ[j] && own[j] !== o.i) occupata = true; if (cop[j]) raggiunta = true; }
+    const ok = !fuori && !occupata && raggiunta && !o.fuori;
+    if (ok) zOk++;
+    res.zone.push({i:o.i, t:o.t, z, ok, fuori, occupata, raggiunta});
+  }));
+  res.crit.passaggi = zTot ? zOk / zTot : 0;
+  // distanze del brief (posizione disegnata = posizione vera)
+  let dTot = 0, dOk = 0; const dNote = [];
+  A.distanze.forEach(D => {
+    const cand = P.filter(o => D.tipi.includes(o.t));
+    let peggio = null;
+    cand.forEach(o => { dTot++; const dist = distParete(D.wall, o.R, gx, gy) * c; const ok = (D.min == null || dist >= D.min - 1e-6) && (D.max == null || dist <= D.max + 1e-6); if (ok) dOk++; else if (!peggio || (D.min != null ? dist < peggio.dist : dist > peggio.dist)) peggio = {i:o.i, dist}; });
+    const mancanti = D.tipi.reduce((a, t) => a + tipoDi(A, t).count, 0) - cand.length; dTot += Math.max(0, mancanti);
+    dNote.push({D, peggio, fuori:cand.filter(o => { const dist = distParete(D.wall, o.R, gx, gy) * c; return !((D.min == null || dist >= D.min - 1e-6) && (D.max == null || dist <= D.max + 1e-6)); }).map(o => o.i)});
+  });
+  res.crit.distanze = dTot ? dOk / dTot : 0; res.note.distanze = dNote;
+  // quote
+  const Q = quoteGeo(A, st).map(g => {
+    const v = numero(st.quote[g.q.id]);
+    let err = null;
+    if (g.mm == null) err = 'manca-disegno';
+    else if (isNaN(v)) err = 'vuota';
+    else if (Math.abs(v - g.atteso) > 0.01) err = Math.abs(v - g.mm) < 0.01 ? 'mm' : Math.abs(v - g.mm * s) < 0.01 ? 'mmveri' : Math.abs(v - g.atteso / 100) < 0.01 ? 'metri' : 'calcolo';
+    return {id:g.q.id, n:g.q.n, v, mm:g.mm, atteso:g.atteso, err};
+  });
+  res.crit.quote = Q.filter(x => !x.err).length / Q.length; res.note.quote = Q;
+  res.pezzi = P.map(o => ({i:o.i, fuori:o.fuori, sovr:o.sovr}));
+  const ks = Object.keys(res.crit);
+  res.punti = Math.round(ks.reduce((a, k) => a + res.crit[k], 0) / ks.length * 100);
+  res.ok = ks.every(k => res.crit[k] >= 1 - 1e-9);
+  return res;
+}
+
+/* Stelle della partita, dall'ultimo collaudo di ogni aula */
+function stelle(esiti){ // esiti: [{coll:[res...]}]
+  const ult = esiti.map(e => e.coll[e.coll.length - 1]);
+  const s1 = ult.every(r => r && r.crit.sagome >= 1 && (r.crit.scala == null || r.crit.scala >= 1));
+  const s2 = ult.every(r => r && r.crit.arredi >= 1 && r.crit.passaggi >= 1 && r.crit.distanze >= 1);
+  const primo = esiti.filter(e => e.coll[0] && e.coll[0].ok).length;
+  const s3 = ult.every(r => r && r.crit.quote >= 1) && primo >= CFG.primoColpo;
+  return {s1, s2, s3, primo, n:(s1?1:0)+(s2?1:0)+(s3?1:0)};
+}
+
+if (typeof module !== 'undefined') module.exports = {CFG, AULE, CRIT, CAUSE, LATI, cmMm, sagomaGiusta, tipoDi, scalaMigliore, entraNelFoglio, impronta, latoRuotato, strisce, sovrapp, distParete, rettDisegno, quoteGeo, numero, diagnosiSagoma, collaudo, stelle};
+
+</script>
+<script>
+{
+const SAVE='aula-in-scala-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>{if(n==null||isNaN(n))return '?';const r=Math.round(n*100)/100;return String(r).replace('.',',');};
+const COL={banco:'#2a6fb8',catt:'#7a4fb8',arm:'#8a6a3a',lib:'#8a6a3a',pouf:'#d0567d',tav:'#1a8a7a',bl:'#2a6fb8',lav:'#1a8a9a'};
+const colore=t=>COL[t]||'#666';
+
+/* ===== stato ===== */
+function nuovaAula(A){return {scala:A.scala,sag:{},pezzi:[],quote:{},coll:[],rev:null,locked:false,provate:[],consegnata:false};}
+function nuovo(){return {fase:'intro',a:0,aule:AULE.map(nuovaAula),sel:null};}
+let S=nuovo(),started=false;
+const app=document.getElementById('app');
+const A=()=>AULE[S.a], U=()=>S.aule[S.a];
+const stDi=u=>({scala:u.scala,sag:u.sag,pezzi:u.pezzi,quote:u.quote});
+const chiave=u=>JSON.stringify(stDi(u));
+const cache=new Map();
+function esito(i,k){const u=S.aule[i],c=u.coll[k];if(!c)return null;const key=i+'|'+JSON.stringify(c.st);if(!cache.has(key))cache.set(key,collaudo(AULE[i],c.st));return cache.get(key);}
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.aule&&d.fase!=='intro'&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'||S.fase==='fine'){el.innerHTML='';return}
+  const u=U();
+  el.innerHTML=`<div>Commessa<b>${S.a+1} / ${AULE.length}</b></div><div>Scala<b>${u.scala?'1:'+u.scala:'?'}</b></div><div>Collaudi<b>${u.coll.length} / ${CFG.collaudi}</b></div>`;
+}
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='scala')return renderScala();
+  if(S.fase==='aula')return renderAula();
+  if(S.fase==='fine')return renderFine();
+}
+
+/* ===== intro ===== */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIS-1-02 · classe prima · sandbox di progetto</div>
+   <h2>Un’aula vera dentro un foglio</h2>
+   <p>Lo studio di progettazione della scuola riceve tre commesse: l’aula della 1ª B, l’angolo lettura e il laboratorio. Per ognuna hai la pianta in scala e l’elenco dei mobili veri. Il costruttore leggerà il tuo disegno e metterà i mobili veri esattamente dove li hai disegnati.</p>
+   <ol class="regole">
+    <li><b>Ritaglia le sagome.</b> Ogni mobile ha misure vere in centimetri: trasformale in millimetri sul disegno, nella scala della pianta.</li>
+    <li><b>Disponi i mobili</b> rispettando il brief: passaggi larghi abbastanza dalla porta a ogni posto, distanze dalla lavagna o dalla finestra.</li>
+    <li><b>Scrivi le quote:</b> la cifra di quota è sempre la misura vera, anche se il disegno è piccolo.</li>
+    <li><b>Collaudo:</b> punti per ogni criterio e il perché di ogni errore. Prima di correggere scegli che cosa cambi e perché; hai ${CFG.collaudi} collaudi per commessa.</li>
+    <li><b>Tre stelle:</b> sagome in scala, brief rispettato in tutte le piante, quote giuste con almeno ${CFG.primoColpo} commesse approvate al primo collaudo.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Apri la prima commessa</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(AULE[sv.a].nome)}</button>`:''}</div>
+   <div class="muted">Con mouse, tocco o tastiera: Tab per scegliere un mobile, frecce per spostarlo di 1 mm (con Maiuscole di 5 mm), R per ruotarlo.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='aula';started=true;render();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+}
+function heroSvg(){
+  let grid='';for(let x=0;x<=480;x+=16)grid+=`<line x1="${x}" y1="0" x2="${x}" y2="320"/>`;for(let y=0;y<=320;y+=16)grid+=`<line x1="0" y1="${y}" x2="480" y2="${y}"/>`;
+  let banchi='';for(let r=0;r<3;r++)for(let c=0;c<3;c++)banchi+=`<rect x="${92+c*58}" y="${118+r*46}" width="52" height="18" rx="2" fill="#2a6fb8" stroke="var(--wall)" stroke-width="2"/><rect x="${92+c*58}" y="${136+r*46}" width="52" height="14" fill="url(#hh)" opacity=".7"/>`;
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una pianta di aula disegnata su carta quadrettata, con banchi, quote, un righello e una matita">
+  <defs><pattern id="hh" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2a6fb8" stroke-width="2"/></pattern></defs>
+  <rect width="480" height="320" fill="var(--paper)"/><g stroke="var(--grid)" stroke-width="1">${grid}</g>
+  <rect x="64" y="56" width="236" height="232" fill="none" stroke="var(--wall)" stroke-width="7"/>
+  <line x1="120" y1="60" x2="244" y2="60" stroke="#1a7f4f" stroke-width="7"/>
+  <path d="M300 82 v40" stroke="var(--paper)" stroke-width="9"/><path d="M300 82 a40 40 0 0 1 -40 40" fill="none" stroke="var(--wall)" stroke-width="2" stroke-dasharray="4 3"/><line x1="300" y1="82" x2="260" y2="82" stroke="var(--wall)" stroke-width="2.5"/>
+  <rect x="120" y="72" width="64" height="26" rx="2" fill="#7a4fb8" stroke="var(--wall)" stroke-width="2"/>
+  ${banchi}
+  <g stroke="var(--acc)" stroke-width="2" fill="var(--acc)"><line x1="64" y1="306" x2="300" y2="306"/><line x1="64" y1="294" x2="64" y2="312"/><line x1="300" y1="294" x2="300" y2="312"/><path d="M64 306 l10 -4 v8z M300 306 l-10 -4 v8z"/></g>
+  <text x="182" y="300" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="var(--acc)">600</text>
+  <g transform="translate(330 40) rotate(78)"><rect width="250" height="40" rx="4" fill="light-dark(#f7e3a1,#6b5a22)" stroke="var(--wall)" stroke-width="2.5"/>${Array.from({length:25},(_,i)=>`<line x1="${10+i*9.6}" y1="0" x2="${10+i*9.6}" y2="${i%5?9:16}" stroke="var(--wall)" stroke-width="1.6"/>`).join('')}<text x="20" y="32" font-size="12" font-weight="800" fill="var(--wall)">1:50</text></g>
+  <g transform="translate(372 170) rotate(32)"><rect width="120" height="16" rx="3" fill="var(--sun)" stroke="var(--wall)" stroke-width="2.5"/><path d="M120 0 l22 8 l-22 8z" fill="light-dark(#f3d9b1,#a88a62)" stroke="var(--wall)" stroke-width="2.5" stroke-linejoin="round"/><path d="M136 5.8 l6 2.2 l-6 2.2z" fill="var(--wall)"/><rect width="14" height="16" fill="var(--acc)" stroke="var(--wall)" stroke-width="2.5"/></g>
+  <text x="182" y="40" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="18" fill="var(--blue)">PIANTA · SCALA 1:50</text>
+  </svg>`;
+}
+
+/* ===== laboratorio: scelta della scala ===== */
+function renderScala(){
+  const a=A(),u=U(),last=u.provate[u.provate.length-1];
+  const fw=CFG.foglioA4.w,fh=CFG.foglioA4.h;
+  let anteprima='';
+  if(last){const w=a.W*10/last,h=a.H*10/last,ok=w<=fw&&h<=fh;
+    anteprima=`<svg viewBox="-10 -10 ${Math.max(fw,w)+20} ${Math.max(fh,h)+20}" style="width:100%;max-height:300px" role="img" aria-label="Il laboratorio in scala 1:${last} sul riquadro del foglio">
+     <rect x="0" y="0" width="${fw}" height="${fh}" fill="var(--paper)" stroke="var(--blue)" stroke-width="1"/>
+     <rect x="${ok?(fw-w)/2:0}" y="${ok?(fh-h)/2:0}" width="${w}" height="${h}" fill="${ok?'color-mix(in srgb,var(--ok) 15%,transparent)':'color-mix(in srgb,var(--bad) 15%,transparent)'}" stroke="${ok?'var(--ok)':'var(--bad)'}" stroke-width="1.4"/>
+     <text x="${fw/2}" y="${fh-4}" font-size="6" text-anchor="middle" fill="var(--soft)">riquadro del foglio 180 × 120 mm</text></svg>
+    <div class="fb" style="--c:${ok?'var(--ok)':'var(--bad)'}">${ok?`A 1:${last} il laboratorio diventa <b>${fmt(w)} × ${fmt(h)} mm</b>: entra nel riquadro. Vuoi disegnarlo in questa scala?`:`A 1:${last} il laboratorio diventerebbe <b>${fmt(w)} × ${fmt(h)} mm</b>: 1200 cm = 12 000 mm, e 12 000 : ${last} = ${fmt(w)} mm. Esce dal riquadro di ${fw} × ${fh} mm. Prova un’altra scala.`}</div>`;}
+  app.innerHTML=`<div class="play"><div class="panel">
+   <div class="kick">Commessa ${S.a+1} di ${AULE.length} · scegli la scala</div><h2 style="font-size:30px">${esc(a.nome)}</h2>
+   <p>${esc(a.storia)}</p>
+   <div class="hint"><b>Come si sceglie.</b> Per ogni scala calcola quanto diventano 12 m e 8 m sul disegno. Deve entrare nel riquadro, ma più il disegno è grande più si leggono sagome e quote.</div>
+   <div class="scale4" role="group" aria-label="Scale">${a.scale.map(s=>`<button class="b${last===s?' p':''}" data-s="${s}" aria-label="Scala 1 a ${s}">1:${s}</button>`).join('')}</div>
+   ${anteprima}
+   ${last&&entraNelFoglio(a,last)?`<div class="row"><button class="b p" id="conf">Disegno in scala 1:${last}</button></div>`:''}
+  </div><div class="side"><div class="panel"><div class="kick">Il foglio</div><p>Foglio A4 orizzontale: tolti i margini e il cartiglio resta un riquadro di <b>${fw} × ${fh} mm</b>. Le quote vanno fuori dalla pianta, quindi lascia un po’ di spazio intorno.</p>
+   <p class="muted">Promemoria: in scala 1:N, 1 mm del disegno vale N mm veri.</p></div></div></div>`;
+  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{u.provate.push(+b.dataset.s);render();});
+  const c=app.querySelector('#conf');if(c){c.onclick=()=>{u.scala=last;S.fase='aula';render();window.scrollTo(0,0);};c.focus();}
+}
+
+/* ===== editor della pianta ===== */
+let drag=null;
+function geom(){const a=A(),u=U(),c=cmMm(u.scala),Wm=a.W/c,Hm=a.H/c;
+  if(a.scale){const fw=CFG.foglioA4.w,fh=CFG.foglioA4.h;return {c,Wm,Hm,ox:(fw-Wm)/2+6,oy:(fh-Hm)/2+6,vw:fw+12,vh:fh+12,frame:{x:6,y:6,w:fw,h:fh}};}
+  const m=20;return {c,Wm,Hm,ox:m,oy:m,vw:Wm+2*m,vh:Hm+2*m,frame:null};}
+function renderAula(){
+  const a=A(),u=U();
+  if(a.scale&&!u.scala){S.fase='scala';return render();}
+  app.innerHTML=`<div class="play"><div style="display:grid;gap:14px"><div class="panel">
+    <div class="steps" aria-label="Commesse">${AULE.map((x,i)=>`<div class="${i<S.a?'done':i===S.a?'cur':''}">${esc(x.nome.replace(/^L’|^Il /,''))}</div>`).join('')}</div>
+    <div class="kick">Commessa ${S.a+1} di ${AULE.length} · pianta in scala 1:${u.scala}</div>
+    <h2 style="font-size:30px">${esc(a.nome)}</h2><div>${esc(a.storia)}</div>
+    <div class="sheet" id="sheet"></div>
+    <div id="ctrl"></div>
+  </div>
+  <div class="panel" id="res" hidden></div></div>
+  <div class="side">
+    <div id="guida"></div>
+    <div class="panel"><div class="kick">Il brief</div><ul class="brief" style="margin:0;padding-left:20px">${briefLi(a)}</ul>
+      <div class="muted">Scala 1:${u.scala}: 1 mm del disegno vale ${u.scala} mm veri. Un quadretto è 5 mm.</div></div>
+    <div class="panel" id="p-sag"></div>
+    <div class="panel" id="p-tray"></div>
+    <div class="panel" id="p-quote"></div>
+    <div class="panel"><div class="row"><button class="b p" id="test"></button><span class="muted" id="testnote"></span></div><div id="hist"></div>
+     <details class="reg"><summary>Regole del gioco</summary><ol class="regole" style="font-size:14.5px">
+      <li>Il costruttore legge il disegno: mette ogni mobile vero, con le sue misure vere, dove hai disegnato la sagoma.</li>
+      <li>Il tratteggio intorno a un mobile è il suo spazio d’uso (sedie, ante): non va coperto e chi entra dalla porta deve raggiungerlo con un passaggio largo almeno ${a.passaggio} cm.</li>
+      <li>Collaudo: un punteggio per ogni criterio. Approvato solo se tutti i criteri sono pieni.</li>
+      <li>Dopo un collaudo non approvato il disegno si blocca: scegli che cosa vuoi migliorare e perché, poi correggi. Massimo ${CFG.collaudi} collaudi per commessa.</li>
+      <li>Le quote: la cifra è la misura vera in centimetri, scritta sopra la linea di quota.</li></ol></details></div>
+  </div></div>`;
+  app.querySelector('#test').onclick=runTest;
+  drawAll();
+}
+function briefLi(a){
+  const mob=a.tipi.map(t=>`${t.count} ${t.count>1?plur(t.n):t.n.toLowerCase()}`).join(', ');
+  const posti=a.tipi.reduce((s,t)=>s+t.count*t.posti,0);
+  return `<li><b>Mobili:</b> ${mob}${posti?` (${posti} posti)`:''}.</li>
+   <li><b>Passaggi:</b> dalla porta a ogni spazio d’uso deve passare una persona con almeno <b>${a.passaggio} cm</b> liberi.</li>
+   ${a.distanze.map(d=>`<li><b>${esc(d.n)}</b>, ${esc(d.perche)}.</li>`).join('')}
+   <li><b>Quote da scrivere:</b> ${a.quote.map(q=>esc(q.n.toLowerCase())).join('; ')}.</li>`;
+}
+function plur(n){return n.toLowerCase().replace('banco doppio','banchi doppi').replace('banco da lavoro','banchi da lavoro').replace('libreria','librerie').replace(/^pouf$/,'pouf').replace('armadio','armadi');}
+function drawAll(){drawPlan();drawCtrl();drawSag();drawTray();drawQuote();drawTest();drawRes();drawHist();drawGuida();stats();salva();}
+function inutile(){/* il disegno è bloccato dopo un collaudo non approvato */return U().locked||U().consegnata;}
+
+function planSvg(u,a,opts={}){
+  const G=geom.call(null),c=G.c,{Wm,Hm,ox,oy}=G;
+  const ultimo=u.coll.length?esito(S.a,u.coll.length-1):null;
+  const fresco=ultimo&&JSON.stringify(u.coll[u.coll.length-1].st)===chiave(u)?ultimo:null;
+  let g='';
+  for(let x=0;x<=G.vw+0.01;x+=5)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${G.vh}"/>`;
+  for(let y=0;y<=G.vh+0.01;y+=5)g+=`<line x1="0" y1="${y}" x2="${G.vw}" y2="${y}"/>`;
+  const sw=Math.max(.5,Math.min(1.4,Wm/90));
+  const fs=Math.max(2.6,Math.min(4,Wm/34));
+  let s=`<svg viewBox="0 0 ${G.vw} ${G.vh}" id="plan" role="group" aria-label="Pianta di ${esc(a.nome)} in scala 1:${u.scala}">
+   <defs><pattern id="tr" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="2" stroke="var(--soft)" stroke-width=".35"/></pattern>
+   <marker id="fr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="${fs*1.1}" markerHeight="${fs*1.1}" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.5 L10 5 L0 8.5z" fill="var(--blue)"/></marker></defs>
+   <g stroke="var(--grid)" stroke-width=".18">${g}</g>
+   ${G.frame?`<rect x="${G.frame.x}" y="${G.frame.y}" width="${G.frame.w}" height="${G.frame.h}" fill="none" stroke="var(--blue)" stroke-width=".5" stroke-dasharray="2 1.5"/><text x="${G.frame.x+2}" y="${G.frame.y+G.frame.h-2}" font-size="3.4" fill="var(--soft)">riquadro del foglio 180 × 120 mm</text>`:''}
+   <g transform="translate(${ox} ${oy})">`;
+  // passaggi del collaudo (solo se il disegno è quello collaudato)
+  if(fresco&&fresco.coperte){let p='';const gx=fresco.gx;for(let y=0;y<fresco.gy;y++){let x=0;while(x<gx){if(fresco.coperte[y*gx+x]){let x2=x;while(x2<gx&&fresco.coperte[y*gx+x2])x2++;p+=`M${x} ${y}h${x2-x}v1h${-(x2-x)}z`;x=x2;}else x++;}}
+    s+=`<path d="${p}" fill="var(--ok)" opacity=".16"/>`;}
+  // pareti, finestre, porta, lavagna
+  s+=`<rect x="0" y="0" width="${Wm}" height="${Hm}" fill="none" stroke="var(--wall)" stroke-width="${sw*1.6}"/>`;
+  const seg=(w,f,t)=>{f/=c;t/=c;return w==='top'?[f,0,t,0]:w==='bottom'?[f,Hm,t,Hm]:w==='left'?[0,f,0,t]:[Wm,f,Wm,t];};
+  (a.finestre||[]).forEach(F=>{const [x1,y1,x2,y2]=seg(F.wall,F.from,F.to);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--paper)" stroke-width="${sw*1.7}"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--blue)" stroke-width="${sw*1.7}" stroke-dasharray="${sw*.4} ${sw*.8}" opacity=".9"/>`;});
+  {const P=a.porta,[x1,y1,x2,y2]=seg(P.wall,P.from,P.to),L=(P.to-P.from)/c;
+   s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--paper)" stroke-width="${sw*2}"/>`;
+   const hx=x1,hy=y1,cx=x2,cy=y2;const ex=hx+(P.wall==='right'?-L:P.wall==='left'?L:0),ey=hy+(P.wall==='bottom'?-L:P.wall==='top'?L:0);
+   const cr=(cx-ex)*(hy-ey)-(cy-ey)*(hx-ex);
+   s+=`<line x1="${hx}" y1="${hy}" x2="${ex}" y2="${ey}" stroke="var(--wall)" stroke-width="${sw*.6}"/><path d="M${ex} ${ey} A${L} ${L} 0 0 ${cr>0?1:0} ${cx} ${cy}" fill="none" stroke="var(--wall)" stroke-width="${sw*.35}" stroke-dasharray="1 .8"/>
+   <text x="${(x1+x2)/2+(P.wall==='right'?-fs*1.6:P.wall==='left'?fs*1.6:0)}" y="${(y1+y2)/2+(P.wall==='bottom'?-fs*.9:P.wall==='top'?fs*1.6:fs*.35)}" font-size="${fs*.8}" text-anchor="middle" fill="var(--soft)" font-weight="700">porta</text>`;}
+  if(a.lavagna){const [x1,y1,x2,y2]=seg(a.lavagna.wall,a.lavagna.from,a.lavagna.to);s+=`<line x1="${x1}" y1="${y1+sw*1.3}" x2="${x2}" y2="${y2+sw*1.3}" stroke="#1a7f4f" stroke-width="${sw*1.6}"/><text x="${(x1+x2)/2}" y="${y1+sw*1.3+fs*1.2}" font-size="${fs*.8}" text-anchor="middle" fill="#1a7f4f" font-weight="800">lavagna</text>`;}
+  // pezzi
+  const bad=new Set(),zbad=[];
+  if(fresco){fresco.pezzi.forEach(p=>{if(p.fuori||p.sovr)bad.add(p.i)});fresco.zone.forEach(z=>{if(!z.ok)zbad.push(z)});}
+  u.pezzi.forEach((p,i)=>{const T=tipoDi(a,p.t),sg=u.sag[p.t];if(!sg)return;
+    const f=impronta(p,sg.w,sg.d);const acc={};Object.entries(T.acc).forEach(([l,v])=>acc[l]=v/c);
+    const zs=strisce(p.x,p.y,f.w,f.h,acc,p.r);
+    const n=u.pezzi.slice(0,i+1).filter(q=>q.t===p.t).length;
+    const lab=`${T.s}${T.count>1?n:''}`;
+    s+=`<g class="pz${S.sel===i?' sel':''}" data-i="${i}" tabindex="${opts.static?-1:0}" role="button" aria-label="${esc(T.n)} ${T.count>1?n:''}: sul disegno ${fmt(f.w)} per ${fmt(f.h)} mm, a ${fmt(p.x)} mm dal muro a sinistra e ${fmt(p.y)} mm dal muro in alto">
+     ${zs.map(z=>`<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" fill="url(#tr)" stroke="var(--soft)" stroke-width=".2" stroke-dasharray=".8 .6"/>`).join('')}
+     <rect class="f" x="${p.x}" y="${p.y}" width="${f.w}" height="${f.h}" fill="${colore(p.t)}" fill-opacity=".85" stroke="${bad.has(i)?'var(--bad)':'var(--wall)'}" stroke-width="${bad.has(i)?.9:.35}"/>
+     ${Math.min(f.w,f.h)>=fs*1.1?`<text x="${p.x+f.w/2}" y="${p.y+f.h/2+fs*.33}" font-size="${Math.min(fs,f.h*.75)}" text-anchor="middle" fill="#fff" font-weight="800" pointer-events="none">${lab}</text>`:''}</g>`;});
+  zbad.forEach(z=>{s+=`<rect x="${z.z.x}" y="${z.z.y}" width="${z.z.w}" height="${z.z.h}" fill="var(--bad)" fill-opacity=".25" stroke="var(--bad)" stroke-width=".6" pointer-events="none"/>`;});
+  // quote
+  quoteGeo(a,stDi(u)).forEach(q=>{if(q.mm==null)return;s+=quotaSvg(q,u.quote[q.q.id],fs,G);});
+  s+=`</g>`;
+  // scala grafica e cartiglio
+  const m1=100/c;// 1 m sul disegno
+  const sx=6,sy=G.vh-4.5;
+  if(!G.frame)s+=`<g font-size="3" fill="var(--ink)"><rect x="${sx}" y="${sy-2}" width="${m1}" height="2" fill="var(--wall)"/><rect x="${sx+m1}" y="${sy-2}" width="${m1}" height="2" fill="var(--paper)" stroke="var(--wall)" stroke-width=".3"/><text x="${sx}" y="${sy-3}">0</text><text x="${sx+m1}" y="${sy-3}" text-anchor="middle">1 m</text><text x="${sx+2*m1}" y="${sy-3}" text-anchor="middle">2 m</text></g>
+   <text x="${G.vw-4}" y="${G.vh-4}" font-size="3.6" font-weight="800" fill="var(--blue)" text-anchor="end">SCALA 1:${u.scala} · quote in cm</text>`;
+  else s+=`<text x="${G.vw-8}" y="${G.vh-8}" font-size="3.6" font-weight="800" fill="var(--blue)" text-anchor="end">SCALA 1:${u.scala} · quote in cm</text>`;
+  return s+'</svg>';
+}
+function quotaSvg(q,val,fs,G){
+  const d=fs*2.2;let {x1,y1,x2,y2}=q;let ext='';
+  const vert=Math.abs(x1-x2)<1e-6;
+  if(!q.interno){
+    if(q.verso==='giu'){ext=`<line x1="${x1}" y1="${y1+1}" x2="${x1}" y2="${y1+d+1.5}"/><line x1="${x2}" y1="${y2+1}" x2="${x2}" y2="${y2+d+1.5}"/>`;y1+=d;y2+=d;}
+    if(q.verso==='su'){ext=`<line x1="${x1}" y1="${y1-1}" x2="${x1}" y2="${y1-d-1.5}"/><line x1="${x2}" y1="${y2-1}" x2="${x2}" y2="${y2-d-1.5}"/>`;y1-=d;y2-=d;}
+    if(q.verso==='dx'){ext=`<line x1="${x1+1}" y1="${y1}" x2="${x1+d+1.5}" y2="${y1}"/><line x1="${x2+1}" y1="${y2}" x2="${x2+d+1.5}" y2="${y2}"/>`;x1+=d;x2+=d;}
+    if(q.verso==='sx'){ext=`<line x1="${x1-1}" y1="${y1}" x2="${x1-d-1.5}" y2="${y1}"/><line x1="${x2-1}" y1="${y2}" x2="${x2-d-1.5}" y2="${y2}"/>`;x1-=d;x2-=d;}
+  } else {
+    if(q.verso==='su'&&!vert){ext=`<line x1="${x1}" y1="${y1}" x2="${x1}" y2="${y1-d-1}"/><line x1="${x2}" y1="${y2}" x2="${x2}" y2="${y2-d-1}"/>`;y1-=d;y2-=d;}
+    if(q.verso==='sx'&&vert){ext=`<line x1="${x1}" y1="${y1}" x2="${x1-d-1}" y2="${y1}"/><line x1="${x2}" y1="${y2}" x2="${x2-d-1}" y2="${y2}"/>`;x1-=d;x2-=d;}
+  }
+  const v=numero(val),txt=isNaN(v)?'?':fmt(v);
+  const mx=(x1+x2)/2,my=(y1+y2)/2;
+  const t=vert?`<text x="${mx-fs*.5}" y="${my}" font-size="${fs}" text-anchor="middle" transform="rotate(-90 ${mx-fs*.5} ${my})" fill="${isNaN(v)?'var(--acc)':'var(--blue)'}" font-weight="800" stroke="var(--paper)" stroke-width="${fs*.25}" paint-order="stroke">${txt}</text>`
+    :`<text x="${mx}" y="${my-fs*.4}" font-size="${fs}" text-anchor="middle" fill="${isNaN(v)?'var(--acc)':'var(--blue)'}" font-weight="800" stroke="var(--paper)" stroke-width="${fs*.25}" paint-order="stroke">${txt}</text>`;
+  return `<g stroke="var(--blue)" stroke-width=".3" pointer-events="none">${ext}<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-start="url(#fr)" marker-end="url(#fr)"/></g>${t}`;
+}
+function drawPlan(){
+  const u=U(),a=A(),sh=app.querySelector('#sheet');
+  sh.innerHTML=planSvg(u,a);
+  const svg=sh.querySelector('svg');
+  sh.querySelectorAll('.pz').forEach(g=>{
+    const i=+g.dataset.i;
+    g.addEventListener('pointerdown',e=>{if(inutile()){S.sel=i;drawCtrl();markSel();return;}e.preventDefault();S.sel=i;const p=u.pezzi[i];const pt=toMm(svg,e);drag={i,dx:pt.x-p.x,dy:pt.y-p.y,x0:p.x,y0:p.y,id:e.pointerId,moved:false};svg.setPointerCapture(e.pointerId);markSel();drawCtrl();});
+    g.addEventListener('focus',()=>{if(S.sel!==i){S.sel=i;drawCtrl();markSel();}});
+    g.addEventListener('keydown',e=>keyPiece(e,i));
+  });
+  svg.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const pt=toMm(svg,e);const p=u.pezzi[drag.i],L=limiti(p);
+    const nx=Math.max(0,Math.min(Math.floor(L.maxX),Math.round(pt.x-drag.dx))),ny=Math.max(0,Math.min(Math.floor(L.maxY),Math.round(pt.y-drag.dy)));
+    if(nx===p.x&&ny===p.y)return;p.x=nx;p.y=ny;drag.moved=true;const g=sh.querySelector(`.pz[data-i="${drag.i}"]`);if(g)g.setAttribute('transform',`translate(${nx-drag.x0} ${ny-drag.y0})`);});
+  const fine=e=>{if(!drag)return;const m=drag.moved;drag=null;if(m){drawAll();}};
+  svg.addEventListener('pointerup',fine);svg.addEventListener('pointercancel',fine);
+}
+function markSel(){app.querySelectorAll('.pz').forEach(g=>g.classList.toggle('sel',+g.dataset.i===S.sel));}
+function toMm(svg,e){const G=geom();const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return {x:q.x-G.ox,y:q.y-G.oy};}
+function limiti(p){const u=U(),sg=u.sag[p.t],G=geom(),f=impronta(p,sg.w,sg.d);return {maxX:Math.max(0,G.Wm-f.w),maxY:Math.max(0,G.Hm-f.h)};}
+function muovi(i,x,y){
+  const u=U(),p=u.pezzi[i],L=limiti(p);
+  p.x=Math.max(0,Math.min(Math.floor(L.maxX),x));p.y=Math.max(0,Math.min(Math.floor(L.maxY),y));
+  drawAll();
+}
+function keyPiece(e,i){
+  const u=U(),p=u.pezzi[i];const st=e.shiftKey?5:1;let h=true;
+  if(inutile()&&e.key!=='Tab')return;
+  if(e.key==='ArrowLeft')muovi(i,p.x-st,p.y);else if(e.key==='ArrowRight')muovi(i,p.x+st,p.y);
+  else if(e.key==='ArrowUp')muovi(i,p.x,p.y-st);else if(e.key==='ArrowDown')muovi(i,p.x,p.y+st);
+  else if(e.key==='r'||e.key==='R'){ruota(i);}
+  else if(e.key==='Delete'||e.key==='Backspace'){togli(i);}
+  else h=false;
+  if(h){e.preventDefault();if(S.sel!=null)focusSel();}
+}
+function ruota(i){const u=U(),p=u.pezzi[i],T=tipoDi(A(),p.t);if(!T.rot)return;p.r=(p.r+1)%4;const L=limiti(p);p.x=Math.min(p.x,Math.floor(L.maxX));p.y=Math.min(p.y,Math.floor(L.maxY));drawAll();focusSel();}
+function togli(i){const u=U();u.pezzi.splice(i,1);S.sel=null;drawAll();}
+function focusSel(){if(S.sel==null)return;const g=app.querySelector(`.pz[data-i="${S.sel}"]`);if(g)g.focus({preventScroll:true});}
+function drawCtrl(){
+  const el=app.querySelector('#ctrl');if(!el)return;const u=U(),a=A();
+  if(S.sel==null||!u.pezzi[S.sel]){el.innerHTML=u.pezzi.length?'<div class="muted">Tocca un mobile della pianta per spostarlo con precisione.</div>':'';return;}
+  const p=u.pezzi[S.sel],T=tipoDi(a,p.t),sg=u.sag[p.t],f=impronta(p,sg.w,sg.d),G=geom();
+  const n=u.pezzi.slice(0,S.sel+1).filter(q=>q.t===p.t).length;
+  const blocc=inutile();
+  el.innerHTML=`<div class="ctrl"><div class="row" style="justify-content:space-between"><b>${esc(T.n)} ${T.count>1?n:''}</b><span class="muted">sagoma ${fmt(f.w)} × ${fmt(f.h)} mm</span></div>
+   <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center">
+   <div class="pad" role="group" aria-label="Sposta di 1 mm"><span></span><button data-m="0,-1" aria-label="Su di 1 mm" ${blocc?'disabled':''}>▲</button><span></span><button data-m="-1,0" aria-label="A sinistra di 1 mm" ${blocc?'disabled':''}>◀</button><button data-m="0,1" aria-label="Giù di 1 mm" ${blocc?'disabled':''}>▼</button><button data-m="1,0" aria-label="A destra di 1 mm" ${blocc?'disabled':''}>▶</button></div>
+   <div style="font-size:14.5px">Dal muro a sinistra: <b>${fmt(p.x)} mm</b><br>Dal muro in alto: <b>${fmt(p.y)} mm</b><br>Dal muro a destra: <b>${fmt(G.Wm-p.x-f.w)} mm</b> · in basso: <b>${fmt(G.Hm-p.y-f.h)} mm</b><div class="muted">misure sul disegno</div></div></div>
+   <div class="row">${T.rot?`<button class="b s" id="rot" ${blocc?'disabled':''}>Ruota (R)</button>`:'<span class="muted">I banchi guardano la lavagna: non si ruotano.</span>'}<button class="b s" id="del" ${blocc?'disabled':''}>Togli dalla pianta</button></div></div>`;
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const [dx,dy]=b.dataset.m.split(',').map(Number);const m=b.dataset.m;muovi(S.sel,p.x+dx,p.y+dy);const nb=app.querySelector(`#ctrl [data-m="${m}"]`);if(nb)nb.focus();});
+  const r=el.querySelector('#rot');if(r)r.onclick=()=>ruota(S.sel);
+  el.querySelector('#del').onclick=()=>togli(S.sel);
+}
+function drawSag(){
+  const el=app.querySelector('#p-sag'),a=A(),u=U(),blocc=inutile();
+  el.innerHTML=`<div class="kick">1 · Ritaglia le sagome</div>
+   <div class="muted">${a.catalogo?`Il catalogo disegna i mobili in scala 1:${a.catalogo}. Trova la misura vera, poi riducila a 1:${u.scala}.`:`Scrivi in millimetri quanto diventa ogni mobile sul disegno in scala 1:${u.scala}.`}</div>
+   <div class="scroll"><table class="sg"><thead><tr><th>Mobile</th><th>${a.catalogo?`Sul catalogo (1:${a.catalogo})`:'Misura vera'}</th><th>Sagoma (mm)</th><th></th></tr></thead><tbody>
+   ${a.tipi.map(t=>{const sg=u.sag[t.id];return `<tr><td><span class="sw" style="background:${colore(t.id)};display:inline-grid;width:24px;height:24px;font-size:13px;vertical-align:middle">${t.s}</span> ${esc(t.n)}</td>
+    <td>${a.catalogo?`${fmt(t.w*10/a.catalogo)} × ${fmt(t.d*10/a.catalogo)} mm`:`${t.w} × ${t.d} cm`}</td>
+    <td><span style="white-space:nowrap"><input class="num" inputmode="decimal" id="sw-${t.id}" aria-label="${esc(t.n)}: larghezza della sagoma in mm" value="${sg?fmt(sg.w):''}" ${blocc?'disabled':''}> × <input class="num" inputmode="decimal" id="sd-${t.id}" aria-label="${esc(t.n)}: profondità della sagoma in mm" value="${sg?fmt(sg.d):''}" ${blocc?'disabled':''}></span></td>
+    <td><button class="b s" data-cut="${t.id}" ${blocc?'disabled':''}>${sg?'Rifai':'Ritaglia'}</button></td></tr>`}).join('')}</tbody></table></div>
+   <div class="muted">Prima la larghezza, poi la profondità (il lato corto).</div><div id="sagmsg" role="status"></div>`;
+  el.querySelectorAll('[data-cut]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.cut,w=numero(el.querySelector('#sw-'+id).value),d=numero(el.querySelector('#sd-'+id).value);
+    const msg=el.querySelector('#sagmsg');
+    if(!(w>0&&d>0&&w<=400&&d<=400)){msg.innerHTML='<div class="fb" style="--c:var(--bad)">Scrivi due numeri in millimetri, tra 0 e 400.</div>';return;}
+    u.sag[id]={w,d};
+    // i pezzi già in pianta cambiano misura: restano dentro i muri
+    u.pezzi.forEach(p=>{if(p.t===id){const L=limiti(p);p.x=Math.min(p.x,Math.floor(L.maxX));p.y=Math.min(p.y,Math.floor(L.maxY));}});
+    drawAll();
+    const t=tipoDi(a,id);app.querySelector('#sagmsg').innerHTML=`<div class="fb" style="--c:${colore(id)}">Sagoma ritagliata: ${esc(t.n.toLowerCase())} ${fmt(w)} × ${fmt(d)} mm. Il collaudo dirà se è in scala.</div>`;
+  });
+}
+function liberoPer(t){
+  const u=U(),a=A(),sg=u.sag[t],G=geom(),T=tipoDi(a,t),c=G.c;
+  const acc={};Object.entries(T.acc).forEach(([l,v])=>acc[l]=v/c);
+  const rects=[];u.pezzi.forEach(p=>{const R=rettDisegno(a,stDi(u),p);rects.push(R);const Tp=tipoDi(a,p.t),ac={};Object.entries(Tp.acc).forEach(([l,v])=>ac[l]=v/c);strisce(R.x,R.y,R.w,R.h,ac,p.r).forEach(z=>rects.push(z));});
+  const dentro=R=>R.x>=0&&R.y>=0&&R.x+R.w<=G.Wm&&R.y+R.h<=G.Hm;
+  for(let y=Math.floor(G.Hm-sg.d);y>=0;y-=1)for(let x=0;x<=G.Wm-sg.w;x+=1){const R={x,y,w:sg.w,h:sg.d};const Z=strisce(x,y,sg.w,sg.d,acc,0);
+    if(!dentro(R)||!Z.every(dentro))continue;if([R,...Z].some(q=>rects.some(o=>sovrapp(o,q))))continue;return {x,y};}
+  return {x:0,y:0};
+}
+function drawTray(){
+  const el=app.querySelector('#p-tray'),a=A(),u=U(),blocc=inutile();
+  el.innerHTML=`<div class="kick">2 · Metti i mobili in pianta</div><div class="tray">${a.tipi.map(t=>{const n=u.pezzi.filter(p=>p.t===t.id).length,sg=u.sag[t.id];
+    return `<div><span class="sw" style="background:${colore(t.id)}">${t.s}</span><span><b>${esc(t.n)}</b><br><span class="muted">${n} su ${t.count} in pianta${sg?'':' · prima ritaglia la sagoma'}</span></span><button class="b s" data-add="${t.id}" ${!sg||n>=t.count||blocc?'disabled':''} aria-label="Aggiungi ${esc(t.n)} in pianta">Aggiungi</button></div>`}).join('')}</div>
+   <div class="muted">Trascina i mobili sulla pianta, oppure usa le frecce. Il mobile nuovo compare in un posto libero in basso.</div>`;
+  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const t=b.dataset.add,T=tipoDi(a,t);const pos=liberoPer(t);u.pezzi.push({t,x:pos.x,y:pos.y,r:T.rot&&T.r0?T.r0:0});S.sel=u.pezzi.length-1;drawAll();focusSel();});
+}
+function drawQuote(){
+  const el=app.querySelector('#p-quote'),a=A(),u=U(),blocc=inutile();
+  const Q=quoteGeo(a,stDi(u));
+  el.innerHTML=`<div class="kick">3 · Scrivi le quote</div><div class="muted">La linea di quota è già tracciata sulla pianta. Scrivi la cifra: la misura vera in centimetri.</div>
+   ${Q.map(q=>`<div class="qrow"><label for="q-${q.q.id}"><b>${esc(q.q.n)}</b><br><span class="muted">${q.mm==null?'compare quando metti il mobile in pianta':`sul disegno: ${fmt(q.mm)} mm`}</span></label>
+    <span style="white-space:nowrap"><input class="num" inputmode="decimal" id="q-${q.q.id}" value="${u.quote[q.q.id]!=null?esc(u.quote[q.q.id]):''}" ${blocc||q.mm==null?'disabled':''} aria-label="${esc(q.q.n)}: cifra di quota in centimetri"> cm</span></div>`).join('')}`;
+  el.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{u.quote[inp.id.slice(2)]=inp.value.trim();salva();drawPlan();drawTest();markSel();});
+}
+function drawTest(){
+  const b=app.querySelector('#test');if(!b)return;const u=U(),a=A();
+  const left=CFG.collaudi-u.coll.length;
+  const last=u.coll.length?esito(S.a,u.coll.length-1):null;
+  const same=u.coll.length&&JSON.stringify(u.coll[u.coll.length-1].st)===chiave(u);
+  const note=app.querySelector('#testnote');
+  if(u.consegnata||(last&&last.ok&&same)||left<=0){b.textContent=S.a<AULE.length-1?'Consegna e apri la commessa successiva':'Consegna e guarda il risultato';b.disabled=false;b.onclick=consegna;note.textContent=last&&!last.ok?'Collaudi finiti: consegni il disegno così com’è.':'';return;}
+  b.onclick=runTest;
+  b.textContent=`Collaudo (${left} ${left===1?'rimasto':'rimasti'})`;
+  b.disabled=!!u.locked||!!same||!u.pezzi.length;
+  note.textContent=u.locked?'Prima scegli che cosa cambi e perché.':same?'Cambia qualcosa prima del prossimo collaudo.':!u.pezzi.length?'Metti almeno un mobile in pianta.':'';
+}
+function runTest(){
+  const u=U();if(u.locked||u.coll.length>=CFG.collaudi)return;
+  const st=JSON.parse(chiave(u));u.coll.push({st,rev:u.rev});u.rev=null;
+  const r=esito(S.a,u.coll.length-1);
+  u.locked=!r.ok&&u.coll.length<CFG.collaudi;S.sel=null;
+  drawAll();
+  const box=app.querySelector('#res');box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function consegna(){
+  const u=U();u.consegnata=true;u.locked=false;S.sel=null;
+  if(S.a<AULE.length-1){S.a++;S.fase=AULE[S.a].scale&&!S.aule[S.a].scala?'scala':'aula';}else S.fase='fine';
+  render();window.scrollTo(0,0);
+}
+
+/* ===== spiegazioni del collaudo ===== */
+function nomePezzo(a,st,i){const p=st.pezzi[i],T=tipoDi(a,p.t);const n=st.pezzi.slice(0,i+1).filter(q=>q.t===p.t).length;return T.count>1?`${T.s}${n}`:T.n.toLowerCase();}
+function spiega(a,st,r){
+  const s=st.scala,c=cmMm(s),out={};
+  if(r.note.scala){const N=r.note.scala;out.scala=N.ok?[`A 1:${s} il laboratorio è ${fmt(N.dimW)} × ${fmt(N.dimH)} mm: entra nel riquadro e lo usa bene.`]:[`A 1:${s} il laboratorio è solo ${fmt(N.dimW)} × ${fmt(N.dimH)} mm: usa poco del riquadro di 180 × 120 mm, le sagome sono di pochi millimetri e le quote non si leggono. C’è una scala più grande che entra ancora nel foglio.`];}
+  out.sagome=r.note.sagome.filter(x=>x.err).map(x=>{const T=tipoDi(a,x.t),sg=st.sag[x.t];
+    if(x.err==='manca')return `<b>${esc(T.n)}</b>: sagoma non ritagliata.`;
+    const letto=`${fmt(sg.w*c)} × ${fmt(sg.d*c)} cm`;
+    let why={scambio:`hai scambiato larghezza e profondità: la prima misura è la larghezza (${T.w} cm).`,
+      vera:`hai scritto la misura vera: in scala 1:${s} il disegno è ${s} volte più piccolo.`,
+      catalogo:`hai copiato la misura del catalogo, che è in scala 1:${a.catalogo}. Prima trova la misura vera (${fmt(T.w*10/a.catalogo)} mm × ${a.catalogo} = ${T.w*10} mm), poi dividila per ${s}.`,
+      cm:`hai diviso per ${s} ma il risultato era in centimetri: la casella vuole millimetri (1 cm = 10 mm).`,
+      x10:`il risultato è 10 volte troppo grande: controlla il passaggio da centimetri a millimetri.`,
+      calcolo:`rifai il conto: ${T.w} cm = ${T.w*10} mm, e ${T.w*10} : ${s} = ?`}[x.err];
+    return `<b>${esc(T.n)}</b>: hai ritagliato ${fmt(sg.w)} × ${fmt(sg.d)} mm. Il costruttore legge ${letto}, ma il mobile vero è ${T.w} × ${T.d} cm: ${why}`;});
+  const N=r.note.arredi;out.arredi=[];
+  N.mancano.forEach(m=>{const T=tipoDi(a,m.t);out.arredi.push(`Manca${m.n>1?'no':''} ${m.n} ${m.n>1?plur(T.n):T.n.toLowerCase()}: il brief ne chiede ${T.count}.`);});
+  const sbagliate=new Set(r.note.sagome.filter(x=>x.err).map(x=>x.t));
+  N.fuori.forEach(i=>out.arredi.push(`<b>${esc(nomePezzo(a,st,i))}</b> sporge dal muro nell’aula vera${sbagliate.has(st.pezzi[i].t)?': sul disegno entra, ma la sagoma è più piccola del mobile vero':''}.`));
+  if(N.sovr.length){const names=N.sovr.map(i=>nomePezzo(a,st,i));out.arredi.push(`${names.slice(0,6).join(', ')}${names.length>6?'…':''} si sovrappongono nell’aula vera${N.sovr.some(i=>sbagliate.has(st.pezzi[i].t))?': sul disegno sembrano staccati perché qualche sagoma è più piccola del vero':''}.`);}
+  out.passaggi=[];
+  if(!r.porteAperte)out.passaggi.push(`Dalla porta non si entra: davanti alla porta serve uno spazio libero largo almeno ${a.passaggio} cm.`);
+  const nr=r.zone.filter(z=>!z.raggiunta&&!z.fuori),no=r.zone.filter(z=>z.occupata),nf=r.zone.filter(z=>z.fuori);
+  if(nr.length&&r.porteAperte)out.passaggi.push(`${nr.length} ${nr.length>1?'spazi d’uso non si raggiungono':'spazio d’uso non si raggiunge'} dalla porta con un passaggio di ${a.passaggio} cm (${nr.slice(0,5).map(z=>nomePezzo(a,st,z.i)).join(', ')}${nr.length>5?'…':''}). In verde sulla pianta: dove passa una persona; in rosso: gli spazi chiusi. Quanti millimetri sono ${a.passaggio} cm in scala 1:${s}?`);
+  if(no.length)out.passaggi.push(`Lo spazio d’uso di ${[...new Set(no.map(z=>nomePezzo(a,st,z.i)))].slice(0,5).join(', ')} è coperto da un altro mobile.`);
+  if(nf.length)out.passaggi.push(`Lo spazio d’uso di ${[...new Set(nf.map(z=>nomePezzo(a,st,z.i)))].slice(0,5).join(', ')} finisce dentro il muro: gira il mobile verso la stanza.`);
+  out.distanze=[];
+  r.note.distanze.forEach(d=>{const D=d.D;const cand=st.pezzi.filter(p=>D.tipi.includes(p.t)).length,tot=D.tipi.reduce((x,t)=>x+tipoDi(a,t).count,0);
+    if(d.peggio){const mm=d.peggio.dist/c;out.distanze.push(`<b>${esc(nomePezzo(a,st,d.peggio.i))}</b> è a ${fmt(d.peggio.dist)} cm (${fmt(mm)} mm sul disegno): il brief chiede ${D.min!=null?`almeno ${D.min}`:`al massimo ${D.max}`} cm. ${d.fuori.length>1?`Come lui altri ${d.fuori.length-1}.`:''}`);}
+    if(cand<tot)out.distanze.push(`${tot-cand} ${tot-cand>1?'mobili':'mobile'} da controllare non ${tot-cand>1?'sono':'è'} in pianta.`);});
+  out.quote=r.note.quote.filter(q=>q.err).map(q=>{
+    const w={vuota:'manca la cifra.', 'manca-disegno':'manca il mobile da quotare.',
+     mm:`hai scritto ${fmt(q.v)}, cioè i millimetri del disegno. La cifra di quota riporta sempre la misura vera, in centimetri.`,
+     mmveri:`hai scritto ${fmt(q.v)}: sono millimetri veri. Nelle piante le quote si scrivono in centimetri.`,
+     metri:`hai scritto ${fmt(q.v)}: sono metri. Qui le quote si scrivono in centimetri.`,
+     calcolo:`hai scritto ${fmt(q.v)}, ma sul disegno la linea misura ${fmt(q.mm)} mm: in scala 1:${s} quanti centimetri veri sono?`}[q.err];
+    return `<b>${esc(q.n)}</b>: ${w}`;});
+  return out;
+}
+function drawRes(){
+  const box=app.querySelector('#res');const u=U(),a=A();
+  if(!u.coll.length){box.hidden=true;return;}
+  const k=u.coll.length-1,T=u.coll[k],r=esito(S.a,k),prev=k?esito(S.a,k-1):null,ex=spiega(a,T.st,r);
+  box.hidden=false;
+  let fb='';
+  if(T.rev&&prev){const cr=T.rev.crit,x=Math.round(prev.crit[cr]*100),y=Math.round(r.crit[cr]*100);
+    fb=`<div class="fb" style="--c:${y>x?'var(--ok)':'var(--bad)'}">Volevi migliorare <b>${CRIT[cr].n.toLowerCase()}</b> perché «${esc(T.rev.causa.toLowerCase())}». ${y>x?`Da ${x} a ${y}: ipotesi confermata.`:y===x?`È rimasto a ${x}: la causa era un’altra, o la modifica non la toccava?`:`È sceso da ${x} a ${y}: che cosa ha avuto l’effetto opposto?`}</div>`;}
+  box.innerHTML=`<div class="kick">Collaudo ${k+1} di ${CFG.collaudi}</div>
+   <div class="score"><div class="big" style="color:${r.ok?'var(--ok)':'var(--ink)'}">${r.punti}</div><div><b>punti su 100</b><div class="muted">${r.ok?'Approvato: il costruttore può arredare.':'Da rivedere: guarda i criteri non pieni.'}${prev?` · ${r.punti-prev.punti>=0?'+':''}${r.punti-prev.punti} rispetto a prima`:''}</div></div></div>
+   ${fb}
+   <div class="crit">${Object.keys(r.crit).map(c=>{const v=Math.round(r.crit[c]*100);const L=ex[c]||[];return `<div class="cr"><div class="h"><span>${CRIT[c].n}</span><span style="color:${v>=100?'var(--ok)':'var(--ink)'}">${v}/100</span></div><div class="meter"><i style="width:${v}%;background:${CRIT[c].c}"></i></div>${L.length?`<ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul>`:v>=100?'<div class="muted">Tutto a posto.</div>':''}</div>`}).join('')}</div>
+   <div id="lock"></div>`;
+  drawLock();
+}
+function drawLock(){
+  const L=app.querySelector('#lock');if(!L)return;const u=U();
+  if(!u.locked){L.innerHTML='';return;}
+  const r=esito(S.a,u.coll.length-1),d=u.revDraft||{};
+  const crs=Object.keys(r.crit).filter(c=>r.crit[c]<1);
+  L.innerHTML=`<div class="lock"><h4 style="font-size:20px">Prima di modificare: che cosa cambi e perché?</h4>
+   <div class="muted" style="color:var(--ink)">Scegli il criterio da migliorare e la causa che pensi lo stia abbassando. Poi il disegno si sblocca.</div>
+   <div class="opts" role="group" aria-label="Criterio">${crs.map(c=>`<button class="opt" data-rc="${c}" aria-pressed="${d.crit===c}">${CRIT[c].n}</button>`).join('')}</div>
+   ${d.crit?`<div class="opts" role="group" aria-label="Causa">${CAUSE[d.crit].map((x,i)=>`<button class="opt" data-ca="${i}" aria-pressed="${d.causa===i}">${esc(x)}</button>`).join('')}</div>`:''}
+   <div class="row"><button class="b p" id="unlock" ${d.crit&&d.causa!=null?'':'disabled'}>Sblocca il disegno</button></div></div>`;
+  L.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{u.revDraft={crit:b.dataset.rc};drawLock();L.querySelector(`[data-rc="${b.dataset.rc}"]`).focus();});
+  L.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{u.revDraft.causa=+b.dataset.ca;drawLock();L.querySelector('#unlock').focus();});
+  L.querySelector('#unlock').onclick=()=>{const dd=u.revDraft;u.rev={crit:dd.crit,causa:CAUSE[dd.crit][dd.causa]};u.revDraft=null;u.locked=false;
+    if(dd.crit==='scala'&&A().scale){u.scala=null;u.sag={};u.pezzi=[];u.quote={};S.fase='scala';render();window.scrollTo(0,0);return;}
+    drawAll();app.querySelector('#sheet').scrollIntoView({behavior:'smooth',block:'start'});};
+}
+function drawHist(){
+  const h=app.querySelector('#hist');const u=U();
+  if(!u.coll.length){h.innerHTML='';return;}
+  h.innerHTML=`<div class="kick" style="margin:8px 0 4px">I tuoi collaudi</div><div class="scroll"><table class="hist"><thead><tr><th>#</th><th>Punti</th><th>Che cosa volevi migliorare e perché</th></tr></thead><tbody>
+   ${u.coll.map((c,i)=>`<tr><td>${i+1}</td><td><b>${esito(S.a,i).punti}</b></td><td>${i===0?'primo progetto':c.rev?`${CRIT[c.rev.crit].n}: ${esc(c.rev.causa.toLowerCase())}`:'—'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function drawGuida(){
+  const el=app.querySelector('#guida');const u=U(),a=A();
+  let t='';
+  if(S.a===0&&!u.coll.length){
+    const t0=a.tipi[0];
+    if(!u.sag[t0.id])t=`<b>Primo passo: la sagoma del banco.</b> In scala 1:${u.scala} il disegno è ${u.scala} volte più piccolo del vero. Il banco doppio è largo ${t0.w} cm = ${t0.w*10} mm; ${t0.w*10} : ${u.scala} = ${fmt(t0.w*10/u.scala)} mm. Fai lo stesso con la profondità, poi premi «Ritaglia».`;
+    else if(!u.pezzi.length)t=`<b>Ora la pianta.</b> Premi «Aggiungi» accanto al banco: compare in pianta. Trascinalo, oppure toccalo e usa le frecce. Un quadretto è 5 mm, cioè ${5*u.scala/10} cm veri.`;
+    else if(u.pezzi.length<4)t=`<b>Il brief in millimetri.</b> Prima di mettere tutti i banchi, trasforma il brief: quanti mm sono ${a.passaggio} cm di passaggio e 200 cm dalla lavagna, in scala 1:${u.scala}? Il tratteggio dietro ogni banco è lo spazio delle sedie: chi entra dalla porta deve poterci arrivare.`;
+    else if(Object.keys(u.quote).length===0&&u.pezzi.length>=a.tipi.reduce((s,x)=>s+x.count,0))t=`<b>Le quote.</b> La linea di quota è tracciata: scrivi la misura vera in cm, non quella del disegno. Poi «Collaudo».`;
+  }
+  if(S.a===1&&!u.coll.length&&!Object.keys(u.sag).length)t=`<b>Due scale in un colpo.</b> Il catalogo è in 1:5, la pianta in 1:20. Prima trova la misura vera, poi riducila: controlla il risultato intermedio.`;
+  el.innerHTML=t?`<div class="hint" role="note">${t}</div>`:'';
+}
+
+/* ===== fine ===== */
+function momenti(){
+  const neg=[],pos=[];
+  S.aule.forEach((u,i)=>{const a=AULE[i];if(!u.coll.length)return;const r=esito(i,0),st=u.coll[0].st,ex=spiega(a,st,r);
+    if(a.scale&&u.provate.length){const f=u.provate[0];if(!entraNelFoglio(a,f))neg.push({p:3,c:'var(--bad)',t:`<b>${esc(a.nome)} · la scala:</b> hai provato prima 1:${f}, ma il laboratorio diventava ${fmt(a.W*10/f)} × ${fmt(a.H*10/f)} mm e usciva dal foglio.`});
+      else if(f!==scalaMigliore(a))neg.push({p:3,c:'var(--bad)',t:`<b>${esc(a.nome)} · la scala:</b> 1:${f} entra nel foglio, ma il disegno è così piccolo che sagome e quote non si leggono.`});
+      else pos.push({c:'var(--ok)',t:`<b>${esc(a.nome)} · la scala:</b> 1:${f} al primo colpo: ${fmt(a.W*10/f)} × ${fmt(a.H*10/f)} mm, la più grande che entra nel riquadro.`});}
+    if(r.ok)pos.push({c:'var(--ok)',t:`<b>${esc(a.nome)}:</b> approvata al primo collaudo. Hai trasformato il brief in millimetri prima di disegnare.`});
+    ['sagome','passaggi','distanze','quote','arredi'].forEach((k,j)=>{if(r.crit[k]<1&&ex[k]&&ex[k].length)neg.push({p:[3,3,2,2,1][j],c:'var(--bad)',t:`<b>${esc(a.nome)}, primo collaudo · ${CRIT[k].n.toLowerCase()}:</b> ${ex[k][0]}`});});
+    u.coll.forEach((c,k)=>{if(k&&c.rev){const x=esito(i,k-1).crit[c.rev.crit],y=esito(i,k).crit[c.rev.crit];if(y<=x)neg.push({p:1,c:'var(--bad)',t:`<b>${esc(a.nome)}, revisione ${k}:</b> volevi migliorare ${CRIT[c.rev.crit].n.toLowerCase()} perché «${esc(c.rev.causa.toLowerCase())}», ma non è migliorato: la causa era un’altra.`});}});
+  });
+  neg.sort((x,y)=>y.p-x.p);
+  const tutte=[];const usate=new Set();
+  for(const n of neg){const key=n.t.split(':')[0];if(usate.has(key))continue;usate.add(key);tutte.push(n);if(tutte.length===2)break;}
+  for(const p of pos){if(tutte.length===2)break;tutte.push(p);}
+  return tutte;
+}
+function grafico(){
+  const W=520,H=200,l=34,r=10,t=14,b=34;const n=AULE.length;
+  const X=(i,k)=>l+(i+.5)*(W-l-r)/n+(k-1)*30,Y=v=>t+(100-v)/100*(H-t-b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Punti dei collaudi per commessa" style="width:100%;height:auto">`;
+  [0,50,100].forEach(v=>s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--soft)">${v}</text>`);
+  S.aule.forEach((u,i)=>{u.coll.forEach((c,k)=>{const e=esito(i,k);s+=`<rect x="${X(i,k)-12}" y="${Y(e.punti)}" width="24" height="${Y(0)-Y(e.punti)}" rx="4" fill="${e.ok?'var(--ok)':'var(--blue)'}" opacity="${.55+.15*k}"/><text x="${X(i,k)}" y="${Y(e.punti)-4}" font-size="11" text-anchor="middle" fill="var(--ink)" font-weight="800">${e.punti}</text>`;});
+    s+=`<text x="${X(i,1)}" y="${H-12}" font-size="12.5" text-anchor="middle" fill="var(--ink)" font-weight="800">${esc(AULE[i].nome.replace(/^L’|^Il /,''))}</text>`;});
+  return s+'</svg>';
+}
+function renderFine(){
+  const es=S.aule.map((u,i)=>({coll:u.coll.map((c,k)=>esito(i,k))}));
+  const st=stelle(es);
+  const ob=[[st.s1,'Sagome in scala: in tutte le piante ogni mobile ha la misura giusta sul disegno, e il laboratorio ha una scala adatta al foglio.'],
+    [st.s2,'Brief rispettato: in tutte e tre le piante i mobili ci sono, i passaggi arrivano a ogni spazio d’uso e le distanze tornano.'],
+    [st.s3,`Disegno da consegnare: tutte le quote giuste e ${st.primo} ${st.primo===1?'commessa approvata':'commesse approvate'} al primo collaudo (ne servivano ${CFG.primoColpo}).`]];
+  const dec=momenti();
+  app.innerHTML=`<div class="panel"><div class="kick">Fine delle commesse</div><h2 style="font-size:34px">Il tuo studio di progettazione</h2>
+   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">I collaudi di ogni commessa</div>${grafico()}
+     <div class="muted">Una colonna per collaudo: in verde quelli approvati.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.map(d=>`<div class="dec" style="--c:${d.c}">${d.t}</div>`).join('')||'<div class="muted">Nessun collaudo registrato.</div>'}
+     <div><b>Per riflettere.</b> Se dovessi disegnare la tua camera su un foglio A4, quale scala sceglieresti e perché? In quale passaggio dei conti sbagli più spesso: da centimetri a millimetri o nella divisione per la scala?</div>
+     <div class="muted">Passaggi e distanze sono richieste del brief del gioco, non le norme di sicurezza delle scuole. La matematica delle scale invece è esatta.</div>
+     <div class="row"><button class="b p" id="again">Ricomincia le commesse</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole del disegno</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='aula';started=true;render();window.scrollTo(0,0);};
+  app.querySelector('#again').focus({preventScroll:true});
+}
+
+/* ===================== fogli da stampare ===================== */
+function quadretti(w,h,extra=''){let g='';for(let x=0;x<=w+.01;x+=5)g+=`<line x1="${x}" y1="0" x2="${x}" y2="${h}"/>`;for(let y=0;y<=h+.01;y+=5)g+=`<line x1="0" y1="${y}" x2="${w}" y2="${y}"/>`;
+  return `<svg width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}" style="display:block"><g stroke="#b9cfe6" stroke-width=".2">${g}</g>${extra}</svg>`;}
+function piantaVuota(a,s){
+  const c=s/10,Wm=a.W/c,Hm=a.H/c,m=Math.min(15,Math.floor((192-Wm)/2)),w=Wm+2*m,h=Hm+2*m;
+  const seg=(W,f,t)=>{f/=c;t/=c;return W==='top'?[f,0,t,0]:W==='bottom'?[f,Hm,t,Hm]:W==='left'?[0,f,0,t]:[Wm,f,Wm,t];};
+  let x=`<g transform="translate(${m} ${m})"><rect x="0" y="0" width="${Wm}" height="${Hm}" fill="none" stroke="#1b2433" stroke-width="1.2"/>`;
+  (a.finestre||[]).forEach(F=>{const [a1,b1,a2,b2]=seg(F.wall,F.from,F.to);x+=`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#fff" stroke-width="1.4"/><line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#1d3a6e" stroke-width="1.4" stroke-dasharray=".5 .8"/>`;});
+  {const [a1,b1,a2,b2]=seg(a.porta.wall,a.porta.from,a.porta.to);x+=`<line x1="${a1}" y1="${b1}" x2="${a2}" y2="${b2}" stroke="#fff" stroke-width="1.8"/><text x="${(a1+a2)/2}" y="${(b1+b2)/2}" font-size="3" text-anchor="middle" fill="#c0322a" font-weight="700">porta</text>`;}
+  if(a.lavagna){const [a1,b1,a2,b2]=seg(a.lavagna.wall,a.lavagna.from,a.lavagna.to);x+=`<line x1="${a1}" y1="${b1+1.2}" x2="${a2}" y2="${b2+1.2}" stroke="#1a7f4f" stroke-width="1.5"/><text x="${(a1+a2)/2}" y="${b1+5}" font-size="3" text-anchor="middle" fill="#1a7f4f">lavagna</text>`;}
+  x+=`</g><text x="${w-2}" y="${h-3}" font-size="3.4" text-anchor="end" font-weight="800" fill="#1d3a6e">${esc(a.nome)} · SCALA 1:${s} · quote in cm</text>`;
+  return quadretti(w,h,x);
+}
+function sagomeSvg(t,s,n){
+  const c=s/10,w=t.w/c,d=t.d/c;let out='';
+  const acc=t.acc||{},dn=(acc.down||0)/c,up=(acc.up||0)/c;
+  for(let i=0;i<n;i++)out+=`<svg width="${w}mm" height="${d+dn+up}mm" viewBox="0 0 ${w} ${d+dn+up}" style="display:block">${up?`<rect x="0" y="0" width="${w}" height="${up}" fill="none" stroke="#888" stroke-width=".2" stroke-dasharray="1 .7"/>`:''}<rect x=".15" y="${up+.15}" width="${w-.3}" height="${d-.3}" fill="${colore(t.id)}" fill-opacity=".25" stroke="#1b2433" stroke-width=".3"/><text x="${w/2}" y="${up+d/2+1.1}" font-size="3" text-anchor="middle" fill="#1b2433" font-weight="800">${t.s}</text>${dn?`<rect x="0" y="${up+d}" width="${w}" height="${dn}" fill="none" stroke="#888" stroke-width=".2" stroke-dasharray="1 .7"/>`:''}</svg>`;
+  return out;
+}
+function buildPrint(){
+  const [A1,A2,A3]=AULE;const best=scalaMigliore(A3);
+  const scheda=a=>`<div class="pp"><h3>${esc(a.nome)} · ${a.scala?`pianta in scala 1:${a.scala}`:'scala da scegliere'}</h3><p>${esc(a.storia)}</p>
+   <table><tr><th>Mobile</th><th>${a.catalogo?`Sul catalogo (scala 1:${a.catalogo})`:'Misura vera'}</th><th>Quanti</th><th>Spazio d’uso (tratteggio)</th><th>Sagoma sul disegno (mm)</th></tr>
+   ${a.tipi.map(t=>`<tr><td>${esc(t.n)}</td><td>${a.catalogo?`${fmt(t.w*10/a.catalogo)} × ${fmt(t.d*10/a.catalogo)} mm`:`${t.w} × ${t.d} cm`}</td><td>${t.count}</td><td>${Object.entries(t.acc).map(([l,v])=>`${v} cm ${l==='down'?'davanti':'dietro'}`).join(' e ')||'—'}${t.accN?` (${esc(t.accN)})`:''}</td><td>______ × ______</td></tr>`).join('')}</table>
+   <p><b>Brief.</b> Passaggi di almeno ${a.passaggio} cm dalla porta a ogni spazio d’uso. ${a.distanze.map(d=>esc(d.n)+'.').join(' ')} Quote da scrivere: ${a.quote.map(q=>esc(q.n.toLowerCase())).join('; ')}.</p>
+   <p>In millimetri sul disegno: passaggio ______ mm · distanza ______ mm.</p></div>`;
+  const conv=[20,50,100,200].map(s=>`<tr><td>1:${s}</td><td>1 mm = ${s/10} cm</td><td>1 quadretto (5 mm) = ${s/2} cm</td><td>1 m = ${fmt(1000/s)} mm</td></tr>`).join('');
+  const crit=`<table><tr><th>Criterio</th><th>Come si controlla</th><th>Punti</th></tr>
+   <tr><td>Scala adatta al foglio (solo laboratorio)</td><td>La pianta entra nel riquadro 180 × 120 mm ed è la più grande possibile.</td><td>0 o 1</td></tr>
+   <tr><td>Sagome in scala</td><td>Misura ogni sagoma col righello: mm × scala = misura vera? (es. 28 mm × 50 = 1400 mm = 140 cm)</td><td>frazione dei tipi giusti</td></tr>
+   <tr><td>Mobili al loro posto</td><td>Ci sono tutti, dentro i muri, senza sovrapporsi.</td><td>frazione dei mobili</td></tr>
+   <tr><td>Passaggi</td><td>Ritaglia una striscia larga quanto il passaggio nella scala della pianta: deve scorrere dalla porta fino a ogni tratteggio senza toccare mobili.</td><td>frazione degli spazi d’uso</td></tr>
+   <tr><td>Distanze del brief</td><td>Misura dal muro al mobile e moltiplica per la scala.</td><td>frazione dei mobili</td></tr>
+   <tr><td>Quote</td><td>Cifra = misura vera in cm, sopra la linea, con frecce e linee di riferimento.</td><td>frazione delle quote</td></tr></table>
+   <p>Punteggio = media dei criteri × 100. Approvato solo con tutti i criteri pieni.</p>`;
+  const sol=AULE.map(a=>{const s=a.scala||best;return `<tr><td>${esc(a.nome)}</td><td>1:${s}</td><td>${a.tipi.map(t=>`${esc(t.n)} ${fmt(t.w*10/s)} × ${fmt(t.d*10/s)}`).join('; ')}</td><td>${a.passaggio} cm = ${fmt(a.passaggio*10/s)} mm; ${a.distanze.map(d=>`${d.min??d.max} cm = ${fmt((d.min??d.max)*10/s)} mm`).join('')}</td></tr>`}).join('');
+  document.getElementById('printpages').innerHTML=`
+   <h2 class="print-only pbreak">L’aula in scala · le tre commesse</h2>
+   ${AULE.map(scheda).join('')}
+   <div class="pp pbreak"><h3>Pianta della 1ª B · scala 1:50</h3><p>Stampare al 100 %. Ogni quadretto è 5 mm.</p>${piantaVuota(A1,50)}</div>
+   <div class="pp pbreak"><h3>Sagome della 1ª B · scala 1:50, da ritagliare</h3><p>Prima di ritagliarle misuratele: sono giuste? Il tratteggio è lo spazio d’uso: non ritagliatelo, disegnatelo a matita sulla pianta.</p>
+    <div class="cut">${sagomeSvg(A1.tipi[0],50,11)}${sagomeSvg(A1.tipi[1],50,1)}${sagomeSvg(A1.tipi[2],50,1)}</div>
+    <h3 style="margin-top:8mm">Striscia del passaggio</h3><p>Larga quanto il passaggio del brief nella scala della pianta: calcolatela e disegnatela voi qui sotto.</p>${quadretti(180,20)}</div>
+   <div class="pp pbreak"><h3>Angolo lettura · pianta in scala 1:20</h3>${piantaVuota(A2,20)}</div>
+   <div class="pp pbreak"><h3>Catalogo del fornitore · scala 1:5</h3><p>Misurate i disegni col righello: quanto sono grandi i mobili veri? Poi riduceteli a 1:20.</p>
+    <div class="cut">${A2.tipi.map(t=>`<div><svg width="${t.w*2}mm" height="${t.d*2}mm" viewBox="0 0 ${t.w*2} ${t.d*2}" style="display:block"><rect x=".2" y=".2" width="${t.w*2-.4}" height="${t.d*2-.4}" fill="${colore(t.id)}" fill-opacity=".15" stroke="#1b2433" stroke-width=".4"/></svg><div><b>${esc(t.n)}</b> · pianta, scala 1:5</div></div>`).join('')}</div></div>
+   <div class="pp pbreak"><h3>Laboratorio · riquadro del foglio 180 × 120 mm</h3><p>Scegliete la scala, disegnate il laboratorio (12 m × 8 m) dentro il riquadro, poi ritagliate le sagome sul foglio quadrettato.</p>
+    ${quadretti(180,120,`<rect x=".3" y=".3" width="179.4" height="119.4" fill="none" stroke="#1d3a6e" stroke-width=".6"/>`)}
+    <table style="margin-top:4mm"><tr><td>Scala scelta: 1 : ______</td><td>Il laboratorio sul disegno: ______ × ______ mm</td><td>Perché questa scala: ______________________</td></tr></table></div>
+   <div class="pp pbreak"><h3>Foglio quadrettato per le sagome</h3>${quadretti(180,240)}</div>
+   <div class="pp pbreak"><h3>Tabella di arbitraggio · per la squadra che collauda</h3>${crit}
+    <h3 style="margin-top:6mm">Conversioni</h3><table><tr><th>Scala</th><th>1 mm del disegno</th><th>Un quadretto</th><th>1 m vero</th></tr>${conv}</table>
+    <h3 style="margin-top:6mm">Scheda revisione</h3><table><tr><th>Commessa</th><th>Collaudo</th><th>Punti</th><th>Che cosa miglioriamo e perché (prima di modificare)</th><th>Che cosa cambiamo</th><th>Ipotesi confermata?</th></tr>
+    ${AULE.map(a=>[1,2,3].map(k=>`<tr><td>${k===1?esc(a.nome):''}</td><td>${k}</td><td></td><td style="height:12mm"></td><td></td><td>☐ sì ☐ no</td></tr>`).join('')).join('')}</table></div>
+   <div class="pp pbreak"><h3>Soluzioni per il docente</h3><table><tr><th>Commessa</th><th>Scala</th><th>Sagome (mm)</th><th>Brief in mm</th></tr>${sol}</table>
+    <p>Laboratorio: 1:20 e 1:50 non entrano (600 × 400 e 240 × 160 mm); 1:100 dà 120 × 80 mm; 1:200 entra ma è piccola (60 × 40 mm). Una disposizione che passa il collaudo nella 1ª B: tre colonne di banchi doppi accostate (420 cm) e un corridoio di almeno 90 cm verso la porta, file ogni 140 cm (50 di banco e 90 di passaggio), prima fila a 200 cm dalla lavagna.</p></div>`;
+}
+const GLOSS=[
+ ['Scala di rappresentazione','Il rapporto tra una misura sul disegno e la stessa misura vera. 1:50 vuol dire che 1 mm del disegno vale 50 mm veri.'],
+ ['Scala di riduzione','Il disegno è più piccolo del vero: 1:20, 1:50, 1:100. Si usa per stanze, edifici, città.'],
+ ['Scala naturale e di ingrandimento','1:1 è grande come il vero. 2:1 o 5:1 ingrandiscono oggetti piccoli, come una vite o un ingranaggio.'],
+ ['Come si converte','Dal vero al disegno: porta la misura in mm e dividi per la scala (140 cm = 1400 mm; 1400 : 50 = 28 mm). Dal disegno al vero: moltiplica (28 mm × 50 = 1400 mm = 140 cm).'],
+ ['Scegliere la scala','Si calcola quanto diventa l’oggetto in ogni scala e si sceglie la più grande che entra nel foglio, lasciando spazio per le quote.'],
+ ['Scala grafica','Un righello disegnato sul foglio con le misure vere (0, 1 m, 2 m). Resta giusta anche se il disegno viene fotocopiato ingrandito.'],
+ ['Quota','L’insieme di segni che dice quanto è lunga una parte del disegno: linee di riferimento, linea di quota, frecce e cifra.'],
+ ['Linea di quota','Linea sottile parallela alla misura, con una freccia a ogni estremità. Non tocca il disegno: sta un po’ staccata.'],
+ ['Linee di riferimento','Linee sottili che partono dagli spigoli misurati e arrivano poco oltre la linea di quota.'],
+ ['Cifra di quota','Il numero sopra la linea di quota. È sempre la misura vera, qualunque sia la scala. Nelle piante degli edifici di solito è in centimetri.'],
+ ['Pianta','Il disegno visto dall’alto di una stanza o di un edificio, come se si togliesse il soffitto.'],
+ ['Cartiglio','Il riquadro in basso a destra del foglio con titolo, scala, nome, data.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','fogli','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+document.getElementById('tema').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';try{localStorage.setItem(SAVE+'-tema',r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem(SAVE+'-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__AULA={S:()=>S,setS:x=>{S=x;started=true;render();},render,start:()=>{S=nuovo();S.fase='aula';started=true;render();},
+ sagoma:(id,w,d)=>{U().sag[id]={w,d};drawAll();},metti:(t,x,y,r)=>{U().pezzi.push({t,x,y,r:r||0});drawAll();},quota:(id,v)=>{U().quote[id]=String(v);drawAll();},
+ collaudo:runTest,consegna,scala:(s)=>{U().provate.push(s);render();},confermaScala:()=>{const u=U();u.scala=u.provate[u.provate.length-1];S.fase='aula';render();},
+ sblocca:(crit,causa)=>{const u=U();u.revDraft={crit,causa};drawLock();app.querySelector('#unlock').click();},quoteGeo:()=>quoteGeo(A(),stDi(U())),esito:()=>esito(S.a,U().coll.length-1)};
+}
+</script>
+</body>
+</html>

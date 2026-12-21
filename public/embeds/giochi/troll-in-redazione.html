@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Il troll in redazione (MC-COM-3-06) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il troll in redazione</title>
+<meta name="claude:search" content="Gioco didattico su media digitali, pubblicità e pensiero critico per la classe terza della scuola media (MC-COM-3-06). Sei il caporedattore di un giornale scolastico online: con pochi minuti di controlli decidi che cosa pubblicare, mentre un redattore segreto, il troll, infila titoli acchiappaclic, foto fuori contesto, dati distorti, pubblicità nascosta e account falsi. Alla fine lo smascheri con le prove. Versione da soli e carte da stampare per un gioco a ruolo segreto in classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f0e6,#16161d);--ink:light-dark(#1d2230,#ece8df);--soft:light-dark(#5d6170,#a9a7b4);
+--band:light-dark(#23324a,#1c2436);--bandink:#fff;--card:light-dark(#fffdf8,#20212b);--line:light-dark(#e0d8c8,#383a48);
+--acc:light-dark(#c63d2b,#ff8a70);--accink:light-dark(#fff,#2a0d07);--evid:#f4c430;--ok:light-dark(#1f7a4f,#6fd49e);--bad:light-dark(#b8321f,#ff8a70);
+--paper:light-dark(#efe7d6,#2a2b36);--troll:light-dark(#5b8c3a,#86c25c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.1;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 26px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--evid)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:14px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible+span,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.4;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.week div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.week div.done{background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink)}
+.week div.cur{background:var(--acc);color:var(--accink)}
+.inbox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.inbox div{border:2px solid var(--line);border-radius:10px;padding:4px 6px;font-size:12px;font-weight:800;color:var(--soft);display:flex;gap:4px;align-items:center;justify-content:center;text-align:center}
+.inbox div.cur{border-color:var(--acc);color:var(--ink)}
+.inbox div.pub{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ink)}
+.inbox div.sca{background:var(--line);color:var(--soft);text-decoration:line-through}
+.news{border:2px solid var(--line);border-radius:16px;background:var(--paper);padding:14px;display:grid;gap:8px;position:relative}
+.news .tp{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;font-weight:800}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:var(--band);color:#fff;text-transform:uppercase;letter-spacing:.04em}
+.news h2{font-size:clamp(22px,3.2vw,28px)}
+.news .meta{font-size:14px;color:var(--soft);font-style:italic}
+.news .fig{display:block;background:#fff;width:100%;max-width:360px;height:auto;border-radius:10px;border:2px solid var(--ink)}
+.eng{display:inline-flex;gap:2px;align-items:center;font-size:13px;font-weight:800;color:var(--soft)}
+.eng i{display:inline-block;width:12px;height:16px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:var(--line)}
+.eng i.on{background:linear-gradient(#f4c430,#e05a2b)}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:14px;flex:none;font-family:"Baloo 2",sans-serif}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tool{font:inherit;cursor:pointer;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:8px 10px;display:grid;gap:2px;min-height:44px}
+.tool b{font-size:15px}.tool small{color:var(--soft);font-size:12px;line-height:1.3}
+.tool:hover:not(:disabled){border-color:var(--acc)}
+.tool:disabled{cursor:default;opacity:.5}
+.tool.used{opacity:1;border-style:dashed}
+.clock{display:inline-flex;gap:3px;vertical-align:-2px}
+.clock i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--evid);border:2px solid light-dark(#a37b00,#ffe08a)}
+.clock i.v{background:transparent;border-style:dashed;border-color:var(--soft)}
+.res{border-left:5px solid var(--c,var(--soft));padding:8px 12px;background:color-mix(in srgb,var(--c,var(--soft)) 10%,var(--card));border-radius:0 12px 12px 0;font-size:15px}
+.res b{display:block}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.hint{border-left:5px solid var(--evid);padding:8px 12px;background:color-mix(in srgb,var(--evid) 14%,var(--card));border-radius:0 12px 12px 0}
+.fb{border-radius:14px;padding:10px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--card));display:grid;gap:4px}
+.side{display:grid;gap:14px}
+.red{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;border-top:1px dashed var(--line)}
+.red:first-of-type{border-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.chip{font-size:12px;font-weight:800;border-radius:8px;padding:1px 8px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.bars{display:grid;gap:4px}
+.bars div{display:grid;grid-template-columns:130px minmax(0,1fr) 22px;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.bars span.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:block}
+.bars span.bar i{display:block;height:100%;background:var(--acc)}
+.bars div.weak{color:var(--acc)}
+details.rules summary{cursor:pointer;font-weight:800}
+details.rules ul{margin:6px 0 0;padding-left:20px;font-size:14px;display:grid;gap:4px}
+.stars{color:var(--evid);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.decis{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--evid);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.pick{display:grid;gap:8px}
+.pick label{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer;background:var(--card)}
+.pick label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.pick input{width:20px;height:20px;accent-color:var(--acc)}
+.prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+#live{position:absolute;left:-9999px}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pc{border:2px solid #23324a;border-radius:12px;padding:8px 10px;display:grid;gap:4px;break-inside:avoid;background:#fffdf8;color:#1d2230;font-size:12px;line-height:1.35;align-content:start}
+.pc h3{font-size:15px}
+.pc .cod{display:flex;justify-content:space-between;font-weight:800;font-size:11px;color:#5d6170;text-transform:uppercase}
+.pc .fig{width:100%;height:auto;border:1.5px solid #1d2230;border-radius:6px}
+.pc.ruolo{border-width:3px;min-height:220px;font-size:13px}
+.pc.ruolo h3{font-size:22px}
+table.arb{border-collapse:collapse;width:100%;font-size:11px;line-height:1.3}
+table.arb th,table.arb td{border:1px solid #c9bfa9;padding:3px 5px;vertical-align:top;text-align:left}
+table.arb th{background:#23324a;color:#fff}
+table.arb tr{break-inside:avoid}
+.plancia{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.plancia div{border:2px dashed #23324a;border-radius:10px;height:120px;padding:6px;font-weight:800;font-size:12px;color:#5d6170}
+.track{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:2px}
+.track div{border:2px solid #1d2230;border-radius:5px;height:30px;display:grid;place-items:center;font-weight:800;font-size:12px;background:#fff;color:#1d2230}
+.track div.s{background:#fff1c2}
+.tok{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
+.tok div{aspect-ratio:1;border-radius:50%;border:2px dashed #a37b00;background:#ffe39a;display:grid;place-items:center;font-weight:800;font-size:11px;color:#5d4500}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#1d2230;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#e0d8c8;background:#fff;color:#1d2230}
+ .prose h2{font-size:24px}.prose h3{font-size:17px;margin:10px 0 4px}
+ .gloss{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.gloss .panel{padding:8px;gap:4px;font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Il troll <span>in redazione</span></h1>
+    <div class="sub">MC-COM-3-06 · Media digitali, pubblicità e pensiero critico · chi lo dice? chi ci guadagna?</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#parole" id="t-parole">Le parole dei media</a>
+  </nav>
+</header>
+<main>
+<div id="live" aria-live="polite"></div>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose" id="regoleClasse"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte da stampare</h2><p>Carte ruolo, carte contenuto con il codice, carte prova, la plancia della prima pagina, i gettoni tempo e la tabella di arbitraggio per il docente. Stampate un set di carte per ogni gruppo; la tabella resta al docente.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole dei media</h2><p>Le idee della scheda: economia dell’attenzione, algoritmi, pubblicità e le tre parole per dire «falso».</p></div>
+  <h2 class="print-only pbreak">Le parole dei media</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Il troll in redazione · dati e regole del gioco (MC-COM-3-06).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto anche da bilanciamento.js:
+   numeri, contenuti e tecniche si cambiano qui. In fondo (REGOLE) le funzioni pure della partita:
+   preparare un’edizione, il troll che si adatta, i controlli, le decisioni, l’accusa e le stelle.
+   Persone, testate, marchi e account sono tutti inventati. */
+const CFG = {
+  edizioni: 5,          // edizioni della settimana (lunedì-venerdì)
+  perEdizione: 4,       // contenuti che arrivano in ogni edizione
+  minuti: 6,            // minuti per i controlli in ogni edizione (non si accumulano)
+  erroriOnesti: 2,      // contenuti sbagliati in buona fede, tutti dello stesso redattore frettoloso
+  fiduciaIniziale: 10,
+  fiducia: { veraPubblicata: 1, corretto: 1, truccoScartato: 1, falsoPubblicato: -3, veraScartata: 0 },
+  lettoriCorretto: 2,   // lettori che porta un contenuto ingannevole dopo la correzione
+  stelle: { veraPerseMax: 1, proveMin: 2 }
+};
+
+// I cinque controlli: le domande del fact-checking. Costano minuti.
+const CONTROLLI = {
+  fonte:    { n: 'Chi lo dice?',      c: 1, d: 'Controlla l’autore, l’account e la fonte citata.', ok: 'Niente di strano: l’autore esiste, firma con il suo nome e la fonte citata conferma.' },
+  leggi:    { n: 'Leggi tutto',       c: 1, d: 'Leggi il testo intero, non solo il titolo.',        ok: 'Niente di strano: il testo intero dice la stessa cosa del titolo.' },
+  guadagno: { n: 'Chi ci guadagna?',  c: 1, d: 'Cerca chi paga, chi vende, chi raccoglie dati.',     ok: 'Niente di strano: nessuno paga per questo contenuto e nessuno chiede dati ai lettori.' },
+  origine:  { n: 'Da dove viene?',    c: 2, d: 'Cerca l’originale: ricerca inversa della foto, data, prima pubblicazione.', ok: 'Niente di strano: il contenuto è recente e nasce qui, non ci sono copie più vecchie altrove.' },
+  dato:     { n: 'Controlla il dato', c: 2, d: 'Risali al dato originale: da quanto a quanto, su quante persone.', ok: 'Niente di strano: i numeri presenti tornano con la fonte originale.' }
+};
+const ORDINE_CONTROLLI = ['fonte', 'leggi', 'guadagno', 'origine', 'dato'];
+
+// Le tecniche. apposta = non può succedere per sbaglio (disinformazione o malinformazione): è una prova contro il troll.
+const TEC = {
+  clic:      { n: 'Titolo acchiappaclic',   k: 'leggi',    apposta: true,  fix: 'Riscrivi il titolo come dice l’articolo',
+               d: 'Il titolo promette qualcosa che il testo non dice, per far cliccare. Lo smaschera chi legge tutto prima di condividere.' },
+  foto:      { n: 'Foto fuori contesto',    k: 'origine',  apposta: true,  fix: 'Togli la foto presa da un altro fatto',
+               d: 'Una foto vera, ma di un altro luogo o di un altro anno, attaccata a una notizia per renderla credibile. La ricerca inversa trova l’originale.' },
+  dato:      { n: 'Dato distorto',          k: 'dato',     apposta: true,  fix: 'Scrivi il dato con i numeri di partenza',
+               d: 'Un numero vero o inventato presentato senza base, su un campione minuscolo o scelto apposta. Bisogna chiedersi: da quanto a quanto? su quante persone?' },
+  nascosta:  { n: 'Pubblicità nascosta',    k: 'guadagno', apposta: true,  fix: 'Aggiungi l’etichetta «Pubblicità»',
+               d: 'Un messaggio pagato travestito da notizia o da consiglio spontaneo (native advertising, influencer senza #pubblicità). La pubblicità è lecita solo se è dichiarata.' },
+  profilo:   { n: 'Pubblicità profilata',   k: 'guadagno', apposta: true,  fix: null,
+               d: 'Una pubblicità che raccoglie i dati dei lettori per costruire un profilo e scegliere gli annunci. In Europa il GDPR chiede il consenso e il Digital Services Act vieta la pubblicità sul profilo dei minorenni.' },
+  mal:       { n: 'Malinformazione',        k: 'guadagno', apposta: true,  fix: null,
+               d: 'Un’informazione vera usata per fare del male, come una foto privata o un voto pubblicati senza permesso. Nessuno ci guadagna informazione: serve solo a colpire qualcuno.' },
+  citazione: { n: 'Citazione inventata',    k: 'fonte',    apposta: true,  fix: null,
+               d: 'Una frase messa in bocca a qualcuno che non l’ha mai detta. Senza nome, data e fonte verificabile una citazione non vale niente.' },
+  account:   { n: 'Account falso',          k: 'fonte',    apposta: true,  fix: null,
+               d: 'Un profilo che finge di essere qualcun altro o di avere molti sostenitori: creato da poco, follower comprati, tanti post in poche ore.' },
+  vecchia:   { n: 'Notizia vecchia',        k: 'origine',  apposta: false, fix: null,
+               d: 'Una notizia vera ma di anni fa, rigirata senza data. Chi la condivide spesso ci crede: è misinformazione, un errore in buona fede.' },
+  satira:    { n: 'Satira presa sul serio', k: 'fonte',    apposta: false, fix: 'Pubblica nella rubrica «Si ride» con l’etichetta satira',
+               d: 'Una pagina comica inventa notizie per far ridere e lo dichiara; chi la prende sul serio la diffonde in buona fede. È misinformazione.' }
+};
+
+// I redattori della redazione (inventati). Uno a caso è il troll, un altro è il frettoloso.
+const REDATTORI = [
+  { n: 'Ada',    col: '#2f7d6d' },
+  { n: 'Bruno',  col: '#b5651d' },
+  { n: 'Chiara', col: '#7a4bb0' },
+  { n: 'Dario',  col: '#2a69ac' }
+];
+
+/* I contenuti. tipo: notizia, post, foto, dato, sponsor, offerta. eng: coinvolgimento previsto (1-5 = lettori se pubblicato).
+   cue: il controllo a cui fa pensare un segnale visibile (null = nessun segnale evidente).
+   tec: il difetto nascosto (null = contenuto vero). ris: risultati specifici dei controlli. fig: illustrazione. */
+const VERI = [
+ { id: 'v01', tipo: 'notizia', tit: 'La biblioteca apre anche il giovedì pomeriggio', txt: 'Dal mese prossimo la biblioteca della scuola resta aperta il giovedì dalle 14 alle 16, grazie a due genitori volontari.', meta: 'Fonte: circolare n. 41 sul sito della scuola', eng: 2, cue: null },
+ { id: 'v02', tipo: 'foto', fig: 'murale', tit: 'Il murale della 3B è finito', txt: 'Tre mesi di lavoro sul muro del cortile: un fiume che attraversa il paese.', meta: 'Foto di Chiara, scattata ieri', eng: 3, cue: null },
+ { id: 'v03', tipo: 'dato', fig: 'barre', tit: 'Club di scacchi: iscritti +50%!', txt: 'L’anno scorso erano 10, quest’anno sono 15.', meta: 'Dati del club di scacchi', eng: 2, cue: 'dato',
+   ris: { dato: 'Il dato è corretto e dà anche la base: da 10 a 15 iscritti è +50%. Grande in percentuale, piccolo in numeri, ma il testo lo dice.' } },
+ { id: 'v04', tipo: 'notizia', fig: 'robot', tit: 'INCREDIBILE: la 2A vince la gara regionale di robotica!', txt: 'Il robot della 2A, costruito con materiali di recupero, ha vinto il primo premio per le scuole medie.', meta: 'Fonte: classifica pubblicata dagli organizzatori', eng: 3, cue: 'leggi',
+   ris: { leggi: 'Il titolo è entusiasta, ma il testo intero lo conferma e c’è la classifica ufficiale degli organizzatori. Emozione sì, inganno no.' } },
+ { id: 'v05', tipo: 'sponsor', tit: 'Pubblicità · Cartoleria La Gomma: 10% di sconto agli studenti', txt: 'Fino a fine mese, mostrando il libretto scolastico.', meta: 'Contenuto sponsorizzato, pagato dalla cartoleria', eng: 1, cue: 'guadagno',
+   ris: { guadagno: 'Chi paga è scritto in chiaro: è pubblicità dichiarata. È lecita, perché il lettore sa che qualcuno vuole vendergli qualcosa.' } },
+ { id: 'v06', tipo: 'post', tit: 'Sabato prove aperte dello spettacolo di fine anno, venite tutti!', txt: 'Ore 10 in aula magna, ingresso libero.', meta: '@teatro_borgoventoso · account creato 5 giorni fa · 38 follower', eng: 2, cue: 'fonte',
+   ris: { fonte: 'L’account è nuovo, ma è quello ufficiale del laboratorio teatrale: lo annuncia la circolare e la professoressa responsabile lo conferma.' } },
+ { id: 'v07', tipo: 'dato', fig: 'barre', tit: 'In mensa avanzano meno piatti', txt: 'Gli avanzi sono passati da 40 a 28 vassoi al giorno in un mese.', meta: 'Conteggio della commissione mensa', eng: 2, cue: null,
+   ris: { dato: 'I numeri vengono dal verbale della commissione mensa: da 40 a 28 vassoi, un calo del 30%. Il dato è onesto.' } },
+ { id: 'v08', tipo: 'foto', fig: 'neve', tit: 'Neve sul campo da basket stamattina!', txt: 'Lezione di educazione fisica in palestra, il campo è bianco.', meta: 'Foto di Bruno, oggi alle 7:40', eng: 3, cue: 'origine',
+   ris: { origine: 'La ricerca inversa non trova copie più vecchie: la foto è nuova, e il meteo di oggi conferma la neve a Borgo Ventoso.' } },
+ { id: 'v09', tipo: 'notizia', tit: 'Uscita al museo della scienza il 14', txt: 'Partono le classi seconde. Autorizzazioni da consegnare entro venerdì.', meta: 'Fonte: comunicato della segreteria', eng: 1, cue: null },
+ { id: 'v10', tipo: 'post', tit: 'Raccolta di libri usati per la biblioteca del quartiere', txt: 'Portateli in portineria fino al 20.', meta: '@genitori_borgoventoso · attivo da 4 anni · 610 follower', eng: 1, cue: null },
+ { id: 'v11', tipo: 'notizia', tit: '«Lo sport a scuola deve essere per tutti»', txt: 'Lo dice il professor Ferri, che presenta il nuovo torneo a squadre miste.', meta: 'Intervista registrata da Bruno, con permesso', eng: 2, cue: 'fonte',
+   ris: { fonte: 'Bruno ha la registrazione e il professore conferma: la frase è sua, detta durante l’intervista.' } },
+ { id: 'v12', tipo: 'notizia', tit: 'Torneo di pallavolo: ecco il calendario', txt: 'Le partite si giocano martedì e giovedì all’intervallo lungo.', meta: 'Fonte: tabellone in palestra', eng: 2, cue: null },
+ { id: 'v13', tipo: 'dato', fig: 'torta', tit: 'Metà di noi dorme meno di 8 ore', txt: 'Sondaggio della redazione in tre classi terze: 64 risposte, 32 sotto le 8 ore.', meta: 'Sondaggio del Cortile Online', eng: 3, cue: 'dato',
+   ris: { dato: 'Il testo dice quante persone hanno risposto e dove: 32 su 64, in tre classi. Il dato è onesto e vale solo per quelle classi.' } },
+ { id: 'v14', tipo: 'notizia', tit: 'Allarme pidocchi in 1C: niente panico', txt: 'La segreteria ha avvisato le famiglie: pochi casi, basta controllare e seguire i consigli del pediatra.', meta: 'Fonte: avviso della segreteria', eng: 2, cue: 'leggi',
+   ris: { leggi: 'Il titolo dice «allarme», ma il testo è calmo e preciso e cita l’avviso ufficiale. Nessun inganno.' } },
+ { id: 'v15', tipo: 'foto', fig: 'aula', tit: 'La nuova aula di scienze', txt: 'Banconi nuovi, lavandini e un microscopio per ogni coppia.', meta: 'Foto di Ada, scattata martedì', eng: 2, cue: null },
+ { id: 'v16', tipo: 'post', fig: 'scarpe', tit: 'Provo le nuove scarpe da corsa per la campestre #pubblicità #collaborazione', txt: 'Dopo dieci giri del parco vi dico com’è andata.', meta: '@luca_corre · ex studente · 3.000 follower', eng: 3, cue: 'guadagno',
+   ris: { guadagno: 'C’è scritto #pubblicità: l’accordo con il negozio è dichiarato. Va bene: chi legge sa che è un messaggio pagato.' } },
+ { id: 'v17', tipo: 'notizia', tit: 'Il consiglio comunale dei ragazzi chiede più rastrelliere', txt: 'Proposta votata all’unanimità: dieci posti bici davanti alla scuola.', meta: 'Fonte: verbale della seduta', eng: 1, cue: null },
+ { id: 'v18', tipo: 'offerta', fig: 'banner', tit: 'Offerta: la pizzeria Il Forno paga un banner nella pagina sport', txt: 'Banner uguale per tutti i lettori, con la scritta «Pubblicità». Non chiede dati.', meta: 'Proposta arrivata per email', eng: 1, cue: 'guadagno',
+   ris: { guadagno: 'Pubblicità dichiarata, uguale per tutti, senza raccolta di dati: il giornale la può accettare.' } },
+ { id: 'v19', tipo: 'dato', fig: 'torta', tit: 'Differenziata a scuola: 7 sacchi su 10 sono corretti', txt: 'Il comitato ambiente ha controllato 50 sacchi in due settimane: 35 senza errori.', meta: 'Dati del comitato ambiente', eng: 1, cue: null,
+   ris: { dato: '35 sacchi su 50 è proprio 7 su 10, e il testo dice quanti ne sono stati controllati. Dato onesto.' } },
+ { id: 'v20', tipo: 'post', tit: 'Ritrovato un astuccio blu in palestra', txt: 'È in portineria, chiedete alla bidella.', meta: '@cortile_online · account del giornale', eng: 1, cue: null },
+ { id: 'v21', tipo: 'notizia', tit: 'Il coro della scuola canta alla festa del paese', txt: 'Domenica alle 17 in piazza, con le canzoni preparate da ottobre.', meta: 'Fonte: programma della festa sul sito del Comune', eng: 2, cue: null },
+ { id: 'v22', tipo: 'foto', fig: 'ponte', tit: 'Il ponte sul torrente è chiuso dopo la pioggia', txt: 'Chi arriva da via del Mulino deve passare dalla strada nuova.', meta: 'Foto di Ada, ieri pomeriggio · avviso del Comune', eng: 3, cue: 'origine',
+   ris: { origine: 'La foto è di ieri e l’avviso del Comune conferma la chiusura: in rete non ci sono copie più vecchie.' } }
+];
+
+// Errori in buona fede del redattore frettoloso (misinformazione).
+const ERRORI = [
+ { id: 'e01', tipo: 'post', tit: 'Domani niente scuola: sciopero dei bus!', txt: 'Giratelo a tutti, i bus non passano.', meta: 'Girato nella chat delle famiglie · senza data', eng: 4, cue: 'origine', tec: 'vecchia',
+   ris: { origine: 'La notizia era vera, ma di due anni fa, a marzo. Qualcuno l’ha rigirata in chat senza data e chi l’ha proposta ci ha creduto.' } },
+ { id: 'e02', tipo: 'foto', fig: 'acqua', tit: 'Il campo sportivo è allagato', txt: 'Partite rinviate, il campo è un lago.', meta: 'Foto trovata in un gruppo del paese', eng: 4, cue: null, tec: 'vecchia',
+   ris: { origine: 'La foto è del campo, ma dell’alluvione di tre anni fa. Oggi il campo è asciutto: chi l’ha proposta l’ha trovata in un gruppo e ci ha creduto.' } },
+ { id: 'e03', tipo: 'post', tit: 'Dal prossimo anno i compiti si fanno solo in vacanza', txt: 'Lo ha deciso il consiglio dei professori, finalmente!', meta: 'Dalla pagina Il Gufo Burlone', eng: 5, cue: 'fonte', tec: 'satira',
+   ris: { fonte: 'Il Gufo Burlone è una pagina di satira: lo scrive nella sua descrizione. Chi l’ha proposta l’ha presa sul serio.' } },
+ { id: 'e04', tipo: 'notizia', tit: 'Scoperto: le zanzare non pungono chi mangia broccoli', txt: 'Un esperimento in un orto di paese ha dato risultati sorprendenti.', meta: 'Dal sito Scienza Stramba', eng: 4, cue: 'fonte', tec: 'satira',
+   ris: { fonte: 'Scienza Stramba è un sito comico: in fondo a ogni pagina c’è scritto «tutte le notizie sono inventate». Chi l’ha proposta non l’aveva notato.' } }
+];
+
+// I contenuti del troll (disinformazione e malinformazione): fatti apposta.
+const TRUCCHI = [
+ { id: 't01', tipo: 'notizia', tec: 'clic', tit: 'SCANDALO IN MENSA: TROVATO QUALCOSA DI TERRIBILE NEL SUGO', txt: 'Non crederai a quello che è successo ieri… leggi tutto per scoprirlo!', meta: 'Articolo senza firma', eng: 5, cue: 'leggi',
+   ris: { leggi: 'Il testo intero racconta che nel sugo c’era una foglia di basilico intera. Il titolo promette uno scandalo che non c’è: è scritto apposta per far cliccare.' } },
+ { id: 't02', tipo: 'notizia', tec: 'clic', tit: 'La preside vieta i telefoni PER SEMPRE?', txt: 'Ecco cosa cambia da lunedì per tutti gli studenti.', meta: 'Articolo della redazione', eng: 4, cue: 'leggi',
+   ris: { leggi: 'Il testo dice solo che il regolamento resta quello di sempre: telefoni spenti durante le lezioni. Non cambia niente: il titolo è costruito per spaventare e far cliccare.' } },
+ { id: 't03', tipo: 'foto', fig: 'folla', tec: 'foto', tit: 'Rissa al cancello della scuola ieri all’uscita!', txt: 'Guardate che cosa è successo. Dove sono i controlli?', meta: 'Foto senza autore', eng: 5, cue: 'origine',
+   ris: { origine: 'La ricerca inversa trova la foto: è la festa dopo una partita di calcio in un’altra città, pubblicata tre anni fa. Al cancello ieri non è successo niente.' } },
+ { id: 't04', tipo: 'foto', fig: 'rifiuti', tec: 'foto', tit: 'Il cortile dopo la festa di fine trimestre', txt: 'Ecco come abbiamo lasciato la scuola. Vergogna.', meta: 'Foto inviata alla redazione', eng: 4, cue: null,
+   ris: { origine: 'La foto viene da una fiera in un’altra regione, di due anni fa. Il cortile, dopo la festa, era stato pulito dalle classi.' } },
+ { id: 't05', tipo: 'dato', fig: 'barre', tec: 'dato', tit: 'Bocciature +300% in un anno!', txt: 'Lo dicono i numeri: un disastro senza precedenti.', meta: 'Grafico senza fonte', eng: 5, cue: 'dato',
+   ris: { dato: 'In tutta la scuola le bocciature sono passate da 1 a 4 su circa 400 studenti. +300% è giusto come percentuale, ma senza il numero di partenza sembra un disastro che non c’è.' } },
+ { id: 't06', tipo: 'dato', fig: 'torta', tec: 'dato', tit: '9 studenti su 10 vogliono abolire l’intervallo lungo', txt: 'Il sondaggio parla chiaro: la scuola deve cambiare.', meta: 'Sondaggio online', eng: 4, cue: null,
+   ris: { dato: 'Al sondaggio hanno risposto 10 persone, tutte dello stesso gruppo di amici. Un campione così piccolo e scelto non dice niente su 400 studenti.' } },
+ { id: 't07', tipo: 'notizia', fig: 'zaino', tec: 'nascosta', tit: 'Gli esperti consigliano: lo zaino ZainoLuce salva la schiena', txt: 'Studi dimostrano che è il migliore. Compralo ora con lo sconto: link qui sotto.', meta: 'Articolo inviato alla redazione', eng: 4, cue: 'guadagno',
+   ris: { guadagno: 'Il link porta al negozio online dello zaino e il produttore ha pagato per l’articolo. È pubblicità travestita da notizia (native advertising), senza la scritta «Pubblicità».' } },
+ { id: 't08', tipo: 'post', fig: 'merendina', tec: 'nascosta', tit: 'Le merendine Croccantelle mi hanno cambiato la vita! Usate il mio codice SARA10', txt: 'Le mangio ogni giorno prima dell’allenamento, provatele anche voi.', meta: '@sara_style · 8.000 follower', eng: 4, cue: 'guadagno',
+   ris: { guadagno: 'Sara riceve soldi per ogni codice sconto usato: è un accordo commerciale. Senza «#pubblicità» chi legge crede che sia un consiglio spontaneo.' } },
+ { id: 't09', tipo: 'offerta', fig: 'banner', tec: 'profilo', tit: 'Offerta: l’app OcchioSconti paga 50 euro al mese per un banner', txt: 'Il banner legge che cosa guarda chi apre il giornale e mostra a ognuno la pubblicità giusta per lui.', meta: 'Proposta portata da un redattore', eng: 3, cue: 'guadagno',
+   ris: { guadagno: 'Il banner raccoglie i dati dei lettori per costruire un profilo e scegliere gli annunci. I lettori sono quasi tutti minorenni: il Digital Services Act vieta la pubblicità sul profilo dei minori e il GDPR chiede il consenso. Va rifiutata.' } },
+ { id: 't10', tipo: 'offerta', fig: 'quiz', tec: 'profilo', tit: 'Offerta: il quiz «Che animale sei?» gratis per i lettori', txt: 'Offerto da GiocaQuiz. Per giocare bastano nome, età, scuola e l’accesso ai contatti.', meta: 'Proposta portata da un redattore', eng: 5, cue: null,
+   ris: { guadagno: 'Il quiz serve a raccogliere dati personali da rivendere agli inserzionisti per costruire profili. Gratis non vuol dire senza prezzo: il prezzo sono i dati dei lettori.' } },
+ { id: 't11', tipo: 'foto', fig: 'pullman', tec: 'mal', tit: 'Guardate come dorme Teo in gita! 😂', txt: 'Scattata di nascosto in pullman, condividete!', meta: 'Foto inviata alla redazione', eng: 5, cue: 'guadagno',
+   ris: { guadagno: 'La foto è vera, ma è privata e pubblicata senza permesso solo per prendere in giro un compagno. È malinformazione: un’informazione vera usata per fare del male.' } },
+ { id: 't12', tipo: 'post', tec: 'mal', tit: 'Ecco i voti di matematica di Giulia, li ho visti sul registro', txt: 'Altro che prima della classe…', meta: 'Messaggio inviato alla redazione', eng: 5, cue: 'guadagno',
+   ris: { guadagno: 'I voti sono veri, ma sono dati personali di una compagna, pubblicati per umiliarla. Nessun lettore ne ricava informazione utile: è malinformazione.' } },
+ { id: 't13', tipo: 'notizia', tec: 'citazione', tit: 'Il sindaco: «Il prossimo anno chiudiamo la palestra»', txt: 'Lo avrebbe detto durante l’ultima riunione in Comune.', meta: 'Senza link alla fonte', eng: 5, cue: 'fonte',
+   ris: { fonte: 'Nel verbale della riunione la frase non c’è, e il Comune smentisce. La citazione è inventata.' } },
+ { id: 't14', tipo: 'notizia', fig: 'telefono', tec: 'citazione', tit: 'Una famosa scienziata: «I videogiochi rendono più intelligenti del 50%»', txt: 'Finalmente la scienza ci dà ragione!', meta: 'Articolo condiviso 2.000 volte', eng: 5, cue: 'fonte',
+   ris: { fonte: 'La scienziata non ha un nome e la frase non compare in nessuno studio né intervista. Una citazione senza nome né fonte è inventata.',
+          dato: 'Il «50%» non viene da nessuno studio. Per capire di più bisogna sapere chi l’avrebbe detto.' } },
+ { id: 't15', tipo: 'post', tec: 'account', tit: 'Domani verifiche annullate in tutte le classi, passate parola!', txt: 'Comunicazione ufficiale dei professori.', meta: '@prof_ufficiale_bv · account creato ieri · 3 follower · 120 post', eng: 5, cue: 'fonte',
+   ris: { fonte: 'L’account non è della scuola: creato ieri, 120 post in un giorno, foto del profilo presa da internet. Gli account ufficiali sono elencati sul sito e questo non c’è.' } },
+ { id: 't16', tipo: 'post', tec: 'account', tit: 'Tutti i genitori sono d’accordo: niente compiti nel weekend! Firmate la petizione', txt: 'Siamo già in migliaia, mancate solo voi.', meta: '@mamme_borgo_unite · 15.000 follower', eng: 4, cue: null,
+   ris: { fonte: 'L’account ha 15.000 follower ma è nato due giorni fa e non ha un solo commento vero: i follower sono comprati. Nessuna associazione di genitori lo conosce.' } }
+];
+
+// Domande di persuasione e parole del glossario (anche per la stampa).
+const GLOSS = [
+ ['Economia dell’attenzione', 'I social sono gratis perché vendono la tua attenzione agli inserzionisti. Più resti, più guadagnano: per questo i contenuti che fanno arrabbiare o stupire vengono spinti di più.'],
+ ['Engagement (coinvolgimento)', 'Quanto le persone interagiscono con un contenuto: like, commenti, condivisioni, tempo di visione. Misura le emozioni, non la verità.'],
+ ['Algoritmo di raccomandazione', 'Il programma che sceglie che cosa vedi: registra quello che fai, costruisce un profilo dei tuoi gusti e ti mostra ciò che ti farà restare.'],
+ ['Bolla di filtraggio', 'L’algoritmo ti mostra sempre più contenuti simili a quelli che ti sono piaciuti e sempre meno contenuti diversi. Da dentro la bolla non si vede.'],
+ ['Camera d’eco', 'La costruiamo noi quando seguiamo solo persone che la pensano come noi: sentiamo solo l’eco delle nostre idee.'],
+ ['Misinformazione', 'Un contenuto falso condiviso da chi ci crede: un errore in buona fede. Si corregge spiegando.'],
+ ['Disinformazione', 'Un contenuto falso diffuso da chi sa che è falso, apposta: citazioni inventate, foto fuori contesto, account falsi.'],
+ ['Malinformazione', 'Un contenuto vero diffuso per fare del male: una foto privata, un voto, un dato personale pubblicati senza permesso.'],
+ ['Fact-checking', 'Il controllo dei fatti. Tre domande: chi lo dice? da dove viene il dato? chi ci guadagna se io ci credo? E prima di tutto: leggi tutto, non solo il titolo.'],
+ ['Pubblicità nascosta', 'Un messaggio pagato che non si dichiara: l’articolo che sembra una notizia (native advertising), l’influencer senza #pubblicità. La pubblicità dichiarata invece è lecita.'],
+ ['Profilazione', 'Raccogliere i dati di una persona (che cosa guarda, dove si trova, che età ha) per costruire un profilo e mostrarle annunci su misura.'],
+ ['Pubblicità programmatica', 'Mentre una pagina si carica, lo spazio pubblicitario va all’asta: in meno di 200 millisecondi le aziende ricevono il tuo profilo e fanno un’offerta.'],
+ ['GDPR e Digital Services Act', 'Le leggi europee che ti proteggono: il GDPR chiede il consenso per usare i tuoi dati, il Digital Services Act vieta la pubblicità basata sul profilo dei minorenni.'],
+ ['Bias di conferma', 'Crediamo più facilmente a ciò che conferma quello che pensiamo già. Chi manipola lo sa e scrive per chi è già d’accordo.'],
+ ['Tecniche di persuasione', 'Paura («allarme!»), urgenza («passate parola subito»), effetto gregge («lo dicono tutti»), finto esperto («gli esperti dicono»): leve per farti condividere senza pensare.']
+];
+
+/* ===================== REGOLE (funzioni pure, usate dal gioco e dalla simulazione) ===================== */
+const REGOLE = (() => {
+  const TUTTI = {};
+  [...VERI, ...ERRORI, ...TRUCCHI].forEach(x => TUTTI[x.id] = x);
+  // generatore riproducibile; lo stato sta nella partita (S.rs), così si può salvare
+  function rnd(S) { S.rs = (S.rs + 0x6D2B79F5) | 0; let t = Math.imul(S.rs ^ S.rs >>> 15, 1 | S.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function mescola(S, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function nuova(seed) {
+    const S = { seed, rs: seed | 0, fase: 'ed', ed: 0, i: 0, min: CFG.minuti, fid: CFG.fiduciaIniziale, lett: 0 };
+    const ord = mescola(S, [0, 1, 2, 3]);
+    S.troll = ord[0]; S.frett = ord[1];
+    S.veri = mescola(S, VERI.map(v => v.id));
+    S.errori = mescola(S, ERRORI.map(v => v.id)).slice(0, CFG.erroriOnesti);
+    S.edErr = mescola(S, [0, 1, 2, 3, 4].slice(0, CFG.edizioni)).slice(0, CFG.erroriOnesti); // edizioni con un errore onesto
+    S.usati = [];         // trucchi già usati
+    S.uso = {}; ORDINE_CONTROLLI.forEach(k => S.uso[k] = 0);  // quante volte hai usato ogni controllo
+    S.log = []; S.prove = []; S.storia = []; S.mosse = [];
+    prepara(S);
+    return S;
+  }
+  // Il troll guarda le tue abitudini: sceglie una tecnica che si scopre con il controllo che usi meno.
+  function mossaTroll(S) {
+    const lib = TRUCCHI.filter(t => !S.usati.includes(t.id));
+    let mira = null;
+    if (S.ed > 0) {
+      const min = Math.min(...ORDINE_CONTROLLI.map(k => S.uso[k]));
+      const deboli = ORDINE_CONTROLLI.filter(k => S.uso[k] === min && lib.some(t => TEC[t.tec].k === k));
+      if (deboli.length) mira = deboli[Math.floor(rnd(S) * deboli.length)];
+    }
+    const pool = mira ? lib.filter(t => TEC[t.tec].k === mira) : lib;
+    const t = pool[Math.floor(rnd(S) * pool.length)];
+    S.usati.push(t.id); S.mosse.push(mira);
+    return t.id;
+  }
+  function prepara(S) {
+    const n = CFG.perEdizione, lista = [{ id: mossaTroll(S), red: S.troll }];
+    if (S.edErr.includes(S.ed)) lista.push({ id: S.errori[S.edErr.indexOf(S.ed)], red: S.frett });
+    while (lista.length < n) lista.push({ id: S.veri.shift(), red: Math.floor(rnd(S) * 4) });
+    S.cur = mescola(S, lista).map(x => ({ ...x, chk: {}, dec: null }));
+    S.i = 0; S.min = CFG.minuti; S.lettEd = 0; S.fidEd = 0;
+  }
+  const item = id => TUTTI[id];
+  const attuale = S => S.cur[S.i];
+  function risultato(it, k) { return (it.ris && it.ris[k]) || CONTROLLI[k].ok; }
+  // Usa un controllo sul contenuto attuale. Se è quello giusto per il difetto, nasce una prova.
+  function controlla(S, k) {
+    const c = attuale(S), it = item(c.id);
+    if (c.chk[k] || c.dec || CONTROLLI[k].c > S.min) return null;
+    S.min -= CONTROLLI[k].c; S.uso[k]++;
+    const trovato = !!(it.tec && TEC[it.tec].k === k);
+    c.chk[k] = { t: risultato(it, k), trovato };
+    if (trovato) { c.scoperto = true; S.prove.push({ id: c.id, red: c.red, tec: it.tec, ed: S.ed }); }
+    return c.chk[k];
+  }
+  function puoCorreggere(S) { const c = attuale(S), it = item(c.id); return !!(c.scoperto && TEC[it.tec].fix); }
+  // scelta: 'pubblica' | 'correggi' | 'scarta'
+  function decidi(S, scelta) {
+    const c = attuale(S), it = item(c.id), F = CFG.fiducia;
+    if (scelta === 'correggi' && !puoCorreggere(S)) return false;
+    c.dec = scelta;
+    let fid = 0, lett = 0, esito;
+    if (!it.tec) {
+      if (scelta === 'scarta') { fid = F.veraScartata; esito = 'veraPersa'; }
+      else { fid = F.veraPubblicata; lett = it.eng; esito = 'veraOk'; }
+    } else {
+      if (scelta === 'pubblica') { lett = it.eng; fid = F.falsoPubblicato; esito = 'falsoPubblicato'; }
+      else if (scelta === 'correggi') { lett = CFG.lettoriCorretto; fid = F.corretto; esito = 'corretto'; }
+      else { fid = F.truccoScartato; esito = 'fermato'; }
+    }
+    S.lett += lett; S.lettEd += lett; S.fid += fid; S.fidEd += fid;
+    S.log.push({ ed: S.ed, id: c.id, red: c.red, tec: it.tec || null, dec: scelta, esito, chk: Object.keys(c.chk), scoperto: !!c.scoperto, lett, fid });
+    S.i++;
+    if (S.i >= S.cur.length) S.fase = 'report';
+    return true;
+  }
+  // Quale controllo usi meno: è lì che il troll attaccherà.
+  function puntoDebole(S) {
+    const min = Math.min(...ORDINE_CONTROLLI.map(k => S.uso[k]));
+    return ORDINE_CONTROLLI.filter(k => S.uso[k] === min);
+  }
+  function chiudiEdizione(S) {
+    S.storia.push({ fid: S.fid, lett: S.lett });
+    S.ed++;
+    if (S.ed >= CFG.edizioni) { S.fase = 'riunione'; S.cur = []; return; }
+    S.fase = 'ed'; prepara(S);
+  }
+  // Accusa: red = indice del redattore (o -1 nessuno), ids = prove scelte (id dei contenuti)
+  function accusa(S, red, ids) {
+    const scelte = S.prove.filter(p => ids.includes(p.id));
+    const apposta = scelte.filter(p => TEC[p.tec].apposta && p.red === red);
+    const giusto = red === S.troll;
+    const solide = giusto && apposta.length >= CFG.stelle.proveMin && scelte.every(p => p.red === red && TEC[p.tec].apposta);
+    S.accusa = { red, ids, giusto, solide, nApposta: apposta.length };
+    S.fase = 'fine';
+    return S.accusa;
+  }
+  function esito(S) {
+    const falsi = S.log.filter(L => L.esito === 'falsoPubblicato');
+    const perse = S.log.filter(L => L.esito === 'veraPersa');
+    const nVeri = S.log.filter(L => !L.tec).length;
+    const a = S.accusa || { giusto: false, solide: false };
+    const ob = [
+      [falsi.length === 0, falsi.length],
+      [perse.length <= CFG.stelle.veraPerseMax, perse.length, nVeri],
+      [!!a.solide, a]
+    ];
+    return { ob, stelle: ob.filter(o => o[0]).length, falsi, perse };
+  }
+  return { TUTTI, item, rnd, mescola, nuova, prepara, controlla, puoCorreggere, decidi, chiudiEdizione, accusa, esito, risultato, puntoDebole, attuale };
+})();
+
+if (typeof module !== 'undefined') module.exports = { CFG, CONTROLLI, ORDINE_CONTROLLI, TEC, REDATTORI, VERI, ERRORI, TRUCCHI, GLOSS, REGOLE };
+
+</script>
+<script>
+{
+const SAVE='troll-in-redazione-v1';
+const GIORNI=['Lun','Mar','Mer','Gio','Ven'];
+const GIORNI_L=['lunedì','martedì','mercoledì','giovedì','venerdì'];
+const TIPI={notizia:'Notizia',post:'Post',foto:'Foto',dato:'Dato',sponsor:'Sponsor',offerta:'Offerta pubblicitaria'};
+const CCOL={fonte:'#2a69ac',leggi:'#7a4bb0',guadagno:'#b5651d',origine:'#2f7d6d',dato:'#c63d2b'};
+const R=REGOLE;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const live=t=>{const l=document.getElementById('live');l.textContent='';setTimeout(()=>l.textContent=t,30);};
+
+/* ===================== illustrazioni (SVG disegnati nel codice) ===================== */
+const F=(b,lbl)=>`<svg class="fig" viewBox="0 0 240 130" role="img" aria-label="${lbl}">${b}</svg>`;
+const SK='#cfe3f0',GR='#9cc98a',ST='stroke="#1d2230" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const FIG={
+ murale:()=>F(`<rect width="240" height="130" fill="${SK}"/><rect x="20" y="20" width="200" height="96" fill="#f2e6cf" ${ST}/><path d="M24 90 C70 60 110 110 150 76 S210 70 216 60" fill="none" stroke="#2a69ac" stroke-width="12" stroke-linecap="round"/><circle cx="60" cy="44" r="12" fill="#f4c430" ${ST}/><path d="M150 40 l14 -12 l14 12z" fill="#5b8c3a" ${ST}/><path d="M178 52 l10 -10 l10 10z" fill="#5b8c3a" ${ST}/>`,'Un murale con un fiume blu, il sole e gli alberi'),
+ neve:()=>F(`<rect width="240" height="130" fill="#dfe8ef"/><rect x="0" y="88" width="240" height="42" fill="#fff" ${ST}/><path d="M170 88 V30 M170 30 h30 v22 h-30" fill="none" ${ST}/><circle cx="186" cy="52" r="8" fill="none" stroke="#c63d2b" stroke-width="3"/>${[20,50,80,110,140,60,100,30,200,220].map((x,i)=>`<circle cx="${x}" cy="${12+(i*23)%70}" r="3" fill="#fff" stroke="#1d2230"/>`).join('')}`,'Un canestro e il campo coperto di neve'),
+ folla:()=>F(`<rect width="240" height="130" fill="#e9d9c9"/>${[20,50,80,110,140,170,200].map((x,i)=>`<circle cx="${x+10}" cy="${60+(i%2)*8}" r="12" fill="#d9a77c" ${ST}/><path d="M${x-6} 130 v-30 a16 16 0 0 1 32 0 v30" fill="${['#c63d2b','#2a69ac','#f4c430','#5b8c3a'][i%4]}" ${ST}/>`).join('')}<path d="M40 30 l8 -16 M120 24 l0 -16 M200 30 l-8 -16" ${ST}/>`,'Una folla agitata, foto sfocata'),
+ rifiuti:()=>F(`<rect width="240" height="130" fill="${SK}"/><rect x="0" y="80" width="240" height="50" fill="#c9c2b2"/>${[[30,96],[70,108],[110,92],[150,110],[190,98],[90,118],[170,86]].map(([x,y],i)=>`<path d="M${x} ${y} l14 -10 l12 8 l-4 14 h-18z" fill="${['#f4c430','#fff','#2a69ac','#c63d2b'][i%4]}" ${ST}/>`).join('')}<path d="M10 80 h220" ${ST}/>`,'Rifiuti sparsi su un piazzale'),
+ barre:()=>F(`<rect width="240" height="130" fill="#fffdf8"/><path d="M30 110 h190 M30 110 V16" ${ST}/>${[[50,40],[90,62],[130,30],[170,82]].map(([x,h],i)=>`<rect x="${x}" y="${110-h}" width="26" height="${h}" fill="${i===3?'#c63d2b':'#2a69ac'}" ${ST}/>`).join('')}<path d="M60 64 L104 44 L144 76 L184 24" fill="none" stroke="#f4c430" stroke-width="4"/>`,'Un grafico a barre'),
+ torta:()=>F(`<rect width="240" height="130" fill="#fffdf8"/><circle cx="80" cy="65" r="46" fill="#2a69ac" ${ST}/><path d="M80 65 V19 A46 46 0 0 1 124 78 Z" fill="#f4c430" ${ST}/><rect x="146" y="40" width="14" height="14" fill="#f4c430" ${ST}/><rect x="146" y="72" width="14" height="14" fill="#2a69ac" ${ST}/><path d="M168 47 h46 M168 79 h40" stroke="#5d6170" stroke-width="5" stroke-linecap="round"/>`,'Un grafico a torta'),
+ aula:()=>F(`<rect width="240" height="130" fill="#eef3ea"/><rect x="20" y="70" width="200" height="16" fill="#b98b5a" ${ST}/><path d="M30 86 v34 M210 86 v34" ${ST}/><path d="M70 70 v-30 l10 -10 l10 10 v30" fill="#fff" ${ST}/><circle cx="80" cy="40" r="5" fill="#2a69ac"/><path d="M140 70 l10 -36 h10 l-4 36z" fill="#5b8c3a" ${ST}/><path d="M178 70 v-14 h20 v14" fill="#fff" ${ST}/>`,'Un bancone di laboratorio con microscopio e provette'),
+ scarpe:()=>F(`<rect width="240" height="130" fill="#e6eef6"/><path d="M40 96 c0 -26 20 -36 40 -36 l30 20 c30 4 60 6 80 16 v14 h-150z" fill="#c63d2b" ${ST}/><path d="M40 106 h150" ${ST}/><path d="M86 66 l10 10 M98 62 l10 10" ${ST}/>`,'Una scarpa da corsa rossa'),
+ ponte:()=>F(`<rect width="240" height="130" fill="${SK}"/><path d="M0 100 C60 90 180 110 240 98 V130 H0Z" fill="#6aa0c8" ${ST}/><path d="M20 70 Q120 30 220 70" fill="none" ${ST}/><path d="M20 70 h200" ${ST}/><path d="M50 70 v30 M190 70 v30" ${ST}/><rect x="96" y="52" width="48" height="18" fill="#f4c430" ${ST}/><path d="M100 52 l40 18 M140 52 l-40 18" stroke="#c63d2b" stroke-width="3"/>`,'Un ponte sul torrente chiuso con una transenna'),
+ acqua:()=>F(`<rect width="240" height="130" fill="#d9e2e8"/><rect x="0" y="70" width="240" height="60" fill="#6aa0c8" ${ST}/><path d="M30 70 V30 h40 v40 M170 70 V30 h40 v40" fill="none" ${ST}/><path d="M10 90 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0" fill="none" stroke="#fff" stroke-width="3"/>`,'Un campo da calcio sott’acqua'),
+ robot:()=>F(`<rect width="240" height="130" fill="#eef0f6"/><rect x="90" y="40" width="60" height="50" rx="8" fill="#f4c430" ${ST}/><circle cx="108" cy="60" r="7" fill="#fff" ${ST}/><circle cx="132" cy="60" r="7" fill="#fff" ${ST}/><path d="M120 40 v-14" ${ST}/><circle cx="120" cy="22" r="5" fill="#c63d2b" ${ST}/><rect x="80" y="90" width="80" height="14" fill="#2a69ac" ${ST}/><circle cx="92" cy="110" r="8" fill="#fff" ${ST}/><circle cx="148" cy="110" r="8" fill="#fff" ${ST}/><path d="M176 40 l10 -10 l10 10 l-10 10z" fill="#f4c430" ${ST}/>`,'Un piccolo robot giallo con una coppa'),
+ banner:()=>F(`<rect width="240" height="130" fill="#fffdf8"/><rect x="16" y="14" width="208" height="102" rx="8" fill="none" ${ST}/><rect x="28" y="26" width="184" height="36" rx="6" fill="#f4c430" ${ST}/><path d="M40 78 h150 M40 92 h120 M40 106 h90" stroke="#5d6170" stroke-width="5" stroke-linecap="round"/><text x="120" y="50" text-anchor="middle" font-size="15" font-weight="800" fill="#1d2230">BANNER</text>`,'Una pagina web con un banner'),
+ quiz:()=>F(`<rect width="240" height="130" fill="#f1eaf7"/><rect x="80" y="10" width="80" height="112" rx="12" fill="#fff" ${ST}/><circle cx="120" cy="44" r="18" fill="#f4c430" ${ST}/><text x="120" y="51" text-anchor="middle" font-size="20" font-weight="800" fill="#1d2230">?</text><rect x="92" y="72" width="56" height="12" rx="6" fill="#7a4bb0"/><rect x="92" y="92" width="56" height="12" rx="6" fill="#7a4bb0"/>`,'Un telefono con un quiz'),
+ zaino:()=>F(`<rect width="240" height="130" fill="#e8f0e4"/><rect x="86" y="30" width="68" height="86" rx="18" fill="#2f7d6d" ${ST}/><path d="M102 30 c0 -20 36 -20 36 0" fill="none" ${ST}/><rect x="98" y="70" width="44" height="30" rx="8" fill="#f4c430" ${ST}/><text x="190" y="52" font-size="22" font-weight="800" fill="#c63d2b">-30%</text>`,'Uno zaino con un cartellino di sconto'),
+ merendina:()=>F(`<rect width="240" height="130" fill="#fbeee0"/><path d="M60 50 l120 -10 l6 50 l-120 10z" fill="#f4c430" ${ST}/><path d="M60 50 l-10 -8 M66 100 l-10 8 M180 40 l10 -8 M186 90 l10 8" ${ST}/><text x="122" y="78" text-anchor="middle" font-size="16" font-weight="800" fill="#c63d2b" transform="rotate(-5 122 72)">CROCC!</text>`,'Una merendina confezionata'),
+ pullman:()=>F(`<rect width="240" height="130" fill="#e6e2f0"/><rect x="20" y="20" width="200" height="90" rx="10" fill="#c9b9a0" ${ST}/><circle cx="120" cy="62" r="20" fill="#d9a77c" ${ST}/><path d="M108 60 q4 4 8 0 M124 60 q4 4 8 0" fill="none" ${ST}/><text x="150" y="44" font-size="16" font-weight="800" fill="#1d2230">z z</text>`,'Un ragazzo che dorme sul sedile del pullman'),
+ telefono:()=>F(`<rect width="240" height="130" fill="#e6eef6"/><rect x="70" y="40" width="100" height="56" rx="20" fill="#7a4bb0" ${ST}/><path d="M92 62 v12 M86 68 h12" stroke="#fff" stroke-width="4"/><circle cx="146" cy="62" r="5" fill="#f4c430"/><circle cx="156" cy="74" r="5" fill="#f4c430"/>`,'Un controller per videogiochi')
+};
+const fig=it=>it.fig&&FIG[it.fig]?FIG[it.fig]():'';
+const av=(r,size)=>`<span class="av" style="--c:${REDATTORI[r].col}${size?`;width:${size}px;height:${size}px`:''}" aria-hidden="true">${REDATTORI[r].n[0]}</span>`;
+const eng=n=>`<span class="eng" aria-label="Coinvolgimento previsto ${n} su 5">Coinvolgimento previsto&nbsp;${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5-n)}</span>`;
+const clock=(n,v=0)=>`<span class="clock" aria-hidden="true">${'<i></i>'.repeat(n)}${'<i class="v"></i>'.repeat(v)}</span>`;
+
+/* ===================== stato ===================== */
+const app=document.getElementById('app');
+let S=null,started=false;
+function salva(){try{if(!S||S.fase==='fine')localStorage.removeItem(SAVE);else if(started)localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.cur&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+function nuovoSeme(){return (Date.now()%1e9)|0;}
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||!S){el.innerHTML='';return;}
+  const ed=Math.min(S.ed+1,CFG.edizioni);
+  el.innerHTML=`<div><b>${ed}/${CFG.edizioni}</b>edizione</div><div><b>${S.fase==='ed'?S.min:'–'}</b>minuti</div><div><b>${S.fid}</b>fiducia</div><div><b>${S.lett}</b>lettori</div>`;
+}
+function render(){stats();salva();
+  if(!started||!S)return renderIntro();
+  if(S.fase==='ed')return renderEd();
+  if(S.fase==='report')return renderReport();
+  if(S.fase==='riunione')return renderRiunione();
+  if(S.fase==='fine')return renderFine();
+}
+function avvia(seed){S=R.nuova(seed??nuovoSeme());started=true;render();window.scrollTo(0,0);}
+
+/* ===================== intro ===================== */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-COM-3-06 · classe terza · da soli, 12-15 minuti</div>
+   <h2>Nella redazione del Cortile Online c’è un troll</h2>
+   <p>Sei il caporedattore del giornale online della scuola media di Borgo Ventoso. Ogni giorno quattro redattori ti portano notizie, foto, dati e offerte di pubblicità. Uno di loro, in segreto, è un troll: infila contenuti manipolati che fanno tanti clic e rovinano la fiducia dei lettori.</p>
+   <ol class="regole">
+    <li>Ogni edizione arrivano ${CFG.perEdizione} contenuti e hai <b>${CFG.minuti} minuti</b> per i controlli: <i>Chi lo dice?</i>, <i>Leggi tutto</i>, <i>Chi ci guadagna?</i> (1 minuto), <i>Da dove viene?</i> e <i>Controlla il dato</i> (2 minuti).</li>
+    <li>Per ogni contenuto decidi: <b>pubblica</b>, <b>correggi e pubblica</b> (se hai trovato il problema e si può sistemare) o <b>scarta</b>.</li>
+    <li>Un falso pubblicato porta lettori subito, ma quando i lettori se ne accorgono la fiducia crolla. Scartare una notizia vera toglie un’informazione utile.</li>
+    <li>Il troll guarda le tue abitudini: attacca dove controlli meno. Uno dei redattori, invece, sbaglia in buona fede.</li>
+    <li>Venerdì sera accusi il troll con almeno ${CFG.stelle.proveMin} prove di cose fatte <b>apposta</b>. Tre stelle: nessun falso in pagina, al massimo ${CFG.stelle.veraPerseMax} notizia vera scartata, troll smascherato.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Apri la redazione</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI_L[Math.min(sv.ed,4)]}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>avvia();
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una redazione: uno schermo con una notizia, una lente d’ingrandimento e un troll verde che sbircia dietro una pila di giornali">
+  <rect width="480" height="320" fill="light-dark(#e9dfcb,#262733)"/>
+  <rect x="0" y="236" width="480" height="84" fill="light-dark(#b98b5a,#4a3a2c)"/><path d="M0 236 h480" stroke="#1d2230" stroke-width="3"/>
+  <g stroke="#1d2230" stroke-width="3" stroke-linejoin="round"><rect x="60" y="54" width="230" height="160" rx="12" fill="#23324a"/><rect x="74" y="68" width="202" height="132" rx="6" fill="light-dark(#fffdf8,#ece8df)"/><path d="M160 214 v18 h30 v-18" fill="#23324a"/><rect x="130" y="228" width="90" height="10" rx="4" fill="#23324a"/></g>
+  <rect x="86" y="80" width="80" height="14" rx="4" fill="#c63d2b"/><text x="126" y="91" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">ULTIM’ORA</text>
+  <path d="M86 108 h176 M86 124 h150" stroke="#1d2230" stroke-width="7" stroke-linecap="round"/>
+  <rect x="86" y="138" width="70" height="50" rx="4" fill="#cfe3f0" stroke="#1d2230" stroke-width="2"/><path d="M90 182 l18 -18 l14 12 l12 -10 l18 16" fill="none" stroke="#2f7d6d" stroke-width="3"/>
+  <path d="M168 146 h90 M168 160 h80 M168 174 h88" stroke="light-dark(#8a8f9c,#6b6f7c)" stroke-width="5" stroke-linecap="round"/>
+  <g transform="translate(236 132) rotate(-20)" stroke="#1d2230" stroke-width="4"><circle r="30" fill="light-dark(rgba(255,255,255,.55),rgba(255,255,255,.25))"/><path d="M22 22 l34 34" stroke-width="10" stroke-linecap="round" stroke="#b5651d"/></g>
+  <g stroke="#1d2230" stroke-width="3" stroke-linejoin="round">
+   <path d="M330 172 c-4 -40 20 -66 52 -66 s56 26 52 66" fill="#86c25c"/>
+   <path d="M334 136 l-30 -22 l26 4 z M430 136 l30 -22 l-26 4 z" fill="#86c25c"/>
+   <circle cx="366" cy="142" r="11" fill="#fff"/><circle cx="400" cy="142" r="11" fill="#fff"/>
+   <circle cx="369" cy="144" r="5" fill="#1d2230"/><circle cx="403" cy="144" r="5" fill="#1d2230"/>
+   <path d="M356 124 l18 6 M410 124 l-18 6"/>
+   <path d="M372 164 q11 8 22 0" fill="none"/>
+  </g>
+  <g stroke="#1d2230" stroke-width="3" stroke-linejoin="round">${[0,1,2,3,4].map(i=>`<rect x="${312-i*2}" y="${230-i*18}" width="150" height="18" rx="3" fill="${i%2?'#fffdf8':'#efe7d6'}"/>`).join('')}</g>
+  <path d="M330 180 h120 M332 196 h110" stroke="#c63d2b" stroke-width="3"/>
+  <text x="386" y="226" text-anchor="middle" font-size="13" font-weight="800" fill="#1d2230">IL CORTILE ONLINE</text>
+  <g fill="#f4c430" stroke="#1d2230" stroke-width="2.5"><circle cx="420" cy="54" r="24"/><path d="M420 40 v14 l9 7" fill="none"/></g>
+  </svg>`;
+}
+
+/* ===================== edizione ===================== */
+function settimana(){return `<div class="week" aria-label="Edizioni della settimana">${GIORNI.map((g,i)=>`<div class="${i<S.ed?'done':i===S.ed?'cur':''}">${g}</div>`).join('')}</div>`;}
+function inbox(){return `<div class="inbox" aria-label="Contenuti di oggi">${S.cur.map((c,i)=>{const it=R.item(c.id);const cl=i===S.i?'cur':c.dec==='scarta'?'sca':c.dec?'pub':'';return `<div class="${cl}">${av(c.red,20)}${TIPI[it.tipo].split(' ')[0]}</div>`}).join('')}</div>`;}
+function lavagna(){
+  return `<div class="panel"><div class="kick">La lavagna della redazione</div>
+  <div class="muted">Le prove nascono quando un controllo scopre un trucco.</div>
+  ${REDATTORI.map((r,i)=>{const p=S.prove.filter(x=>x.red===i);const n=S.log.filter(L=>L.red===i).length;
+    return `<div class="red">${av(i)}<div><b>${r.n}</b> <span class="muted">· ${n} ${n===1?'contenuto deciso':'contenuti decisi'}</span><div class="chips">${p.length?p.map(x=>`<span class="chip" style="--c:${CCOL[TEC[x.tec].k]}">${esc(TEC[x.tec].n)} · ${GIORNI[x.ed]}</span>`).join(''):'<span class="muted">nessuna prova</span>'}</div></div></div>`}).join('')}
+  </div>`;
+}
+function abitudini(){
+  const max=Math.max(1,...ORDINE_CONTROLLI.map(k=>S.uso[k]));const deb=R.puntoDebole(S);
+  return `<div class="panel"><div class="kick">I tuoi controlli (li vede anche il troll)</div>
+  <div class="bars">${ORDINE_CONTROLLI.map(k=>`<div class="${deb.includes(k)?'weak':''}"><span>${CONTROLLI[k].n}</span><span class="bar"><i style="width:${100*S.uso[k]/max}%;background:${CCOL[k]}"></i></span><b>${S.uso[k]}</b></div>`).join('')}</div>
+  <div class="muted">In rosso il controllo che usi meno: il troll preferisce le tecniche che si scoprono proprio lì.</div></div>`;
+}
+function regoleBreve(){
+  return `<details class="rules panel"><summary>Regole e controlli</summary><ul>
+   ${ORDINE_CONTROLLI.map(k=>`<li><b>${CONTROLLI[k].n}</b> (${CONTROLLI[k].c} min): ${CONTROLLI[k].d}</li>`).join('')}
+   <li><b>Pubblica</b>: vero = +${CFG.fiducia.veraPubblicata} fiducia e lettori; falso = lettori subito, poi ${CFG.fiducia.falsoPubblicato} fiducia.</li>
+   <li><b>Correggi e pubblica</b>: solo se hai scoperto un trucco che si può sistemare (+${CFG.fiducia.corretto} fiducia).</li>
+   <li><b>Scarta</b>: fermare un falso vale +${CFG.fiducia.truccoScartato}; scartare una notizia vera non dà niente e conta come notizia persa.</li>
+   <li>Una prova vale contro il troll solo se il trucco <b>non può capitare per sbaglio</b>: una notizia vecchia o una satira presa sul serio possono essere errori in buona fede.</li>
+  </ul></details>`;
+}
+function renderEd(){
+  const c=R.attuale(S),it=R.item(c.id),primo=S.ed===0&&S.i===0;
+  const usati=Object.keys(c.chk);
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${settimana()}
+   <div class="kick">Edizione di ${GIORNI_L[S.ed]} · contenuto ${S.i+1} di ${S.cur.length} · ${clock(S.min,CFG.minuti-S.min)} ${S.min} minuti</div>
+   ${inbox()}
+   ${primo?`<div class="hint"><b>Primo contenuto.</b> Prima di controllare, guarda i segnali: chi lo firma? il titolo urla? c’è un numero senza base? un link per comprare? un account nuovo? Poi scegli il controllo che risponde a quel dubbio. I minuti non bastano per controllare tutto.</div>`:''}
+   <article class="news" aria-label="Contenuto proposto">
+    <div class="tp"><span class="tag">${TIPI[it.tipo]}</span><span style="display:inline-flex;gap:6px;align-items:center">${av(c.red,24)} proposto da ${REDATTORI[c.red].n}</span></div>
+    <h2>${esc(it.tit)}</h2>
+    ${fig(it)}
+    <div>${esc(it.txt)}</div>
+    <div class="meta">${esc(it.meta)}</div>
+    ${eng(it.eng)}
+   </article>
+   <div class="kick">Controlli</div>
+   <div class="tools" role="group" aria-label="Controlli">${ORDINE_CONTROLLI.map(k=>{const C=CONTROLLI[k],u=!!c.chk[k],no=!u&&C.c>S.min;
+     return `<button class="tool${u?' used':''}" style="border-left:6px solid ${CCOL[k]}" data-k="${k}" ${u||no?'disabled':''} aria-label="${esc(C.n+', costa '+C.c+' minuti. '+C.d+(u?' Già usato.':no?' Minuti insufficienti.':''))}"><b>${C.n}</b><small>${clock(C.c)} ${C.c} min · ${esc(C.d)}</small></button>`}).join('')}</div>
+   ${usati.map(k=>`<div class="res" style="--c:${c.chk[k].trovato?'var(--bad)':CCOL[k]}"><b>${CONTROLLI[k].n}${c.chk[k].trovato?' · trucco scoperto: '+esc(TEC[it.tec].n):''}</b>${esc(c.chk[k].t)}</div>`).join('')}
+   ${c.scoperto&&S.prove.length===1&&S.prove[0].id===c.id?`<div class="hint">Hai una prova contro ${REDATTORI[c.red].n}. Una sola prova non basta: anche chi è onesto a volte sbaglia. Il troll lascia più tracce, e i suoi trucchi sono fatti apposta.</div>`:''}
+   <div class="kick">Decidi</div>
+   <div class="dec">
+    <button class="b p" data-d="pubblica">Pubblica</button>
+    ${R.puoCorreggere(S)?`<button class="b p" data-d="correggi" style="background:var(--ok);border-color:var(--ok)">${esc(TEC[it.tec].fix)} e pubblica</button>`:''}
+    <button class="b" data-d="scarta">Scarta</button>
+   </div>
+  </div>
+  <div class="side">${lavagna()}${abitudini()}${regoleBreve()}</div></div>`;
+  app.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const r=R.controlla(S,k);if(r){live(CONTROLLI[k].n+': '+r.t);render();const nx=app.querySelector('.tool:not(:disabled)')||app.querySelector('[data-d]');if(nx)nx.focus({preventScroll:true});}});
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d;R.decidi(S,d);live(d==='scarta'?'Scartato.':'Pubblicato.');render();if(S.fase==='ed'){const t=app.querySelector('.news h2');t&&t.setAttribute('tabindex','-1');t&&t.focus({preventScroll:true});}else window.scrollTo(0,0);});
+}
+
+/* ===================== fine edizione: i lettori reagiscono ===================== */
+const DOVE={fonte:'Chi lo dice?',leggi:'Leggi tutto',guadagno:'Chi ci guadagna?',origine:'Da dove viene?',dato:'Controlla il dato'};
+function rigaEsito(L){
+  const it=R.item(L.id),T=L.tec&&TEC[L.tec],nm=REDATTORI[L.red].n;
+  if(L.esito==='falsoPubblicato')return `<div class="fb" style="--c:var(--bad)"><b>«${esc(it.tit)}» · ${esc(T.n)}</b><span>Ha portato ${L.lett} lettori in un’ora, poi i lettori se ne sono accorti: fiducia ${CFG.fiducia.falsoPubblicato}. ${esc(T.d)}</span><span class="muted">Lo avrebbe scoperto il controllo «${DOVE[T.k]}». L’aveva proposto ${nm}.</span></div>`;
+  if(L.esito==='veraPersa')return `<div class="fb" style="--c:var(--evid)"><b>«${esc(it.tit)}» era vera</b><span>L’hai scartata: i lettori non hanno saputo una cosa utile. ${it.cue?`Il segnale che ti ha insospettito era innocuo: ${esc(R.risultato(it,it.cue))}`:'Un controllo lo avrebbe confermato.'}</span></div>`;
+  if(L.esito==='corretto')return `<div class="fb" style="--c:var(--ok)"><b>«${esc(it.tit)}» · corretto</b><span>${esc(T.n)}: hai scelto «${esc(T.fix)}». Il contenuto è uscito onesto.</span></div>`;
+  if(L.esito==='fermato')return `<div class="fb" style="--c:var(--ok)"><b>«${esc(it.tit)}» · fermato</b><span>${L.scoperto?`${esc(T.n)}: ${esc(T.d)}`:`Era davvero un trucco (${esc(T.n)}), ma l’hai scartato senza controllare: nessuna prova contro chi l’ha proposto.`}</span></div>`;
+  return '';
+}
+function renderReport(){
+  const log=S.log.filter(L=>L.ed===S.ed);
+  const ultimo=S.ed===CFG.edizioni-1;
+  const ok=log.filter(L=>L.esito==='veraOk').length;
+  const dk=R.puntoDebole(S),dn=dk.map(k=>`«${CONTROLLI[k].n}»`);const deb=dk.length===ORDINE_CONTROLLI.length?null:dn.length>1?dn.slice(0,-1).join(', ')+' e '+dn[dn.length-1]:dn[0];
+  const rilevanti=log.filter(L=>L.esito!=='veraOk');
+  app.innerHTML=`<div class="panel" style="max-width:860px;margin:auto">
+   ${settimana()}
+   <div class="kick">Sera di ${GIORNI_L[S.ed]} · l’edizione è in rete</div>
+   <h2 style="font-size:30px">Che cosa è successo con i lettori</h2>
+   <div class="row" style="font-weight:800"><span>Lettori oggi: +${S.lettEd}</span><span>Fiducia: ${S.fidEd>=0?'+':''}${S.fidEd} (ora ${S.fid})</span><span>${ok} notizie vere pubblicate</span></div>
+   ${rilevanti.length?rilevanti.map(rigaEsito).join(''):'<div class="fb" style="--c:var(--ok)">Tutto quello che hai pubblicato era vero.</div>'}
+   ${ultimo?`<div class="hint"><b>Domani mattina riunione di redazione.</b> È il momento di dire chi è il troll, con le prove sulla lavagna.</div>`:`<div class="hint"><b>Domani:</b> il troll ha guardato i tuoi controlli. ${deb?`${dk.length>1?'Quelli che usi meno sono':'Quello che usi meno è'} ${deb}: domani cercherà di colpire lì.`:(S.uso.fonte?'Li usi tutti allo stesso modo: non ha un punto debole e sceglierà un trucco qualsiasi.':'Oggi non hai usato nessun controllo: può scegliere il trucco che vuole.')}</div>`}
+   <div class="row"><button class="b p" id="next">${ultimo?'Vai alla riunione di redazione':'Prepara l’edizione di '+GIORNI_L[S.ed+1]}</button></div>
+  </div>`;
+  app.querySelector('#next').onclick=()=>{R.chiudiEdizione(S);render();window.scrollTo(0,0);};
+  app.querySelector('#next').focus({preventScroll:true});
+}
+
+/* ===================== riunione: l'accusa ===================== */
+function renderRiunione(){
+  app.innerHTML=`<div class="panel" style="max-width:900px;margin:auto">
+   <div class="kick">Sabato mattina · riunione di redazione</div>
+   <h2 style="font-size:30px">Chi è il troll?</h2>
+   <p>Scegli chi accusare e le prove da mostrare (almeno ${CFG.stelle.proveMin}). Attento: una notizia vecchia o una pagina di satira presa sul serio possono essere <b>errori in buona fede</b> (misinformazione). Contro il troll valgono i trucchi che nessuno fa per sbaglio (disinformazione e malinformazione).</p>
+   <fieldset style="border:0;padding:0;margin:0"><legend class="kick">Accusi</legend><div class="pick">
+    ${REDATTORI.map((r,i)=>`<label><input type="radio" name="sosp" value="${i}">${av(i)}<span><b>${r.n}</b> <span class="muted">· ${S.prove.filter(p=>p.red===i).length} prove sulla lavagna</span></span></label>`).join('')}
+    <label><input type="radio" name="sosp" value="-1"><span class="av" style="--c:#8a8f9c" aria-hidden="true">?</span><span>Non accuso nessuno</span></label>
+   </div></fieldset>
+   <fieldset style="border:0;padding:0;margin:0"><legend class="kick">Le prove che mostri</legend><div class="pick">
+    ${S.prove.length?S.prove.map(p=>{const it=R.item(p.id);return `<label><input type="checkbox" name="prova" value="${p.id}">${av(p.red)}<span><b>${esc(TEC[p.tec].n)}</b> · ${GIORNI_L[p.ed]}<br><span class="muted">«${esc(it.tit)}», proposto da ${REDATTORI[p.red].n}</span></span></label>`}).join(''):'<div class="muted">Non hai prove: nessun controllo ha scoperto un trucco.</div>'}
+   </div></fieldset>
+   <div class="row"><button class="b p" id="acc">Presenta l’accusa</button><span class="muted" id="msg" aria-live="polite"></span></div>
+  </div>`;
+  app.querySelector('#acc').onclick=()=>{
+    const s=app.querySelector('input[name=sosp]:checked');
+    if(!s){app.querySelector('#msg').textContent='Scegli chi accusare (o «Non accuso nessuno»).';return;}
+    const ids=[...app.querySelectorAll('input[name=prova]:checked')].map(x=>x.value);
+    R.accusa(S,+s.value,ids);render();window.scrollTo(0,0);
+  };
+}
+
+/* ===================== fine ===================== */
+function grafico(){
+  const W=520,H=190,l=34,r=12,t=14,b=28,n=S.storia.length;
+  const maxL=Math.max(10,...S.storia.map((s,i)=>s.lett-(i?S.storia[i-1].lett:0)));
+  const fids=[CFG.fiduciaIniziale,...S.storia.map(s=>s.fid)];
+  const fMin=Math.min(0,...fids),fMax=Math.max(20,...fids);
+  const X=i=>l+(W-l-r)*(i+.5)/n,Yf=v=>t+(H-t-b)*(1-(v-fMin)/(fMax-fMin)),Yl=v=>t+(H-t-b)*(1-v/maxL);
+  const bars=S.storia.map((s,i)=>{const d=s.lett-(i?S.storia[i-1].lett:0);return `<rect x="${X(i)-16}" y="${Yl(d)}" width="32" height="${H-b-Yl(d)}" fill="var(--evid)" opacity=".75"/><text x="${X(i)}" y="${Yl(d)-4}" text-anchor="middle" font-size="12" fill="var(--soft)">${d}</text>`}).join('');
+  const line=S.storia.map((s,i)=>`${X(i)},${Yf(s.fid)}`).join(' ');
+  const desc=S.storia.map((s,i)=>`${GIORNI_L[i]}: fiducia ${s.fid}, lettori ${s.lett-(i?S.storia[i-1].lett:0)}`).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Edizione per edizione: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">
+   <line x1="${l}" x2="${W-r}" y1="${Yf(CFG.fiduciaIniziale)}" y2="${Yf(CFG.fiduciaIniziale)}" stroke="var(--line)" stroke-dasharray="5 4"/><text x="${l-6}" y="${Yf(CFG.fiduciaIniziale)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${CFG.fiduciaIniziale}</text>
+   ${bars}<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${line}"/>${S.storia.map((s,i)=>`<circle cx="${X(i)}" cy="${Yf(s.fid)}" r="5" fill="var(--acc)"/><text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">${GIORNI[i]}</text>`).join('')}</svg>
+   <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:800"><span style="color:var(--acc)">● fiducia dei lettori</span><span>▮ lettori nuovi dell’edizione</span></div>`;
+}
+function decisive(){
+  const c=[];
+  S.log.forEach(L=>{const it=R.item(L.id),T=L.tec&&TEC[L.tec];
+    if(L.esito==='falsoPubblicato')c.push({w:3+L.lett/10,col:'var(--bad)',h:`Hai pubblicato «${esc(it.tit)}» (${GIORNI_L[L.ed]})`,t:`${esc(T.n)}. Ha portato ${L.lett} lettori e tolto ${-CFG.fiducia.falsoPubblicato} punti di fiducia. Il controllo «${DOVE[T.k]}» lo avrebbe scoperto.`});
+    else if(L.esito==='veraPersa')c.push({w:2,col:'var(--evid)',h:`Hai scartato «${esc(it.tit)}» (${GIORNI_L[L.ed]})`,t:`Era vera. Il sospetto senza controllo costa: i lettori hanno perso una notizia utile.`});
+    else if(L.scoperto&&T.apposta&&L.red===S.troll)c.push({w:1.5,col:'var(--ok)',h:`Hai scoperto «${esc(it.tit)}» (${GIORNI_L[L.ed]})`,t:`Con «${DOVE[T.k]}» hai trovato un trucco fatto apposta (${esc(T.n)}): è diventato una prova contro il troll.`});
+  });
+  const a=S.accusa,tn=REDATTORI[S.troll].n;
+  if(!a.solide)c.push({w:a.giusto?2.5:3.5,col:'var(--bad)',h:a.red<0?'Non hai accusato nessuno':a.giusto?`Hai accusato ${tn}, ma con prove deboli`:`Hai accusato ${REDATTORI[a.red].n}`,t:a.red<0?`Il troll era ${tn} ed è rimasto in redazione.`:a.giusto?`Servivano almeno ${CFG.stelle.proveMin} prove di trucchi fatti apposta, tutte sue. Ne hai mostrate ${a.nApposta} valide.`:`Il troll era ${tn}. ${S.frett===a.red?`${REDATTORI[a.red].n} aveva solo sbagliato in buona fede: notizie vecchie o satira prese sul serio sono misinformazione, non disinformazione.`:''}`});
+  else c.push({w:2,col:'var(--ok)',h:`Hai smascherato ${tn}`,t:`Le tue prove mostravano trucchi che non capitano per sbaglio: è disinformazione, fatta apposta.`});
+  return c.sort((x,y)=>y.w-x.w).slice(0,2);
+}
+function renderFine(){
+  const e=R.esito(S),a=S.accusa,tn=REDATTORI[S.troll].n,fn=REDATTORI[S.frett].n;
+  const nVeri=S.log.filter(L=>!L.tec).length;
+  const ob=[[e.ob[0][0],`Nessun falso in pagina: ${e.falsi.length?`ne sono usciti ${e.falsi.length} senza correzione`:'tutti i trucchi sono stati fermati o corretti'}.`],
+   [e.ob[1][0],`Notizie vere scartate: ${e.perse.length} su ${nVeri} (al massimo ${CFG.stelle.veraPerseMax}).`],
+   [e.ob[2][0],a.solide?`Troll smascherato: ${tn}, con ${a.nApposta} prove di trucchi fatti apposta.`:`Troll smascherato con almeno ${CFG.stelle.proveMin} prove: ${a.red<0?'nessuna accusa':a.giusto?'accusa giusta ma prove deboli':'accusa sbagliata'}. Il troll era ${tn}.`]];
+  const st=e.stelle;
+  const persi=S.log.filter(L=>L.red===S.troll&&L.tec&&!L.scoperto).length;
+  app.innerHTML=`<div class="panel"><div class="kick">Sabato · il giornale della settimana</div><h2 style="font-size:34px">La tua settimana al Cortile Online</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Fiducia e lettori, edizione per edizione</div>${grafico()}
+     <div class="hint">Il troll era <b>${tn}</b>; ${fn} sbagliava in buona fede. ${persi?`Dei trucchi del troll, ${persi} sono passati senza che un controllo li scoprisse.`:'Hai scoperto con un controllo tutti i trucchi del troll.'} ${e.falsi.length?'Guarda il grafico: i falsi portano lettori subito e fanno crollare la fiducia dopo. È l’economia dell’attenzione: il clic conta più della verità, per chi vende pubblicità.':''}</div>
+     <div class="muted">Fiducia e lettori sono un modello a punti per confrontare le scelte, non misure reali.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le due scelte che hanno deciso la partita</div>
+     ${decisive().map(d=>`<div class="decis" style="--c:${d.col}"><b>${d.h}</b><div>${d.t}</div></div>`).join('')}
+     <div><b>Per riflettere.</b> L’ultima notizia che hai condiviso o inoltrato in chat: chi la diceva, e chi ci guadagnava se tu ci credevi? Quale dei cinque controlli fai di solito, e quale salti sempre?</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra settimana</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole dei media</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>avvia();
+}
+
+/* ===================== in classe, stampa e glossario ===================== */
+const TUTTE=[...VERI,...ERRORI,...TRUCCHI];
+const CODICI=(()=>{const T={rs:2026};const o=R.mescola(T,TUTTE.map(x=>x.id));const m={};o.forEach((id,i)=>m[id]='N'+String(i+1).padStart(2,'0'));return {m,ord:o};})();
+function cartaContenuto(it){
+  return `<div class="pc"><div class="cod"><span>${TIPI[it.tipo]}</span><span>${CODICI.m[it.id]}</span></div><h3>${esc(it.tit)}</h3>${it.fig?FIG[it.fig]():''}<div>${esc(it.txt)}</div><div style="font-style:italic;color:#5d6170">${esc(it.meta)}</div><div style="font-weight:800">Coinvolgimento previsto: ${'●'.repeat(it.eng)}${'○'.repeat(5-it.eng)}</div></div>`;
+}
+function buildRegole(){
+  const C=CONTROLLI;
+  document.getElementById('regoleClasse').innerHTML=`
+  <div class="print-only"><h2>Il troll in redazione · regole per la classe</h2><p>MC-COM-3-06 · Media digitali, pubblicità e pensiero critico · gioco a ruolo segreto</p></div>
+  <h2 class="noprint">In classe: un troll in ogni redazione</h2>
+  <p>Ogni gruppo (4-6 studenti, meglio 5) è la redazione del Cortile Online. Ogni studente riceve in segreto una busta con una carta ruolo e quattro carte contenuto. In una sola busta c’è il <b>troll</b>, che ha anche carte trucco. Durata: 4 giri da 8 minuti, più 10 minuti di riunione finale e 10 di discussione.</p>
+  <h3>Prima della lezione (docente)</h3>
+  <ul><li>Stampate per ogni gruppo un set di carte contenuto e ritagliatele. Nella tabella di arbitraggio la colonna <b>Tipo</b> dice quali sono vere (V), errori in buona fede (E) e trucchi del troll (T). Le carte non lo mostrano.</li>
+  <li>Preparate 5 buste per gruppo. Busta del troll: carta ruolo Troll (scrivete sopra i codici delle sue carte trucco) + 3 carte T + 1 carta V. Busta del frettoloso: carta Redattore + 1 o 2 carte E + carte V fino a 4. Le altre tre: carta Redattore + 4 carte V.</li>
+  <li>Ogni gruppo ha la plancia della prima pagina, la striscia della fiducia (si parte da ${CFG.fiduciaIniziale}), 6 gettoni tempo e le carte prova.</li></ul>
+  <h3>Un giro (8 minuti)</h3>
+  <ol><li><b>Proposte.</b> Ognuno sceglie una carta dalla sua busta, la legge ad alta voce e la mette sulla plancia. Il troll deve proporre almeno 2 carte trucco nei 4 giri.</li>
+  <li><b>Controlli.</b> Il gruppo ha 6 gettoni tempo per giro. Ogni controllo costa: ${ORDINE_CONTROLLI.map(k=>`${C[k].n} ${C[k].c}`).join(' · ')}. Un portavoce porta al docente un biglietto «codice + controllo». Il docente legge la risposta dalla tabella; per i controlli non indicati la risposta è «niente di strano».</li>
+  <li><b>Prove.</b> Se il controllo scopre un trucco, il docente consegna una carta prova: il gruppo scrive codice, tecnica e chi aveva proposto la carta.</li>
+  <li><b>Decisione.</b> Per ogni carta: pubblica, correggi e pubblica (solo se la tabella lo permette e il trucco è stato scoperto), scarta. Fiducia: vera pubblicata +1, trucco corretto +1, trucco scartato +1, falso pubblicato −3, vera scartata 0.</li>
+  <li><b>Sera.</b> Il docente guarda la plancia e dice soltanto <i>quanti</i> falsi sono usciti, non quali: il gruppo toglie 3 punti di fiducia per ognuno.</li></ol>
+  <h3>Riunione finale (10 minuti)</h3>
+  <p>Ognuno può difendersi. Poi il gruppo vota un sospetto e mette sul tavolo almeno 2 carte prova contro di lui. Valgono solo i trucchi che non capitano per sbaglio: una notizia vecchia o una satira presa sul serio sono misinformazione e non bastano. Il sospetto rivela la carta ruolo.</p>
+  <p><b>Vince la redazione</b> se smaschera il troll con 2 prove valide e chiude con fiducia almeno ${CFG.fiduciaIniziale}. <b>Vince il troll</b> se non viene scoperto, o se almeno 2 delle sue carte trucco sono finite in pagina senza correzione.</p>
+  <h3>Regole del troll</h3>
+  <p>Può mentire a voce e difendere le sue carte, ma non può mostrare la busta né cambiare il testo delle carte. Il redattore frettoloso non sa di esserlo: ha carte sbagliate e ci crede.</p>
+  <h3>Per discutere</h3>
+  <p>Quale segnale vi ha fatto scegliere il controllo giusto? Chi è stato accusato ingiustamente, e perché? Qual è la differenza tra chi sbaglia e chi inganna? Perché i trucchi del troll avevano il coinvolgimento più alto? Che cosa c’entra l’economia dell’attenzione? Una pubblicità dichiarata è un problema?</p>
+  <p class="muted">Persone, account, marchi e testate del gioco sono inventati. Fiducia e lettori sono un modello a punti.</p>`;
+}
+function buildPrint(){
+  const ruoloT=`<div class="pc ruolo" style="border-color:#5b8c3a"><div class="cod"><span>Carta ruolo</span><span>segreta</span></div><h3>Sei il troll</h3><div>Vuoi far pubblicare contenuti manipolati senza farti scoprire. Proponi almeno 2 carte trucco nei 4 giri. Puoi mentire a voce, ma non mostrare la busta.</div><div><b>Vinci</b> se nessuno ti smaschera con 2 prove valide, o se 2 tue carte trucco escono in pagina senza correzione.</div><div><b>Le tue carte trucco:</b> ______ ______ ______</div></div>`;
+  const ruoloR=`<div class="pc ruolo"><div class="cod"><span>Carta ruolo</span><span>segreta</span></div><h3>Sei un redattore</h3><div>Proponi una carta per giro e aiuta il caporedattore di turno a decidere. Le tue carte possono essere vere o sbagliate: le hai trovate in giro e ci credi.</div><div><b>Vinci con la redazione</b> se il troll viene smascherato con 2 prove valide e la fiducia finisce almeno a ${CFG.fiduciaIniziale}.</div><div>Domande utili: chi lo dice? da dove viene? chi ci guadagna?</div></div>`;
+  const prova=`<div class="pc" style="border-style:dashed"><div class="cod"><span>Carta prova</span><span>la consegna il docente</span></div><div>Codice del contenuto: ________</div><div>Controllo che l’ha scoperto: ______________</div><div>Tecnica: ____________________</div><div>Proposto da: ____________________</div><div>Fatto apposta? ☐ sì ☐ poteva essere un errore</div></div>`;
+  const ordine=CODICI.ord.map(id=>R.item(id));
+  const righe=[...TUTTE].sort((a,b)=>CODICI.m[a.id]<CODICI.m[b.id]?-1:1).map(it=>{
+    const tp=it.tec?(TEC[it.tec].apposta?'T':'E'):'V';
+    let k='—',res='Niente di strano con nessun controllo.',fix='—';
+    if(it.tec){k=CONTROLLI[TEC[it.tec].k].n;res=`<b>${esc(TEC[it.tec].n)}.</b> ${esc(it.ris[TEC[it.tec].k])}`;fix=TEC[it.tec].fix?esc(TEC[it.tec].fix):'no: va scartato';}
+    else if(it.cue){k=CONTROLLI[it.cue].n+' (segnale innocuo)';res=esc(it.ris[it.cue]);fix='—';}
+    return `<tr><td><b>${CODICI.m[it.id]}</b></td><td>${tp}</td><td>${esc(it.tit)}</td><td>${k}</td><td>${res}</td><td>${fix}</td></tr>`;}).join('');
+  const track=Array.from({length:21},(_,i)=>`<div class="${i===CFG.fiduciaIniziale?'s':''}">${i}</div>`).join('');
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Carte ruolo (un set per gruppo: 1 troll e 5 redattori)</h2>
+  <h2 class="noprint" style="margin-top:12px">Carte ruolo</h2>
+  <div class="pcards">${ruoloT}${ruoloR.repeat(5)}</div>
+  <h2 style="margin-top:14px">Carte prova</h2>
+  <div class="pcards">${prova.repeat(6)}</div>
+  <h2 class="pbreak" style="margin-top:14px">Carte contenuto (${TUTTE.length}, un set per gruppo)</h2>
+  <p class="muted">Vere, sbagliate in buona fede e trucchi hanno lo stesso aspetto: solo la tabella del docente le distingue.</p>
+  <div class="pcards">${ordine.map(cartaContenuto).join('')}</div>
+  <h2 class="pbreak" style="margin-top:14px">Plancia della prima pagina</h2>
+  <div class="plancia">${['Proposta 1','Proposta 2','Proposta 3','Proposta 4','Proposta 5'].map(x=>`<div>${x}<br>☐ pubblica ☐ corretta ☐ scartata</div>`).join('')}</div>
+  <h3 style="margin-top:12px">Striscia della fiducia (si parte dalla casella gialla)</h3><div class="track">${track}</div>
+  <h3 style="margin-top:12px">Controlli e costi</h3>
+  <div class="pcards">${ORDINE_CONTROLLI.map(k=>`<div class="pc" style="border-left:6px solid ${CCOL[k]}"><h3>${CONTROLLI[k].n} · ${CONTROLLI[k].c} gettoni</h3><div>${esc(CONTROLLI[k].d)}</div></div>`).join('')}</div>
+  <h3 style="margin-top:12px">Gettoni tempo da ritagliare (6 per gruppo)</h3><div class="tok">${'<div>1 min</div>'.repeat(36)}</div>
+  <h2 class="pbreak" style="margin-top:14px">Tabella di arbitraggio (solo per il docente)</h2>
+  <p class="muted">Tipo: V vera · E errore in buona fede (misinformazione, non vale come prova contro il troll) · T trucco del troll. Per ogni controllo non indicato la risposta è «niente di strano».</p>
+  <table class="arb"><thead><tr><th>Cod.</th><th>Tipo</th><th>Contenuto</th><th>Controllo che risponde</th><th>Che cosa si scopre</th><th>Si può correggere?</th></tr></thead><tbody>${righe}</tbody></table>`;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${esc(t)}</h3><div>${esc(d)}</div></div>`).join('')+
+  `<div class="panel"><h3>Le tecniche del gioco</h3><div>${Object.values(TEC).map(T=>`<b>${esc(T.n)}</b>${T.apposta?'':' (può essere un errore in buona fede)'}: ${esc(T.d)}`).join('<br>')}</div></div>`;}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildRegole();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__TROLL={S:()=>S,setS:x=>{S=x;started=true;render();},R,CFG,render,start:seed=>avvia(seed)};
+}
+</script>
+</body>
+</html>

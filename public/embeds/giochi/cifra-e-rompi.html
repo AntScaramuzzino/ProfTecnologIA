@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Cifra e rompi (MC-INF-2-02) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cifra e rompi</title>
+<meta name="claude:search" content="Gioco didattico sulla crittografia per la classe seconda della scuola media (MC-INF-2-02). Meccanica attacco e difesa: prima decifri i messaggi delle Volpi (Cesare, sostituzione, Vigenère) con strumenti che costano minuti, come l'analisi delle frequenze delle lettere italiane; poi proteggi i tuoi messaggi da una spia simulata scegliendo cifrario e chiave, e scopri che la sicurezza sta nella chiave e non nel segreto del metodo. Finale con lucchetto e chiave: chiave pubblica e privata. Versione da soli e materiali da stampare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f0fa,#100c1e);--ink:light-dark(#1c1636,#ebe7fb);--soft:light-dark(#5a5478,#aaa3c9);
+--band:light-dark(#2a1f55,#1a1236);--bandink:#fff;--card:light-dark(#fff,#1a1530);--line:light-dark(#dcd6ef,#352c5a);
+--acc:light-dark(#5b3fd0,#b3a2ff);--accink:light-dark(#fff,#160f30);--sun:#f4b223;--sunink:light-dark(#8a5a00,#ffd77a);
+--ok:light-dark(#17804f,#5fd29a);--bad:light-dark(#c2362b,#ff8378);--tint:light-dark(#ebe6fb,#241c44);
+--c0:light-dark(#5b3fd0,#b3a2ff);--c1:light-dark(#c25300,#ffab66);--c2:light-dark(#0f7f6e,#5fd6c2);--c3:light-dark(#b0186a,#ff8cc6);--c4:light-dark(#2d6ad0,#8fb7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(244,178,35,.32),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b.s{min-height:38px;padding:4px 12px;font-size:14px}
+button.b:disabled{opacity:.42;cursor:default}
+button.b .min{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--sun);color:#3a2600;font-size:13px}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.play{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.steps div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:12px;background:var(--line);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps .sh{display:none}@media(max-width:560px){.steps .lg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.steps .sh{display:inline}}
+.steps div.done{background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink)}
+.steps div.cur{background:var(--acc);color:var(--accink)}
+h2.tt{font-size:28px}
+.busta{border:2px dashed var(--line);border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center}
+.busta svg{width:40px;height:40px}
+.cif{font:700 19px/1.9 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.08em;word-spacing:.35em;background:var(--tint);border-radius:14px;padding:10px 14px;overflow-wrap:anywhere}
+.cif.chiaro{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ink)}
+.cif .k0{color:var(--c0)}.cif .k1{color:var(--c1)}.cif .k2{color:var(--c2)}.cif .k3{color:var(--c3)}.cif .k4{color:var(--c4)}
+.words{display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--tint);border-radius:14px;padding:10px 12px}
+.word{display:flex;gap:1px}
+.cell{display:grid;justify-items:center;width:19px;font:700 16px/1.25 ui-monospace,Consolas,monospace}
+.cell b{color:var(--soft);font-weight:700}.cell i{font-style:normal;color:var(--acc);border-top:2px solid var(--line);width:100%;text-align:center;min-height:21px}
+.cell i.fix{color:var(--ok)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.map label{display:grid;grid-template-columns:auto 34px;gap:4px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:3px 6px;font:700 15px ui-monospace,Consolas,monospace}
+.map label small{display:block;font:700 11px "Nunito Sans";color:var(--soft)}
+.map input{width:34px;height:34px;text-align:center;font:800 17px ui-monospace,Consolas,monospace;text-transform:uppercase;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0}
+.map input.fix{border-color:var(--ok);color:var(--ok)}
+.tools{display:grid;gap:8px}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.tool .muted{font-size:13px}
+.disco{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:520px){.disco{grid-template-columns:minmax(0,1fr)}.disco svg{max-width:220px;margin:auto}}
+.disco svg{width:100%;height:auto}
+.dial{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dial output{font:800 26px "Baloo 2",sans-serif;min-width:2.2em;text-align:center}
+.rotors{display:flex;flex-wrap:wrap;gap:10px}
+.rotor{display:grid;justify-items:center;gap:2px;border:2px solid var(--line);border-radius:14px;padding:6px 8px}
+.rotor output{font:800 26px ui-monospace,Consolas,monospace}
+.rotor .row{gap:4px}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 10%,var(--card));display:grid;gap:8px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.side{display:grid;gap:14px}
+.big{font:800 30px "Baloo 2",sans-serif;line-height:1}
+.meter{height:14px;border-radius:999px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--sun)}
+details.reg summary{cursor:pointer;font-weight:800}
+details.reg ul{margin:6px 0 0;padding-left:20px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.col{border:2px solid var(--c);border-radius:12px;padding:8px;display:grid;gap:4px}
+.col b{color:var(--c)}
+.log{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-bottom:1px dashed var(--line);padding:3px 0;font-size:15px}
+.log li.ok{font-weight:800;color:var(--bad)}
+.met{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:560px){.met{grid-template-columns:minmax(0,1fr)}}
+.met button{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:2px;background:var(--card)}
+.met button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.met button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.met b{font-family:"Baloo 2";font-size:20px}
+input.key{font:800 22px ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;width:100%;max-width:340px;padding:6px 10px;border:2px solid var(--acc);border-radius:12px;background:var(--card);color:var(--ink)}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c,var(--acc));padding:8px 12px;background:color-mix(in srgb,var(--c,var(--acc)) 9%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.opts{display:grid;gap:10px}
+.opt{all:unset;cursor:pointer;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.opt:hover:not([aria-disabled=true]),.opt:focus-visible{border-color:var(--acc)}
+.opt:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.opt[aria-disabled=true]{cursor:default;opacity:.5}
+.opt.giusta{opacity:1;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.sbagliata{opacity:1;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.luc{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:center}
+@media(max-width:700px){.luc{grid-template-columns:minmax(0,1fr)}.luc svg{max-width:240px;margin:auto}}
+.luc svg{width:100%;height:auto}
+.prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+/* stampa */
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pc{border:2px solid #5b3fd0;border-radius:14px;padding:12px;display:grid;gap:6px;break-inside:avoid;background:#fff;color:#1c1636;font-size:13px;line-height:1.4}
+.pc h3{font-size:19px}
+.pc .cif{font-size:15px;background:#f2f0fa;color:#1c1636;line-height:1.8}
+.pdisks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;break-inside:avoid}
+.pdisks svg{width:100%;height:auto}
+table.t{border-collapse:collapse;width:100%;font-size:13px}table.t td,table.t th{border:1px solid #bdb5dd;padding:4px 6px;text-align:left}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@media print{
+ @page{size:A4;margin:12mm}
+ :root{color-scheme:light}
+ body{background:#fff;color:#1c1636;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#dcd6ef;background:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Cifra <span>e rompi</span></h1>
+    <div class="sub">MC-INF-2-02 · Crittografia e sicurezza digitale · la sicurezza sta nella chiave</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole della crittografia</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Cifra e rompi · regole per il docente</h2><p>MC-INF-2-02 · Crittografia e sicurezza digitale: proteggere le informazioni</p></div>
+  <h2 class="noprint">In classe: squadre che cifrano e squadre che rompono</h2>
+  <p>Squadre da 3-4 studenti. Ogni squadra ha un disco cifrante (da ritagliare), la tabella delle frequenze italiane e una scheda di squadra. Durata: circa 50 minuti in tre tempi, più 10 di discussione.</p>
+  <h3>Tempo 1 · Attacco (20 minuti)</h3>
+  <ol><li>Ogni squadra riceve le tre buste delle Volpi: Cesare, sostituzione, Vigenère. Sulla busta è scritto il <b>metodo</b>, non la chiave.</li>
+  <li>Il docente fa partire il cronometro. Ogni messaggio letto vale 3 punti; una squadra può comprare un aiuto dal docente («la chiave è lunga 3», «la lettera Q è una A») pagando 1 punto.</li>
+  <li>A fine tempo si confrontano le strategie: chi ha provato le chiavi una per una? Chi ha contato le lettere?</li></ol>
+  <h3>Tempo 2 · Difesa (20 minuti)</h3>
+  <ol><li>Ogni squadra scrive un messaggio di 8-12 parole e lo cifra con Cesare o Vigenère, con una chiave scelta da lei. Sulla busta scrive il metodo, in chiaro: <b>la regola è che il metodo si dichiara, si nasconde solo la chiave</b>.</li>
+  <li>Le buste passano alla squadra a destra, che ha 10 minuti per romperle con gli stessi strumenti.</li>
+  <li>Messaggio che resiste: 4 punti a chi l’ha cifrato. Messaggio rotto: 4 punti a chi l’ha rotto. Ma attenzione: la squadra destinataria (il docente) deve riuscire a decifrarlo con la chiave in meno di 3 minuti, altrimenti il messaggio non vale.</li></ol>
+  <h3>Tempo 3 · Il lucchetto (10 minuti)</h3>
+  <p>Il docente mostra una scatola e un lucchetto. Domanda: come può una squadra mandare un segreto a un’altra senza essersi mai accordata su una chiave, se il postino copia tutto? Si arriva a spedire il lucchetto aperto e tenere la chiave: è l’idea della chiave pubblica e della chiave privata, la stessa che usa il lucchetto di HTTPS nel browser.</p>
+  <h3>Tabella di arbitraggio</h3>
+  <table class="t"><tr><th>Situazione</th><th>Decisione</th></tr>
+  <tr><td>La squadra ha letto il messaggio quasi tutto, con 1-2 lettere sbagliate</td><td>Valido se il senso è chiaro (dove, quando, che cosa).</td></tr>
+  <tr><td>La squadra usa una chiave che è una parola comune (CIAO, SEGRETO, il nome della squadra)</td><td>Gli attaccanti possono chiedere «è una delle chiavi più usate?»: il docente risponde sì o no.</td></tr>
+  <tr><td>Un metodo inventato non dichiarato sulla busta</td><td>Non vale: la regola del gioco è che il metodo si dichiara. La sicurezza deve stare nella chiave.</td></tr>
+  <tr><td>Chiave di Vigenère lunga quanto il messaggio</td><td>Valida, ma il destinatario deve decifrarla entro 3 minuti.</td></tr>
+  </table>
+  <p><b>Per discutere.</b> Perché il cifrario di Cesare si rompe in pochi minuti anche senza contare le lettere? Perché la sostituzione, con miliardi di miliardi di chiavi, cede alle frequenze? Che cosa rende più sicura una chiave di Vigenère? Quando nel browser vedete il lucchetto, che cosa vi garantisce e che cosa no?</p>
+  <p class="muted">I cifrari del gioco sono storici e oggi non proteggono nulla contro un computer. Servono a capire le idee (chiave, spazio delle chiavi, frequenze, chiave pubblica e privata) che stanno anche nei sistemi moderni.</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Dischi cifranti da ritagliare, tabella delle frequenze, buste dei messaggi con le soluzioni per il docente, scheda di difesa.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole della crittografia</h2></div>
+  <h2 class="print-only pbreak">Le parole della crittografia</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Cifra e rompi · dati e regole del gioco (MC-INF-2-02).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto anche da bilanciamento.js:
+   si cambiano numeri e messaggi qui. Le funzioni in fondo (CRIPTO) sono le regole condivise:
+   cifrare, decifrare e la spia simulata che usa gli stessi strumenti del giocatore. */
+const CFG = {
+  minuti: 32,          // minuti a disposizione per tutta la fase di attacco (3 messaggi)
+  stellaRisparmio: 20, // stella «attacco furbo»: messaggi decifrati spendendo al massimo questi minuti
+  fatica: 15,          // fatica totale del compagno che deve decifrare i 3 messaggi della difesa
+  costi: {             // minuti spesi da chi attacca, per ogni strumento (giocatore e spia)
+    prova: 1,          // provare una chiave: riscrivere tutto il messaggio
+    conta: 2,          // contare le lettere del messaggio cifrato
+    parola: 2,         // cercare una parola probabile (la firma, una parola del contesto)
+    svela: 1,          // sostituzione: farsi dire da un informatore una lettera
+    lunghezza: 2,      // Vigenère: cercare le ripetizioni per capire quanto è lunga la chiave
+    colonne: 3,        // Vigenère: contare le lettere colonna per colonna
+    trucchi: 1,        // spia: provare uno dei trucchi noti (al contrario, specchio)
+    lista: 3           // spia: sfogliare la lista delle chiavi più usate
+  },
+  faticaMetodo: { segreto: 0, cesare: 1 },  // Vigenère: fatica = lettere della chiave
+  chiaveMax: 12
+};
+
+// Frequenze delle lettere nei testi italiani (%), valori arrotondati delle tabelle più citate.
+// J, K, W, X, Y compaiono quasi solo in parole straniere.
+const FREQ_IT = {A:11.74,B:0.92,C:4.50,D:3.73,E:11.79,F:0.95,G:1.64,H:1.54,I:11.28,J:0.00,K:0.00,L:6.51,M:2.51,
+  N:6.88,O:9.83,P:3.05,Q:0.51,R:6.37,S:4.98,T:5.62,U:3.01,V:2.10,W:0.00,X:0.00,Y:0.00,Z:0.49};
+
+// La spia e il giocatore provano prima a far corrispondere la lettera più frequente a queste lettere in chiaro.
+const PROBABILI = ['E','A','I','O'];
+
+// Le chiavi che la spia prova per prime (le più usate da chi non ci pensa).
+const CHIAVI_COMUNI = ['CIAO','SEGRETO','PASSWORD','CHIAVE','SCUOLA','VOLPI','CIFRA','AMICO','CALCIO','MAMMA','TROFEO','SQUADRA','SOLE','LUNA','GATTO','ABC','QWERTY'];
+
+// ATTACCO: messaggi intercettati delle Volpi. Ogni messaggio finisce con la firma VOLPI (parola probabile).
+const ATT = {
+ cesare: [
+  {id:'c1', busta:'Biglietto trovato sotto il banco dopo l\'intervallo.', testo:'IL TROFEO STA NELLA SERRA DIETRO IL VASO DEI LIMONI VOLPI'},
+  {id:'c2', busta:'Foglietto caduto dallo zaino di una Volpe in corridoio.', testo:'STASERA ALLE SETTE PORTATE LE TORCE AL CANCELLO DEL CORTILE VOLPI'},
+  {id:'c3', busta:'Messaggio scritto sulla lavagnetta della mensa.', testo:'DOMANI LA PROVA SEGRETA SI FA IN PALESTRA DOPO LA MENSA VOLPI'}
+ ],
+ sost: [
+  {id:'s1', busta:'Le Volpi parlano da giorni di una MAPPA.', parola:'MAPPA', testo:'LA MAPPA DEL TESORO SI TROVA SOTTO LA TERZA PANCHINA DEL CORTILE VICINO ALLA FONTANA VOLPI'},
+  {id:'s2', busta:'Le Volpi hanno chiesto la chiave del LABORATORIO.', parola:'LABORATORIO', testo:'PER APRIRE IL BAULE DEL LABORATORIO SERVE LA PAROLA ARCOBALENO NON DITELA A NESSUNO VOLPI'},
+  {id:'s3', busta:'Una Volpe è stata vista con una SCATOLA rossa.', parola:'SCATOLA', testo:'IL CANE DEL BIDELLO CUSTODISCE LA SCATOLA ROSSA IN CANTINA PORTATE UN BISCOTTO VOLPI'}
+ ],
+ vig: [
+  {id:'v1', chiave:'SOL', busta:'Ultimo messaggio: le Volpi hanno cambiato cifrario.', testo:'QUESTA SERA LE VOLPI SI RIUNISCONO NELLA VECCHIA AULA DI MUSICA PER DECIDERE IL PIANO FINALE VOLPI'},
+  {id:'v2', chiave:'RAM', busta:'Ultimo messaggio: le Volpi hanno cambiato cifrario.', testo:'ATTENZIONE LA SQUADRA RIVALE HA SCOPERTO IL NOSTRO CIFRARIO DA OGGI USEREMO SOLO CHIAVI PIU LUNGHE VOLPI'},
+  {id:'v3', chiave:'ZEN', busta:'Ultimo messaggio: le Volpi hanno cambiato cifrario.', testo:'LA CHIAVE DELLA BACHECA SI TROVA DENTRO IL GRANDE VOCABOLARIO DI ITALIANO SUL TERZO SCAFFALE DELLA BIBLIOTECA VOLPI'}
+ ]
+};
+
+// DIFESA: i tuoi messaggi alla squadra. spia = minuti che le Volpi possono dedicare a romperlo.
+const DIF = [
+ {id:'d1', t:'L\'appuntamento', d:'Basta che resista finché le Volpi sono in mensa.', spia:14, testo:'CI VEDIAMO ALLE QUATTRO DAVANTI ALLA PALESTRA'},
+ {id:'d2', t:'Il nascondiglio', d:'Le Volpi ci lavoreranno tutto il pomeriggio.', spia:22, testo:'IL NOSTRO TROFEO STA NELL ARMADIO DELLE SCOPE AL SECONDO PIANO'},
+ {id:'d3', t:'La parola finale', d:'Tutta la squadra delle Volpi ci lavorerà fino a domani.', spia:28, testo:'LA SOLUZIONE DELL ENIGMA FINALE E LA PAROLA GIRASOLE NON DIRLA A NESSUNO'}
+];
+
+// FINALE: il lucchetto (chiave pubblica e privata). Ogni passo ha una sola risposta che protegge il segreto.
+const LUCCHETTO = [
+ {q:'Sara è in gita in un\'altra città e deve mandarti il codice del baule. Non vi siete mai accordati su una chiave. Il postino curioso copia tutto ciò che passa. Che cosa spedisci a Sara?',
+  o:[{t:'Un lucchetto aperto: chiudendolo non serve la chiave', ok:true, w:'Giusto. Il lucchetto aperto è come la chiave pubblica: chiunque può usarlo per chiudere, anche il postino che lo copia, ma non serve ad aprire.'},
+     {t:'La chiave del lucchetto, così Sara può chiudere e aprire', ok:false, w:'Il postino copia la chiave mentre passa: da quel momento apre tutto quello che Sara ti manda. La chiave che apre (privata) non deve mai viaggiare.'},
+     {t:'Niente: Sara inventerà un metodo segreto tutto suo', ok:false, w:'Un metodo inventato al momento si scopre in fretta, come hai visto con la spia. E tu non sapresti come leggerlo.'}]},
+ {q:'Sara mette il codice nella cassetta e la chiude con il tuo lucchetto. Il postino ha copiato anche il lucchetto aperto. Che cosa può fare con la cassetta chiusa?',
+  o:[{t:'Niente: può chiudere altri lucchetti, ma per aprire serve la tua chiave', ok:true, w:'Esatto. Il lucchetto (pubblico) chiude soltanto. Solo la chiave privata, che non è mai uscita dalla tua tasca, apre.'},
+     {t:'La apre con la copia del lucchetto', ok:false, w:'Un lucchetto aperto serve solo a chiudere. Per aprire ci vuole la chiave, che è rimasta a te.'}]},
+ {q:'Anche Luca e Marta vogliono mandarti messaggi segreti. Che cosa dai a ciascuno?',
+  o:[{t:'Un lucchetto aperto a testa; la chiave resta solo a me', ok:true, w:'Proprio così funziona la crittografia a chiave pubblica: la chiave pubblica si dà a tutti, la chiave privata non si dà a nessuno.'},
+     {t:'Una copia della chiave a testa', ok:false, w:'Ogni copia della chiave è un rischio in più: se Luca la perde, chi la trova legge anche i messaggi di Marta.'}]}
+];
+
+/* ===================== regole condivise (gioco e bilanciamento) ===================== */
+const CRIPTO = (() => {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const n = c => c.charCodeAt(0) - 65, ch = i => A[((i % 26) + 26) % 26];
+  const isL = c => c >= 'A' && c <= 'Z';
+  const lettere = t => [...t].filter(isL).join('');
+  const cesare = (t, k) => [...t].map(c => isL(c) ? ch(n(c) + k) : c).join('');
+  const vig = (t, key, dir = 1) => { let j = 0; return [...t].map(c => { if (!isL(c)) return c; const s = n(key[j % key.length]) * dir; j++; return ch(n(c) + s); }).join(''); };
+  const sost = (t, perm) => [...t].map(c => isL(c) ? perm[n(c)] : c).join('');   // perm: stringa di 26 lettere
+  const specchio = t => [...t].map(c => isL(c) ? ch(25 - n(c)) : c).join('');
+  const contrario = t => [...t].reverse().join('');
+  const conta = t => { const f = {}; for (const c of lettere(t)) f[c] = (f[c] || 0) + 1; return f; };
+  const ordinaFreq = t => { const f = conta(t); return Object.keys(f).sort((a, b) => f[b] - f[a] || a.localeCompare(b)); };
+  // punteggio di somiglianza all'italiano (chi quadro, più basso = più simile)
+  const chi = txt => { const L = lettere(txt), N = L.length || 1, f = conta(txt); let s = 0; for (const c of A) { const e = Math.max(FREQ_IT[c], 0.05) * N / 100, o = f[c] || 0; s += (o - e) * (o - e) / e; } return s; };
+  // ordine in cui si provano gli spostamenti di una colonna: la più frequente = E, A, I, O, poi per somiglianza
+  function ordineSpost(colonna) {
+    const top = ordinaFreq(colonna)[0] || 'E', ord = [];
+    for (const p of PROBABILI) { const k = (n(top) - n(p) + 26) % 26; if (!ord.includes(k)) ord.push(k); }
+    const resto = []; for (let k = 0; k < 26; k++) if (!ord.includes(k)) resto.push([k, chi(cesare(colonna, -k))]);
+    resto.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+    return ord.concat(resto.map(r => r[0]));
+  }
+  const colonne = (t, L) => { const s = lettere(t), c = Array.from({length: L}, () => ''); [...s].forEach((x, i) => c[i % L] += x); return c; };
+  const C = CFG.costi;
+  // La spia: stessi strumenti del giocatore, sempre nello stesso ordine. Restituisce i passi e i minuti spesi.
+  function spia(metodo, chiave, testo, budget) {
+    const passi = []; let min = 0;
+    const p = (t, m, ok) => { min += m; passi.push({t, m, ok: !!ok, tot: min}); };
+    if (metodo === 'nessuno') { p('Legge il messaggio: non è cifrato.', 0, true); }
+    else if (metodo === 'segreto') {
+      p('Prova a leggere al contrario.', C.trucchi, chiave === 'contrario');
+      if (chiave !== 'contrario') p('Prova l\'alfabeto a specchio (A↔Z).', C.trucchi, true);
+    } else if (metodo === 'cesare') {
+      p('Conta le lettere del messaggio cifrato.', C.conta);
+      const cif = cesare(testo, chiave), ord = ordineSpost(cif);
+      for (let i = 0; i < ord.length; i++) { const ok = ord[i] === chiave; p(i < PROBABILI.length ? `Prova la chiave ${ord[i]}: la lettera più frequente sarebbe la ${PROBABILI[i]}.` : `Prova la chiave ${ord[i]}.`, C.prova, ok); if (ok) break; }
+    } else if (metodo === 'vig') {
+      const key = chiave;
+      if (/^A+$/.test(key)) { p('La chiave è fatta solo di A: il messaggio non è cambiato!', 0, true); }
+      else {
+        const i = CHIAVI_COMUNI.indexOf(key);
+        if (i >= 0) p(`Sfoglia la lista delle chiavi più usate: «${key}» c'è!`, Math.min(C.lista, i + 1), true);
+        else {
+          p('Sfoglia la lista delle chiavi più usate: la tua non c\'è.', C.lista);
+          p(`Cerca le ripetizioni: la chiave è lunga ${key.length}.`, C.lunghezza);
+          p('Divide il messaggio in colonne e conta le lettere di ogni colonna.', C.colonne);
+          const cols = colonne(vig(testo, key), key.length);
+          cols.forEach((col, j) => { const ord = ordineSpost(col), r = ord.indexOf(n(key[j])) + 1;
+            p(col.length < 5 ? `Colonna ${j + 1}: solo ${col.length} lettere, contare non aiuta: ${r} tentativi.` : `Colonna ${j + 1}: trovata al ${r}° tentativo.`, r * C.prova, j === cols.length - 1); });
+        }
+      }
+    }
+    const rotto = min <= budget;
+    return {passi, min, rotto};
+  }
+  // spazio delle chiavi: quante chiavi diverse esistono per quel metodo
+  function spazio(metodo, chiave) {
+    if (metodo === 'segreto' || metodo === 'nessuno') return 0;
+    if (metodo === 'cesare') return 25;
+    if (metodo === 'vig') return Math.pow(26, chiave.length);
+    if (metodo === 'sost') return 4.03e26;
+    return 0;
+  }
+  return {A, n, ch, isL, lettere, cesare, vig, sost, specchio, contrario, conta, ordinaFreq, ordineSpost, colonne, chi, spia, spazio};
+})();
+if (typeof module !== 'undefined') module.exports = {CFG, FREQ_IT, PROBABILI, CHIAVI_COMUNI, ATT, DIF, LUCCHETTO, CRIPTO};
+
+</script>
+<script>
+{
+const SAVE='cifra-e-rompi-v1';
+const X=CRIPTO,A=X.A;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIPI={cesare:'Cifrario di Cesare',sost:'Sostituzione',vig:'Cifrario di Vigenère'};
+const MET={segreto:'Metodo segreto',cesare:'Cesare',vig:'Vigenère'};
+const PASSI=['Cesare','Sostituz.','Vigenère','Difesa 1','Difesa 2','Difesa 3','Lucchetto'],PASSI_B=['Ces.','Sost.','Vig.','D1','D2','D3','Lucch.'];
+const fmt=n=>n>=1e6?n.toExponential(1).replace('e+',' × 10^'):n.toLocaleString('it-IT');
+
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function nuovo(seed){
+  seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
+  const pick=a=>a[Math.floor(r()*a.length)];
+  const c=pick(ATT.cesare),s=pick(ATT.sost),v=pick(ATT.vig);
+  let perm;do{perm=shuffle([...A],r).join('')}while([...A].some((x,i)=>perm[i]===x));
+  const ck=3+Math.floor(r()*21);
+  const m=(tipo,src,key)=>({tipo,id:src.id,key,usati:{},prove:[],map:{},fix:{},spesi:0,esito:null,k:0,L:1,rot:[0],cols:null});
+  return {seed,fase:'intro',ia:0,min:CFG.minuti,att:[m('cesare',c,ck),m('sost',s,perm),m('vig',v,v.chiave)],
+    idf:0,fat:CFG.fatica,dif:DIF.map(()=>({metodo:'vig',segreto:'contrario',k:3,key:'',res:null})),luc:{p:0,err:[],scelta:null},pend:null};
+}
+let S=nuovo(),started=false;
+const app=document.getElementById('app');
+const src=m=>ATT[m.tipo].find(x=>x.id===m.id);
+function cifrato(m){const t=src(m).testo;return m.tipo==='cesare'?X.cesare(t,m.key):m.tipo==='sost'?X.sost(t,m.key):X.vig(t,m.key);}
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.att&&d.fase&&d.fase!=='intro'&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+function passo(){return S.fase==='att'?S.ia:S.fase==='ponte'?3:S.fase==='dif'?3+S.idf:S.fase==='lucchetto'?6:7}
+function steps(){const p=passo();return `<div class="steps" aria-label="Avanzamento: passo ${Math.min(p+1,7)} di 7">${PASSI.map((d,i)=>`<div class="${i<p?'done':i===p?'cur':''}"><span class="lg">${d}</span><span class="sh" aria-hidden="true">${PASSI_B[i]}</span></div>`).join('')}</div>`}
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'||S.fase==='fine'){el.innerHTML='';return}
+  const spesi=CFG.minuti-S.min;
+  const att=S.fase==='att'||S.fase==='ponte';
+  el.innerHTML=att?`<div>Minuti<b>${S.min} / ${CFG.minuti}</b></div><div>Letti<b>${S.att.filter(m=>m.esito==='ok').length} / 3</b></div>`:`<div>Fatica<b>${S.fat} / ${CFG.fatica}</b></div><div>Al sicuro<b>${S.dif.filter(d=>d.res&&!d.res.rotto).length} / 3</b></div>`;
+}
+function spendi(c){if(S.min<c)return false;S.min-=c;S.att[S.ia].spesi+=c;return true;}
+const minB=c=>`<span class="min">${c} min</span>`;
+
+/* ===================== disegni ===================== */
+const P=(b,vb='0 0 48 48')=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ busta:P('<rect x="5" y="11" width="38" height="27" rx="3"/><path d="M5 13l19 14 19-14"/>'),
+ volpe:P('<path d="M8 8l8 10h16l8-10-2 18-14 14-14-14z"/><circle cx="19" cy="25" r="1.5" fill="currentColor"/><circle cx="29" cy="25" r="1.5" fill="currentColor"/><path d="M22 32h4"/>'),
+ lucchetto:P('<rect x="10" y="22" width="28" height="20" rx="4"/><path d="M16 22v-6a8 8 0 0 1 16 0v6"/><circle cx="24" cy="31" r="3"/><path d="M24 34v3"/>')
+};
+function disco(k,size=200,stampa){
+  const c=110,r1=104,r2=80,r3=54;let g='';
+  for(let i=0;i<26;i++){const a=(i*360/26-90)*Math.PI/180;
+    g+=`<text x="${c+Math.cos(a)*(r1-12)}" y="${c+Math.sin(a)*(r1-12)+5}" text-anchor="middle" font-size="14" font-weight="800" fill="${stampa?'#1c1636':'var(--ink)'}">${A[i]}</text>`;
+    g+=`<text x="${c+Math.cos(a)*(r2-12)}" y="${c+Math.sin(a)*(r2-12)+5}" text-anchor="middle" font-size="14" font-weight="800" fill="${stampa?'#5b3fd0':'var(--acc)'}">${A[(i+k)%26]}</text>`;
+    const a2=((i+.5)*360/26-90)*Math.PI/180;
+    g+=`<line x1="${c+Math.cos(a2)*r3}" y1="${c+Math.sin(a2)*r3}" x2="${c+Math.cos(a2)*r1}" y2="${c+Math.sin(a2)*r1}" stroke="${stampa?'#bdb5dd':'var(--line)'}" stroke-width="1"/>`;}
+  return `<svg viewBox="0 0 220 220" width="${size}" role="img" aria-label="Disco cifrante: fuori le lettere in chiaro, dentro le lettere cifrate. Chiave ${k}: A diventa ${A[k%26]}.">
+   <circle cx="${c}" cy="${c}" r="${r1}" fill="${stampa?'#fff':'var(--card)'}" stroke="${stampa?'#1c1636':'var(--ink)'}" stroke-width="2.5"/>
+   <circle cx="${c}" cy="${c}" r="${r2}" fill="${stampa?'#f2f0fa':'var(--tint)'}" stroke="${stampa?'#1c1636':'var(--ink)'}" stroke-width="2"/>
+   <circle cx="${c}" cy="${c}" r="${r3}" fill="${stampa?'#fff':'var(--card)'}" stroke="${stampa?'#1c1636':'var(--ink)'}" stroke-width="2"/>${g}
+   <path d="M${c} ${c-r1+1} l-6 -7 h12z" fill="var(--sun)"/>
+   <text x="${c}" y="${c-4}" text-anchor="middle" font-size="13" font-weight="800" fill="${stampa?'#1c1636':'var(--ink)'}">chiave</text>
+   <text x="${c}" y="${c+18}" text-anchor="middle" font-size="22" font-weight="800" fill="${stampa?'#5b3fd0':'var(--acc)'}">${stampa?'':k}</text></svg>`;
+}
+function barre(txt,mostraIt=true){
+  const f=X.conta(txt),N=X.lettere(txt).length,W=520,H=150,bw=W/26;
+  const max=Math.max(...Object.values(f).map(v=>v*100/N),12);
+  const y=v=>H-24-v*(H-34)/max;
+  let g='';
+  for(let i=0;i<26;i++){const l=A[i],v=(f[l]||0)*100/N;
+    g+=`<rect x="${i*bw+3}" y="${y(v)}" width="${bw-6}" height="${H-24-y(v)}" rx="2" fill="var(--acc)"/>`;
+    g+=`<text x="${i*bw+bw/2}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">${l}</text>`;
+    if(f[l])g+=`<text x="${i*bw+bw/2}" y="${y(v)-3}" text-anchor="middle" font-size="10" fill="var(--soft)">${f[l]}</text>`;}
+  const top=X.ordinaFreq(txt).slice(0,3).map(l=>`${l} (${f[l]})`).join(', ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Quante volte compare ogni lettera nel messaggio cifrato. Le più frequenti: ${top}.">${g}</svg>`;
+}
+function tabIt(compatta){
+  const ord=Object.keys(FREQ_IT).filter(l=>FREQ_IT[l]>0).sort((a,b)=>FREQ_IT[b]-FREQ_IT[a]).slice(0,compatta?10:21);
+  return `<div style="display:grid;gap:3px" role="list" aria-label="Frequenze delle lettere nei testi italiani">${ord.map(l=>`<div role="listitem" style="display:grid;grid-template-columns:18px minmax(0,1fr) 46px;gap:6px;align-items:center;font-size:13px"><b>${l}</b><span class="meter" style="height:10px"><i style="width:${FREQ_IT[l]/12*100}%;background:var(--acc)"></i></span><span class="muted" style="font-size:12px;text-align:right">${FREQ_IT[l].toFixed(1).replace('.',',')} %</span></div>`).join('')}</div>`;
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Un disco cifrante, una busta con un messaggio in codice, un lucchetto e una volpe che spia da dietro un muretto">
+  <rect width="480" height="320" fill="light-dark(#e3dcfa,#221a42)"/>
+  <circle cx="410" cy="56" r="26" fill="var(--sun)" opacity=".85"/>
+  <g transform="translate(36 52)">${disco(5,210).replace('<svg ','<svg x="0" y="0" width="210" height="210" ')}</g>
+  <g transform="translate(256 70) rotate(-6)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><rect width="180" height="112" rx="8" fill="light-dark(#fff,#2d2550)"/><path d="M0 4l90 58 90-58" fill="none"/>
+   <text x="90" y="98" text-anchor="middle" font-family="ui-monospace,monospace" font-size="17" font-weight="800" fill="var(--acc)" stroke="none">QN YWTKJT</text></g>
+  <g transform="translate(300 196)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"><path d="M20 30v-14a22 22 0 0 1 44 0v14" fill="none"/><rect x="6" y="30" width="72" height="56" rx="10" fill="var(--sun)"/><circle cx="42" cy="54" r="7" fill="var(--ink)"/><path d="M42 58v12"/></g>
+  <g transform="translate(400 222)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><path d="M10 40 0 0 22 22h20L64 0 54 40 32 60z" fill="light-dark(#e2732c,#c25f22)"/><path d="M22 44l10 16 10-16" fill="light-dark(#fff,#e9e3ff)"/><circle cx="22" cy="32" r="3" fill="var(--ink)"/><circle cx="42" cy="32" r="3" fill="var(--ink)"/></g>
+  <rect x="380" y="270" width="100" height="50" fill="light-dark(#a89bd6,#3d3470)" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M0 296 H380" stroke="var(--ink)" stroke-width="3"/>
+  </svg>`;
+}
+function lucSvg(p){
+  const box=`<rect x="40" y="100" width="140" height="80" rx="8" fill="light-dark(#c99a5b,#8a6538)" stroke="var(--ink)" stroke-width="3"/><path d="M40 122h140" stroke="var(--ink)" stroke-width="3"/>`;
+  const chiuso=`<g stroke="var(--ink)" stroke-width="3"><path d="M98 110v-12a12 12 0 0 1 24 0v12" fill="none"/><rect x="92" y="108" width="36" height="28" rx="6" fill="var(--sun)"/></g>`;
+  const aperto=`<g stroke="var(--ink)" stroke-width="3" transform="translate(150 20)"><path d="M10 30v-16a12 12 0 0 1 24 0" fill="none"/><rect x="4" y="28" width="36" height="28" rx="6" fill="var(--sun)"/></g>`;
+  const chiave=`<g transform="translate(18 40)" stroke="var(--ink)" stroke-width="3"><circle cx="12" cy="12" r="10" fill="var(--acc)"/><path d="M22 12h30M44 12v8M50 12v6"/></g>`;
+  return `<svg viewBox="0 0 220 200" role="img" aria-label="${p===0?'Un lucchetto aperto e la sua chiave':p===1?'La cassetta chiusa con il lucchetto':'Molti lucchetti aperti, una sola chiave'}">${box}${p===0?aperto+chiave:p===1?chiuso:aperto+chiave+`<g transform="translate(-20 0)">${aperto}</g>`}</svg>`;
+}
+
+/* ===================== ciclo ===================== */
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='att')return renderAtt();
+  if(S.fase==='ponte')return renderPonte();
+  if(S.fase==='dif')return renderDif();
+  if(S.fase==='lucchetto')return renderLuc();
+  if(S.fase==='fine')return renderFine();
+}
+function vai(f){render();window.scrollTo(0,0);if(f){const el=app.querySelector(f);if(el)el.focus();}}
+
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-INF-2-02 · classe seconda</div>
+   <h2>Rompi i codici delle Volpi, poi proteggi i tuoi</h2>
+   <p>A scuola c’è la gara dei messaggi segreti. La squadra delle Volpi ha nascosto il trofeo e si scambia messaggi cifrati. Tu li intercetti: hai ${CFG.minuti} minuti per leggerli tutti e tre. Poi tocca a te mandare messaggi alla tua squadra, e le Volpi proveranno a romperli con gli stessi strumenti.</p>
+   <ol class="regole">
+    <li><b>Attacco.</b> Tre messaggi, tre cifrari: Cesare, sostituzione, Vigenère. Sai sempre il <b>metodo</b>: ti manca la <b>chiave</b>.</li>
+    <li>Ogni strumento costa minuti: provare una chiave 1, contare le lettere ${CFG.costi.conta}, cercare una parola probabile ${CFG.costi.parola}. Provare a caso consuma il tempo; ragionare sulle frequenze lo fa risparmiare.</li>
+    <li><b>Difesa.</b> Scegli metodo e chiave per tre messaggi. Una chiave lunga resiste di più, ma il tuo compagno fa più fatica a decifrare: hai ${CFG.fatica} punti fatica in tutto.</li>
+    <li><b>Il lucchetto.</b> Alla fine un segreto da ricevere senza esservi mai accordati su una chiave.</li>
+    <li>Tre stelle: tre messaggi letti; letti spendendo al massimo ${CFG.stellaRisparmio} minuti; tre messaggi tuoi che resistono alle Volpi.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Intercetta il primo messaggio</button>${sv?`<button class="b" id="resume">Riprendi la partita</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='att';started=true;vai();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;vai();};
+}
+
+function regole(){
+  const C=CFG.costi;
+  return `<details class="reg panel"><summary>Regole e costi degli strumenti</summary><ul>
+   <li>Provare una chiave (riscrivere il messaggio): ${C.prova} min.</li><li>Contare le lettere: ${C.conta} min. Contare colonna per colonna (Vigenère): ${C.colonne} min.</li>
+   <li>Cercare una parola probabile: ${C.parola} min. Cercare le ripetizioni (Vigenère): ${C.lunghezza} min.</li><li>Farsi dire una lettera (sostituzione): ${C.svela} min.</li>
+   <li>Se ti arrendi, leggi la soluzione ma il messaggio non conta come letto.</li>
+   <li>Difesa: metodo segreto ${CFG.faticaMetodo.segreto} fatica, Cesare ${CFG.faticaMetodo.cesare}, Vigenère tante quante le lettere della chiave. Il messaggio resiste se alle Volpi servono più minuti di quelli che hanno.</li></ul></details>`;
+}
+function sideAtt(){
+  const sp=CFG.minuti-S.min;
+  return `<div class="side"><div class="panel"><div class="kick">Il tuo tempo</div>
+   <div class="big">${S.min} min</div><div class="meter" aria-hidden="true"><i style="width:${S.min/CFG.minuti*100}%"></i></div>
+   <div class="muted">Spesi ${sp}. Stella «attacco furbo» se leggi tutto spendendo al massimo ${CFG.stellaRisparmio} minuti.</div></div>
+   <div class="panel"><div class="kick">Le lettere più usate in italiano</div>${tabIt(true)}<div class="muted">In un testo lungo E, A, I, O sono quasi sempre le più frequenti. Un cifrario che cambia ogni lettera sempre nello stesso modo si porta dietro queste frequenze.</div></div>
+   ${regole()}</div>`;
+}
+
+/* ---------- attacco ---------- */
+function renderAtt(){
+  const m=S.att[S.ia],s=src(m),cif=cifrato(m);
+  const intro=`${steps()}<div class="kick">Messaggio ${S.ia+1} di 3 · ${TIPI[m.tipo]}</div>
+   <div class="busta">${IC.busta}<div>${esc(s.busta)} <span class="muted">${m.tipo==='cesare'?'Ogni lettera è spostata in avanti dello stesso numero di posti.':m.tipo==='sost'?'Ogni lettera è sostituita sempre dalla stessa altra lettera, senza un ordine.':'Una parola chiave sposta le lettere in modo diverso: la 1ª lettera della chiave sposta la 1ª lettera del messaggio, la 2ª la 2ª, e poi si ricomincia.'}</span></div></div>`;
+  let body='';
+  if(m.esito)body=`<div class="cif chiaro" aria-label="Messaggio in chiaro">${esc(s.testo)}</div>`+esitoAtt(m);
+  else if(m.tipo==='cesare')body=attCesare(m,cif);
+  else if(m.tipo==='sost')body=attSost(m,cif);
+  else body=attVig(m,cif);
+  app.innerHTML=`<div class="play"><div class="panel">${intro}${body}</div>${sideAtt()}</div>`;
+  bindAtt(m,cif);
+}
+function esitoAtt(m){
+  const ok=m.esito==='ok',ult=S.ia===2;
+  const perche=m.tipo==='cesare'?`Le chiavi possibili erano solo 25: anche provandole tutte si rompe in fretta. Contando le lettere bastano di solito ${CFG.costi.conta}+2 minuti.`:
+    m.tipo==='sost'?`Le chiavi possibili sono più di 400 milioni di miliardi di miliardi: impossibile provarle tutte. Eppure le frequenze delle lettere e una parola probabile la rompono in pochi minuti.`:
+    `La chiave era ${esc(m.key)}, lunga ${m.key.length}: ogni colonna è un piccolo Cesare. Con la lunghezza e le frequenze colonna per colonna si rompe; con una chiave più lunga le colonne avrebbero avuto troppe poche lettere per contarle.`;
+  return `<div class="fb" style="--c:${ok?'var(--ok)':'var(--bad)'}" role="status"><b>${ok?`Letto! Ti è costato ${m.spesi} minuti.`:'Ti sei arreso: il messaggio non conta come letto.'}</b><div>${perche}</div>
+   ${m.tipo==='cesare'&&!m.usati.conta&&m.prove.length>4?`<div class="muted">Hai provato ${m.prove.length} chiavi. Contare le lettere costava ${CFG.costi.conta} minuti e indicava la chiave giusta quasi subito.</div>`:''}
+   <div class="row"><button class="b p" id="avanti">${ult?'Passa alla difesa':'Intercetta il messaggio successivo'}</button></div></div>`;
+}
+function toolBtn(id,label,desc,c,dis){return `<div class="tool"><div><b>${label}</b><div class="muted">${desc}</div></div><button class="b s" id="${id}" ${dis||S.min<c?'disabled':''}>${dis?'Fatto':'Usa'}${dis?'':minB(c)}</button></div>`}
+function prima(){return S.ia===0&&!S.att[0].prove.length&&!S.att[0].usati.conta&&!S.att[0].usati.parola}
+
+function attCesare(m,cif){
+  const fr=X.ordinaFreq(cif)[0],ult=cif.trim().split(' ').pop();
+  const ipot=m.usati.conta?`<div class="fb"><div>La lettera più frequente nel messaggio cifrato è <b>${fr}</b>. In italiano le più frequenti sono E, A, I, O.</div>${barre(cif)}
+     <div class="row">${PROBABILI.map(p=>{const k=(X.n(fr)-X.n(p)+26)%26;return `<button class="b s" data-k="${k}">Se ${fr} è la ${p}: chiave ${k}</button>`}).join('')}</div><div class="muted">Questi pulsanti girano solo il disco: provare la chiave costa ancora ${CFG.costi.prova} minuto.</div></div>`:'';
+  const firma=m.usati.parola?`<div class="fb"><div>L’ultima parola cifrata è <b>${ult}</b>. Se è la firma VOLPI, la V è diventata ${ult[0]}: la chiave è ${(X.n(ult[0])-X.n('V')+26)%26}.</div><div class="row"><button class="b s" data-k="${(X.n(ult[0])-X.n('V')+26)%26}">Gira il disco sulla chiave ${(X.n(ult[0])-X.n('V')+26)%26}</button></div></div>`:'';
+  const prove=m.prove.length?`<div class="kick">Chiavi provate</div><div style="display:grid;gap:4px">${m.prove.slice(-4).map(k=>`<div class="muted"><b>Chiave ${k}:</b> <span style="font-family:ui-monospace,monospace">${esc(X.cesare(cif,-k).slice(0,44))}…</span> non si legge.</div>`).join('')}${m.prove.length>4?`<div class="muted">… e altre ${m.prove.length-4}.</div>`:''}</div>`:'';
+  return `<div class="cif" aria-label="Messaggio cifrato">${esc(cif)}</div>
+   ${prima()?`<div class="hint"><b>Primo minuto.</b> Girare il disco è gratis; <b>provare</b> la chiave costa 1 minuto. Puoi provarle tutte e 25, una alla volta… oppure spendere ${CFG.costi.conta} minuti per contare le lettere e capire quale chiave è più probabile.</div>`:''}
+   <div class="disco">${disco(m.k)}<div style="display:grid;gap:10px">
+    <div class="dial"><button class="b s" id="km" aria-label="Chiave meno uno">−1</button><output id="kv" aria-live="polite">${m.k}</output><button class="b s" id="kp" aria-label="Chiave più uno">+1</button><span class="muted">A diventa ${A[m.k]}</span></div>
+    <button class="b p" id="prova" ${S.min<CFG.costi.prova||m.k===0?'disabled':''}>Prova questa chiave${minB(CFG.costi.prova)}</button>
+    ${m.k===0?'<div class="muted">Con la chiave 0 il messaggio non cambia: gira il disco.</div>':''}</div></div>
+   ${ipot}${firma}${prove}
+   <div class="kick">Strumenti</div><div class="tools">
+    ${toolBtn('conta','Conta le lettere','Quante volte compare ogni lettera del messaggio cifrato.',CFG.costi.conta,m.usati.conta)}
+    ${toolBtn('parola','Cerca la firma','Le Volpi firmano ogni messaggio con VOLPI.',CFG.costi.parola,m.usati.parola)}</div>
+   <div class="row"><button class="b s" id="resa">Mi arrendo</button></div>`;
+}
+function attSost(m,cif){
+  const inv={};[...A].forEach((p,i)=>inv[m.key[i]]=p);
+  const letters=X.ordinaFreq(cif),f=X.conta(cif);
+  const ord=m.usati.conta?letters:letters.slice().sort();
+  const parole=cif.split(' ');
+  return `<div class="words" id="testo" aria-label="Messaggio cifrato con sotto le tue ipotesi">${testoSost(m,parole)}</div>
+   ${prima()||(S.ia===1&&!m.usati.conta&&!Object.keys(m.map).length)?`<div class="hint"><b>Come si fa.</b> Qui le chiavi possibili sono miliardi di miliardi: provarle non serve. Scrivi sotto ogni lettera cifrata quella che pensi sia giusta: le tue ipotesi compaiono nel testo (gratis). Gli strumenti ti danno indizi. Quando tutto il messaggio è giusto, è letto.</div>`:''}
+   ${m.usati.conta?`<div class="fb"><div>Le lettere più frequenti del messaggio cifrato: <b>${letters.slice(0,4).join(', ')}</b>. In italiano: E, A, I, O.</div>${barre(cif)}</div>`:''}
+   <div class="kick">Le tue ipotesi (lettera cifrata → lettera in chiaro)</div>
+   <div class="map">${ord.map(c=>`<label><span>${c}${m.usati.conta?`<small>${f[c]}×</small>`:''}</span><input data-c="${c}" maxlength="1" value="${esc(m.map[c]||'')}" class="${m.fix[c]?'fix':''}" aria-label="La lettera cifrata ${c} in chiaro è" ${m.fix[c]?'readonly':''} autocomplete="off" autocapitalize="characters"></label>`).join('')}</div>
+   <div class="kick">Strumenti</div><div class="tools">
+    ${toolBtn('conta','Conta le lettere','Ordina le lettere cifrate dalla più frequente.',CFG.costi.conta,m.usati.conta)}
+    ${toolBtn('parola','Cerca la firma VOLPI','L’ultima parola è la firma: 5 lettere sicure.',CFG.costi.parola,m.usati.parola)}
+    ${toolBtn('parola2','Cerca la parola '+esc(src(m).parola),'Dalla busta: questa parola è nel messaggio.',CFG.costi.parola,m.usati.parola2)}
+    ${toolBtn('svela','Un informatore ti dice una lettera','Svela la lettera cifrata più frequente che non hai ancora giusta.',CFG.costi.svela,false)}</div>
+   <div class="row"><button class="b s" id="resa">Mi arrendo</button></div>`;
+}
+function testoSost(m,parole){return parole.map(w=>`<span class="word">${[...w].map(c=>`<span class="cell"><b>${c}</b><i class="${m.fix[c]?'fix':''}">${esc(m.map[c]||'·')}</i></span>`).join('')}</span>`).join('');}
+function attVig(m,cif){
+  const L=m.L,cols=X.colonne(cif,L);
+  const last=m.prove.length?m.prove[m.prove.length-1]:null;
+  const colorato=(t,key)=>{let j=0;return [...t].map(c=>{if(!X.isL(c))return esc(c);const s=`<span class="k${j%key.length%5}">${c}</span>`;j++;return s}).join('')};
+  const prova=last?`<div class="kick">Ultima prova: chiave ${last}</div><div class="cif" aria-label="Messaggio decifrato con la chiave ${last}">${colorato(X.vig(cif,last,-1),last)}</div><div class="muted">Ogni colore è una colonna, cioè una lettera della chiave. Se una colonna è sbagliata, le sue lettere non hanno senso: cambia solo quella rotella.</div>`:'';
+  const col=m.cols&&m.cols.L===L?`<div class="fb"><div>Colonna per colonna: la lettera più frequente e la chiave che darebbe E, A, I, O.</div><div class="cols">${cols.map((cc,j)=>{const f=X.conta(cc),o=X.ordinaFreq(cc),ord=X.ordineSpost(cc).slice(0,4);
+     return `<div class="col" style="--c:var(--c${j%5})"><b>Colonna ${j+1}</b><div class="muted">${cc.length} lettere · più frequenti: ${o.slice(0,3).map(x=>x+' '+f[x]).join(', ')}</div><div class="row">${ord.map((k,i)=>`<button class="b s" data-col="${j}" data-k="${k}" aria-label="Colonna ${j+1}: se ${o[0]} è la ${PROBABILI[i]}, rotella ${A[k]}">${o[0]}=${PROBABILI[i]} → ${A[k]}</button>`).join('')}</div></div>`}).join('')}</div><div class="muted">Questi pulsanti girano solo le rotelle. Provare la chiave costa ${CFG.costi.prova} minuto.</div></div>`:'';
+  return `<div class="cif" aria-label="Messaggio cifrato">${esc(cif)}</div>
+   ${!m.prove.length&&!m.usati.lunghezza?`<div class="hint"><b>Il più difficile.</b> Con una chiave di 3 lettere le chiavi possibili sono ${fmt(26**3)}: troppe da provare. Ma se sai quanto è lunga la chiave, il messaggio si divide in colonne, e ogni colonna è un piccolo Cesare da rompere con le frequenze.</div>`:''}
+   ${m.usati.lunghezza?`<div class="fb"><div>${kasiski(cif,m.key.length)}</div></div>`:''}
+   <div class="row"><span><b>Rotelle della chiave:</b></span>${[1,2,3,4,5].map(n=>`<button class="b s" data-len="${n}" aria-pressed="${n===L}" style="${n===L?'background:var(--acc);color:var(--accink)':''}">${n}</button>`).join('')}</div>
+   <div class="rotors">${m.rot.map((v,j)=>`<div class="rotor" style="border-color:var(--c${j%5})"><span class="muted">${j+1}ª</span><output style="color:var(--c${j%5})" aria-label="Rotella ${j+1}: ${A[v]}">${A[v]}</output><div class="row"><button class="b s" data-rot="${j}" data-d="-1" aria-label="Rotella ${j+1} indietro">−</button><button class="b s" data-rot="${j}" data-d="1" aria-label="Rotella ${j+1} avanti">+</button></div></div>`).join('')}</div>
+   <div class="row"><button class="b p" id="prova" ${S.min<CFG.costi.prova?'disabled':''}>Prova la chiave ${m.rot.map(v=>A[v]).join('')}${minB(CFG.costi.prova)}</button></div>
+   ${prova}${col}
+   <div class="kick">Strumenti</div><div class="tools">
+    ${toolBtn('lung','Cerca le ripetizioni','Gruppi di lettere che si ripetono rivelano la lunghezza della chiave.',CFG.costi.lunghezza,m.usati.lunghezza)}
+    ${toolBtn('colonne',`Conta colonna per colonna (${L} ${L===1?'colonna':'colonne'})`,'Dividi il messaggio secondo le rotelle che hai scelto e conta le lettere di ogni colonna.',CFG.costi.colonne,m.cols&&m.cols.L===L)}</div>
+   <div class="row"><button class="b s" id="resa">Mi arrendo</button></div>`;
+}
+function kasiski(cif,L){
+  const t=X.lettere(cif),rip=[];
+  for(let i=0;i+3<=t.length&&rip.length<2;i++){const g=t.slice(i,i+3),j=t.indexOf(g,i+1);if(j>0&&(j-i)%L===0&&!rip.some(r=>r[0]===g))rip.push([g,j-i]);}
+  return `${rip.length?rip.map(r=>`Il gruppo <b>${r[0]}</b> si ripete dopo ${r[1]} lettere.`).join(' ')+' ':''}Le distanze tra le ripetizioni sono multipli di <b>${L}</b>: la chiave è lunga ${L}. Metti ${L} rotelle.`;
+}
+function bindAtt(m,cif){
+  const $=q=>app.querySelector(q);
+  const av=$('#avanti');if(av){av.onclick=()=>{if(S.ia<2){S.ia++;S.fase='att';}else S.fase='ponte';vai('h2, .kick');};av.focus();return;}
+  if($('#resa'))$('#resa').onclick=()=>{m.esito='resa';vai('#avanti');};
+  const uso=(id,key,c,fn)=>{const b=$('#'+id);if(b)b.onclick=()=>{if(!spendi(c))return;m.usati[key]=true;if(fn)fn();render();};};
+  if(m.tipo==='cesare'){
+    $('#km').onclick=()=>{m.k=(m.k+25)%26;render();$('#km').focus();};
+    $('#kp').onclick=()=>{m.k=(m.k+1)%26;render();$('#kp').focus();};
+    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{m.k=+b.dataset.k;render();$('#prova').focus();});
+    $('#prova').onclick=()=>{if(m.k===0||!spendi(CFG.costi.prova))return;if(m.k===m.key){m.esito='ok';vai('#avanti');}else{m.prove.push(m.k);render();$('#prova')&&$('#prova').focus();}};
+    uso('conta','conta',CFG.costi.conta);uso('parola','parola',CFG.costi.parola);
+  }else if(m.tipo==='sost'){
+    const inv={};[...A].forEach((p,i)=>inv[m.key[i]]=p);
+    const parole=cif.split(' '),letters=X.ordinaFreq(cif);
+    const check=()=>{if(letters.every(c=>m.map[c]===inv[c])){m.esito='ok';vai('#avanti');return true}return false};
+    app.querySelectorAll('.map input').forEach(inp=>{
+      inp.oninput=()=>{const v=inp.value.toUpperCase().replace(/[^A-Z]/g,'').slice(-1);inp.value=v;if(v)m.map[inp.dataset.c]=v;else delete m.map[inp.dataset.c];
+        $('#testo').innerHTML=testoSost(m,parole);salva();if(check())return;
+        if(v){const all=[...app.querySelectorAll('.map input')];const i=all.indexOf(inp);const nx=all.slice(i+1).find(x=>!x.readOnly);if(nx)nx.focus();}};
+    });
+    const fissa=w=>{const p=src(m).testo,ws=p.split(' '),cw=cif.split(' ');const i=ws.lastIndexOf(w);[...cw[i]].forEach((c,k)=>{m.map[c]=ws[i][k];m.fix[c]=true;});};
+    uso('conta','conta',CFG.costi.conta);
+    uso('parola','parola',CFG.costi.parola,()=>fissa('VOLPI'));
+    uso('parola2','parola2',CFG.costi.parola,()=>fissa(src(m).parola));
+    const sv=$('#svela');if(sv)sv.onclick=()=>{const c=letters.find(c=>m.map[c]!==inv[c]);if(!c||!spendi(CFG.costi.svela))return;m.map[c]=inv[c];m.fix[c]=true;m.usati.svela=(m.usati.svela||0)+1;if(!check())render();};
+    if(Object.keys(m.fix).length)check();
+  }else{
+    app.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{const n=+b.dataset.len;m.L=n;m.rot=Array.from({length:n},(_,j)=>m.rot[j]||0);render();});
+    app.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>{const j=+b.dataset.rot;m.rot[j]=(m.rot[j]+26+ +b.dataset.d)%26;render();app.querySelector(`[data-rot="${j}"][data-d="${b.dataset.d}"]`).focus();});
+    app.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{m.rot[+b.dataset.col]=+b.dataset.k;render();$('#prova').focus();});
+    $('#prova').onclick=()=>{if(!spendi(CFG.costi.prova))return;const k=m.rot.map(v=>A[v]).join('');m.prove.push(k);if(k===m.key){m.esito='ok';vai('#avanti');}else{render();$('#prova').focus();}};
+    uso('lung','lunghezza',CFG.costi.lunghezza);
+    const cb=$('#colonne');if(cb&&!cb.disabled)cb.onclick=()=>{if(!spendi(CFG.costi.colonne))return;m.cols={L:m.L};m.usati.colonne=(m.usati.colonne||0)+1;render();};
+  }
+}
+
+/* ---------- ponte ---------- */
+function renderPonte(){
+  const lette=S.att.filter(m=>m.esito==='ok').length,sp=CFG.minuti-S.min;
+  app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">Fine dell’attacco</div><h2 class="tt">Hai letto ${lette} messaggi su 3 in ${sp} minuti</h2>
+   ${S.att.map(m=>`<div class="dec" style="--c:${m.esito==='ok'?'var(--ok)':'var(--bad)'}"><b>${TIPI[m.tipo]}:</b> ${m.esito==='ok'?`letto in ${m.spesi} minuti`:'non letto'}. <span class="muted">${esc(src(m).testo)}</span></div>`).join('')}
+   <div class="busta">${IC.volpe}<div><b>Ora le Volpi attaccano te.</b> Hanno gli stessi strumenti: contano le lettere, cercano le ripetizioni, provano le chiavi più usate. Conoscono anche tutti i metodi: <b>il segreto deve stare nella chiave</b>.</div></div>
+   <div class="row"><button class="b p" id="next">Scrivi il primo messaggio</button></div></div>
+   <div class="side"><div class="panel"><div class="kick">Fatica del tuo compagno</div><div class="big">${S.fat} punti</div><div class="muted">Chi riceve deve decifrare a mano: Cesare costa ${CFG.faticaMetodo.cesare} punto, Vigenère un punto per ogni lettera della chiave, un metodo segreto ${CFG.faticaMetodo.segreto}. Bastano per tre messaggi, se li distribuisci bene.</div></div>${regole()}</div></div>`;
+  app.querySelector('#next').onclick=()=>{S.fase='dif';S.idf=0;vai();};
+  app.querySelector('#next').focus();
+}
+
+/* ---------- difesa ---------- */
+function faticaDi(d){return d.metodo==='vig'?d.key.length:CFG.faticaMetodo[d.metodo];}
+function chiaveDi(d){return d.metodo==='vig'?d.key:d.metodo==='cesare'?d.k:d.segreto;}
+function cifraDi(d,t){return d.metodo==='vig'?(d.key?X.vig(t,d.key):t):d.metodo==='cesare'?X.cesare(t,d.k):d.segreto==='contrario'?X.contrario(t):X.specchio(t);}
+function renderDif(){
+  const D=DIF[S.idf],d=S.dif[S.idf],res=d.res;
+  const f=faticaDi(d),n=X.lettere(D.testo).length,rest=2-S.idf;
+  const ok=d.metodo!=='vig'||/^[A-Z]{1,}$/.test(d.key);
+  const sp=X.spazio(d.metodo,d.key);
+  let conf='';
+  if(d.metodo==='segreto')conf=`<div class="row" role="group" aria-label="Quale trucco">${[['contrario','Scrivo al contrario'],['specchio','Alfabeto a specchio (A↔Z)']].map(([k,t])=>`<button class="b s" data-seg="${k}" aria-pressed="${d.segreto===k}" style="${d.segreto===k?'background:var(--acc);color:var(--accink)':''}">${t}</button>`).join('')}</div><div class="muted">Nessuna chiave: chi scopre il trucco legge tutto.</div>`;
+  else if(d.metodo==='cesare')conf=`<div class="dial"><button class="b s" id="dkm" aria-label="Chiave meno uno">−1</button><output aria-live="polite">${d.k}</output><button class="b s" id="dkp" aria-label="Chiave più uno">+1</button><span class="muted">A diventa ${A[d.k]} · chiavi possibili: 25</span></div>`;
+  else conf=`<label for="key"><b>La tua chiave</b> <span class="muted">(solo lettere, al massimo ${CFG.chiaveMax})</span></label><input class="key" id="key" value="${esc(d.key)}" maxlength="${CFG.chiaveMax}" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <div class="row"><span class="muted">Chiave a caso di</span>${[3,4,5,6,7].map(L=>`<button class="b s" data-rnd="${L}">${L}</button>`).join('')}<span class="muted">lettere</span></div>
+    <div class="muted" id="keyinfo">${keyInfo(d,n)}</div>`;
+  const prev=`<div class="kick">Come lo vedranno le Volpi</div><div class="cif" id="prev">${esc(cifraDi(d,D.testo))}</div>`;
+  const resBox=res?esitoDif(D,d,res):'';
+  app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">Difesa ${S.idf+1} di 3 · ${esc(D.t)}</div>
+   <div class="cif chiaro" aria-label="Il tuo messaggio in chiaro">${esc(D.testo)}</div>
+   <div class="busta">${IC.volpe}<div><b>Le Volpi avranno ${D.spia} minuti.</b> ${esc(D.d)}</div></div>
+   ${S.idf===0&&!res?`<div class="hint"><b>Come si difende.</b> Le Volpi conoscono tutti i metodi. Il messaggio resiste solo se, con i loro strumenti, a loro servono <b>più di ${D.spia} minuti</b>. Una chiave più lunga richiede più tentativi, ma costa più fatica al tuo compagno: tieni dei punti per i messaggi che verranno.</div>`:''}
+   ${res?'':`<div class="kick">Scegli il metodo</div><div class="met" role="group" aria-label="Metodo">${['segreto','cesare','vig'].map(k=>`<button data-met="${k}" aria-pressed="${d.metodo===k}"><b>${MET[k]}</b><span class="muted">${k==='segreto'?'Un trucco inventato da te':k==='cesare'?'Uno spostamento da 1 a 25':'Una parola chiave che sposta le lettere'}</span><span class="muted">Fatica ${k==='vig'?'= lettere della chiave':CFG.faticaMetodo[k]}</span></button>`).join('')}</div>
+   ${conf}${prev}
+   <div class="row"><button class="b p" id="send" ${!ok||f>S.fat?'disabled':''}>Spedisci${d.metodo==='vig'&&!d.key?'':` (fatica ${f})`}</button><span class="muted" id="sendinfo">${f>S.fat?`Ti restano solo ${S.fat} punti fatica.`:`Dopo ti resteranno ${S.fat-f} punti per ${rest} ${rest===1?'messaggio':'messaggi'}.`}</span></div>`}
+   ${resBox}</div>
+   <div class="side"><div class="panel"><div class="kick">Fatica del tuo compagno</div><div class="big">${S.fat} / ${CFG.fatica}</div><div class="meter" aria-hidden="true"><i style="width:${S.fat/CFG.fatica*100}%;background:var(--acc)"></i></div>
+    <div class="muted">${S.dif.slice(0,S.idf).map((x,i)=>`${DIF[i].t}: ${MET[x.metodo]}, fatica ${faticaDi(x)}, ${x.res.rotto?'<b style="color:var(--bad)">letto dalle Volpi</b>':'<b style="color:var(--ok)">al sicuro</b>'}`).join('<br>')||'Nessun messaggio ancora spedito.'}</div></div>
+    ${!res?`<div class="panel"><div class="kick">Spazio delle chiavi</div><div class="big">${d.metodo==='segreto'?'nessuna chiave':fmt(sp)}</div><div class="muted">${d.metodo==='segreto'?'La sicurezza dipende solo dal segreto del trucco.':d.metodo==='cesare'?'Bastano 25 tentativi per provarle tutte.':'Ogni lettera in più moltiplica per 26 le chiavi possibili.'}</div></div>`:''}${regole()}</div></div>`;
+  bindDif(D,d,n);
+}
+function keyInfo(d,n){
+  if(!d.key)return 'Scrivi una chiave o scegline una a caso.';
+  const L=d.key.length,c=Math.floor(n/L);
+  let s=`Chiavi possibili: ${fmt(26**L)}. Il messaggio ha ${n} lettere: ogni colonna ne avrà circa ${c}${c<5?', troppo poche per contare le frequenze':''}.`;
+  if(CHIAVI_COMUNI.includes(d.key))s+=' Attenzione: è una parola che usano in tanti.';
+  if(/^(.)\1*$/.test(d.key))s+=' Attenzione: la chiave è sempre la stessa lettera, è come un Cesare.';
+  return s;
+}
+function esitoDif(D,d,res){
+  const ult=S.idf===2;
+  let perche='';
+  if(d.metodo==='segreto')perche='Un metodo senza chiave è sicuro solo finché nessuno lo indovina. I trucchi possibili sono pochi e chi attacca li conosce: la sicurezza deve stare nella chiave, non nel segreto del metodo.';
+  else if(d.metodo==='cesare')perche='Il cifrario di Cesare ha solo 25 chiavi e conserva le frequenze delle lettere: le Volpi lo rompono in pochi minuti.';
+  else if(CHIAVI_COMUNI.includes(d.key))perche='La chiave era nella lista delle più usate: un attaccante prova sempre quelle per prime. Una chiave deve essere difficile da indovinare.';
+  else if(res.rotto)perche=`Con ${d.key.length} lettere di chiave le colonne avevano ancora abbastanza lettere per contarle. Una chiave più lunga le avrebbe rese troppo corte.`;
+  else perche=`Ogni colonna aveva circa ${Math.floor(X.lettere(D.testo).length/d.key.length)} lettere: per ognuna le Volpi hanno dovuto fare più tentativi, e il tempo è finito.`;
+  const W=Math.max(res.min,D.spia)+4;
+  return `<div class="kick">Le Volpi all’attacco</div><ol class="log">${res.passi.map(p=>`<li class="${p.ok&&p.tot<=D.spia?'ok':''}"><span>${esc(p.t)}</span><span class="muted">${p.m} min · tot ${p.tot}</span></li>`).join('')}</ol>
+   <svg viewBox="0 0 600 76" style="width:100%;height:auto;max-height:110px" role="img" aria-label="Minuti che servono alle Volpi: ${res.min}. Minuti che hanno: ${D.spia}.">
+    <rect x="0" y="22" width="${Math.max(3,res.min/W*600)}" height="20" rx="5" fill="${res.rotto?'var(--bad)':'var(--ok)'}"/>
+    <text x="0" y="15" font-size="14" font-weight="800" fill="var(--ink)">alle Volpi servono ${res.min} min</text>
+    <line x1="${D.spia/W*600}" x2="${D.spia/W*600}" y1="18" y2="48" stroke="var(--ink)" stroke-width="3"/>
+    <text x="${Math.min(Math.max(D.spia/W*600,70),530)}" y="68" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">le Volpi hanno ${D.spia} min</text></svg>
+   <div class="fb" style="--c:${res.rotto?'var(--bad)':'var(--ok)'}" role="status"><b>${res.rotto?`Le Volpi lo hanno letto in ${res.min} minuti.`:`Al sicuro: alle Volpi sarebbero serviti ${res.min} minuti, ne avevano ${D.spia}.`}</b><div>${perche}</div>
+    <div class="row"><button class="b p" id="avanti">${ult?'Ultima prova: il lucchetto':'Messaggio successivo'}</button></div></div>`;
+}
+function bindDif(D,d,n){
+  const $=q=>app.querySelector(q);
+  if(d.res){const a=$('#avanti');a.onclick=()=>{if(S.idf<2)S.idf++;else S.fase='lucchetto';vai();};a.focus();return;}
+  app.querySelectorAll('[data-met]').forEach(b=>b.onclick=()=>{d.metodo=b.dataset.met;render();app.querySelector(`[data-met="${d.metodo}"]`).focus();});
+  app.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{d.segreto=b.dataset.seg;render();});
+  if($('#dkm')){$('#dkm').onclick=()=>{d.k=d.k>1?d.k-1:25;render();$('#dkm').focus();};$('#dkp').onclick=()=>{d.k=d.k<25?d.k+1:1;render();$('#dkp').focus();};}
+  const upd=()=>{const f=faticaDi(d),ok=/^[A-Z]+$/.test(d.key);$('#prev').textContent=cifraDi(d,D.testo);$('#keyinfo').textContent=keyInfo(d,n);
+    const s=$('#send');s.disabled=!ok||f>S.fat;s.textContent=d.key?`Spedisci (fatica ${f})`:'Spedisci';
+    $('#sendinfo').textContent=f>S.fat?`Ti restano solo ${S.fat} punti fatica.`:`Dopo ti resteranno ${S.fat-f} punti.`;salva();};
+  if($('#key'))$('#key').oninput=e=>{d.key=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,CFG.chiaveMax);e.target.value=d.key;upd();};
+  app.querySelectorAll('[data-rnd]').forEach(b=>b.onclick=()=>{const r=rngFrom((Date.now()^S.seed)|0);let k='';for(let i=0;i<+b.dataset.rnd;i++)k+=A[1+Math.floor(r()*25)];d.key=k;$('#key').value=k;upd();});
+  $('#send').onclick=()=>spedisci();
+}
+function spedisci(){
+  const D=DIF[S.idf],d=S.dif[S.idf],f=faticaDi(d);
+  if(f>S.fat||(d.metodo==='vig'&&!/^[A-Z]+$/.test(d.key)))return;
+  S.fat-=f;d.res=X.spia(d.metodo,chiaveDi(d),D.testo,D.spia);
+  render();const a=app.querySelector('.log');if(a)a.scrollIntoView({block:'start'});app.querySelector('#avanti').focus({preventScroll:true});
+}
+
+/* ---------- lucchetto ---------- */
+function renderLuc(){
+  const L=S.luc,q=LUCCHETTO[L.p],sc=L.scelta;
+  const giusta=sc!=null&&q.o[sc].ok;
+  app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">Il lucchetto · passo ${L.p+1} di ${LUCCHETTO.length}</div>
+   <div class="luc"><div style="display:grid;gap:10px"><h2 class="tt" style="font-size:24px">${esc(q.q)}</h2>
+   <div class="opts" role="group" aria-label="Risposte">${q.o.map((o,k)=>{const tried=L.tentati&&L.tentati.includes(k);const cls=giusta&&k===sc?'giusta':tried&&!o.ok?'sbagliata':'';
+     return `<button class="opt ${cls}" data-k="${k}" ${giusta||tried?'aria-disabled="true"':''}>${esc(o.t)}</button>`}).join('')}</div></div>${lucSvg(L.p)}</div>
+   ${sc!=null?`<div class="fb" style="--c:${giusta?'var(--ok)':'var(--bad)'}" role="status"><div><b>${giusta?'Sì.':'No.'}</b> ${esc(q.o[sc].w)}</div>
+     ${giusta?`<div class="row"><button class="b p" id="avanti">${L.p<LUCCHETTO.length-1?'Avanti':'Guarda com’è andata'}</button></div>`:'<div class="muted">Scegli un’altra risposta.</div>'}</div>`:''}
+   ${giusta&&L.p===LUCCHETTO.length-1?`<div class="hint">Nei computer il lucchetto aperto è la <b>chiave pubblica</b> e la chiave che apre è la <b>chiave privata</b>: sono numeri legati tra loro. Quando il browser mostra il lucchetto (HTTPS), usa la chiave pubblica del sito, garantita da un <b>certificato digitale</b>, per accordarsi in segreto su una chiave comune; da lì in poi cifra tutto con quella.</div>`:''}
+   </div><div class="side"><div class="panel"><div class="kick">Chi può fare che cosa</div><div><b>Lucchetto aperto</b> (chiave pubblica): tutti possono averlo, serve solo a chiudere.</div><div><b>Chiave</b> (chiave privata): ce l’hai solo tu, serve ad aprire.</div><div class="muted">Il postino curioso copia tutto quello che passa: lettere, lucchetti e chiavi.</div></div>${regole()}</div></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;const k=+b.dataset.k;L.scelta=k;L.tentati=(L.tentati||[]).concat(k);if(!q.o[k].ok)L.err.push(L.p);render();
+    const a=app.querySelector('#avanti');if(a)a.focus();else{const f=app.querySelector('.opt:not([aria-disabled=true])');if(f)f.focus();}});
+  const a=app.querySelector('#avanti');if(a)a.onclick=()=>{if(L.p<LUCCHETTO.length-1){L.p++;L.scelta=null;L.tentati=[];vai('.opt');}else{S.fase='fine';vai();}};
+}
+
+/* ---------- fine ---------- */
+function esito(st=S){
+  const lette=st.att.filter(m=>m.esito==='ok').length,sp=CFG.minuti-st.min,sicuri=st.dif.filter(d=>d.res&&!d.res.rotto).length;
+  const ob=[[lette===3,`Decifratore: ${lette} messaggi delle Volpi letti su 3.`],[lette===3&&sp<=CFG.stellaRisparmio,`Attacco furbo: ${lette===3?`letti tutti spendendo ${sp} minuti`:`spesi ${sp} minuti, ma non hai letto tutto`} (obiettivo: tutti e tre in ${CFG.stellaRisparmio} minuti o meno).`],[sicuri===3,`Difensore: ${sicuri} tuoi messaggi su 3 hanno resistito alle Volpi.`]];
+  return {ob,stelle:ob.filter(o=>o[0]).length,lette,sp,sicuri};
+}
+function decisive(){
+  const out=[];
+  const att=S.att.slice().sort((a,b)=>(b.esito!=='ok')-(a.esito!=='ok')||b.spesi-a.spesi)[0];
+  const consiglio=m=>m.tipo==='cesare'?`contare le lettere (${CFG.costi.conta} min) e provare la lettera più frequente come E porta alla chiave in 3-5 minuti`:m.tipo==='sost'?'con la firma VOLPI, la parola della busta e le frequenze si scrivono quasi tutte le lettere senza pagare l’informatore':`cercare le ripetizioni (${CFG.costi.lunghezza}) e contare colonna per colonna (${CFG.costi.colonne}) dà la chiave in 3-4 prove`;
+  const desc=m=>{const u=[];if(m.usati.conta)u.push('conteggio delle lettere');if(m.usati.parola||m.usati.parola2)u.push('parole probabili');if(m.usati.svela)u.push(`${m.usati.svela} lettere dall’informatore`);if(m.usati.lunghezza)u.push('ripetizioni');if(m.usati.colonne)u.push('colonne');if(m.prove.length)u.push(`${m.prove.length} chiavi provate`);return u.length?u.join(', '):'nessuno strumento';};
+  out.push(`<div class="dec" style="--c:${att.esito==='ok'?'var(--acc)':'var(--bad)'}"><b>Attacco · ${TIPI[att.tipo]}:</b> ${att.esito==='ok'?`letto in ${att.spesi} minuti`:'non letto'}, con ${desc(att)}. <span class="muted">${att.esito==='ok'&&att.spesi<=({cesare:5,sost:8,vig:9})[att.tipo]?'Ottimo uso degli strumenti: è il costo di chi usa le frequenze e le parole probabili.':'Più veloce: '+consiglio(att)+'.'}</span></div>`);
+  const rotti=S.dif.map((d,i)=>({d,i})).filter(x=>x.d.res.rotto);
+  const x=rotti.length?rotti.sort((a,b)=>(b.d.res.min<0)-(a.d.res.min<0)||DIF[b.i].spia-DIF[a.i].spia)[0]:S.dif.map((d,i)=>({d,i})).sort((a,b)=>faticaDi(b.d)-faticaDi(a.d))[0];
+  const D=DIF[x.i],dd=x.d;
+  out.push(`<div class="dec" style="--c:${dd.res.rotto?'var(--bad)':'var(--ok)'}"><b>Difesa · ${esc(D.t)}:</b> ${MET[dd.metodo]}${dd.metodo==='vig'?` con la chiave ${esc(dd.key)} (${dd.key.length} lettere)`:''}. ${dd.res.rotto?`Le Volpi lo hanno letto in ${dd.res.min} minuti su ${D.spia}.`:`Alle Volpi servivano ${dd.res.min} minuti, ne avevano ${D.spia}.`} <span class="muted">${dd.res.rotto?(dd.metodo==='vig'&&!CHIAVI_COMUNI.includes(dd.key)?'Qualche lettera di chiave in più avrebbe accorciato le colonne.':'Con Vigenère e una chiave non comune avrebbe resistito.'):'La lunghezza della chiave ha fatto la differenza.'}</span></div>`);
+  return out.join('');
+}
+function grafico(){
+  const W=520,H=190,l=10,bh=26,gap=30;let g='';
+  const max=Math.max(...S.dif.map((d,i)=>Math.max(d.res.min,DIF[i].spia)))+6;const x=v=>l+v*(W-l-20)/max;
+  S.dif.forEach((d,i)=>{const y=14+i*(bh+gap),D=DIF[i];
+    g+=`<text x="${l}" y="${y-2}" font-size="13" font-weight="800" fill="var(--ink)">${esc(D.t)} · ${MET[d.metodo]}${d.metodo==='vig'?' '+d.key.length+' lettere':''}</text>`;
+    g+=`<rect x="${l}" y="${y+4}" width="${Math.max(2,x(d.res.min)-l)}" height="${bh-6}" rx="4" fill="${d.res.rotto?'var(--bad)':'var(--ok)'}"/>`;
+    g+=`<line x1="${x(D.spia)}" x2="${x(D.spia)}" y1="${y}" y2="${y+bh+2}" stroke="var(--ink)" stroke-width="3"/><text x="${Math.min(x(D.spia)+4,W-60)}" y="${y+bh+14}" font-size="11" fill="var(--soft)">Volpi: ${D.spia} min</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:var(--card);border-radius:12px" role="img" aria-label="Minuti che servivano alle Volpi per ogni tuo messaggio, confrontati con i minuti che avevano: ${S.dif.map((d,i)=>`${DIF[i].t} ${d.res.min} su ${DIF[i].spia}`).join(', ')}.">${g}</svg>`;
+}
+function renderFine(){
+  const e=esito(),st=e.stelle;
+  app.innerHTML=`<div class="panel"><div class="kick">Fine della gara</div><h2 style="font-size:34px">${st===3?'Cifratore esperto':st===2?'Quasi imbattibile':st===1?'Il primo passo':'Le Volpi hanno vinto questa volta'}</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${e.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">I tuoi messaggi contro le Volpi</div>${grafico()}
+     <div class="kick">Minuti spesi per ogni messaggio delle Volpi</div><div class="row">${S.att.map(m=>`<span class="dec" style="--c:${m.esito==='ok'?'var(--ok)':'var(--bad)'}"><b>${TIPI[m.tipo].replace('Cifrario di ','')}</b> ${m.spesi} min${m.esito==='ok'?'':' · non letto'}</span>`).join('')}</div>
+     <div class="muted">Il lucchetto: ${S.luc.err.length?`${S.luc.err.length} ${S.luc.err.length===1?'risposta da correggere':'risposte da correggere'}`:'tutto giusto al primo colpo'}.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>${decisive()}
+     <div><b>Per riflettere.</b> Le Volpi conoscevano il tuo metodo, eppure alcuni messaggi hanno resistito. Dove stava il segreto? E le tue password: assomigliano a una chiave corta e comune o a una lunga e difficile da indovinare?</div>
+     <div class="muted">I minuti sono un modello a punteggio: servono a confrontare le strategie. I cifrari del gioco sono storici; oggi un computer li rompe in un istante.</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra partita</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole della crittografia</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='att';vai();};
+}
+
+/* ===================== stampa e glossario ===================== */
+const CLASSE={cesare:{testo:ATT.cesare[0].testo,k:7},sost:{testo:ATT.sost[0].testo,perm:'QWERTYUIOPLKJHGFDSAZXCVBNM'},vig:{testo:ATT.vig[0].testo,key:ATT.vig[0].chiave}};
+function buildPrint(){
+  const c=CLASSE,sc=X.cesare(c.cesare.testo,c.cesare.k),ss=X.sost(c.sost.testo,c.sost.perm),sv=X.vig(c.vig.testo,c.vig.key);
+  const ring=(inner)=>{const r=inner?70:92,rr=inner?48:70;let g='';for(let i=0;i<26;i++){const a=(i*360/26-90)*Math.PI/180,a2=((i+.5)*360/26-90)*Math.PI/180;g+=`<text x="${100+Math.cos(a)*(r-11)}" y="${100+Math.sin(a)*(r-11)+5}" text-anchor="middle" font-size="13" font-weight="800" fill="${inner?'#5b3fd0':'#1c1636'}">${A[i]}</text><line x1="${100+Math.cos(a2)*rr}" y1="${100+Math.sin(a2)*rr}" x2="${100+Math.cos(a2)*r}" y2="${100+Math.sin(a2)*r}" stroke="#bdb5dd"/>`;}
+    return `<svg viewBox="0 0 200 200" role="img" aria-label="${inner?'Disco interno da ritagliare: lettere cifrate':'Disco esterno da ritagliare: lettere in chiaro'}"><circle cx="100" cy="100" r="${r}" fill="${inner?'#f2f0fa':'#fff'}" stroke="#1c1636" stroke-width="2" stroke-dasharray="${inner?'0':'6 4'}"/>${inner?'':'<circle cx="100" cy="100" r="70" fill="none" stroke="#1c1636" stroke-width="1.5"/>'}${g}<circle cx="100" cy="100" r="4" fill="#1c1636"/><text x="100" y="${inner?96:'64'}" text-anchor="middle" font-size="9" fill="#5a5478">${inner?'cifrato':'in chiaro'}</text>${inner?'':'<path d="M100 6 l-6 -6 h12z" fill="#f4b223"/>'}</svg>`};
+  const busta=(n,t,met,txt,ind)=>`<div class="pc"><h3>Busta ${n} · ${t}</h3><div><b>Metodo:</b> ${met}</div><div class="cif">${esc(txt)}</div><div class="muted">${ind}</div></div>`;
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Cifra e rompi · dischi cifranti</h2>
+  <p class="muted">Ritagliate un disco esterno e un disco interno, appoggiate l’interno sull’esterno e fissateli al centro con un fermacampione. Girando il disco interno: lettera in chiaro fuori, lettera cifrata dentro. Due dischi per squadra.</p>
+  <div class="pdisks">${ring(false)}${ring(true)}${ring(false)}${ring(true)}</div>
+  <h2 class="pbreak" style="margin-top:18px">Tabella delle frequenze delle lettere italiane</h2>
+  <div class="pgrid">${[0,1].map(()=>`<div class="pc"><h3>Le lettere più usate in italiano</h3><table class="t"><tr><th>Lettera</th><th>%</th><th>Lettera</th><th>%</th><th>Lettera</th><th>%</th></tr>${(()=>{const o=Object.keys(FREQ_IT).filter(l=>FREQ_IT[l]>0).sort((a,b)=>FREQ_IT[b]-FREQ_IT[a]);let r='';for(let i=0;i<7;i++)r+=`<tr>${[0,7,14].map(j=>o[i+j]?`<td><b>${o[i+j]}</b></td><td>${FREQ_IT[o[i+j]].toFixed(1).replace('.',',')}</td>`:'<td></td><td></td>').join('')}</tr>`;return r})()}</table><div class="muted">J, K, W, X, Y quasi solo in parole straniere. Valori arrotondati da grandi raccolte di testi italiani: in un messaggio corto possono cambiare.</div></div>`).join('')}</div>
+  <h2 style="margin-top:18px">Le buste delle Volpi (una copia per squadra)</h2>
+  <div class="pgrid">
+  ${busta(1,'Il trofeo','Cifrario di Cesare (chiave da trovare)',sc,'Le Volpi firmano ogni messaggio con VOLPI.')}
+  ${busta(2,'La mappa','Sostituzione: ogni lettera diventa sempre la stessa altra lettera',ss,'Le Volpi parlano da giorni di una MAPPA. Firma: VOLPI.')}
+  ${busta(3,'La riunione','Vigenère (parola chiave da trovare)',sv,'Ogni lettera della chiave sposta una lettera del messaggio, poi si ricomincia. Firma: VOLPI.')}
+  <div class="pc"><h3>Scheda di squadra · attacco</h3><div>Busta 1 · chiave trovata: ______ · minuti: ____</div><div>Busta 2 · lettere più frequenti: __ __ __ __ · minuti: ____</div><div>Busta 3 · lunghezza chiave: __ · chiave: ______ · minuti: ____</div><div>Strategia che ha funzionato: ________________________________</div></div></div>
+  <h2 class="pbreak" style="margin-top:18px">Soluzioni (solo per il docente)</h2>
+  <table class="t"><tr><th>Busta</th><th>Chiave</th><th>Messaggio</th></tr>
+  <tr><td>1 · Cesare</td><td>${c.cesare.k} (A→${A[c.cesare.k]})</td><td>${esc(c.cesare.testo)}</td></tr>
+  <tr><td>2 · Sostituzione</td><td style="font-family:monospace;font-size:11px">chiaro ${A}<br>cifrato ${c.sost.perm}</td><td>${esc(c.sost.testo)}</td></tr>
+  <tr><td>3 · Vigenère</td><td>${c.vig.key}</td><td>${esc(c.vig.testo)}</td></tr></table>
+  <h2 style="margin-top:18px">Scheda di difesa (una per squadra)</h2>
+  <div class="pc"><h3>Il nostro messaggio</h3><div>Messaggio in chiaro (8-12 parole): ____________________________________________________________</div><div>Metodo (da scrivere sulla busta, in chiaro): ☐ Cesare ☐ Vigenère</div><div>Chiave (segreta, NON sulla busta): ______________ · lettere della chiave: ____ · chiavi possibili: 26 × 26 × … = __________</div><div>Messaggio cifrato: ____________________________________________________________</div>
+   <div>La squadra avversaria: ☐ l’ha rotto in ____ minuti ☐ non l’ha rotto in 10 minuti · Il destinatario l’ha decifrato in ____ minuti</div></div>
+  <h2 style="margin-top:18px">Costi degli strumenti nella versione da soli</h2>
+  <table class="t"><tr><th>Strumento</th><th>Minuti</th><th>Strumento</th><th>Minuti</th></tr>
+  <tr><td>Provare una chiave</td><td>${CFG.costi.prova}</td><td>Contare le lettere</td><td>${CFG.costi.conta}</td></tr>
+  <tr><td>Parola probabile</td><td>${CFG.costi.parola}</td><td>Una lettera dall’informatore</td><td>${CFG.costi.svela}</td></tr>
+  <tr><td>Cercare le ripetizioni</td><td>${CFG.costi.lunghezza}</td><td>Contare colonna per colonna</td><td>${CFG.costi.colonne}</td></tr></table>`;
+}
+const GLOSS=[
+ ['Crittografia','Lo studio dei modi per trasformare un messaggio in modo che solo chi è autorizzato possa leggerlo.'],
+ ['Testo in chiaro','Il messaggio originale, leggibile, prima della cifratura.'],
+ ['Testo cifrato','Il messaggio dopo la cifratura: senza la chiave sembra una fila di lettere a caso.'],
+ ['Chiave','L’informazione segreta che dice come cifrare e decifrare: il numero dello spostamento, la tabella delle lettere, la parola di Vigenère.'],
+ ['Spazio delle chiavi','Quante chiavi diverse esistono per un metodo. Cesare: 25. Vigenère con 3 lettere: 26 × 26 × 26 = 17.576. Più è grande, più tentativi servono a chi prova a caso.'],
+ ['La sicurezza sta nella chiave','Un buon sistema resta sicuro anche se chi attacca conosce il metodo: deve restare segreta solo la chiave. I metodi «segreti» prima o poi si scoprono.'],
+ ['Cifrario di Cesare','Ogni lettera si sposta in avanti dello stesso numero di posti nell’alfabeto. Ha solo 25 chiavi.'],
+ ['Sostituzione','Ogni lettera è sostituita sempre dalla stessa altra lettera, in un ordine mescolato. Le chiavi sono moltissime, ma le frequenze delle lettere la tradiscono.'],
+ ['Cifrario di Vigenère','Una parola chiave sposta le lettere: ogni lettera della chiave fa da Cesare a una lettera del messaggio, poi si ricomincia. Più la chiave è lunga, più è difficile da rompere.'],
+ ['Analisi delle frequenze','Contare quante volte compare ogni lettera nel testo cifrato e confrontarla con le lettere più usate nella lingua (in italiano E, A, I, O).'],
+ ['Chiave simmetrica','Chi cifra e chi decifra usano la stessa chiave, che devono essersi scambiati in segreto. Tutti i cifrari del gioco sono simmetrici.'],
+ ['Chiave pubblica e privata','Due chiavi legate tra loro: la pubblica (il lucchetto aperto) si dà a tutti e serve a cifrare; la privata (la chiave) resta a te e serve a decifrare.'],
+ ['HTTPS e certificato','Il lucchetto nel browser: la comunicazione con il sito è cifrata. Il certificato digitale, rilasciato da un’autorità di certificazione, attesta che la chiave pubblica appartiene davvero a quel sito.'],
+ ['Firma digitale','Usa le chiavi al contrario: chi firma usa la sua chiave privata, chiunque può verificare con la chiave pubblica che il documento è suo e non è stato cambiato.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__CIFRA={S:()=>S,setS:x=>{S=x;started=true},CFG,render,esito,start:(seed)=>{S=nuovo(seed);S.fase='att';started=true;render();},cifrato,spedisci};
+}
+</script>
+</body>
+</html>

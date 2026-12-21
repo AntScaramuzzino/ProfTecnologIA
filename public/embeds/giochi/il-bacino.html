@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Il bacino (MC-AMB-2-05) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il bacino</title>
+<meta name="claude:search" content="Gioco didattico sul ciclo artificiale dell'acqua per la classe seconda della scuola media (MC-AMB-2-05). Gestisci l'acquedotto di un paese per dodici settimane di estate siccitosa: invaso, potabilizzatore, serbatoio pensile, rete con perdite, fognatura, depuratore e fiume. Riparare i tubi, potenziare il depuratore e riusare l'acqua depurata funziona solo dopo qualche settimana. Versione da soli e plance da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4f3,#0d1719);--ink:light-dark(#14282c,#e3eeee);--soft:light-dark(#4b6266,#a3b8ba);
+--band:light-dark(#0f4a57,#0f2a31);--bandink:#fff;--card:light-dark(#ffffff,#152327);--line:light-dark(#cfdfdf,#2f4448);
+--acc:light-dark(#11707f,#5cc6d3);--sun:#e9a23b;--ok:light-dark(#2f7d3a,#86d48f);--bad:light-dark(#b73a24,#ff8f78);
+--water:light-dark(#1f78c1,#69b5f0);--dirty:light-dark(#7d6a2c,#c8b26a);--river:light-dark(#2a8f8a,#64d0c6);--sand:light-dark(#e9dcc0,#3b3426);--sky:light-dark(#d9ecf2,#17262c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -40%,rgba(233,162,59,.45),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.9;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:800;font-size:14px;align-items:end}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.6);border-radius:10px;min-height:36px;padding:4px 10px;cursor:pointer}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 14px;border-radius:12px 12px 0 0;opacity:.88}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#062026)}
+button.b[disabled]{opacity:.5;cursor:not-allowed}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+@media(max-width:980px){.play{grid-template-columns:minmax(0,1fr)}}
+.sett{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.sett div{border-radius:9px;padding:3px 1px;text-align:center;font-weight:800;font-size:12px;background:var(--line);color:var(--soft);display:grid;justify-items:center;line-height:1.1}
+.sett div svg{width:20px;height:20px}
+.sett div.done{background:color-mix(in srgb,var(--acc) 20%,var(--card));color:var(--ink)}
+.sett div.secca{background:color-mix(in srgb,var(--bad) 28%,var(--card));color:var(--ink)}
+.sett div.cur{background:var(--acc);color:light-dark(#fff,#062026)}
+.sett div.vista{outline:2px dashed var(--sun);outline-offset:-2px;color:var(--ink)}
+.event{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--sun);border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--sun) 9%,var(--card))}
+.event svg{width:52px;height:52px}
+.prossime{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.prossime span{display:inline-flex;gap:5px;align-items:center}.prossime svg{width:22px;height:22px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+/* il ciclo */
+ol.ciclo{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 26px;counter-reset:f}
+ol.ciclo li{position:relative;border:2px solid var(--c,var(--line));border-radius:16px;padding:8px 10px;background:color-mix(in srgb,var(--c,var(--line)) 7%,var(--card));display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 8px;align-items:start;font-size:13.5px;line-height:1.3}
+ol.ciclo li svg.st{width:40px;height:40px;grid-row:span 2}
+ol.ciclo li .fn{font-weight:800;font-size:12px;hyphens:manual;overflow-wrap:anywhere;color:var(--soft);text-transform:uppercase;letter-spacing:.03em}
+ol.ciclo li .fn::before{counter-increment:f;content:counter(f) ". "}
+ol.ciclo li b.n{font-family:"Baloo 2",sans-serif;font-size:20px;line-height:1}
+ol.ciclo li .x{grid-column:1/-1}
+ol.ciclo li.warn{--c:var(--bad)}
+ol.ciclo li::after{content:"";position:absolute;width:0;height:0;border:8px solid transparent}
+ol.ciclo li:nth-child(1),ol.ciclo li:nth-child(2),ol.ciclo li:nth-child(3){grid-row:1}
+ol.ciclo li:nth-child(1){grid-column:1}ol.ciclo li:nth-child(2){grid-column:2}ol.ciclo li:nth-child(3){grid-column:3}ol.ciclo li:nth-child(4){grid-column:4;grid-row:1}
+ol.ciclo li:nth-child(5){grid-column:4;grid-row:2}ol.ciclo li:nth-child(6){grid-column:3;grid-row:2}ol.ciclo li:nth-child(7){grid-column:2;grid-row:2}ol.ciclo li:nth-child(8){grid-column:1;grid-row:2}
+ol.ciclo li:nth-child(-n+3)::after{right:-25px;top:calc(50% - 8px);border-left-color:var(--acc)}
+ol.ciclo li:nth-child(4)::after{bottom:-24px;left:calc(50% - 8px);border-top-color:var(--acc)}
+ol.ciclo li:nth-child(n+5):nth-child(-n+7)::after{left:-25px;top:calc(50% - 8px);border-right-color:var(--dirty)}
+@media(max-width:760px){
+ ol.ciclo{grid-template-columns:minmax(0,1fr);gap:18px}
+ ol.ciclo li:nth-child(n){grid-column:1;grid-row:auto}
+ ol.ciclo li:nth-child(-n+7)::after{left:calc(50% - 8px);right:auto;top:auto;bottom:-18px;border:8px solid transparent;border-top-color:var(--acc)}
+ ol.ciclo li:nth-child(n+5):nth-child(-n+7)::after{left:calc(50% - 8px);right:auto;top:auto;bottom:-18px;border:8px solid transparent;border-top-color:var(--dirty)}
+}
+.mappa{max-width:540px}.mappa svg{width:100%;height:auto;display:block;border-radius:14px}
+/* azioni */
+.azioni{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.azioni{grid-template-columns:minmax(0,1fr)}}
+.az{border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:6px;background:var(--card)}
+.az h3{font-size:19px;display:flex;gap:8px;align-items:center}.az h3 svg{width:30px;height:30px;flex:none}
+.az .d{font-size:14px}
+.az.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--card))}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;width:100%;height:100%}
+.chip span{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:4px 11px;border-radius:999px;border:2px solid var(--line);font-weight:800;font-size:14px;cursor:pointer;background:var(--card)}
+.chip input:checked+span{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+.chip input:checked+span::before{content:"✓";color:var(--acc)}
+.chip input:focus-visible+span{outline:3px solid var(--sun);outline-offset:2px}
+.chip input:disabled+span{opacity:.5;cursor:not-allowed}
+.chip small{font-weight:700;color:var(--soft)}
+.tag{display:inline-block;font-weight:800;font-size:12.5px;border-radius:999px;padding:0 9px;color:var(--ink);background:color-mix(in srgb,var(--c,var(--acc)) 20%,var(--card));border:2px solid var(--c,var(--acc))}
+.prev{display:grid;gap:4px;font-size:14.5px}
+.prev b.ok{color:var(--ok)}.prev b.no{color:var(--bad)}
+.side{display:grid;gap:14px}
+.big{font-size:28px;font-weight:800;font-family:"Baloo 2",sans-serif;line-height:1}
+.inv{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;align-items:center}
+.inv svg{width:100px;height:auto}
+.meter{display:grid;grid-template-columns:70px minmax(0,1fr) 34px;gap:6px;align-items:center;font-size:13.5px;font-weight:700}
+.meter .bar{height:11px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:6px;background:var(--c)}
+.meter b{text-align:right}
+.pesci{display:flex;gap:2px;flex-wrap:wrap}.pesci svg{width:22px;height:16px}
+details.memo summary{cursor:pointer;font-weight:800}
+.tabmemo{width:100%;border-collapse:collapse;font-size:13px}
+.tabmemo td,.tabmemo th{border-bottom:1px solid var(--line);padding:3px 4px;text-align:left;vertical-align:top}
+/* resoconto */
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--card));display:grid;gap:6px}
+.fb.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
+.fb ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.prose table{border-collapse:collapse;width:100%;font-size:14.5px}.prose td,.prose th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pc{border:2px solid var(--c,#11707f);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start;break-inside:avoid;background:#fff;color:#14282c;font-size:13px;line-height:1.35}
+.pc h3{font-size:18px;display:flex;gap:8px;align-items:center}.pc h3 svg{width:36px;height:36px;flex:none}
+.plancia{border:2px solid #14282c;border-radius:14px;padding:10px;background:#fff;color:#14282c;display:grid;gap:8px;break-inside:avoid;font-size:13px}
+.trk{display:grid;gap:3px;align-items:center}
+.trk div{border:1.5px solid #14282c;border-radius:5px;height:26px;display:grid;place-items:center;font-weight:800;font-size:12px}
+.trk span{font-weight:800}
+.reg{border-collapse:collapse;width:100%;font-size:11.5px;background:#fff;color:#14282c}.reg td,.reg th{border:1px solid #14282c;padding:3px;height:28px;text-align:center}
+.pciclo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pciclo div{border:1.5px solid #14282c;border-radius:10px;padding:6px;min-height:64px;font-size:12px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;color:#14282c;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca,#regole{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#cfdfdf;background:#fff;color:#14282c}
+ .prose{max-width:none}
+ .gloss .panel{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Il <span>bacino</span></h1>
+    <div class="sub">MC-AMB-2-05 · Il ciclo artificiale dell’acqua · dodici settimane d’estate senza pioggia</div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#regole" id="t-regole">Come funziona</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole dell’acqua</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="regole" hidden><div class="prose" id="regoletxt"></div></section>
+
+<section id="classe" hidden><div class="prose" id="classetxt"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Plancia del paese, registro delle settimane, carte azione, carte evento e tabella di arbitraggio. Si stampa da qui con Ctrl+P (A4), oppure si usa il PDF.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole dell’acqua</h2></div>
+  <h2 class="print-only pbreak">Le parole dell’acqua</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Il bacino · dati e regole del gioco (MC-AMB-2-05 Il ciclo artificiale dell'acqua).
+   Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
+   Le stesse funzioni (nuovaPartita, risolviSettimana, stelle) le usa bilanciamento.js.
+   È un modello a punteggio: «unità» d'acqua, fondi e salute del fiume da 0 a 10 non sono misure reali.
+   Le relazioni seguono la scheda della MC: il ciclo artificiale in sei fasi, le perdite di rete
+   (in Italia in media il 42% dell'acqua immessa, dato del testo della MC), il serbatoio pensile che
+   copre i picchi, la fognatura mista che col temporale porta pioggia al depuratore, il riuso
+   dell'acqua depurata per l'irrigazione. */
+const CFG = {
+  settimane: 12,
+  inizio: {invaso: 230, serbatoio: 8, fondi: 14, fiume: 6},
+  max: {invaso: 250, serbatoio: 8, fiume: 10},
+  entrate: 5,            // fondi in più ogni settimana dalla seconda (bollette)
+  potabilizzatore: 24,   // unità che l'impianto può rendere potabili in una settimana
+  depuratore: 12,        // unità di acqua di fogna che il depuratore pulisce in una settimana
+  depuratorePiu: 8,      // capacità in più con il potenziamento
+  dmv: 2,                // rilascio minimo dall'invaso al fiume (deflusso minimo vitale)
+  fogna: 0.8,            // parte dell'acqua consegnata che torna in fognatura
+  riusoMax: 5,           // unità di acqua depurata che possono andare ai campi ogni settimana
+  fiumeMin: 5,           // acqua che il fiume deve ricevere in una settimana normale ...
+  fiumeMinCaldo: 8,      // ... e in un'ondata di calore
+  sporcoPerPunto: 2,     // ogni 2 unità di fogna non depurata (o frazione) il fiume perde 1 punto
+  domanda: {case: 10, industria: 3, campi: 8},
+  campagna: {meno: 2, durata: 4},  // case −2 dalla settimana dopo, per 4 settimane
+  turnazione: 3,         // case −3 subito, ma l'acqua arriva solo a certe ore
+  autobotte: 3,          // unità portate alle case da fuori (una autobotte a settimana al massimo)
+  stellaTurni: 2,        // stella «acqua sempre»: nessun giorno senza acqua e al massimo 2 settimane di turnazione
+  stellaFiume: 7,        // stella «fiume sano»: salute finale almeno 7 (si parte da 6)
+  stellaPerdite: 60      // stella «perdite ridotte»: al massimo 60 unità perse nei tubi in 12 settimane
+};
+/* i quattro tratti della rete: perdita in punti percentuali (somma 42 = media italiana), dopo il cantiere 2 */
+const TRATTI = [
+  {id: 'vec', n: 'Borgo vecchio', p: 12, d: 'I tubi più vecchi, posati più di sessant’anni fa.'},
+  {id: 'cen', n: 'Centro', p: 10, d: 'Sotto la piazza e le vie dei negozi.'},
+  {id: 'nuo', n: 'Quartiere nuovo', p: 10, d: 'Tubi più recenti, ma con molti allacci.'},
+  {id: 'ind', n: 'Zona artigianale', p: 10, d: 'La condotta che porta l’acqua ai laboratori.'}
+];
+const DOPO_CANTIERE = 2;
+/* azioni: c = fondi, rit = settimane prima dell'effetto (0 = subito) */
+const AZ = {
+  ripara:   {n: 'Ripara un tratto', c: 6, rit: 2, d: 'Si scava e si cambiano i tubi: dopo 2 settimane di cantiere quel tratto perde quasi niente.'},
+  campagna: {n: 'Campagna di risparmio', c: 3, rit: 1, d: 'Volantini, scuole, frangigetto ai rubinetti: dalla settimana dopo le case usano 2 unità in meno, per 4 settimane.'},
+  turni:    {n: 'Turnazione', c: 0, rit: 0, d: 'Acqua solo a certe ore: le case usano 3 unità in meno subito, ma è un disagio per tutti.'},
+  riuso:    {n: 'Impianto di riuso', c: 6, rit: 2, d: 'Un filtro e una disinfezione in più al depuratore: dopo 2 settimane fino a 5 unità di acqua depurata vanno ai campi invece che nel fiume.'},
+  depura:   {n: 'Potenzia il depuratore', c: 8, rit: 3, d: 'Una vasca biologica in più: dopo 3 settimane il depuratore pulisce 8 unità in più.'},
+  autobotte:{n: 'Autobotte', c: 5, rit: 0, d: 'Acqua portata da fuori con i camion: 3 unità alle case subito. Costa molto, e se ne può chiamare una a settimana.'}
+};
+/* eventi annunciati: si conoscono una settimana prima, e si vedono le due successive */
+const EVENTI = {
+  normale:  {n: 'Settimana secca', d: 'Non piove, ma fa il solito caldo: all’invaso arrivano solo 3 unità.', afflusso: 3, case: 0, campi: 0, pioggiaFogna: 0},
+  calore:   {n: 'Ondata di calore', d: 'Case +2 e campi +3; nell’invaso non arriva niente e il fiume ha bisogno di più acqua.', afflusso: 0, case: 2, campi: 3, pioggiaFogna: 0, caldo: true},
+  temporale:{n: 'Temporale', d: 'Un forte temporale: +18 unità nell’invaso, ma 10 unità di pioggia finiscono nella fognatura (è mista) e vanno al depuratore.', afflusso: 18, case: 0, campi: -4, pioggiaFogna: 10},
+  turisti:  {n: 'Arrivano i turisti', d: 'È la settimana delle feste: le case del paese usano 3 unità in più.', afflusso: 3, case: 3, campi: 0, pioggiaFogna: 0}
+};
+const MAZZO_EVENTI = ['normale', 'normale', 'normale', 'normale', 'calore', 'calore', 'calore', 'temporale', 'temporale', 'turisti', 'turisti']; // settimane 2-12; la 1 è secca
+
+/* ===================== regole (funzioni pure, usate dal gioco e dal bilanciamento) ===================== */
+function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mescola(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+/** Nuova partita: stato iniziale del paese, con la sequenza degli eventi fissata dal seme. */
+function nuovaPartita(seed) {
+  const r = rngFrom(seed);
+  const I = CFG.inizio;
+  return {
+    seed, sett: 0, eventi: ['normale', ...mescola(MAZZO_EVENTI, r)].slice(0, CFG.settimane),
+    invaso: I.invaso, serbatoio: I.serbatoio, fondi: I.fondi, fiume: I.fiume,
+    tratti: TRATTI.map(t => ({p: t.p, pronto: null})),  // pronto = settimana in cui il cantiere finisce
+    campagnaDa: null, campagnaA: null, riusoPronto: null, depuraPronto: null,
+    riusoOn: true, giorniSenza: 0, turni: 0, perse: 0, autobotti: 0, campiSecco: 0,
+    scelte: vuote(), storia: []
+  };
+}
+function vuote() { return {ripara: [], campagna: false, turni: false, riuso: false, depura: false, autobotte: 0}; }
+/** Perdite della rete in punti percentuali (somma dei quattro tratti). */
+function perdite(S) { return S.tratti.reduce((t, x) => t + x.p, 0); }
+const attivo = (pronto, w) => pronto !== null && w >= pronto;
+/** Fondi che costano le scelte della settimana. */
+function costo(sc) { return sc.ripara.length * AZ.ripara.c + (sc.campagna ? AZ.campagna.c : 0) + (sc.riuso ? AZ.riuso.c : 0) + (sc.depura ? AZ.depura.c : 0) + sc.autobotte * AZ.autobotte.c; }
+/** Le scelte sono possibili? (fondi, tratti non già riparati, impianti non già costruiti) */
+function valide(S, sc) {
+  if (costo(sc) > S.fondi) return false;
+  if (sc.autobotte > 1) return false;
+  if (sc.ripara.some(i => S.tratti[i].pronto !== null)) return false;
+  if (sc.riuso && S.riusoPronto !== null) return false;
+  if (sc.depura && S.depuraPronto !== null) return false;
+  if (sc.campagna && S.campagnaA !== null && S.sett + 1 <= S.campagnaA) return false; // già in corso
+  return true;
+}
+/** Domanda della settimana w con le scelte date (case, industria, campi). */
+function domanda(S, sc, w) {
+  const ev = EVENTI[S.eventi[w]], D = CFG.domanda;
+  let casa = D.case + ev.case;
+  if (S.campagnaDa !== null && w >= S.campagnaDa && w <= S.campagnaA) casa -= CFG.campagna.meno;
+  if (sc.turni) casa -= CFG.turnazione;
+  return {case: casa, industria: D.industria, campi: Math.max(0, D.campi + ev.campi)};
+}
+/**
+ * Gioca una settimana lungo il ciclo artificiale:
+ * captazione dall'invaso → potabilizzazione → serbatoio pensile → rete (perdite) → case e industria
+ * → fognatura → depuratore → fiume (o riuso nei campi). Gli effetti delle azioni arrivano in ritardo.
+ */
+function risolviSettimana(S, scIn) {
+  const sc = JSON.parse(JSON.stringify(scIn)), w = S.sett, ev = EVENTI[S.eventi[w]];
+  const spesa = costo(sc);
+  S.fondi -= spesa;
+  // le azioni partono ora; il loro effetto arriva dopo
+  sc.ripara.forEach(i => { S.tratti[i].pronto = w + AZ.ripara.rit; });
+  if (sc.campagna) { S.campagnaDa = w + AZ.campagna.rit; S.campagnaA = w + AZ.campagna.rit + CFG.campagna.durata - 1; }
+  if (sc.riuso) S.riusoPronto = w + AZ.riuso.rit;
+  if (sc.depura) S.depuraPronto = w + AZ.depura.rit;
+  // cantieri che finiscono questa settimana
+  const finiti = [];
+  S.tratti.forEach((t, i) => { if (t.pronto === w && t.p !== DOPO_CANTIERE) { t.p = DOPO_CANTIERE; finiti.push(i); } });
+  const L = perdite(S);
+  const D = domanda(S, sc, w);
+  const rete = D.case + D.industria;
+  // 1. captazione: prima si lascia al fiume il rilascio minimo
+  const invaso0 = S.invaso;
+  const dmv = Math.min(CFG.dmv, S.invaso);
+  let disp = S.invaso - dmv;
+  // 2-3. potabilizzazione e serbatoio pensile: il rilascio verso la rete deve coprire anche le perdite
+  const serv = Math.ceil(rete * 100 / (100 - L));          // quanto deve partire dal serbatoio
+  const prod = Math.min(CFG.potabilizzatore, disp, Math.max(0, serv + CFG.max.serbatoio - S.serbatoio));
+  disp -= prod;
+  const s0 = S.serbatoio;
+  const rilascio = Math.min(serv, S.serbatoio + prod);
+  S.serbatoio = S.serbatoio + prod - rilascio;
+  // 4. distribuzione: una parte si perde nei tubi
+  const arrivata = rilascio === serv ? rete : Math.floor(rilascio * (100 - L) / 100);
+  const perse = rilascio - arrivata;
+  const auto = sc.autobotte * CFG.autobotte;
+  // le case hanno la precedenza sull'industria
+  const aCase = Math.min(D.case, arrivata + auto);
+  const aInd = Math.min(D.industria, arrivata + auto - aCase);
+  const manca = D.case - aCase;
+  const giorni = manca > 0 ? Math.min(7, Math.ceil(7 * manca / D.case)) : 0;
+  // 5. fognatura e 6. depurazione
+  const capDep = CFG.depuratore + (attivo(S.depuraPronto, w) ? CFG.depuratorePiu : 0);
+  const fogna = Math.round(CFG.fogna * (aCase + aInd)) + ev.pioggiaFogna;
+  const depurata = Math.min(capDep, fogna);
+  const sporca = fogna - depurata;
+  // i campi: l'acqua per bere ha la precedenza; prima l'acqua depurata del riuso (se c'è), poi quella rimasta nell'invaso
+  const riusoOk = attivo(S.riusoPronto, w) && S.riusoOn;
+  const riuso = riusoOk ? Math.min(CFG.riusoMax, depurata, D.campi) : 0;
+  const campiInvaso = Math.min(D.campi - riuso, disp);
+  disp -= campiInvaso;
+  const campiManca = D.campi - riuso - campiInvaso;
+  // invaso: tolti captazione, campi e rilascio minimo; poi arriva l'afflusso dell'evento
+  S.invaso = clamp(disp + ev.afflusso, 0, CFG.max.invaso);
+  // fiume: riceve il rilascio minimo e l'acqua depurata non riusata; soffre per lo sporco e per la secca
+  const alFiume = dmv + depurata - riuso;
+  const minimo = ev.caldo ? CFG.fiumeMinCaldo : CFG.fiumeMin;
+  const dSporco = sporca > 0 ? Math.ceil(sporca / CFG.sporcoPerPunto) : 0;
+  const secca = alFiume < minimo ? 1 : 0;
+  const nonDmv = dmv < CFG.dmv ? 1 : 0;
+  const danno = dSporco + secca + nonDmv;
+  const f0 = S.fiume;
+  const ripresa = !danno && !ev.caldo ? 1 : 0;   // il fiume si riprende solo in una settimana pulita e non torrida
+  S.fiume = clamp(S.fiume - danno + ripresa, 0, CFG.max.fiume);
+  // fondi: entrano le bollette dalla settimana dopo
+  S.giorniSenza += giorni; S.turni += sc.turni ? 1 : 0; S.perse += perse; S.autobotti += sc.autobotte;
+  if (campiManca > 0) S.campiSecco++;
+  const rep = {w, ev: S.eventi[w], sc, spesa, L, finiti, D, rete, invaso0, dmv, prod, serv, s0, s1: S.serbatoio, rilascio, arrivata, perse, auto,
+    aCase, aInd, manca, giorni, fogna, capDep, depurata, sporca, riuso, riusoOk, campiInvaso, campiManca, alFiume, minimo,
+    dSporco, secca, nonDmv, ripresa, f0, f1: S.fiume, invaso1: S.invaso, limiteImpianto: prod === CFG.potabilizzatore && rilascio < serv,
+    invasoVuoto: prod < CFG.potabilizzatore && rilascio < serv};
+  S.storia.push(rep);
+  S.sett++;
+  if (S.sett < CFG.settimane) S.fondi += CFG.entrate;
+  S.scelte = vuote();
+  return rep;
+}
+/** Obiettivi di fine partita (tre stelle). */
+function stelle(S) {
+  const ob = [
+    {k: 'acqua', ok: S.giorniSenza === 0 && S.turni <= CFG.stellaTurni, giorni: S.giorniSenza, turni: S.turni},
+    {k: 'fiume', ok: S.fiume >= CFG.stellaFiume, v: S.fiume},
+    {k: 'perdite', ok: S.perse <= CFG.stellaPerdite, v: S.perse}
+  ];
+  return {ob, n: ob.filter(o => o.ok).length};
+}
+if (typeof module !== 'undefined') module.exports = {CFG, TRATTI, DOPO_CANTIERE, AZ, EVENTI, MAZZO_EVENTI, rngFrom, mescola, clamp, nuovaPartita, vuote, perdite, attivo, costo, valide, domanda, risolviSettimana, stelle};
+
+</script>
+<script>
+{
+const SAVE='il-bacino-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pl=(n,a,b)=>n===1?a:b;
+const ot=L=>/^(8|11)\b|^8/.test(String(L));
+const ilp=L=>ot(L)?`l’${L}%`:`il ${L}%`, alp=L=>ot(L)?`all’${L}%`:`al ${L}%`;
+
+/* ===================== disegni ===================== */
+const P=(b,vb='0 0 48 48')=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ normale:P('<circle cx="24" cy="16" r="9" fill="#e9a23b" stroke="#b9761a"/><path d="M24 2v3M10 16H7M41 16h-3M14 6l2 2M34 6l-2 2"/><path d="M4 36h40M10 44l5-8 4 5 5-5 4 6 5-6 5 8" stroke="var(--dirty)"/>'),
+ calore:P('<path d="M20 30V9a4 4 0 0 1 8 0v21a8 8 0 1 1-8 0z" fill="var(--card)"/><circle cx="24" cy="36" r="5" fill="var(--bad)" stroke="none"/><path d="M24 34V16" stroke="var(--bad)" stroke-width="4"/><path d="M34 10h6M34 17h4M34 24h6" stroke="#e9a23b"/>'),
+ temporale:P('<path d="M12 26h24a8 8 0 0 0 0-16 11 11 0 0 0-21 2 7 7 0 0 0-3 14z" fill="var(--card)"/><path d="M25 27l-5 8h7l-4 9" stroke="#e9a23b" stroke-width="3"/><path d="M14 31l-3 7M36 31l-3 7" stroke="var(--water)"/>'),
+ turisti:P('<path d="M24 8v34" /><path d="M6 20a18 13 0 0 1 36 0z" fill="var(--bad)"/><path d="M15 20a9 13 0 0 1 18 0" /><path d="M24 42c-3 0-4-2-4-4"/><path d="M4 44h40" stroke="#e9a23b"/>'),
+ settimana:P('<rect x="6" y="10" width="36" height="32" rx="4"/><path d="M6 20h36M16 6v8M32 6v8"/>')
+};
+const ST={
+ invaso:P('<path d="M2 18h12l4 22H2z" fill="var(--sand)"/><path d="M14 18q8 4 18 0t14 0v22H18z" fill="var(--water)" stroke="var(--water)"/><path d="M14 16l6-10 6 6 6-8 8 10" stroke="var(--soft)"/>'),
+ potab:P('<rect x="6" y="14" width="36" height="28" rx="3" fill="var(--card)"/><path d="M6 24h36M6 32h36" stroke="var(--soft)"/><path d="M12 19h2M20 19h2M28 19h2M12 28h24M12 37h24" stroke="var(--water)" stroke-dasharray="2 3"/><path d="M24 4v10" stroke="var(--water)"/>'),
+ serb:P('<path d="M12 6h24l-3 16H15z" fill="var(--water)" stroke="var(--ink)"/><path d="M18 22l-4 22M30 22l4 22M16 32h16M24 22v22"/>'),
+ rete:P('<path d="M2 20h44M2 30h44" /><path d="M2 20h44v10H2z" fill="var(--line)"/><path d="M16 32q-2 5 0 7q2-2 0-7M32 32q-2 5 0 7q2-2 0-7" fill="var(--water)" stroke="var(--water)"/>'),
+ paese:P('<path d="M4 42V24l10-8 10 8v18z" fill="var(--card)"/><path d="M24 42V18l10-8 10 8v24z" fill="var(--card)"/><path d="M11 42v-8h6v8M31 26h6v6h-6z"/>'),
+ fogna:P('<ellipse cx="24" cy="24" rx="16" ry="16" fill="var(--line)"/><path d="M12 18h24M10 24h28M12 30h24" stroke="var(--ink)"/><path d="M24 8v32" />'),
+ depura:P('<circle cx="16" cy="28" r="12" fill="var(--card)"/><circle cx="16" cy="28" r="6" fill="var(--dirty)" stroke="none" opacity=".5"/><circle cx="36" cy="22" r="9" fill="var(--card)"/><circle cx="36" cy="22" r="4" fill="var(--water)" stroke="none"/><path d="M28 28h-1"/><circle cx="12" cy="24" r="1.5" fill="var(--ink)"/><circle cx="19" cy="31" r="1.5" fill="var(--ink)"/>'),
+ fiume:P('<path d="M2 16q11-6 22 0t22 0M2 28q11-6 22 0t22 0M2 40q11-6 22 0t22 0" stroke="var(--river)"/><path d="M16 22q6-5 12 0q-6 5-12 0zM28 22l4-3v6z" fill="var(--river)" stroke="var(--ink)" stroke-width="1.6"/>'),
+ campi:P('<path d="M4 40l10-22h20l10 22z" fill="#8fb862" stroke="#3d6b22"/><path d="M14 40l6-22M24 40V18M34 40l-6-22" stroke="#3d6b22"/><path d="M38 6q-4 6 0 8q4-2 0-8" fill="var(--water)" stroke="var(--water)"/>')
+};
+const AZIC={ripara:P('<path d="M8 26h32v8H8z" fill="var(--line)"/><path d="M30 6l8 8-14 14-8-8z" fill="var(--sun)" stroke="var(--ink)"/><path d="M12 38l6-6"/>'),
+ campagna:P('<path d="M6 20v10l22 10V10z" fill="var(--card)"/><path d="M28 14q8 10 0 20M34 10q12 14 0 28" stroke="var(--acc)"/>'),
+ turni:P('<circle cx="24" cy="24" r="18" fill="var(--card)"/><path d="M24 12v12l8 6"/><path d="M24 6a18 18 0 0 1 18 18H24z" fill="var(--water)" stroke="none" opacity=".5"/>'),
+ riuso:P('<path d="M10 20a14 14 0 0 1 26-6M38 28a14 14 0 0 1-26 6"/><path d="M36 6v8h-8M12 42v-8h8"/><path d="M24 18q-4 6 0 9q4-3 0-9" fill="var(--water)" stroke="var(--water)"/>'),
+ depura:ST.depura,
+ autobotte:P('<rect x="4" y="14" width="26" height="18" rx="6" fill="var(--water)" stroke="var(--ink)"/><path d="M30 20h8l6 6v6H30z" fill="var(--card)"/><circle cx="12" cy="36" r="4" fill="var(--card)"/><circle cx="36" cy="36" r="4" fill="var(--card)"/>')};
+const pesce=c=>`<svg viewBox="0 0 22 16" aria-hidden="true"><path d="M2 8q7-7 14 0q-7 7-14 0z" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/><path d="M16 8l5-4v8z" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/><circle cx="6" cy="7" r="1" fill="var(--ink)"/></svg>`;
+
+function heroSvg(){
+  return `<svg viewBox="0 0 480 330" role="img" aria-label="Il paese in estate: in montagna un lago artificiale chiuso da una diga, un tubo porta l’acqua al potabilizzatore e alla torre dell’acqua, poi alle case; sotto il paese il depuratore restituisce l’acqua al fiume e ai campi">
+  <rect width="480" height="330" fill="var(--sky)"/>
+  <circle cx="420" cy="52" r="28" fill="#e9a23b"/><g stroke="#e9a23b" stroke-width="4" stroke-linecap="round"><path d="M420 10v8M420 86v8M378 52h8M454 52h8M390 22l6 6M444 76l6 6M450 22l-6 6M396 76l-6 6"/></g>
+  <path d="M0 120 L70 40 L130 95 L190 30 L260 110 L0 140Z" fill="light-dark(#9fb3a8,#2c3d38)" stroke="#14282c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 120 Q90 100 170 112 L190 128 L20 130Z" fill="var(--water)" stroke="#14282c" stroke-width="3"/>
+  <path d="M38 118 Q90 108 160 116" stroke="light-dark(#cfe8f8,#3a6d94)" stroke-width="3" fill="none" stroke-dasharray="6 8"/>
+  <path d="M30 120 Q90 128 175 122" stroke="var(--sand)" stroke-width="5" fill="none"/>
+  <path d="M186 108 L196 108 L204 140 L180 140Z" fill="light-dark(#c9c4b6,#5c5a52)" stroke="#14282c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M0 150 Q120 128 240 146 T480 140 V330 H0Z" fill="light-dark(#d9c99a,#4a4230)"/>
+  <path d="M200 134 C230 150 240 160 262 168" stroke="#5a6b70" stroke-width="6" fill="none"/>
+  <g stroke="#14282c" stroke-width="3" stroke-linejoin="round"><rect x="256" y="152" width="46" height="30" fill="var(--card)"/><path d="M256 162h46M256 172h46" stroke-width="2"/></g>
+  <path d="M302 170 H330" stroke="#5a6b70" stroke-width="6"/>
+  <g stroke="#14282c" stroke-width="3" stroke-linejoin="round"><path d="M332 92h40l-5 30h-30z" fill="var(--water)"/><path d="M340 122l-8 62M364 122l8 62M336 152h32M352 122v62"/></g>
+  <path d="M352 184 C352 200 330 206 300 210" stroke="#5a6b70" stroke-width="6" fill="none" stroke-dasharray="1 0"/>
+  <g stroke="#14282c" stroke-width="3" stroke-linejoin="round">
+   <path d="M196 214 v-28 l18-14 18 14 v28z" fill="light-dark(#f4e6cb,#c9b48a)"/><path d="M236 214 v-36 l16-12 16 12 v36z" fill="light-dark(#f0d8c4,#b89a7c)"/><path d="M272 214 v-24 l14-10 14 10 v24z" fill="light-dark(#f4e6cb,#c9b48a)"/>
+   <path d="M150 214 v-20 h34 v20z" fill="light-dark(#e1e6e8,#8f989b)"/><path d="M158 194 v-14 h6 v14" fill="#8f989b"/>
+  </g>
+  <path d="M220 222 C230 240 250 250 290 258" stroke="var(--dirty)" stroke-width="5" fill="none" stroke-dasharray="8 5"/>
+  <g stroke="#14282c" stroke-width="3"><ellipse cx="318" cy="262" rx="26" ry="10" fill="var(--card)"/><ellipse cx="318" cy="262" rx="14" ry="5" fill="var(--dirty)" opacity=".6"/><ellipse cx="372" cy="258" rx="20" ry="8" fill="var(--card)"/><ellipse cx="372" cy="258" rx="10" ry="4" fill="var(--water)"/></g>
+  <path d="M0 300 Q120 280 240 296 T480 284 V330 H0Z" fill="var(--river)" stroke="#14282c" stroke-width="3"/>
+  <path d="M30 312 q10-6 20 0M140 304 q10-6 20 0M300 300 q10-6 20 0M420 296 q10-6 20 0" stroke="#fff" stroke-width="2.5" fill="none"/>
+  <path d="M392 262 C420 268 430 278 440 290" stroke="var(--water)" stroke-width="4" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
+  <path d="M392 258 C420 250 440 236 452 222" stroke="var(--water)" stroke-width="4" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
+  <g transform="translate(420 196)"><path d="M0 26 L14 0 H56 L60 26Z" fill="#8fb862" stroke="#14282c" stroke-width="3" stroke-linejoin="round"/><path d="M14 26 L24 0M30 26 L34 0M46 26 L44 0" stroke="#3d6b22" stroke-width="2.5"/></g>
+  <g fill="var(--water)" stroke="#14282c" stroke-width="1.5"><path d="M214 150 q-4 7 0 10 q4-3 0-10z"/><path d="M226 156 q-4 7 0 10 q4-3 0-10z"/></g>
+  </svg>`;
+}
+/* mappa del paese: i quattro tratti della rete, cliccabili per scegliere la riparazione */
+function mappaSvg(g,sc){
+  const pos=[[20,24],[188,24],[20,112],[188,112]];
+  const parts=TRATTI.map((t,i)=>{
+    const tr=g.tratti[i],[x,y]=pos[i],cant=tr.pronto!==null&&tr.p!==DOPO_CANTIERE,scelto=sc.ripara.includes(i),rip=tr.p===DOPO_CANTIERE;
+    const gocce=Math.round(tr.p/2);
+    const drops=Array.from({length:gocce},(_,k)=>`<path d="M${x+18+k*20} ${y+46} q-4 7 0 10 q4-3 0-10z" fill="var(--water)" stroke="var(--ink)" stroke-width="1"/>`).join('');
+    const stato=rip?'riparato':cant?`cantiere, pronto alla settimana ${tr.pronto+1}`:scelto?'cantiere da aprire':`perde il ${tr.p}%`;
+    return `<g><rect x="${x}" y="${y}" width="152" height="76" rx="12" fill="${rip?'color-mix(in srgb,var(--ok) 14%,var(--card))':cant||scelto?'color-mix(in srgb,var(--sun) 18%,var(--card))':'var(--card)'}" stroke="${rip?'var(--ok)':cant||scelto?'var(--sun)':'var(--line)'}" stroke-width="2.5"/>
+      <text x="${x+10}" y="${y+20}" font-size="14" font-weight="800" fill="var(--ink)">${esc(t.n)}</text>
+      <rect x="${x+8}" y="${y+32}" width="136" height="10" rx="5" fill="${rip?'var(--water)':'#7f8c8f'}" stroke="var(--ink)" stroke-width="1.5" ${cant||scelto?'stroke-dasharray="5 3"':''}/>
+      ${rip?'':drops}
+      <text x="${x+10}" y="${y+70}" font-size="13.5" font-weight="700" fill="var(--soft)">${esc(stato)}</text></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 360 196" role="img" aria-label="La rete del paese: ${TRATTI.map((t,i)=>t.n+' '+g.tratti[i].p+'%').join(', ')}. Perdite totali ${perdite(g)}%">
+   <path d="M2 100 H358 M180 4 V192" stroke="var(--water)" stroke-width="6" opacity=".35"/>${parts}</svg>`;
+}
+function invasoSvg(A,uso){
+  const W=100,H=100,top=12,bot=88,h=bot-top,k=h/CFG.max.invaso,yA=bot-A*k,yU=bot-Math.max(0,A-uso)*k;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Invaso: ${A} unità su ${CFG.max.invaso}, questa settimana ne escono ${uso}">
+   <path d="M6 ${top} L22 ${bot} H78 L94 ${top}" fill="var(--sand)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+   <clipPath id="ci"><path d="M6 ${top} L22 ${bot} H78 L94 ${top}Z"/></clipPath>
+   <g clip-path="url(#ci)"><rect x="0" y="${yA}" width="${W}" height="${bot-yA}" fill="var(--water)" opacity=".35"/><rect x="0" y="${yU}" width="${W}" height="${bot-yU}" fill="var(--water)"/></g>
+   <path d="M6 ${top} L22 ${bot} H78 L94 ${top}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+  </svg>`;
+}
+
+/* ===================== stato ===================== */
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);return {G:nuovaPartita(seed),fase:'sett',rep:null};}
+let U=nuovo(),started=false;
+const app=document.getElementById('app');
+function salva(){try{if(!started)return;if(U.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify(U));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.G&&d.G.sett<CFG.settimane&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+const S=()=>U.G;
+function anteprima(){const c=JSON.parse(JSON.stringify(U.G));return risolviSettimana(c,U.G.scelte);}
+/* consumo dall'invaso di una settimana come questa: captazione + campi + rilascio al fiume */
+const consumo=r=>r.prod+r.campiInvaso+r.dmv;
+
+function stats(){
+  const el=document.getElementById('stats');
+  const t=`<button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="#fff"/></svg> Tema</button>`;
+  if(!started){el.innerHTML=t;bindTema();return}
+  const g=S();
+  el.innerHTML=`<div>Settimana<b>${Math.min(g.sett+(U.fase==='report'?0:1),CFG.settimane)} / ${CFG.settimane}</b></div><div>Invaso<b>${g.invaso}</b></div><div>Fondi<b>${g.fondi}</b></div><div>Perdite<b>${perdite(g)}%</b></div><div>Fiume<b>${g.fiume} / ${CFG.max.fiume}</b></div>${t}`;
+  bindTema();
+}
+function bindTema(){const b=document.getElementById('tema');if(b)b.onclick=()=>{const r=document.documentElement;const d=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('il-bacino-tema',r.dataset.theme)}catch(e){}};}
+try{const t=localStorage.getItem('il-bacino-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+
+function render(focusId){stats();salva();
+  if(!started)renderIntro();
+  else if(U.fase==='sett')renderSett();
+  else if(U.fase==='report')renderReport();
+  else renderFine();
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus();}
+}
+
+/* ===================== intro ===================== */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-AMB-2-05 · classe seconda</div>
+   <h2>Dodici settimane d’estate senza pioggia</h2>
+   <p>Sei il tecnico dell’acquedotto di un paese di collina. L’acqua arriva da un lago artificiale, l’<b>invaso</b>, che quest’estate non si riempie. Devi portarla a case, laboratori e campi, e restituirla pulita al fiume. Attenzione: le opere più utili funzionano <b>solo dopo qualche settimana</b>.</p>
+   <ol class="regole">
+    <li>L’acqua fa un giro: <b>captazione</b> dall’invaso, <b>potabilizzazione</b>, <b>serbatoio pensile</b>, <b>rete</b> di tubi, uso nelle case, <b>fognatura</b>, <b>depuratore</b>, ritorno al <b>fiume</b>.</li>
+    <li>I tubi del paese perdono il ${perdite(nuovaPartita(1))}% dell’acqua che parte dal serbatoio, come la media italiana: ogni goccia persa è stata presa dall’invaso e resa potabile per niente.</li>
+    <li>Ogni settimana scegli che cosa fare con i fondi: riparare un tratto di rete, una campagna di risparmio, la turnazione, il riuso dell’acqua depurata, un depuratore più grande, un’autobotte.</li>
+    <li>Conosci il tempo delle prossime settimane: ondate di calore, temporali, turisti. Il depuratore piccolo non regge un temporale.</li>
+    <li>Dopo ${CFG.settimane} settimane una stella per ogni obiettivo: <b>acqua sempre</b> (nessun giorno senza acqua, al massimo ${CFG.stellaTurni} settimane di turni), <b>fiume sano</b> (almeno ${CFG.stellaFiume} su 10), <b>perdite ridotte</b> (al massimo ${CFG.stellaPerdite} unità perse nei tubi).</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Comincia la prima settimana</button>${sv?`<button class="b" id="resume">Riprendi dalla settimana ${Math.min(sv.G.sett+(sv.fase==='report'?0:1),CFG.settimane)}</button>`:''}<a class="b" href="#regole">Come funziona</a></div>
+   <div class="muted">Modello a punteggio: «unità» d’acqua, fondi e salute del fiume servono a confrontare le scelte, non sono misure reali. Il ${perdite(nuovaPartita(1))}% di perdite è il dato medio italiano riportato nella scheda.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{U=nuovo();started=true;render();window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{U=sv;started=true;render();window.scrollTo(0,0);};
+}
+
+/* ===================== settimana: le scelte ===================== */
+function settStrip(){
+  const g=S(),vede=g.sett+3;
+  return `<div class="sett" aria-label="Le dodici settimane">${g.eventi.map((e,i)=>{const h=g.storia[i];const cur=i===g.sett&&U.fase==='sett';const vista=!h&&!cur&&i<=vede;
+    return `<div class="${h?(h.giorni?'secca':'done'):cur?'cur':vista?'vista':''}" title="${h||cur||vista?esc(EVENTI[e].n):'Settimana ancora da scoprire'}">${i+1}${h||cur||vista?IC[e]:'<span aria-hidden="true" style="font-size:15px">?</span>'}<span>${h?(h.giorni?h.giorni+' gg':'✓'):''}</span></div>`}).join('')}</div>`;
+}
+function ciclo(r,g,report){
+  const L=r.L,ev=EVENTI[r.ev];
+  const li=(ic,fn,n,x,warn,c)=>`<li class="${warn?'warn':''}" style="${c?'--c:'+c:''}">${ic.replace('<svg','<svg class="st"')}<span class="fn">${fn}</span><span>${n}</span>${x?`<span class="x">${x}</span>`:''}</li>`;
+  return `<ol class="ciclo" aria-label="Il ciclo artificiale dell’acqua ${report?'nella settimana appena passata':'questa settimana, con le scelte fatte'}">
+   ${li(ST.invaso,'Captazione',`<b class="n">${r.prod}</b> al potabilizzatore`,`invaso ${r.invaso0} → <b>${r.invaso1}</b> · ai campi ${r.campiInvaso} · al fiume ${r.dmv}${ev.afflusso?` · arrivano +${ev.afflusso}`:''}`,r.invasoVuoto,'var(--water)')}
+   ${li(ST.potab,'Potabiliz&shy;zazione',`<b class="n">${r.prod}</b> su ${CFG.potabilizzatore} al massimo`,'filtri e cloro: l’acqua diventa bevibile',r.limiteImpianto,'var(--water)')}
+   ${li(ST.serb,'Serbatoio pensile',`<b class="n">${r.s0} → ${r.s1}</b> su ${CFG.max.serbatoio}`,`ne partono ${r.rilascio}${r.rilascio<r.serv?` (ne servivano ${r.serv})`:''}`,r.rilascio<r.serv,'var(--water)')}
+   ${li(ST.rete,'Distribuzione',`<b class="n">${r.perse}</b> perse nei tubi`,`perdite ${L}%: su ${r.rilascio} ne arrivano ${r.arrivata}`,L>=30,'var(--water)')}
+   ${li(ST.paese,'Uso',`<b class="n">${r.aCase} / ${r.D.case}</b> case`,`laboratori ${r.aInd} / ${r.D.industria}${r.auto?` · autobotte +${r.auto}`:''}${r.giorni?` · <b style="color:var(--bad)">${r.giorni} ${pl(r.giorni,'giorno','giorni')} senza acqua</b>`:''}${r.sc.turni?' · turnazione':''}`,r.giorni>0,'var(--acc)')}
+   ${li(ST.fogna,'Fognatura',`<b class="n">${r.fogna}</b> al depuratore`,ev.pioggiaFogna?`di cui ${ev.pioggiaFogna} di pioggia: la fognatura è mista`:`circa 8 su 10 dell’acqua usata`,false,'var(--dirty)')}
+   ${li(ST.depura,'Depurazione',`<b class="n">${r.depurata} / ${r.capDep}</b> depurate`,`${r.sporca?`<b style="color:var(--bad)">${r.sporca} sporche nel fiume</b>`:'tutta pulita'}${r.riuso?` · ${r.riuso} ai campi (riuso)`:''}`,r.sporca>0,'var(--dirty)')}
+   ${li(ST.fiume,'Restituzione',`<b class="n">${r.alFiume}</b> al fiume`,`ne servono ${r.minimo}${ev.caldo?' col caldo':''} · salute ${r.f0} → <b>${r.f1}</b>`,r.f1<r.f0,'var(--river)')}
+  </ol>`;
+}
+function azione(k,inner,on){const A=AZ[k];return `<div class="az${on?' on':''}"><h3>${AZIC[k]}${esc(A.n)}</h3><div class="d">${esc(A.d)}</div><div class="muted">Costo ${A.c} ${pl(A.c,'fondo','fondi')} · effetto ${A.rit?`tra ${A.rit} ${pl(A.rit,'settimana','settimane')}`:'subito'}</div>${inner}</div>`;}
+function chip(id,label,checked,dis,small,aria){return `<label class="chip"><input type="checkbox" id="${id}" ${checked?'checked':''} ${dis?'disabled':''} aria-label="${esc(aria||label)}"><span>${esc(label)}${small?` <small>${esc(small)}</small>`:''}</span></label>`;}
+function renderSett(){
+  const g=S(),w=g.sett,ev=EVENTI[g.eventi[w]],sc=g.scelte,pr=anteprima(),spesa=costo(sc),resto=g.fondi-spesa;
+  const puo=extra=>extra<=resto;
+  // azioni
+  const rip=TRATTI.map((t,i)=>{const tr=g.tratti[i],sel=sc.ripara.includes(i);
+    const st=tr.p===DOPO_CANTIERE?'riparato':tr.pronto!==null?`pronto sett. ${tr.pronto+1}`:`${tr.p}%`;
+    return chip(`a-ripara-${i}`,t.n,sel,!sel&&(tr.pronto!==null||!puo(AZ.ripara.c)),st,`Ripara il tratto ${t.n}: ${st}. ${t.d}`)}).join('');
+  const campAtt=g.campagnaA!==null&&w+1<=g.campagnaA;
+  const camp=campAtt?`<div class="muted">In corso: case −${CFG.campagna.meno} fino alla settimana ${g.campagnaA+1}.</div>`:chip('a-campagna','Lancia la campagna',sc.campagna,!sc.campagna&&!puo(AZ.campagna.c));
+  const riusoTxt=g.riusoPronto===null?chip('a-riuso','Costruisci l’impianto',sc.riuso,!sc.riuso&&!puo(AZ.riuso.c)):
+    attivo(g.riusoPronto,w)?chip('a-riuson','Riuso acceso questa settimana',g.riusoOn,false,'',`Riuso acceso questa settimana. Spegnilo per lasciare più acqua al fiume.`)+`<div class="muted">L’acqua riusata va ai campi invece che al fiume.</div>`:`<div class="muted">In costruzione: pronto alla settimana ${g.riusoPronto+1}.</div>`;
+  const depTxt=g.depuraPronto===null?chip('a-depura','Costruisci la vasca',sc.depura,!sc.depura&&!puo(AZ.depura.c)):attivo(g.depuraPronto,w)?`<div class="muted">Fatto: il depuratore pulisce ${CFG.depuratore+CFG.depuratorePiu} unità.</div>`:`<div class="muted">In costruzione: pronto alla settimana ${g.depuraPronto+1}.</div>`;
+  const az=[azione('ripara',`<div class="chk">${rip}</div>`,sc.ripara.length),azione('campagna',camp,sc.campagna||campAtt),azione('turni',chip('a-turni','Turnazione questa settimana',sc.turni,false,`${g.turni} usate`),sc.turni),
+    azione('riuso',riusoTxt,sc.riuso||g.riusoPronto!==null),azione('depura',depTxt,sc.depura||g.depuraPronto!==null),azione('autobotte',chip('a-autobotte','Chiama l’autobotte',sc.autobotte>0,!sc.autobotte&&!puo(AZ.autobotte.c)),sc.autobotte)].join('');
+  // previsione
+  const cons=consumo(pr),aut=cons?Math.floor(g.invaso/cons):99,rimaste=CFG.settimane-w;
+  const prev=[
+    pr.giorni?`<span>Case: <b class="no">${pr.giorni} ${pl(pr.giorni,'giorno','giorni')} senza acqua</b> (${pr.invasoVuoto?'invaso quasi vuoto':'il potabilizzatore non basta'})</span>`:`<span>Case: <b class="ok">acqua tutti i giorni ✓</b>${pr.sc.turni?' (a orari)':''}</span>`,
+    `<span>Perse nei tubi: <b class="${pr.perse>6?'no':'ok'}">${pr.perse}</b> <span class="muted">(totale finora ${g.perse}, stella: al massimo ${CFG.stellaPerdite})</span></span>`,
+    pr.sporca?`<span>Depuratore: <b class="no">${pr.sporca} unità sporche nel fiume</b> (ne arrivano ${pr.fogna}, ne pulisce ${pr.capDep})</span>`:`<span>Depuratore: <b class="ok">pulisce tutto ✓</b> (${pr.fogna} su ${pr.capDep})</span>`,
+    `<span>Fiume: ${pr.f0} → <b class="${pr.f1<pr.f0?'no':'ok'}">${pr.f1}</b>${pr.secca?' · riceve poca acqua':''}</span>`,
+    `<span>Invaso: escono ${cons}, ne restano ${pr.invaso1}. <b class="${aut<rimaste?'no':'ok'}">Così basta per circa ${aut>=50?'molte':aut} settimane</b> <span class="muted">(ne mancano ${rimaste})</span></span>`].join('');
+  const primo=w===0;
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${settStrip()}
+    <div class="kick">Settimana ${w+1} di ${CFG.settimane} · decisioni</div>
+    <div class="event">${IC[g.eventi[w]]}<div><b>Questa settimana: ${esc(ev.n)}.</b> ${esc(ev.d)}</div></div>
+    <div class="prossime"><b>Previsioni:</b>${g.eventi.slice(w+1,w+4).map((e,i)=>`<span>${IC[e]} sett. ${w+i+2}: ${esc(EVENTI[e].n.toLowerCase())}</span>`).join('')||'<span>è l’ultima settimana</span>'}</div>
+    ${primo?`<div class="hint"><b>Prima settimana: guarda lo schema qui sotto.</b> L’acqua parte dall’invaso e fa otto passaggi. Al punto 4 vedi quanta se ne perde nei tubi: quasi metà! Prova a <b>riparare il Borgo vecchio</b> (il tratto che perde di più) e guarda come cambiano i numeri. Ricorda: il cantiere dura 2 settimane, il risparmio arriva dopo.</div>`:''}
+    ${w===1?`<div class="hint">Guarda la riga «Così basta per circa…»: dice per quante settimane basta l’invaso se continui così. Se è meno delle settimane che mancano, devi far scendere il consumo <b>prima</b> che l’invaso si svuoti.</div>`:''}
+    ${ciclo(pr,g,false)}
+    <div class="kick">La rete del paese · tocca un tratto per ripararlo</div>
+    <div class="mappa">${mappaSvg(g,sc)}</div>
+    <div class="kick">Che cosa fai questa settimana?</div>
+    <div class="azioni">${az}</div>
+  </div>
+  <div class="side">
+    <div class="panel"><div class="kick">Se fai così</div>
+      <div class="inv">${invasoSvg(g.invaso,cons)}<div><div class="big">${g.invaso}</div><div class="muted">unità nell’invaso (massimo ${CFG.max.invaso})</div></div></div>
+      <div class="prev" aria-live="polite">${prev}</div>
+      <div><b>Fiume ${g.fiume} / ${CFG.max.fiume}</b><div class="pesci" aria-hidden="true">${Array.from({length:CFG.max.fiume},(_,i)=>pesce(i<g.fiume?'var(--river)':'var(--line)')).join('')}</div></div>
+      <div class="row" style="justify-content:space-between"><span>Fondi <b class="big" style="font-size:24px">${g.fondi}</b></span><span>Spesa <b class="big" style="font-size:24px">${spesa}</b></span><span>Restano <b class="big" style="font-size:24px">${resto}</b></span></div>
+      <div class="muted">Ogni settimana entrano ${CFG.entrate} fondi dalle bollette.</div>
+      <button class="b p" id="passa">Fai passare la settimana ${w+1}</button>
+      <a class="b" href="#regole">Rileggi come funziona</a>
+    </div>
+    <div class="panel"><details class="memo"><summary>Promemoria: azioni e ritardi</summary>${memo()}</details></div>
+  </div></div>`;
+  const bind=(id,fn)=>{const el=app.querySelector('#'+id);if(el)el.onchange=()=>{fn(el.checked);render(id);};};
+  TRATTI.forEach((t,i)=>bind(`a-ripara-${i}`,v=>{sc.ripara=sc.ripara.filter(x=>x!==i);if(v)sc.ripara.push(i);}));
+  bind('a-campagna',v=>sc.campagna=v);bind('a-turni',v=>sc.turni=v);bind('a-riuso',v=>sc.riuso=v);bind('a-depura',v=>sc.depura=v);bind('a-autobotte',v=>sc.autobotte=v?1:0);bind('a-riuson',v=>g.riusoOn=v);
+  // la mappa: un clic su un tratto lo seleziona
+  const svg=app.querySelector('.mappa svg');
+  svg.querySelectorAll(':scope > g').forEach((el,i)=>{el.style.cursor='pointer';el.addEventListener('click',()=>{const inp=app.querySelector('#a-ripara-'+i);if(inp&&!inp.disabled){inp.checked=!inp.checked;inp.dispatchEvent(new Event('change'));}});});
+  app.querySelector('#passa').onclick=()=>{if(!valide(S(),S().scelte))return;U.rep=risolviSettimana(S(),S().scelte);U.fase='report';render('avanti');window.scrollTo(0,0);};
+}
+function memo(){
+  return `<table class="tabmemo"><tr><th>Azione</th><th>Costo</th><th>Quando</th><th>Effetto</th></tr>
+  ${Object.keys(AZ).map(k=>{const A=AZ[k];return `<tr><td><b>${A.n}</b></td><td>${A.c}</td><td>${A.rit?`dopo ${A.rit} sett.`:'subito'}</td><td>${esc(A.d)}</td></tr>`}).join('')}</table>
+  <p class="muted" style="margin:6px 0 0">Perdite: ${TRATTI.map(t=>t.n.toLowerCase()+' '+t.p+'%').join(', ')}; un tratto riparato perde il ${DOPO_CANTIERE}%. Potabilizzatore: ${CFG.potabilizzatore} unità a settimana al massimo. Depuratore: ${CFG.depuratore} (${CFG.depuratore+CFG.depuratorePiu} potenziato).</p>`;
+}
+
+/* ===================== resoconto: il feedback che spiega ===================== */
+function perche(r){
+  const ev=EVENTI[r.ev],out=[];
+  if(r.finiti.length)out.push(`<b>Cantiere finito:</b> ${r.finiti.map(i=>TRATTI[i].n).join(', ')} ora ${pl(r.finiti.length,'perde','perdono')} solo il ${DOPO_CANTIERE}%. Le perdite della rete sono scese ${alp(r.L)}.`);
+  if(r.giorni){
+    if(r.invasoVuoto)out.push(`<b>${r.giorni} ${pl(r.giorni,'giorno','giorni')} senza acqua: l’invaso era quasi vuoto.</b> Restavano ${r.invaso0} unità: tolto il rilascio minimo al fiume, il potabilizzatore ha avuto solo ${r.prod} unità. Con perdite ${alp(r.L)}, per dare ${r.rete} unità a case e laboratori bisognava farne partire ${r.serv}.`);
+    else out.push(`<b>${r.giorni} ${pl(r.giorni,'giorno','giorni')} senza acqua: il potabilizzatore non bastava.</b> Può rendere potabili al massimo ${CFG.potabilizzatore} unità; con perdite ${alp(r.L)} ne dovevano partire ${r.serv}, e il serbatoio pensile non aveva abbastanza riserva. Con meno perdite la stessa acqua sarebbe bastata.`);
+  }else if(r.rete)out.push(`<b>Acqua in tutte le case${r.sc.turni?', ma a orari (turnazione)':''}.</b> Sono partite ${r.rilascio} unità dal serbatoio per farne arrivare ${r.arrivata}${r.auto?`, più ${r.auto} con l’autobotte`:''}.`);
+  if(r.perse)out.push(`<b>${r.perse} ${pl(r.perse,'unità persa','unità perse')} nei tubi.</b> Erano già state captate e rese potabili: ${r.L>=30?'una perdita così è vicina alla media italiana.':'la rete riparata ne perde poche.'}`);
+  if(r.sporca)out.push(`<b>${r.sporca} unità di fogna non depurate sono finite nel fiume</b>: al depuratore ne arrivavano ${r.fogna}${ev.pioggiaFogna?` (con ${ev.pioggiaFogna} di pioggia: in una fognatura mista il temporale porta l’acqua delle strade al depuratore)`:''}, ma ne può pulire ${r.capDep}. Salute del fiume −${r.dSporco}.`);
+  if(r.secca)out.push(`<b>Il fiume ha ricevuto poca acqua</b>: ${r.alFiume} unità, ne servivano ${r.minimo}${ev.caldo?' con il caldo':''}.${r.riuso?` ${r.riuso} unità depurate sono andate ai campi invece che al fiume.`:''}${r.nonDmv?' L’invaso era così vuoto che non ha potuto lasciare il rilascio minimo.':''}`);
+  if(!r.sporca&&!r.secca&&!r.nonDmv)out.push(r.ripresa?'<b>Il fiume si riprende</b>: acqua pulita e abbastanza. Salute +1.':'<b>Il fiume regge</b>, ma con il caldo non si riprende.');
+  if(r.riuso&&!r.secca)out.push(`<b>Riuso:</b> ${r.riuso} unità depurate (filtrate e disinfettate ancora) hanno irrigato i campi: altrettanta acqua è rimasta nell’invaso.`);
+  if(r.campiManca)out.push(`<b>Campi a secco:</b> mancavano ${r.campiManca} unità per irrigare. L’acqua per bere ha la precedenza.`);
+  return out;
+}
+function renderReport(){
+  const g=S(),rep=U.rep,ev=EVENTI[rep.ev],ultimo=g.sett>=CFG.settimane,next=ultimo?null:EVENTI[g.eventi[g.sett]];
+  const titolo=rep.giorni?`${rep.giorni} ${pl(rep.giorni,'giorno','giorni')} senza acqua nelle case`:rep.sc.turni?'Acqua a orari, ma ogni giorno':'Acqua in tutte le case, tutti i giorni';
+  const pronti=[];if(rep.sc.riuso)pronti.push(`l’impianto di riuso sarà pronto alla settimana ${g.riusoPronto+1}`);if(rep.sc.depura)pronti.push(`la vasca nuova del depuratore sarà pronta alla settimana ${g.depuraPronto+1}`);rep.sc.ripara.forEach(i=>pronti.push(`il cantiere del ${TRATTI[i].n} finirà alla settimana ${g.tratti[i].pronto+1}`));if(rep.sc.campagna)pronti.push(`la campagna di risparmio vale dalla settimana ${g.campagnaDa+1} alla ${g.campagnaA+1}`);
+  app.innerHTML=`<div class="panel">${settStrip()}
+   <div class="kick">Settimana ${rep.w+1} · com’è andata · ${esc(ev.n)}</div>
+   <h2 style="font-size:32px">${titolo}</h2>
+   <div class="fb${rep.giorni||rep.sporca||rep.f1<rep.f0?' no':''}" role="status"><b>Perché</b><ul>${perche(rep).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   ${pronti.length?`<div class="hint"><b>In ritardo, ma arriva:</b> ${pronti.join('; ')}.</div>`:''}
+   ${rep.w===0?'<div class="hint">Lo schema qui sotto è la settimana appena passata. Segui i numeri: quello che entra in un passaggio esce verso il successivo, tranne quello che si perde nei tubi o finisce sporco nel fiume.</div>':''}
+   ${ciclo(rep,g,true)}
+   ${ultimo?'':`<div class="event">${IC[g.eventi[g.sett]]}<div><b>Settimana ${g.sett+1}: ${esc(next.n)}.</b> ${esc(next.d)}</div></div>`}
+   <div class="row"><button class="b p" id="avanti">${ultimo?'Vedi com’è andata l’estate':`Prepara la settimana ${g.sett+1}`}</button><span class="muted">Fondi: ${g.fondi}${ultimo?'':` (sono entrati ${CFG.entrate} dalle bollette)`}</span></div></div>`;
+  app.querySelector('#avanti').onclick=()=>{U.fase=ultimo?'fine':'sett';U.rep=null;render();window.scrollTo(0,0);};
+}
+
+/* ===================== fine ===================== */
+function grafici(){
+  const g=S(),H=g.storia,W=520,l=34,r=12,t=12,b=26,n=CFG.settimane;
+  const h=180,X=i=>l+i*(W-l-r)/n,Y=v=>t+(CFG.max.invaso-v)*(h-t-b)/CFG.max.invaso;
+  const inv=[CFG.inizio.invaso,...H.map(x=>x.invaso1)];
+  const grid=[0,100,200].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--soft)">${v}</text>`).join('');
+  const area=`<polygon fill="var(--water)" opacity=".25" points="${X(0)},${Y(0)} ${inv.map((v,i)=>`${X(i)},${Y(v)}`).join(' ')} ${X(n)},${Y(0)}"/><polyline fill="none" stroke="var(--water)" stroke-width="3" points="${inv.map((v,i)=>`${X(i)},${Y(v)}`).join(' ')}"/>`;
+  const secche=H.map((x,i)=>x.giorni?`<rect x="${X(i)}" y="${t}" width="${(W-l-r)/n}" height="${h-t-b}" fill="var(--bad)" opacity=".16"/>`:'').join('');
+  const ax=Array.from({length:n+1},(_,i)=>i%2===0?`<text x="${X(i)}" y="${h-8}" text-anchor="middle" font-size="11" fill="var(--soft)">${i?i+'ª':'inizio'}</text>`:'').join('');
+  const g1=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="Invaso settimana per settimana: ${inv.join(', ')}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${grid}${secche}${area}${ax}</svg>`;
+  const h2=170,Xb=i=>l+(i+.5)*(W-l-r)/n,bw=(W-l-r)/n*.62,mx=Math.max(20,...H.map(x=>x.arrivata+x.perse)),Y2=v=>t+(mx-v)*(h2-t-b)/mx;
+  const bars=H.map((x,i)=>`<rect x="${Xb(i)-bw/2}" y="${Y2(x.arrivata)}" width="${bw}" height="${Y2(0)-Y2(x.arrivata)}" fill="var(--acc)"/><rect x="${Xb(i)-bw/2}" y="${Y2(x.arrivata+x.perse)}" width="${bw}" height="${Y2(0)-Y2(x.perse)}" fill="var(--bad)"/>`).join('');
+  const ax2=H.map((x,i)=>`<text x="${Xb(i)}" y="${h2-8}" text-anchor="middle" font-size="11" fill="var(--soft)">${i+1}</text>`).join('');
+  const g2=`<svg viewBox="0 0 ${W} ${h2}" role="img" aria-label="Acqua arrivata e acqua persa nei tubi, settimana per settimana: ${H.map(x=>x.arrivata+' arrivate, '+x.perse+' perse').join('; ')}" style="width:100%;height:auto;background:var(--card);border-radius:12px"><line x1="${l}" x2="${W-r}" y1="${Y2(0)}" y2="${Y2(0)}" stroke="var(--soft)"/>${bars}${ax2}</svg>
+   <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--acc)">■ arrivata a case e laboratori</span><span style="color:var(--bad)">■ persa nei tubi</span></div>`;
+  const h3=120,Y3=v=>t+(10-v)*(h3-t-b)/10,fi=[CFG.inizio.fiume,...H.map(x=>x.f1)];
+  const g3=`<svg viewBox="0 0 ${W} ${h3}" role="img" aria-label="Salute del fiume: ${fi.join(', ')}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${[0,5,10].map(v=>`<line x1="${l}" x2="${W-r}" y1="${Y3(v)}" y2="${Y3(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y3(v)+4}" text-anchor="end" font-size="11" fill="var(--soft)">${v}</text>`).join('')}<line x1="${l}" x2="${W-r}" y1="${Y3(CFG.stellaFiume)}" y2="${Y3(CFG.stellaFiume)}" stroke="var(--sun)" stroke-dasharray="5 4"/><polyline fill="none" stroke="var(--river)" stroke-width="3" points="${fi.map((v,i)=>`${X(i)},${Y3(v)}`).join(' ')}"/>${fi.map((v,i)=>`<circle cx="${X(i)}" cy="${Y3(v)}" r="3.5" fill="var(--river)"/>`).join('')}${ax.replace(/y="\d+"/g,`y="${h3-8}"`)}</svg>`;
+  return {g1,g2,g3};
+}
+/* le scelte che hanno deciso la partita: candidati con un peso, si prendono i due più pesanti di tipo diverso */
+function decisive(){
+  const g=S(),H=g.storia,c=[];
+  const secca=H.find(h=>h.giorni);
+  if(secca){const tot=H.reduce((t,h)=>t+h.giorni,0);c.push({k:'secca',p:20+tot,col:'var(--bad)',t:`<b>Settimana ${secca.w+1}: le case restano senza acqua</b> (${tot} ${pl(tot,'giorno','giorni')} in tutto). ${secca.invasoVuoto?`L’invaso era sceso a ${secca.invaso0} unità`:`Il potabilizzatore era al massimo`} e le perdite erano ${alp(secca.L)}. <span class="muted">Ogni tratto riparato nelle prime settimane fa partire meno acqua per tutta l’estate; il riuso lascia nell’invaso l’acqua dei campi.</span>`});}
+  const sp=H.filter(h=>h.sporca).sort((a,b)=>b.sporca-a.sporca)[0];
+  if(sp)c.push({k:'sporco',p:sp.sporca*2+(g.fiume<CFG.stellaFiume?8:0),col:'var(--dirty)',t:`<b>Settimana ${sp.w+1} (${EVENTI[sp.ev].n.toLowerCase()}): ${sp.sporca} unità di fogna nel fiume senza depurazione.</b> Ne arrivavano ${sp.fogna}, il depuratore ne puliva ${sp.capDep}. <span class="muted">La vasca in più va costruita tre settimane prima del temporale: le previsioni lo dicevano.</span>`});
+  if(g.perse>CFG.stellaPerdite){const pr=H.findIndex(h=>h.sc.ripara.length);c.push({k:'perdite',p:(g.perse-CFG.stellaPerdite)/2+6,col:'var(--bad)',t:`<b>${g.perse} unità perse nei tubi in ${CFG.settimane} settimane.</b> ${pr<0?'Non hai riparato nessun tratto di rete.':`Il primo cantiere è partito alla settimana ${pr+1}.`} <span class="muted">Un tratto riparato presto risparmia acqua per tutte le settimane che restano: più tardi si ripara, meno rende.</span>`});}
+  // scelte che hanno ripagato
+  const L0=TRATTI.reduce((t,x)=>t+x.p,0);let risp=0;H.forEach(h=>{risp+=Math.max(0,Math.ceil(h.rete*100/(100-L0))-h.serv);});
+  const primo=H.find(h=>h.sc.ripara.length);
+  if(primo&&risp>=8)c.push({k:'rete',p:risp/2,col:'var(--acc)',t:`<b>Settimana ${primo.w+1}: apri il primo cantiere sulla rete (${primo.sc.ripara.map(i=>TRATTI[i].n).join(', ')}).</b> Con i tubi riparati sono partite circa ${risp} unità in meno dal serbatoio per dare la stessa acqua alle case: tutta acqua rimasta nell’invaso.`});
+  const riu=H.reduce((t,h)=>t+h.riuso,0);
+  if(riu>=8){const s=H.find(h=>h.sc.riuso);c.push({k:'riuso',p:riu/2,col:'var(--ok)',t:`<b>Settimana ${s.w+1}: costruisci l’impianto di riuso.</b> ${riu} unità di acqua depurata hanno irrigato i campi invece di prenderle dall’invaso.${H.some(h=>h.riuso&&h.secca)?' In qualche settimana però il fiume è rimasto con poca acqua: con il caldo conviene spegnerlo.':''}`});}
+  const dep=H.find(h=>h.sc.depura);
+  if(dep){const salv=H.filter(h=>h.capDep>CFG.depuratore).reduce((t,h)=>t+Math.max(0,Math.min(h.fogna,h.capDep)-CFG.depuratore),0);if(salv>0)c.push({k:'depura',p:salv,col:'var(--river)',t:`<b>Settimana ${dep.w+1}: potenzi il depuratore.</b> La vasca nuova ha pulito ${salv} unità che il depuratore piccolo avrebbe lasciato andare sporche nel fiume.`});}
+  c.sort((a,b)=>b.p-a.p);
+  const out=[];for(const x of c){if(!out.some(o=>o.k===x.k))out.push(x);if(out.length===2)break;}
+  return out;
+}
+function renderFine(){
+  const g=S(),st=stelle(g),[o1,o2,o3]=st.ob;
+  const ob=[[o1.ok,`Acqua sempre: ${g.giorniSenza?`${g.giorniSenza} ${pl(g.giorniSenza,'giorno','giorni')} senza acqua nelle case`:'nessun giorno senza acqua'}, ${g.turni} ${pl(g.turni,'settimana','settimane')} di turnazione (al massimo ${CFG.stellaTurni}).`],
+    [o2.ok,`Fiume sano: salute finale ${g.fiume} su 10 (almeno ${CFG.stellaFiume}).`],
+    [o3.ok,`Perdite ridotte: ${g.perse} unità perse nei tubi (al massimo ${CFG.stellaPerdite}); a fine estate la rete perde ${ilp(perdite(g))}.`]];
+  const {g1,g2,g3}=grafici();
+  const dec=decisive();
+  const az=[];const H=g.storia;
+  const nR=H.reduce((t,h)=>t+h.sc.ripara.length,0),nC=H.filter(h=>h.sc.campagna).length,nA=g.autobotti;
+  az.push(`tratti riparati <b>${nR}</b>`,`campagne <b>${nC}</b>`,`turnazione <b>${g.turni}</b>`,`autobotti <b>${nA}</b>`,`riuso <b>${g.riusoPronto===null?'no':'dalla sett. '+(g.riusoPronto+1)}</b>`,`depuratore potenziato <b>${g.depuraPronto===null?'no':'dalla sett. '+(g.depuraPronto+1)}</b>`);
+  app.innerHTML=`<div class="panel"><div class="kick">Fine della settimana ${CFG.settimane} · il bilancio dell’estate</div><h2 style="font-size:34px">Il tuo paese dopo ${CFG.settimane} settimane di siccità</h2>
+   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">L’invaso settimana per settimana</div>${g1}<div class="muted">In rosso le settimane con giorni senza acqua.</div>
+     <div class="kick">Acqua arrivata e acqua persa nei tubi</div>${g2}
+     <div class="kick">La salute del fiume</div>${g3}
+     <div class="kick">Le tue scelte</div><div class="row" style="gap:4px 12px">${az.map(x=>`<span>${x}</span>`).join('')}</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.length?dec.map(d=>`<div class="dec" style="--c:${d.col}">${d.t}</div>`).join(''):'<div class="muted">Nessuna scelta ha pesato più delle altre: è stata un’estate tranquilla.</div>'}
+     <div><b>Per riflettere.</b> Nel gioco riparare un tubo costava subito e rendeva solo dopo due settimane, mentre l’autobotte risolveva il problema in un giorno. Perché secondo te in Italia si perde ancora così tanta acqua nella rete? Che cosa potreste controllare voi nella vostra scuola per non sprecarla?</div>
+     <div class="muted">Il modello è semplificato: unità, fondi e salute del fiume servono a confrontare le scelte, non sono misure reali. Le relazioni sono quelle vere: le perdite di rete sprecano acqua già captata e potabilizzata, la fognatura mista porta la pioggia al depuratore, il riuso dell’acqua depurata alleggerisce la fonte ma toglie acqua al fiume.</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra estate</button><a class="b" href="#parole">Le parole dell’acqua</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{U=nuovo();render();window.scrollTo(0,0);};
+}
+
+/* ===================== regole consultabili ===================== */
+function buildRegole(){
+  const L0=perdite(nuovaPartita(1));
+  document.getElementById('regoletxt').innerHTML=`<h2>Come funziona il bacino</h2>
+  <p>Ogni settimana decidi che cosa fare, poi l’acqua fa il suo giro e vedi che cosa è successo, passaggio per passaggio. Le azioni più utili hanno un <b>ritardo</b>: si pagano subito e funzionano dopo, come i cantieri veri.</p>
+  <h3>Il giro dell’acqua in una settimana</h3>
+  <ol><li><b>Captazione.</b> Dall’invaso esce prima il rilascio minimo per il fiume (${CFG.dmv} unità), poi l’acqua per il potabilizzatore, poi quella per i campi. Alla fine della settimana nell’invaso arriva l’acqua dell’evento (3 se è secca, 0 con il caldo, 18 con il temporale).</li>
+  <li><b>Potabilizzazione.</b> L’impianto rende bevibili al massimo ${CFG.potabilizzatore} unità a settimana e le manda al serbatoio.</li>
+  <li><b>Serbatoio pensile.</b> Tiene ${CFG.max.serbatoio} unità di riserva per i giorni di picco, poi si riempie di nuovo.</li>
+  <li><b>Distribuzione.</b> Dal serbatoio deve partire abbastanza acqua da coprire anche le perdite. Con perdite al ${L0}%, per far arrivare 13 unità ne devono partire ${Math.ceil(13*100/(100-L0))}. Se l’acqua non basta, le case hanno la precedenza sui laboratori.</li>
+  <li><b>Uso.</b> Case ${CFG.domanda.case} unità (più 2 con il caldo, più 3 con i turisti, meno ${CFG.campagna.meno} con la campagna, meno ${CFG.turnazione} con la turnazione), laboratori ${CFG.domanda.industria}, campi ${CFG.domanda.campi} (più 3 con il caldo, meno 4 con il temporale).</li>
+  <li><b>Fognatura.</b> Circa 8 unità su 10 di quelle usate tornano in fognatura. La fognatura del paese è mista: con il temporale ci finiscono anche ${EVENTI.temporale.pioggiaFogna} unità di pioggia.</li>
+  <li><b>Depurazione.</b> Il depuratore pulisce ${CFG.depuratore} unità a settimana (${CFG.depuratore+CFG.depuratorePiu} con la vasca in più). Quello che avanza va nel fiume sporco. Con l’impianto di riuso fino a ${CFG.riusoMax} unità depurate vanno ai campi.</li>
+  <li><b>Restituzione.</b> Il fiume riceve il rilascio minimo e l’acqua depurata non riusata. Ne servono almeno ${CFG.fiumeMin} (${CFG.fiumeMinCaldo} con il caldo).</li></ol>
+  <h3>La rete</h3>
+  <table><tr><th>Tratto</th><th>Perdita</th><th></th></tr>${TRATTI.map(t=>`<tr><td><b>${t.n}</b></td><td>${t.p}%</td><td>${esc(t.d)}</td></tr>`).join('')}<tr><td><b>Totale</b></td><td>${L0}%</td><td>È la media italiana dell’acqua immessa nei tubi che si perde prima dei rubinetti. Un tratto riparato perde il ${DOPO_CANTIERE}%.</td></tr></table>
+  <h3>Le azioni</h3>
+  <table><tr><th>Azione</th><th>Costo</th><th>Quando funziona</th><th>Che cosa fa</th></tr>${Object.keys(AZ).map(k=>{const A=AZ[k];return `<tr><td><b>${A.n}</b></td><td>${A.c} fondi</td><td>${A.rit?`dopo ${A.rit} ${pl(A.rit,'settimana','settimane')}`:'subito'}</td><td>${esc(A.d)}</td></tr>`}).join('')}</table>
+  <p>Si parte con ${CFG.inizio.fondi} fondi; ogni settimana ne entrano ${CFG.entrate} dalle bollette. Si possono fare più azioni nella stessa settimana, se i fondi bastano. L’impianto di riuso, una volta pronto, si può spegnere nelle settimane in cui il fiume ha bisogno di più acqua.</p>
+  <h3>Il fiume</h3>
+  <p>Salute da 0 a 10, si parte da ${CFG.inizio.fiume}. Perde 1 punto ogni ${CFG.sporcoPerPunto} unità di fogna non depurata (o frazione), 1 se riceve meno acqua del necessario, 1 se l’invaso è così vuoto da non poter lasciare il rilascio minimo. In una settimana senza danni guadagna 1 punto, ma non con l’ondata di calore.</p>
+  <h3>Gli eventi</h3><ul>${Object.values(EVENTI).map(e=>`<li><b>${e.n}.</b> ${esc(e.d)}</li>`).join('')}</ul>
+  <p>La prima settimana è secca; le altre undici escono da un mazzo di undici carte (quattro secche, tre ondate di calore, due temporali, due settimane di turisti). Vedi sempre la settimana in corso e le tre dopo.</p>
+  <h3>Le tre stelle</h3><ul><li><b>Acqua sempre:</b> nessun giorno senza acqua nelle case e al massimo ${CFG.stellaTurni} settimane di turnazione.</li><li><b>Fiume sano:</b> salute finale almeno ${CFG.stellaFiume}.</li><li><b>Perdite ridotte:</b> al massimo ${CFG.stellaPerdite} unità perse nei tubi in ${CFG.settimane} settimane.</li></ul>
+  <p class="muted">Modello a punteggio: unità, fondi e salute del fiume non sono misure reali. Il ${L0}% di perdite è il dato medio italiano riportato nella scheda della MC.</p>
+  <p class="noprint"><a class="b" href="#gioca">Torna al gioco</a></p>`;
+}
+
+/* ===================== in classe ===================== */
+function buildClasse(){
+  document.getElementById('classetxt').innerHTML=`<div class="print-only"><h2>Il bacino · regole per la classe</h2><p>MC-AMB-2-05 · Il ciclo artificiale dell’acqua</p></div>
+  <h2 class="noprint">In classe: ogni squadra è l’acquedotto di un paese</h2>
+  <p>Squadre da 4 studenti, ognuna con la plancia del suo paese. Tutte vivono le stesse settimane: il docente pesca la carta evento e la legge per tutti, così alla fine i paesi si possono confrontare. Durata: <b>8 settimane</b> in circa 45 minuti, più 10 di discussione (12 settimane se avete due ore).</p>
+  <h3>Ruoli nella squadra (ruotano ogni due settimane)</h3>
+  <ul><li><b>Gestore dell’invaso e del potabilizzatore:</b> conta l’acqua che esce dall’invaso e aggiorna il livello.</li><li><b>Tecnico della rete:</b> tiene il conto delle perdite e dei cantieri, calcola con la tabella quanta acqua deve partire dal serbatoio.</li><li><b>Responsabile del depuratore e del fiume:</b> calcola fogna, depurata, sporca e salute del fiume.</li><li><b>Sindaco:</b> propone le azioni, tiene i fondi, scrive il registro e controlla i giorni senza acqua.</li></ul>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: plancia del paese, registro delle settimane, una serie di carte azione, una matita e una gomma.</li><li>Per il docente: le dodici carte evento e la tabella di arbitraggio (una copia anche per ogni tecnico della rete).</li><li>Tutto si stampa dalla pagina «Da stampare».</li></ul>
+  <h3>Una settimana (5 minuti)</h3>
+  <ol><li><b>Evento e previsioni.</b> Il docente legge la carta della settimana e annuncia anche quella dopo (la prima settimana è secca).</li>
+  <li><b>Decisioni (2 minuti).</b> La squadra sceglie le azioni, paga i fondi e scrive nel registro le sigle e la settimana in cui ogni opera sarà pronta.</li>
+  <li><b>Il giro dell’acqua (2 minuti).</b> Si segue la plancia dal passaggio 1 all’8 con la tabella di arbitraggio: rilascio dal serbatoio, perse, arrivata, giorni senza acqua, fogna, depurata, sporca, fiume, invaso.</li>
+  <li><b>Fine settimana.</b> Arrivano ${CFG.entrate} fondi. Il docente pesca la carta della settimana dopo.</li></ol>
+  <h3>Partita da 8 settimane</h3>
+  <p>Si parte con invaso <b>170</b>, ${CFG.inizio.fondi} fondi, fiume ${CFG.inizio.fiume}, serbatoio ${CFG.inizio.serbatoio}. La prima settimana è secca, le altre sette si pescano dal mazzo di undici. Stelle: nessun giorno senza acqua e al massimo ${CFG.stellaTurni} settimane di turni; fiume almeno ${CFG.stellaFiume}; al massimo <b>52</b> unità perse nei tubi.</p>
+  <h3>Fine (10 minuti)</h3>
+  <p>Ogni squadra conta le stelle e racconta la sua estate: quando ha riparato la rete? Ha costruito il depuratore prima del temporale? Il riuso ha tolto acqua al fiume?</p>
+  <p><b>Per discutere.</b> Perché un tubo che perde spreca anche energia e lavoro, non solo acqua? Perché una città moderna separa la fognatura delle case da quella della pioggia? Chi decide se l’acqua serve prima alle case o ai campi? Collegate la discussione al compito di realtà della MC: il dossier sull’acqua della vostra scuola.</p>
+  <p class="muted">Il modello è semplificato: unità, fondi e salute del fiume servono a confrontare le scelte, non sono misure reali. Le soglie per 8 settimane sono verificate con le stesse partite simulate della versione da soli.</p>`;
+}
+
+/* ===================== stampa ===================== */
+function buildPrint(){
+  const trk=(lbl,max)=>`<div class="trk" style="grid-template-columns:120px repeat(${max+1},minmax(0,1fr))"><span>${lbl}</span>${Array.from({length:max+1},(_,i)=>`<div>${i}</div>`).join('')}</div>`;
+  const Ls=[];[0,1].forEach(a=>[0,1,2,3].forEach(k=>Ls.push(42-10*a-8*k)));Ls.sort((a,b)=>b-a);
+  const Lv=[...new Set(Ls)];
+  const righe=[];for(let n=8;n<=18;n++)righe.push(n);
+  const tab=`<table class="reg" style="font-size:12px"><tr><th>Case + laboratori</th>${Lv.map(L=>`<th>perdite ${L}%</th>`).join('')}</tr>${righe.map(n=>`<tr><td><b>${n}</b></td>${Lv.map(L=>`<td>${Math.ceil(n*100/(100-L))}</td>`).join('')}</tr>`).join('')}</table>`;
+  const reg=`<table class="reg"><tr><th>Sett.</th><th>Evento</th><th>Azioni</th><th>Perdite %</th><th>Case + lab.</th><th>Parte dal serbatoio</th><th>Perse</th><th>Giorni senza</th><th>Fogna</th><th>Depurata</th><th>Sporca</th><th>Riuso</th><th>Fiume</th><th>Invaso fine</th><th>Fondi</th></tr>${Array.from({length:CFG.settimane},(_,i)=>`<tr><td>${i+1}</td>${'<td></td>'.repeat(14)}</tr>`).join('')}</table>
+   <p>Azioni in sigla: <b>R</b>+tratto (Rv, Rc, Rn, Ra) riparazione · <b>C</b> campagna · <b>T</b> turnazione · <b>U</b> impianto di riuso · <b>D</b> depuratore · <b>A</b> autobotte. Accanto, la settimana in cui l’opera sarà pronta.</p>`;
+  const fasi=[['1. Captazione','invaso → potabilizzatore; prima il rilascio minimo al fiume (2)'],['2. Potabilizzazione',`al massimo ${CFG.potabilizzatore} a settimana`],['3. Serbatoio pensile',`riserva di ${CFG.max.serbatoio}: ☐☐☐☐☐☐☐☐`],['4. Distribuzione','parte dal serbatoio (tabella) − arriva = perse'],['8. Restituzione',`al fiume: rilascio minimo + depurata − riuso (min ${CFG.fiumeMin}, ${CFG.fiumeMinCaldo} col caldo)`],['7. Depurazione',`pulisce ${CFG.depuratore} (con la vasca ${CFG.depuratore+CFG.depuratorePiu}) ☐ vasca`],['6. Fognatura','8 su 10 dell’acqua arrivata, arrotondato; +10 col temporale'],['5. Uso',`case ${CFG.domanda.case} ± eventi, laboratori ${CFG.domanda.industria}, campi ${CFG.domanda.campi}`]];
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Il bacino · plancia della squadra</h2>
+  <div class="plancia" style="margin-bottom:8px"><b style="font-size:18px">Acquedotto del paese di ______________________</b>
+   <div class="pciclo">${fasi.map(f=>`<div><b>${f[0]}</b><br>${f[1]}</div>`).join('')}</div>
+   ${trk('Salute del fiume',10)}
+   <div><b>La rete.</b> ${TRATTI.map(t=>`${t.n} <b>${t.p}%</b> ☐ cantiere pronto sett. ___`).join(' · ')}. Un tratto riparato perde il ${DOPO_CANTIERE}%. Perdite totali: ______ %</div>
+   <div><b>Invaso</b> (da soli si parte da ${CFG.inizio.invaso}; in classe da 170): ______ · <b>Fondi</b> (si parte da ${CFG.inizio.fondi}): ______ · Campagna attiva fino alla sett. ___ · Riuso pronto sett. ___ · Turnazioni usate: ☐ ☐ ☐</div></div>
+  <h2 class="pbreak" style="margin-top:14px">Registro delle settimane</h2>${reg}
+  <h2 class="pbreak" style="margin-top:14px">Carte azione (una serie per squadra)</h2>
+  <div class="pcards">${Object.keys(AZ).map(k=>{const A=AZ[k];return `<div class="pc"><h3>${AZIC[k]}${esc(A.n)}</h3><div>${esc(A.d)}</div><div><b>Costo:</b> ${A.c} fondi · <b>effetto:</b> ${A.rit?`dopo ${A.rit} ${pl(A.rit,'settimana','settimane')}`:'subito'}</div></div>`}).join('')}</div>
+  <h2 style="margin-top:14px">Carte evento (il docente ne pesca una a settimana)</h2>
+  <div class="pcards">${['normale',...MAZZO_EVENTI].map((k,i)=>`<div class="pc" style="--c:#e9a23b"><h3>${IC[k]}${esc(EVENTI[k].n)}</h3><div>${esc(EVENTI[k].d)}</div>${i===0?'<div style="color:#4b6266"><b>Prima settimana</b> (non va nel mazzo)</div>':''}</div>`).join('')}</div>
+  <h2 class="pbreak" style="margin-top:14px">Tabella di arbitraggio · il giro dell’acqua</h2>
+  <div class="pc" style="font-size:13px;gap:7px">
+   <div><b>Quanto deve partire dal serbatoio</b> per far arrivare a case e laboratori l’acqua che chiedono (perdite comprese):</div>${tab}
+   <div><b>1-2. Captazione e potabilizzazione.</b> Dall’invaso: prima ${CFG.dmv} al fiume. Il potabilizzatore prende dall’invaso quanto serve per il numero della tabella e per riempire il serbatoio (fino a ${CFG.max.serbatoio}), al massimo ${CFG.potabilizzatore}.</div>
+   <div><b>3-4. Serbatoio e rete.</b> Parte il numero della tabella (o quello che c’è). Se parte tutto, arriva tutta la richiesta e le perse sono la differenza. Se parte meno, arriva: partita × (100 − perdite) ÷ 100, per difetto. Le case hanno la precedenza sui laboratori. Autobotte: +${CFG.autobotte} alle case.</div>
+   <div><b>Giorni senza acqua</b> = 7 × acqua che manca alle case ÷ richiesta delle case, per eccesso (al massimo 7).</div>
+   <div><b>5. Campi.</b> Prima il riuso (se acceso: fino a ${CFG.riusoMax}, non più della depurata), poi l’invaso con quello che resta.</div>
+   <div><b>6-7. Fogna e depuratore.</b> Fogna = 8 su 10 dell’acqua arrivata (arrotondato) + 10 col temporale. Depurata = fogna, ma al massimo ${CFG.depuratore} (${CFG.depuratore+CFG.depuratorePiu} con la vasca). Sporca = fogna − depurata.</div>
+   <div><b>8. Fiume.</b> −1 ogni ${CFG.sporcoPerPunto} unità sporche (o frazione); −1 se al fiume arriva meno di ${CFG.fiumeMin} (${CFG.fiumeMinCaldo} col caldo); −1 se l’invaso non aveva ${CFG.dmv} per il rilascio minimo. Nessun danno: +1, ma non col caldo. Da 0 a 10.</div>
+   <div><b>Invaso</b> = quello che resta + l’acqua della carta (secca 3, caldo 0, temporale 18, turisti 3).</div>
+   <div><b>Esempio.</b> Settimana secca, perdite 42%, case 10 + laboratori 3 = 13: dalla tabella partono 23 (perse 10). Fogna: 8 su 10 di 13 = 10, il depuratore ne pulisce 10. Al fiume 2 + 10 = 12: salute +1. Invaso: −2 −23 (potabilizzatore) −8 (campi) +3.</div>
+  </div>`;
+}
+const GLOSS=[
+ ['Ciclo artificiale dell’acqua','Il giro che l’acqua fa nelle città, costruito da noi accanto a quello naturale: captazione, potabilizzazione, distribuzione, uso, fognatura, depurazione e ritorno all’ambiente.'],
+ ['Captazione','Il prelievo dell’acqua da una sorgente, un fiume, un lago o dal sottosuolo con i pozzi.'],
+ ['Invaso','Un lago artificiale chiuso da una diga, che raccoglie l’acqua piovana per i mesi secchi. In Italia solo una piccola parte della pioggia viene raccolta così.'],
+ ['Falda','L’acqua che sta sottoterra, negli strati di roccia e sabbia. Di solito è più pulita, ma per prenderla servono pozzi profondi.'],
+ ['Potabilizzazione','Il trattamento che rende l’acqua bevibile: sedimentazione, filtrazione con sabbia e carbone attivo, disinfezione con cloro o raggi ultravioletti.'],
+ ['Serbatoio pensile','La torre dell’acqua: un serbatoio in alto da cui l’acqua scende per gravità dando pressione alla rete. Ogni 10 metri di altezza danno circa 1 bar.'],
+ ['Acquedotto e rete di distribuzione','Il sistema di tubi sotto pressione che porta l’acqua potabile fino ai contatori di case ed edifici.'],
+ ['Perdite di rete','L’acqua che esce dai tubi vecchi o rotti prima di arrivare ai rubinetti. In Italia in media il 42% dell’acqua immessa, in Germania meno del 6%, la media europea è il 23%.'],
+ ['220 litri','Il consumo medio di acqua in casa di una persona in Italia, ogni giorno: bere, cucinare, lavarsi, lavatrice, WC.'],
+ ['Fognatura','La rete di tubi, separata dall’acquedotto, che raccoglie l’acqua usata e la porta al depuratore.'],
+ ['Fognatura mista e separata','Nella mista finiscono anche le acque di pioggia: con un temporale il depuratore riceve troppa acqua. Le città moderne separano le acque nere da quelle meteoriche.'],
+ ['Depuratore','L’impianto che pulisce l’acqua usata in tre stadi: fisico (griglie, sabbia, sedimentazione), biologico (batteri che mangiano lo sporco in vasche piene d’aria) e, nei migliori, disinfezione finale.'],
+ ['Riuso delle acque depurate','L’acqua uscita dal depuratore, trattata ancora, può irrigare i campi invece di andare al fiume: si risparmia acqua della fonte.'],
+ ['Rilascio minimo al fiume','L’acqua che bisogna sempre lasciare scorrere a valle di una presa o di una diga, perché il fiume resti vivo anche quando si preleva.'],
+ ['Siccità','Un lungo periodo con poca pioggia. Nel 2022 il Po è sceso ai livelli più bassi mai misurati e in molti Comuni l’acqua è stata razionata.'],
+ ['Turnazione','Quando l’acqua manca, il gestore la distribuisce solo a certe ore o a zone alterne: si risparmia, ma è un disagio per tutti.'],
+ ['Impronta idrica','Tutta l’acqua che serve per produrre un bene: per un chilo di carne di manzo circa 15.000 litri, per una maglietta di cotone migliaia di litri.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','regole','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',()=>{route();window.scrollTo(0,0);});
+buildRegole();buildClasse();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__BACINO={U:()=>U,G:()=>U.G,render,start:(seed)=>{U=nuovo(seed);started=true;render();},scegli:(k,v)=>{const sc=U.G.scelte;if(k==='ripara')sc.ripara=v;else if(k==='riusoOn')U.G.riusoOn=v;else sc[k]=v;render();},passa:()=>app.querySelector('#passa').click(),avanti:()=>app.querySelector('#avanti').click()};
+}
+</script>
+</body>
+</html>
