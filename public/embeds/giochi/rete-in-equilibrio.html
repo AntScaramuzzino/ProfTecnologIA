@@ -8,7 +8,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rete in equilibrio</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #10222e; overflow: hidden; }
+  html, body { margin: 0; min-height: 100%; background: #10222e; overflow-x: hidden; }
+  #ruota { display: none; margin: 0; padding: 10px 14px; background: #ffd866; color: #10222e; font: 600 15px/1.35 system-ui, -apple-system, sans-serif; text-align: center; }
+  @media (orientation: portrait) and (max-width: 700px) { #ruota { display: block; } }
   body { font-variant-numeric: tabular-nums; }
   canvas { display: block; margin: 0 auto; touch-action: manipulation; }
   canvas:focus-visible { outline: 3px solid #5cc3f0; outline-offset: -3px; }
@@ -19,6 +21,7 @@
 </style>
 </head>
 <body>
+<p id="ruota" role="note">Gira il telefono in orizzontale: la plancia diventa più grande e si legge meglio.</p>
 <canvas id="game" tabindex="0" role="application" aria-roledescription="gioco" aria-label="Rete in equilibrio: tieni in pari produzione e domanda di energia per 24 ore" aria-describedby="comandi"></canvas>
 <p id="comandi" class="sr">Si gioca anche da tastiera. Nella schermata iniziale: tasti 1, 2 e 3 per scegliere la giornata, C per giocare da solo o in classe, H per la guida, Invio per iniziare. Durante la partita: tasti da 1 a 7 per le azioni (1 accendi centrale, 2 spegni centrale, 3 carica batteria, 4 ferma batteria, 5 scarica batteria, 6 sposta consumi, 7 taglia rinnovabili), Invio per avanzare di 2 ore, Backspace per annullare, G per il glossario, M per l'audio. A fine partita: Invio per ricominciare.</p>
 <div id="annuncio" class="sr" aria-live="polite"></div>
@@ -129,11 +132,12 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 let scaleK = 1, offX = 0, offY = 0;
 function fit() {
-  const k = Math.min(innerWidth / W, innerHeight / H);
+  const banda = document.getElementById('ruota'); const hb = banda && banda.offsetHeight ? banda.offsetHeight : 0;
+  const k = Math.min(innerWidth / W, (innerHeight - hb) / H);
   const r = k * (devicePixelRatio || 1);
   canvas.width = Math.round(W * r); canvas.height = Math.round(H * r);
   canvas.style.width = Math.round(W * k) + 'px'; canvas.style.height = Math.round(H * k) + 'px';
-  canvas.style.marginTop = Math.max(0, Math.floor((innerHeight - H * k) / 2)) + 'px';
+  canvas.style.marginTop = (hb ? 0 : Math.max(0, Math.floor((innerHeight - H * k) / 2))) + 'px';
   ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingEnabled = true;
   scaleK = k;
 }
@@ -1422,5 +1426,28 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
+<!--FIRMA-PROFTECNOLOGIA-->
+<style>.pt-firma{all:initial;display:block;box-sizing:border-box;width:100%;margin:0;padding:14px 16px 18px;
+ background:#0D3C78;color:#E3F0FC;font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;clear:both}
+.pt-firma *{box-sizing:border-box;font:inherit;color:inherit;margin:0;padding:0}
+.pt-firma .pt-f-in{display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.pt-firma a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.pt-firma a:focus-visible{outline:2px solid #FFD166;outline-offset:2px}
+.pt-firma .pt-f-marchio{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#fff;text-decoration:none}
+.pt-firma .pt-f-testo{flex:1 1 320px;min-width:0}
+.pt-firma b{font-weight:700;color:#fff}
+@media print{.pt-firma{display:none!important}}</style>
+<footer class="pt-firma" id="pt-firma" aria-label="Crediti e copyright">
+ <div class="pt-f-in">
+  <a class="pt-f-marchio" href="https://book.proftecnologia.it/" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="61" height="61" rx="13" fill="#0D3C78" stroke="#E3F0FC" stroke-width="3"/><path d="M32 19.5C27 15.5 19.5 14.5 11 15.5V46c8.5-1 16 0 21 4z" fill="#fff"/><path d="M32 19.5c5-4 12.5-5 21-4V46c-8.5-1-16 0-21 4z" fill="#E3F0FC"/><path d="M42.5 23.5l1.9 4.6 4.6 1.9-4.6 1.9-1.9 4.6-1.9-4.6-4.6-1.9 4.6-1.9z" fill="#0D3C78"/></svg><span>ProfTecnologIA</span></a>
+  <div class="pt-f-testo">
+   <p><b>Rete in equilibrio</b> · gioco della MicroCompetenza MC-ENE-3-06 «Accumulo energetico e smart grid» del Book ProfTecnologIA.</p>
+   <p>Ideazione, progetto didattico e cura: Antonio Scaramuzzino. Scheda e materiali: <a href="https://book.proftecnologia.it/giochi/rete-in-equilibrio/" target="_blank" rel="noopener">book.proftecnologia.it</a></p>
+   <p>© 2026 Antonio Scaramuzzino · ProfTecnologIA. Tutti i diritti riservati.</p>
+  </div>
+ </div>
+</footer>
+<script>if(/[?&]stampa/.test(location.search)){var f=document.getElementById('pt-firma');if(f)f.style.display='none';}</script>
+<!--/FIRMA-PROFTECNOLOGIA-->
 </body>
 </html>
