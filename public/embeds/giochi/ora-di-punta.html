@@ -57,6 +57,8 @@ ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
 .event{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--sun);border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--sun) 9%,var(--card))}
 .event svg{width:48px;height:48px}
 .event.piccolo{grid-template-columns:34px minmax(0,1fr);padding:6px 10px;font-size:14.5px}.event.piccolo svg{width:34px;height:34px}
+.aiuto{border:2px dashed var(--acc);border-radius:14px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
+.aiuto b.t{font-family:"Baloo 2",sans-serif;font-size:19px}
 .hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
 .mappa svg{width:100%;height:auto;display:block;border-radius:16px}
 .mappa g.qz{cursor:pointer}
@@ -128,6 +130,7 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .prose{max-width:none}
  .gloss .panel{break-inside:avoid}
 }
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -285,6 +288,25 @@ const EVENTI = {
 const MAZZO_EVENTI = ['normale', 'normale', 'normale', 'pioggia', 'pioggia', 'pioggia', 'sciopero', 'cantiere', 'cantiere']; // settimane 2-10; la prima è normale
 
 /* ===================== regole (funzioni pure, usate dal gioco e dal bilanciamento) ===================== */
+/* Aiuto che si ritira (solo interfaccia, non cambia i numeri). Un «esito negativo» su un indicatore (tempo, CO2, quota) è una
+   mattina normale, senza interventi ancora in arrivo, in cui l'indicatore è dalla parte sbagliata della stella e non è
+   migliorato rispetto alla mattina prima. Dopo 2 esiti negativi sullo stesso indicatore compare l'aiuto (gradino 0), dal
+   terzo il gradino 1. Quando l'indicatore migliora o raggiunge la stella, il contatore torna a zero e l'aiuto sparisce.
+   I testi suggeriscono il concetto della MC, non l'intervento da comprare. */
+const AIUTI = {
+  soglia: 2,
+  migliora: {tempo: 0.1, co2: 10, quota: 0.5},   // di quanto deve migliorare l'indicatore per contare come «riuscito»
+  tempo: {n: 'Tempo medio', nm: 'il tempo medio',
+    t: ['Il tempo scende quando ci sono meno auto sulla stessa strada. Una strada più larga va veloce per qualche settimana, poi attira nuove auto: è il traffico indotto.',
+        'Guarda sulla mappa la strada più in coda. Le persone di quel quartiere hanno un mezzo diverso dall’auto che per loro sia veloce e sicuro? Pensa alla distanza: corta o lunga?']},
+  co2: {n: 'CO2', nm: 'la CO2',
+    t: ['La CO2 dipende da quanti chilometri si fanno in auto e da quanto è pieno ogni mezzo. Un bus pieno inquina poco per persona, uno vuoto inquina tanto.',
+        'Fai il conto per persona: un’auto emette 150 g al km per 1,3 persone, un bus 1.100 g al km per tutti i suoi passeggeri. Togliere auto dalle strade conta più che aggiungere bus o corsie per le auto.']},
+  quota: {n: 'Mobilità sostenibile', nm: 'la mobilità sostenibile',
+    t: ['Le persone lasciano l’auto solo se un altro mezzo «costa» meno in tempo, soldi e disagio. E ogni settimana ci ripensa solo metà di loro.',
+        'Apri il promemoria «come scelgono le persone»: aspettare alla fermata conta il doppio, la bici senza pista fa paura. Rendi comodo un mezzo sostenibile dove i viaggi sono brevi, oppure rendi meno comoda l’auto.']}
+};
+
 function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function mescola(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -547,7 +569,7 @@ function peso(S) {
   }));
   return out.sort((a, b) => Math.abs(b.voto) - Math.abs(a.voto));
 }
-if (typeof module !== 'undefined') module.exports = {CFG, QUART, KQ, DEST, KD, FLUSSI, MEZZI, KM, VEL, COSTI, CO2, TRAM, INTERVENTI, INT, TIPI, EVENTI, MAZZO_EVENTI,
+if (typeof module !== 'undefined') module.exports = {CFG, AIUTI, QUART, KQ, DEST, KD, FLUSSI, MEZZI, KM, VEL, COSTI, CO2, TRAM, INTERVENTI, INT, TIPI, EVENTI, MAZZO_EVENTI,
   rngFrom, mescola, nuovaPartita, attivo, inLavori, capacita, disponibili, mattina, acquistabile, risolviSettimana, verifica, medieFinali, stelle, rigioca, peso, nomeInt, rallenta};
 
 </script>
@@ -722,6 +744,22 @@ function barra(perMezzo,tot,lbl){
   return `<div class="barra" role="img" aria-label="${esc(lbl+': '+ks.map(m=>MEZZI[m].n+' '+Math.round(100*perMezzo[m]/tot)+'%').join(', '))}">${ks.map(m=>`<span style="width:${100*perMezzo[m]/tot}%;background:${MEZZI[m].col}" title="${MEZZI[m].n} ${Math.round(100*perMezzo[m]/tot)}%"></span>`).join('')}</div>
    <div class="barleg">${ks.map(m=>`<span><i style="background:${MEZZI[m].col}"></i>${MEZZI[m].n} ${Math.round(100*perMezzo[m]/tot)}%</span>`).join('')}</div>`;
 }
+/* ===================== aiuto che si ritira ===================== */
+const INDIC={tempo:{v:r=>r.tempo,ok:v=>v<=CFG.stellaTempo,meglio:-1},co2:{v:r=>r.co2,ok:v=>v<=CFG.stellaCO2,meglio:-1},quota:{v:r=>r.quota,ok:v=>v>=CFG.stellaQuota,meglio:1}};
+/** Dopo ogni mattina: un indicatore lontano dalla stella e fermo o peggiorato alza il suo contatore; se migliora, il contatore si azzera. */
+function aggiornaAiuti(rep){
+  const g=S(),A=U.aiuti||(U.aiuti={}),prev=rep.sett?g.storia[rep.sett-1]:ultimoBase(),ritirati=[];
+  const attesa=INTERVENTI.some(I=>inLavori(g,I.id,rep.sett));
+  Object.keys(INDIC).forEach(k=>{const X=INDIC[k],v=X.v(rep),d=(v-X.v(prev))*X.meglio;
+    if(X.ok(v)||d>=AIUTI.migliora[k]){if((A[k]||0)>=AIUTI.soglia)ritirati.push(AIUTI[k].nm);A[k]=0;}
+    else if(rep.ev==='normale'&&!attesa)A[k]=(A[k]||0)+1;});
+  return ritirati;
+}
+function aiutoBox(){
+  const A=U.aiuti||{},a=Object.keys(INDIC).filter(k=>(A[k]||0)>=AIUTI.soglia);
+  if(!a.length)return '';
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b class="t">Aiuto</b><span class="muted">Compare perché questo indicatore non migliora da più mattine normali. Sparisce quando migliora.</span>${a.map(k=>`<div><b>${esc(AIUTI[k].n)}${A[k]>AIUTI.soglia?' (secondo aiuto)':''}:</b> ${esc(AIUTI[k].t[A[k]>AIUTI.soglia?1:0])}</div>`).join('')}</div>`;
+}
 function renderScelta(){
   const g=S(),w=g.sett,r=ultimo(),ev=g.eventi[w],cq=g.cantieri[w];
   const primo=w===0;
@@ -734,9 +772,11 @@ function renderScelta(){
     <div class="kick">Mattina ${w+1} di ${CFG.settimane} · le decisioni della giunta</div>
     <div class="event">${IC[ev]}<div><span class="muted">Questa mattina:</span> ${evTxt(ev,cq)}</div></div>
     ${primo?`<div class="hint"><b>Prima mattina: prova così.</b> Guarda la mappa: le strade rosse sono in coda. Clicca un quartiere per vedere che cosa puoi fare lì. Le persone del <b>Lungofiume</b> e della <b>Stazione</b> fanno viaggi di 2-3 km: una <b>pista ciclabile</b> costa poco. In <b>Collina</b> si abita lontano: lì serve un bus che non resti nel traffico. Scegli uno o due interventi e avvia la mattina.</div>`:''}
+    ${aiutoBox()}
     ${w===1?`<div class="hint">I lavori richiedono tempo: un intervento comprato oggi funziona dalla mattina scritta sotto il nome. E anche quando è pronto, le persone cambiano abitudine poco alla volta.</div>`:''}
     <div class="mappa">${mappaSvg(g,r,w,{click:true,sel:U.q})}</div>
     ${legenda()}
+    <div class="muted">Strade: ${KQ.map(q=>`${esc(QUART[q].n)} ${livF(r.fq[q])}`).join(' · ')} · centro ${livF(r.fc)}.</div>
     <div class="kick" style="margin-top:4px">Interventi per un quartiere</div>
     <div class="qtabs" role="group" aria-label="Scegli il quartiere">${KQ.map(q=>`<button type="button" data-q="${q}" aria-pressed="${U.q===q}">${esc(QUART[q].n)}</button>`).join('')}</div>
     <div class="muted"><b>${esc(QUART[U.q].n)}.</b> ${esc(QUART[U.q].d)} ${QUART[U.q].bus?`Bus ogni ${QUART[U.q].bus.freq} minuti.`:'Nessun bus: il centro è vicino.'} In auto verso il centro e la scuola: ${Math.round(r.tAutoQ[U.q])} minuti in media, strada ${livF(r.fq[U.q])}.</div>
@@ -769,7 +809,7 @@ function renderScelta(){
   const selQ=q=>{U.q=q;render();const b=app.querySelector(`.qtabs button[data-q="${q}"]`);if(b)b.focus();};
   app.querySelectorAll('.qtabs button').forEach(b=>b.onclick=()=>selQ(b.dataset.q));
   app.querySelectorAll('.mappa g.qz').forEach(el=>{el.onclick=()=>selQ(el.dataset.q);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selQ(el.dataset.q);}};});
-  app.querySelector('#avvia').onclick=()=>{U.rep=risolviSettimana(S(),U.sel);U.sel=[];U.fase='resoconto';render('avanti');window.scrollTo(0,0);};
+  app.querySelector('#avvia').onclick=()=>{U.rep=risolviSettimana(S(),U.sel);U.ritirati=aggiornaAiuti(U.rep);U.sel=[];U.fase='resoconto';render('avanti');window.scrollTo(0,0);};
 }
 
 /* ===================== resoconto: il feedback che spiega ===================== */
@@ -809,13 +849,14 @@ function renderResoconto(){
    <div class="kpis">${kpi('Tempo medio',num(rep.tempo)+'′',rep.tempo-prev.tempo,'′','giu','stella: ≤ '+num(CFG.stellaTempo))}${kpi('CO2',rep.co2,rep.co2-prev.co2,' kg','giu','kg · stella: ≤ '+CFG.stellaCO2)}${kpi('Sostenibile',Math.round(rep.quota)+'%',rep.quota-prev.quota,'%','su','stella: ≥ '+CFG.stellaQuota+'%')}${kpi('Soddisfazione',rep.sodd,rep.sodd-(prev.sodd||70),'','su','sotto '+CFG.sogliaProteste+': niente fondi')}</div>
    <div class="kick">Come si sono mosse le ${pers(rep.pers).toLocaleString('it-IT')} persone</div>${barra(rep.perMezzo,rep.pers,'Mezzi usati questa mattina')}
    <div class="fb" role="status"><b>Perché è andata così</b><ul class="perche">${perche(rep).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   ${U.ritirati&&U.ritirati.length?`<div class="hint"><b>Aiuto ritirato.</b> Questa mattina va meglio: ${esc(U.ritirati.join(', '))}. Le tue scelte stanno funzionando.</div>`:''}
    ${w===0?'<div class="hint"><b>Leggi il «perché».</b> Ogni mattina ti dice che cosa è cambiato e da dove viene: lavori, meteo, abitudini, traffico indotto.</div>':''}
    ${next?`<div class="event">${IC[next]}<div><span class="muted">La prossima mattina:</span> ${evTxt(next,g.cantieri[g.sett])}</div></div>`:'<div class="hint">Era l’ultima mattina. Ora la città va avanti da sola per tre mattine normali, con le opere che hai lasciato: su quelle si contano le stelle.</div>'}
    <div class="row"><button class="b p" id="avanti">${ultima?'Vedi come va la città dopo di te':`Prepara la mattina ${g.sett+1}`}</button></div></div>
    <div class="side"><div class="panel"><div class="kick">Le strade questa mattina</div><div class="mappa">${mappaSvg(g,rep,w)}</div>${legenda()}
     ${KQ.map(q=>`<div class="qrow"><b>${esc(QUART[q].n)}</b><span class="bar" role="img" aria-label="Strada di ${esc(QUART[q].n)}: ${Math.round(100*rep.V[q]/rep.cap[q])}% della capacità"><i style="width:${Math.min(100,62*rep.V[q]/rep.cap[q])}%;background:${colF(rep.fq[q])}"></i></span><span class="muted">${livF(rep.fq[q])}</span></div>`).join('')}
     <div class="muted">Fondi: ${rep.fondi} (spesi ${rep.spesa}, arrivati ${rep.entrate}). Aria in centro: ${num(rep.smog)} su 10 (più alto = più smog).</div></div></div></div>`;
-  app.querySelector('#avanti').onclick=()=>{U.fase=ultima?'fine':'scelta';U.rep=null;render();window.scrollTo(0,0);};
+  app.querySelector('#avanti').onclick=()=>{U.fase=ultima?'fine':'scelta';U.rep=null;U.ritirati=null;render();window.scrollTo(0,0);};
 }
 
 /* ===================== fine ===================== */
