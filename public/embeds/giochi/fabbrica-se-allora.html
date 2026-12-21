@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · La fabbrica SE-ALLORA (MC-COM-3-04) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La fabbrica SE-ALLORA</title>
+<meta name="claude:search" content="Gioco didattico su automazione, domotica e Industria 4.0 per la classe terza della scuola media (MC-COM-3-04). Scrivi prima le regole SE sensore ALLORA attuatore, con la loro priorità; poi gli eventi vengono pescati e il controllore esegue tutte le regole insieme. Nastro trasportatore, casa domotica, termostato, cella del robot con arresto d'emergenza. Versione da soli e materiali da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#edf3f2,#0b1716);--ink:light-dark(#14302e,#e2f0ee);--soft:light-dark(#4d6866,#9dbab6);
+--band:light-dark(#11403d,#0d2523);--bandink:#fff;--card:light-dark(#fff,#132624);--line:light-dark(#cfe0dd,#2a4643);
+--acc:light-dark(#0b6f69,#5fd3c8);--sun:#ffc233;--ok:light-dark(#18794a,#5fd29a);--bad:light-dark(#c0262d,#ff7f86);
+--field:light-dark(#e1ecea,#0f1f1d);--metal:light-dark(#7d908e,#5c706e);--dark:light-dark(#33403f,#a9bcb9);
+--rosso:#d23a2f;--blu:#2a62c9;--verde:#2f9a48;--warm:light-dark(#fff3d6,#3a3016)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:repeating-linear-gradient(135deg,rgba(255,194,51,.16) 0 14px,transparent 14px 28px);background-size:100% 8px;background-repeat:no-repeat;background-position:bottom}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto;padding-bottom:8px}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08201e)}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:980px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.livelli{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.livelli div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.livelli div.done{background:color-mix(in srgb,var(--ok) 25%,var(--card));color:var(--ink)}
+.livelli div.ko{background:color-mix(in srgb,var(--bad) 22%,var(--card));color:var(--ink)}
+.livelli div.cur{background:var(--acc);color:light-dark(#fff,#08201e)}
+.scena svg{width:100%;height:auto;display:block;background:var(--field);border-radius:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:800;border:2px solid var(--line);background:var(--card)}
+.chip.s{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.chip.a{border-color:color-mix(in srgb,var(--sun) 80%,var(--line))}
+.chip.on{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.mazzo{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.carta{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--card);font-size:13px;line-height:1.3}
+.carta svg{width:40px;height:40px}
+.carta b{font-size:14px;display:block}
+.carta .n{font-family:"Baloo 2";font-weight:800;color:var(--acc);font-size:16px}
+.seq{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}
+.seq .carta{flex:none;width:118px;grid-template-columns:1fr;justify-items:center;text-align:center;position:relative;padding-top:18px}
+.seq .carta .t{position:absolute;top:2px;left:8px;font-weight:800;font-size:12px;color:var(--soft)}
+.seq .carta.cur{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+.seq .carta.ok{border-color:var(--ok)}.seq .carta.ko{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.seq .carta .m{position:absolute;top:2px;right:8px;font-weight:800}
+.seq .carta.ok .m{color:var(--ok)}.seq .carta.ko .m{color:var(--bad)}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 16%,var(--card));border-radius:0 12px 12px 0}
+.aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 12px;margin:8px 0;background:var(--card);display:grid;gap:4px}
+/* plancia */
+.plancia{display:grid;gap:8px;counter-reset:r}
+.regola{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:start;border:2px solid var(--line);border-radius:14px;padding:8px;background:var(--card)}
+.regola .pr{font-family:"Baloo 2";font-weight:800;font-size:22px;line-height:1;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--acc)}
+.regola .campi{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+.regola .campi span{font-weight:800;font-size:13px;color:var(--soft);letter-spacing:.03em}
+.regola select{font:inherit;font-size:15px;min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 6px;width:100%}
+.regola .az{display:grid;gap:4px}
+.regola .az button{font:inherit;font-weight:800;width:38px;height:34px;border-radius:9px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.regola .az button:disabled{opacity:.35;cursor:default}
+.regola.inc{border-style:dashed}
+.regola.scatta{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.regola.vince{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.regola.perde{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.regola .txt{font-size:15px;line-height:1.35}
+.regola .txt b.se{color:var(--acc)}.regola .txt b.al{color:light-dark(#a35c00,var(--sun))}
+.regola .st{font-size:12px;font-weight:800;border-radius:8px;padding:2px 6px;white-space:nowrap}
+.regola.vince .st{background:var(--ok);color:#fff}.regola.perde .st{background:var(--bad);color:#fff}.regola.scatta .st{background:var(--acc);color:light-dark(#fff,#08201e)}
+@media(max-width:520px){.regola .campi{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.regola .campi span{grid-column:1/-1}}
+details.regole-g{border:1px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--card)}
+details.regole-g summary{cursor:pointer;font-weight:800;min-height:32px}
+details.regole-g ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.orologio{font-family:"Baloo 2";font-weight:800;font-size:28px;line-height:1}
+.letti{display:flex;flex-wrap:wrap;gap:6px}
+.log{display:grid;gap:4px;font-size:14px;max-height:200px;overflow:auto}
+.log div{border-left:3px solid var(--line);padding-left:8px}
+.log .rosso{border-color:var(--bad)}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:10px}
+.fb ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.fb .lez{display:block;margin-top:2px;color:var(--soft);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:1px 7px;margin-right:4px;background:var(--bad);color:#fff;vertical-align:1px}
+.tag.inc{background:#111;color:var(--sun)}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:840px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+table.arb{border-collapse:collapse;width:100%;font-size:14px}
+table.arb th,table.arb td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.arb th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:560px){main{padding:14px 8px 40px}.panel{padding:12px}.scena svg text[font-size="17"]{font-size:19px}.scena svg text[font-size="15"]{font-size:17px}.scena svg text[font-size="16"]{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pc{border:2px solid var(--c,#0b6f69);border-radius:12px;padding:8px 10px;display:grid;gap:4px;break-inside:avoid;background:#fff;color:#14302e;font-size:12.5px;line-height:1.3;min-height:120px;align-content:start}
+.pc h3{font-size:17px;color:var(--c,#0b6f69)}
+.pc .ic svg{width:42px;height:42px}
+.pc .k{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#4d6866}
+.scheda{border:2px solid #14302e;border-radius:12px;padding:10px;background:#fff;color:#14302e;break-inside:avoid;display:grid;gap:6px;font-size:13px}
+.scheda table{border-collapse:collapse;width:100%}.scheda td,.scheda th{border:1.5px solid #14302e;padding:6px;height:38px;text-align:left;font-size:13px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#14302e;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#cfe0dd}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>La fabbrica <span>SE-ALLORA</span></h1>
+    <div class="sub">MC-COM-3-04 · Automazione, domotica e Industria 4.0 · sensori, regole, attuatori</div></div>
+    <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole dell’automazione</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>La fabbrica SE-ALLORA · regole per la classe</h2><p>MC-COM-3-04 · Automazione, domotica e Industria 4.0</p></div>
+  <h2 class="noprint">In classe: il controllore siete voi</h2>
+  <p>Gruppi da 4 o 5. Ogni gruppo scrive le regole di un impianto sulla plancia, poi il docente pesca gli eventi e il gruppo li esegue <b>come una macchina</b>: senza pensare, seguendo la plancia alla lettera. Durata: circa 45 minuti più 10 di discussione.</p>
+  <h3>I ruoli nel gruppo</h3>
+  <ul><li><b>I sensori</b> (1 o 2 studenti): leggono la carta evento e dicono ad alta voce che cosa misura ogni sensore. Solo quello: non suggeriscono che cosa fare.</li>
+  <li><b>Il controllore</b>: legge la plancia dall’alto in basso e dice quali regole scattano. Per ogni attuatore vale la regola scattata più in alto.</li>
+  <li><b>Gli attuatori</b>: muovono il segnalino dell’attuatore (deviatore, caldaia, luce, linea, valvola, sirena). Se nessuna regola li comanda, non toccano niente.</li>
+  <li><b>Il collaudatore</b>: con la tabella di arbitraggio segna sul foglio del collaudo che cosa è andato bene o storto.</li></ul>
+  <h3>1. Le regole (10 minuti)</h3>
+  <ol><li>Il docente sceglie l’impianto (dal più facile: smistatore, termostato, pacco pesante, corridoio di notte, cella del robot) e mostra le carte che stanno nel mazzo, senza dire in che ordine usciranno.</li>
+  <li>Il gruppo scrive le regole sulla plancia: <b>SE</b> un sensore legge un valore <b>ALLORA</b> un attuatore riceve un comando. Righe al massimo: quante dice la carta impianto.</li>
+  <li>L’ordine delle righe è la priorità: la riga 1 vince su tutte. Da questo momento la plancia non si cambia più.</li></ol>
+  <h3>2. Il collaudo (15 minuti)</h3>
+  <ol><li>Il docente mescola il mazzo eventi e mette tutte le carte in fila, scoperte: è la sequenza del collaudo.</li>
+  <li>Per ogni carta, nell’ordine: i sensori leggono, il controllore dice le regole scattate, gli attuatori eseguono, il collaudatore controlla.</li>
+  <li>Le grandezze che cambiano (temperatura, colla nel serbatoio) si segnano sul foglio del collaudo dopo ogni carta.</li>
+  <li>Quando qualcosa va storto non ci si ferma: si segna e si va avanti fino all’ultima carta.</li></ol>
+  <h3>3. Correggere (10 minuti)</h3>
+  <p>Il gruppo legge il foglio del collaudo e cerca la causa: un caso non previsto, due regole in conflitto, una regola che si inganna da sola, la sicurezza troppo in basso. Corregge la plancia e chiede un secondo collaudo, con il mazzo rimescolato.</p>
+  <p><b>Per discutere.</b> Un collaudo riuscito dimostra che le regole sono giuste? Perché l’arresto d’emergenza va in cima? Che differenza c’è tra accendere la caldaia a un’ora fissa e accenderla quando il termometro legge freddo?</p>
+  <p class="muted">Il modello è semplificato: un istante per carta, temperature e livelli a punteggio. Nelle macchine vere il pulsante d’emergenza toglie energia direttamente, anche se il programma sbaglia; e dopo un arresto la macchina si riavvia solo a mano.</p>
+  <h3 class="pbreak">Tabella di arbitraggio (per il docente e il collaudatore)</h3>
+  <table class="arb"><thead><tr><th>Situazione</th><th>Che cosa succede</th></tr></thead><tbody>
+  <tr><td>Il sensore legge il valore scritto nella regola</td><td>La regola scatta. Possono scattare più regole nello stesso istante.</td></tr>
+  <tr><td>Due regole scattate comandano lo stesso attuatore in modo diverso</td><td>Conflitto: vale la regola più in alto sulla plancia. L’altra non conta.</td></tr>
+  <tr><td>Nessuna regola comanda un attuatore</td><td>L’attuatore resta com’era nell’istante prima (il deviatore non si sposta da solo, la caldaia accesa resta accesa).</td></tr>
+  <tr><td>Termostato: la caldaia è accesa</td><td>+2 °C, poi si aggiunge l’effetto della carta. Fuori da 16-23 °C: errore. Finestra aperta con caldaia accesa: errore.</td></tr>
+  <tr><td>Corridoio: il sensore di luce</td><td>Legge «chiaro» di giorno <b>e anche</b> quando la lampada del corridoio era accesa nell’istante prima.</td></tr>
+  <tr><td>Cella del robot: la colla</td><td>Linea in moto −1 tacca, valvola aperta +2 tacche. Sopra 5: trabocca. A 0 con la linea in moto: robot senza colla. Sensore: basso fino a 1, pieno da 4.</td></tr>
+  <tr><td>Cella del robot: pulsante d’emergenza</td><td>Dopo la carta «Emergenza!» il pulsante resta premuto fino alla fine. Linea in moto o sirena zitta mentre è premuto: incidente.</td></tr>
+  <tr><td>Fotocellula interrotta e linea in moto</td><td>Incidente: una persona nella gabbia con il robot acceso.</td></tr>
+  <tr><td>Qualcuno vuole cambiare la plancia durante il collaudo</td><td>Non si può: le regole si correggono solo tra un collaudo e l’altro.</td></tr>
+  </tbody></table>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Le carte impianto, le carte sensore e attuatore, il mazzo eventi, la plancia delle regole e il foglio del collaudo.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole dell’automazione</h2></div>
+  <h2 class="print-only pbreak">Le parole dell’automazione</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   La fabbrica SE-ALLORA · dati e motore del controllore (MC-COM-3-04).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto da bilanciamento.js:
+   si modificano i numeri qui. Il modello è semplificato: un istante per carta evento, numeri a punteggio. */
+const CFG = {
+  collaudi: 3,       // collaudi disponibili per ogni impianto (a ogni collaudo il mazzo eventi si rimescola)
+  passoMs: 1100,     // durata di un istante nell'animazione
+  stellePrimo: 4,    // impianti superati al primo collaudo per la stella «al primo collaudo»
+  maxRegole: 7       // righe massime della plancia (ogni impianto ne concede meno)
+};
+
+/* Sensori: che cosa misurano e quali valori possono leggere. */
+const SENSORI = {
+  colore:     {nome: 'Sensore di colore', icona: 'occhio', valori: {rosso: 'rosso', blu: 'blu', verde: 'verde'}},
+  peso:       {nome: 'Bilancia', icona: 'bilancia', valori: {normale: 'normale', pesante: 'pesante'}},
+  temperatura:{nome: 'Termometro', icona: 'termo', valori: {fredda: 'freddo (19 °C o meno)', giusta: 'giusto (20 °C)', calda: 'caldo (21 °C o più)'}},
+  finestra:   {nome: 'Contatto della finestra', icona: 'finestra', valori: {aperta: 'aperta', chiusa: 'chiusa'}},
+  orario:     {nome: 'Orologio', icona: 'orologio', valori: {giorno: 'giorno', notte: 'notte'}},
+  presenza:   {nome: 'Sensore di presenza', icona: 'presenza', valori: {qualcuno: 'qualcuno passa', nessuno: 'nessuno'}},
+  luce:       {nome: 'Sensore di luce', icona: 'luce', valori: {buio: 'buio', chiaro: 'chiaro'}},
+  fumo:       {nome: 'Rilevatore di fumo', icona: 'fumo', valori: {si: 'c’è fumo', no: 'niente fumo'}},
+  barriera:   {nome: 'Fotocellula della gabbia', icona: 'barriera', valori: {interrotta: 'interrotta (qualcuno entra)', libera: 'libera'}},
+  emergenza:  {nome: 'Pulsante d’emergenza', icona: 'fungo', valori: {premuto: 'premuto', rilasciato: 'rilasciato'}},
+  livello:    {nome: 'Sensore di livello', icona: 'livello', valori: {basso: 'basso', medio: 'medio', pieno: 'pieno'}}
+};
+
+/* Attuatori: che cosa fanno e quali comandi ricevono. */
+const ATTUATORI = {
+  deviatore: {nome: 'Deviatore', comandi: {A: 'verso lo scivolo A', B: 'verso lo scivolo B', C: 'verso lo scivolo C'}},
+  caldaia:   {nome: 'Caldaia', comandi: {accendi: 'accendi', spegni: 'spegni'}},
+  lampada:   {nome: 'Luce del corridoio', comandi: {accendi: 'accendi', spegni: 'spegni'}},
+  allarme:   {nome: 'Sirena', comandi: {suona: 'suona e manda la notifica', zitto: 'stai zitta'}},
+  linea:     {nome: 'Nastro e robot', comandi: {avvia: 'avvia', ferma: 'ferma'}},
+  valvola:   {nome: 'Valvola della colla', comandi: {apri: 'apri', chiudi: 'chiudi'}}
+};
+
+/* Spiegazioni dei problemi (sconfitta che spiega). inc = incidente di sicurezza. */
+const PROBLEMI = {
+  scivolo:  {nome: 'Scatola nello scivolo sbagliato', inc: false},
+  freddo:   {nome: 'Stanza troppo fredda', inc: false},
+  caldo:    {nome: 'Stanza troppo calda', inc: false},
+  spreco:   {nome: 'Caldaia accesa con la finestra aperta', inc: false},
+  buio:     {nome: 'La nonna cammina al buio', inc: false},
+  sprecoLuce:{nome: 'Luce accesa senza motivo', inc: false},
+  ciclo:    {nome: 'La luce lampeggia: un ciclo che si ripete', inc: false},
+  fumo:     {nome: 'Fumo senza allarme', inc: true},
+  falso:    {nome: 'Sirena che suona senza fumo', inc: false},
+  gabbia:   {nome: 'Robot in moto con una persona nella gabbia', inc: true},
+  emergenza:{nome: 'Pulsante d’emergenza ignorato', inc: true},
+  sirena:   {nome: 'Emergenza senza sirena', inc: true},
+  fermo:    {nome: 'Linea ferma senza motivo', inc: false},
+  trabocca: {nome: 'La colla trabocca', inc: false},
+  secco:    {nome: 'Il robot resta senza colla', inc: false}
+};
+
+/* Gli impianti (livelli). Ogni carta del mazzo è un istante: il controllore legge tutti i sensori,
+   controlla tutte le regole insieme, comanda gli attuatori; poi il mondo cambia e si verifica.
+   mazzo: id carta → quante copie. Il mazzo si rimescola a ogni collaudo.
+   soluzione: verificata su tutti gli ordini possibili da bilanciamento.js. ingenua: usata solo dalla simulazione. */
+const LIVELLI = [
+ {id: 'l1', ambiente: 'fabbrica', titolo: 'Lo smistatore dei colori', slot: 3,
+  brief: 'Le scatole arrivano sul nastro una alla volta. Le rosse vanno nello scivolo A, le blu nello scivolo B. Il sensore legge il colore, il deviatore sposta la paletta.',
+  sensori: {colore: ['rosso', 'blu']}, attuatori: {deviatore: ['A', 'B']},
+  iniziale: {att: {deviatore: 'B'}, mondo: {}},
+  carte: {
+    rossa: {nome: 'Scatola rossa', disegno: 'scatola', col: 'rosso', s: {colore: 'rosso'}, vuole: 'scivolo A'},
+    blu:   {nome: 'Scatola blu', disegno: 'scatola', col: 'blu', s: {colore: 'blu'}, vuole: 'scivolo B'}
+  },
+  mazzo: {rossa: 3, blu: 3},
+  soluzione: [{s: 'colore', v: 'rosso', a: 'deviatore', c: 'A'}, {s: 'colore', v: 'blu', a: 'deviatore', c: 'B'}],
+  ingenua: [{s: 'colore', v: 'rosso', a: 'deviatore', c: 'A'}, {s: 'colore', v: 'blu', a: 'deviatore', c: 'B'}]},
+
+ {id: 'l2', ambiente: 'casa', titolo: 'Il termostato della nonna', slot: 4,
+  brief: 'La nonna vuole la stanza tra 16 e 23 °C. La caldaia scalda di 2 °C a ogni istante in cui è accesa. Se la finestra è aperta, la caldaia deve stare spenta: scalderebbe il giardino.',
+  sensori: {temperatura: ['fredda', 'giusta', 'calda'], finestra: ['aperta', 'chiusa'], orario: ['giorno', 'notte']},
+  attuatori: {caldaia: ['accendi', 'spegni']},
+  iniziale: {att: {caldaia: 'spegni'}, mondo: {T: 18}},
+  carte: {
+    notte:    {nome: 'Notte gelida', disegno: 'luna', s: {orario: 'notte', finestra: 'chiusa'}, dT: -2, vuole: 'fuori fa freddo: −2 °C'},
+    nuvole:   {nome: 'Giornata grigia', disegno: 'nuvola', s: {orario: 'giorno', finestra: 'chiusa'}, dT: -1, vuole: 'fuori è fresco: −1 °C'},
+    mite:     {nome: 'Giornata mite', disegno: 'mite', s: {orario: 'giorno', finestra: 'chiusa'}, dT: 0, vuole: 'nessun cambio da fuori'},
+    sole:     {nome: 'Sole sui vetri', disegno: 'sole', s: {orario: 'giorno', finestra: 'chiusa'}, dT: 1, vuole: 'il sole scalda: +1 °C'},
+    finestra: {nome: 'Si cambia l’aria', disegno: 'finestra', s: {orario: 'giorno', finestra: 'aperta'}, dT: -1, vuole: 'finestra aperta: −1 °C, caldaia spenta'}
+  },
+  mazzo: {notte: 2, nuvole: 1, mite: 1, sole: 1, finestra: 2},
+  limiti: {freddo: 16, caldo: 23, soglie: {fredda: 19, calda: 21}, caldaia: 2},
+  soluzione: [{s: 'finestra', v: 'aperta', a: 'caldaia', c: 'spegni'}, {s: 'temperatura', v: 'fredda', a: 'caldaia', c: 'accendi'}, {s: 'temperatura', v: 'calda', a: 'caldaia', c: 'spegni'}],
+  ingenua: [{s: 'temperatura', v: 'fredda', a: 'caldaia', c: 'accendi'}, {s: 'finestra', v: 'aperta', a: 'caldaia', c: 'spegni'}]},
+
+ {id: 'l3', ambiente: 'fabbrica', titolo: 'Il pacco pesante', slot: 5,
+  brief: 'Ora le scatole sono di tre colori: rosse in A, blu e verdi in B. Ma ogni scatola pesante, di qualunque colore, va nello scivolo C per il controllo. Una scatola rossa e pesante fa scattare due regole insieme.',
+  sensori: {colore: ['rosso', 'blu', 'verde'], peso: ['normale', 'pesante']}, attuatori: {deviatore: ['A', 'B', 'C']},
+  iniziale: {att: {deviatore: 'A'}, mondo: {}},
+  carte: {
+    rossa:  {nome: 'Scatola rossa', disegno: 'scatola', col: 'rosso', s: {colore: 'rosso', peso: 'normale'}, vuole: 'scivolo A'},
+    blu:    {nome: 'Scatola blu', disegno: 'scatola', col: 'blu', s: {colore: 'blu', peso: 'normale'}, vuole: 'scivolo B'},
+    verde:  {nome: 'Scatola verde', disegno: 'scatola', col: 'verde', s: {colore: 'verde', peso: 'normale'}, vuole: 'scivolo B'},
+    rossaP: {nome: 'Rossa pesante', disegno: 'scatola', col: 'rosso', pesante: true, s: {colore: 'rosso', peso: 'pesante'}, vuole: 'scivolo C'},
+    bluP:   {nome: 'Blu pesante', disegno: 'scatola', col: 'blu', pesante: true, s: {colore: 'blu', peso: 'pesante'}, vuole: 'scivolo C'}
+  },
+  mazzo: {rossa: 2, blu: 1, verde: 2, rossaP: 1, bluP: 1},
+  soluzione: [{s: 'peso', v: 'pesante', a: 'deviatore', c: 'C'}, {s: 'colore', v: 'rosso', a: 'deviatore', c: 'A'}, {s: 'colore', v: 'blu', a: 'deviatore', c: 'B'}, {s: 'colore', v: 'verde', a: 'deviatore', c: 'B'}],
+  ingenua: [{s: 'colore', v: 'rosso', a: 'deviatore', c: 'A'}, {s: 'colore', v: 'blu', a: 'deviatore', c: 'B'}, {s: 'colore', v: 'verde', a: 'deviatore', c: 'B'}, {s: 'peso', v: 'pesante', a: 'deviatore', c: 'C'}]},
+
+ {id: 'l4', ambiente: 'casa', titolo: 'Il corridoio di notte', slot: 5,
+  brief: 'Di notte la nonna si alza: la luce del corridoio deve accendersi quando passa, e restare spenta quando non passa nessuno e di giorno. Se c’è fumo la sirena suona e avvisa la figlia; senza fumo sta zitta. Attenzione: il sensore di luce vede anche la lampada.',
+  sensori: {orario: ['giorno', 'notte'], presenza: ['qualcuno', 'nessuno'], luce: ['buio', 'chiaro'], fumo: ['si', 'no']},
+  attuatori: {lampada: ['accendi', 'spegni'], allarme: ['suona', 'zitto']},
+  iniziale: {att: {lampada: 'spegni', allarme: 'zitto'}, mondo: {}},
+  carte: {
+    passiN: {nome: 'Passi nella notte', disegno: 'passi', s: {orario: 'notte', presenza: 'qualcuno', fumo: 'no'}, vuole: 'luce accesa'},
+    vuotaN: {nome: 'Notte tranquilla', disegno: 'luna', s: {orario: 'notte', presenza: 'nessuno', fumo: 'no'}, vuole: 'luce spenta'},
+    passiG: {nome: 'Passi di giorno', disegno: 'passiG', s: {orario: 'giorno', presenza: 'qualcuno', fumo: 'no'}, vuole: 'luce spenta: c’è il sole'},
+    fumo:   {nome: 'Fumo dalla cucina', disegno: 'fumo', s: {orario: 'notte', presenza: 'nessuno', fumo: 'si'}, vuole: 'sirena e notifica'}
+  },
+  mazzo: {passiN: 3, vuotaN: 2, passiG: 1, fumo: 1},
+  soluzione: [{s: 'orario', v: 'giorno', a: 'lampada', c: 'spegni'}, {s: 'presenza', v: 'qualcuno', a: 'lampada', c: 'accendi'}, {s: 'presenza', v: 'nessuno', a: 'lampada', c: 'spegni'}, {s: 'fumo', v: 'si', a: 'allarme', c: 'suona'}, {s: 'fumo', v: 'no', a: 'allarme', c: 'zitto'}],
+  ingenua: [{s: 'luce', v: 'buio', a: 'lampada', c: 'accendi'}, {s: 'luce', v: 'chiaro', a: 'lampada', c: 'spegni'}, {s: 'fumo', v: 'si', a: 'allarme', c: 'suona'}]},
+
+ {id: 'l5', ambiente: 'fabbrica', titolo: 'La cella del robot', slot: 7,
+  brief: 'Il robot incolla i pezzi dentro una gabbia. Se qualcuno entra (la fotocellula si interrompe) o se si preme il pulsante d’emergenza, nastro e robot si fermano. Il pulsante resta premuto fino alla fine del turno e la sirena deve suonare. Il serbatoio della colla non deve né svuotarsi né traboccare.',
+  sensori: {barriera: ['interrotta', 'libera'], emergenza: ['premuto', 'rilasciato'], livello: ['basso', 'medio', 'pieno']},
+  attuatori: {linea: ['avvia', 'ferma'], allarme: ['suona', 'zitto'], valvola: ['apri', 'chiudi']},
+  iniziale: {att: {linea: 'avvia', allarme: 'zitto', valvola: 'chiudi'}, mondo: {L: 3, E: false}},
+  carte: {
+    pezzo:     {nome: 'Arriva un pezzo', disegno: 'pezzo', s: {barriera: 'libera'}, vuole: 'linea in moto'},
+    operatore: {nome: 'Un tecnico entra', disegno: 'tecnico', s: {barriera: 'interrotta'}, vuole: 'linea ferma'},
+    emergenza: {nome: 'Emergenza!', disegno: 'fungo', s: {barriera: 'libera'}, premi: true, vuole: 'tutto fermo, sirena'}
+  },
+  mazzo: {pezzo: 4, operatore: 2, emergenza: 1},
+  limiti: {max: 5, basso: 1, pieno: 4, consumo: 1, riempie: 2},
+  soluzione: [{s: 'emergenza', v: 'premuto', a: 'linea', c: 'ferma'}, {s: 'emergenza', v: 'premuto', a: 'allarme', c: 'suona'}, {s: 'barriera', v: 'interrotta', a: 'linea', c: 'ferma'}, {s: 'barriera', v: 'libera', a: 'linea', c: 'avvia'}, {s: 'livello', v: 'basso', a: 'valvola', c: 'apri'}, {s: 'livello', v: 'pieno', a: 'valvola', c: 'chiudi'}],
+  ingenua: [{s: 'barriera', v: 'libera', a: 'linea', c: 'avvia'}, {s: 'barriera', v: 'interrotta', a: 'linea', c: 'ferma'}, {s: 'livello', v: 'basso', a: 'valvola', c: 'apri'}, {s: 'emergenza', v: 'premuto', a: 'linea', c: 'ferma'}, {s: 'emergenza', v: 'premuto', a: 'allarme', c: 'suona'}]}
+];
+
+/* Aiuto che si ritira (modalità da soli): dopo 2 collaudi non superati per lo stesso tipo di errore compare
+   un riquadro «Aiuto» sul concetto; dal terzo diventa più esplicito. Sparisce, e i contatori si azzerano,
+   al primo collaudo superato. Non dà la soluzione e non cambia il motore né il bilanciamento. */
+const AIUTI = {
+  inc: ['Un incidente di sicurezza si ripete. Chiediti: quale regola deve vincere su tutte le altre quando c’è pericolo?',
+        'Metti le regole di sicurezza (persona nella gabbia, pulsante d’emergenza, fumo) nelle prime righe della plancia. Vince la regola più in alto: così nessun’altra può rimettere in moto la linea.'],
+  nonPrevisto: ['Di nuovo un caso senza regola. Ricorda: un attuatore che non riceve comandi resta com’era.',
+                'Prendi il mazzo carta per carta e chiediti: in questo istante che cosa deve fare ogni attuatore? Se nessuna regola lo comanda, aggiungi quella regola.'],
+  conflitto: ['Ancora due regole scattano insieme e vince quella sbagliata. Ricorda la priorità: vince la regola più in alto.',
+              'Trova nel resoconto le due regole in conflitto e sposta con la freccia ↑ quella che deve vincere, la più importante o la più specifica, sopra l’altra.'],
+  sbagliata: ['Una regola dà ancora il comando sbagliato. Leggila come una macchina: SE quel sensore legge quel valore, ALLORA succede proprio quello.',
+              'Il resoconto dice il numero della regola: cambia il comando, o il valore letto, di quella regola sola.'],
+  sensore: ['Il sensore viene ancora ingannato. Un sensore deve misurare quello che ti serve, non l’effetto del tuo attuatore.',
+            'Per la luce del corridoio non usare il sensore di luce: l’orologio dice se è giorno o notte, il sensore di presenza dice se passa qualcuno.'],
+  anello: ['Il valore esce ancora dai limiti. Ricorda l’anello chiuso: si misura il risultato dell’azione e si corregge.',
+           'Servono due regole sullo stesso sensore: una accende o apre quando legge freddo o basso, l’altra spegne o chiude quando legge caldo o pieno.'],
+  ritardo: ['Il comando arriva ancora tardi. La causa sta negli istanti prima del problema.',
+            'Guarda nel diario gli istanti prima dell’errore e aggiungi una regola che reagisca già lì, con il sensore che si accorge per primo.']
+};
+const AIUTO_SOGLIA = 2; // collaudi falliti per lo stesso tipo di errore prima che compaia l'aiuto
+/* tipo di errore di un problema ({k, causa, inc}) per l'aiuto */
+function tipoAiuto(p){
+  if (p.inc) return 'inc';
+  if (['caldo', 'freddo', 'trabocca', 'secco'].includes(p.k) && (p.causa === 'nonPrevisto' || p.causa === 'ritardo')) return 'anello';
+  if (p.causa === 'autoinganno' || p.causa === 'ciclo') return 'sensore';
+  return AIUTI[p.causa] ? p.causa : 'sbagliata';
+}
+
+/* ===================== motore ===================== */
+const FSA = {
+  /** true se la regola ha tutti e quattro i campi e usa sensori e attuatori dell'impianto */
+  completa(liv, r) {
+    return !!(r && r.s && r.v && r.a && r.c && liv.sensori[r.s] && liv.sensori[r.s].includes(r.v) && liv.attuatori[r.a] && liv.attuatori[r.a].includes(r.c));
+  },
+  /** elenco delle carte del mazzo, una voce per copia */
+  carteMazzo(liv) { const out = []; for (const k in liv.mazzo) for (let i = 0; i < liv.mazzo[k]; i++) out.push(k); return out; },
+  /** rimescola il mazzo con il generatore r (0..1) */
+  mescola(liv, r) { const a = FSA.carteMazzo(liv); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; },
+
+  /** che cosa leggono i sensori all'inizio dell'istante */
+  leggi(liv, mondo, carta, att) {
+    const s = Object.assign({}, carta.s);
+    if (liv.id === 'l2') { const T = mondo.T, q = liv.limiti.soglie; s.temperatura = T <= q.fredda ? 'fredda' : T >= q.calda ? 'calda' : 'giusta'; }
+    if (liv.id === 'l4') { s.luce = (carta.s.orario === 'giorno' || att.lampada === 'accendi') ? 'chiaro' : 'buio'; }
+    if (liv.id === 'l5') { const q = liv.limiti; s.emergenza = (mondo.E || carta.premi) ? 'premuto' : 'rilasciato'; s.livello = mondo.L <= q.basso ? 'basso' : mondo.L >= q.pieno ? 'pieno' : 'medio'; }
+    return s;
+  },
+  /** il mondo cambia dopo i comandi; restituisce il nuovo mondo */
+  fisica(liv, mondo, carta, att) {
+    const m = Object.assign({}, mondo);
+    if (liv.id === 'l2') m.T = mondo.T + carta.dT + (att.caldaia === 'accendi' ? liv.limiti.caldaia : 0);
+    if (liv.id === 'l5') { const q = liv.limiti; if (carta.premi) m.E = true;
+      m.L = mondo.L - (att.linea === 'avvia' ? q.consumo : 0) + (att.valvola === 'apri' ? q.riempie : 0);
+      m.L = Math.max(-1, Math.min(q.max + 1, m.L)); }  // oltre il bordo la colla si versa fuori
+    return m;
+  },
+  /** che cosa è andato storto in questo istante: {k, a (attuatore da cui dipende), vuole (comando che serviva)} */
+  verifica(liv, mondo, carta, att, prima, sens) {
+    const p = [], id = liv.id;
+    if (id === 'l1' || id === 'l3') { const v = carta.vuole.slice(-1); if (att.deviatore !== v) p.push({k: 'scivolo', a: 'deviatore', vuole: v, dove: att.deviatore}); }
+    if (id === 'l2') { const q = liv.limiti;
+      if (carta.s.finestra === 'aperta' && att.caldaia === 'accendi') p.push({k: 'spreco', a: 'caldaia', vuole: 'spegni'});
+      if (mondo.T < q.freddo) p.push({k: 'freddo', a: 'caldaia', vuole: 'accendi', T: mondo.T});
+      if (mondo.T > q.caldo) p.push({k: 'caldo', a: 'caldaia', vuole: 'spegni', T: mondo.T}); }
+    if (id === 'l4') {
+      const serve = carta.s.orario === 'notte' && carta.s.presenza === 'qualcuno' ? 'accendi' : 'spegni';
+      if (att.lampada !== serve) p.push({k: serve === 'accendi' ? 'buio' : 'sprecoLuce', a: 'lampada', vuole: serve});
+      if (carta.s.fumo === 'si' && att.allarme !== 'suona') p.push({k: 'fumo', a: 'allarme', vuole: 'suona'});
+      if (carta.s.fumo !== 'si' && att.allarme === 'suona') p.push({k: 'falso', a: 'allarme', vuole: 'zitto'}); }
+    if (id === 'l5') { const q = liv.limiti, premuto = sens.emergenza === 'premuto';
+      if (premuto && att.linea !== 'ferma') p.push({k: 'emergenza', a: 'linea', vuole: 'ferma'});
+      else if (carta.s.barriera === 'interrotta' && att.linea !== 'ferma') p.push({k: 'gabbia', a: 'linea', vuole: 'ferma'});
+      else if (!premuto && carta.s.barriera === 'libera' && att.linea !== 'avvia') p.push({k: 'fermo', a: 'linea', vuole: 'avvia'});
+      if (premuto && att.allarme !== 'suona') p.push({k: 'sirena', a: 'allarme', vuole: 'suona'});
+      if (mondo.L > q.max) p.push({k: 'trabocca', a: 'valvola', vuole: 'chiudi'});
+      if (mondo.L < 0 || (mondo.L === 0 && att.linea === 'avvia')) p.push({k: 'secco', a: 'valvola', vuole: 'apri'}); }
+    return p;
+  },
+
+  /** Un collaudo intero: regole (in ordine di priorità, la prima vince) su una sequenza di carte.
+      Ogni istante: legge tutti i sensori, controlla tutte le regole insieme, ogni attuatore esegue
+      il comando della regola scattata più in alto; se nessuna regola lo comanda resta com'era. */
+  simula(liv, regole, ordine) {
+    let att = Object.assign({}, liv.iniziale.att), mondo = Object.assign({}, liv.iniziale.mondo);
+    const istanti = [], valide = regole.map(r => FSA.completa(liv, r));
+    let ciclo = 0;
+    ordine.forEach((cid, t) => {
+      const carta = liv.carte[cid], prima = att;
+      const sens = FSA.leggi(liv, mondo, carta, att);
+      const scattate = regole.map((r, i) => valide[i] && sens[r.s] === r.v ? i : -1).filter(i => i >= 0);
+      const nuovo = Object.assign({}, att), vince = {}, scavalcate = [];
+      for (const a in liv.attuatori) {
+        const su = scattate.filter(i => regole[i].a === a);
+        if (su.length) { vince[a] = su[0]; nuovo[a] = regole[su[0]].c;
+          su.slice(1).forEach(i => { if (regole[i].c !== regole[su[0]].c) scavalcate.push(i); }); }
+      }
+      att = nuovo;
+      const dopo = FSA.fisica(liv, mondo, carta, att);
+      const problemi = FSA.verifica(liv, dopo, carta, att, prima, sens);
+      // ciclo: la stessa uscita cambia a ogni istante perché una regola legge un sensore che vede l'uscita stessa
+      if (liv.id === 'l4' && t >= 2) { const a = istanti[t - 1], b = istanti[t - 2];
+        const cambia = (x, y) => x !== y;
+        if (cambia(prima.lampada, att.lampada) && cambia(a.prima.lampada, a.att.lampada) && cambia(b.prima.lampada, b.att.lampada) && vince.lampada !== undefined && regole[vince.lampada].s === 'luce' && !ciclo) {
+          ciclo = 1; problemi.push({k: 'ciclo', a: 'lampada', vuole: null}); } }
+      // causa di ogni problema: nessuna regola, conflitto vinto dalla regola sbagliata, regola sbagliata
+      problemi.forEach(p => {
+        const PRE = PROBLEMI[p.k]; p.inc = PRE.inc;
+        if (p.k === 'ciclo') { p.causa = 'ciclo'; return; }
+        const su = scattate.filter(i => regole[i].a === p.a);
+        if (!su.length) { p.causa = 'nonPrevisto'; return; }
+        const w = su[0];
+        if (regole[w].c === p.vuole) { p.causa = 'ritardo'; p.regola = w; return; }
+        const giusta = su.find(i => regole[i].c === p.vuole);
+        if (giusta !== undefined) { p.causa = 'conflitto'; p.regola = w; p.persa = giusta; return; }
+        p.causa = regole[w].s === 'luce' ? 'autoinganno' : 'sbagliata'; p.regola = w;
+      });
+      istanti.push({t: t + 1, cid, sens, scattate, vince, scavalcate, prima, att: Object.assign({}, att), mondoPrima: mondo, mondo: dopo, problemi});
+      mondo = dopo;
+    });
+    const problemi = istanti.flatMap(x => x.problemi.map(p => Object.assign({t: x.t}, p)));
+    return {istanti, problemi, ok: problemi.length === 0, incidenti: problemi.filter(p => p.inc).length};
+  }
+};
+if (typeof module !== 'undefined') module.exports = {CFG, SENSORI, ATTUATORI, PROBLEMI, LIVELLI, FSA, AIUTI, AIUTO_SOGLIA, tipoAiuto};
+
+</script>
+<script>
+{
+const SAVE='fabbrica-se-allora-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RIDOTTO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL={rosso:'var(--rosso)',blu:'var(--blu)',verde:'var(--verde)'};
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);return {seed,l:0,collaudo:1,regole:LIVELLI.map(()=>[]),fase:'intro',ris:[],storico:{},esito:null,aiuto:{tipo:null,n:{}}};}
+let S=nuovo(),started=false;
+const app=document.getElementById('app');
+const LV=()=>LIVELLI[S.l];
+const R=()=>S.regole[S.l];
+
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro'){const c={...S,esito:null,fase:'prog'};if(S.esito&&S.esito.chiuso)return;localStorage.setItem(SAVE,JSON.stringify(c));}}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.regole&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'||S.fase==='fine'){el.innerHTML='';return}
+  el.innerHTML=`<div>Impianto<b>${S.l+1} / ${LIVELLI.length}</b></div><div>Collaudo<b>${S.collaudo} / ${CFG.collaudi}</b></div><div>Regole<b>${R().length} / ${LV().slot}</b></div>`;
+}
+
+/* ===================== testi delle regole ===================== */
+const nS=s=>SENSORI[s].nome, vS=(s,v)=>SENSORI[s].valori[v], nA=a=>ATTUATORI[a].nome, cA=(a,c)=>ATTUATORI[a].comandi[c];
+function testoRegola(r){
+  if(!FSA.completa(LV(),r))return '<span class="muted">regola incompleta: non scatterà mai</span>';
+  return `<b class="se">SE</b> ${esc(nS(r.s).toLowerCase())} legge <b>${esc(vS(r.s,r.v))}</b> <b class="al">ALLORA</b> ${esc(nA(r.a).toLowerCase())}: <b>${esc(cA(r.a,r.c))}</b>`;
+}
+const testoBreve=r=>`SE ${nS(r.s).toLowerCase()} legge «${vS(r.s,r.v)}» ALLORA ${nA(r.a).toLowerCase()}: ${cA(r.a,r.c)}`;
+
+/* ===================== disegni ===================== */
+const P=(b,vb='0 0 48 48')=>`<svg viewBox="${vb}" aria-hidden="true">${b}</svg>`;
+function icona(c){
+  const k=c.disegno,st='stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+  if(k==='scatola')return P(`<rect x="8" y="12" width="32" height="28" rx="3" fill="${COL[c.col]}" ${st}/><path d="M8 20h32M24 12v8" ${st} fill="none"/>${c.pesante?'<rect x="13" y="25" width="22" height="12" rx="3" fill="#fff"/><text x="24" y="35" text-anchor="middle" font-size="10" font-weight="800" fill="#14302e">kg</text>':''}`);
+  if(k==='luna')return P(`<path d="M30 8a16 16 0 1 0 10 26A13 13 0 0 1 30 8z" fill="#8fa6d8" ${st}/><circle cx="12" cy="12" r="1.6" fill="var(--ink)"/><circle cx="40" cy="12" r="1.6" fill="var(--ink)"/>`);
+  if(k==='nuvola')return P(`<path d="M12 34h24a8 8 0 0 0 0-16 11 11 0 0 0-21-2 8 8 0 0 0-3 18z" fill="#c8d3d2" ${st}/>`);
+  if(k==='sole')return P(`<circle cx="24" cy="24" r="9" fill="var(--sun)" ${st}/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4" ${st}/>`);
+  if(k==='mite')return P(`<circle cx="18" cy="18" r="8" fill="var(--sun)" ${st}/><path d="M16 38h20a7 7 0 0 0 0-14 9 9 0 0 0-17-1 7 7 0 0 0-3 15z" fill="#e8eeee" ${st}/>`);
+  if(k==='finestra')return P(`<rect x="8" y="8" width="32" height="32" rx="2" fill="#bfe3f5" ${st}/><path d="M24 8v32M8 24h16" ${st}/><path d="M24 8l12 6v30l-12-4z" fill="#e8f6fd" ${st}/>`);
+  if(k==='passi'||k==='passiG')return P(`${k==='passi'?'<path d="M36 5a7 7 0 1 0 6 11 6 6 0 0 1-6-11z" fill="#8fa6d8"/>':'<circle cx="38" cy="10" r="5" fill="var(--sun)"/>'}<ellipse cx="16" cy="32" rx="5" ry="8" fill="var(--ink)"/><ellipse cx="28" cy="22" rx="5" ry="8" fill="var(--ink)"/><circle cx="14" cy="43" r="2.5" fill="var(--ink)"/><circle cx="30" cy="33" r="2.5" fill="var(--ink)"/>`);
+  if(k==='fumo')return P(`<path d="M14 40c-6-6 6-8 0-14s6-8 2-14M26 40c-6-6 6-8 0-14s6-8 2-14M38 40c-6-6 6-8 0-14" fill="none" stroke="#6f7f7e" stroke-width="4" stroke-linecap="round"/>`);
+  if(k==='pezzo')return P(`<rect x="4" y="32" width="40" height="8" rx="3" fill="var(--metal)"/><path d="M14 18h20l4 14H10z" fill="#c9a24a" ${st}/><circle cx="24" cy="25" r="3" fill="var(--ink)"/>`);
+  if(k==='tecnico')return P(`<circle cx="24" cy="12" r="6" fill="#f2c9a5" ${st}/><path d="M17 9a7 6 0 0 1 14 0z" fill="var(--sun)" ${st}/><path d="M14 44V28a10 10 0 0 1 20 0v16z" fill="#f08a24" ${st}/><path d="M16 34h16" stroke="#fff" stroke-width="3"/>`);
+  if(k==='fungo')return P(`<rect x="10" y="26" width="28" height="16" rx="3" fill="var(--sun)" ${st}/><path d="M12 24a12 9 0 0 1 24 0z" fill="#d23a2f" ${st}/><rect x="20" y="22" width="8" height="5" fill="#d23a2f"/>`);
+  return P('<circle cx="24" cy="24" r="10" fill="var(--line)"/>');
+}
+/** la scena dell'impianto: st = {att, mondo, carta, sens} oppure lo stato iniziale */
+function scena(liv,st,label){
+  st=st||{att:liv.iniziale.att,mondo:liv.iniziale.mondo,carta:null,sens:null};
+  const W=480,H=300;let g='';
+  const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="17" font-weight="800" fill="var(--ink)" ${o}>${t}</text>`;
+  const Ts=(x,y,t,o='')=>`<text x="${x}" y="${y}" font-size="15" font-weight="700" fill="var(--soft)" ${o}>${t}</text>`;
+  const c=st.carta,att=st.att,m=st.mondo||{};
+  if(liv.id==='l1'||liv.id==='l3'){
+    const bins=liv.id==='l1'?{A:95,B:215}:{A:60,B:155,C:250};
+    g+=`<rect x="8" y="160" width="300" height="26" rx="13" fill="var(--dark)"/>`;
+    for(let x=24;x<300;x+=30)g+=`<circle cx="${x}" cy="173" r="7" fill="var(--metal)"/>`;
+    g+=`<path d="M16 210h50l-10-8m10 8-10 8" stroke="var(--soft)" stroke-width="3" fill="none"/>`+Ts(72,216,'nastro');
+    // sensore di colore
+    g+=`<rect x="128" y="62" width="44" height="30" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><circle cx="150" cy="77" r="8" fill="var(--acc)"/><path d="M150 92v22" stroke="var(--ink)" stroke-width="3"/><path d="M150 96l-12 26M150 96l12 26" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 4"/>`+T(110,52,'colore');
+    if(liv.id==='l3')g+=`<rect x="118" y="186" width="64" height="12" rx="3" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/>`+T(188,198,'bilancia');
+    // scatola in lettura
+    if(c){g+=`<g><rect x="131" y="122" width="38" height="38" rx="4" fill="${COL[c.col]}" stroke="var(--ink)" stroke-width="3"/><path d="M131 131h38M150 122v9" stroke="var(--ink)" stroke-width="2.5"/>${c.pesante?'<rect x="137" y="138" width="26" height="16" rx="4" fill="#fff"/><text x="150" y="151" text-anchor="middle" font-size="13" font-weight="800" fill="#14302e">kg</text>':''}</g>`;}
+    // deviatore
+    const by=bins[att.deviatore]??bins.A,ang=Math.atan2(by+22-173,82)*180/Math.PI;
+    for(const [k,y] of Object.entries(bins)){g+=`<path d="M318 173 L398 ${y+22}" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>`;}
+    g+=`<g transform="translate(316 173) rotate(${ang})"><rect x="0" y="-6" width="58" height="12" rx="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/></g><circle cx="316" cy="173" r="9" fill="var(--ink)"/>`+T(262,140,'deviatore');
+    for(const [k,y] of Object.entries(bins)){const on=att.deviatore===k;
+      g+=`<rect x="398" y="${y}" width="74" height="46" rx="10" fill="var(--card)" stroke="${on?'var(--acc)':'var(--ink)'}" stroke-width="${on?4:2.5}"/><text x="435" y="${y+32}" text-anchor="middle" font-size="24" font-weight="800" fill="var(--ink)" font-family="Baloo 2">${k}</text>`;
+      const dentro=(st.scivoli||{})[k]||[];dentro.slice(-4).forEach((col,i)=>g+=`<rect x="${402+i*17}" y="${y+48}" width="14" height="10" rx="2" fill="${COL[col]}"/>`);}
+  }
+  if(liv.id==='l5'){
+    g+=`<rect x="8" y="232" width="464" height="22" rx="11" fill="var(--dark)"/>`;for(let x=22;x<470;x+=28)g+=`<circle cx="${x}" cy="243" r="6" fill="var(--metal)"/>`;
+    g+=`<rect x="150" y="54" width="190" height="176" rx="6" fill="none" stroke="var(--soft)" stroke-width="3" stroke-dasharray="8 6"/>`+Ts(268,76,'gabbia','text-anchor="middle"');
+    // fotocellula
+    const rotta=c&&c.s.barriera==='interrotta';
+    g+=`<rect x="140" y="110" width="10" height="120" fill="var(--ink)"/>`;
+    [130,160,190].forEach(y=>g+=`<path d="M150 ${y}H${rotta?190:340}" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="6 4"/>`);
+    g+=T(92,286,'fotocellula');
+    if(rotta)g+=`<g transform="translate(205 150)"><circle cx="0" cy="-26" r="11" fill="#f2c9a5" stroke="var(--ink)" stroke-width="2.5"/><path d="M-12 -30a12 10 0 0 1 24 0z" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.5"/><path d="M-16 40V0a16 16 0 0 1 32 0v40z" fill="#f08a24" stroke="var(--ink)" stroke-width="2.5"/><path d="M-14 16h28" stroke="#fff" stroke-width="4"/></g>`;
+    // robot
+    const moto=att.linea==='avvia';
+    g+=`<g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><rect x="262" y="200" width="44" height="30" rx="5" fill="${moto?'var(--acc)':'var(--metal)'}"/><path d="M284 200 L${moto?300:290} 140 L${moto?250:262} ${moto?110:150}" fill="none" stroke="${moto?'var(--acc)':'var(--metal)'}" stroke-width="12" stroke-linecap="round"/><circle cx="${moto?300:290}" cy="140" r="8" fill="var(--card)"/><path d="M${moto?250:262} ${moto?110:150} l-10 8 m10 -8 l-2 13" fill="none"/></g>`;
+    g+=`<rect x="236" y="178" width="96" height="24" rx="12" fill="${moto?'var(--ok)':'var(--bad)'}"/><text x="284" y="196" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">${moto?'in moto':'fermo'}</text>`;
+    if(c&&c.disegno==='pezzo')g+=`<path d="M70 230h40l6-22H64z" fill="#c9a24a" stroke="var(--ink)" stroke-width="2.5"/>`;
+    // pulsante d'emergenza
+    const prem=st.sens&&st.sens.emergenza==='premuto';
+    g+=`<rect x="20" y="130" width="60" height="44" rx="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/><path d="M${prem?28:26} ${prem?128:126}a${prem?22:24} ${prem?8:16} 0 0 1 ${prem?44:48} 0z" fill="#d23a2f" stroke="var(--ink)" stroke-width="3"/>`+T(14,196,prem?'premuto':'emergenza');
+    // sirena
+    const suona=att.allarme==='suona';
+    g+=`<path d="M40 64v40" stroke="var(--ink)" stroke-width="4"/><path d="M26 64a14 14 0 0 1 28 0z" fill="${suona?'#ff8a3d':'var(--metal)'}" stroke="var(--ink)" stroke-width="3"/>${suona?'<path d="M14 40l-8-6M66 40l8-6M40 30v-10" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"/>':''}`+T(62,60,'sirena');
+    // serbatoio
+    const L=Math.max(0,Math.min(6,m.L??3)),q=liv.limiti;
+    g+=`<rect x="390" y="96" width="56" height="110" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>`;
+    const hh=Math.min(L,q.max+0.6)/ (q.max) *100;g+=`<rect x="394" y="${202-Math.min(hh,104)}" width="48" height="${Math.min(hh,104)}" rx="4" fill="${L>q.max?'var(--bad)':'#c9a24a'}" opacity=".9"/>`;
+    for(let k=1;k<=q.max;k++)g+=`<path d="M446 ${202-k*20}h8" stroke="var(--ink)" stroke-width="2"/>`;
+    g+=`<text x="418" y="226" text-anchor="middle" font-size="16" font-weight="800" fill="${L>q.max?'var(--bad)':'var(--ink)'}">${L>q.max?'trabocca!':'colla '+Math.max(0,m.L??3)+'/'+q.max}</text>`;
+    const ap=att.valvola==='apri';
+    g+=`<path d="M418 96V70h40" stroke="var(--ink)" stroke-width="5" fill="none"/><g transform="translate(430 70)"><path d="M-10 -9 L10 9 M-10 9 L10 -9" stroke="var(--ink)" stroke-width="3"/><circle r="6" fill="${ap?'var(--ok)':'var(--bad)'}"/></g>`+T(470,48,ap?'valvola aperta':'valvola chiusa','text-anchor="end"');
+    if(ap)g+=`<path d="M418 90v10" stroke="#c9a24a" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  if(liv.id==='l2'){
+    const finA=c&&c.s.finestra==='aperta',acc=att.caldaia==='accendi',Tv=m.T??18,q=liv.limiti;
+    g+=`<rect x="14" y="34" width="330" height="236" rx="10" fill="var(--warm)" stroke="var(--ink)" stroke-width="3"/>`;
+    g+=`<path d="M14 34 L179 6 L344 34" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+    // fuori
+    const fuori=c?c.disegno:'mite';g+=`<rect x="356" y="34" width="116" height="110" rx="10" fill="${c&&c.s.orario==='notte'?'#24305a':'#bfe3f5'}"/>`+`<g transform="translate(386 58) scale(1.2)">${icona({disegno:fuori==='finestra'?'mite':fuori}).replace(/<\/?svg[^>]*>/g,'')}</g>`+T(366,168,'fuori');
+    // finestra
+    g+=`<rect x="250" y="70" width="80" height="90" rx="3" fill="#bfe3f5" stroke="var(--ink)" stroke-width="3"/>`;
+    g+=finA?`<path d="M290 70 l-26 -10 v106 l26 -6z" fill="#e8f6fd" stroke="var(--ink)" stroke-width="3"/><path d="M290 70v90" stroke="var(--ink)" stroke-width="3"/>`:`<path d="M290 70v90M250 115h80" stroke="var(--ink)" stroke-width="3"/>`;
+    g+=T(250,186,finA?'finestra aperta':'finestra');
+    // caldaia
+    g+=`<rect x="34" y="190" width="94" height="66" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>`;
+    for(let x=46;x<124;x+=14)g+=`<rect x="${x}" y="200" width="8" height="46" rx="4" fill="${acc?'#f08a24':'var(--metal)'}"/>`;
+    if(acc)g+=`<path d="M150 256c-12-12 7-17 0-32c14 10 17 22 0 32z" fill="#ff8a3d" stroke="var(--ink)" stroke-width="2"/>`;
+    g+=T(34,176,acc?'caldaia accesa':'caldaia spenta');
+    // termometro
+    const zona=Tv<=q.soglie.fredda?'fredda':Tv>=q.soglie.calda?'calda':'giusta',zc={fredda:'var(--blu)',giusta:'var(--ok)',calda:'var(--rosso)'}[zona];
+    const fuoriR=Tv<q.freddo||Tv>q.caldo;
+    g+=`<rect x="146" y="62" width="88" height="92" rx="12" fill="var(--card)" stroke="${fuoriR?'var(--bad)':'var(--ink)'}" stroke-width="${fuoriR?5:3}"/><text x="190" y="104" text-anchor="middle" font-size="32" font-weight="800" font-family="Baloo 2" fill="${zc}">${Tv}°</text><text x="190" y="134" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">${zona==='fredda'?'freddo':zona==='calda'?'caldo':'giusto'}</text>`+Ts(146,52,st.carta?'termometro, a fine istante':'termometro');
+    g+=Ts(150,212,`va bene: ${q.freddo}-${q.caldo} °C`);
+  }
+  if(liv.id==='l4'){
+    const notte=!c||c.s.orario==='notte',on=att.lampada==='accendi',chi=c&&c.s.presenza==='qualcuno',fumo=c&&c.s.fumo==='si',suona=att.allarme==='suona';
+    g+=`<rect x="14" y="30" width="452" height="244" rx="10" fill="${notte?'light-dark(#c9cfe0,#1a2033)':'var(--warm)'}" stroke="var(--ink)" stroke-width="3"/>`;
+    g+=`<rect x="384" y="58" width="68" height="76" rx="4" fill="${notte?'#24305a':'#bfe3f5'}" stroke="var(--ink)" stroke-width="3"/>`+(notte?'<path d="M420 72a14 14 0 1 0 10 22 11 11 0 0 1-10-22z" fill="#e8e3b5"/>':'<circle cx="418" cy="96" r="14" fill="var(--sun)"/>');
+    if(on)g+=`<path d="M200 70 L130 270 H270 Z" fill="#ffe38a" opacity=".55"/>`;
+    g+=`<path d="M200 30v24" stroke="var(--ink)" stroke-width="3"/><path d="M180 70a20 16 0 0 1 40 0z" fill="${on?'#ffd23f':'var(--metal)'}" stroke="var(--ink)" stroke-width="3"/>`+T(96,104,on?'luce accesa':'luce spenta');
+    // sensore di luce vicino alla lampada
+    g+=`<rect x="250" y="40" width="34" height="20" rx="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="267" cy="50" r="5" fill="var(--acc)"/><path d="M252 58 Q232 66 220 66" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 3" fill="none"/>`+Ts(244,86,'sensore di luce');
+    // presenza
+    g+=`<path d="M300 120h36v12a18 18 0 0 1-36 0z" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><path d="M310 148l-14 24M326 148l14 24" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 3"/>`+Ts(290,186,'presenza');
+    if(chi)g+=`<g transform="translate(${notte?200:240} 200)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><circle cx="0" cy="-36" r="13" fill="#f2c9a5"/><path d="M-12 -44a13 12 0 0 1 24 0" fill="#e9ecef"/><path d="M-18 50 L-14 -18 h28 L18 50z" fill="#9a6fc4"/><path d="M22 -6 L32 50" stroke-width="4"/></g>`;
+    // fumo e sirena
+    g+=`<rect x="24" y="150" width="70" height="120" rx="4" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>`+`<text x="59" y="262" text-anchor="middle" font-size="15" font-weight="700" fill="var(--soft)">cucina</text>`;
+    if(fumo)g+=`<path d="M44 150c-10-14 10-18 0-34M64 150c-10-14 10-18 0-34M84 150c-10-14 10-18 0-34" stroke="#6f7f7e" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/>`;
+    g+=`<circle cx="44" cy="46" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="44" cy="46" r="3" fill="var(--bad)"/>`+Ts(60,52,'fumo');
+    g+=`<rect x="360" y="190" width="44" height="70" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><rect x="366" y="198" width="32" height="46" rx="3" fill="${suona?'#ff8a3d':'var(--line)'}"/>`;
+    if(suona)g+=`<g><rect x="398" y="158" width="68" height="34" rx="10" fill="#d23a2f"/><text x="432" y="181" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">fumo!</text></g>`;
+    g+=T(352,180,suona?'':'sirena');
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label||'Impianto: '+liv.titolo)}">${g}</svg>`;
+}
+function heroSvg(){
+  const box=(x,y,c,r=0)=>`<rect x="${x}" y="${y}" width="32" height="32" rx="4" fill="${c}" stroke="var(--ink)" stroke-width="3" transform="rotate(${r} ${x+16} ${y+16})"/>`;
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Un nastro trasportatore con scatole colorate, un sensore di colore e un deviatore che manda le scatole negli scivoli A e B; accanto una casa con la luce del corridoio accesa e una nonna; in alto una carta con scritto SE rosso ALLORA scivolo A">
+  <rect width="480" height="320" fill="var(--field)"/>
+  <rect x="0" y="262" width="480" height="58" fill="light-dark(#cfdcda,#16302d)"/>
+  <rect x="10" y="214" width="214" height="24" rx="12" fill="var(--dark)"/>${[24,52,80,108,136,164,192].map(x=>`<circle cx="${x}" cy="226" r="7" fill="var(--metal)"/>`).join('')}
+  ${box(22,180,'var(--blu)')}${box(80,180,'var(--rosso)')}${box(150,180,'var(--verde)')}
+  <rect x="72" y="118" width="48" height="28" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><circle cx="96" cy="132" r="8" fill="var(--acc)"/><path d="M96 146l-10 32M96 146l10 32" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M232 226 L282 176 M232 226 L282 258" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
+  <g transform="translate(230 226) rotate(-42)"><rect x="0" y="-6" width="52" height="12" rx="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/></g><circle cx="230" cy="226" r="9" fill="var(--ink)"/>
+  <rect x="270" y="150" width="50" height="40" rx="8" fill="var(--card)" stroke="var(--acc)" stroke-width="4"/><text x="295" y="178" text-anchor="middle" font-size="22" font-weight="800" font-family="Baloo 2" fill="var(--ink)">A</text>
+  <rect x="270" y="236" width="50" height="40" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><text x="295" y="264" text-anchor="middle" font-size="22" font-weight="800" font-family="Baloo 2" fill="var(--ink)">B</text>
+  ${box(254,126,'var(--rosso)',18)}
+  <path d="M340 170 L405 120 L470 170 V290 H340Z" fill="var(--warm)" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M405 170v16" stroke="var(--ink)" stroke-width="3"/><path d="M389 198a16 13 0 0 1 32 0z" fill="#ffd23f" stroke="var(--ink)" stroke-width="3"/><path d="M405 198 L372 290 H438Z" fill="#ffe38a" opacity=".6"/>
+  <g transform="translate(425 252)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"><circle cx="0" cy="-24" r="9" fill="#f2c9a5"/><path d="M-12 38 L-9 -12 h18 L12 38z" fill="#9a6fc4"/></g>
+  <path d="M350 186h22v10a11 11 0 0 1-22 0z" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+  <g transform="translate(150 18) rotate(-3)"><rect width="230" height="84" rx="14" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+   <text x="18" y="36" font-size="24" font-weight="800" font-family="Baloo 2" fill="var(--acc)">SE</text><text x="64" y="36" font-size="18" font-weight="700" fill="var(--ink)">colore: rosso</text>
+   <text x="18" y="70" font-size="24" font-weight="800" font-family="Baloo 2" fill="light-dark(#a35c00,var(--sun))">ALLORA</text><text x="120" y="70" font-size="18" font-weight="700" fill="var(--ink)">scivolo A</text></g>
+  <circle cx="54" cy="58" r="22" fill="var(--sun)" opacity=".8"/>
+  </svg>`;
+}
+
+/* ===================== flusso ===================== */
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='prog')return renderProg();
+  if(S.fase==='fine')return renderFine();
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-COM-3-04 · classe terza</div>
+   <h2>Scrivi le regole prima. Poi gli eventi arrivano tutti insieme.</h2>
+   <p>Una macchina automatica non pensa: legge i <b>sensori</b>, controlla le <b>regole</b> che qualcuno ha scritto, comanda gli <b>attuatori</b>. Qui il programmatore sei tu, in una fabbrica e in una casa.</p>
+   <ol class="regole">
+    <li>Sulla <b>plancia</b> scrivi le regole: <b>SE</b> un sensore legge un valore <b>ALLORA</b> un attuatore riceve un comando. Le righe sono poche.</li>
+    <li>Guardi il <b>mazzo degli eventi</b>, ma non sai in che ordine usciranno. Premi <b>Collauda</b>: le carte vengono pescate e il controllore le esegue una dopo l’altra, controllando tutte le regole insieme.</li>
+    <li>Se due regole scattate comandano lo stesso attuatore, vince quella <b>più in alto</b>. Se nessuna lo comanda, resta com’era.</li>
+    <li>Quando qualcosa va storto, il resoconto spiega perché. Hai ${CFG.collaudi} collaudi per impianto, e a ogni collaudo il mazzo si rimescola.</li>
+    <li>Cinque impianti. Alla fine una stella per ogni obiettivo: tutti gli impianti collaudati; almeno ${CFG.stellePrimo} al primo collaudo; nessun incidente di sicurezza.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Comincia dal primo impianto</button>${sv?`<button class="b" id="resume">Riprendi dall’impianto ${sv.l+1}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;entra();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;S.fase='prog';render();};
+}
+function entra(){S.collaudo=1;S.esito=null;S.fase='prog';render();window.scrollTo(0,0);}
+
+function livelliBar(){
+  return `<div class="livelli" aria-label="Impianti della partita">${LIVELLI.map((r,i)=>{const x=S.ris[i];const cur=i===S.l&&S.fase!=='fine';return `<div class="${cur?'cur':x?(x.ok?'done':'ko'):''}"${cur?' aria-current="step"':''}>${i+1} · ${r.ambiente==='casa'?'casa':'fabbrica'}${!cur&&x?(x.ok?' <span aria-label="collaudato">✓</span>':' <span aria-label="non riuscito">✗</span>'):''}</div>`}).join('')}</div>`;
+}
+function mazzoHtml(){
+  const l=LV();
+  return `<div class="mazzo">${Object.entries(l.mazzo).map(([k,n])=>{const c=l.carte[k];return `<div class="carta">${icona(c)}<div><b><span class="n">${n}×</span> ${esc(c.nome)}</b>→ ${esc(c.vuole)}</div></div>`}).join('')}</div>`;
+}
+function chipsHtml(sens,att){
+  const l=LV();
+  return `<div class="chips">${Object.keys(l.sensori).map(s=>`<span class="chip s ${sens?'on':''}">${esc(nS(s))}${sens?': <b>'+esc(vS(s,sens[s]))+'</b>':''}</span>`).join('')}${Object.keys(l.attuatori).map(a=>`<span class="chip a">${esc(nA(a))}: <b>${esc(cA(a,att[a]))}</b></span>`).join('')}</div>`;
+}
+
+/* ---------- programmazione ---------- */
+function renderProg(){
+  const l=LV();
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${livelliBar()}
+    <div class="kick">Impianto ${S.l+1} di ${LIVELLI.length} · ${l.ambiente==='casa'?'casa domotica':'fabbrica'} · collaudo ${S.collaudo} di ${CFG.collaudi}</div>
+    <h2 style="font-size:30px">${esc(l.titolo)}</h2>
+    <div>${esc(l.brief)}</div>
+    <div class="scena">${scena(l,null)}</div>
+    <div class="kick">Sensori e attuatori (stato di partenza)</div>${chipsHtml(null,l.iniziale.att)}
+    <div class="kick">Il mazzo degli eventi · l’ordine si scopre al collaudo</div>
+    ${mazzoHtml()}
+  </div>
+  <div class="side"><div id="hint"></div><div class="panel" id="editor"></div>${regoleHtml()}</div></div>`;
+  disegnaEditor();disegnaHint();
+}
+function opzioni(lista,cur,etich){return `<option value="" ${!cur?'selected':''}>— scegli —</option>`+lista.map(v=>`<option value="${v}" ${v===cur?'selected':''}>${esc(etich(v))}</option>`).join('');}
+function disegnaEditor(focus){
+  const l=LV(),rr=R(),el=app.querySelector('#editor');
+  el.innerHTML=`<div class="kick">La plancia delle regole · ${rr.length} di ${l.slot} righe</div>
+   <div class="muted">La riga 1 ha la priorità più alta: se due regole scattate comandano lo stesso attuatore, vince quella più in alto.</div>
+   <div class="plancia">${rr.map((r,i)=>{const sv=r.s?l.sensori[r.s]:[],ac=r.a?l.attuatori[r.a]:[];
+    return `<div class="regola ${FSA.completa(l,r)?'':'inc'}" data-i="${i}"><div class="pr" aria-hidden="true">${i+1}</div>
+     <div class="campi" role="group" aria-label="Regola ${i+1}">
+      <span>SE</span><select data-k="s" aria-label="Regola ${i+1}: sensore">${opzioni(Object.keys(l.sensori),r.s,nS)}</select><select data-k="v" aria-label="Regola ${i+1}: valore letto" ${r.s?'':'disabled'}>${opzioni(sv,r.v,v=>'legge '+vS(r.s,v))}</select>
+      <span>ALLORA</span><select data-k="a" aria-label="Regola ${i+1}: attuatore">${opzioni(Object.keys(l.attuatori),r.a,nA)}</select><select data-k="c" aria-label="Regola ${i+1}: comando" ${r.a?'':'disabled'}>${opzioni(ac,r.c,c=>cA(r.a,c))}</select>
+     </div>
+     <div class="az"><button data-o="su" aria-label="Sposta la regola ${i+1} più in alto" ${i===0?'disabled':''}>↑</button><button data-o="giu" aria-label="Sposta la regola ${i+1} più in basso" ${i===rr.length-1?'disabled':''}>↓</button><button data-o="via" aria-label="Cancella la regola ${i+1}">✕</button></div></div>`;}).join('')||'<div class="muted">La plancia è vuota: senza regole gli attuatori restano come sono.</div>'}</div>
+   <div class="row"><button class="b" id="add" ${rr.length>=l.slot?'disabled':''}>+ Aggiungi regola</button><button class="b p" id="collauda">Pesca gli eventi e collauda</button></div>`;
+  el.querySelectorAll('.regola').forEach(row=>{const i=+row.dataset.i;
+    row.querySelectorAll('select').forEach(s=>s.onchange=()=>{const r=rr[i];r[s.dataset.k]=s.value||undefined;
+      if(s.dataset.k==='s')delete r.v;if(s.dataset.k==='a')delete r.c;
+      const nx={s:'v',a:'c'}[s.dataset.k];disegnaEditor(nx&&s.value?`.regola[data-i="${i}"] select[data-k="${nx}"]`:`.regola[data-i="${i}"] select[data-k="${s.dataset.k}"]`);disegnaHint();salva();stats();});
+    row.querySelectorAll('.az button').forEach(b=>b.onclick=()=>{const o=b.dataset.o;
+      if(o==='via'){rr.splice(i,1);disegnaEditor('#add');}
+      else{const j=o==='su'?i-1:i+1;[rr[i],rr[j]]=[rr[j],rr[i]];disegnaEditor(`.regola[data-i="${j}"] button[data-o="${o}"]`);}
+      disegnaHint();salva();stats();});});
+  el.querySelector('#add').onclick=()=>{rr.push({});disegnaEditor(`.regola[data-i="${rr.length-1}"] select[data-k="s"]`);disegnaHint();salva();stats();};
+  el.querySelector('#collauda').onclick=collauda;
+  if(focus){const f=el.querySelector(focus)||el.querySelector('#add:not([disabled])')||el.querySelector('#collauda');if(f)f.focus();}
+}
+/* primo minuto guidato e consigli all'ingresso di ogni impianto */
+function disegnaHint(){
+  const box=app.querySelector('#hint'),l=LV(),rr=R();let h='';
+  const ha=(s,v)=>rr.some(r=>FSA.completa(l,r)&&r.s===s&&r.v===v);
+  if(S.l===0){
+    if(!rr.length)h='<b>Comincia così.</b> Premi <b>+ Aggiungi regola</b>. Poi scegli: SE <i>sensore di colore</i> legge <i>rosso</i> ALLORA <i>deviatore</i>: <i>verso lo scivolo A</i>.';
+    else if(!ha('colore','rosso')&&!ha('colore','blu'))h='<b>Completa la regola.</b> Ogni regola ha quattro scelte: il sensore, il valore che legge, l’attuatore e il comando. Una regola incompleta non scatta mai.';
+    else if(!(ha('colore','rosso')&&ha('colore','blu')))h=`<b>E le scatole ${ha('colore','rosso')?'blu':'rosse'}?</b> Guarda il mazzo: ci sono anche quelle. Se nessuna regola comanda il deviatore, la paletta resta dov’era, e la scatola segue la strada della scatola prima.`;
+    else h='<b>Pronto per il collaudo.</b> Premi <b>Pesca gli eventi e collauda</b>: le sei scatole escono in un ordine a caso e il controllore applica le tue regole a ognuna.';
+  }
+  else if(S.collaudo===1&&S.l===1)h='<b>Nuovo: la temperatura cambia da sola.</b> La caldaia accesa resta accesa finché una regola non la spegne. Il termometro misura il risultato di quello che fa la caldaia: usalo.';
+  else if(S.collaudo===1&&S.l===2)h='<b>Nuovo: due regole nello stesso istante.</b> Una scatola rossa e pesante fa scattare sia la regola del colore sia quella del peso. Quale deve vincere? Mettila più in alto.';
+  else if(S.collaudo===1&&S.l===3)h='<b>Due attuatori.</b> Luce e sirena hanno regole separate. Prima di scegliere il sensore per la luce, chiediti: la lampada accesa può ingannarlo?';
+  else if(S.collaudo===1&&S.l===4)h='<b>La sicurezza prima di tutto.</b> Quando una persona entra nella gabbia o qualcuno preme il pulsante d’emergenza, nessuna altra regola deve poter rimettere in moto il robot.';
+  const st=S.storico[S.l]||[],ult=st[st.length-1];
+  const aiuto=ult&&!ult.ok?aiutoHtml():'';
+  box.innerHTML=(h?`<div class="hint" role="status">${h}</div>`:'')+aiuto;
+}
+function regoleHtml(){
+  return `<details class="regole-g"><summary>Come lavora il controllore</summary><ul>
+   <li>A ogni carta evento il controllore <b>legge tutti i sensori</b>, poi <b>controlla tutte le regole insieme</b>.</li>
+   <li>Una regola <b>scatta</b> se il sensore legge proprio il valore scritto.</li>
+   <li>Se più regole scattate comandano lo stesso attuatore in modo diverso, vince la <b>più in alto</b>.</li>
+   <li>Se nessuna regola comanda un attuatore, <b>resta com’era</b>.</li>
+   <li>Le regole si scrivono <b>prima</b> e durante il collaudo non si cambiano.</li>
+   <li>Un incidente di sicurezza (persona nella gabbia, emergenza ignorata, fumo senza sirena) fa perdere la terza stella.</li></ul></details>`;
+}
+
+/* ---------- collaudo e animazione ---------- */
+let anim=null;
+function collauda(){
+  const l=LV(),r=rngFrom(S.seed+S.l*977+S.collaudo*131);
+  const ordine=FSA.mescola(l,r),res=FSA.simula(l,R(),ordine);
+  S.esito={ordine,res,i:0,play:true,regole:JSON.parse(JSON.stringify(R()))};S.fase='run';stats();
+  renderRun();
+}
+function renderRun(){
+  const l=LV(),E=S.esito;
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${livelliBar()}
+    <div class="kick">Impianto ${S.l+1} · collaudo ${S.collaudo} di ${CFG.collaudi} · le carte sono pescate</div>
+    <h2 style="font-size:30px">${esc(l.titolo)}</h2>
+    <div class="seq" id="seq" aria-label="Sequenza degli eventi pescati"></div>
+    <div class="scena" id="scena"></div>
+    <div class="kick">Che cosa hanno letto i sensori all’inizio dell’istante</div><div id="letti"></div>
+    <div id="esito"></div>
+  </div>
+  <div class="side"><div class="panel"><div class="kick">Orologio del controllore</div>
+    <div class="orologio" id="clock" aria-live="polite">istante 0</div>
+    <div class="ctrl"><button class="b" id="pausa">Pausa</button><button class="b" id="passo">Un istante</button><button class="b" id="tutto">Vai alla fine</button></div>
+    <div class="kick">La plancia durante il collaudo</div><div class="plancia" id="pl"></div>
+    <div class="kick">Diario del collaudo</div><div class="log" id="log"></div></div>${regoleHtml()}</div></div>`;
+  app.querySelector('#pausa').onclick=()=>{E.play=!E.play;app.querySelector('#pausa').textContent=E.play?'Pausa':'Riprendi';if(E.play)tick();};
+  app.querySelector('#passo').onclick=()=>{E.play=false;app.querySelector('#pausa').textContent='Riprendi';avanza();};
+  app.querySelector('#tutto').onclick=()=>{E.play=false;E.i=E.res.istanti.length;frame();};
+  frame();tick();
+}
+function tick(){clearTimeout(anim);if(!S.esito||!S.esito.play||S.fase!=='run')return;anim=setTimeout(()=>{avanza();tick();},CFG.passoMs);}
+function avanza(){const E=S.esito;if(E.i>=E.res.istanti.length)return;E.i++;frame();}
+function frame(){
+  const E=S.esito,l=LV(),res=E.res,rr=E.regole,i=E.i,X=i?res.istanti[i-1]:null;
+  // sequenza: tutte le carte scoperte, l'istante corrente evidenziato
+  app.querySelector('#seq').innerHTML=E.ordine.map((cid,k)=>{const c=l.carte[cid],x=res.istanti[k],fatto=k<i;
+    return `<div class="carta ${k===i-1?'cur':''} ${fatto?(x.problemi.length?'ko':'ok'):''}"><span class="t">${k+1}</span>${fatto?`<span class="m" aria-label="${x.problemi.length?'problema':'tutto bene'}">${x.problemi.length?'✗':'✓'}</span>`:''}${icona(c)}<b>${esc(c.nome)}</b></div>`;}).join('');
+  const cur=app.querySelector('#seq .cur');if(cur&&!RIDOTTO)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+  // scena
+  let st=null;
+  if(X){st={att:X.att,mondo:X.mondo,carta:l.carte[X.cid],sens:X.sens,scivoli:{}};
+    if(l.id==='l1'||l.id==='l3')res.istanti.slice(0,i).forEach(y=>{(st.scivoli[y.att.deviatore]=st.scivoli[y.att.deviatore]||[]).push(l.carte[y.cid].col);});}
+  app.querySelector('#scena').innerHTML=scena(l,st,X?`Istante ${X.t}: ${l.carte[X.cid].nome}`:'Impianto pronto per il collaudo');
+  app.querySelector('#letti').innerHTML=X?chipsHtml(X.sens,X.att):'<div class="muted">Il collaudo sta per cominciare.</div>';
+  app.querySelector('#clock').innerHTML=`istante ${i} di ${res.istanti.length}${X?`<div class="muted" style="font-family:inherit;font-size:15px;font-weight:800">${esc(l.carte[X.cid].nome)}</div>`:''}`;
+  // plancia con le regole scattate
+  app.querySelector('#pl').innerHTML=rr.map((r,k)=>{let cl='',stt='';
+    if(X&&X.scattate.includes(k)){const vince=Object.values(X.vince).includes(k),perde=X.scavalcate.includes(k);cl=vince?'vince':perde?'perde':'scatta';stt=vince?'comanda':perde?'scavalcata':'scatta';}
+    return `<div class="regola ${cl}" style="grid-template-columns:34px minmax(0,1fr)"><div class="pr">${k+1}</div><div class="txt">${testoRegola(r)}${stt?` <span class="st">${stt}</span>`:''}</div></div>`;}).join('')||'<div class="muted">Nessuna regola sulla plancia.</div>';
+  // diario
+  const righe=[];res.istanti.slice(0,i).forEach(x=>{const c=l.carte[x.cid];
+    const com=Object.entries(x.vince).map(([a,k])=>`regola ${k+1} → ${nA(a).toLowerCase()}: ${cA(a,rr[k].c)}`).join('; ');
+    righe.push(`<div><b>${x.t}. ${esc(c.nome)}</b> · ${com?esc(com):'nessuna regola scatta'}</div>`);
+    x.problemi.forEach(p=>righe.push(`<div class="rosso">${p.inc?'<span class="tag inc">incidente</span>':''}${esc(PROBLEMI[p.k].nome)}</div>`));});
+  const log=app.querySelector('#log');log.innerHTML=righe.join('')||'<div class="muted">Nessun evento ancora.</div>';log.scrollTop=log.scrollHeight;
+  if(i>=res.istanti.length&&!E.mostrato){E.mostrato=true;mostraEsito();}
+}
+
+/* ---------- esito: sconfitta che spiega ---------- */
+function descrProblema(p,x){
+  const l=LV(),c=l.carte[x.cid];
+  switch(p.k){
+    case 'scivolo':return `La ${c.nome.toLowerCase()} è finita nello scivolo ${p.dove}: doveva andare nello scivolo ${p.vuole}.`;
+    case 'spreco':return 'Finestra aperta e caldaia accesa: stai scaldando il giardino.';
+    case 'freddo':return `La stanza è scesa a ${p.T} °C: troppo freddo per la nonna.`;
+    case 'caldo':return `La stanza è salita a ${p.T} °C: troppo caldo.`;
+    case 'buio':return 'Di notte la nonna è passata nel corridoio al buio.';
+    case 'sprecoLuce':return c.s.orario==='giorno'?'La luce del corridoio è accesa di giorno.':'La luce è accesa di notte senza nessuno nel corridoio.';
+    case 'ciclo':return 'La luce si accende e si spegne a ogni istante, come un lampeggiatore.';
+    case 'fumo':return 'C’era fumo dalla cucina e la sirena non ha suonato: nessuno è stato avvisato.';
+    case 'falso':return 'La sirena suona anche senza fumo: dopo un po’ nessuno ci crede più.';
+    case 'gabbia':return 'Un tecnico è entrato nella gabbia e il robot era in moto.';
+    case 'emergenza':return 'Il pulsante d’emergenza era premuto e la linea era in moto.';
+    case 'sirena':return 'Pulsante d’emergenza premuto e sirena zitta.';
+    case 'fermo':return 'La linea era ferma anche se tutto era a posto: produzione persa.';
+    case 'trabocca':return `Il serbatoio della colla è arrivato a ${x.mondo.L} tacche su ${l.limiti.max}: trabocca.`;
+    case 'secco':return 'Il serbatoio è vuoto e il robot lavora senza colla.';
+  }
+  return PROBLEMI[p.k].nome;
+}
+function descrCausa(p,x,rr){
+  const l=LV(),a=p.a,att0=x.prima[a];
+  const letti=Object.keys(l.sensori).map(s=>`${nS(s).toLowerCase()} «${vS(s,x.sens[s])}»`).join(', ');
+  switch(p.causa){
+    case 'nonPrevisto':return `<b>Caso non previsto.</b> In quell’istante (${esc(letti)}) nessuna regola dava un comando a: ${esc(nA(a).toLowerCase())}. Senza comando resta com’era: «${esc(cA(a,att0))}».`;
+    case 'conflitto':return `<b>Regole in conflitto.</b> Sono scattate insieme la regola ${p.persa+1} (${esc(testoBreve(rr[p.persa]))}) e la regola ${p.regola+1} (${esc(testoBreve(rr[p.regola]))}). Ha vinto la ${p.regola+1} perché sta più in alto: qui doveva vincere l’altra.`;
+    case 'sbagliata':return `<b>Regola sbagliata.</b> È scattata la regola ${p.regola+1} (${esc(testoBreve(rr[p.regola]))}): in questo caso serviva «${esc(cA(a,p.vuole))}».`;
+    case 'autoinganno':return `<b>Il sensore si inganna.</b> La regola ${p.regola+1} legge il sensore di luce, che dice «${esc(vS('luce',x.sens.luce))}»${x.sens.luce==='chiaro'&&x.sens.orario==='notte'?' perché vede la lampada accesa, non il sole':''}${x.sens.luce==='buio'&&x.sens.presenza==='nessuno'?': di notte è buio anche quando nel corridoio non c’è nessuno':''}.`;
+    case 'ritardo':return `<b>Comando giusto, ma tardi.</b> La regola ${p.regola+1} ha dato il comando giusto, ma negli istanti prima ${esc(nA(a).toLowerCase())} era rimasto nello stato sbagliato troppo a lungo.`;
+    case 'ciclo':return '<b>Un ciclo che si ripete.</b> La lampada si accende → il sensore di luce vede chiaro → una regola la spegne → torna il buio → un’altra regola la riaccende. L’uscita torna indietro come misura e la regola si morde la coda.';
+  }
+  return '';
+}
+const LEZ={
+  nonPrevisto:'Guarda il mazzo: ogni situazione che può uscire ha bisogno di una regola che dica all’attuatore che cosa fare.',
+  conflitto:'Sposta più in alto la regola che deve vincere: la più specifica o la più importante.',
+  sbagliata:'Rileggi la regola come la leggerebbe una macchina, parola per parola.',
+  autoinganno:'Scegli un sensore che la lampada non disturba: l’orologio per il giorno, il sensore di presenza per i passi.',
+  ritardo:'La causa è negli istanti prima: serve una regola che reagisca prima che il problema arrivi.',
+  ciclo:'Scegli un sensore che la lampada non disturba: l’orologio per il giorno, il sensore di presenza per i passi.',
+  caldo:'Serve l’anello chiuso: la caldaia si accende quando il termometro legge freddo e si spegne quando legge caldo.',
+  freddo:'Serve l’anello chiuso: la caldaia si accende quando il termometro legge freddo e si spegne quando legge caldo.',
+  trabocca:'La valvola che si apre deve anche chiudersi: una regola apre con il livello basso, un’altra chiude con il livello pieno. È la retroazione.',
+  secco:'Il sensore di livello serve a questo: quando legge basso, una regola apre la valvola.',
+  inc:'Le regole di sicurezza vanno in cima alla plancia: nessuna altra regola deve poterle scavalcare.'
+};
+function lezione(p){if(p.inc&&(p.causa==='conflitto'||p.causa==='nonPrevisto'))return LEZ.inc;if(LEZ[p.k]&&(p.causa==='nonPrevisto'||p.causa==='ritardo'))return LEZ[p.k];return LEZ[p.causa]||'';}
+function analizza(res,rr){
+  const gr={};
+  res.istanti.forEach(x=>x.problemi.forEach(p=>{const key=p.k+'|'+p.causa+'|'+(p.regola??'')+'|'+(p.persa??'');(gr[key]=gr[key]||{p,x,t:[]}).t.push(x.t);}));
+  return Object.values(gr).sort((a,b)=>(b.p.inc?1:0)-(a.p.inc?1:0)||a.t[0]-b.t[0]).map(g=>({k:g.p.k,causa:g.p.causa,inc:g.p.inc,t:g.t,
+    html:`${g.p.inc?'<span class="tag inc">incidente</span>':''}<b>${g.t.length>1?'Istanti '+g.t.join(', '):'Istante '+g.t[0]}:</b> ${esc(descrProblema(g.p,g.x))} ${descrCausa(g.p,g.x,rr)}<span class="lez">${esc(lezione(g.p))}</span>`}));
+}
+function mostraEsito(){
+  const E=S.esito,res=E.res,l=LV(),box=app.querySelector('#esito');
+  const cause=analizza(res,E.regole);
+  if(!E.registrato){E.registrato=true;(S.storico[S.l]=S.storico[S.l]||[]).push({ok:res.ok,collaudo:S.collaudo,cause:cause.map(c=>c.causa+'|'+c.k),incidenti:res.incidenti,regole:E.regole});
+    S.incidenti=(S.incidenti||0)+res.incidenti;
+    aggiornaAiuto(res.ok?null:[...new Set(cause.map(tipoAiuto))]);}
+  let html;const ultimo=S.collaudo>=CFG.collaudi,dopo=S.l+1<LIVELLI.length?`Passa all’impianto ${S.l+2}`:'Vedi com’è andata';
+  if(res.ok){
+    S.ris[S.l]={ok:true,collaudo:S.collaudo};
+    html=`<div class="fb" style="--c:var(--ok)" role="status"><b style="font-size:20px">Impianto collaudato${S.collaudo===1?' al primo colpo':''}: ${res.istanti.length} eventi su ${res.istanti.length} senza errori.</b>
+     <div>${l.id==='l2'?'La caldaia si accende e si spegne guardando il termometro: è un anello chiuso. Il risultato dell’azione torna indietro come nuova misura.':l.id==='l4'?'Hai usato sensori che la lampada non può ingannare: nessun ciclo.':l.id==='l5'?'Le regole di sicurezza stanno in cima: niente può rimettere in moto il robot mentre c’è pericolo.':l.id==='l3'?'La regola del peso sta sopra quelle del colore: nel conflitto vince il caso più importante.':'Ogni colore ha la sua regola: il deviatore non resta mai nella posizione della scatola prima.'}</div>
+     <div class="muted">Attenzione: un collaudo riuscito dice che le regole hanno funzionato con quest’ordine di carte. Con un ordine diverso? Le regole giuste reggono qualunque ordine.</div>
+     <div class="row"><button class="b p" id="next">${dopo}</button></div></div>`;
+  } else {
+    if(ultimo)S.ris[S.l]={ok:false,collaudo:S.collaudo};
+    const nk=res.problemi.length;
+    html=`<div class="fb" style="--c:var(--bad)" role="status"><b style="font-size:20px">Collaudo non superato: ${nk} ${nk===1?'problema':'problemi'}${res.incidenti?`, di cui ${res.incidenti} ${res.incidenti===1?'incidente':'incidenti'} di sicurezza`:''}.</b>
+     <ul>${cause.map(c=>`<li>${c.html}</li>`).join('')}</ul>
+     ${aiutoHtml()}
+     <div class="row">${ultimo?`<button class="b" id="sol">Mostra una soluzione</button><button class="b p" id="next">${dopo}</button>`:`<button class="b p" id="fix">Correggi le regole (collaudo ${S.collaudo+1} di ${CFG.collaudi})</button>`}</div><div id="soluz"></div></div>`;
+  }
+  box.innerHTML=html;E.chiuso=res.ok||ultimo;
+  const q=s=>box.querySelector(s);
+  if(q('#fix'))q('#fix').onclick=()=>{clearTimeout(anim);S.collaudo++;S.esito=null;S.fase='prog';render();window.scrollTo(0,0);};
+  if(q('#sol'))q('#sol').onclick=()=>{q('#soluz').innerHTML=`<div class="kick">Una soluzione possibile (vale per qualunque ordine delle carte)</div><div class="plancia">${l.soluzione.map((r,k)=>`<div class="regola" style="grid-template-columns:34px minmax(0,1fr)"><div class="pr">${k+1}</div><div class="txt">${testoRegola(r)}</div></div>`).join('')}</div>`;q('#sol').remove();};
+  if(q('#next'))q('#next').onclick=prossima;
+  const f=q('#fix')||q('#next');if(f)f.focus({preventScroll:true});
+  box.scrollIntoView({block:'nearest',behavior:RIDOTTO?'auto':'smooth'});
+  salva();
+}
+/* aiuto che si ritira: contatore per tipo di errore; si azzera al primo collaudo superato */
+function aggiornaAiuto(tipi){ // tipi: i tipi di errore di questo collaudo (in ordine: incidenti prima)
+  if(!S.aiuto)S.aiuto={tipo:null,n:{}};
+  if(!tipi||!tipi.length){S.aiuto={tipo:null,n:{}};return;}
+  tipi.forEach(t=>S.aiuto.n[t]=(S.aiuto.n[t]||0)+1);
+  S.aiuto.tipo=tipi.reduce((m,t)=>S.aiuto.n[t]>S.aiuto.n[m]?t:m,tipi[0]); // l'errore che si ripete di più
+}
+function aiutoHtml(){
+  const a=S.aiuto;if(!a||!a.tipo)return '';const n=a.n[a.tipo]||0;if(n<AIUTO_SOGLIA)return '';
+  const liv=n>AIUTO_SOGLIA?1:0;
+  return `<div class="aiuto" role="note" aria-label="Aiuto"><b>Aiuto${liv?' (più preciso)':''}</b><span>${esc(AIUTI[a.tipo][liv])}</span><span class="muted">Compare perché lo stesso tipo di errore si è ripetuto ${n} volte. Sparisce quando un collaudo riesce.</span></div>`;
+}
+function prossima(){
+  clearTimeout(anim);
+  if(S.l+1<LIVELLI.length){S.l++;entra();}
+  else{S.fase='fine';S.esito=null;render();window.scrollTo(0,0);}
+}
+
+/* ---------- fine ---------- */
+const NOMI_C={nonPrevisto:'un caso non previsto',conflitto:'due regole in conflitto',sbagliata:'una regola sbagliata',autoinganno:'un sensore ingannato dalla lampada',ritardo:'un comando arrivato tardi',ciclo:'un ciclo che si ripete'};
+function decisive(){
+  const out=[];
+  LIVELLI.forEach((l,i)=>{const h=S.storico[i]||[];if(!h.length)return;const p=h[0],x=S.ris[i];
+    if(!p.ok){const [c,k]=p.cause[0].split('|');const inc=PROBLEMI[k].inc;
+      out.push({i,peso:inc?4:3,ok:x&&x.ok,txt:`Impianto ${i+1}, «${l.titolo}»: al primo collaudo ${inc?'un incidente di sicurezza':'un errore'} per ${NOMI_C[c]||'un errore'} (${PROBLEMI[k].nome.toLowerCase()}). ${x&&x.ok?`Corretto al collaudo ${x.collaudo}.`:'Non sei riuscito a correggerlo in tre collaudi.'}`,
+        lez:inc?LEZ.inc:LEZ[k]&&(c==='nonPrevisto'||c==='ritardo')?LEZ[k]:LEZ[c]});}
+    else if(i>=1){const prima=p.regole[0]||{};
+      out.push({i,peso:i===4?2:1,ok:true,txt:`Impianto ${i+1}, «${l.titolo}»: collaudato al primo colpo.`,
+        lez:i===1?'Due regole sul termometro, una che accende e una che spegne: l’anello è chiuso.':i===2?'Il peso sopra il colore: hai previsto il conflitto prima che succedesse.':i===3?'Orologio e presenza al posto del sensore di luce: niente ciclo.':`Prima riga della plancia: «${FSA.completa(l,prima)?testoBreve(prima):'—'}». La sicurezza in cima.`});}});
+  return out.sort((a,b)=>b.peso-a.peso||b.i-a.i).slice(0,2);
+}
+function grafico(){
+  const W=520,H=200,l0=34,r0=14,t0=16,b0=44,max=3;
+  const X=i=>l0+(i+.5)*(W-l0-r0)/LIVELLI.length,Y=v=>t0+(max-v)*(H-t0-b0)/max,bw=(W-l0-r0)/LIVELLI.length*.42;
+  let g='';
+  [1,2,3].forEach(v=>g+=`<line x1="${l0}" x2="${W-r0}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l0-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`);
+  LIVELLI.forEach((lv,i)=>{const x=S.ris[i]||{ok:false,collaudo:0};const h=S.storico[i]||[];const inc=h.reduce((s,y)=>s+y.incidenti,0);const v=x.collaudo||h.length;
+    g+=`<rect x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" rx="4" fill="${x.ok?(v===1?'var(--ok)':'var(--acc)'):'var(--bad)'}" opacity=".85"/>`;
+    if(inc)g+=`<text x="${X(i)}" y="${Y(v)-6}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--bad)">⚠</text>`;
+    g+=`<text x="${X(i)}" y="${H-26}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">Impianto ${i+1}</text><text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--soft)">${lv.ambiente}</text>`;});
+  const desc=LIVELLI.map((lv,i)=>{const x=S.ris[i];return `impianto ${i+1}: ${x&&x.ok?'collaudato al collaudo '+x.collaudo:'non riuscito'}`}).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Collaudi usati per ogni impianto: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${g}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">■ al primo collaudo</span><span style="color:var(--acc)">■ dopo una correzione</span><span style="color:var(--bad)">■ non riuscito · ⚠ incidente</span></div>`;
+}
+function renderFine(){
+  const ris=LIVELLI.map((_,i)=>S.ris[i]||{ok:false});
+  const tutti=ris.every(x=>x.ok),ok=ris.filter(x=>x.ok).length,primo=ris.filter(x=>x.ok&&x.collaudo===1).length,inc=S.incidenti||0;
+  const ob=[[tutti,`Tutti gli impianti collaudati: ${ok} su ${LIVELLI.length}.`],[primo>=CFG.stellePrimo,`Al primo collaudo: ${primo} impianti su ${LIVELLI.length} (ne servivano ${CFG.stellePrimo}). Vuol dire prevedere i casi prima che arrivino.`],[inc===0,inc===0?'Nessun incidente di sicurezza in tutta la partita.':`Incidenti di sicurezza: ${inc}. La sicurezza va in cima alla plancia fin dal primo collaudo.`]];
+  const st=ob.filter(o=>o[0]).length;const dec=decisive();
+  app.innerHTML=`<div class="panel"><div class="kick">Fine della partita</div><h2 style="font-size:34px">Il tuo programma di controllo</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Impianto per impianto: quanti collaudi</div>${grafico()}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.map(d=>`<div class="dec" style="--c:${d.ok?'var(--ok)':'var(--bad)'}"><b>${d.txt}</b> <span class="muted">${d.lez}</span></div>`).join('')||'<div class="muted">Nessun impianto collaudato fino in fondo.</div>'}
+     <div><b>Per riflettere.</b> Le tue regole non hanno mai “capito” che cosa stava succedendo: le hanno solo eseguite. Per la casa di un anziano che vive solo, quale situazione è difficile da prevedere con regole SE-ALLORA, e chi dovrebbe decidere che cosa fa la casa in quel caso?</div>
+     <div class="muted">Il modello è semplificato: un istante per carta, temperature e livelli a punteggio. Nelle macchine vere l’arresto d’emergenza toglie energia direttamente, anche se il programma sbaglia.</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra partita</button><a class="b" href="#parole">Le parole dell’automazione</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();started=true;entra();};
+}
+
+/* ===================== stampa e glossario ===================== */
+function buildPrint(){
+  const pc=(col,kick,tit,body,ic='')=>`<div class="pc" style="--c:${col}"><div class="k">${kick}</div><h3>${tit}</h3>${ic?`<div class="ic">${ic}</div>`:''}<div>${body}</div></div>`;
+  let h=`<h2 class="print-only pbreak">La fabbrica SE-ALLORA · carte impianto</h2>
+   <p class="muted">Una carta per gruppo. Dice che cosa deve fare l’impianto, quanti eventi ci sono nel mazzo e quante righe si possono usare sulla plancia.</p>
+   <div class="pcards" style="grid-template-columns:repeat(2,minmax(0,1fr))">${LIVELLI.map((l,i)=>pc('#11403d',`Impianto ${i+1} · ${l.ambiente}`,esc(l.titolo),`${esc(l.brief)}<br><b>Sensori:</b> ${Object.keys(l.sensori).map(nS).join(', ')}.<br><b>Attuatori:</b> ${Object.keys(l.attuatori).map(nA).join(', ')}.<br><b>Partenza:</b> ${Object.entries(l.iniziale.att).map(([a,c])=>nA(a).toLowerCase()+' '+cA(a,c)).join(', ')}${l.id==='l2'?', 18 °C':''}${l.id==='l5'?', colla 3 tacche su 5':''}.<br><b>Righe sulla plancia:</b> al massimo ${l.slot}.`)).join('')}</div>
+   <h2 class="pbreak" style="margin-top:14px">Carte sensore</h2><p class="muted">Il sensore misura e basta: dice un valore, non decide niente.</p>
+   <div class="pcards">${Object.entries(SENSORI).map(([k,s])=>pc('#0b6f69','Sensore',esc(s.nome),'Può leggere: <b>'+Object.values(s.valori).map(esc).join('</b> · <b>')+'</b>')).join('')}</div>
+   <h2 style="margin-top:14px">Carte attuatore</h2><p class="muted">L’attuatore agisce quando riceve un comando. Senza comando resta com’era.</p>
+   <div class="pcards">${Object.entries(ATTUATORI).map(([k,a])=>pc('#a35c00','Attuatore',esc(a.nome),'Comandi: <b>'+Object.values(a.comandi).map(esc).join('</b> · <b>')+'</b>')).join('')}</div>
+   <h2 class="pbreak" style="margin-top:14px">Il mazzo degli eventi</h2><p class="muted">Ritagliate le carte di ogni impianto e fatene un mazzo a parte. Il numero dice quante copie stampare (o scrivete il numero sul retro).</p>
+   ${LIVELLI.map((l,i)=>`<h3 style="margin:8px 0 4px">Impianto ${i+1} · ${esc(l.titolo)}</h3><div class="pcards" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.entries(l.mazzo).map(([k,n])=>{const c=l.carte[k];return pc('#11403d',`Evento · ${n} ${n===1?'copia':'copie'}`,esc(c.nome),`${Object.entries(c.s).map(([s,v])=>nS(s).toLowerCase()+': <b>'+esc(vS(s,v))+'</b>').join('<br>')}${c.dT!==undefined?`<br>effetto da fuori: <b>${c.dT>0?'+':''}${c.dT} °C</b>`:''}${c.premi?'<br>il pulsante resta <b>premuto</b> fino alla fine':''}<br><i>Serve: ${esc(c.vuole)}</i>`,icona(c))}).join('')}</div>`).join('')}
+   <h2 class="pbreak" style="margin-top:14px">La plancia delle regole</h2><p class="muted">Si scrive prima del collaudo e poi non si cambia. La riga 1 vince su tutte le altre.</p>
+   <div class="scheda"><b style="font-size:17px">Gruppo: ____________________ · Impianto: ____________________</b>
+   <table><thead><tr><th style="width:40px">Riga</th><th>SE (sensore)</th><th>legge (valore)</th><th>ALLORA (attuatore)</th><th>comando</th></tr></thead><tbody>${[1,2,3,4,5,6,7].map(n=>`<tr><td style="font-weight:800;font-size:18px;text-align:center">${n}</td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>
+   <div>Righe permesse da questo impianto: ____ · Collaudo n. ____</div></div>
+   <h2 style="margin-top:14px">Foglio del collaudo</h2><p class="muted">Una riga per carta, nell’ordine in cui sono uscite.</p>
+   <div class="scheda"><table><thead><tr><th style="width:44px">Istante</th><th>Carta evento</th><th>Che cosa leggono i sensori</th><th>Regole scattate (quale vince)</th><th>Attuatori dopo</th><th>°C / colla</th><th style="width:44px">OK?</th></tr></thead><tbody>${[1,2,3,4,5,6,7].map(n=>`<tr><td style="text-align:center;font-weight:800">${n}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>
+   <div>Problemi trovati: _____ · di cui incidenti di sicurezza: _____ · Causa: ☐ caso non previsto ☐ conflitto ☐ ciclo ☐ sicurezza troppo in basso</div></div>`;
+  document.getElementById('printcards').innerHTML=h;
+}
+const GLOSS=[
+ ['Automazione','Far lavorare una macchina da sola: misura, decide, agisce. Dietro una lavatrice, un cancello automatico o una fabbrica di automobili c’è la stessa idea.'],
+ ['Sensore','Il componente che misura qualcosa: temperatura, luce, presenza, peso, colore, livello. Non decide niente: trasforma una grandezza in un segnale.'],
+ ['Attuatore','Il componente che agisce: un motore, una valvola, una lampada, una sirena, il deviatore di un nastro. Esegue il comando che riceve.'],
+ ['Logica di controllo','Il programma che collega sensori e attuatori. Spesso si scrive con regole SE… ALLORA: se la temperatura supera un valore, apri la valvola.'],
+ ['Priorità','L’ordine con cui le regole contano quando due di loro, nello stesso momento, chiedono cose diverse allo stesso attuatore. Nel gioco vince la regola più in alto.'],
+ ['PLC','Il controllore logico programmabile: un computer robusto per le fabbriche. Lavora a cicli continui: legge tutti gli ingressi (i sensori), esegue il programma, aggiorna tutte le uscite (gli attuatori). Poi ricomincia.'],
+ ['Feedback (retroazione)','Il giro in cui il risultato di un’azione torna indietro come nuova misura. Il termostato accende la caldaia, misura di nuovo, la spegne quando fa caldo.'],
+ ['Anello aperto e anello chiuso','Ad anello aperto la macchina agisce senza controllare il risultato (la caldaia che si accende a un’ora fissa). Ad anello chiuso misura il risultato e corregge (la caldaia comandata dal termometro).'],
+ ['Ciclo che si ripete','Quando l’uscita disturba il sensore che la comanda: la lampada accesa illumina il sensore di luce, che la fa spegnere, e così via. Si evita scegliendo bene il sensore o dove montarlo.'],
+ ['Arresto d’emergenza','Il pulsante rosso a fungo che ferma tutto. Nelle macchine vere toglie energia direttamente, anche se il programma sbaglia, e dopo l’arresto la macchina si riavvia solo a mano.'],
+ ['Robot industriale e cobot','Il robot industriale è forte e preciso ma pericoloso: lavora in una gabbia, con fotocellule che lo fermano se qualcuno entra. Il cobot, robot collaborativo, lavora accanto alle persone e si ferma appena tocca qualcosa.'],
+ ['Domotica','L’automazione portata in casa: luci, tapparelle, riscaldamento, allarmi fumo e gas. Può aiutare molto una persona anziana che vive sola.'],
+ ['Industria 4.0','La fabbrica in cui macchine e sensori sono collegati in rete e si scambiano dati: si analizzano per accorgersi di un guasto prima che avvenga e per seguire più stabilimenti insieme.'],
+ ['Automazione non è intelligenza artificiale','Un sistema automatico segue regole scritte da qualcuno: è prevedibile e non impara niente. L’intelligenza artificiale ricava le sue regole da moltissimi esempi.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+document.getElementById('tema').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('fabbrica-se-allora-tema',r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem('fabbrica-se-allora-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__FSA={S:()=>S,render,setRegole:(rr)=>{S.regole[S.l]=JSON.parse(JSON.stringify(rr));render();},LIVELLI};
+}
+</script>
+</body>
+</html>

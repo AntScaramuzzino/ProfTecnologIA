@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Il mercato dei dati (MC-DIG-2-02) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il mercato dei dati</title>
+<meta name="claude:search" content="Gioco didattico su dati personali, permessi delle app e diritti GDPR per la classe seconda della scuola media (MC-DIG-2-02). Sei Nico, 13 anni: per sei giorni installi app inventate che offrono servizi gratis in cambio di permessi; concedi solo ciò che serve, leggi le informative, usa accesso, opposizione e cancellazione contro violazioni e aste della pubblicità. Versione da soli e carte da stampare (utenti contro aziende).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f0fb,#120e22);--ink:light-dark(#1d1636,#ece8fb);--soft:light-dark(#5b5380,#aea6d0);
+--band:light-dark(#3a1f7a,#221447);--bandink:#fff;--card:light-dark(#fff,#1b1533);--line:light-dark(#ddd5f2,#3a315f);
+--acc:light-dark(#6a35d9,#b59bff);--sun:#ffc23d;--ok:light-dark(#17805a,#5fd29a);--bad:light-dark(#c2304f,#ff8197);
+--warn:light-dark(#b25c00,#ffb36b);--dato:light-dark(#e0574a,#ff8a7a);--sky:light-dark(#e6defa,#2a2150)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 85% -40%,rgba(255,138,122,.35),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.82}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#160c33)}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.week{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.week div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.week div.done{background:color-mix(in srgb,var(--acc) 25%,var(--card));color:var(--ink)}
+.week div.cur{background:var(--acc);color:light-dark(#fff,#160c33)}
+.apphead{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}
+.apphead .ico{width:72px;height:72px;border-radius:20px;background:var(--c);color:#fff;display:grid;place-items:center}
+.apphead .ico svg{width:46px;height:46px}
+.apphead h2{font-size:30px}
+.req{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.req.dec-si{border-color:var(--acc)}.req.dec-no{border-color:var(--soft);border-style:dashed}
+.req .di{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--dato) 16%,var(--card));color:var(--dato)}
+.req .di svg{width:28px;height:28px}
+.req .q{font-style:italic}
+.req .tg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tog{font:inherit;font-weight:800;min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tog[aria-pressed=true].si{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#160c33)}
+.tog[aria-pressed=true].no{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.pill{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:12.5px;border-radius:999px;padding:2px 9px;background:var(--c,var(--line));color:light-dark(#fff,#160c33);white-space:nowrap}
+.pill.l{background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--ink);border:1.5px solid var(--c)}
+.truth{border-left:4px solid var(--c);padding:4px 10px;margin-top:6px;background:color-mix(in srgb,var(--c) 9%,var(--card));border-radius:0 10px 10px 0;font-size:14.5px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 13%,var(--card));border-radius:0 12px 12px 0}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card));display:grid;gap:6px}
+.fl{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.fl b.m{font-size:18px;line-height:1.2}
+.side{display:grid;gap:14px}
+.clock{display:flex;flex-wrap:wrap;gap:3px}
+.mn{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid var(--acc)}
+.mn.v{background:transparent;border-style:dashed;border-color:var(--line)}
+.meter{display:grid;gap:4px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--c);border-radius:99px}
+.know{display:grid;gap:6px;font-size:14.5px}
+.know div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;align-items:start}
+.know svg{width:24px;height:24px;color:var(--dato)}
+.event{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--acc);border-radius:16px;padding:12px}
+.event svg{width:52px;height:52px;color:var(--acc)}
+.news{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;border-radius:16px;padding:12px;background:color-mix(in srgb,var(--c) 12%,var(--card));border:2px solid var(--c)}
+.news svg{width:52px;height:52px;color:var(--c)}
+.ad{font-family:"Baloo 2";font-size:19px;line-height:1.2;background:light-dark(#fff7d6,#3a3214);color:var(--ink);border:2px solid var(--sun);border-radius:12px;padding:8px 12px}
+.appl{display:grid;gap:8px;border:1px solid var(--line);border-radius:16px;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;border-radius:10px;padding:3px 8px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.chip s{opacity:.7}
+.chip svg{width:16px;height:16px}
+.rights{display:flex;flex-wrap:wrap;gap:6px}
+.rights button{font-size:14px;min-height:44px;padding:6px 12px}
+details.rules summary{cursor:pointer;font-weight:800;font-family:"Baloo 2";font-size:20px}
+details.rules ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.decis{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0;display:grid;gap:4px}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.verita{width:100%;border-collapse:collapse;font-size:14px}
+.verita td,.verita th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pcards.q{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pc{border:2px solid var(--c,#6a35d9);border-radius:14px;padding:10px;display:grid;gap:5px;align-content:start;break-inside:avoid;background:#fff;color:#1d1636;font-size:12.5px;line-height:1.32}
+.pc h3{font-size:18px;display:flex;gap:8px;align-items:center}.pc h3 svg{width:30px;height:30px;flex:none}
+.pc .po{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;align-items:start;border-top:1px dashed #ddd5f2;padding-top:4px}
+.pc .po svg{width:20px;height:20px;color:#e0574a}
+.pc .tag{font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#5b5380}
+.perm{border:2px solid #e0574a;border-radius:12px;padding:8px;text-align:center;background:#fff;color:#1d1636;break-inside:avoid;display:grid;gap:4px;justify-items:center}
+.perm svg{width:34px;height:34px;color:#e0574a}
+.ptab{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff;color:#1d1636}
+.ptab td,.ptab th{border:1px solid #bbb2d8;padding:4px 6px;text-align:left;vertical-align:top}
+.track{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px}
+.track div{border:2px solid #1d1636;border-radius:6px;height:30px;display:grid;place-items:center;font-weight:800;font-size:13px;background:#fff;color:#1d1636}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;color:#1d1636;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#ddd5f2;background:#fff;color:#1d1636}
+ .prose{max-width:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Il mercato <span>dei dati</span></h1>
+    <div class="sub">MC-DIG-2-02 · Dati, privacy e identità digitale · gratis, ma in cambio di che cosa?</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#parole" id="t-parole">Le parole della privacy</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+<section id="classe" hidden><div class="prose" id="regoleClasse"></div></section>
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte da stampare</h2><p>Carte app e alternative, informative segrete delle aziende, carte permesso, eventi, diritti, plancia dell’utente e tabella di arbitraggio. Il PDF si genera da <code>index.html?stampa</code>.</p></div>
+  <div id="printcards"></div>
+</section>
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole della privacy</h2></div>
+  <h2 class="print-only pbreak">Le parole della privacy</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Il mercato dei dati · dati e regole del gioco (MC-DIG-2-02 · Dati, privacy e identità digitale).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto anche da bilanciamento.js:
+   numeri, app, richieste ed eventi si cambiano qui. In fondo (REGOLE) le funzioni pure della partita.
+   App, aziende, inserzionisti e persone sono tutti inventati. Punti servizio e minuti sono un modello a punteggio. */
+const CFG = {
+  giorni: 6,              // da lunedì a sabato, un’app al giorno
+  tempo: 15,              // minuti per la privacy in tutta la settimana (non tornano)
+  costi: { informativa: 2, accesso: 1, opposizione: 1, cancellazione: 2, genitori: 2 },
+  bonusLab: 3,            // minuti in più con il laboratorio a scuola
+  probNascosta: 0.5,      // probabilità che un’app raccolga di nascosto un dato in più
+  probVera: 0.5,          // probabilità che la richiesta «dubbia» di un’app serva davvero
+  stelle: {
+    servizio: 25,         // punti servizio da raggiungere
+    nonNecMax: 2,         // dati non necessari ancora in mano alle app o già usciti (venduti, rubati): al massimo
+    dirittiMin: 2         // richieste GDPR andate a segno
+  }
+};
+
+// I tipi di dato. peso = quanto vale per gli inserzionisti (modello a punti).
+const DATI = {
+  pos:   { n: 'Posizione',        peso: 3, dice: 'dove abiti, dove vai a scuola e dove passi il pomeriggio' },
+  cont:  { n: 'Contatti',         peso: 2, dice: 'chi sono i tuoi amici e i tuoi parenti, con il loro numero' },
+  foto:  { n: 'Foto',             peso: 2, dice: 'com’è la tua faccia, la tua camera, i tuoi amici' },
+  micro: { n: 'Microfono',        peso: 2, dice: 'che cosa si dice e che cosa si ascolta intorno a te' },
+  cron:  { n: 'Cronologia',       peso: 2, dice: 'che cosa guardi, che cosa cerchi, a che ora vai a dormire' },
+  sens:  { n: 'Dati sensibili',   peso: 4, dice: 'come stai di salute e di umore, com’è fatto il tuo volto' }
+};
+// Che cosa si capisce mettendo insieme due dati (più dati insieme raccontano molto di più).
+const COMBO = [
+  { d: ['pos', 'cron'], t: 'a che ora esci di casa e dove vai', ad: '«Ciao! Anche oggi al campetto alle 17? Scarpe nuove a 300 metri da te.»' },
+  { d: ['pos', 'cont'], t: 'dove abitano i tuoi amici', ad: '«I tuoi amici di via dei Tigli hanno già comprato il nuovo zaino.»' },
+  { d: ['sens', 'cron'], t: 'quando sei giù di morale e che cosa guardi allora', ad: '«Giornata storta? Tirati su con questi dolci: offerta per stasera.»' },
+  { d: ['cont', 'foto'], t: 'chi sono i tuoi amici e com’è la loro faccia', ad: '«Riconosci questi ragazzi? Invitali e vinci un regalo.»' },
+  { d: ['micro', 'cron'], t: 'che cosa si guarda in TV a casa tua', ad: '«Ti è piaciuto il cartone di ieri sera? Ecco i pupazzi.»' },
+  { d: ['sens', 'pos'], t: 'come stai e dove sei', ad: '«Ti senti stanco? La farmacia vicino a te ha le vitamine in offerta.»' }
+];
+const INSERZIONISTI = ['Vetrina Rete', 'Bersaglio Pubblicità', 'Profilo Più'];
+
+// Le app. base = punti servizio della funzione principale. Ogni richiesta:
+//  d tipo di dato · m il motivo che scrive l’app · f punti servizio che dà davvero (0 = non serve) · v venduto agli inserzionisti
+//  ind = indispensabile (senza, l’app non funziona) · premio = regalo se concedi · chiaro = il motivo è legato alla funzione principale
+//  u = che cosa dice l’informativa · dub = richiesta dubbia: vera o pretesto, lo decide il caso a inizio partita
+const APPS = [
+ { id: 'gioco', tipo: 'Gioco', nome: 'Draghi di Pixel', ic: 'gioco', base: 3, cosa: 'Alleva draghi e falli volare nelle sfide.',
+   req: [
+    { d: 'micro', m: 'Per la chat vocale con la tua squadra', f: 1, v: false, chiaro: true, u: 'Serve davvero: il microfono si accende solo nella chat vocale.' },
+    { d: 'cont', m: 'Per sfidare gli amici della tua rubrica', chiaro: true, dub: {
+        vera: { f: 1, v: false, u: 'Serve davvero: cerca nella rubrica solo chi gioca già.' },
+        falsa: { f: 0, v: true, u: 'Le sfide si fanno con il nome utente: la rubrica intera va alla rete pubblicitaria.' } } },
+    { d: 'pos', m: 'Per offrirti un’esperienza su misura', f: 0, v: true, premio: 1, pt: '200 gemme in regalo', u: 'Il gioco non usa la posizione: la vende per la pubblicità del quartiere.' },
+    { d: 'sens', m: 'Per capire il tuo umore e consigliarti le partite', f: 0, v: true, u: 'Studia come giochi per capire quando sei triste o annoiato: gli inserzionisti pagano di più.' }
+   ],
+   nasc: { d: 'cron', u: 'Registra quanto giochi e che cosa guardi nel negozio, e lo passa agli inserzionisti.' },
+   alt: { nome: 'Scacchi del borgo', cosa: 'Scacchi e dama che funzionano senza rete, senza pubblicità.', base: 2, req: [] } },
+ { id: 'chat', tipo: 'Chat', nome: 'Ciancia', ic: 'chat', base: 3, cosa: 'Messaggi, foto e vocali con gli amici.', eta: true,
+   req: [
+    { d: 'cont', m: 'Per trovare gli amici che usano Ciancia', f: 1, v: true, chiaro: true, u: 'Serve per trovare gli amici, ma copia la rubrica intera e la condivide con partner pubblicitari.' },
+    { d: 'foto', m: 'Per mandare foto nelle chat', f: 1, v: false, chiaro: true, u: 'Serve davvero: apre solo le foto che scegli tu.' },
+    { d: 'pos', m: 'Per mostrare agli amici dove sei', chiaro: true, dub: {
+        vera: { f: 1, v: false, u: 'Serve davvero: la posizione la vede solo l’amico che scegli, e solo quando la attivi.' },
+        falsa: { f: 0, v: true, u: 'La posizione resta sempre accesa e finisce nel profilo pubblicitario.' } } },
+    { d: 'sens', m: 'Per suggerirti adesivi in base all’umore', f: 0, v: true, premio: 1, pt: 'adesivi esclusivi in regalo', u: 'Legge le parole dei messaggi per capire l’umore: il profilo delle emozioni è in vendita.' }
+   ],
+   nasc: { d: 'cron', u: 'Registra a che ora scrivi e con chi parli di più.' },
+   alt: { nome: 'Bacheca di classe', cosa: 'La chat della scuola: nome utente, niente pubblicità, meno funzioni.', base: 2, req: [] } },
+ { id: 'mappe', tipo: 'Mappe', nome: 'Sentieri', ic: 'mappe', base: 3, cosa: 'Mappe, autobus e strade a piedi.',
+   req: [
+    { d: 'pos', m: 'Per mostrarti dove sei e la strada', f: 0, ind: true, v: true, chiaro: true, u: 'Indispensabile per la mappa, ma registra i tuoi spostamenti anche ad app chiusa e li vende.' },
+    { d: 'micro', m: 'Per i comandi a voce mentre cammini', f: 1, v: false, chiaro: true, u: 'Serve davvero: ascolta solo quando premi il pulsante del microfono.' },
+    { d: 'cron', m: 'Per ricordare i luoghi che cerchi', chiaro: true, dub: {
+        vera: { f: 1, v: false, u: 'Serve davvero: i luoghi cercati restano sul tuo telefono.' },
+        falsa: { f: 0, v: true, u: 'Le ricerche dei luoghi diventano un elenco dei tuoi interessi, in vendita.' } } },
+    { d: 'cont', m: 'Per suggerirti i posti dove vanno i tuoi amici', f: 0, v: true, u: 'Incrocia la rubrica con le posizioni: serve agli inserzionisti, non a te.' }
+   ],
+   nasc: { d: 'foto', u: 'Legge i luoghi nascosti dentro le foto della galleria.' },
+   alt: { nome: 'Mappa senza rete', cosa: 'Mappe scaricate sul telefono: niente autobus in tempo reale.', base: 2,
+     req: [{ d: 'pos', m: 'Per mostrarti dove sei, solo mentre la guardi', f: 0, ind: true, v: false, chiaro: true, u: 'Usa la posizione solo mentre guardi la mappa.' }] } },
+ { id: 'quiz', tipo: 'Quiz', nome: 'Quizzone', ic: 'quiz', base: 3, cosa: 'Sfide a quiz su tutte le materie.',
+   req: [
+    { d: 'cont', m: 'Per invitare i compagni di classe', f: 1, v: false, chiaro: true, u: 'Serve davvero: manda l’invito solo a chi scegli.' },
+    { d: 'micro', m: 'Per rispondere a voce', chiaro: true, dub: {
+        vera: { f: 1, v: false, u: 'Serve davvero: il microfono si accende solo per la risposta.' },
+        falsa: { f: 0, v: true, u: 'Il microfono ascolta anche fuori dal quiz, per capire che programmi si guardano a casa.' } } },
+    { d: 'cron', m: 'Per proporti contenuti adatti a te', f: 0, v: true, u: 'Le pagine che visiti fuori dal quiz finiscono nel tuo profilo pubblicitario.' },
+    { d: 'pos', m: 'Per sfidare chi è vicino a te', f: 0, v: true, premio: 1, pt: 'un jolly per ogni sfida', u: 'Le sfide vicine non esistono ancora: la posizione è venduta.' }
+   ],
+   nasc: { d: 'sens', u: 'Dai tempi di risposta deduce quando sei stanco o nervoso.' },
+   alt: { nome: 'Quiz della biblioteca', cosa: 'I quiz della biblioteca comunale, senza account.', base: 2, req: [] } },
+ { id: 'foto', tipo: 'Fotoritocco', nome: 'FotoMagia', ic: 'foto', base: 3, cosa: 'Filtri, cornici e ritocchi per le foto.',
+   req: [
+    { d: 'foto', m: 'Per modificare le tue foto', f: 0, ind: true, v: false, chiaro: true, u: 'Indispensabile: apre solo le foto che scegli.' },
+    { d: 'sens', m: 'Per riconoscere i volti e abbellirli', chiaro: true, dub: {
+        vera: { f: 1, v: false, u: 'Serve davvero: il volto è riconosciuto sul telefono e non viene salvato.' },
+        falsa: { f: 0, v: true, u: 'Salva la mappa del tuo volto, un dato biometrico, e la condivide con partner.' } } },
+    { d: 'pos', m: 'Per aggiungere il luogo alle foto', f: 0, v: true, premio: 1, pt: '10 filtri gratis', u: 'Il luogo non compare nelle foto: la posizione va agli inserzionisti.' },
+    { d: 'cont', m: 'Per migliorare la tua esperienza', f: 0, v: true, u: 'La rubrica non serve ai filtri: è venduta.' }
+   ],
+   nasc: { d: 'cron', u: 'Registra quali foto guardi più a lungo.' },
+   alt: { nome: 'Ritocco semplice', cosa: 'Pochi filtri, ma lavora solo sul telefono.', base: 2,
+     req: [{ d: 'foto', m: 'Per modificare le foto che scegli', f: 0, ind: true, v: false, chiaro: true, u: 'Apre solo le foto che scegli.' }] } },
+ { id: 'passi', tipo: 'Contapassi', nome: 'PassoPasso', ic: 'passi', base: 3, cosa: 'Conta i passi con il sensore di movimento del telefono.',
+   req: [
+    { d: 'sens', m: 'Per registrare sonno, battito e allenamenti', f: 1, v: true, chiaro: true, u: 'Serve per il diario della salute, ma i dati sulla salute vanno anche agli inserzionisti.' },
+    { d: 'pos', m: 'Per disegnare i tuoi percorsi', chiaro: true, dub: {
+        vera: { f: 1, v: false, u: 'Serve davvero: il percorso lo vedi solo tu.' },
+        falsa: { f: 0, v: true, u: 'Vende gli orari in cui esci di casa e le strade che fai.' } } },
+    { d: 'cont', m: 'Per trovare nuovi amici sportivi', f: 0, v: true, u: 'Gli «amici sportivi» sono un pretesto: la rubrica è venduta.' },
+    { d: 'micro', m: 'Per consigli su misura', f: 0, v: true, u: 'Ascolta l’ambiente per capire dove sei e con chi.' }
+   ],
+   nasc: { d: 'cron', u: 'Registra a che ora ti svegli e quando esci di casa.' },
+   alt: { nome: 'Contapassi semplice', cosa: 'Conta solo i passi, senza account e senza diario.', base: 2, req: [] } }
+];
+
+// I diritti (GDPR, semplificato come nella scheda della MC). Si usano la sera.
+const DIRITTI = {
+  accesso:       { n: 'Accesso',       art: 'art. 15', d: 'Chiedi quali dati ha raccolto l’app su di te e a chi li dà.' },
+  opposizione:   { n: 'Opposizione',   art: 'art. 21', d: 'Dici di no all’uso dei tuoi dati per la pubblicità: l’app smette di venderli.' },
+  cancellazione: { n: 'Cancellazione', art: 'art. 17', d: 'Revochi il consenso e chiedi di cancellare i dati che non servono al servizio.' }
+};
+
+// Gli eventi, annunciati la sera prima. eta è fisso: arriva la sera prima della chat.
+const EVENTI = {
+  eta:    { t: 'Una regola da conoscere', d: 'Domani le app ti chiederanno l’età. In Italia, sotto i 14 anni, se un servizio online si basa sul tuo consenso, serve anche il consenso dei genitori.' },
+  furto:  { t: 'Violazione di dati', d: 'Domani dei pirati informatici attaccano {app}: tutto quello che {app} ha di te verrà rubato e pubblicato.' },
+  asta:   { t: 'Asta della pubblicità', d: 'Domani gli inserzionisti comprano i profili: tutti i dati in vendita in quel momento verranno comprati.' },
+  termini:{ t: 'Cambiano le condizioni', d: 'Domani {app} aggiorna l’informativa: comincia a raccogliere anche {dato} per la pubblicità.' },
+  lab:    { t: 'Laboratorio a scuola', d: 'Domani a scuola si parla di privacy: impari a fare le richieste più in fretta, +{bonus} minuti.' },
+  calma:  { t: 'Giornata tranquilla', d: 'Domani nessuna novità: solo la prossima app.' }
+};
+
+const GLOSS = [
+  ['Dato personale', 'Qualsiasi informazione che, da sola o unita ad altre, permette di riconoscere una persona: il nome, ma anche la posizione, la voce, il volto, che cosa cerchi.'],
+  ['Dati sensibili', 'Dati che vanno protetti di più: salute, dati biometrici come il volto o l’impronta, opinioni, religione. Nel gioco: salute, umore e volto.'],
+  ['Permesso', 'L’autorizzazione che un’app chiede per usare una parte del telefono o dei tuoi dati: posizione, contatti, foto, microfono. Si può rifiutare e anche togliere dopo, nelle impostazioni.'],
+  ['Consenso', 'Il tuo sì all’uso dei dati. Deve essere libero e informato: puoi dire di no e puoi cambiare idea. In Italia, sotto i 14 anni, per i servizi online basati sul consenso serve anche quello dei genitori.'],
+  ['Informativa', 'Il testo in cui l’app spiega quali dati raccoglie, a che cosa servono, a chi li dà e per quanto li tiene. È lunga, ma dice la verità che il pulsante «Consenti» non dice.'],
+  ['Minimizzazione', 'Dare solo i dati che servono a quello che vuoi fare. Una torcia non ha bisogno dei contatti.'],
+  ['Profilo', 'L’insieme dei dati che un’azienda mette insieme su di te. Presi uno alla volta sembrano innocui; insieme raccontano a che ora esci, chi frequenti, come stai.'],
+  ['Pubblicità mirata', 'Pubblicità scelta in base al tuo profilo. Gli inserzionisti pagano di più per i profili più completi.'],
+  ['Cookie di profilazione', 'Piccoli file che ti seguono da un sito all’altro per costruire il profilo dei tuoi gusti. Quelli tecnici servono al sito; quelli di profilazione si possono rifiutare.'],
+  ['GDPR', 'Il Regolamento europeo sulla protezione dei dati (2016/679, in vigore dal 2018). Dà a ognuno diritti sui propri dati.'],
+  ['Diritto di accesso', 'Sapere quali dati un servizio ha su di te e averne una copia (art. 15).'],
+  ['Diritto di opposizione', 'Dire di no all’uso dei tuoi dati per la pubblicità; il rifiuto va rispettato (art. 21).'],
+  ['Diritto alla cancellazione', 'Chiedere di cancellare i tuoi dati, per esempio quando revochi il consenso (art. 17). Non è assoluto: alcuni dati si possono tenere per obblighi di legge.'],
+  ['Violazione di dati', 'Quando qualcuno entra nei sistemi di un servizio e ruba i dati degli utenti. I dati che non avevi dato non possono essere rubati.'],
+  ['Impronta digitale', 'L’insieme delle tracce che lasci online: ricerche, post, posizioni, acquisti. Racconta di te anche a chi non ti conosce.']
+];
+
+/* ===================== REGOLE (funzioni pure, usate dal gioco e dalla simulazione) ===================== */
+const REGOLE = (() => {
+  const A = {}; APPS.forEach(a => A[a.id] = a);
+  function rnd(S) { S.rs = (S.rs + 0x6D2B79F5) | 0; let t = Math.imul(S.rs ^ S.rs >>> 15, 1 | S.rs); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function mescola(S, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const pesca = (S, a) => a[Math.floor(rnd(S) * a.length)];
+
+  function nuova(seed) {
+    const S = { seed, rs: seed | 0, g: 0, fase: 'app', tempo: CFG.tempo, eta: null, mosse: [], storia: [], notizie: [], diritti: [] };
+    // la chat arriva tra il secondo e il quinto giorno: la sera prima c’è la regola dei 14 anni
+    const altre = mescola(S, APPS.filter(a => a.id !== 'chat').map(a => a.id));
+    const gChat = 1 + Math.floor(rnd(S) * 4);
+    altre.splice(gChat, 0, 'chat');
+    S.ordine = altre;
+    S.vera = {}; S.nasc = {};
+    APPS.forEach(a => { S.vera[a.id] = rnd(S) < CFG.probVera; S.nasc[a.id] = rnd(S) < CFG.probNascosta; });
+    // eventi delle 5 sere: eta fisso, furto sempre, gli altri tre a caso tra quattro
+    const sere = [0, 1, 2, 3, 4], sEta = gChat - 1;
+    const libere = mescola(S, sere.filter(s => s !== sEta));
+    S.eventi = [];
+    S.eventi[sEta] = { k: 'eta' };
+    S.eventi[libere[0]] = { k: 'furto' };
+    const resto = mescola(S, ['asta', 'termini', 'lab', 'calma']);
+    libere.slice(1).forEach((s, i) => S.eventi[s] = { k: resto[i] });
+    S.app = {};     // stato di ogni app usata
+    return S;
+  }
+  const appOggi = S => A[S.ordine[S.g]];
+  // le richieste come le vede il giocatore oggi (con la verità della partita)
+  function richieste(S, a) {
+    return a.req.map((r, i) => {
+      const x = Object.assign({ i }, r);
+      if (r.dub) Object.assign(x, r.dub[S.vera[a.id] ? 'vera' : 'falsa']);
+      x.f = x.f || 0; x.premio = x.premio || 0;
+      return x;
+    });
+  }
+  const serveA = x => x.ind || x.f > 0;   // il dato serve a una funzione
+  function letta(S) { return !!S.letta; }
+  function leggi(S) {
+    if (S.letta || S.tempo < CFG.costi.informativa) return false;
+    S.tempo -= CFG.costi.informativa; S.letta = true; return true;
+  }
+  // età per la chat: 'vera' (chiedi ai genitori), 'falsa' (dichiari 14 anni), 'rinuncia' (prendi l’alternativa)
+  function dichiaraEta(S, k) {
+    if (k === 'vera') { if (S.tempo < CFG.costi.genitori) return false; S.tempo -= CFG.costi.genitori; }
+    S.eta = k; return true;
+  }
+  // installa: scelte = array di true/false per ogni richiesta; spegni = spegne la raccolta nascosta (solo se hai letto)
+  function installa(S, scelte, spegni) {
+    const a = appOggi(S), R = richieste(S, a), noti = !!S.letta;
+    const items = R.map((x, i) => ({ d: x.d, f: x.f, v: !!x.v, ind: !!x.ind, premio: x.premio, dub: !!x.dub, chiaro: !!x.chiaro, req: i, stato: scelte[i] ? 'si' : 'no', opp: false, uscito: null, noto: noti }));
+    if (S.nasc[a.id]) items.push({ d: a.nasc.d, f: 0, v: true, nasc: true, premio: 0, stato: (noti && spegni) ? 'no' : 'si', opp: false, uscito: null, noto: noti });
+    const st = { id: a.id, scelta: 'app', items, noto: noti, diritti: [] };
+    S.app[a.id] = st;
+    const funz = items.filter(x => x.ind).every(x => x.stato === 'si');
+    st.servizio = funz ? a.base + items.reduce((s, x) => s + (x.stato === 'si' ? x.f + x.premio : 0), 0) : 0;
+    st.funziona = funz;
+    S.mosse.push({ g: S.g, k: 'installa', app: a.id });
+    S.fase = 'esito'; S.letta = false;
+    return st;
+  }
+  function alternativa(S) {
+    const a = appOggi(S);
+    const items = a.alt.req.map((x, i) => ({ d: x.d, f: 0, v: false, ind: true, premio: 0, req: i, stato: 'si', opp: false, uscito: null, noto: true, alt: true }));
+    S.app[a.id] = { id: a.id, scelta: 'alt', items, noto: true, diritti: [], servizio: a.alt.base, funziona: true };
+    S.mosse.push({ g: S.g, k: 'alt', app: a.id });
+    S.fase = 'esito'; S.letta = false;
+    return S.app[a.id];
+  }
+  // dati non necessari: non servono a nessuna funzione che ricevi
+  const nonNec = x => !x.ind && x.f === 0;
+  const inMano = x => x.stato === 'si';
+  const inVendita = x => inMano(x) && x.v && !x.opp;
+  function costoDiritto(k) { return CFG.costi[k]; }
+  function puoDiritto(S, id, k) { const st = S.app[id]; return st && st.scelta === 'app' && !st.diritti.includes(k) && S.tempo >= costoDiritto(k); }
+  // ritorna {ok, effetto, testo}
+  function diritto(S, id, k) {
+    if (!puoDiritto(S, id, k)) return null;
+    const st = S.app[id]; S.tempo -= costoDiritto(k); st.diritti.push(k);
+    let eff = 0;
+    if (k === 'accesso') {
+      eff = (!st.noto && st.items.some(x => inMano(x) && (nonNec(x) || x.v))) ? 1 : 0;
+      st.noto = true; st.items.forEach(x => x.noto = true);
+    } else if (k === 'opposizione') {
+      st.items.forEach(x => { if (inVendita(x)) { x.opp = true; eff++; } });
+    } else if (k === 'cancellazione') {
+      st.items.forEach(x => { if (inMano(x) && nonNec(x)) { x.stato = 'canc'; eff++; } });
+    }
+    const r = { g: S.g, app: id, k, eff };
+    S.diritti.push(r); S.mosse.push(Object.assign({ k: 'diritto' }, r, { tipo: k }));
+    return r;
+  }
+  function usate(S) { return S.ordine.slice(0, S.g + 1).filter(id => S.app[id]); }
+  // la sera: si prepara l’evento di domani (il bersaglio si sceglie ora, così si può annunciare)
+  function sera(S) {
+    S.fase = 'sera';
+    S.storia[S.g] = fotografia(S);
+    const ev = S.eventi[S.g];
+    if (!ev) return null;
+    if (ev.k === 'furto') {
+      const c = usate(S).filter(id => S.app[id].scelta === 'app');
+      const pool = c.length ? c : usate(S);
+      let best = -1, scelti = [];
+      pool.forEach(id => { const n = S.app[id].items.filter(inMano).length; if (n > best) { best = n; scelti = [id]; } else if (n === best) scelti.push(id); });
+      ev.app = pesca(S, scelti);
+    }
+    if (ev.k === 'termini') {
+      const c = usate(S).filter(id => S.app[id].scelta === 'app');
+      if (!c.length) { ev.k = 'calma'; return ev; }
+      ev.app = pesca(S, c);
+      const presenti = S.app[ev.app].items.map(x => x.d);
+      const lib = ['cron', 'pos', 'micro', 'cont'].filter(d => !presenti.includes(d));
+      ev.dato = lib.length ? lib[0] : 'cron';
+    }
+    return ev;
+  }
+  // la mattina dopo: l’evento accade
+  function mattina(S) {
+    const ev = S.eventi[S.g]; let out = null;
+    if (ev) {
+      if (ev.k === 'furto' && S.app[ev.app]) {
+        const presi = S.app[ev.app].items.filter(x => inMano(x) && !x.uscito);
+        presi.forEach(x => x.uscito = 'rubato');
+        out = { k: 'furto', app: ev.app, presi: presi.map(x => ({ d: x.d, nn: nonNec(x) })) };
+      } else if (ev.k === 'asta') {
+        const presi = [];
+        Object.values(S.app).forEach(st => st.items.forEach(x => { if (inVendita(x) && !x.uscito) { x.uscito = 'venduto'; presi.push({ app: st.id, d: x.d, nn: nonNec(x) }); } }));
+        out = { k: 'asta', presi };
+      } else if (ev.k === 'termini' && S.app[ev.app]) {
+        S.app[ev.app].items.push({ d: ev.dato, f: 0, v: true, premio: 0, termini: true, stato: 'si', opp: false, uscito: null, noto: true });
+        out = { k: 'termini', app: ev.app, d: ev.dato };
+      } else if (ev.k === 'lab') {
+        S.tempo += CFG.bonusLab; out = { k: 'lab' };
+      } else out = { k: ev.k };
+    }
+    if (out) S.notizie[S.g + 1] = out;
+    S.g++; S.fase = 'app'; S.letta = false;
+    return out;
+  }
+  function fine(S) { S.storia[S.g] = fotografia(S); S.fase = 'fine'; }
+  function servizio(S) { return Object.values(S.app).reduce((s, st) => s + st.servizio, 0); }
+  function tuttiItems(S) { const o = []; Object.values(S.app).forEach(st => st.items.forEach(x => o.push(Object.assign({ app: st.id }, x)))); return o; }
+  // dati non necessari «persi»: ancora in mano alle app oppure già usciti (venduti all’asta o rubati)
+  function persi(S) { return tuttiItems(S).filter(x => nonNec(x) && (inMano(x) || x.uscito)); }
+  function protetti(S) { return tuttiItems(S).filter(x => nonNec(x) && !(inMano(x) || x.uscito)); }
+  function valoreProfilo(S) {
+    const its = tuttiItems(S).filter(x => inVendita(x) || x.uscito);
+    let v = its.reduce((s, x) => s + DATI[x.d].peso, 0);
+    const tipi = new Set(its.map(x => x.d));
+    COMBO.forEach(c => { if (c.d.every(d => tipi.has(d))) v += 3; });
+    return v;
+  }
+  function fotografia(S) { return { serv: servizio(S), persi: persi(S).length, valore: valoreProfilo(S), tempo: S.tempo }; }
+  function dirittiOk(S) { return S.diritti.filter(r => r.eff > 0); }
+  function esito(S) {
+    const sv = servizio(S), p = persi(S), dok = dirittiOk(S);
+    const ob = [
+      [sv >= CFG.stelle.servizio, sv],
+      [p.length <= CFG.stelle.nonNecMax, p.length],
+      [dok.length >= CFG.stelle.dirittiMin && S.eta !== 'falsa', dok.length]
+    ];
+    return { ob, stelle: ob.filter(o => o[0]).length, servizio: sv, persi: p, protetti: protetti(S), diritti: dok, valore: valoreProfilo(S) };
+  }
+  // massimo servizio possibile in questa partita (per i grafici e i commenti)
+  function servizioMax(S) { return APPS.reduce((s, a) => s + a.base + richieste(S, a).reduce((t, x) => t + x.f, 0), 0); }
+  return { A, rnd, mescola, nuova, appOggi, richieste, serveA, letta, leggi, dichiaraEta, installa, alternativa, nonNec, inMano, inVendita, costoDiritto, puoDiritto, diritto, usate, sera, mattina, fine, servizio, tuttiItems, persi, protetti, valoreProfilo, esito, servizioMax, dirittiOk };
+})();
+
+if (typeof module !== 'undefined') module.exports = { CFG, DATI, COMBO, INSERZIONISTI, APPS, DIRITTI, EVENTI, GLOSS, REGOLE };
+
+</script>
+<script>
+{
+const SAVE='mercato-dei-dati-v1';
+const R=REGOLE;
+const GIORNI=['Lun','Mar','Mer','Gio','Ven','Sab'];
+const GIORNI_L=['lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+const COL={gioco:'#d9480f',chat:'#1c7ed6',mappe:'#2b8a3e',quiz:'#ae3ec9',foto:'#e8590c',passi:'#0c8599'};
+COL.foto='#c2255c';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const low=s=>s.charAt(0).toLowerCase()+s.slice(1);
+
+/* pittogrammi disegnati a mano */
+const P=(b,lab)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" ${lab?`role="img" aria-label="${lab}"`:'aria-hidden="true"'}>${b}</svg>`;
+const ID={
+ pos:'<path d="M24 44s-13-13-13-24a13 13 0 0 1 26 0c0 11-13 24-13 24z"/><circle cx="24" cy="20" r="5"/>',
+ cont:'<rect x="9" y="6" width="30" height="36" rx="4"/><circle cx="24" cy="19" r="5"/><path d="M15 34c2-5 5-7 9-7s7 2 9 7"/><path d="M6 14h3M6 24h3M6 34h3"/>',
+ foto:'<rect x="5" y="13" width="38" height="27" rx="4"/><path d="M16 13l3-5h10l3 5"/><circle cx="24" cy="26" r="7"/>',
+ micro:'<rect x="18" y="5" width="12" height="22" rx="6"/><path d="M11 22a13 13 0 0 0 26 0M24 35v7M17 42h14"/>',
+ cron:'<circle cx="24" cy="24" r="17"/><path d="M24 13v11l7 5"/><path d="M7 8v8h8"/>',
+ sens:'<path d="M24 41S7 30 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-17 23-17 23z"/><path d="M11 24h7l3-5 4 9 3-4h9"/>'
+};
+const IA={
+ gioco:'<path d="M10 30c0-9 6-16 14-16s14 7 14 16"/><path d="M6 30h36l-4 8H10z"/><circle cx="19" cy="24" r="2"/><circle cx="29" cy="24" r="2"/><path d="M16 14l-4-6M32 14l4-6"/>',
+ chat:'<path d="M6 10h28v20H18l-8 7v-7H6z"/><path d="M38 18h4v18h-4v6l-7-6H22v-4"/>',
+ mappe:'<path d="M6 12l11-5 14 5 11-5v29l-11 5-14-5-11 5z"/><path d="M17 7v29M31 12v29"/>',
+ quiz:'<circle cx="24" cy="24" r="18"/><path d="M18 19a6 6 0 1 1 8 6c-2 1-2 2-2 5M24 35v1"/>',
+ foto:'<path d="M8 40l14-24 8 12 4-6 8 18z"/><circle cx="36" cy="12" r="4"/><path d="M6 6l4 4M14 4v4"/>',
+ passi:'<path d="M14 40c-4 0-5-4-4-8l2-8c1-3 6-3 7 0l1 8c1 4-2 8-6 8z"/><path d="M33 28c-4 0-6-4-5-8l2-8c1-3 6-3 7 0l1 8c0 4-1 8-5 8z"/>'
+};
+const IE={
+ eta:'<rect x="8" y="10" width="32" height="30" rx="4"/><path d="M8 18h32M16 6v8M32 6v8"/><path d="M19 30l3 3 7-7"/>',
+ furto:'<path d="M10 22h28v20H10z"/><path d="M16 22v-6a8 8 0 0 1 16 0"/><path d="M24 29v5"/><path d="M38 8l-6 6M30 6l2 4M42 14l-4 1"/>',
+ asta:'<path d="M8 28l12-12 8 8-12 12z"/><path d="M24 12l8 8M16 36l-8 8M26 40h16"/>',
+ termini:'<path d="M12 4h18l8 8v32H12z"/><path d="M30 4v8h8M18 22h14M18 28h14M18 34h8"/><path d="M34 34l6 6"/>',
+ lab:'<path d="M6 38V12h36v26z"/><path d="M14 20h20M14 27h12"/><path d="M4 42h40"/>',
+ calma:'<circle cx="24" cy="20" r="8"/><path d="M24 4v4M24 32v4M8 20h4M36 20h4M12 8l3 3M36 8l-3 3M6 42h36"/>',
+ lente:'<circle cx="20" cy="20" r="12"/><path d="M29 29l12 12"/>',
+ scudo:'<path d="M24 4l16 6v12c0 10-7 17-16 22C15 39 8 32 8 22V10z"/><path d="M17 24l5 5 9-10"/>'
+};
+const ART={pos:'La posizione',cont:'La rubrica dei contatti',foto:'L’accesso alle foto',micro:'Il microfono',cron:'La cronologia',sens:'Un dato sensibile'};
+const ico=(set,k,lab)=>P(set[k],lab);
+const dI=(d,lab)=>ico(ID,d,lab);
+
+let S=null,started=false;
+const app=document.getElementById('app');
+function nuovo(seed){const s=R.nuova(seed??((Date.now()%1e9)|0));s.bozza=null;s.msg=null;return s;}
+function salva(){try{if(!S||S.fase==='fine')localStorage.removeItem(SAVE);else if(started)localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.ordine&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+
+/* servizio come lo vedi tu: una richiesta dubbia che non hai controllato vale quello che promette (1) */
+function promesso(){return Object.values(S.app).reduce((s,st)=>s+(st.scelta==='alt'?st.servizio:promessoApp(st)),0);}
+function noto(st,x){return !!(st.noto||x.noto);}
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||!S||S.fase==='fine'){el.innerHTML='';return}
+  el.innerHTML=`<div>Giorno<b>${GIORNI_L[S.g]}</b></div><div>Minuti<b>${S.tempo}</b></div><div>Servizio<b>${promesso()}</b></div>`;
+}
+function minuti(n,spesa=0){return `<span class="clock" aria-label="${n} minuti per la privacy">${'<i class="mn"></i>'.repeat(Math.max(0,n-spesa))}${'<i class="mn v"></i>'.repeat(Math.min(spesa,n))}</span>`}
+function settimana(){return `<div class="week" aria-label="Settimana: oggi ${GIORNI_L[S.g]}">${GIORNI.map((d,i)=>`<div class="${i<S.g?'done':i===S.g?'cur':''}">${d}</div>`).join('')}</div>`}
+
+/* ===================== intro ===================== */
+function render(){stats();salva();
+  if(!started)return renderIntro();
+  if(S.fase==='app')return renderApp();
+  if(S.fase==='esito')return renderEsito();
+  if(S.fase==='sera')return renderSera();
+  if(S.fase==='fine')return renderFine();
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIG-2-02 · classe seconda</div>
+   <h2>Gratis, ma in cambio di che cosa?</h2>
+   <p>Sei Nico, 13 anni, e hai un telefono nuovo. In sei giorni installi sei app: un gioco, una chat, le mappe, i quiz, il fotoritocco, il contapassi. Sono tutte gratis, ma ognuna ti chiede permessi e dati. Alcuni servono davvero; altri finiscono nel <b>mercato dei dati</b>, venduti agli inserzionisti.</p>
+   <ol class="regole">
+    <li>Per ogni permesso scegli <b>Concedi</b> o <b>Rifiuta</b>. Chiediti: serve a quello che voglio fare con l’app?</li>
+    <li>Hai ${CFG.tempo} <b>minuti per la privacy</b> in tutta la settimana. Leggere l’informativa ne costa ${CFG.costi.informativa}: dice a che cosa servono davvero i dati e se l’app ne raccoglie altri di nascosto.</li>
+    <li>Se un’app ti chiede troppo, puoi scegliere un’<b>alternativa</b>: meno funzioni, meno dati.</li>
+    <li>La sera usi i tuoi <b>diritti</b> (accesso, opposizione, cancellazione) e scopri che cosa succede domani: violazioni di dati, aste della pubblicità, nuove regole.</li>
+    <li>Sabato una stella per obiettivo: almeno ${CFG.stelle.servizio} punti servizio; al massimo ${CFG.stelle.nonNecMax} dati non necessari finiti alle app; almeno ${CFG.stelle.dirittiMin} diritti usati a segno, senza mentire sull’età.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Accendi il telefono</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI_L[sv.g]}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>avvia();
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+}
+function avvia(seed){S=nuovo(seed);started=true;render();window.scrollTo(0,0);}
+function heroSvg(){
+  const tok=(x,y,d,c)=>`<g><circle cx="${x}" cy="${y}" r="22" fill="${c}" stroke="var(--ink)" stroke-width="3"/><svg x="${x-14}" y="${y-14}" width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${ID[d]}</svg></g>`;
+  return `<svg viewBox="0 0 480 330" role="img" aria-label="Un ragazzo con il telefono davanti a una bancarella che compra dati: dal telefono volano via posizione, contatti, foto, microfono e cuore della salute">
+  <rect width="480" height="330" fill="var(--sky)"/>
+  <circle cx="420" cy="58" r="30" fill="var(--sun)" opacity=".9"/>
+  <path d="M0 270 H480 V330 H0z" fill="light-dark(#cbbdf0,#2f2558)"/>
+  <!-- bancarella -->
+  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+   <path d="M270 120 h190 v26 h-190z" fill="light-dark(#fff,#d9d0f5)"/>
+   <path d="M270 120 l20 -34 h150 l20 34z" fill="var(--dato)"/>
+   <path d="M290 86 l12 34 M330 86 l4 34 M370 86 l-4 34 M410 86 l-12 34" fill="none"/>
+   <path d="M282 146 v124 M448 146 v124" fill="none"/>
+   <path d="M270 200 h190 v22 h-190z" fill="light-dark(#e9b872,#7a5a2a)"/>
+  </g>
+  <text x="365" y="139" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="19" fill="#1d1636">COMPRO DATI</text>
+  <!-- cassetto delle monete -->
+  <g stroke="var(--ink)" stroke-width="3"><rect x="330" y="176" width="70" height="24" rx="4" fill="var(--sun)"/><circle cx="350" cy="188" r="4" fill="var(--ink)"/><circle cx="380" cy="188" r="4" fill="var(--ink)"/></g>
+  <!-- ragazzo -->
+  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M70 270 v-60 q0-22 30-22 q30 0 30 22 v60" fill="var(--acc)"/>
+   <circle cx="100" cy="150" r="30" fill="light-dark(#f3c9a0,#c99870)"/>
+   <path d="M70 146 q4-30 30-30 q28 0 32 28 q-16 -10 -40 -8z" fill="var(--ink)"/>
+   <circle cx="91" cy="152" r="3" fill="var(--ink)"/><circle cx="111" cy="152" r="3" fill="var(--ink)"/>
+   <path d="M93 166 q7 5 14 0" fill="none"/>
+   <path d="M128 218 l26 -24" fill="none"/>
+   <rect x="148" y="166" width="26" height="42" rx="5" fill="light-dark(#fff,#d9d0f5)" transform="rotate(14 161 187)"/>
+  </g>
+  <!-- dati che volano -->
+  <path d="M176 170 C220 110 250 120 300 100" fill="none" stroke="var(--dato)" stroke-width="3" stroke-dasharray="6 6"/>
+  ${tok(206,128,'pos','#e0574a')}${tok(248,90,'cont','#1c7ed6')}${tok(212,212,'foto','#c2255c')}${tok(258,168,'micro','#ae3ec9')}${tok(160,70,'sens','#d9480f')}
+  <text x="100" y="310" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="18" fill="var(--ink)">Nico, 13 anni</text>
+  <text x="365" y="250" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="16" fill="var(--ink)">inserzionisti</text>
+  </svg>`;
+}
+
+/* ===================== il giorno: l’offerta dell’app ===================== */
+function notizia(){
+  const n=S.notizie[S.g];if(!n)return '';
+  if(n.k==='furto'){const a=R.A[n.app];const nn=n.presi.filter(x=>x.nn).length;
+    return `<div class="news" style="--c:var(--bad)">${ico(IE,'furto')}<div><b>Violazione di dati: ${esc(nomeApp(n.app))} è stata attaccata.</b> ${n.presi.length?`Rubati: ${n.presi.map(x=>DATI[x.d].n.toLowerCase()).join(', ')}. ${nn?`${nn} di questi non servivano all’app: non darli era l’unico modo per non farli rubare.`:'Erano tutti dati che servivano all’app: i dati non necessari li avevi già protetti.'}`:'Non aveva niente di tuo: non c’era niente da rubare.'}</div></div>`;}
+  if(n.k==='asta'){const t=new Set(n.presi.map(x=>x.d));const c=COMBO.find(c=>c.d.every(d=>t.has(d)));
+    return `<div class="news" style="--c:var(--warn)">${ico(IE,'asta')}<div style="display:grid;gap:6px"><b>Asta della pubblicità: ${n.presi.length?`sono stati comprati ${n.presi.length} dati su di te.`:'nessun tuo dato era in vendita.'}</b>${n.presi.length?`<div class="ad">${c?esc(c.ad):`«Pubblicità per te: sappiamo ${esc(DATI[n.presi[0].d].dice)}.»`}</div><div class="muted">${c?`Mettendo insieme ${c.d.map(d=>DATI[d].n.toLowerCase()).join(' e ')} sanno ${esc(c.t)}.`:''} Comprati da ${INSERZIONISTI[S.g%3]}.</div>`:''}</div></div>`;}
+  if(n.k==='termini')return `<div class="news" style="--c:var(--warn)">${ico(IE,'termini')}<div><b>${esc(nomeApp(n.app))} ha cambiato le condizioni:</b> adesso raccoglie anche ${DATI[n.d].n.toLowerCase()} per la pubblicità. Stasera puoi opporti o chiedere la cancellazione.</div></div>`;
+  if(n.k==='lab')return `<div class="news" style="--c:var(--ok)">${ico(IE,'lab')}<div><b>Laboratorio a scuola:</b> +${CFG.bonusLab} minuti per la privacy.</div></div>`;
+  if(n.k==='eta')return `<div class="news" style="--c:var(--acc)">${ico(IE,'eta')}<div><b>Ricorda la regola:</b> ${esc(EVENTI.eta.d.replace(/^Domani le app ti chiederanno l’età\. /,''))}</div></div>`;
+  return '';
+}
+function nomeApp(id){const st=S.app[id];return st&&st.scelta==='alt'?R.A[id].alt.nome:R.A[id].nome}
+function bozza(a){if(!S.bozza||S.bozza.id!==a.id)S.bozza={id:a.id,sc:a.req.map(()=>null),spegni:true};return S.bozza}
+function veritaCol(x){return R.serveA(x)?(x.v?'var(--warn)':'var(--ok)'):'var(--bad)'}
+function veritaTag(x){return R.serveA(x)?(x.v?'serve, ma è anche venduto':'serve davvero'):'non serve: venduto'}
+function renderApp(){
+  const a=R.appOggi(S),b=bozza(a),rq=R.richieste(S,a),letta=!!S.letta,primo=S.g===0;
+  const col=COL[a.id];
+  if(a.eta&&S.eta===null)return renderEta(a);
+  const tutte=b.sc.every(v=>v!==null);
+  const prom=a.base+rq.reduce((s,x,i)=>s+(b.sc[i]?(x.dub&&!letta?1:x.f)+x.premio:0),0);
+  const rotta=rq.some((x,i)=>x.ind&&b.sc[i]===false);
+  const dati=b.sc.filter(v=>v).length;
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${settimana()}${notizia()}
+    <div class="kick">${GIORNI_L[S.g]} · app ${S.g+1} di ${CFG.giorni}</div>
+    <div class="apphead"><div class="ico" style="--c:${col}">${ico(IA,a.ic)}</div><div><h2>${esc(a.nome)}</h2><div><b>${esc(a.tipo)}.</b> ${esc(a.cosa)} <span class="muted">Gratis · ${a.base} punti servizio${rq.some(x=>x.f>0||x.dub)?' più le funzioni extra':''}</span></div></div></div>
+    ${primo&&!tutte?`<div class="hint"><b>Come si gioca.</b> Leggi il motivo che scrive l’app accanto a ogni permesso e chiediti: <i>serve davvero a quello che voglio fare?</i> Un permesso indispensabile fa funzionare l’app; uno che non serve finisce nel tuo profilo. I regali (gemme, adesivi) sono il prezzo con cui l’app compra il dato.</div>`:''}
+    <div class="kick">${esc(a.nome)} ti chiede</div>
+    <div style="display:grid;gap:10px" role="list">${rq.map((x,i)=>{const sc=b.sc[i];return `<div class="req ${sc===true?'dec-si':sc===false?'dec-no':''}" role="listitem">
+      <div class="di">${dI(x.d)}</div><div><div><b>${DATI[x.d].n}</b> ${x.ind?`<span class="pill" style="--c:${col};color:#fff">indispensabile per l’app</span>`:''} ${x.premio?`<span class="pill" style="--c:var(--warn)">regalo: ${esc(x.pt)}</span>`:''}</div>
+      <div class="q">«${esc(x.m)}»</div>
+      ${letta?`<div class="truth" style="--c:${veritaCol(x)}"><b>Informativa:</b> ${esc(x.u)} <span class="pill l" style="--c:${veritaCol(x)}">${veritaTag(x)}</span></div>`:''}
+      <div class="tg" role="group" aria-label="${DATI[x.d].n}"><button class="tog si" data-i="${i}" data-v="1" aria-pressed="${sc===true}">Concedi</button><button class="tog no" data-i="${i}" data-v="0" aria-pressed="${sc===false}">Rifiuta</button></div></div></div>`}).join('')}
+      ${letta&&S.nasc[a.id]?`<div class="req ${b.spegni?'dec-no':'dec-si'}" role="listitem"><div class="di">${dI(a.nasc.d)}</div><div><div><b>${DATI[a.nasc.d].n}</b> <span class="pill" style="--c:var(--bad)">raccolta automatica</span></div>
+       <div class="truth" style="--c:var(--bad)"><b>Nascosto nell’informativa:</b> ${esc(a.nasc.u)} È attiva se non la spegni.</div>
+       <div class="tg"><button class="tog no" id="spegni" aria-pressed="${b.spegni}">Spegni la raccolta</button><button class="tog si" id="accendi" aria-pressed="${!b.spegni}">Lasciala accesa</button></div></div></div>`:''}
+      ${letta&&!S.nasc[a.id]?`<div class="muted">L’informativa non parla di altre raccolte: ${esc(a.nome)} non prende altro di nascosto.</div>`:''}
+    </div>
+    <div class="fb" style="--c:${rotta?'var(--bad)':'var(--acc)'}" aria-live="polite"><div><b>Accordo:</b> ${rotta?`senza il permesso indispensabile ${esc(a.nome)} non funziona: 0 punti servizio.`:`${prom} punti servizio${!letta&&rq.some((x,i)=>x.dub&&b.sc[i])?' promessi':''} in cambio di ${dati} ${dati===1?'dato':'dati'}.`} ${tutte?'':'<span class="muted">Decidi per ogni permesso.</span>'}</div>
+     <div class="row"><button class="b p" id="inst" ${tutte?'':'disabled'}>Installa con queste scelte</button>
+      ${letta?'':`<button class="b" id="leggi" ${S.tempo<CFG.costi.informativa?'disabled':''}>Leggi l’informativa (${CFG.costi.informativa} min)</button>`}
+      <button class="b" id="alt">Scegli l’alternativa</button></div>
+     <div class="muted"><b>Alternativa: ${esc(a.alt.nome)}</b> · ${esc(a.alt.cosa)} ${a.alt.base} punti servizio${a.alt.req.length?`, chiede solo ${a.alt.req.map(r=>DATI[r.d].n.toLowerCase()).join(', ')} (${low(a.alt.req[0].u).replace(/\.$/,'')})`:', nessun dato'}.</div></div>
+  </div>
+  <div class="side">${pannelloTempo()}${pannelloProfilo()}${regoleBreve()}</div></div>`;
+  app.querySelectorAll('.tog[data-i]').forEach(t=>t.onclick=()=>{b.sc[+t.dataset.i]=t.dataset.v==='1';render();const n=app.querySelector(`.tog[data-i="${t.dataset.i}"][data-v="${t.dataset.v}"]`);if(n)n.focus();});
+  const sp=app.querySelector('#spegni'),ac=app.querySelector('#accendi');
+  if(sp){sp.onclick=()=>{b.spegni=true;render();app.querySelector('#spegni').focus();};ac.onclick=()=>{b.spegni=false;render();app.querySelector('#accendi').focus();};}
+  const le=app.querySelector('#leggi');if(le)le.onclick=()=>{R.leggi(S);render();};
+  app.querySelector('#inst').onclick=()=>{if(!tutte)return;R.installa(S,b.sc,b.spegni);S.bozza=null;render();window.scrollTo(0,0);};
+  app.querySelector('#alt').onclick=()=>{R.alternativa(S);S.bozza=null;render();window.scrollTo(0,0);};
+}
+function renderEta(a){
+  app.innerHTML=`<div class="play"><div class="panel">${settimana()}${S.notizie[S.g]&&S.notizie[S.g].k!=='eta'?notizia():''}
+   <div class="kick">${GIORNI_L[S.g]} · app ${S.g+1} di ${CFG.giorni}</div>
+   <div class="apphead"><div class="ico" style="--c:${COL[a.id]}">${ico(IA,a.ic)}</div><div><h2>${esc(a.nome)}</h2><div><b>${esc(a.tipo)}.</b> ${esc(a.cosa)}</div></div></div>
+   <div class="event">${ico(IE,'eta')}<div><b>${esc(a.nome)} chiede: «Quanti anni hai?»</b> Nico ne ha 13. ${esc(EVENTI.eta.d.replace(/^Domani le app ti chiederanno l’età\. /,''))}</div></div>
+   <div style="display:grid;gap:10px">
+    <button class="b p" id="e-vera" ${S.tempo<CFG.costi.genitori?'disabled':''}>Scrivo 13 anni e chiedo ai genitori di dare il consenso con me (${CFG.costi.genitori} min)</button>
+    <button class="b" id="e-falsa">Scrivo di avere 14 anni: faccio prima</button>
+    <button class="b" id="e-rin">Lascio stare e uso ${esc(a.alt.nome)}</button>
+   </div>
+   ${S.tempo<CFG.costi.genitori?'<div class="hint">Non ti restano abbastanza minuti per chiedere ai genitori.</div>':''}
+  </div><div class="side">${pannelloTempo()}${pannelloProfilo()}${regoleBreve()}</div></div>`;
+  app.querySelector('#e-vera').onclick=()=>{if(R.dichiaraEta(S,'vera')){S.msg={k:'eta',v:'vera'};render();}};
+  app.querySelector('#e-falsa').onclick=()=>{R.dichiaraEta(S,'falsa');S.msg={k:'eta',v:'falsa'};render();};
+  app.querySelector('#e-rin').onclick=()=>{R.dichiaraEta(S,'rinuncia');R.alternativa(S);render();};
+}
+function pannelloTempo(){
+  return `<div class="panel"><div class="kick">Minuti per la privacy</div>${minuti(S.tempo)}<div class="muted">Informativa ${CFG.costi.informativa} · accesso ${CFG.costi.accesso} · opposizione ${CFG.costi.opposizione} · cancellazione ${CFG.costi.cancellazione} · genitori ${CFG.costi.genitori}. Non tornano.</div>
+   <div class="meter"><div><b>Servizio ${promesso()}</b> <span class="muted">obiettivo ${CFG.stelle.servizio}</span></div><div class="bar"><i style="width:${Math.min(100,100*promesso()/CFG.stelle.servizio)}%;--c:var(--acc)"></i></div></div></div>`;
+}
+/* il profilo come lo conosci tu */
+function pannelloProfilo(fineGioco){
+  const its=R.tuttiItems(S).filter(x=>x.stato==='si'||x.uscito);
+  const vis=its.filter(x=>fineGioco||noto(S.app[x.app],x)||(!x.nasc&&!x.dub&&!R.serveA(x)));
+  const vend=vis.filter(x=>R.nonNec(x)||(x.v&&!x.opp)||x.uscito);
+  const tipi=[...new Set(vend.map(x=>x.d))];
+  const combo=COMBO.filter(c=>c.d.every(d=>tipi.includes(d)));
+  const dubbi=Object.values(S.app).some(st=>st.scelta==='app'&&!st.noto);
+  return `<div class="panel"><div class="kick">${fineGioco?'Il tuo profilo sul mercato':'Il tuo profilo sul mercato (quello che sai)'}</div>
+   ${tipi.length?`<div class="know">${tipi.map(d=>{const u=[...new Set(vend.filter(x=>x.d===d&&x.uscito).map(x=>x.uscito))];return `<div>${dI(d)}<span><b>${DATI[d].n}:</b> sanno ${esc(DATI[d].dice)}.${u.length?` <span class="muted">(${u.join(' e ')})</span>`:''}</span></div>`}).join('')}</div>`:'<div class="muted">Per ora nessun dato che non serve è nelle mani delle app.</div>'}
+   ${combo.length?`<div class="hint"><b>Messi insieme</b> sanno anche ${combo.map(c=>esc(c.t)).join('; ')}.</div>`:''}
+   ${dubbi&&!fineGioco?'<div class="muted">Dalle app di cui non hai letto l’informativa potrebbero esserci dati che non vedi. Lo scopri con l’informativa o con una richiesta di accesso.</div>':''}</div>`;
+}
+function regoleBreve(){
+  return `<details class="rules panel"><summary>Regole e diritti</summary><ul>
+   <li><b>Concedi</b> un permesso: se serve a una funzione ti dà punti servizio; se non serve finisce nel tuo profilo. Un regalo vale 1 punto, ma il dato non serve.</li>
+   <li>Senza un permesso <b>indispensabile</b> l’app non funziona: 0 punti.</li>
+   <li><b>Informativa</b> (${CFG.costi.informativa} min, prima di installare): dice a che cosa servono davvero i dati, chi li compra e se l’app raccoglie altro di nascosto.</li>
+   <li><b>Alternativa</b>: ${'2'} punti servizio e nessun dato in più.</li>
+   ${Object.entries(DIRITTI).map(([k,d])=>`<li><b>${d.n}</b> (${d.art}, ${CFG.costi[k]} min, la sera): ${d.d}</li>`).join('')}
+   <li>Un diritto è <b>a segno</b> se cambia qualcosa: l’accesso scopre dati che non conoscevi, l’opposizione toglie dati dalla vendita, la cancellazione cancella dati che non servono.</li>
+   <li>I dati rubati in una violazione o comprati all’asta sono <b>usciti</b>: cancellarli dopo non li riporta indietro.</li>
+   <li>Sotto i 14 anni, per un servizio online basato sul consenso, serve anche il consenso dei genitori (${CFG.costi.genitori} min).</li>
+  </ul></details>`;
+}
+
+/* ===================== dopo l’installazione: il perché ===================== */
+function righeEsito(st){
+  const a=R.A[st.id];
+  if(st.scelta==='alt')return [[ '✓','var(--ok)',`Hai scelto ${a.alt.nome}: ${a.alt.base} punti servizio${a.alt.req.length?`, e ${a.alt.req.map(r=>DATI[r.d].n.toLowerCase()).join(', ')} solo per far funzionare l’app`:''}. Nessun dato in vendita, ma meno funzioni di ${a.nome}.`]];
+  const rq=R.richieste(S,a),o=[];
+  st.items.forEach(x=>{
+    if(x.nasc){if(st.noto)o.push(x.stato==='no'?['✓','var(--ok)',`Raccolta nascosta di ${DATI[x.d].n.toLowerCase()} spenta: l’avevi trovata solo leggendo l’informativa.`]:['✗','var(--bad)',`Hai lasciato accesa la raccolta nascosta di ${DATI[x.d].n.toLowerCase()}: non serve all’app ed è in vendita.`]);return;}
+    const r=rq[x.req],n=DATI[x.d].n;
+    if(x.stato==='si'){
+      if(x.ind)o.push(['✓','var(--ok)',`${n}: indispensabile, senza ${a.nome} non funziona.${st.noto&&x.v?' L’informativa però dice che è anche venduta: stasera puoi opporti.':''}`]);
+      else if(x.dub&&!st.noto)o.push(['?','var(--warn)',`${n}: il motivo «${low(r.m)}» sembra buono, ma non sai se è vero. Solo l’informativa o una richiesta di accesso lo dicono.`]);
+      else if(x.f>0)o.push(['✓','var(--ok)',`${n}: serve davvero, +${x.f} servizio.${st.noto&&x.v?' Ma è anche venduto: l’opposizione lo toglie dalla vendita senza perdere la funzione.':''}`]);
+      else if(x.premio)o.push(['✗','var(--bad)',`${n}: +${x.premio} per il regalo, ma il dato non serve a ${a.nome}. Il regalo è il prezzo con cui l’app compra la tua ${n.toLowerCase()}.`]);
+      else o.push(['✗','var(--bad)',`${n}: «${low(r.m)}» ${r.chiaro?'sembra un motivo, ma':'non dice a che cosa serve.'} ${r.chiaro?low(ART[x.d]):ART[x.d]} non serve a ciò che fa ${a.nome} (${low(a.cosa).replace(/\.$/,'')}). Ora è nel tuo profilo.`]);
+    }else{
+      if(x.ind)o.push(['✗','var(--bad)',`Senza ${n.toLowerCase()} ${a.nome} non funziona: 0 punti servizio. Un permesso indispensabile si può dare, se l’app ti serve.`]);
+      else if(x.dub&&!st.noto)o.push(['·','var(--soft)',`${n}: rifiutato. Se serviva davvero hai perso 1 punto servizio; se era un pretesto l’hai protetto. Non lo sai senza informativa.`]);
+      else if(x.f>0)o.push(['·','var(--warn)',`${n}: rifiutato, quindi niente «${low(r.m)}»: −${x.f} servizio. ${x.v?'Era anche venduto: potevi concederlo e poi opporti alla vendita.':'Serviva davvero e non era venduto.'}`]);
+      else o.push(['✓','var(--ok)',`${n}: protetto. ${r.chiaro?'Il motivo sembrava plausibile, ma':'Il motivo era vago e'} alla funzione che volevi non serviva.`]);
+    }
+  });
+  if(!st.funziona)o.unshift(['✗','var(--bad)',`${a.nome} non funziona: hai rifiutato un permesso indispensabile.`]);
+  return o;
+}
+function renderEsito(){
+  const st=S.app[R.appOggi(S).id],a=R.A[st.id];
+  const msg=S.msg&&S.msg.k==='eta'?(S.msg.v==='vera'?'<div class="hint">Hai detto la verità sull’età: i genitori hanno dato il consenso insieme a te. È la regola per chi ha meno di 14 anni.</div>':'<div class="fb" style="--c:var(--bad)"><div><b>Hai dichiarato 14 anni.</b> È un dato falso: per l’app ora sei abbastanza grande da decidere da solo, e la protezione pensata per chi ha meno di 14 anni salta. La terza stella non si può più prendere.</div></div>'):'';
+  app.innerHTML=`<div class="play"><div class="panel">${settimana()}
+   <div class="kick">${GIORNI_L[S.g]} · com’è andato l’accordo</div>
+   <div class="apphead"><div class="ico" style="--c:${COL[a.id]}">${ico(IA,a.ic)}</div><div><h2>${esc(nomeApp(a.id))}</h2><div class="muted">${st.scelta==='alt'?'Alternativa':'Installata'} · ${st.scelta==='alt'?st.servizio:promessoApp(st)} punti servizio</div></div></div>
+   ${msg}
+   <div class="fb" style="--c:var(--acc)" role="status">${righeEsito(st).map(([m,c,t])=>`<div class="fl"><b class="m" style="color:${c}" aria-hidden="true">${m}</b><span>${esc(t)}</span></div>`).join('')}</div>
+   <div class="row"><button class="b p" id="sera">Arriva la sera</button></div>
+  </div><div class="side">${pannelloTempo()}${pannelloProfilo()}</div></div>`;
+  const b=app.querySelector('#sera');b.focus();b.onclick=()=>{S.msg=null;R.sera(S);S.ultimo=null;render();window.scrollTo(0,0);};
+}
+function promessoApp(st){const a=R.A[st.id];if(!st.funziona)return 0;return a.base+st.items.reduce((t,x)=>t+(x.stato!=='si'||x.nasc||x.termini?0:((x.dub&&!st.noto)?1:x.f)+x.premio),0);}
+
+/* ===================== la sera: diritti ed evento di domani ===================== */
+function chipItem(st,x){
+  const n=DATI[x.d].n,kn=noto(st,x);
+  let c='var(--soft)',t='?';
+  if(x.stato==='canc'){c='var(--ok)';t='cancellato';}
+  else if(kn){ if(!R.nonNec(x)&&(!x.v||x.opp)){c='var(--ok)';t=x.opp?'serve, non più in vendita':'serve';} else if(!R.nonNec(x)){c='var(--warn)';t='serve, ma venduto';} else {c='var(--bad)';t=x.opp?'non serve, non venduto':'non serve, venduto';} }
+  else if(!x.dub&&!x.nasc){ if(R.nonNec(x)){c='var(--bad)';t='non serve';} else {c='var(--ok)';t='serve';} }
+  else t='serve? non lo sai';
+  const u=x.uscito?` · <b>${x.uscito}</b>`:'';
+  return `<span class="chip" style="--c:${c}">${dI(x.d)}${x.stato==='canc'?`<s>${n}</s>`:n}: ${t}${u}${x.nasc?' (nascosto)':''}${x.termini?' (nuove condizioni)':''}</span>`;
+}
+function renderSera(){
+  const ev=S.eventi[S.g],ultimo=S.g===CFG.giorni-1;
+  const ids=R.usate(S);
+  const domani=ev?EVENTI[ev.k].d.replace(/\{app\}/g,ev.app?nomeApp(ev.app):'').replace('{dato}',ev.dato?DATI[ev.dato].n.toLowerCase():'').replace('{bonus}',CFG.bonusLab):'';
+  const u=S.ultimo;
+  app.innerHTML=`<div class="play"><div class="panel">${settimana()}
+   <div class="kick">${GIORNI_L[S.g]} sera</div><h2 style="font-size:30px">${ultimo?'Sabato sera: ultima occasione per i diritti':'La sera: i tuoi diritti'}</h2>
+   ${ultimo?`<div class="event">${ico(IE,'scudo')}<div><b>Domani si tirano le somme.</b> Prima di chiudere puoi ancora chiedere l’accesso alle app che non conosci bene, opporti alla vendita o cancellare.</div></div>`:
+     `<div class="event">${ico(IE,ev.k)}<div><b>Domani · ${esc(EVENTI[ev.k].t)}.</b> ${esc(domani)}</div></div>`}
+   ${u?`<div class="fb" style="--c:${u.eff?'var(--ok)':'var(--soft)'}" role="status">${esc(testoDiritto(u))}</div>`:''}
+   <div class="kick">Le tue app</div>
+   <div style="display:grid;gap:10px">${ids.map(id=>{const st=S.app[id];const vis=st.items.filter(x=>x.stato!=='no'&&(noto(st,x)||!x.nasc));
+     return `<div class="appl"><div class="row"><b style="font-family:'Baloo 2';font-size:20px;color:${COL[id]}">${esc(nomeApp(id))}</b><span class="muted">${st.scelta==='alt'?'alternativa':st.noto?'informativa letta':'informativa non letta'}</span></div>
+      <div class="chips">${vis.map(x=>chipItem(st,x)).join('')||'<span class="muted">Nessun dato.</span>'}</div>
+      ${st.scelta==='app'?`<div class="rights" role="group" aria-label="Diritti verso ${esc(nomeApp(id))}">${Object.keys(DIRITTI).map(k=>`<button class="b" data-app="${id}" data-k="${k}" ${R.puoDiritto(S,id,k)?'':'disabled'} aria-label="${DIRITTI[k].n} verso ${esc(nomeApp(id))}, ${CFG.costi[k]} minuti${st.diritti.includes(k)?', già fatto':''}">${DIRITTI[k].n} · ${CFG.costi[k]} min${st.diritti.includes(k)?' ✓':''}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>
+   <div class="row"><button class="b p" id="next">${ultimo?'Vai al riepilogo della settimana':'Buongiorno, '+GIORNI_L[S.g+1]}</button></div></div>
+   <div class="side">${pannelloTempo()}${pannelloProfilo()}${regoleBreve()}</div></div>`;
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const r=R.diritto(S,b.dataset.app,b.dataset.k);if(r){S.ultimo=r;render();const f=app.querySelector('.fb');if(f)f.scrollIntoView({block:'nearest'});app.querySelector('#next').focus({preventScroll:true});}});
+  app.querySelector('#next').onclick=()=>{S.ultimo=null;if(ultimo){R.fine(S);}else R.mattina(S);render();window.scrollTo(0,0);};
+}
+function testoDiritto(r){
+  const n=nomeApp(r.app),st=S.app[r.app];
+  if(r.k==='accesso'){const h=st.items.filter(x=>x.stato==='si'&&(R.nonNec(x)||x.v));return r.eff?`Accesso a ${n}: ecco che cosa ha di te. ${h.map(x=>DATI[x.d].n+(x.nasc?' (raccolta di nascosto)':'')+(R.nonNec(x)?' non serve':' serve')+(x.v&&!x.opp?' ed è in vendita':'')).join('; ')}. Ora puoi decidere se opporti o cancellare.`:`Accesso a ${n}: niente di nuovo, ${n} ha solo i dati che servono e non li vende. Diritto non a segno.`;}
+  if(r.k==='opposizione')return r.eff?`Opposizione: ${n} smette di vendere ${r.eff} ${r.eff===1?'dato':'dati'}. Le funzioni restano.`:`Opposizione: ${n} non vendeva niente di tuo in questo momento. Diritto non a segno.`;
+  return r.eff?`Cancellazione: ${n} cancella ${r.eff} ${r.eff===1?'dato che non serviva':'dati che non servivano'}. Le funzioni restano.`:`Cancellazione: ${n} non aveva dati che non servono. Diritto non a segno.`;
+}
+
+/* ===================== fine ===================== */
+function decisive(){
+  const out=[];
+  if(S.eta==='falsa'){const g=S.ordine.indexOf('chat');out.push({w:9,col:'var(--bad)',h:`${GIORNI_L[g]} · l’età falsa a Ciancia`,t:'Hai scritto di avere 14 anni per fare prima. La regola dei 14 anni esiste per proteggerti: con un adulto accanto si leggono le richieste insieme. Il dato falso ti è costato la terza stella.'});}
+  Object.values(S.app).forEach(st=>{const a=R.A[st.id],g=S.ordine.indexOf(st.id);
+    const p=st.items.filter(x=>R.nonNec(x)&&(x.stato==='si'||x.uscito));
+    if(p.length){const w=p.reduce((s,x)=>s+2+(x.uscito?2:0)+(x.d==='sens'?2:0),0);
+      out.push({w,col:'var(--bad)',h:`${GIORNI_L[g]} · ${nomeApp(st.id)}`,t:`Dati che non servivano e sono finiti all’app: ${p.map(x=>DATI[x.d].n.toLowerCase()+(x.nasc?' (nascosto)':'')+(x.uscito?` (${x.uscito})`:'')).join(', ')}. ${p.some(x=>x.nasc||x.dub)&&!st.noto?`L’informativa (${CFG.costi.informativa} min) o l’accesso li avrebbero mostrati.`:p.some(x=>x.uscito)?'Usciti prima che li cancellassi: proteggere prima costa meno che rimediare dopo.':'Una cancellazione la sera li avrebbe tolti.'}`});}
+    if(st.scelta==='app'&&!st.funziona)out.push({w:6,col:'var(--warn)',h:`${GIORNI_L[g]} · ${a.nome} non funziona`,t:`Hai rifiutato un permesso indispensabile: 0 punti servizio. Proteggere i dati non vuol dire dire di no a tutto, ma dare solo ciò che serve.`});
+    const lost=st.items.filter(x=>x.stato==='no'&&x.f>0&&!x.dub);
+    if(lost.length)out.push({w:2*lost.length,col:'var(--warn)',h:`${GIORNI_L[g]} · ${a.nome}`,t:`Hai rifiutato ${lost.map(x=>DATI[x.d].n.toLowerCase()).join(', ')}, che serviva davvero: −${lost.reduce((s,x)=>s+x.f,0)} servizio.${lost.some(x=>x.v)?' Era anche venduto: concedere e poi opporsi alla vendita teneva la funzione.':''}`});
+  });
+  S.diritti.filter(r=>r.eff).forEach(r=>{const salv=r.k==='cancellazione'||r.k==='opposizione';out.push({w:salv?3+r.eff:2,col:'var(--ok)',h:`${GIORNI_L[r.g]} sera · ${DIRITTI[r.k].n} verso ${nomeApp(r.app)}`,t:testoDiritto(r)})});
+  out.sort((a,b)=>b.w-a.w);
+  const neg=out.filter(o=>o.col!=='var(--ok)'),pos=out.filter(o=>o.col==='var(--ok)');
+  return [...neg,...pos].slice(0,2);
+}
+function grafico(){
+  const W=520,H=210,l=34,r=14,t=14,b=30,n=CFG.giorni;
+  const st=S.storia;const maxS=Math.max(CFG.stelle.servizio+4,...st.map(x=>x?x.serv:0));
+  const X=i=>l+(i+.5)*(W-l-r)/n,Y=v=>t+(maxS-v)*(H-t-b)/maxS,bw=(W-l-r)/n*.5;
+  const bars=st.map((x,i)=>x?`<rect x="${X(i)-bw/2}" y="${Y(x.serv)}" width="${bw}" height="${Y(0)-Y(x.serv)}" fill="var(--acc)" opacity=".8"/>`:'').join('');
+  const maxP=Math.max(6,...st.map(x=>x?x.persi:0)),Y2=v=>t+(maxP-v)*(H-t-b)/maxP;
+  const line=st.map((x,i)=>x?`${X(i)},${Y2(x.persi)}`:'').filter(Boolean).join(' ');
+  const goal=`<line x1="${l}" x2="${W-r}" y1="${Y(CFG.stelle.servizio)}" y2="${Y(CFG.stelle.servizio)}" stroke="var(--sun)" stroke-width="2" stroke-dasharray="5 4"/><text x="${l-4}" y="${Y(CFG.stelle.servizio)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${CFG.stelle.servizio}</text>`;
+  const ax=GIORNI.map((d,i)=>`<text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--soft)">${d}</text>`).join('');
+  const desc=st.map((x,i)=>x?`${GIORNI_L[i]}: servizio ${x.serv}, dati non necessari persi ${x.persi}`:'').filter(Boolean).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Giorno per giorno: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${goal}${bars}<polyline fill="none" stroke="var(--dato)" stroke-width="3" points="${line}"/>${st.map((x,i)=>x?`<circle cx="${X(i)}" cy="${Y2(x.persi)}" r="5" fill="var(--dato)"/><text x="${X(i)+8}" y="${Y2(x.persi)-6}" font-size="12" font-weight="800" fill="var(--dato)">${x.persi}</text>`:'').join('')}${ax}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:800"><span style="color:var(--acc)">■ punti servizio</span><span style="color:var(--dato)">● dati non necessari persi</span><span>- - - obiettivo servizio</span></div>`;
+}
+function renderFine(){
+  const e=R.esito(S);
+  const ob=[[e.ob[0][0],`Servizio: ${e.servizio} punti (obiettivo ${CFG.stelle.servizio}).${e.servizio<promessoTot()?` Le app ne avevano promessi ${promessoTot()}: qualche funzione era solo un pretesto.`:''}`],
+   [e.ob[1][0],`Dati non necessari finiti alle app o usciti: ${e.persi.length} (al massimo ${CFG.stelle.nonNecMax}). Protetti: ${e.protetti.length}.`],
+   [e.ob[2][0],`Diritti a segno: ${e.diritti.length} (ne servivano ${CFG.stelle.dirittiMin})${S.eta==='falsa'?'; ma hai dichiarato un’età falsa':''}.`]];
+  const st=e.stelle;
+  app.innerHTML=`<div class="panel"><div class="kick">Domenica · il conto della settimana</div><h2 style="font-size:34px">Il mercato dei tuoi dati</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Servizio e dati persi, giorno per giorno</div>${grafico()}
+     ${pannelloProfilo(true)}
+     <div class="muted">Valore del tuo profilo per gli inserzionisti: ${e.valore} punti. Punti servizio, minuti e valori sono un modello per confrontare le scelte, non misure reali.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le due scelte che hanno deciso la partita</div>
+     ${decisive().map(d=>`<div class="decis" style="--c:${d.col}"><b>${esc(d.h)}</b><div>${esc(d.t)}</div></div>`).join('')||'<div class="muted">Nessuna scelta pesante: hai dato solo ciò che serviva.</div>'}
+     <div><b>Per riflettere.</b> Pensa a un’app che usi davvero: quali permessi le hai dato? Quale servirebbe davvero a quello che ci fai, e quale le toglieresti stasera dalle impostazioni?</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra settimana</button><a class="b" href="#parole">Le parole della privacy</a></div></div></div>
+   <details class="panel" style="margin-top:16px"><summary style="cursor:pointer;font-weight:800;font-family:'Baloo 2';font-size:20px">La verità sulle tue app (tutte le informative)</summary>${tabellaVerita()}</details></div>`;
+  app.querySelector('#again').onclick=()=>avvia();
+}
+function promessoTot(){return Object.values(S.app).reduce((s,st)=>s+(st.scelta==='alt'?st.servizio:st.funziona?R.A[st.id].base+st.items.reduce((t,x)=>t+(x.stato!=='no'&&!x.nasc&&!x.termini?(x.dub?1:x.f)+x.premio:0),0):0),0);}
+function tabellaVerita(){
+  return `<table class="verita"><thead><tr><th>App</th><th>Dato</th><th>Che cosa diceva l’app</th><th>La verità</th><th>Tu</th></tr></thead><tbody>${S.ordine.map(id=>{const st=S.app[id],a=R.A[id];if(!st)return '';
+    if(st.scelta==='alt')return `<tr><td><b>${esc(a.alt.nome)}</b></td><td colspan="4">Alternativa: ${esc(a.alt.cosa)}</td></tr>`;
+    const rq=R.richieste(S,a);
+    return st.items.map((x,j)=>`<tr>${j===0?`<td rowspan="${st.items.length}"><b>${esc(a.nome)}</b></td>`:''}<td>${DATI[x.d].n}</td><td>${x.nasc?'<i>niente: era nascosto</i>':x.termini?'<i>nuove condizioni</i>':'«'+esc(rq[x.req].m)+'»'}</td><td>${esc(x.nasc?a.nasc.u:x.termini?'Raccolto per la pubblicità.':rq[x.req].u)}</td><td>${x.stato==='si'?'concesso':x.stato==='canc'?'cancellato':x.nasc?'spento':'rifiutato'}${x.opp?', opposizione':''}${x.uscito?`, <b>${x.uscito}</b>`:''}</td></tr>`).join('');}).join('')}</tbody></table>`;
+}
+
+/* ===================== in classe, stampa e glossario ===================== */
+function buildRegole(){
+  document.getElementById('regoleClasse').innerHTML=`
+  <div class="print-only"><h2>Il mercato dei dati · regole per la classe</h2><p>MC-DIG-2-02 · Dati, privacy e identità digitale · utenti contro aziende</p></div>
+  <h2 class="noprint">In classe: utenti contro aziende</h2>
+  <p>Ogni tavolo ha due squadre. Le <b>Aziende</b> (2 studenti) gestiscono le sei app e conoscono le informative segrete: vogliono raccogliere più dati possibile. Gli <b>Utenti</b> (2-3 studenti) sono Nico: vogliono i servizi ma dare solo i dati che servono. Il docente legge gli eventi e fa da arbitro con la tabella. Durata: circa 40 minuti più 10 di discussione.</p>
+  <h3>Materiale per tavolo</h3>
+  <ul><li>Aziende: le 6 carte app con le 6 alternative, le 6 informative segrete, un dado.</li>
+  <li>Utenti: 24 carte permesso (4 per tipo di dato), la plancia dell’utente con ${CFG.tempo} minuti da segnare, le 3 carte diritto.</li>
+  <li>Docente: le carte evento e la tabella di arbitraggio. Tutto si stampa dalla pagina «Carte da stampare».</li></ul>
+  <h3>Preparazione</h3>
+  <p>Per ogni app le Aziende lanciano il dado due volte, in segreto, e lo segnano sull’informativa: primo lancio pari = la richiesta dubbia serve davvero, dispari = è un pretesto; secondo lancio pari = c’è la raccolta nascosta. Il docente decide l’ordine delle app; la chat arriva tra il secondo e il quinto giro.</p>
+  <h3>Un giro (5-6 minuti)</h3>
+  <ol><li><b>L’offerta.</b> Le Aziende mostrano la carta app e leggono ad alta voce i motivi delle richieste. Possono offrire il regalo scritto sulla carta, niente di più.</li>
+  <li><b>La trattativa.</b> Gli Utenti possono pagare ${CFG.costi.informativa} minuti per leggere l’informativa: le Aziende leggono la riga vera di ogni richiesta e dicono se c’è una raccolta nascosta. Le Aziende non possono mentire su ciò che è scritto, ma non dicono niente che non sia chiesto.</li>
+  <li><b>L’accordo.</b> Gli Utenti mettono una carta permesso su ogni richiesta concessa, oppure scelgono l’alternativa. Se c’è una raccolta nascosta non spenta, le Aziende aggiungono una carta coperta.</li>
+  <li><b>La sera.</b> Il docente legge l’evento di domani. Gli Utenti possono usare i diritti pagando minuti: le Aziende devono rispondere secondo la tabella.</li>
+  <li><b>La mattina.</b> L’evento accade: violazione (tutte le carte su quell’app sono rubate), asta (le carte in vendita sono comprate), nuove condizioni, laboratorio (+${CFG.bonusLab} minuti).</li></ol>
+  <p><b>La regola dei 14 anni.</b> Alla chat gli Utenti dicono l’età di Nico: 13 anni con i genitori (${CFG.costi.genitori} minuti), oppure dichiarano 14 anni (perdono la terza stella), oppure prendono l’alternativa.</p>
+  <h3>Il conto finale</h3>
+  <p>Utenti: una stella per obiettivo come nel gioco da soli (servizio ≥ ${CFG.stelle.servizio}; dati non necessari persi ≤ ${CFG.stelle.nonNecMax}; almeno ${CFG.stelle.dirittiMin} diritti a segno e nessuna età falsa). Aziende: sommano il peso dei dati non necessari e in vendita che hanno ottenuto (posizione 3, sensibili 4, gli altri 2; +3 per ogni coppia della tabella «messi insieme»). Si confrontano i tavoli.</p>
+  <p><b>Per discutere.</b> Quale motivo vi ha convinto a dare un dato che non serviva? Quando conveniva leggere l’informativa e quando bastava ragionare? Perché le aziende offrono regali? Che cosa cambia se i dati sono rubati prima che li cancelliate?</p>
+  <p class="muted">Il modello è semplificato. App, aziende e inserzionisti sono inventati; i diritti seguono il GDPR come lo spiega la scheda della MC. Punti servizio e minuti non sono misure reali.</p>`;
+}
+function cartaApp(a,alt){
+  const x=alt?a.alt:a;
+  return `<div class="pc" style="--c:${COL[a.id]}"><div class="tag">${alt?'Alternativa a '+esc(a.nome):esc(a.tipo)+' · gratis'}</div><h3 style="color:${COL[a.id]}">${ico(IA,a.ic)}${esc(alt?x.nome:a.nome)}</h3><div>${esc(x.cosa)}</div><div><b>${x.base} punti servizio</b>${alt?'':' + funzioni extra'}</div>
+   ${(alt?x.req:a.req).map(r=>`<div class="po">${dI(r.d)}<span><b>${DATI[r.d].n}</b>${r.ind?' (indispensabile)':''}: «${esc(r.m)}»${r.premio?` <b>Regalo: ${esc(r.pt)}.</b>`:''}${!r.ind&&!r.dub&&r.f>0?' (+1)':''}${r.dub?' (+1 se serve davvero)':''}</span></div>`).join('')||'<div class="po"><span></span><span>Non chiede dati.</span></div>'}</div>`;
+}
+function informativa(a){
+  return `<div class="pc" style="--c:#1d1636"><div class="tag">Informativa segreta · solo per le Aziende</div><h3>${ico(IA,a.ic)}${esc(a.nome)}</h3>
+   ${a.req.map(r=>r.dub?`<div class="po">${dI(r.d)}<span><b>${DATI[r.d].n} (dubbia, dado ☐ pari ☐ dispari).</b> Pari: ${esc(r.dub.vera.u)} Dispari: ${esc(r.dub.falsa.u)}</span></div>`:`<div class="po">${dI(r.d)}<span><b>${DATI[r.d].n}.</b> ${esc(r.u)}${r.premio?' (Il regalo vale 1 punto servizio.)':''}</span></div>`).join('')}
+   <div class="po">${dI(a.nasc.d)}<span><b>Raccolta nascosta (dado ☐ pari = c’è):</b> ${DATI[a.nasc.d].n.toLowerCase()}. ${esc(a.nasc.u)}</span></div></div>`;
+}
+function buildPrint(){
+  const ev=Object.entries(EVENTI).map(([k,e])=>`<div class="pc" style="--c:#b25c00"><div class="tag">Evento · si legge la sera</div><h3>${ico(IE,k)}${esc(e.t)}</h3><div>${esc(e.d.replace(/\{app\}/g,'[l’app scelta dal docente]').replace('{dato}','[un dato]').replace('{bonus}',CFG.bonusLab))}</div></div>`).join('');
+  const dir=Object.entries(DIRITTI).map(([k,d])=>`<div class="pc" style="--c:#17805a"><div class="tag">Diritto · GDPR ${d.art} · ${CFG.costi[k]} minut${CFG.costi[k]===1?"o":"i"}</div><h3>${ico(IE,'scudo')}${d.n}</h3><div>${esc(d.d)}</div></div>`).join('');
+  const perm=Object.keys(DATI).map(d=>Array.from({length:4},()=>`<div class="perm">${dI(d)}<b>${DATI[d].n}</b><span style="font-size:11px">Permesso concesso</span></div>`).join('')).join('');
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Il mercato dei dati · carte app</h2>
+  <p class="muted">Le carte che le Aziende mostrano agli Utenti. Una riga per richiesta: il motivo è quello scritto dall’app.</p>
+  <div class="pcards">${APPS.map(a=>cartaApp(a)).join('')}</div>
+  <h2 style="margin-top:18px">Alternative</h2><div class="pcards">${APPS.map(a=>cartaApp(a,1)).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Informative segrete (Aziende)</h2>
+  <p class="muted">Si leggono agli Utenti solo se pagano ${CFG.costi.informativa} minuti, o dopo una richiesta di accesso.</p>
+  <div class="pcards">${APPS.map(informativa).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Carte permesso (Utenti)</h2><div class="pcards q">${perm}</div>
+  <h2 class="pbreak" style="margin-top:18px">Eventi (docente)</h2><div class="pcards">${ev}</div>
+  <h2 style="margin-top:18px">Diritti (Utenti)</h2><div class="pcards">${dir}</div>
+  <h2 class="pbreak" style="margin-top:18px">Plancia dell’utente</h2>
+  ${[0,1].map(()=>`<div class="pc" style="margin-bottom:12px"><h3>Nico, 13 anni · squadra ____________________</h3>
+   <div><b>Minuti per la privacy</b> (barrane uno per ogni minuto speso; +${CFG.bonusLab} con il laboratorio)</div><div class="track">${Array.from({length:CFG.tempo},(_,i)=>`<div>${i+1}</div>`).join('')}</div>
+   <table class="ptab"><tr><th>Giorno</th><th>App o alternativa</th><th>Punti servizio</th><th>Dati non necessari dati</th><th>Diritti a segno</th></tr>${GIORNI_L.map(g=>`<tr><td>${g}</td><td></td><td></td><td></td><td></td></tr>`).join('')}<tr><th>Totale</th><td></td><td>obiettivo ≥ ${CFG.stelle.servizio}</td><td>obiettivo ≤ ${CFG.stelle.nonNecMax}</td><td>obiettivo ≥ ${CFG.stelle.dirittiMin}</td></tr></table></div>`).join('')}
+  <h2 class="pbreak" style="margin-top:18px">Tabella di arbitraggio (docente)</h2>
+  <table class="ptab">
+   <tr><th>Situazione</th><th>Che cosa succede</th></tr>
+   <tr><td>Permesso concesso che serve (riga «Serve davvero»)</td><td>+1 punto servizio (gli indispensabili fanno funzionare l’app: i punti base).</td></tr>
+   <tr><td>Permesso indispensabile rifiutato</td><td>L’app non funziona: 0 punti servizio per quell’app.</td></tr>
+   <tr><td>Permesso che non serve, concesso</td><td>Va alle Aziende ed è in vendita. Se c’era un regalo: +1 punto servizio.</td></tr>
+   <tr><td>Serve, ma è anche venduto</td><td>+1 punto servizio; la carta è in vendita finché gli Utenti non si oppongono.</td></tr>
+   <tr><td>Accesso (${CFG.costi.accesso} min)</td><td>Le Aziende leggono l’informativa di quell’app e mostrano tutte le carte, anche quella coperta. A segno se c’era almeno un dato che non serve o venduto non ancora noto.</td></tr>
+   <tr><td>Opposizione (${CFG.costi.opposizione} min)</td><td>Le carte di quell’app non sono più in vendita (restano per le funzioni). A segno se ne toglie almeno una.</td></tr>
+   <tr><td>Cancellazione (${CFG.costi.cancellazione} min)</td><td>Le Aziende restituiscono le carte che non servono, anche quella nascosta. A segno se ne restituiscono almeno una.</td></tr>
+   <tr><td>Violazione di dati</td><td>Tutte le carte su quell’app sono rubate: girale, contano come uscite anche se poi cancellate.</td></tr>
+   <tr><td>Asta della pubblicità</td><td>Tutte le carte in vendita su tutte le app sono comprate: girale.</td></tr>
+   <tr><td>Nuove condizioni</td><td>Le Aziende aggiungono una carta «non serve, in vendita» sull’app indicata.</td></tr>
+   <tr><td>Età falsa alla chat</td><td>Niente terza stella per gli Utenti.</td></tr>
+   <tr><td>Punti delle Aziende</td><td>Per ogni carta non necessaria o in vendita ottenuta (anche uscita): posizione 3, dati sensibili 4, gli altri 2. +3 per ogni coppia: ${COMBO.map(c=>c.d.map(d=>DATI[d].n.toLowerCase()).join(' + ')).join('; ')}.</td></tr>
+  </table>`;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildRegole();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__MERCATO={S:()=>S,R,CFG,render,start:(seed)=>avvia(seed)};
+}
+</script>
+</body>
+</html>

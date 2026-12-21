@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Ora di punta (MC-COM-3-03) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ora di punta</title>
+<meta name="claude:search" content="Gioco didattico sui sistemi di trasporto e la mobilità sostenibile per la classe terza della scuola media (MC-COM-3-03). Governi la mobilità di una città inventata per dieci mattine: corsie preferenziali, piste ciclabili, tram, ZTL, scuolabus, strade nuove. Le persone scelgono il mezzo in base a tempo e costo, le abitudini cambiano piano e una strada in più dopo qualche settimana si riempie di nuovo. Stelle per CO2, tempo medio e quota di mobilità sostenibile. Versione da soli e materiali da stampare per il consiglio comunale in classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f1ec,#12151b);--ink:light-dark(#1f2430,#e9e7e1);--soft:light-dark(#5a6070,#a9adb8);
+--band:light-dark(#2a3445,#1a202b);--bandink:#fff;--card:light-dark(#ffffff,#1b2029);--line:light-dark(#dcd8cf,#343a47);
+--acc:light-dark(#c2410c,#ff9b5e);--sun:#f2b01e;--ok:light-dark(#2e7d32,#86d48f);--bad:light-dark(#c0392b,#ff8a7a);
+--road:light-dark(#9aa0aa,#59606c);--grass:light-dark(#dfe9cf,#1f2a1d);--water:light-dark(#4a90c9,#5ea9e0);--sky:light-dark(#fde7cf,#231d1a);
+--bus:light-dark(#2f6fb8,#7db3ef);--tram:light-dark(#1a9a8c,#5fd3c4);--bike:light-dark(#3d8f2f,#8fd36a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 90% -40%,rgba(242,176,30,.45),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.9;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:800;font-size:14px;align-items:end}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.6);border-radius:10px;min-height:36px;padding:4px 10px;cursor:pointer}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 14px;border-radius:12px 12px 0 0;opacity:.88}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#2a1205)}
+button.b[disabled]{opacity:.5;cursor:not-allowed}
+.intro{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media(max-width:1020px){.play{grid-template-columns:minmax(0,1fr)}}
+.sett{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.sett div{border-radius:9px;padding:3px 1px;text-align:center;font-weight:800;font-size:12px;background:var(--line);color:var(--soft);display:grid;justify-items:center;line-height:1.1}
+.sett div svg{width:22px;height:22px}
+.sett div.done{background:color-mix(in srgb,var(--acc) 18%,var(--card));color:var(--ink)}
+.sett div.cur{background:var(--acc);color:light-dark(#fff,#2a1205)}
+.sett div.vista{outline:2px dashed var(--sun);outline-offset:-2px;color:var(--ink)}
+.event{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--sun);border-radius:16px;padding:10px 12px;background:color-mix(in srgb,var(--sun) 9%,var(--card))}
+.event svg{width:48px;height:48px}
+.event.piccolo{grid-template-columns:34px minmax(0,1fr);padding:6px 10px;font-size:14.5px}.event.piccolo svg{width:34px;height:34px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.mappa svg{width:100%;height:auto;display:block;border-radius:16px}
+.mappa g.qz{cursor:pointer}
+.mappa g.qz:focus-visible{outline:none}.mappa g.qz:focus-visible .qbg{stroke:var(--sun);stroke-width:5}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700;color:var(--soft)}
+.legenda i{display:inline-block;width:18px;height:6px;border-radius:3px;vertical-align:2px;margin-right:4px}
+.qtabs{display:flex;flex-wrap:wrap;gap:6px}
+.qtabs button{font:inherit;font-weight:800;font-size:14px;min-height:40px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.qtabs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 15%,var(--card))}
+.ints{display:grid;gap:6px}
+.it{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:start;border:2px solid var(--line);border-radius:14px;padding:8px 10px;background:var(--card);cursor:pointer}
+.it input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc);cursor:pointer}
+.it b.nm{font-size:15.5px}
+.it .cs{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px;white-space:nowrap;text-align:right;line-height:1.1}
+.it .ds{grid-column:2/-1;font-size:13.5px;color:var(--soft);line-height:1.35}
+.it.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--card))}
+.it.fatto{border-style:dashed;cursor:default}
+.it.fatto .st{color:var(--ok);font-weight:800}
+.it.lav .st{color:var(--acc);font-weight:800}
+.it.no{opacity:.6;cursor:not-allowed}
+.side{display:grid;gap:14px}
+.big{font-size:28px;font-weight:800;font-family:"Baloo 2",sans-serif;line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.kpi{border:2px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;gap:2px;background:var(--card)}
+.kpi .v{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:26px;line-height:1}
+.kpi .d{font-size:13px;font-weight:800}
+.kpi .d.ok{color:var(--ok)}.kpi .d.no{color:var(--bad)}
+.kpi .l{font-size:12.5px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.03em}
+.barra{display:flex;height:28px;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.barra span{display:block;height:100%}
+.barleg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;font-weight:700}
+.barleg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+ul.perche{margin:0;padding-left:20px;display:grid;gap:5px}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--card));display:grid;gap:6px}
+.qrow{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:14px}
+.qrow .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.qrow .bar i{display:block;height:100%}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:880px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.prose table{border-collapse:collapse;width:100%;font-size:14.5px}.prose td,.prose th{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+details.memo summary{cursor:pointer;font-weight:800}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pc{border:2px solid var(--c,#c2410c);border-radius:14px;padding:10px;display:grid;gap:6px;align-content:start;break-inside:avoid;background:#fff;color:#1f2430;font-size:12.5px;line-height:1.35}
+.pc h3{font-size:17px;display:flex;gap:8px;align-items:center}.pc h3 svg{width:32px;height:32px;flex:none}
+.pc .cst{display:flex;justify-content:space-between;font-weight:800;border-top:1px dashed #bbb;padding-top:4px}
+.plancia{border:2px solid #1f2430;border-radius:14px;padding:10px;background:#fff;color:#1f2430;display:grid;gap:8px;break-inside:avoid;font-size:13px}
+.plancia svg{width:100%;height:auto}
+.reg{border-collapse:collapse;width:100%;font-size:12px;background:#fff;color:#1f2430}.reg td,.reg th{border:1px solid #1f2430;padding:4px;height:28px;text-align:center}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@media print{
+ @page{size:A4;margin:12mm}
+ :root{color-scheme:light}
+ body{background:#fff;color:#1f2430;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca,#regole{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#dcd8cf;background:#fff;color:#1f2430}
+ .prose{max-width:none}
+ .gloss .panel{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Ora di <span>punta</span></h1>
+    <div class="sub">MC-COM-3-03 · Sistemi di trasporto e mobilità sostenibile · dieci mattine per cambiare come si muove una città</div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#regole" id="t-regole">Come funziona</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole della mobilità</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="regole" hidden><div class="prose" id="regoletxt"></div></section>
+
+<section id="classe" hidden><div class="prose" id="classetxt"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Plancia della città, schede dei quartieri, carte intervento, carte evento, registro delle mattine e tabella degli effetti per il docente. Si stampa da qui con Ctrl+P (A4), oppure si usa il PDF.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole della mobilità</h2></div>
+  <h2 class="print-only pbreak">Le parole della mobilità</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Ora di punta · dati e regole del gioco (MC-COM-3-03 Sistemi di trasporto e mobilità sostenibile).
+   Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
+   Le stesse funzioni (nuovaPartita, risolviSettimana, stelle, peso) le usa bilanciamento.js.
+   È un modello semplificato e dichiarato: le persone sono contate a gruppi di 100, i tempi e i costi sono
+   arrotondati, le emissioni usano valori medi indicativi (g di CO2 per km). Serve a confrontare le scelte,
+   non a prevedere il traffico di una città vera. */
+const CFG = {
+  settimane: 10,               // mattine da giocare (una per settimana)
+  fondiInizio: 5,              // fondi del Comune per la mobilità all'inizio
+  fondiSettimana: 2,           // fondi in arrivo ogni settimana
+  fondiTagliati: 0,            // fondi in arrivo se la settimana prima la soddisfazione era sotto la soglia
+  sogliaProteste: 45,          // soddisfazione sotto la quale il consiglio comunale taglia i fondi
+  inerzia: 0.5,                // ogni settimana metà delle persone rivede il mezzo (abitudini: il cambio è lento)
+  theta: 0.15,                 // quanto contano i minuti di differenza nella scelta del mezzo (più alto = scelte più nette)
+  euroInMinuti: 5,             // 1 euro pesa come 5 minuti nella scelta
+  occupazioneAuto: 1.3,        // persone per auto in media
+  gruppo: 100,                 // ogni unità di domanda = 100 persone
+  indotto: 0.5,               // nuovi viaggi in auto (gruppi da 100) per ogni minuto risparmiato in auto da un quartiere
+  indottoVel: 0.35,             // quanto in fretta arrivano i nuovi viaggi (frazione per settimana)
+  verifica: 3,                 // dopo l'ultima settimana la città va avanti da sola per 3 mattine normali: le stelle guardano quelle
+  stellaCO2: 1450,             // stella «aria pulita»: CO2 media delle mattine di verifica al massimo 1450 kg (all'inizio circa 1950)
+  stellaTempo: 15.6,           // stella «città veloce»: tempo medio di viaggio al massimo 15,5 minuti (all'inizio circa 21)
+  stellaQuota: 56              // stella «mobilità sostenibile»: almeno il 56 % dei viaggi a piedi, in bici o coi mezzi pubblici (all'inizio circa 35)
+};
+/* quartieri: cap = capacità della strada che porta fuori dal quartiere (gruppi di 100 auto nell'ora di punta),
+   bus = linea esistente (frequenza in minuti tra due corse, lunghezza in km), x,y = posizione sulla mappa */
+const QUART = {
+  borgo:    {n: 'Borgo vecchio', cap: 4, bus: null,                 x: 205, y: 120, d: 'Case antiche vicino al centro: strade strette, tutto è a due passi.'},
+  stazione: {n: 'Stazione',      cap: 6, bus: {freq: 20, km: 3},    x: 400, y: 95,  d: 'Il quartiere intorno alla ferrovia: condomini e uffici.'},
+  fiume:    {n: 'Lungofiume',    cap: 7.5, bus: {freq: 20, km: 4},    x: 330, y: 300, d: 'Case popolari lungo il fiume, vicino alla zona industriale.'},
+  collina:  {n: 'Collina',       cap: 6.5, bus: {freq: 20, km: 6},    x: 70,  y: 255, d: 'Villette sparse in collina: lontano da tutto, quasi tutti in auto.'}
+};
+const KQ = Object.keys(QUART);
+/* destinazioni: park = minuti per parcheggiare e arrivare a piedi, sosta = euro di parcheggio, centro = passa dalle vie del centro */
+const DEST = {
+  scuola:   {n: 'Scuola',           park: 2, sosta: 0, centro: true,  d: 'La scuola media: chi va in auto è accompagnato da un genitore.'},
+  centro:   {n: 'Centro',           park: 6, sosta: 1, centro: true,  d: 'Uffici, negozi e municipio.'},
+  fabbrica: {n: 'Zona industriale', park: 1, sosta: 0, centro: false, d: 'Fabbriche e magazzini fuori città.'}
+};
+const KD = Object.keys(DEST);
+/* flussi: p = persone (gruppi di 100) che ogni mattina vanno dal quartiere alla destinazione; km = distanza */
+const FLUSSI = [
+  {q: 'borgo', d: 'scuola', p: 4, km: 1.0}, {q: 'borgo', d: 'centro', p: 6, km: 0.8}, {q: 'borgo', d: 'fabbrica', p: 2, km: 4.5},
+  {q: 'stazione', d: 'scuola', p: 4, km: 2.0}, {q: 'stazione', d: 'centro', p: 6, km: 1.8}, {q: 'stazione', d: 'fabbrica', p: 3, km: 3.5},
+  {q: 'fiume', d: 'scuola', p: 3, km: 2.5}, {q: 'fiume', d: 'centro', p: 4, km: 3.0}, {q: 'fiume', d: 'fabbrica', p: 6, km: 2.0},
+  {q: 'collina', d: 'scuola', p: 3, km: 4.5}, {q: 'collina', d: 'centro', p: 5, km: 5.0}, {q: 'collina', d: 'fabbrica', p: 3, km: 6.0}
+];
+const CAP_CENTRO = 13;        // capacità delle vie del centro (gruppi di 100 auto)
+/* mezzi. kost = disagio in minuti (attesa al freddo, scomodità, abitudine); sost = quanto conta come mobilità sostenibile.
+   CO2: auto 150 g/km per auto (media indicativa di un'auto a benzina o gasolio in città), +30 % per ogni volta che il
+   traffico raddoppia i tempi (code e ripartenze); autobus a gasolio 1100 g per km percorso da ogni bus, pieno o vuoto;
+   tram elettrico 800 g per km (energia elettrica prodotta in parte da fonti fossili); car sharing elettrico 40 g/km. */
+const MEZZI = {
+  auto:  {n: 'Auto',              col: '#d2452f', sost: 0,   kost: 0, d: 'Comoda e porta a porta, ma si ferma nel traffico, paga benzina e parcheggio.'},
+  cs:    {n: 'Car sharing',       col: '#e08a2c', sost: 0,   kost: 4, d: 'Auto elettriche in comune da prenotare: si paga a viaggio, entra in centro e parcheggia gratis.'},
+  pr:    {n: 'Auto + bus',        col: '#b06ab3', sost: 0.5, kost: 6, d: 'In auto fino al parcheggio scambiatore, poi in bus o in tram.'},
+  bus:   {n: 'Autobus',           col: '#2f6fb8', sost: 1,   kost: 0, d: 'Costa poco, ma bisogna aspettarlo e, senza corsia preferenziale, resta nel traffico.'},
+  tram:  {n: 'Tram',              col: '#1a9a8c', sost: 1,   kost: 2, d: 'Elettrico, su binari propri: non si ferma nel traffico e porta tante persone.'},
+  sb:    {n: 'Scuolabus e pedibus', col: '#8a6bc4', sost: 1, kost: 2, d: 'Solo per la scuola: lo scuolabus passa vicino a casa.'},
+  bici:  {n: 'Bici',              col: '#3d8f2f', sost: 1,   kost: 5, d: 'Veloce sulle distanze brevi, gratis. Senza pista ciclabile fa paura in mezzo alle auto.'},
+  piedi: {n: 'A piedi',           col: '#7a6a4a', sost: 1,   kost: 0, d: 'Gratis e sicuro, ma lento: oltre un chilometro e mezzo diventa lungo.'}
+};
+const KM = Object.keys(MEZZI);
+const VEL = {auto: 2.0, bus: 3.0, tram: 3.0, bici: 4.0, biciPista: 3.5, piedi: 13}; // minuti per km
+const COSTI = {autoKm: 0.25, biglietto: 1.5, csViaggio: 4};                          // euro
+const CO2 = {autoKm: 150, busKm: 1100, tramKm: 800, csKm: 40};                       // grammi
+const TRAM = {km: 9, freq: 6, cap: 20, q: ['collina', 'stazione']};                  // linea Collina-Centro-Stazione
+const CAP_BUS_CORSA = 0.75;     // gruppi di 100 persone per corsa nell'ora di punta (75 persone)
+const ORE_PUNTA = 2;            // le corse si contano su due ore, nei due sensi
+/* interventi. costo = fondi (costruzione e servizio per tutta la partita), ritardo = settimane di lavori
+   (attivo dalla mattina numero acquisto + ritardo), q = quartiere (null = tutta la città), lavori = la strada
+   del quartiere perde capacità durante i lavori */
+const INTERVENTI = [
+  {id: 'corsia-stazione', tipo: 'corsia', q: 'stazione', costo: 2, ritardo: 1},
+  {id: 'corsia-fiume', tipo: 'corsia', q: 'fiume', costo: 2, ritardo: 1},
+  {id: 'corsia-collina', tipo: 'corsia', q: 'collina', costo: 2, ritardo: 1},
+  {id: 'corse-stazione', tipo: 'corse', q: 'stazione', costo: 2, ritardo: 1},
+  {id: 'corse-fiume', tipo: 'corse', q: 'fiume', costo: 2, ritardo: 1},
+  {id: 'corse-collina', tipo: 'corse', q: 'collina', costo: 2, ritardo: 1},
+  {id: 'pista-borgo', tipo: 'pista', q: 'borgo', costo: 2, ritardo: 2},
+  {id: 'pista-stazione', tipo: 'pista', q: 'stazione', costo: 2, ritardo: 2},
+  {id: 'pista-fiume', tipo: 'pista', q: 'fiume', costo: 2, ritardo: 2},
+  {id: 'pista-collina', tipo: 'pista', q: 'collina', costo: 4, ritardo: 2},
+  {id: 'strada-borgo', tipo: 'strada', q: 'borgo', costo: 5, ritardo: 3, lavori: 0.8},
+  {id: 'strada-stazione', tipo: 'strada', q: 'stazione', costo: 5, ritardo: 3, lavori: 0.8},
+  {id: 'strada-fiume', tipo: 'strada', q: 'fiume', costo: 5, ritardo: 3, lavori: 0.8},
+  {id: 'strada-collina', tipo: 'strada', q: 'collina', costo: 5, ritardo: 3, lavori: 0.8},
+  {id: 'scambiatore', tipo: 'scambiatore', q: 'collina', costo: 3, ritardo: 2},
+  {id: 'linea-industriale', tipo: 'linea', q: null, costo: 4, ritardo: 2},
+  {id: 'tram', tipo: 'tram', q: null, costo: 10, ritardo: 4, lavori: 0.8},
+  {id: 'ztl', tipo: 'ztl', q: null, costo: 1, ritardo: 1},
+  {id: 'scuola', tipo: 'scuola', q: null, costo: 3, ritardo: 1},
+  {id: 'carsharing', tipo: 'cs', q: null, costo: 2, ritardo: 1},
+  {id: 'parcheggio', tipo: 'parcheggio', q: null, costo: 3, ritardo: 2}
+];
+const TIPI = {
+  corsia: {n: 'Corsia preferenziale', d: 'Una corsia solo per i bus: il bus non resta più nel traffico. Le auto perdono una corsia (strada −20 %).'},
+  corse: {n: 'Più corse del bus', d: 'Un bus ogni 10 minuti invece di 20: si aspetta la metà e ci stanno il doppio delle persone. Più bus, più gasolio.'},
+  pista: {n: 'Pista ciclabile', d: 'Una pista separata dalle auto: andare in bici diventa sicuro e un po’ più veloce.'},
+  strada: {n: 'Strada nuova', d: 'Una corsia in più (strada +50 %). Durante i lavori la strada perde capacità.'},
+  scambiatore: {n: 'Parcheggio scambiatore', d: 'Un grande parcheggio all’ingresso della città, alla fermata: dalla Collina si arriva in auto, poi si prosegue in bus o in tram.'},
+  linea: {n: 'Linea per la zona industriale', d: 'Un bus ogni 10 minuti dai quattro quartieri alle fabbriche, che oggi non hanno nessun bus. L’abbonamento lo pagano le aziende.'},
+  tram: {n: 'Tram Collina–Centro–Stazione', d: 'Sostituisce i bus della Collina e della Stazione: una corsa ogni 6 minuti, binari propri, 200 posti. Quattro settimane di cantiere su quelle strade.'},
+  ztl: {n: 'Zona a traffico limitato', d: 'Le auto private non entrano in centro: si parcheggia fuori e si cammina. Le vie del centro si liberano. All’inizio i negozianti protestano.'},
+  scuola: {n: 'Scuolabus e pedibus', d: 'Lo scuolabus passa per i quartieri lontani; dal Borgo e dalla Stazione i bambini vanno a piedi in gruppo con un adulto.'},
+  parcheggio: {n: 'Parcheggio multipiano in centro', d: 'Trecento posti sotto la piazza: chi arriva in auto in centro trova posto subito (3 minuti invece di 6).'},
+  cs: {n: 'Car sharing elettrico', d: 'Auto elettriche da prenotare con l’app: si paga 4 euro a viaggio, entrano in ZTL e parcheggiano gratis.'}
+};
+function nomeInt(I) { return TIPI[I.tipo].n + (I.q && I.tipo !== 'scambiatore' ? ' · ' + QUART[I.q].n : I.tipo === 'scambiatore' ? ' · Collina' : ''); }
+/* eventi annunciati: si conoscono una settimana prima */
+const EVENTI = {
+  normale:  {n: 'Mattina normale', d: 'Cielo sereno, tutti i mezzi in servizio.'},
+  pioggia:  {n: 'Pioggia', d: 'Piove forte: in bici e a piedi è molto più scomodo (+10 e +8 minuti di disagio). Più persone prendono l’auto.', bici: 10, piedi: 8},
+  sciopero: {n: 'Sciopero dei mezzi', d: 'Bus, tram e scuolabus fermi per tutta la mattina. Chi li usa deve arrangiarsi.', sciopero: true},
+  cantiere: {n: 'Cantiere dell’acquedotto', d: 'Lavori sotto la strada di un quartiere: quella strada perde il 35 % della capacità per una mattina.', cantiere: 0.65}
+};
+const MAZZO_EVENTI = ['normale', 'normale', 'normale', 'pioggia', 'pioggia', 'pioggia', 'sciopero', 'cantiere', 'cantiere']; // settimane 2-10; la prima è normale
+
+/* ===================== regole (funzioni pure, usate dal gioco e dal bilanciamento) ===================== */
+function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mescola(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const INT = Object.fromEntries(INTERVENTI.map(I => [I.id, I]));
+
+/** Nuova partita: stato iniziale con le abitudini di partenza e la sequenza di eventi fissata dal seme. */
+function nuovaPartita(seed) {
+  const r = rngFrom(seed);
+  const eventi = ['normale', ...mescola(MAZZO_EVENTI, r)].slice(0, CFG.settimane);
+  const cantieri = eventi.map(e => e === 'cantiere' ? KQ[Math.floor(r() * KQ.length)] : null);
+  const S = {seed, sett: 0, eventi, cantieri, fondi: CFG.fondiInizio, opere: {}, acquisti: [], indotto: Object.fromEntries(KQ.map(q => [q, 0])),
+             quote: null, rif: null, storia: [], soddPrima: 70};
+  // abitudini di partenza: la scelta «di equilibrio» della città com'è oggi, trovata ripetendo la mattina normale
+  S.quote = FLUSSI.map(() => ({auto: 0.6, bus: 0.15, bici: 0.05, piedi: 0.2}));
+  for (let k = 0; k < 40; k++) { const m = mattina(S, 0, 'normale', null, true); S.quote = m.quote; }
+  const m0 = mattina(S, 0, 'normale', null, true);
+  S.rif = {tAuto: Object.fromEntries(KQ.map(q => [q, m0.tAutoQ[q]])), tempo: m0.tempo, co2: m0.co2, quota: m0.quota};
+  return S;
+}
+/** L'intervento è in funzione alla mattina w? */
+function attivo(S, id, w) { const o = S.opere[id]; return o != null && w >= o + INT[id].ritardo; }
+function inLavori(S, id, w) { const o = S.opere[id]; return o != null && w >= o && w < o + INT[id].ritardo; }
+/** Capacità della strada di un quartiere alla mattina w (gruppi di 100 auto). */
+function capacita(S, q, w, ev, cantQ) {
+  let c = QUART[q].cap;
+  if (attivo(S, 'strada-' + q, w)) c *= 1.5;
+  if (attivo(S, 'corsia-' + q, w)) c *= 0.8;
+  INTERVENTI.forEach(I => { if (I.lavori && inLavori(S, I.id, w) && (I.q === q || (I.tipo === 'tram' && TRAM.q.includes(q)))) c *= I.lavori; });
+  if (ev.cantiere && cantQ === q) c *= ev.cantiere;
+  return c;
+}
+/** Fattore di rallentamento: 1 con la strada libera, cresce col quadrato del rapporto auto/capacità (modello dichiarato). */
+const rallenta = (v, c) => 1 + 1.4 * Math.pow(v / c, 2);
+/** Mezzi disponibili per un flusso alla mattina w. */
+function disponibili(S, f, w, ev) {
+  const F = FLUSSI[f], q = F.q, out = ['auto', 'bici', 'piedi'];
+  const tram = attivo(S, 'tram', w) && TRAM.q.includes(q) && F.d !== 'fabbrica';
+  if (!ev.sciopero) {
+    if (F.d === 'fabbrica') { if (attivo(S, 'linea-industriale', w)) out.push('bus'); }
+    else if (tram) out.push('tram');
+    else if (QUART[q].bus) out.push('bus');
+    if (F.d === 'scuola' && attivo(S, 'scuola', w) && (q === 'fiume' || q === 'collina')) out.push('sb');
+    if (q === 'collina' && F.d !== 'fabbrica' && attivo(S, 'scambiatore', w)) out.push('pr');
+  }
+  if (attivo(S, 'carsharing', w)) out.push('cs');
+  return out;
+}
+/** Una mattina: tempi, scelte, congestione, emissioni. Se prova è vero non cambia lo stato (serve a costruire l'equilibrio iniziale). */
+function mattina(S, w, evK, cantQ, prova) {
+  const ev = EVENTI[evK];
+  const ztl = attivo(S, 'ztl', w), pedibus = attivo(S, 'scuola', w);
+  const cap = Object.fromEntries(KQ.map(q => [q, capacita(S, q, w, ev, cantQ)]));
+  const capC = CAP_CENTRO;
+  const disp = FLUSSI.map((F, i) => disponibili(S, i, w, ev));
+  // frequenza e capacità delle linee
+  const freq = q => QUART[q].bus ? (attivo(S, 'corse-' + q, w) ? QUART[q].bus.freq / 2 : QUART[q].bus.freq) : 20;
+  const capLinea = q => (60 / freq(q)) * ORE_PUNTA * CAP_BUS_CORSA; // corse verso il centro in 2 ore × posti
+  // volumi di auto per strada e per il centro a partire dalle quote
+  function volumi(quote) {
+    const V = Object.fromEntries(KQ.map(q => [q, S.indotto[q] / CFG.occupazioneAuto])), VC = {v: 0};
+    const L = {}; L.ind = 0; L.tram = 0; L.sb = 0; KQ.forEach(q => L[q] = 0);
+    FLUSSI.forEach((F, i) => {
+      const s = quote[i], D = DEST[F.d];
+      const auto = (s.auto || 0) * F.p, cs = (s.cs || 0) * F.p;
+      V[F.q] += (auto + cs) / CFG.occupazioneAuto;
+      if (D.centro && !(ztl && F.d === 'centro')) VC.v += auto / CFG.occupazioneAuto;
+      if (D.centro) VC.v += cs / CFG.occupazioneAuto;
+      const pub = ((s.bus || 0) + (s.pr || 0)) * F.p;
+      if (F.d === 'fabbrica') L.ind += (s.bus || 0) * F.p; else L[F.q] += pub;
+      L.tram += ((s.tram || 0) + (s.pr && attivo(S, 'tram', w) ? s.pr : 0)) * F.p;
+      L.sb += (s.sb || 0) * F.p;
+    });
+    VC.v += KQ.reduce((t, q) => t + S.indotto[q] * 0.5, 0) / CFG.occupazioneAuto;
+    return {V, VC: VC.v, L};
+  }
+  // tempi di ogni mezzo dato un volume
+  function tempi(vol) {
+    const fq = Object.fromEntries(KQ.map(q => [q, rallenta(vol.V[q], cap[q])]));
+    const fc = rallenta(vol.VC, capC);
+    const affoll = {};
+    KQ.forEach(q => { affoll[q] = QUART[q].bus ? vol.L[q] / capLinea(q) : 0; });
+    affoll.ind = vol.L.ind / ((60 / 10) * ORE_PUNTA * CAP_BUS_CORSA); affoll.tram = vol.L.tram / TRAM.cap; affoll.sb = vol.L.sb / 4;
+    const res = FLUSSI.map((F, i) => {
+      const D = DEST[F.d], q = F.q, f = fq[q], out = {};
+      const cTime = D.centro ? 3 * fc : 0;
+      const tAuto = F.km * VEL.auto * f + cTime + (ztl && F.d === 'centro' ? 14 : F.d === 'centro' && attivo(S, 'parcheggio', w) ? 3 : D.park);
+      const piu = (aff) => aff > 1 ? 10 * (aff - 1) : 0; // persone rimaste a terra: aspettano la corsa dopo
+      for (const m of disp[i]) {
+        let t = 0, euro = 0;
+        if (m === 'auto') { t = tAuto; euro = F.km * COSTI.autoKm + (ztl && F.d === 'centro' ? 1 : D.sosta); }
+        if (m === 'cs') { t = F.km * VEL.auto * f + (D.centro ? 3 * fc : 0) + 5 + 1; euro = COSTI.csViaggio; }
+        if (m === 'bus') {
+          const fabb = F.d === 'fabbrica', corsia = !fabb && attivo(S, 'corsia-' + q, w);
+          const fr = fabb ? 10 : freq(q), aff = fabb ? affoll.ind : affoll[q];
+          const fb = corsia ? 1 : 1 + 0.5 * (f - 1);
+          const fcb = ztl ? 1 : 1 + 0.5 * (fc - 1);
+          t = 4 + fr / 2 + F.km * VEL.bus * fb + (D.centro ? 2 * fcb : 0) + piu(aff) * fr / 10; euro = fabb ? 0 : COSTI.biglietto;
+        }
+        if (m === 'tram') { t = 4 + TRAM.freq / 2 + F.km * VEL.tram + piu(affoll.tram) * TRAM.freq / 10; euro = COSTI.biglietto; }
+        if (m === 'sb') { t = 3 + 2 + F.km * VEL.bus * (1 + 0.7 * (f - 1)) + piu(affoll.sb); euro = 0; }
+        if (m === 'pr') {
+          const tram = attivo(S, 'tram', w), fr = tram ? TRAM.freq : freq(q);
+          const corsia = tram || attivo(S, 'corsia-' + q, w), fb = corsia ? 1 : 1 + 0.7 * (f - 1);
+          t = 2 * VEL.auto + 3 + fr / 2 + (F.km - 2) * VEL.bus * fb + 3 + piu(tram ? affoll.tram : affoll[q]) * fr / 10;
+          euro = 2 * COSTI.autoKm + COSTI.biglietto;
+        }
+        if (m === 'bici') { const pista = attivo(S, 'pista-' + q, w); t = F.km * (pista ? VEL.biciPista : VEL.bici) + 1; }
+        if (m === 'piedi') t = F.km * VEL.piedi;
+        // disagio percepito (minuti) che non è tempo di viaggio
+        let dis = MEZZI[m].kost;
+        if (m === 'bici') { if (!attivo(S, 'pista-' + q, w)) dis += 10 + 5 * Math.min(2, f - 1); dis += 5 * Math.max(0, F.km - 2) + (q === 'collina' ? 14 : 0); dis += ev.bici || 0; }
+        if (m === 'piedi') { dis += (ev.piedi || 0) + 1.5 * Math.max(0, t - 20); if (F.d === 'scuola' && pedibus && F.km <= 2) dis -= 0.3 * t; }
+        if (m === 'bus' || m === 'tram' || m === 'pr' || m === 'sb') { const a = m === 'tram' ? affoll.tram : m === 'sb' ? affoll.sb : F.d === 'fabbrica' ? affoll.ind : affoll[q]; dis += a > 0.9 ? 8 * (a - 0.9) : 0; }
+        // l'attesa alla fermata pesa il doppio del tempo passato a bordo (si conta una seconda volta)
+        if (m === 'bus') dis += (F.d === 'fabbrica' ? 10 : freq(q)) / 2;
+        if (m === 'tram') dis += TRAM.freq / 2;
+        if (m === 'pr') dis += (attivo(S, 'tram', w) ? TRAM.freq : freq(q)) / 2;
+        out[m] = {t, g: t + euro * CFG.euroInMinuti + dis};
+      }
+      return out;
+    });
+    return {res, fq, fc, affoll};
+  }
+  function scegli(T) {
+    return T.res.map(o => {
+      const ks = Object.keys(o), mn = Math.min(...ks.map(k => o[k].g));
+      const e = ks.map(k => Math.exp(-CFG.theta * (o[k].g - mn))), sum = e.reduce((a, b) => a + b, 0);
+      return Object.fromEntries(ks.map((k, j) => [k, e[j] / sum]));
+    });
+  }
+  // abitudini: chi usava un mezzo che oggi non c'è deve cambiare; gli altri cambiano solo in parte
+  const H = S.quote;
+  const T0 = tempi(volumi(H.map((h, i) => { const o = {}; disp[i].forEach(m => o[m] = h[m] || 0); return o; })));
+  const target = scegli(T0);
+  const quote = H.map((h, i) => {
+    const o = {}; let tot = 0;
+    disp[i].forEach(m => { o[m] = h[m] || 0; tot += o[m]; });
+    const persi = 1 - tot; // quota di chi usava un mezzo non disponibile: sceglie subito come il «target»
+    disp[i].forEach(m => { o[m] = (1 - CFG.inerzia) * o[m] + CFG.inerzia * target[i][m] * tot + persi * target[i][m]; });
+    let s = 0; disp[i].forEach(m => s += o[m]); disp[i].forEach(m => o[m] /= s);
+    return o;
+  });
+  const vol = volumi(quote), T = tempi(vol);
+  // misure della mattina
+  let pers = 0, minuti = 0, sost = 0, co2 = 0;
+  const perMezzo = Object.fromEntries(KM.map(m => [m, 0]));
+  const tAutoQ = {};
+  KQ.forEach(q => { const fs = FLUSSI.map((F, i) => i).filter(i => FLUSSI[i].q === q); let n = 0, t = 0; fs.forEach(i => { if (T.res[i].auto) { n += FLUSSI[i].p; t += FLUSSI[i].p * T.res[i].auto.t; } }); tAutoQ[q] = n ? t / n : 0; });
+  FLUSSI.forEach((F, i) => {
+    const s = quote[i], f = T.fq[F.q];
+    for (const m of Object.keys(s)) {
+      const n = s[m] * F.p;
+      pers += n; minuti += n * T.res[i][m].t; sost += n * MEZZI[m].sost; perMezzo[m] += n;
+      const auto = n * CFG.gruppo / CFG.occupazioneAuto;
+      if (m === 'auto') co2 += auto * F.km * CO2.autoKm * (1 + 0.3 * (f - 1)) / 1000;
+      if (m === 'cs') co2 += auto * F.km * CO2.csKm / 1000;
+      if (m === 'pr') co2 += auto * 2 * CO2.autoKm / 1000;
+    }
+  });
+  // viaggi in più nati dalle strade più veloci (indotti): tutti in auto
+  KQ.forEach(q => {
+    const n = S.indotto[q]; if (n <= 0) return;
+    const km = FLUSSI.filter(F => F.q === q).reduce((t, F) => t + F.km * F.p, 0) / FLUSSI.filter(F => F.q === q).reduce((t, F) => t + F.p, 0);
+    pers += n; minuti += n * tAutoQ[q]; perMezzo.auto += n;
+    co2 += n * CFG.gruppo / CFG.occupazioneAuto * km * CO2.autoKm * (1 + 0.3 * (T.fq[q] - 1)) / 1000;
+  });
+  // bus, tram e scuolabus consumano per ogni km percorso, pieni o vuoti
+  let busKm = 0, tramKm = 0;
+  if (!ev.sciopero) {
+    KQ.forEach(q => { if (QUART[q].bus && !(attivo(S, 'tram', w) && TRAM.q.includes(q))) busKm += (60 / freq(q)) * ORE_PUNTA * 2 * QUART[q].bus.km; });
+    if (attivo(S, 'linea-industriale', w)) busKm += (60 / 10) * ORE_PUNTA * 2 * 6;
+    if (attivo(S, 'scuola', w)) busKm += 4 * 2 * 8;
+    if (attivo(S, 'tram', w)) tramKm += (60 / TRAM.freq) * ORE_PUNTA * 2 * TRAM.km;
+  }
+  co2 += (busKm * CO2.busKm + tramKm * CO2.tramKm) / 1000;
+  // aria in centro (0-10): auto e bus a gasolio che passano dal centro, peggio se sono in coda
+  const busC = ev.sciopero ? 0 : KQ.filter(q => QUART[q].bus && !(attivo(S, 'tram', w) && TRAM.q.includes(q))).reduce((t, q) => t + 60 / freq(q), 0);
+  const smog = clamp(Math.round((vol.VC * T.fc * 0.25 + busC * 0.05) * 10) / 10, 0, 10);
+  const maxAff = Math.max(...KQ.filter(q => QUART[q].bus).map(q => T.affoll[q]), T.affoll.ind, T.affoll.tram, T.affoll.sb);
+  return {quote, T, vol, cap, pers, tempo: minuti / pers, quota: 100 * sost / pers, co2: Math.round(co2), perMezzo, tAutoQ, smog, maxAff, disp, busKm, tramKm, ztl};
+}
+/** Si può comprare? (non già comprato, fondi bastano, la corsia e le corse servono una linea che c'è ancora) */
+function acquistabile(S, id, spesi) {
+  const I = INT[id];
+  if (S.opere[id] != null) return false;
+  if (I.costo + (spesi || 0) > S.fondi) return false;
+  return true;
+}
+/** Gioca una mattina: compra gli interventi scelti, applica l'evento, calcola scelte e misure, aggiorna abitudini e viaggi indotti. */
+function risolviSettimana(S, scelti, libero) {
+  const w = S.sett, evK = S.eventi[w], cantQ = S.cantieri[w];
+  let spesa = 0;
+  const comprati = [];
+  for (const id of scelti) { if (libero || acquistabile(S, id, spesa)) { spesa += INT[id].costo; S.opere[id] = w; comprati.push(id); } }
+  S.fondi -= spesa;
+  S.acquisti.push(comprati);
+  const prima = S.quote.map(q => ({...q}));
+  const ind0 = {...S.indotto};
+  const m = mattina(S, w, evK, cantQ);
+  S.quote = m.quote;
+  // viaggi indotti: chi trova la strada più veloce di prima comincia a viaggiare in auto in quell'ora
+  KQ.forEach(q => {
+    const risp = Math.max(0, S.rif.tAuto[q] - m.tAutoQ[q]);
+    const target = CFG.indotto * risp * (EVENTI[evK].cantiere || EVENTI[evK].sciopero ? 0 : 1);
+    if (!EVENTI[evK].cantiere && !EVENTI[evK].sciopero) S.indotto[q] += CFG.indottoVel * (target - S.indotto[q]);
+  });
+  // soddisfazione: tempi di viaggio, cantieri aperti, bus troppo pieni, ZTL appena nata
+  const cantieri = INTERVENTI.filter(I => I.lavori && inLavori(S, I.id, w)).length;
+  const ztlNuova = S.opere.ztl != null && w - (S.opere.ztl + 1) >= 0 && w - (S.opere.ztl + 1) < 3;
+  const sodd = clamp(Math.round(100 - 3 * (m.tempo - 12) - 8 * cantieri - (ztlNuova ? 12 : 0) - 20 * Math.max(0, m.maxAff - 1) - (EVENTI[evK].sciopero ? 10 : 0)), 0, 100);
+  const entrate = sodd < CFG.sogliaProteste ? CFG.fondiTagliati : CFG.fondiSettimana;
+  S.fondi += entrate;
+  const rep = {sett: w, ev: evK, cantQ, comprati, spesa, entrate, fondi: S.fondi, prima, quote: m.quote.map(q => ({...q})),
+               tempo: m.tempo, co2: m.co2, quota: m.quota, smog: m.smog, sodd, pers: m.pers, perMezzo: m.perMezzo, maxAff: m.maxAff,
+               fq: m.T.fq, fc: m.T.fc, affoll: m.T.affoll, cap: m.cap, V: m.vol.V, VC: m.vol.VC, tAutoQ: m.tAutoQ, ind0, ind: {...S.indotto},
+               cantieri, ztlNuova, busKm: m.busKm, tramKm: m.tramKm,
+               tempiFlussi: m.T.res.map(o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.t])))};
+  S.storia.push(rep);
+  S.sett++;
+  return rep;
+}
+/** Le tre mattine di verifica: nessun nuovo intervento, nessun imprevisto; abitudini e viaggi indotti continuano a cambiare. */
+function verifica(S) {
+  const C = JSON.parse(JSON.stringify(S));
+  C.eventi = C.eventi.concat(Array(CFG.verifica).fill('normale')); C.cantieri = C.cantieri.concat(Array(CFG.verifica).fill(null));
+  const out = [];
+  for (let k = 0; k < CFG.verifica; k++) out.push(risolviSettimana(C, []));
+  return out;
+}
+/** Media delle mattine di verifica (le stelle guardano la città «a regime», non una mattina fortunata). */
+function medieFinali(S) {
+  const H = S.finale || (S.finale = verifica(S)), n = H.length;
+  return {co2: H.reduce((t, h) => t + h.co2, 0) / n, tempo: H.reduce((t, h) => t + h.tempo, 0) / n, quota: H.reduce((t, h) => t + h.quota, 0) / n, H};
+}
+/** Obiettivi di fine partita (tre stelle). */
+function stelle(S) {
+  const M = medieFinali(S);
+  const ob = [
+    {k: 'co2', ok: M.co2 <= CFG.stellaCO2, v: M.co2},
+    {k: 'tempo', ok: M.tempo <= CFG.stellaTempo, v: M.tempo},
+    {k: 'quota', ok: M.quota >= CFG.stellaQuota, v: M.quota}
+  ];
+  return {ob, n: ob.filter(o => o.ok).length, M};
+}
+/** Rigioca la partita con gli stessi eventi e le stesse scelte, togliendo un intervento: serve a misurarne il peso. */
+function rigioca(seed, acquisti, senza) {
+  const S = nuovaPartita(seed);
+  acquisti.forEach(a => risolviSettimana(S, a.filter(id => id !== senza), true));
+  return S;
+}
+/** Peso di ogni intervento comprato: di quanto cambiano CO2, tempo medio e quota senza di lui (media delle ultime mattine). */
+function peso(S) {
+  const M = medieFinali(S), out = [];
+  S.acquisti.forEach((a, w) => a.forEach(id => {
+    const S2 = rigioca(S.seed, S.acquisti, id), M2 = medieFinali(S2);
+    const dCO2 = M.co2 - M2.co2, dT = M.tempo - M2.tempo, dQ = M.quota - M2.quota;
+    // punteggio: 100 kg di CO2 ≈ 1 minuto ≈ 5 punti di quota
+    const voto = -dCO2 / 100 - dT + dQ / 5;
+    out.push({id, w, dCO2, dT, dQ, voto});
+  }));
+  return out.sort((a, b) => Math.abs(b.voto) - Math.abs(a.voto));
+}
+if (typeof module !== 'undefined') module.exports = {CFG, QUART, KQ, DEST, KD, FLUSSI, MEZZI, KM, VEL, COSTI, CO2, TRAM, INTERVENTI, INT, TIPI, EVENTI, MAZZO_EVENTI,
+  rngFrom, mescola, nuovaPartita, attivo, inLavori, capacita, disponibili, mattina, acquistabile, risolviSettimana, verifica, medieFinali, stelle, rigioca, peso, nomeInt, rallenta};
+
+</script>
+<script>
+{
+const SAVE='ora-di-punta-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(x,d=1)=>(Math.round(x*10**d)/10**d).toString().replace('.',',');
+const pers=x=>Math.round(x*CFG.gruppo/10)*10; // gruppi di 100 → persone, arrotondate a 10
+const pl=(n,a,b)=>n===1?a:b;
+const segno=x=>(x>0?'+':x<0?'−':'')+num(Math.abs(x));
+
+/* ===================== disegni ===================== */
+const P=(b,vb='0 0 48 48')=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ normale:P('<circle cx="24" cy="22" r="9" fill="#f2b01e" stroke="#b97f06"/><path d="M24 5v4M24 35v4M7 22h4M37 22h4M12 10l3 3M36 10l-3 3M12 34l3-3M36 34l-3-3"/>'),
+ pioggia:P('<path d="M12 26h24a8 8 0 0 0 0-16 11 11 0 0 0-21 2 7 7 0 0 0-3 14z" fill="var(--card)"/><path d="M16 32l-3 8M25 32l-3 8M34 32l-3 8" stroke="var(--water)"/>'),
+ sciopero:P('<rect x="9" y="10" width="30" height="24" rx="5" fill="var(--card)"/><path d="M9 22h30M15 34v4M33 34v4"/><circle cx="16" cy="28" r="1.6" fill="currentColor"/><circle cx="32" cy="28" r="1.6" fill="currentColor"/><path d="M6 6l36 36" stroke="var(--bad)" stroke-width="4"/>'),
+ cantiere:P('<path d="M24 6l18 32H6z" fill="#f2b01e" stroke="#8a5a00"/><path d="M24 18v10M24 32v1"/>'),
+ settimana:P('<rect x="6" y="10" width="36" height="32" rx="4"/><path d="M6 20h36M16 6v8M32 6v8"/>')
+};
+/* icone dei mezzi (piccole, per legende e carte) */
+const MI={
+ auto:P('<path d="M8 30l4-10h24l4 10v8H8z" fill="#d2452f" stroke="#7a1d10"/><circle cx="15" cy="38" r="4" fill="var(--card)"/><circle cx="33" cy="38" r="4" fill="var(--card)"/><path d="M14 22h20l2 6H12z" fill="#fde2d8" stroke="#7a1d10" stroke-width="1.5"/>'),
+ bus:P('<rect x="8" y="8" width="32" height="30" rx="5" fill="#2f6fb8" stroke="#163a66"/><rect x="12" y="12" width="24" height="12" rx="2" fill="#e5f0fc" stroke="#163a66" stroke-width="1.5"/><circle cx="15" cy="32" r="2" fill="#fff"/><circle cx="33" cy="32" r="2" fill="#fff"/><path d="M14 38v4M34 38v4"/>'),
+ tram:P('<rect x="11" y="10" width="26" height="28" rx="6" fill="#1a9a8c" stroke="#0d5048"/><rect x="15" y="14" width="18" height="11" rx="2" fill="#e2faf6" stroke="#0d5048" stroke-width="1.5"/><path d="M24 4v6M18 4h12M15 38l-5 6M33 38l5 6M8 44h32"/>'),
+ bici:P('<circle cx="13" cy="32" r="8"/><circle cx="35" cy="32" r="8"/><path d="M13 32l7-14h11l4 14M20 18l-3-5h-4M24 32l7-14M31 18l1-4h4" stroke="#3d8f2f"/>'),
+ piedi:P('<circle cx="25" cy="9" r="4" fill="#7a6a4a" stroke="none"/><path d="M24 16l-4 13 6 6v9M21 29l-5 15M24 18l8 6M23 18l-7 7" stroke="#7a6a4a"/>'),
+ cs:P('<path d="M8 30l4-10h24l4 10v8H8z" fill="#e08a2c" stroke="#7a4310"/><circle cx="15" cy="38" r="4" fill="var(--card)"/><circle cx="33" cy="38" r="4" fill="var(--card)"/><path d="M26 6l-5 9h6l-4 8" stroke="#2e7d32" stroke-width="2.4"/>'),
+ pr:P('<rect x="5" y="8" width="18" height="18" rx="3" fill="#b06ab3" stroke="#5a2b5c"/><path d="M11 22V12h4a3 3 0 0 1 0 6h-4" stroke="#fff" stroke-width="2.4"/><rect x="24" y="20" width="19" height="20" rx="4" fill="#2f6fb8" stroke="#163a66"/><rect x="27" y="23" width="13" height="7" rx="1" fill="#e5f0fc" stroke="none"/>'),
+ sb:P('<rect x="6" y="12" width="36" height="24" rx="5" fill="#f2b01e" stroke="#8a5a00"/><rect x="10" y="16" width="28" height="9" rx="2" fill="#fff6dc" stroke="#8a5a00" stroke-width="1.5"/><circle cx="14" cy="38" r="4" fill="var(--card)"/><circle cx="34" cy="38" r="4" fill="var(--card)"/>')
+};
+const ICINT={corsia:MI.bus,corse:MI.bus,pista:MI.bici,strada:P('<path d="M14 44L20 4M34 44L28 4" /><path d="M24 8v6M24 20v6M24 32v6" stroke="#f2b01e"/>'),scambiatore:MI.pr,linea:MI.bus,tram:MI.tram,ztl:P('<circle cx="24" cy="24" r="17" fill="#fff" stroke="#c0392b" stroke-width="5"/><path d="M14 30l4-8h12l4 8v4H14z" fill="#1f2430" stroke="none"/>'),scuola:MI.sb,cs:MI.cs,parcheggio:P('<rect x="8" y="8" width="32" height="32" rx="6" fill="#2f6fb8" stroke="#163a66"/><path d="M19 34V14h7a6 6 0 0 1 0 12h-7" stroke="#fff" stroke-width="3.4"/>')};
+const colF=f=>f<1.6?'#3d9a46':f<2.2?'#e0a21b':f<3?'#e2662b':'#c0392b';
+const livF=f=>f<1.6?'scorrevole':f<2.2?'rallentato':f<3?'in coda':'bloccato';
+/* posizioni sulla mappa */
+const CEN={x:262,y:192},SCU={x:208,y:278},FAB={x:452,y:300};
+function strada(q){const Q=QUART[q];return {x1:Q.x,y1:Q.y,x2:CEN.x+(Q.x-CEN.x)*.22,y2:CEN.y+(Q.y-CEN.y)*.22};}
+function offset(s,d){const dx=s.x2-s.x1,dy=s.y2-s.y1,L=Math.hypot(dx,dy),nx=-dy/L*d,ny=dx/L*d;return {x1:s.x1+nx,y1:s.y1+ny,x2:s.x2+nx,y2:s.y2+ny};}
+const linea=(s,st)=>`<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" ${st}/>`;
+function casette(x,y,n,c,seed){let g='';for(let k=0;k<n;k++){const a=(k*137.5+seed)*Math.PI/180,r=10+((k*29+seed)%22);const X=x+Math.cos(a)*r,Y=y+Math.sin(a)*r*.75;g+=`<g transform="translate(${X.toFixed(1)} ${Y.toFixed(1)})"><path d="M-6 0v-7l6-5 6 5v7z" fill="${c}" stroke="#3b3326" stroke-width="1.3"/></g>`;}return g;}
+/** La mappa della città: strade colorate dal traffico, linee, piste, cantieri. rep = resoconto da disegnare (o la mattina di partenza). */
+function mappaSvg(g,rep,w,opt={}){
+  const on=id=>attivo(g,id,w),lav=id=>inLavori(g,id,w);
+  let roads='',over='',labels='',qz='';
+  // strada verso la zona industriale e circonvallazione
+  roads+=`<line x1="${CEN.x}" y1="${CEN.y}" x2="${SCU.x}" y2="${SCU.y}" stroke="var(--road)" stroke-width="7" stroke-linecap="round"/>`;
+  roads+=`<path d="M${CEN.x+30} ${CEN.y+18} Q 380 250 ${FAB.x-20} ${FAB.y-8}" stroke="var(--road)" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  KQ.forEach(q=>{
+    const s=strada(q),f=rep?rep.fq[q]:1,nuova=on('strada-'+q),w0=nuova?16:11;
+    roads+=linea(s,`stroke="var(--road)" stroke-width="${w0+5}" stroke-linecap="round"`)+linea(s,`stroke="${colF(f)}" stroke-width="${w0}" stroke-linecap="round"`);
+    if(lav('strada-'+q)||(lav('tram')&&TRAM.q.includes(q))||(rep&&rep.cantQ===q))over+=`<g transform="translate(${(s.x1+s.x2)/2} ${(s.y1+s.y2)/2})"><path d="M0 -13l12 21h-24z" fill="#f2b01e" stroke="#5a3b00" stroke-width="2"/><path d="M0 -5v7" stroke="#5a3b00" stroke-width="2.4"/></g>`;
+    if(on('corsia-'+q)&&!(on('tram')&&TRAM.q.includes(q)))over+=linea(offset(s,9),`stroke="var(--bus)" stroke-width="5" stroke-linecap="round"`);
+    else if(QUART[q].bus&&!(on('tram')&&TRAM.q.includes(q)))over+=linea(offset(s,9),`stroke="var(--bus)" stroke-width="3" stroke-dasharray="${on('corse-'+q)?'5 3':'9 7'}" stroke-linecap="round"`);
+    if(on('pista-'+q))over+=linea(offset(s,-10),`stroke="var(--bike)" stroke-width="4" stroke-dasharray="2 5" stroke-linecap="round"`);
+  });
+  // tram
+  if(on('tram')||lav('tram')){const a=QUART.collina,b=QUART.stazione;const d=`M${a.x} ${a.y+14} Q ${CEN.x-30} ${CEN.y+40} ${CEN.x} ${CEN.y+8} T ${b.x} ${b.y+14}`;
+    over+=`<path d="${d}" stroke="var(--tram)" stroke-width="5" fill="none" ${on('tram')?'':'stroke-dasharray="3 7" opacity=".8"'}/>`;
+    if(on('tram'))over+=`<path d="${d}" stroke="var(--card)" stroke-width="1.6" fill="none" stroke-dasharray="2 6"/>`;}
+  if(on('linea-industriale'))over+=`<path d="M${CEN.x+30} ${CEN.y+28} Q 372 262 ${FAB.x-24} ${FAB.y+4}" stroke="var(--bus)" stroke-width="3" fill="none" stroke-dasharray="9 7"/>`;
+  // centro, ZTL, scuola, fabbrica
+  const ztl=on('ztl');
+  const fc=rep?rep.fc:1;
+  let centro=`<circle cx="${CEN.x}" cy="${CEN.y}" r="34" fill="light-dark(#efe6d6,#2b2a26)" stroke="${colF(fc)}" stroke-width="7"/>
+   <rect x="${CEN.x-14}" y="${CEN.y-16}" width="28" height="22" fill="#e9d8b8" stroke="#3b3326" stroke-width="1.6"/><path d="M${CEN.x-17} ${CEN.y-15}l17-11 17 11z" fill="#b8552f" stroke="#3b3326" stroke-width="1.6"/><rect x="${CEN.x-3}" y="${CEN.y-4}" width="6" height="10" fill="#6b4a26"/>`;
+  if(ztl)centro+=`<circle cx="${CEN.x}" cy="${CEN.y}" r="44" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="6 5"/><g transform="translate(${CEN.x+36} ${CEN.y-38})"><circle r="10" fill="#fff" stroke="#c0392b" stroke-width="3.4"/><text y="4" text-anchor="middle" font-size="9" font-weight="800" fill="#1f2430">ZTL</text></g>`;
+  if(on('parcheggio'))centro+=`<g transform="translate(${CEN.x-44} ${CEN.y-34})"><rect x="-9" y="-9" width="18" height="18" rx="3" fill="#2f6fb8"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">P</text></g>`;
+  let scu=`<g transform="translate(${SCU.x} ${SCU.y})"><rect x="-16" y="-12" width="32" height="20" fill="#f6d27a" stroke="#3b3326" stroke-width="1.6"/><path d="M-19 -11l19-10 19 10z" fill="#c2410c" stroke="#3b3326" stroke-width="1.6"/><path d="M0 -21v-8l8 3-8 3" stroke="#3b3326" stroke-width="1.4" fill="#2e7d32"/>${on('scuola')?'<rect x="20" y="-2" width="20" height="12" rx="3" fill="#f2b01e" stroke="#8a5a00" stroke-width="1.4"/>':''}</g>`;
+  let fab=`<g transform="translate(${FAB.x} ${FAB.y})"><path d="M-30 18v-22l12-8v8l12-8v8l12-8v8l12-8v30z" fill="light-dark(#cfd4dc,#4a5160)" stroke="#3b3326" stroke-width="1.6"/><rect x="18" y="-34" width="8" height="30" fill="light-dark(#b9bfc9,#5c6372)" stroke="#3b3326" stroke-width="1.6"/></g>`;
+  if(on('scambiatore')){const s=strada('collina');const x=s.x1+(s.x2-s.x1)*.38,y=s.y1+(s.y2-s.y1)*.38;over+=`<g transform="translate(${x} ${y-20})"><rect x="-10" y="-10" width="20" height="20" rx="3" fill="#b06ab3" stroke="#5a2b5c" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">P</text></g>`;}
+  // quartieri
+  const qcol={borgo:'#d9b48a',stazione:'#c9c2d8',fiume:'#bcd3e0',collina:'#d4c99a'};
+  KQ.forEach((q,i)=>{const Q=QUART[q];const sel=opt.sel===q;
+    qz+=`<g class="qz" data-q="${q}" tabindex="${opt.click?0:-1}" role="${opt.click?'button':'img'}" aria-label="${esc(Q.n)}${rep?', strada '+livF(rep.fq[q]):''}${opt.click?'. Mostra gli interventi per questo quartiere':''}">
+      <ellipse class="qbg" cx="${Q.x}" cy="${Q.y}" rx="44" ry="34" fill="${qcol[q]}" stroke="${sel?'var(--acc)':'#3b3326'}" stroke-width="${sel?4:1.5}" opacity=".95"/>${casette(Q.x,Q.y,q==='collina'?6:9,'#fff7ea',i*53)}</g>`;
+    const ly=q==='fiume'?Q.y+52:Q.y-42;labels+=`<text x="${Q.x}" y="${ly}" text-anchor="middle" font-size="18" font-weight="800" fill="var(--ink)" paint-order="stroke" stroke="var(--grass)" stroke-width="5">${esc(Q.n)}</text>`;});
+  // paesaggio
+  const bg=`<rect width="520" height="380" fill="var(--grass)"/>
+   <path d="M0 352 C120 330 220 372 330 350 S470 330 520 348 V380 H0Z" fill="var(--water)" opacity=".7"/>
+   <path d="M0 200 Q30 150 70 180 Q100 140 140 190" fill="none" stroke="light-dark(#a9bf8a,#3c5234)" stroke-width="14" stroke-linecap="round" opacity=".7"/>
+   <path d="M330 40 H520" stroke="#6b5a48" stroke-width="4"/><path d="M330 40 H520" stroke="#e9e2d4" stroke-width="2" stroke-dasharray="3 5"/>`;
+  const lab2=`<text x="${CEN.x}" y="${CEN.y+52}" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)" paint-order="stroke" stroke="var(--grass)" stroke-width="5">Centro</text>
+   <text x="${SCU.x}" y="${SCU.y+28}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)" paint-order="stroke" stroke="var(--grass)" stroke-width="5">Scuola</text>
+   <text x="${FAB.x}" y="${FAB.y+38}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)" paint-order="stroke" stroke="var(--grass)" stroke-width="5">Zona industriale</text>`;
+  const desc=rep?KQ.map(q=>`${QUART[q].n}: strada ${livF(rep.fq[q])}`).join('; ')+`; centro ${livF(rep.fc)}`:'';
+  return `<svg viewBox="0 0 520 380" role="${opt.click?'group':'img'}" aria-label="Mappa di Valfonte vista dall’alto. ${esc(desc)}">${bg}${roads}${over}${centro}${scu}${fab}${qz}${labels}${lab2}</svg>`;
+}
+function legenda(){return `<div class="legenda"><span><i style="background:#3d9a46"></i>scorrevole</span><span><i style="background:#e0a21b"></i>rallentato</span><span><i style="background:#e2662b"></i>in coda</span><span><i style="background:#c0392b"></i>bloccato</span><span><i style="background:var(--bus)"></i>bus</span><span><i style="background:var(--bike)"></i>pista ciclabile</span><span><i style="background:var(--tram)"></i>tram</span></div>`;}
+function heroSvg(){
+  const g=nuovaPartita(1),m=mattina(g,0,'normale',null,true);
+  const rep={fq:m.T.fq,fc:m.T.fc,cantQ:null};
+  let cars='';KQ.forEach((q,i)=>{const s=strada(q);for(let k=1;k<5;k++){const t=k/5.2,x=s.x1+(s.x2-s.x1)*t,y=s.y1+(s.y2-s.y1)*t;cars+=`<rect x="${x-5}" y="${y-3.5}" width="10" height="7" rx="2" fill="${['#d2452f','#2f6fb8','#f2b01e','#ffffff'][(k+i)%4]}" stroke="#1f2430" stroke-width="1.2"/>`;}});
+  return mappaSvg(g,rep,0).replace('role="img" aria-label="Mappa di Valfonte vista dall’alto.','role="img" aria-label="Valfonte vista dall’alto alle otto del mattino: quattro quartieri, il centro, la scuola e la zona industriale; le strade sono rosse e arancioni per il traffico.').replace('</svg>',`${cars}<g transform="translate(470 54)"><circle r="20" fill="#f2b01e" opacity=".9"/><text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="#1f2430">8:00</text></g></svg>`);
+}
+
+/* ===================== stato ===================== */
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);return {G:nuovaPartita(seed),fase:'scelta',sel:[],q:'collina',rep:null};}
+let U=nuovo(),started=false;
+const app=document.getElementById('app');
+const S=()=>U.G;
+function salva(){try{if(!started)return;if(U.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify(U));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.G&&d.G.sett<=CFG.settimane&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+/* la mattina da mostrare sulla mappa durante le scelte: l'ultima giocata, o la città di partenza */
+let baseRep=null;
+function ultimo(){const g=S();if(g.storia.length)return g.storia[g.storia.length-1];if(!baseRep||baseRep.seed!==g.seed){const m=mattina(g,0,'normale',null,true);baseRep={seed:g.seed,fq:m.T.fq,fc:m.T.fc,tempo:m.tempo,co2:m.co2,quota:m.quota,perMezzo:m.perMezzo,pers:m.pers,sodd:70,smog:m.smog,tAutoQ:m.tAutoQ,affoll:m.T.affoll,cantQ:null};}return baseRep;}
+
+function stats(){
+  const el=document.getElementById('stats');
+  const t=`<button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="#fff"/></svg> Tema</button>`;
+  if(!started){el.innerHTML=t;bindTema();return}
+  const g=S(),r=ultimo();
+  el.innerHTML=`<div>Mattina<b>${Math.min(g.sett+(U.fase==='resoconto'?0:1),CFG.settimane)} / ${CFG.settimane}</b></div><div>Fondi<b>${g.fondi}</b></div><div>Tempo medio<b>${num(r.tempo)}′</b></div><div>CO2<b>${r.co2} kg</b></div><div>Sostenibile<b>${Math.round(r.quota)}%</b></div>${t}`;
+  bindTema();
+}
+function bindTema(){const b=document.getElementById('tema');if(b)b.onclick=()=>{const r=document.documentElement;const d=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('ora-di-punta-tema',r.dataset.theme)}catch(e){}};}
+try{const t=localStorage.getItem('ora-di-punta-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+
+function render(focusId){stats();salva();
+  if(!started)renderIntro();
+  else if(U.fase==='scelta')renderScelta();
+  else if(U.fase==='resoconto')renderResoconto();
+  else renderFine();
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus();}
+}
+
+/* ===================== intro ===================== */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-COM-3-03 · classe terza</div>
+   <h2>Dieci mattine per sciogliere il traffico di Valfonte</h2>
+   <p>Ogni mattina ${pers(FLUSSI.reduce((t,F)=>t+F.p,0)).toLocaleString('it-IT')} persone di Valfonte vanno a scuola, in centro e in fabbrica. Oggi due su tre prendono l’auto: le strade sono in coda e l’aria del centro è pesante. Sei l’assessora o l’assessore alla mobilità. Hai pochi fondi e dieci settimane.</p>
+   <ol class="regole">
+    <li>Ogni settimana scegli gli <b>interventi</b>: corsie per i bus, piste ciclabili, tram, ZTL, scuolabus, strade nuove… Ognuno costa fondi e ha bisogno di <b>settimane di lavori</b> prima di funzionare.</li>
+    <li>Le persone scelgono il mezzo in base al <b>tempo</b> e al <b>costo</b> del viaggio. Le abitudini cambiano piano: ogni settimana solo metà delle persone ci ripensa.</li>
+    <li>Attenzione al <b>traffico indotto</b>: se una strada diventa più veloce, altre persone prendono l’auto e dopo qualche settimana la strada si riempie di nuovo.</li>
+    <li>Pioggia, scioperi e cantieri sono <b>annunciati</b> una settimana prima.</li>
+    <li>Dopo la decima mattina la città va avanti da sola per tre mattine normali. Su quelle si contano le stelle: <b>CO2</b> al massimo ${CFG.stellaCO2} kg, <b>tempo medio</b> al massimo ${num(CFG.stellaTempo)} minuti, <b>mobilità sostenibile</b> almeno ${CFG.stellaQuota}% dei viaggi.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Comincia la prima mattina</button>${sv?`<button class="b" id="resume">Riprendi dalla mattina ${Math.min(sv.G.sett+(sv.fase==='resoconto'?0:1),CFG.settimane)}</button>`:''}<a class="b" href="#regole">Come funziona</a></div>
+   <div class="muted">Modello semplificato: le persone sono contate a gruppi di 100, i tempi e le emissioni sono valori medi arrotondati. Serve a confrontare le scelte, non a prevedere una città vera.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{U=nuovo();started=true;render();window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{U=sv;started=true;render();window.scrollTo(0,0);};
+}
+
+/* ===================== scelta degli interventi ===================== */
+function strip(){
+  const g=S();
+  return `<div class="sett" aria-label="Le dieci mattine">${g.eventi.map((e,i)=>{const h=g.storia[i];const cur=i===g.sett&&U.fase==='scelta';const vista=i===g.sett+(U.fase==='scelta'?1:0)||(U.fase==='resoconto'&&i===g.sett);const nota=h||cur||vista;
+    return `<div class="${h?'done':cur?'cur':''}${vista&&!h&&!cur?' vista':''}" title="${nota?esc(EVENTI[e].n):'Ancora da scoprire'}">${i+1}${nota?IC[e]:'<span aria-hidden="true" style="font-size:16px">?</span>'}<span>${h?Math.round(h.tempo)+'′':''}</span></div>`}).join('')}</div>`;
+}
+function evTxt(k,cq){const e=EVENTI[k];return `<b>${esc(e.n)}${cq?' · strada di '+esc(QUART[cq].n):''}.</b> ${esc(e.d)}`;}
+function speso(){return U.sel.reduce((t,id)=>t+INT[id].costo,0);}
+function riga(I){
+  const g=S(),w=g.sett,id=I.id,o=g.opere[id];
+  const on=U.sel.includes(id),fatto=o!=null,pronta=fatto?o+I.ritardo:w+I.ritardo;
+  const libero=g.fondi-speso();
+  const no=!fatto&&!on&&I.costo>libero;
+  let st='';
+  if(fatto)st=attivo(g,id,w)?`<span class="st">in funzione dalla mattina ${pronta+1}</span>`:`<span class="st">lavori in corso: pronto alla mattina ${pronta+1}</span>`;
+  else st=`pronto alla mattina ${Math.min(pronta+1,99)}${pronta>=CFG.settimane?' (dopo la decima: conta solo per le stelle)':''}${I.lavori?' · durante i lavori la strada perde il 20%':''}`;
+  const T=TIPI[I.tipo];
+  return `<label class="it ${on?'on':''} ${fatto?(attivo(g,id,w)?'fatto':'fatto lav'):''} ${no?'no':''}" for="i-${id}" title="${esc(T.d)}">
+    <input type="checkbox" id="i-${id}" value="${id}" ${on||fatto?'checked':''} ${fatto||no?'disabled':''} aria-label="${esc(nomeInt(I)+'. Costa '+I.costo+' fondi. '+T.d+(fatto?' Già fatto.':no?' Fondi insufficienti.':''))}">
+    <b class="nm">${esc(nomeInt(I))}</b><span class="cs">${I.costo} <small style="font-size:12px">${pl(I.costo,'fondo','fondi')}</small></span>
+    <span class="ds">${esc(T.d)}<br><span class="muted">${st}</span></span></label>`;
+}
+function barra(perMezzo,tot,lbl){
+  const ks=KM.filter(m=>perMezzo[m]>0.01);
+  return `<div class="barra" role="img" aria-label="${esc(lbl+': '+ks.map(m=>MEZZI[m].n+' '+Math.round(100*perMezzo[m]/tot)+'%').join(', '))}">${ks.map(m=>`<span style="width:${100*perMezzo[m]/tot}%;background:${MEZZI[m].col}" title="${MEZZI[m].n} ${Math.round(100*perMezzo[m]/tot)}%"></span>`).join('')}</div>
+   <div class="barleg">${ks.map(m=>`<span><i style="background:${MEZZI[m].col}"></i>${MEZZI[m].n} ${Math.round(100*perMezzo[m]/tot)}%</span>`).join('')}</div>`;
+}
+function renderScelta(){
+  const g=S(),w=g.sett,r=ultimo(),ev=g.eventi[w],cq=g.cantieri[w];
+  const primo=w===0;
+  const perQ=INTERVENTI.filter(I=>I.q===U.q&&I.tipo!=='scambiatore'||I.tipo==='scambiatore'&&U.q==='collina');
+  const citta=INTERVENTI.filter(I=>!I.q);
+  const sp=speso(),fatti=Object.keys(g.opere).length;
+  const next=w+1<CFG.settimane?g.eventi[w+1]:null;
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${strip()}
+    <div class="kick">Mattina ${w+1} di ${CFG.settimane} · le decisioni della giunta</div>
+    <div class="event">${IC[ev]}<div><span class="muted">Questa mattina:</span> ${evTxt(ev,cq)}</div></div>
+    ${primo?`<div class="hint"><b>Prima mattina: prova così.</b> Guarda la mappa: le strade rosse sono in coda. Clicca un quartiere per vedere che cosa puoi fare lì. Le persone del <b>Lungofiume</b> e della <b>Stazione</b> fanno viaggi di 2-3 km: una <b>pista ciclabile</b> costa poco. In <b>Collina</b> si abita lontano: lì serve un bus che non resti nel traffico. Scegli uno o due interventi e avvia la mattina.</div>`:''}
+    ${w===1?`<div class="hint">I lavori richiedono tempo: un intervento comprato oggi funziona dalla mattina scritta sotto il nome. E anche quando è pronto, le persone cambiano abitudine poco alla volta.</div>`:''}
+    <div class="mappa">${mappaSvg(g,r,w,{click:true,sel:U.q})}</div>
+    ${legenda()}
+    <div class="kick" style="margin-top:4px">Interventi per un quartiere</div>
+    <div class="qtabs" role="group" aria-label="Scegli il quartiere">${KQ.map(q=>`<button type="button" data-q="${q}" aria-pressed="${U.q===q}">${esc(QUART[q].n)}</button>`).join('')}</div>
+    <div class="muted"><b>${esc(QUART[U.q].n)}.</b> ${esc(QUART[U.q].d)} ${QUART[U.q].bus?`Bus ogni ${QUART[U.q].bus.freq} minuti.`:'Nessun bus: il centro è vicino.'} In auto verso il centro e la scuola: ${Math.round(r.tAutoQ[U.q])} minuti in media, strada ${livF(r.fq[U.q])}.</div>
+    <div class="ints">${perQ.map(riga).join('')}</div>
+    <div class="kick" style="margin-top:4px">Interventi per tutta la città</div>
+    <div class="ints">${citta.map(riga).join('')}</div>
+  </div>
+  <div class="side">
+    <div class="panel"><div class="kick">La cassa del Comune</div>
+      <div class="row" style="justify-content:space-between"><span>Fondi <b class="big">${g.fondi}</b></span><span>Scelti <b class="big" style="color:${sp?'var(--acc)':'inherit'}">${sp}</b></span><span>Restano <b class="big">${g.fondi-sp}</b></span></div>
+      <div class="muted">Ogni settimana arrivano ${CFG.fondiSettimana} fondi, nessuno se la soddisfazione scende sotto ${CFG.sogliaProteste}.</div>
+      ${U.sel.length?`<div>${U.sel.map(id=>`<div>• ${esc(nomeInt(INT[id]))} <span class="muted">(${INT[id].costo})</span></div>`).join('')}</div>`:'<div class="muted">Nessun intervento scelto: puoi anche risparmiare per un’opera più grande.</div>'}
+      <button class="b p" id="avvia">Avvia la mattina ${w+1}</button>
+      <a class="b" href="#regole">Rileggi come funziona</a>
+    </div>
+    <div class="panel"><div class="kick">${g.storia.length?'Com’è andata la mattina '+g.storia.length:'Valfonte oggi'}</div>
+      <div class="kpis"><div class="kpi"><span class="l">Tempo medio</span><span class="v">${num(r.tempo)}′</span><span class="muted">stella: ≤ ${num(CFG.stellaTempo)}</span></div>
+      <div class="kpi"><span class="l">CO2</span><span class="v">${r.co2}</span><span class="muted">kg · stella: ≤ ${CFG.stellaCO2}</span></div>
+      <div class="kpi"><span class="l">Sostenibile</span><span class="v">${Math.round(r.quota)}%</span><span class="muted">stella: ≥ ${CFG.stellaQuota}%</span></div>
+      <div class="kpi"><span class="l">Soddisfazione</span><span class="v">${r.sodd}</span><span class="muted">sotto ${CFG.sogliaProteste}: niente fondi</span></div></div>
+      <div class="kick">Come si muovono le ${pers(r.pers).toLocaleString('it-IT')} persone</div>${barra(r.perMezzo,r.pers,'Mezzi usati')}
+    </div>
+    ${next?`<div class="event piccolo">${IC[next]}<div><span class="muted">La prossima settimana:</span> ${evTxt(next,g.cantieri[w+1])}</div></div>`:''}
+    <div class="panel"><details class="memo"><summary>Promemoria: come scelgono le persone</summary><div style="font-size:14px;display:grid;gap:4px;margin-top:6px">
+      <div>Per ogni viaggio ogni mezzo ha un «costo percepito» in minuti: tempo di viaggio + soldi (1 euro = ${CFG.euroInMinuti} minuti) + disagio (aspettare alla fermata conta il doppio, la bici senza pista fa paura, la pioggia).</div>
+      <div>Più un mezzo «costa» meno degli altri, più persone lo scelgono. Ogni settimana solo metà delle persone cambia idea.</div>
+      <div>Le auto rallentano tutte quando la strada è piena: il tempo cresce col quadrato del rapporto tra auto e capacità della strada.</div></div></details></div>
+  </div></div>`;
+  app.querySelectorAll('.it input').forEach(inp=>inp.onchange=()=>{const id=inp.value;if(inp.checked){if(!U.sel.includes(id)&&INT[id].costo<=g.fondi-speso())U.sel.push(id);}else U.sel=U.sel.filter(x=>x!==id);render(inp.id);});
+  const selQ=q=>{U.q=q;render();const b=app.querySelector(`.qtabs button[data-q="${q}"]`);if(b)b.focus();};
+  app.querySelectorAll('.qtabs button').forEach(b=>b.onclick=()=>selQ(b.dataset.q));
+  app.querySelectorAll('.mappa g.qz').forEach(el=>{el.onclick=()=>selQ(el.dataset.q);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selQ(el.dataset.q);}};});
+  app.querySelector('#avvia').onclick=()=>{U.rep=risolviSettimana(S(),U.sel);U.sel=[];U.fase='resoconto';render('avanti');window.scrollTo(0,0);};
+}
+
+/* ===================== resoconto: il feedback che spiega ===================== */
+function perche(rep){
+  const g=S(),w=rep.sett,out=[],prev=w?g.storia[w-1]:ultimoBase();
+  // opere che entrano in funzione
+  INTERVENTI.forEach(I=>{if(attivo(g,I.id,w)&&!attivo(g,I.id,w-1))out.push(`<b>Da questa mattina funziona: ${esc(nomeInt(I))}.</b> ${esc(TIPI[I.tipo].d)}`);});
+  const arrivo=INTERVENTI.filter(I=>!I.lavori&&inLavori(g,I.id,w));
+  if(arrivo.length)out.push(`<b>In arrivo:</b> ${arrivo.map(I=>`${esc(nomeInt(I))} (pronto alla mattina ${g.opere[I.id]+I.ritardo+1})`).join(', ')}. Servono lavori e preparazione: oggi la città è ancora quella di prima.`);
+  INTERVENTI.forEach(I=>{if(I.lavori&&inLavori(g,I.id,w))out.push(`<b>Cantiere aperto: ${esc(nomeInt(I))}.</b> ${I.tipo==='tram'?'Le strade della Collina e della Stazione':'La strada del quartiere'} ${pl(1,'perde','perdono')} il 20% della capacità fino alla mattina ${g.opere[I.id]+I.ritardo+1}. La soddisfazione scende.`);});
+  if(rep.ev!=='normale')out.push(`<b>${esc(EVENTI[rep.ev].n)}${rep.cantQ?' sulla strada di '+esc(QUART[rep.cantQ].n):''}.</b> ${rep.ev==='pioggia'?'Molti ciclisti e pedoni hanno preso l’auto: le strade si sono riempite.':rep.ev==='sciopero'?'Chi usa bus e tram ha dovuto arrangiarsi, quasi sempre in auto. Qualcuno, la prossima settimana, non tornerà sul bus.':'Con una strada stretta da un cantiere, la coda arriva subito.'}`);
+  // spostamenti tra mezzi
+  const d=KM.map(m=>({m,v:rep.perMezzo[m]-(prev.perMezzo[m]||0)})).filter(x=>Math.abs(x.v)>=0.4).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,3);
+  if(d.length)out.push(`<b>Cambi di mezzo rispetto ${w?'alla mattina prima':'all’inizio'}:</b> ${d.map(x=>`${MEZZI[x.m].n.toLowerCase()} ${x.v>0?'+':'−'}${pers(Math.abs(x.v))}`).join(', ')} persone.${w<=2&&rep.ev==='normale'?' Le abitudini cambiano piano: ogni settimana solo metà delle persone ci ripensa.':''}`);
+  // strade: la più in coda
+  const qmax=KQ.slice().sort((a,b)=>rep.fq[b]-rep.fq[a])[0];
+  out.push(`<b>Strada più in coda: ${esc(QUART[qmax].n)}</b> (${livF(rep.fq[qmax])}): in auto si va a ${Math.round(60/(VEL.auto*rep.fq[qmax]))} km/h invece di ${Math.round(60/VEL.auto)}. ${rep.fq[qmax]>=2.2?'Ci sono più auto di quante la strada ne possa portare: ogni auto in più rallenta tutte le altre, e anche i bus senza corsia.':''}`);
+  // traffico indotto
+  const ind=KQ.filter(q=>rep.ind[q]>=0.3).sort((a,b)=>rep.ind[b]-rep.ind[a]);
+  if(ind.length)out.push(`<b>Traffico indotto:</b> ${ind.map(q=>`${esc(QUART[q].n)} ${pers(rep.ind[q])}`).join(', ')} viaggi in auto in più rispetto all’inizio. In auto si va più veloci di prima, così chi prima partiva presto, non viaggiava o andava altrove ora prende l’auto all’ora di punta. ${rep.ind[ind[0]]>=1?'La strada si sta riempiendo di nuovo.':''}`);
+  // bus pieni
+  const pieni=[...KQ.filter(q=>QUART[q].bus&&rep.affoll[q]>1).map(q=>'il bus '+(q==='fiume'?'del ':q==='collina'?'della ':'della ')+QUART[q].n),...(rep.affoll.tram>1?['il tram']:[]),...(rep.affoll.ind>1?['la linea industriale']:[]),...(rep.affoll.sb>1?['lo scuolabus']:[])];
+  if(pieni.length)out.push(`<b>Troppo pieno: ${pieni.join(', ')}.</b> Chi resta a terra aspetta la corsa dopo: più corse o un mezzo più capiente aiuterebbero.`);
+  // ZTL appena nata, proteste
+  if(rep.ztlNuova)out.push('<b>ZTL appena nata:</b> i negozianti del centro protestano (soddisfazione −12 per tre settimane), ma le vie del centro si liberano e l’aria migliora.');
+  if(rep.sodd<CFG.sogliaProteste)out.push(`<b>Soddisfazione ${rep.sodd}: proteste in consiglio comunale.</b> Questa settimana non arrivano fondi.`);
+  return out;
+}
+function ultimoBase(){baseRep=null;const g=S();const m=mattina(nuovaPartita(g.seed),0,'normale',null,true);return {perMezzo:m.perMezzo,tempo:m.tempo,co2:m.co2,quota:m.quota,sodd:70};}
+function kpi(lbl,v,d,unit,meglio,stella){const ok=meglio==='giu'?d<0:d>0;return `<div class="kpi"><span class="l">${lbl}</span><span class="v">${v}</span><span class="d ${Math.abs(d)<0.05?'':ok?'ok':'no'}">${Math.abs(d)<0.05?'uguale':segno(d)+unit} rispetto a prima</span><span class="muted">${stella}</span></div>`;}
+function renderResoconto(){
+  const g=S(),rep=U.rep||g.storia[g.storia.length-1],w=rep.sett,prev=w?g.storia[w-1]:ultimoBase(),ultima=g.sett>=CFG.settimane;
+  const next=ultima?null:g.eventi[g.sett];
+  app.innerHTML=`<div class="play"><div class="panel">${strip()}
+   <div class="kick">Mattina ${w+1} · ${esc(EVENTI[rep.ev].n)}</div>
+   <h2 style="font-size:30px">In media ${num(rep.tempo)} minuti per arrivare, ${rep.co2} kg di CO2</h2>
+   <div class="kpis">${kpi('Tempo medio',num(rep.tempo)+'′',rep.tempo-prev.tempo,'′','giu','stella: ≤ '+num(CFG.stellaTempo))}${kpi('CO2',rep.co2,rep.co2-prev.co2,' kg','giu','kg · stella: ≤ '+CFG.stellaCO2)}${kpi('Sostenibile',Math.round(rep.quota)+'%',rep.quota-prev.quota,'%','su','stella: ≥ '+CFG.stellaQuota+'%')}${kpi('Soddisfazione',rep.sodd,rep.sodd-(prev.sodd||70),'','su','sotto '+CFG.sogliaProteste+': niente fondi')}</div>
+   <div class="kick">Come si sono mosse le ${pers(rep.pers).toLocaleString('it-IT')} persone</div>${barra(rep.perMezzo,rep.pers,'Mezzi usati questa mattina')}
+   <div class="fb" role="status"><b>Perché è andata così</b><ul class="perche">${perche(rep).map(x=>`<li>${x}</li>`).join('')}</ul></div>
+   ${w===0?'<div class="hint"><b>Leggi il «perché».</b> Ogni mattina ti dice che cosa è cambiato e da dove viene: lavori, meteo, abitudini, traffico indotto.</div>':''}
+   ${next?`<div class="event">${IC[next]}<div><span class="muted">La prossima mattina:</span> ${evTxt(next,g.cantieri[g.sett])}</div></div>`:'<div class="hint">Era l’ultima mattina. Ora la città va avanti da sola per tre mattine normali, con le opere che hai lasciato: su quelle si contano le stelle.</div>'}
+   <div class="row"><button class="b p" id="avanti">${ultima?'Vedi come va la città dopo di te':`Prepara la mattina ${g.sett+1}`}</button></div></div>
+   <div class="side"><div class="panel"><div class="kick">Le strade questa mattina</div><div class="mappa">${mappaSvg(g,rep,w)}</div>${legenda()}
+    ${KQ.map(q=>`<div class="qrow"><b>${esc(QUART[q].n)}</b><span class="bar" role="img" aria-label="Strada di ${esc(QUART[q].n)}: ${Math.round(100*rep.V[q]/rep.cap[q])}% della capacità"><i style="width:${Math.min(100,62*rep.V[q]/rep.cap[q])}%;background:${colF(rep.fq[q])}"></i></span><span class="muted">${livF(rep.fq[q])}</span></div>`).join('')}
+    <div class="muted">Fondi: ${rep.fondi} (spesi ${rep.spesa}, arrivati ${rep.entrate}). Aria in centro: ${num(rep.smog)} su 10 (più alto = più smog).</div></div></div></div>`;
+  app.querySelector('#avanti').onclick=()=>{U.fase=ultima?'fine':'scelta';U.rep=null;render();window.scrollTo(0,0);};
+}
+
+/* ===================== fine ===================== */
+function grafico(lbl,vals,soglia,unit,col,meglio,dec=0){
+  const W=520,h=150,l=40,r=10,t=14,b=26,n=vals.length;
+  const mx=Math.max(soglia,...vals)*1.08,mn=Math.min(soglia,...vals)*.9;
+  const X=i=>l+i*(W-l-r)/(n-1),Y=v=>t+(mx-v)*(h-t-b)/(mx-mn);
+  const ver=n-CFG.verifica;
+  const area=`<rect x="${X(ver-.5)}" y="${t-6}" width="${X(n-1)-X(ver-.5)+6}" height="${h-b-t+6}" fill="var(--sun)" opacity=".14"/><text x="${(X(ver-.5)+X(n-1))/2}" y="${t+4}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--soft)">verifica</text>`;
+  const pts=vals.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+  const ax=vals.map((v,i)=>i%1===0?`<text x="${X(i)}" y="${h-8}" text-anchor="middle" font-size="11" fill="var(--soft)">${i===0?'inizio':i<=CFG.settimane?i:'V'+(i-CFG.settimane)}</text>`:'').join('');
+  return `<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(lbl)}: ${vals.map(v=>num(v,dec)).join(', ')}; soglia della stella ${num(soglia,dec)}" style="width:100%;height:auto;background:var(--card);border-radius:12px;border:1px solid var(--line)">${area}
+   <line x1="${l}" x2="${W-r}" y1="${Y(soglia)}" y2="${Y(soglia)}" stroke="var(--sun)" stroke-width="2" stroke-dasharray="6 4"/><text x="${l-4}" y="${Y(soglia)+4}" text-anchor="end" font-size="11" font-weight="800" fill="var(--soft)">${num(soglia,dec)}</text>
+   <polyline fill="none" stroke="${col}" stroke-width="3" points="${pts}"/>${vals.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3.4" fill="${col}"/>`).join('')}${ax}</svg>`;
+}
+function testoPeso(p,mancata){
+  const I=INT[p.id],T=TIPI[I.tipo];
+  const eff=[];
+  if(Math.abs(p.dCO2)>=10)eff.push(`CO2 ${p.dCO2<0?'−':'+'}${Math.round(Math.abs(p.dCO2))} kg`);
+  if(Math.abs(p.dT)>=0.1)eff.push(`tempo medio ${p.dT<0?'−':'+'}${num(Math.abs(p.dT))} minuti`);
+  if(Math.abs(p.dQ)>=0.3)eff.push(`mobilità sostenibile ${p.dQ>0?'+':'−'}${num(Math.abs(p.dQ))} punti`);
+  const buono=p.voto>0;
+  let why='';
+  if(I.tipo==='strada')why=buono?'Ha tolto un po’ di coda, ma meno di quanto sembrava all’apertura: la strada più larga ha attirato nuove auto (traffico indotto) e la quota di chi va in auto non è scesa.':'La strada più larga ha attirato nuove auto: dopo poche settimane era di nuovo piena, con più auto e più CO2 di prima (traffico indotto).';
+  else if(I.tipo==='pista')why=buono?'Per viaggi di 2-3 km la bici è veloce quasi come l’auto in coda: mancava solo la sicurezza.':'In salita e su distanze lunghe la bici resta faticosa anche con la pista.';
+  else if(I.tipo==='corsia')why=buono?'Il bus non resta più nel traffico: chi abita lontano lo trova più veloce dell’auto in coda.':'Dove il bus lo usano in pochi, togliere una corsia alle auto allunga la coda senza portare nuovi passeggeri.';
+  else if(I.tipo==='corse')why=buono?'Aspettare meno alla fermata conta molto: l’attesa pesa il doppio del viaggio.':'Bus più frequenti ma ancora fermi nel traffico: più gasolio, pochi passeggeri in più.';
+  else if(I.tipo==='ztl')why='Il centro senza auto private: chi va in centro trova più comodo il bus, la bici o i piedi, e le vie liberate fanno correre anche i bus.';
+  else if(I.tipo==='tram')why=buono?'Binari propri e una corsa ogni 6 minuti: il tram non si ferma nel traffico e porta molte persone.':'Un’opera grande arriva tardi: le persone hanno appena cominciato a cambiare abitudine.';
+  else if(I.tipo==='scuola')why='Scuolabus e pedibus tolgono dalle strade le auto dei genitori che accompagnano i figli.';
+  else if(I.tipo==='cs')why='Le auto in comune sono elettriche ed emettono meno, ma restano auto: la strada non si libera.';
+  else if(I.tipo==='parcheggio')why='Più posti auto in centro rendono l’auto più comoda: più auto, più traffico, più CO2.';
+  else if(I.tipo==='linea')why=buono?'Le fabbriche non avevano nessun bus: con l’abbonamento pagato dalle aziende qualcuno lascia l’auto.':'Un bus che gira mezzo vuoto consuma gasolio come uno pieno.';
+  else if(I.tipo==='scambiatore')why='Dalla Collina si arriva in auto fino al parcheggio e si prosegue coi mezzi: funziona se il bus o il tram dopo sono veloci.';
+  const c=buono?'var(--ok)':'var(--bad)';
+  return `<div class="dec" style="--c:${c}"><b>${mancata?'Occasione mancata: ':''}${esc(nomeInt(I))}${mancata?'':` (mattina ${p.w+1})`}.</b> ${mancata?'Se l’avessi fatto alla prima mattina, nelle mattine di verifica':'Il suo effetto nelle mattine di verifica'}: ${eff.length?eff.join(', '):'quasi nessuna differenza'}. <span class="muted">${why}</span></div>`;
+}
+function occasione(g){
+  // il miglior intervento non fatto, provato dalla prima mattina con le stesse scelte
+  const M=medieFinali(g);let best=null;
+  INTERVENTI.forEach(I=>{if(g.opere[I.id]!=null)return;const acq=g.acquisti.map((a,w)=>w===0?a.concat(I.id):a);const S2=nuovaPartita(g.seed);acq.forEach(a=>risolviSettimana(S2,a,true));const M2=medieFinali(S2);
+    const dCO2=M2.co2-M.co2,dT=M2.tempo-M.tempo,dQ=M2.quota-M.quota,voto=-dCO2/100-dT+dQ/5;if(!best||voto>best.voto)best={id:I.id,w:0,dCO2,dT,dQ,voto};});
+  return best;
+}
+function renderFine(){
+  const g=S(),st=stelle(g),M=st.M,[o1,o2,o3]=st.ob;
+  const ob=[[o1.ok,`Aria pulita: nelle tre mattine di verifica ${Math.round(M.co2)} kg di CO2 in media (al massimo ${CFG.stellaCO2}; all’inizio ${g.rif.co2}).`],
+    [o2.ok,`Città veloce: tempo medio di viaggio ${num(M.tempo)} minuti (al massimo ${num(CFG.stellaTempo)}; all’inizio ${num(g.rif.tempo)}).`],
+    [o3.ok,`Mobilità sostenibile: ${num(M.quota)}% dei viaggi a piedi, in bici, in bus o in tram (almeno ${CFG.stellaQuota}%; all’inizio ${Math.round(g.rif.quota)}%).`]];
+  const H=g.storia.concat(M.H);
+  const gT=grafico('Tempo medio di viaggio, mattina per mattina',[g.rif.tempo,...H.map(h=>h.tempo)],CFG.stellaTempo,'′','var(--acc)','giu',1);
+  const gC=grafico('CO2 di ogni mattina in kg',[g.rif.co2,...H.map(h=>h.co2)],CFG.stellaCO2,' kg','#7a6a4a','giu',0);
+  const gQ=grafico('Quota di mobilità sostenibile in percentuale',[g.rif.quota,...H.map(h=>h.quota)],CFG.stellaQuota,'%','var(--bike)','su',0);
+  const pesi=peso(g).filter(p=>Math.abs(p.voto)>=0.3);
+  const dec=pesi.slice(0,2).map(p=>testoPeso(p,false));
+  if(dec.length<2){const o=occasione(g);if(o&&o.voto>0.3)dec.push(testoPeso(o,true));}
+  const ultimaV=M.H[M.H.length-1],ind=KQ.reduce((t,q)=>t+ultimaV.ind[q],0);
+  app.innerHTML=`<div class="panel"><div class="kick">Dopo la decima mattina · tre mattine di verifica</div><h2 style="font-size:34px">Valfonte dopo il tuo mandato</h2>
+   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start">
+     <div class="kick">Tempo medio (minuti)</div>${gT}<div class="kick">CO2 (kg per mattina)</div>${gC}<div class="kick">Mobilità sostenibile (%)</div>${gQ}
+     <div class="kick">Come si muove la città adesso</div>${barra(ultimaV.perMezzo,ultimaV.pers,'Mezzi usati nell’ultima mattina di verifica')}
+     ${ind>=1?`<div class="hint">Nell’ultima mattina ${pers(ind)} viaggi in auto non esistevano all’inizio: è il traffico indotto. Le strade più veloci attirano nuove auto.</div>`:''}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.length?dec.join(''):'<div class="muted">Non hai fatto interventi: la città è rimasta com’era, in coda.</div>'}
+     <div class="muted">Come si misura: il gioco rigioca le tue dieci mattine, con gli stessi eventi, togliendo un intervento alla volta, e guarda di quanto cambiano le tre mattine di verifica.</div>
+     <div><b>Per riflettere.</b> Pensa al tragitto da casa tua a scuola. Quale intervento del gioco lo cambierebbe davvero, e chi ci guadagnerebbe? Perché costruire una strada in più non basta a togliere il traffico?</div>
+     <div class="muted">Il modello è semplificato: gruppi di 100 persone, tempi e costi arrotondati, emissioni medie indicative (auto 150 g di CO2 per km, bus a gasolio 1,1 kg per km percorso, tram 0,8 kg). Le relazioni sono quelle vere: l’attesa pesa, la coda rallenta tutti, le strade nuove attirano traffico.</div>
+     <div class="row"><button class="b p" id="again">Gioca altre dieci mattine</button><a class="b" href="#parole">Le parole della mobilità</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{U=nuovo();render();window.scrollTo(0,0);};
+}
+
+/* ===================== regole consultabili ===================== */
+function buildRegole(){
+  const g=nuovaPartita(1);
+  document.getElementById('regoletxt').innerHTML=`<h2>Come funziona Valfonte</h2>
+  <p>Ogni mattina ${pers(FLUSSI.reduce((t,F)=>t+F.p,0)).toLocaleString('it-IT')} persone partono dai quattro quartieri verso la scuola, il centro e la zona industriale. Tu decidi gli interventi; le persone decidono come muoversi.</p>
+  <h3>I viaggi</h3><div class="tw"><table><tr><th>Da</th>${KD.map(d=>`<th>${DEST[d].n}</th>`).join('')}</tr>${KQ.map(q=>`<tr><td><b>${QUART[q].n}</b></td>${KD.map(d=>{const F=FLUSSI.find(F=>F.q===q&&F.d===d);return `<td>${pers(F.p)} persone, ${num(F.km)} km</td>`}).join('')}</tr>`).join('')}</table></div>
+  <h3>Come sceglie il mezzo</h3>
+  <p>Per ogni viaggio ogni mezzo ha un <b>costo percepito</b> in minuti: il tempo di viaggio, i soldi (1 euro pesa come ${CFG.euroInMinuti} minuti) e il disagio. Più un mezzo costa meno degli altri, più persone lo scelgono (se due mezzi differiscono di 5 minuti, quello più comodo ha circa il doppio delle persone). Ogni settimana solo metà delle persone ripensa al suo mezzo: le abitudini cambiano piano.</p>
+  <div class="tw"><table><tr><th>Mezzo</th><th>Tempo</th><th>Soldi</th><th>Disagio</th></tr>
+  <tr><td>${MI.auto.replace('<svg','<svg width="22" height="22"')} Auto</td><td>${VEL.auto} min/km per il traffico che c’è (vedi sotto), + parcheggio (centro 6 min, scuola 2, fabbrica 1)</td><td>${num(COSTI.autoKm,2)} €/km, sosta in centro 1 €</td><td>—</td></tr>
+  <tr><td>${MI.bus.replace('<svg','<svg width="22" height="22"')} Autobus</td><td>4 min a piedi + attesa (metà della frequenza) + ${VEL.bus} min/km, rallentato dal traffico se non c’è la corsia</td><td>biglietto ${num(COSTI.biglietto)} €</td><td>l’attesa conta il doppio; pieno oltre il 90%</td></tr>
+  <tr><td>${MI.tram.replace('<svg','<svg width="22" height="22"')} Tram</td><td>4 min a piedi + attesa (una corsa ogni ${TRAM.freq} min) + ${VEL.tram} min/km, mai nel traffico</td><td>biglietto ${num(COSTI.biglietto)} €</td><td>poco</td></tr>
+  <tr><td>${MI.bici.replace('<svg','<svg width="22" height="22"')} Bici</td><td>${VEL.bici} min/km (${num(VEL.biciPista)} con la pista)</td><td>gratis</td><td>senza pista paura del traffico; fatica oltre 2 km; salita in Collina; pioggia</td></tr>
+  <tr><td>${MI.piedi.replace('<svg','<svg width="22" height="22"')} A piedi</td><td>${VEL.piedi} min/km</td><td>gratis</td><td>oltre 20 minuti diventa pesante; pioggia</td></tr>
+  <tr><td>${MI.cs.replace('<svg','<svg width="22" height="22"')} Car sharing</td><td>come l’auto, + 6 min per prenderla</td><td>${COSTI.csViaggio} € a viaggio</td><td>entra in ZTL, parcheggia gratis</td></tr></table></div>
+  <h3>Il traffico</h3>
+  <p>Ogni quartiere ha una strada con una <b>capacità</b> (le auto che può portare nell’ora di punta). Il tempo in auto è moltiplicato per 1 + 1,4 × (auto ÷ capacità)². Con la strada piena a metà si va quasi alla velocità normale; con la strada piena si va a meno della metà; oltre, è coda. Le vie del centro funzionano allo stesso modo per chi va in centro e a scuola. Il bus senza corsia preferenziale rallenta con le auto.</p>
+  <p><b>Traffico indotto.</b> Se da un quartiere in auto si arriva prima che all’inizio, nascono nuovi viaggi in auto (persone che prima partivano in un altro orario, non viaggiavano o andavano altrove): ${pers(CFG.indotto)} persone per ogni minuto risparmiato, che arrivano poco alla volta. Per questo una strada più larga, dopo qualche settimana, è di nuovo piena.</p>
+  <h3>Le emissioni</h3>
+  <p>Valori medi indicativi: un’auto a benzina o gasolio in città emette circa ${CO2.autoKm} g di CO2 per km, di più nelle code (+30% ogni volta che il traffico raddoppia i tempi); in media in un’auto ci sono ${num(CFG.occupazioneAuto)} persone. Un bus a gasolio circa ${num(CO2.busKm/1000)} kg per km, pieno o vuoto: un bus pieno inquina molto meno, per persona, delle auto che sostituisce; un bus vuoto inquina di più. Il tram è elettrico: ${num(CO2.tramKm/1000)} kg per km, perché una parte dell’energia elettrica si produce ancora bruciando combustibili fossili, e niente smog in strada. Le auto del car sharing sono elettriche: ${CO2.csKm} g per km. Bici e piedi: zero.</p>
+  <h3>Gli interventi</h3><div class="tw"><table><tr><th>Intervento</th><th>Fondi</th><th>Lavori</th><th>Che cosa fa</th></tr>${Object.keys(TIPI).map(t=>{const Is=INTERVENTI.filter(I=>I.tipo===t);return `<tr><td><b>${TIPI[t].n}</b>${Is.length>1?' ('+Is.map(I=>QUART[I.q].n).join(', ')+')':''}</td><td>${[...new Set(Is.map(I=>I.costo))].join(' o ')}</td><td>${Is[0].ritardo} ${pl(Is[0].ritardo,'settimana','settimane')}</td><td>${TIPI[t].d}</td></tr>`}).join('')}</table></div>
+  <p>Un intervento comprato prima della mattina N funziona dalla mattina N + lavori. Si parte con ${CFG.fondiInizio} fondi; ne arrivano ${CFG.fondiSettimana} ogni settimana, nessuno se la soddisfazione scende sotto ${CFG.sogliaProteste}.</p>
+  <h3>La soddisfazione</h3><p>Parte da 100 e scende di 3 punti per ogni minuto di viaggio medio oltre 12, di 8 per ogni cantiere aperto, di 12 nelle prime tre settimane di ZTL, di 10 nelle mattine di sciopero e quando i mezzi sono troppo pieni.</p>
+  <h3>Gli eventi</h3><ul>${Object.keys(EVENTI).map(k=>`<li><b>${EVENTI[k].n}.</b> ${EVENTI[k].d}</li>`).join('')}</ul><p>La prima mattina è normale; le altre nove si pescano da un mazzo: 3 normali, 3 di pioggia, 1 sciopero, 2 cantieri. Ogni evento si conosce una settimana prima.</p>
+  <h3>Le tre stelle</h3><p>Dopo la decima mattina la città va avanti da sola per ${CFG.verifica} mattine normali, senza nuovi interventi: le abitudini e il traffico indotto continuano a cambiare. Le stelle guardano la media di quelle mattine.</p>
+  <ul><li><b>Aria pulita:</b> CO2 al massimo ${CFG.stellaCO2} kg per mattina (all’inizio circa ${Math.round(g.rif.co2/10)*10}).</li><li><b>Città veloce:</b> tempo medio di viaggio al massimo ${num(CFG.stellaTempo)} minuti (all’inizio circa ${Math.round(g.rif.tempo)}).</li><li><b>Mobilità sostenibile:</b> almeno il ${CFG.stellaQuota}% dei viaggi a piedi, in bici, in bus, in tram o in scuolabus; l’auto + bus conta a metà (all’inizio circa ${Math.round(g.rif.quota)}%).</li></ul>
+  <p class="muted">Modello semplificato e dichiarato: i numeri servono a confrontare le scelte, non a prevedere una città vera.</p>
+  <p class="noprint"><a class="b" href="#gioca">Torna al gioco</a></p>`;
+}
+
+/* ===================== in classe ===================== */
+function buildClasse(){
+  document.getElementById('classetxt').innerHTML=`<div class="print-only"><h2>Ora di punta · regole per la classe</h2><p>MC-COM-3-03 · Sistemi di trasporto e mobilità sostenibile</p></div>
+  <h2 class="noprint">In classe: il consiglio comunale di Valfonte</h2>
+  <p>La classe è il consiglio comunale. Quattro squadre rappresentano i quattro quartieri; il docente è il sindaco e usa il gioco proiettato come «simulatore della città». Durata: 10 mattine in circa 55 minuti, più 10-15 minuti di discussione (due ore di lezione).</p>
+  <h3>Materiale</h3>
+  <ul><li>La plancia della città (una per squadra, o una grande alla lavagna) e la scheda del proprio quartiere.</li><li>Le carte intervento: ogni squadra ha in mano quelle del suo quartiere; quelle per tutta la città stanno sul tavolo del sindaco.</li><li>Le carte evento, il registro delle mattine e la tabella degli effetti (per il docente).</li><li>Il gioco aperto su un computer collegato al proiettore.</li></ul>
+  <h3>Una mattina (5-6 minuti)</h3>
+  <ol><li><b>Annuncio (30 secondi).</b> Il sindaco legge l’evento di questa mattina e quello della prossima (sono sullo schermo).</li>
+  <li><b>Proposte (2 minuti).</b> Ogni squadra può proporre una carta: del suo quartiere o della città. La scheda del quartiere dice chi ci abita e che cosa chiede: la squadra deve difendere il quartiere, ma il consiglio vuole le tre stelle.</li>
+  <li><b>Voto (1 minuto).</b> Si vota alzando la mano. Passano le proposte con più voti finché bastano i fondi; a pari voti passa quella che costa meno.</li>
+  <li><b>Simulazione (1 minuto).</b> Il sindaco spunta le carte approvate nel gioco e avvia la mattina. Il segretario di ogni squadra scrive nel registro tempo medio, CO2, quota sostenibile e soddisfazione.</li>
+  <li><b>Perché (1 minuto).</b> Si legge ad alta voce il riquadro «Perché è andata così». La squadra del quartiere più in coda dice che cosa vede dalla sua strada.</li></ol>
+  <h3>Fine (10 minuti)</h3>
+  <p>Il gioco mostra le stelle dopo le tre mattine di verifica e le due scelte che hanno pesato di più. Ogni squadra risponde: il nostro quartiere ci ha guadagnato? Abbiamo votato contro qualcosa che poi ha funzionato? Che cosa è successo alla strada nuova, se l’avete costruita?</p>
+  <p><b>Per discutere.</b> Perché una strada più larga non toglie il traffico? Perché aspettare il bus pesa più del viaggio? Quali interventi del gioco esistono già nella nostra città? Come potremmo raccogliere dati su come veniamo a scuola (il compito di realtà della MC)?</p>
+  <p class="muted">Con un’ora sola: decidete sei mattine, poi premete «Avvia» senza interventi per le ultime quattro. Le stelle restano valide (sono calcolate per 10 mattine), ma sarà più difficile prenderle: le opere decise tardi non fanno in tempo a funzionare.</p>`;
+}
+
+/* ===================== stampa ===================== */
+const SCHEDE={
+ borgo:{chi:'Famiglie con bambini, anziani, negozi di quartiere. Le strade sono strette e le auto parcheggiate ovunque.',vuole:'Marciapiedi sicuri e meno auto davanti alla scuola. Alcuni commercianti temono la ZTL.',muove:'Quasi metà a piedi, un terzo in auto (spesso per pochi metri).'},
+ stazione:{chi:'Pendolari che prendono il treno, impiegati, studenti. Condomini e uffici.',vuole:'Arrivare in fretta al centro e alla stazione. Chiedono piste ciclabili e bus più frequenti.',muove:'Più di metà in auto, molti in bici anche senza pista.'},
+ fiume:{chi:'Operai delle fabbriche, famiglie con un’auto sola. Case popolari.',vuole:'Andare in fabbrica senza spendere troppo. La strada del fiume è sempre in coda.',muove:'Tre su cinque in auto; il bus è lento perché resta in coda.'},
+ collina:{chi:'Villette sparse, due auto per famiglia. Lontano da tutto e in salita.',vuole:'Chiedono una strada più larga: «così arriviamo prima». Il bus passa ogni 20 minuti.',muove:'Quasi tutti in auto; la bici in salita è dura.'}
+};
+function buildPrint(){
+  const g=nuovaPartita(1),m=mattina(g,0,'normale',null,true);
+  const rep={fq:m.T.fq,fc:m.T.fc,cantQ:null};
+  const byQ={};FLUSSI.forEach((F,i)=>{byQ[F.q]=byQ[F.q]||{};for(const k in m.quote[i])byQ[F.q][k]=(byQ[F.q][k]||0)+m.quote[i][k]*F.p;});
+  const carta=I=>`<div class="pc" style="--c:${I.q?'#2f6fb8':'#c2410c'}"><h3>${ICINT[I.tipo]}${esc(nomeInt(I))}</h3><div>${esc(TIPI[I.tipo].d)}</div><div class="cst"><span>Costo: ${I.costo} ${pl(I.costo,'fondo','fondi')}</span><span>Lavori: ${I.ritardo} ${pl(I.ritardo,'sett.','sett.')}</span></div></div>`;
+  const evs=['normale',...MAZZO_EVENTI];
+  const reg=`<table class="reg"><tr><th>Mattina</th><th>Evento</th><th>Interventi approvati</th><th>Fondi</th><th>Tempo medio</th><th>CO2 (kg)</th><th>Sostenibile (%)</th><th>Soddisfazione</th></tr>${Array.from({length:CFG.settimane},(_,i)=>`<tr><td>${i+1}</td><td style="width:90px"></td><td style="width:210px"></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}<tr><td>V</td><td colspan="3">Media delle tre mattine di verifica</td><td></td><td></td><td></td><td></td><td></td></tr></table>`;
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Ora di punta · la plancia di Valfonte</h2>
+  <div class="plancia"><div style="max-width:560px;margin:auto;width:100%">${mappaSvg(g,rep,0)}</div>${legenda()}
+   <div>All’inizio: tempo medio ${num(g.rif.tempo)} minuti, CO2 ${Math.round(g.rif.co2/10)*10} kg per mattina, mobilità sostenibile ${Math.round(g.rif.quota)}%. Obiettivi delle stelle: CO2 al massimo ${CFG.stellaCO2} kg, tempo medio al massimo ${num(CFG.stellaTempo)} minuti, almeno ${CFG.stellaQuota}% sostenibile.</div>
+   <div>Fondi: si parte con ${CFG.fondiInizio}, ne arrivano ${CFG.fondiSettimana} ogni mattina (nessuno se la soddisfazione è sotto ${CFG.sogliaProteste}).</div></div>
+  <h2 class="pbreak" style="margin-top:14px">Le schede dei quartieri</h2>
+  <div class="pcards" style="grid-template-columns:repeat(2,minmax(0,1fr))">${KQ.map(q=>{const t=Object.values(byQ[q]).reduce((a,b)=>a+b,0);return `<div class="pc" style="--c:#2a3445;font-size:13px"><h3>${esc(QUART[q].n)}</h3><div>${esc(QUART[q].d)}</div><div><b>Chi ci abita.</b> ${esc(SCHEDE[q].chi)}</div><div><b>Che cosa chiede.</b> ${esc(SCHEDE[q].vuole)}</div><div><b>Come si muove oggi.</b> ${esc(SCHEDE[q].muove)} (${KM.filter(k=>byQ[q][k]>0.05).map(k=>MEZZI[k].n.toLowerCase()+' '+Math.round(100*byQ[q][k]/t)+'%').join(', ')})</div><div><b>Viaggi ogni mattina:</b> ${KD.map(d=>{const F=FLUSSI.find(F=>F.q===q&&F.d===d);return `${DEST[d].n.toLowerCase()} ${pers(F.p)} (${num(F.km)} km)`}).join(', ')}.</div></div>`}).join('')}</div>
+  <h2 class="pbreak" style="margin-top:14px">Carte intervento</h2>
+  <div class="pcards">${INTERVENTI.map(carta).join('')}</div>
+  <h2 class="pbreak" style="margin-top:14px">Carte evento (il sindaco le legge una settimana prima)</h2>
+  <div class="pcards">${evs.map((k,i)=>`<div class="pc" style="--c:#f2b01e"><h3>${IC[k]}${esc(EVENTI[k].n)}</h3><div>${esc(EVENTI[k].d)}</div>${i===0?'<div><b>Prima mattina.</b></div>':''}</div>`).join('')}</div>
+  <h2 style="margin-top:14px">Registro delle mattine</h2>${reg}
+  <h2 class="pbreak" style="margin-top:14px">Tabella degli effetti (per il docente)</h2>
+  <div class="pc" style="font-size:12.5px;gap:6px">
+   <div><b>Come scelgono le persone.</b> Costo percepito = minuti di viaggio + euro × ${CFG.euroInMinuti} + disagio. Attesa alla fermata contata due volte. Ogni settimana metà delle persone rivede il mezzo. Una differenza di 5 minuti raddoppia circa la quota del mezzo più comodo.</div>
+   <div><b>Traffico.</b> Tempo in auto × (1 + 1,4 × (auto/capacità)²). Capacità delle strade (gruppi di 100 auto): ${KQ.map(q=>QUART[q].n+' '+num(QUART[q].cap)).join(', ')}; centro ${num(CAP_CENTRO)}. Strada nuova ×1,5; corsia preferenziale ×0,8; lavori ×0,8; cantiere dell’acquedotto ×0,65.</div>
+   <div><b>Traffico indotto.</b> ${pers(CFG.indotto)} viaggi in auto in più per ogni minuto risparmiato in auto rispetto all’inizio; ne arriva il ${Math.round(CFG.indottoVel*100)}% ogni settimana.</div>
+   <div><b>CO2.</b> Auto ${CO2.autoKm} g/km (÷ ${num(CFG.occupazioneAuto)} persone, +30% per ogni raddoppio dei tempi); bus ${CO2.busKm} g per km percorso; tram ${CO2.tramKm} g/km; car sharing ${CO2.csKm} g/km.</div>
+   <div class="tw"><table class="reg" style="font-size:11.5px"><tr><th>Intervento</th><th>Cosa cambia nel modello</th><th>Effetto tipico (da solo, alla prima mattina)</th></tr>
+    <tr><td>Pista ciclabile</td><td>Bici senza paura del traffico, 3,5 min/km</td><td>Lungofiume e Stazione: molte persone in bici. Collina: poche (salita).</td></tr>
+    <tr><td>Corsia preferenziale</td><td>Bus fuori dal traffico; strada −20% per le auto</td><td>Collina: il bus diventa conveniente. Stazione e Lungofiume: più coda e pochi passeggeri.</td></tr>
+    <tr><td>Più corse</td><td>Attesa dimezzata, posti doppi, gasolio doppio</td><td>Da sole servono poco se il bus resta in coda; con la corsia funzionano.</td></tr>
+    <tr><td>ZTL</td><td>Auto private verso il centro: +8 min a piedi dal parcheggio esterno; vie del centro libere</td><td>Meno CO2 e smog, più bus, bici e piedi. Tre settimane di proteste.</td></tr>
+    <tr><td>Scuolabus e pedibus</td><td>Scuolabus da Lungofiume e Collina; a piedi verso scuola più comodo fino a 2 km</td><td>Meno auto di genitori davanti alla scuola.</td></tr>
+    <tr><td>Tram</td><td>Sostituisce i bus di Collina e Stazione; mai nel traffico; 4 settimane di cantiere</td><td>Funziona molto, ma arriva tardi: va deciso presto.</td></tr>
+    <tr><td>Strada nuova</td><td>Capacità ×1,5 dopo 3 settimane di lavori</td><td>Subito meno coda, poi traffico indotto: più auto e più CO2 di prima.</td></tr>
+    <tr><td>Parcheggio in centro</td><td>Parcheggio 3 minuti invece di 6</td><td>Più persone in auto verso il centro.</td></tr>
+    <tr><td>Car sharing elettrico</td><td>Nuovo mezzo, 4 € a viaggio, entra in ZTL</td><td>Meno CO2, ma le auto restano in strada.</td></tr>
+    <tr><td>Linea industriale</td><td>Bus ogni 10 min verso le fabbriche, abbonamento pagato dalle aziende</td><td>Qualcuno lascia l’auto; il bus consuma anche se mezzo vuoto.</td></tr>
+    <tr><td>Parcheggio scambiatore</td><td>Dalla Collina: auto per 2 km, poi bus o tram</td><td>Utile solo se il bus o il tram dopo sono veloci.</td></tr></table></div>
+  </div>`;
+}
+const GLOSS=[
+ ['Sistema di trasporto','L’insieme di infrastrutture (strade, binari, porti, aeroporti), mezzi e regole che servono a spostare persone e merci. Si divide in stradale, ferroviario, aereo e marittimo.'],
+ ['Mobilità sostenibile','Muoversi in modo da ridurre emissioni, traffico, rumore e incidenti: a piedi, in bici, con i mezzi pubblici, condividendo l’auto.'],
+ ['Ora di punta','Le ore in cui quasi tutti si spostano insieme, di solito la mattina tra le 7 e le 9 e il tardo pomeriggio. Le strade sono progettate per non bloccarsi in quelle ore.'],
+ ['Capacità di una strada','Il numero di veicoli che una strada può portare in un’ora. Quando le auto si avvicinano alla capacità, ogni auto in più rallenta molto tutte le altre.'],
+ ['Congestione','La situazione in cui ci sono più veicoli di quanti la strada ne possa smaltire: code, tempi lunghi, più consumi ed emissioni.'],
+ ['Traffico indotto','Il traffico nuovo che nasce quando una strada diventa più veloce: persone che cambiano orario, percorso o mezzo per usarla. Per questo allargare le strade toglie il traffico solo per poco tempo.'],
+ ['Corsia preferenziale','Una corsia riservata a bus, taxi e mezzi di soccorso. Rende il trasporto pubblico più veloce e regolare, anche quando le auto sono in coda.'],
+ ['Frequenza','Ogni quanti minuti passa un mezzo pubblico. Più è alta, meno si aspetta. Chi aspetta alla fermata sente il tempo più lungo di quello passato a bordo.'],
+ ['ZTL (zona a traffico limitato)','Un’area, di solito il centro storico, dove le auto private non possono entrare in certi orari. Riduce traffico, smog e rumore.'],
+ ['Parcheggio scambiatore','Un parcheggio alla periferia vicino a una fermata di bus, tram o treno: si lascia l’auto e si prosegue coi mezzi pubblici. Si chiama anche «park and ride».'],
+ ['Intermodalità','Usare più mezzi in uno stesso viaggio: bici e treno, auto e bus, piedi e tram. Funziona se i cambi sono comodi e veloci.'],
+ ['Car sharing','Auto condivise che si prenotano con un’app e si pagano a tempo o a viaggio. Una famiglia può fare a meno della seconda auto.'],
+ ['Pedibus','Un gruppo di bambini che va a scuola a piedi accompagnato da adulti, lungo un percorso con «fermate» come un autobus.'],
+ ['Emissioni di CO2','L’anidride carbonica prodotta bruciando benzina, gasolio, metano o carbone. È il principale gas serra: i trasporti producono circa un quarto delle emissioni europee.'],
+ ['Grammi di CO2 per passeggero e per km','Il modo giusto per confrontare i mezzi: un bus emette più di un’auto per km percorso, ma se porta 40 persone emette molto meno per ognuna.'],
+ ['Inquinanti locali','Polveri sottili, ossidi di azoto e altri gas che escono dai tubi di scappamento e restano nell’aria della città. Fanno male ai polmoni; i mezzi elettrici non li producono in strada.'],
+ ['Efficienza energetica di un mezzo','Quanta energia serve per spostare una persona per un km. A piedi e in bici è la più alta; poi treno, tram e bus pieni; l’auto con una sola persona è tra i mezzi meno efficienti.'],
+ ['Piano della mobilità','Un progetto con dati, obiettivi e azioni per cambiare come ci si muove in una città o in una scuola: si parte da un sondaggio su come ci si sposta oggi.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','regole','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',()=>{route();window.scrollTo(0,0);});
+buildRegole();buildClasse();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__ODP={U:()=>U,G:()=>U.G,render,start:(seed)=>{U=nuovo(seed);started=true;render();},scegli:(id)=>{const g=U.G;if(!U.sel.includes(id)&&g.opere[id]==null&&INT[id].costo<=g.fondi-speso())U.sel.push(id);render();},quartiere:(q)=>{U.q=q;render();},avvia:()=>app.querySelector('#avvia').click(),avanti:()=>app.querySelector('#avanti').click()};
+}
+</script>
+</body>
+</html>

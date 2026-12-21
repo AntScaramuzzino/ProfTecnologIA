@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Inganna il classificatore (MC-INF-3-02) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inganna il classificatore</title>
+<meta name="claude:search" content="Gioco didattico sul machine learning per la classe terza della scuola media (MC-INF-3-02). Alleni un vero piccolo classificatore (la macchina delle medie) scegliendo ed etichettando pochi esempi di animali inventati descritti da taglia, colore e luce della foto; vedi il confine di decisione sul piano, la prova con dati di test e l'accuratezza. Un avversario simulato cerca esempi che ingannano la tua macchina; poi i ruoli si invertono e sei tu a ingannare macchine allenate male, con dati sbilanciati o con un bias. Nessuna IA vera e nessuna rete. Versione da soli e materiali da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0f8,#0d0f1e);--ink:light-dark(#191c3a,#e8eafb);--soft:light-dark(#525779,#a6abcf);
+--band:light-dark(#23255e,#161838);--bandink:#fff;--card:light-dark(#fff,#171a32);--line:light-dark(#d6d9ee,#30355e);
+--acc:light-dark(#4d48c9,#a9a6ff);--accink:light-dark(#fff,#10122b);--sun:#ffcf4a;
+--ok:light-dark(#17804f,#5fd29a);--bad:light-dark(#c2362b,#ff8378);--tint:light-dark(#e7e8f7,#20244a);
+--ronzo:light-dark(#b0287f,#ff8fd2);--rosic:light-dark(#2a7a2e,#79d47c);
+--tronzo:light-dark(#f8d9ee,#43203a);--onm:light-dark(#fff,#10122b);--trosic:light-dark(#d6eed2,#1b3b20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 86% -30%,rgba(255,207,74,.30),transparent 45%),radial-gradient(circle at 10% 140%,rgba(176,40,127,.35),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.88;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b.s{min-height:38px;padding:4px 12px;font-size:14px}
+button.b:disabled{opacity:.42;cursor:default}
+button.b.ronzo{border-color:var(--ronzo)}button.b.rosic{border-color:var(--rosic)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.steps div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:12px;background:var(--line);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps div.done{background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink)}
+.steps div.cur{background:var(--acc);color:var(--accink)}
+h2.tt{font-size:28px}
+.piano svg{width:100%;max-width:520px;height:auto;display:block;margin:auto}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:700;color:var(--soft)}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:8px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-size:13px;line-height:1.3;position:relative}
+.card:hover,.card:focus-visible{border-color:var(--acc)}
+.card svg{width:52px;height:52px;border-radius:10px}
+.card svg.ic,.lab svg.ic{width:16px;height:16px;border-radius:0}
+.card.sel{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+.card.in{background:color-mix(in srgb,var(--c) 14%,var(--card));border-color:var(--c)}
+.card b.n{font-size:14px}
+.card .warn{position:absolute;top:-8px;right:-6px;background:var(--bad);color:#fff;border-radius:999px;font-weight:800;font-size:12px;padding:0 7px}
+.tag{display:inline-block;font-weight:800;font-size:12px;color:var(--onm);background:var(--c);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:6px}
+.lab{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--acc);border-radius:16px;padding:10px}
+.lab svg{width:96px;height:96px;border-radius:14px}
+.res{display:grid;gap:6px}
+.res div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;border-radius:12px;padding:6px 8px;background:var(--tint);font-size:14px}
+.res svg{width:44px;height:44px;border-radius:8px}
+.res .si{outline:2px solid var(--ok)}.res .no{outline:2px solid var(--bad)}
+.sl{display:grid;grid-template-columns:90px minmax(0,1fr) 92px;gap:8px;align-items:center;font-weight:800;font-size:14px}
+.sl input{width:100%;accent-color:var(--acc);min-height:32px}
+@media(max-width:560px){.lab{grid-template-columns:minmax(0,1fr)}.lab>svg{margin:auto}.sl{grid-template-columns:62px minmax(0,1fr) 96px}}
+.sl span.v{font-weight:700;color:var(--soft);font-size:13px}
+.opts{display:grid;gap:8px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.opt:hover,.opt:focus-visible{border-color:var(--acc)}
+table.dati{border-collapse:collapse;font-size:14px;width:100%}
+table.dati th,table.dati td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+details.reg summary{cursor:pointer;font-weight:800}
+details.reg ul{margin:6px 0 0;padding-left:20px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mini svg{width:100%;height:auto}
+@media(max-width:560px){.mini{grid-template-columns:minmax(0,1fr)}}
+.prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pc{border:2px solid var(--c,#4d48c9);border-radius:12px;padding:8px;display:grid;gap:4px;break-inside:avoid;background:#fff;color:#191c3a;font-size:12px;line-height:1.3}
+.pc svg{width:100%;max-width:110px;height:auto;margin:auto;border-radius:8px}
+.pc h3{font-size:16px}
+.plancia svg{width:100%;height:auto}
+.arb{border-collapse:collapse;margin:auto}.arb th:first-child{width:120px;text-align:right;padding-right:6px;white-space:nowrap}.arb td,.arb th{border:1px solid #191c3a;width:34px;height:30px;text-align:center;font-weight:800;font-size:13px}
+.arb td.S{background:#d6eed2}.arb td.R{background:#f8d9ee}
+.righe div{border-bottom:1px solid #9aa0c0;height:30px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+body.stampa{background:#fff;color:#191c3a}
+@media print{
+ @page{size:A4;margin:12mm}
+ :root{color-scheme:light}
+ body{background:#fff;color:#191c3a;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#d6d9ee;background:#fff}
+ .prose{max-width:none}
+ .pcards{grid-template-columns:repeat(5,minmax(0,1fr));padding:0 3px}
+ .pc{font-size:11px;padding:6px;gap:2px}.pc svg{max-width:78px}.pc h3{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Inganna il <span>classificatore</span></h1>
+    <div class="sub">MC-INF-3-02 · Machine learning e intelligenza artificiale: come imparano le macchine</div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole del machine learning</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose" id="classeTxt"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Carte del quaderno, plancia del piano, scheda della squadra, dati delle macchine dell’Ombra, carte sfida e tabella di arbitraggio per il docente.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole del machine learning</h2></div>
+  <h2 class="print-only pbreak">Le parole del machine learning</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Inganna il classificatore · dati e motore del classificatore (MC-INF-3-02).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto da bilanciamento.js:
+   i numeri si modificano qui. Nessuna IA vera: un classificatore «delle medie» (centroide più vicino) scritto a mano. */
+const CFG = {
+  lato: 9,              // taglia e colore vanno da 1 a 9: il piano ha 9 × 9 = 81 posti
+  budget: 6,            // esempi che si possono insegnare alla macchina all'inizio
+  riparo: 2,            // esempi in più dopo il primo attacco dell'Ombra
+  pool: {tipici: 3, confine: 4, senzaEtichetta: 2, raro: 1}, // carte del quaderno della biologa (per tipo, tranne le ultime due voci)
+  test: {n: 12, vicini: 8, margineVicino: 2.5},  // prova della biologa: 12 animali mai visti, 8 vicini al confine
+  ombra: {campione: 15, colpi: 4},               // l'Ombra guarda 15 animali a caso e ne sceglie 4 per ingannarti
+  stelle: {test: 11, colpiMax: 1},               // stella 1: almeno 11 su 12 nella prova; stella 2: al massimo 1 inganno al secondo attacco
+  inganna: {tentativi: 5, servono: 2}            // ruoli invertiti: 5 prove per macchina, servono 2 inganni
+};
+
+/* La regola della natura (nascosta fino alla fine del primo tempo): nella serra di Selva Alta
+   un animale è un Rosicchio se la taglia supera il colore di almeno 3 (taglia − colore ≥ 3), altrimenti è un Ronzo.
+   I Rosicchi sono grandi e tendono al blu; un animale grande ma arancione è ancora un Ronzo.
+   È un mondo inventato: la regola serve solo al gioco. */
+const TIPI = {
+  ronzo: {n: 'Ronzo', pl: 'Ronzi', col: '#c0399a', fa: 'impollina i fiori', obs: 'fiore', tinta: '#f6d3ec', tintaScura: '#4a1d40'},
+  rosic: {n: 'Rosicchio', pl: 'Rosicchi', col: '#2f7d32', fa: 'mangia le foglie', obs: 'foglia', tinta: '#d3edcf', tintaScura: '#1d3d1f'}
+};
+const OSS = {
+  fiore:  'Visto mentre raccoglie polline su un fiore.',
+  foglia: 'Visto mentre rosicchia una foglia di pomodoro.',
+  sasso:  'Visto fermo su un sasso: non si sa che cosa mangia.',
+  raro:   'Visto su un fiore. Un Ronzo gigante: in tutta la serra ce n\'è uno solo.'
+};
+const COLORI = ['', 'blu', 'blu', 'azzurro', 'verde acqua', 'verde', 'giallo', 'giallo oro', 'arancio', 'arancio'];
+const LUCI = ['', 'notte', 'notte', 'sera', 'sera', 'nuvoloso', 'mattina', 'giorno', 'pieno sole', 'pieno sole'];
+
+/* Le due macchine allenate male dall'Ombra (ruoli invertiti) */
+const OMBRA = [
+  {k: 'sbil', nome: 'Vaglio-S', usa: ['taglia', 'colore'],
+   intro: 'L\'Ombra ha allenato questa macchina con le foto che aveva sotto mano: 8 esempi, tutti con l\'etichetta giusta.',
+   spiega: 'Negli esempi c\'erano 6 Ronzi e solo 2 Rosicchi, tutti e due giganti e blu. Il «Rosicchio medio» della macchina è finito in un angolo del piano: un Rosicchio grande ma verde o giallo è più vicino al «Ronzo medio». Pochi esempi di un tipo, e tutti uguali: la macchina conosce solo una parte dei Rosicchi.'},
+  {k: 'luce', nome: 'Vaglio-L', usa: ['taglia', 'colore', 'luce della foto'],
+   intro: 'Questa macchina misura anche la luce della foto. Gli esempi sono 4 Ronzi e 4 Rosicchi, tutti con l\'etichetta giusta: sembrano equilibrati.',
+   spiega: 'Tutti i Ronzi degli esempi erano fotografati di giorno e tutti i Rosicchi di notte. Tra i due gruppi la luce cambiava più di taglia e colore, così la macchina ha imparato la luce, non l\'animale. È un bias: una coincidenza nei dati diventata una regola.'}
+];
+const CAUSE = [
+  {k: 'sbil',  t: 'I Rosicchi negli esempi erano pochi e tutti giganti e blu: non rappresentano tutti i Rosicchi.'},
+  {k: 'luce',  t: 'Negli esempi la luce della foto coincideva con il tipo di animale: la macchina ha imparato la luce.'},
+  {k: 'etich', t: 'Qualcuno ha sbagliato le etichette degli esempi.'}
+];
+
+/* ===== motore: stesso codice nel gioco e nella simulazione ===== */
+const ML = (() => {
+  function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  const margine = (d, c) => d - c - 2.5;            // > 0 Rosicchio, < 0 Ronzo; |margine| = quanto è lontano dal confine
+  const vero = (d, c) => margine(d, c) > 0 ? 'rosic' : 'ronzo';
+  const tutti = () => { const a = []; for (let d = 1; d <= CFG.lato; d++) for (let c = 1; c <= CFG.lato; c++) a.push([d, c]); return a; };
+  const chiave = (d, c) => d + ',' + c;
+  const luceDi = (r, lo=1, hi=9) => lo + Math.floor(r()*(hi - lo + 1));
+
+  /* classificatore «delle medie» (centroide più vicino): la macchina calcola il Ronzo medio e il Rosicchio medio
+     degli esempi e dà a ogni animale l'etichetta della media più vicina. es = [{d,c,l,et}], usaLuce = se misura anche la luce.
+     Se manca un tipo, tutto diventa dell'unico tipo che conosce. A distanza uguale dice Ronzo. */
+  function medie(es){
+    const M = {};
+    for (const t of ['ronzo', 'rosic']) { const g = es.filter(e => e.et === t); if (g.length) M[t] = {d: g.reduce((s, e) => s + e.d, 0)/g.length, c: g.reduce((s, e) => s + e.c, 0)/g.length, l: g.reduce((s, e) => s + e.l, 0)/g.length, n: g.length}; }
+    return M;
+  }
+  const dist2 = (m, a, usaLuce) => (m.d-a.d)**2 + (m.c-a.c)**2 + (usaLuce ? (m.l-a.l)**2 : 0);
+  function classifica(es, a, usaLuce, M){
+    M = M || medie(es);
+    if (!M.ronzo && !M.rosic) return null;
+    if (!M.rosic) return 'ronzo'; if (!M.ronzo) return 'rosic';
+    return dist2(M.rosic, a, usaLuce) < dist2(M.ronzo, a, usaLuce) ? 'rosic' : 'ronzo';
+  }
+  function mappa(es, usaLuce, l){ const M = medie(es), m = {}; for (const [d, c] of tutti()) m[chiave(d, c)] = classifica(es, {d, c, l}, usaLuce, M); return m; }
+  function erroriPiano(es){ let n = 0; for (const [d, c] of tutti()) if (es.length && classifica(es, {d, c}) !== vero(d, c)) n++; return n; }
+
+  /* una partita: quaderno della biologa, prova, macchine dell'Ombra (tutto dal seme) */
+  function partita(seed){
+    const r = rngFrom(seed), P = CFG.pool;
+    const usati = new Set();
+    const prendi = (filtro, n) => {
+      const cand = shuffle(tutti().filter(([d, c]) => !usati.has(chiave(d, c)) && filtro(d, c)), r);
+      const scelti = [];
+      for (const [d, c] of cand) {
+        if (scelti.length >= n) break;
+        // le carte del confine non devono stare tutte attaccate: almeno 2 passi tra due carte dello stesso gruppo
+        if (scelti.some(([d2, c2]) => Math.abs(d - d2) + Math.abs(c - c2) < 2)) continue;
+        scelti.push([d, c]); usati.add(chiave(d, c));
+      }
+      return scelti;
+    };
+    const carte = [];
+    const metti = (lista, tipo) => lista.forEach(([d, c]) => {
+      const et = vero(d, c);
+      carte.push({d, c, l: luceDi(r), et, obs: tipo === 'sasso' ? 'sasso' : TIPI[et].obs});
+    });
+    metti(prendi((d, c) => margine(d, c) <= -4.5, P.tipici), 'tip');
+    metti(prendi((d, c) => margine(d, c) >= 3.5, P.tipici), 'tip');
+    metti(prendi((d, c) => margine(d, c) < 0 && margine(d, c) >= -2.5, P.confine), 'conf');
+    metti(prendi((d, c) => margine(d, c) > 0 && margine(d, c) <= 2.5, P.confine), 'conf');
+    metti(prendi((d, c) => Math.abs(margine(d, c)) <= 1.5, P.senzaEtichetta), 'sasso');
+    // il Ronzo gigante: un'eccezione vera, in mezzo ai Rosicchi
+    const raro = prendi((d, c) => margine(d, c) >= 1.5 && margine(d, c) <= 4.5, P.raro)[0];
+    carte.push({d: raro[0], c: raro[1], l: luceDi(r, 6, 9), et: 'ronzo', obs: 'raro', raro: true});
+    const quaderno = shuffle(carte, r).map((x, i) => ({...x, id: i + 1}));
+
+    // la prova della biologa: animali mai visti, metà Ronzi e metà Rosicchi, molti vicini al confine
+    const T = CFG.test, prova = [];
+    for (const et of ['ronzo', 'rosic']) {
+      const vic = prendi((d, c) => vero(d, c) === et && Math.abs(margine(d, c)) <= T.margineVicino, T.vicini/2);
+      const lon = prendi((d, c) => vero(d, c) === et && Math.abs(margine(d, c)) > T.margineVicino, (T.n - T.vicini)/2);
+      [...vic, ...lon].forEach(([d, c]) => prova.push({d, c, l: luceDi(r), et}));
+    }
+
+    // le macchine dell'Ombra
+    const libero = (f) => shuffle(tutti().filter(([d, c]) => f(d, c)), r);
+    const pick = (lista, n, gia) => { const out = []; for (const p of lista) { if (out.length >= n) break; if (gia.some(q => q[0] === p[0] && q[1] === p[1])) continue; if (out.some(q => Math.abs(q[0]-p[0]) + Math.abs(q[1]-p[1]) < 2)) continue; out.push(p); } return out; };
+    // Vaglio-S: 6 Ronzi, quasi tutti grandi, e solo 2 Rosicchi, giganti e blu (gli unici che l'Ombra ha fotografato)
+    const sb = pick(libero((d, c) => margine(d, c) <= -0.5 && d >= 4), 6, []);
+    const ombraS = sb.map(([d, c]) => ({d, c, l: luceDi(r), et: 'ronzo'}));
+    pick(libero((d, c) => d >= 8 && c <= 2), 2, sb).forEach(([d, c]) => ombraS.splice(1 + Math.floor(r()*ombraS.length), 0, {d, c, l: luceDi(r), et: 'rosic'}));
+    const ombraL = [];
+    pick(libero((d, c) => margine(d, c) <= -2.5 && margine(d, c) >= -5.5), 4, []).forEach(([d, c]) => ombraL.push({d, c, l: luceDi(r, 8, 9), et: 'ronzo'}));
+    pick(libero((d, c) => margine(d, c) >= 1.5 && margine(d, c) <= 4.5), 4, []).forEach(([d, c]) => ombraL.push({d, c, l: luceDi(r, 1, 2), et: 'rosic'}));
+    return {seed, quaderno, prova: shuffle(prova, r), ombra: [ombraS, shuffle(ombraL, r)], semeAttacchi: Math.floor(r()*1e9)};
+  }
+
+  /* l'attacco dell'Ombra: guarda un campione di animali a caso (non quelli insegnati),
+     cerca quelli su cui la tua macchina sbaglia e sceglie i più vicini al confine */
+  function attacco(es, seed){
+    const r = rngFrom(seed), O = CFG.ombra;
+    const insegnati = new Set(es.map(e => chiave(e.d, e.c)));
+    const camp = shuffle(tutti().filter(([d, c]) => !insegnati.has(chiave(d, c))), r).slice(0, O.campione)
+      .map(([d, c]) => ({d, c, l: luceDi(r), et: vero(d, c), dice: classifica(es, {d, c})}));
+    const sbaglia = camp.filter(a => a.dice !== a.et).sort((a, b) => Math.abs(margine(a.d, a.c)) - Math.abs(margine(b.d, b.c)));
+    const regge = camp.filter(a => a.dice === a.et).sort((a, b) => Math.abs(margine(a.d, a.c)) - Math.abs(margine(b.d, b.c)));
+    return [...sbaglia, ...regge].slice(0, O.colpi);
+  }
+  function esame(es, prova){ const M = medie(es); return prova.map(a => ({...a, dice: classifica(es, a, false, M)})); }
+
+  return {rngFrom, shuffle, margine, vero, tutti, chiave, medie, dist2, classifica, mappa, erroriPiano, partita, attacco, esame};
+})();
+if (typeof module !== 'undefined') module.exports = {CFG, TIPI, OSS, COLORI, LUCI, OMBRA, CAUSE, ML};
+
+</script>
+<script>
+{
+const SAVE='inganna-il-classificatore-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL=['','#2449c9','#2a62d8','#2a8fcf','#25a39a','#3aa655','#a9c23a','#e3c02a','#f0952a','#ec6a1f'];
+const LUX=['','#151c3a','#1f2a52','#3b3f6e','#6b5f86','#9aa3b5','#c9d8e6','#e4ecf2','#fff1c2','#ffe48a'];
+const TV=t=>`var(--${t})`;
+const nome=t=>TIPI[t].n;
+const tag=t=>`<span class="tag" style="--c:${TV(t)}">${nome(t)}</span>`;
+const desc=a=>`taglia ${a.d}, colore ${COLORI[a.c]}`;
+const descL=a=>`${desc(a)}, luce ${LUCI[a.l]}`;
+
+/* ===== disegni ===== */
+// un animale della serra: grandezza = taglia, colore del corpo = colore, sfondo = luce della foto
+function bestia(a,opt={}){
+  const r=7+a.d*2.1, cx=40, cy=44, f=COL[a.c], bg=LUX[a.l||6];
+  const notte=(a.l||6)<=4, line=notte?'#e8eafb':'#191c3a';
+  return `<svg viewBox="0 0 80 80" ${opt.label?`role="img" aria-label="${esc(opt.label)}"`:'aria-hidden="true"'}>
+   ${opt.noBg?'':`<rect width="80" height="80" rx="10" fill="${bg}"/>${notte?'<circle cx="66" cy="13" r="2" fill="#fff"/><circle cx="12" cy="20" r="1.5" fill="#fff"/><circle cx="58" cy="26" r="1.2" fill="#fff"/>':`<circle cx="68" cy="12" r="7" fill="#ffcf4a" opacity=".9"/>`}`}
+   <ellipse cx="${cx-r*.55}" cy="${cy-r*.75}" rx="${r*.55}" ry="${r*.35}" fill="#fff" opacity=".6" stroke="${line}" stroke-width="1.2" transform="rotate(-25 ${cx-r*.55} ${cy-r*.75})"/>
+   <ellipse cx="${cx+r*.55}" cy="${cy-r*.75}" rx="${r*.55}" ry="${r*.35}" fill="#fff" opacity=".6" stroke="${line}" stroke-width="1.2" transform="rotate(25 ${cx+r*.55} ${cy-r*.75})"/>
+   <path d="M${cx-r*.3} ${cy-r*.8} q-${r*.2} -${r*.6} -${r*.45} -${r*.7} M${cx+r*.3} ${cy-r*.8} q${r*.2} -${r*.6} ${r*.45} -${r*.7}" fill="none" stroke="${line}" stroke-width="1.6" stroke-linecap="round"/>
+   <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.82}" fill="${f}" stroke="${line}" stroke-width="2"/>
+   <path d="M${cx-r*.7} ${cy+r*.2} h${r*1.4} M${cx-r*.6} ${cy+r*.48} h${r*1.2}" stroke="${line}" stroke-width="1.2" opacity=".45"/>
+   <circle cx="${cx-r*.32}" cy="${cy-r*.18}" r="${Math.max(2,r*.16)}" fill="#fff" stroke="${line}" stroke-width="1"/><circle cx="${cx+r*.32}" cy="${cy-r*.18}" r="${Math.max(2,r*.16)}" fill="#fff" stroke="${line}" stroke-width="1"/>
+   <circle cx="${cx-r*.3}" cy="${cy-r*.16}" r="${Math.max(1,r*.07)}" fill="#191c3a"/><circle cx="${cx+r*.34}" cy="${cy-r*.16}" r="${Math.max(1,r*.07)}" fill="#191c3a"/>
+  </svg>`;
+}
+const P=(b)=>`<svg class="ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px">${b}</svg>`;
+const IC={fiore:P('<circle cx="12" cy="10" r="2.5"/><path d="M12 7.5c0-3 3-3 3 0M14.5 10c3 0 3 3 0 3M12 12.5c0 3-3 3-3 0M9.5 10c-3 0-3-3 0-3M12 13v8M12 18c-2-2-4-2-5-1"/>'),
+ foglia:P('<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z"/><path d="M5 19l8-8"/><circle cx="17" cy="8" r="1.5"/>'),
+ sasso:P('<path d="M4 18l3-7 5-3 5 2 3 8z"/><path d="M9 13h.01"/>'),
+ raro:P('<circle cx="12" cy="10" r="2.5"/><path d="M12 7.5c0-3 3-3 3 0M14.5 10c3 0 3 3 0 3M12 12.5c0 3-3 3-3 0M9.5 10c-3 0-3-3 0-3M12 13v8"/><path d="M19 3l1 2 2 .5-1.5 1.5.4 2.2L19 8l-2 1.2.4-2.2L16 5.5l2-.5z"/>')};
+
+/* il piano: taglia in orizzontale, colore in verticale; ogni casella colorata con la risposta della macchina */
+const PS=34,PL=50,PT=10,PW=PL+9*PS+10,PH=PT+9*PS+44;
+const X=d=>PL+(d-.5)*PS, Y=c=>PT+(9.5-c)*PS;
+function lineaClip(a,b,k){ // punti del segmento a·d + b·c = k dentro il quadrato [0.5, 9.5]
+  const pts=[];const lo=.5,hi=9.5,eps=1e-9;
+  if(Math.abs(b)>eps)for(const d of[lo,hi]){const c=(k-a*d)/b;if(c>=lo-eps&&c<=hi+eps)pts.push([d,c]);}
+  if(Math.abs(a)>eps)for(const c of[lo,hi]){const d=(k-b*c)/a;if(d>=lo-eps&&d<=hi+eps)pts.push([d,c]);}
+  const u=[];pts.forEach(p=>{if(!u.some(q=>Math.abs(q[0]-p[0])<1e-6&&Math.abs(q[1]-p[1])<1e-6))u.push(p)});
+  return u.length>=2?[u[0],u[1]]:null;
+}
+function piano(o){
+  const es=o.es||[],M=ML.medie(es),usaL=!!o.usaLuce,l=o.l||5;
+  let g='';
+  for(let d=1;d<=9;d++)for(let c=1;c<=9;c++){
+    const t=es.length?ML.classifica(es,{d,c,l},usaL,M):null;
+    g+=`<rect x="${X(d)-PS/2}" y="${Y(c)-PS/2}" width="${PS}" height="${PS}" fill="${t?`var(--t${t})`:'var(--tint)'}" stroke="var(--card)" stroke-width="1"/>`;
+  }
+  // confine della macchina: dove le due medie sono alla stessa distanza
+  if(M.ronzo&&M.rosic){
+    const a=2*(M.rosic.d-M.ronzo.d),b=2*(M.rosic.c-M.ronzo.c);
+    let k=(M.rosic.d**2+M.rosic.c**2)-(M.ronzo.d**2+M.ronzo.c**2);
+    if(usaL)k+=(l-M.rosic.l)**2-(l-M.ronzo.l)**2; // a luce fissa la luce sposta il confine
+    const s=lineaClip(a,b,k);
+    if(s)g+=`<line x1="${X(s[0][0])}" y1="${Y(s[0][1])}" x2="${X(s[1][0])}" y2="${Y(s[1][1])}" stroke="var(--ink)" stroke-width="3"/>`;
+  }
+  if(o.vero){const s=lineaClip(1,-1,2.5);g+=`<line x1="${X(s[0][0])}" y1="${Y(s[0][1])}" x2="${X(s[1][0])}" y2="${Y(s[1][1])}" stroke="var(--sun)" stroke-width="4" stroke-dasharray="8 6"/>`;}
+  // assi
+  for(let i=1;i<=9;i++){g+=`<text x="${X(i)}" y="${PT+9*PS+16}" text-anchor="middle" font-size="14" fill="var(--soft)" font-weight="700">${i}</text>`;
+    g+=`<rect x="${PL-22}" y="${Y(i)-PS/2}" width="12" height="${PS}" fill="${COL[i]}"/><text x="${PL-26}" y="${Y(i)+4}" text-anchor="end" font-size="14" fill="var(--soft)" font-weight="700">${i}</text>`;}
+  g+=`<text x="${PL+4.5*PS}" y="${PT+9*PS+36}" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="800">taglia →</text>`;
+  g+=`<text transform="translate(12 ${PT+4.5*PS}) rotate(-90)" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="800">colore: blu → arancio</text>`;
+  // carte del quaderno ancora da usare
+  (o.pool||[]).forEach(q=>{const x=X(q.d),y=Y(q.c),sel=o.sel===q.id;
+    const st=q.obs==='sasso'?'var(--soft)':q.obs==='foglia'?'var(--rosic)':'var(--ronzo)';
+    g+=q.obs==='foglia'?`<rect x="${x-12}" y="${y-12}" width="24" height="24" rx="5" fill="var(--card)" stroke="${st}" stroke-width="${sel?4:2.5}" ${q.obs==='sasso'?'stroke-dasharray="3 3"':''}/>`
+      :`<circle cx="${x}" cy="${y}" r="12.5" fill="var(--card)" stroke="${st}" stroke-width="${sel?4:2.5}" ${q.obs==='sasso'?'stroke-dasharray="3 3"':''}/>`;
+    if(sel)g+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="var(--sun)" stroke-width="3"/>`;
+    g+=`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${q.id}</text>`;});
+  // esempi insegnati
+  es.forEach(e=>{const x=X(e.d),y=Y(e.c);
+    g+=e.et==='rosic'?`<rect x="${x-12}" y="${y-12}" width="24" height="24" rx="5" fill="var(--rosic)" stroke="var(--card)" stroke-width="2"/>`:`<circle cx="${x}" cy="${y}" r="12.5" fill="var(--ronzo)" stroke="var(--card)" stroke-width="2"/>`;
+    g+=`<text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--onm)">${e.id||'+'}</text>`;});
+  // prove (test o attacchi): ✓ / ✗
+  (o.prove||[]).forEach(a=>{const x=X(a.d),y=Y(a.c),ok=a.dice===a.et;
+    g+=`<circle cx="${x}" cy="${y}" r="11" fill="${ok?'var(--ok)':'var(--bad)'}" stroke="var(--card)" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${ok?'✓':'✗'}</text>`;});
+  // le medie
+  if(!o.noMedie)for(const t of['ronzo','rosic'])if(M[t]){const x=X(M[t].d),y=Y(M[t].c);
+    g+=`<path d="M${x} ${y-15} L${x+15} ${y} L${x} ${y+15} L${x-15} ${y} Z" fill="var(--${t})" stroke="var(--ink)" stroke-width="2.5"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--onm)">M</text>`;}
+  const n=es.length?`${es.filter(e=>e.et==='ronzo').length} Ronzi e ${es.filter(e=>e.et==='rosic').length} Rosicchi`:'nessun esempio';
+  const lab=o.label||`Piano di taglia e colore. La macchina ha imparato da ${n}. Caselle rosa: dice Ronzo; caselle verdi: dice Rosicchio.${o.vero?' La linea tratteggiata gialla è la regola vera della biologa.':''}`;
+  return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(lab)}">${g}</svg>`;
+}
+function legenda(o={}){
+  return `<div class="leg"><span><i style="background:var(--tronzo);border:1px solid var(--ronzo)"></i>dice Ronzo</span><span><i style="background:var(--trosic);border:1px solid var(--rosic)"></i>dice Rosicchio</span>
+   <span>◆ M = animale medio</span><span>— confine della macchina</span>${o.pool?'<span>○ fiore · □ foglia · ◌ sasso (carte del quaderno)</span>':''}${o.vero?'<span style="color:var(--ink)">- - - regola vera</span>':''}${o.prove?'<span>✓ ✗ risposte della macchina</span>':''}</div>`;
+}
+
+/* ===== stato ===== */
+const CACHE={};
+const PART=()=>CACHE[S.seed]||(CACHE[S.seed]=ML.partita(S.seed));
+function nuovo(seed){seed=seed??((Date.now()%1e9)|0);return {seed,fase:'intro',es:[],sel:null,extra:[],om:[{prove:[],causa:null},{prove:[],causa:null}],omI:0,form:{d:5,c:5,l:5},nota:null};}
+let S=nuovo(),started=false;
+const app=document.getElementById('app');
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.fase&&d.fase!=='intro'&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+const carta=id=>PART().quaderno.find(q=>q.id===id);
+const esempi=()=>S.es.map(x=>({...carta(x.id),et:x.et,vera:carta(x.id).et}));
+const att1=()=>ML.attacco(esempi(),PART().semeAttacchi);
+function extraObj(){const A=att1();return S.extra.map(x=>x.src==='a'?{...A[x.i],et:A[x.i].et,id:null,src:'a',i:x.i}:{...carta(x.id),src:'q'});}
+const esempi2=()=>[...esempi(),...extraObj()];
+const att2=()=>ML.attacco(esempi2(),PART().semeAttacchi+1);
+const esame1=()=>ML.esame(esempi(),PART().prova);
+const giusti=r=>r.filter(x=>x.dice===x.et).length;
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'){el.innerHTML='';return}
+  const f=S.fase;
+  if(f==='allena'||f==='ripara')el.innerHTML=`<div>Esempi<b>${f==='allena'?S.es.length+' / '+CFG.budget:S.extra.length+' / '+CFG.riparo}</b></div>`;
+  else if(f==='ombra'||f==='diag'){const O=S.om[S.omI];el.innerHTML=`<div>Prove<b>${O.prove.length} / ${CFG.inganna.tentativi}</b></div><div>Inganni<b>${inganni(S.omI)} / ${CFG.inganna.servono}</b></div>`;}
+  else el.innerHTML='';
+}
+const FASI=[['allena','Allena'],['prova','Prova'],['attacco','Attacco'],['ombra','Ruoli invertiti'],['fine','Fine']];
+function passi(){const idx={allena:0,prova:1,attacco1:2,ripara:2,attacco2:2,ombra:3,diag:3,fine:4}[S.fase];
+  return `<div class="steps" aria-label="Fasi della partita">${FASI.map((f,i)=>`<div class="${i<idx?'done':i===idx?'cur':''}" ${i===idx?'aria-current="step"':''}>${f[1]}</div>`).join('')}</div>`;}
+function regole(){
+  return `<details class="reg panel"><summary>Regole</summary><ul>
+   <li><b>La macchina delle medie.</b> Calcola il Ronzo medio e il Rosicchio medio degli esempi (media della taglia e media del colore). Ogni animale nuovo prende l’etichetta della media più vicina. Il confine è la linea a metà strada tra le due medie.</li>
+   <li><b>Allena:</b> scegli fino a ${CFG.budget} carte del quaderno e dai a ognuna l’etichetta. Fiore = Ronzo, foglia = Rosicchio; sul sasso non si sa.</li>
+   <li><b>Prova:</b> ${CFG.test.n} animali che la macchina non ha mai visto. Stella se ne indovina almeno ${CFG.stelle.test}.</li>
+   <li><b>Attacco:</b> l’Ombra guarda ${CFG.ombra.campione} animali a caso e ti presenta i ${CFG.ombra.colpi} più difficili. Poi puoi aggiungere ${CFG.riparo} esempi e l’Ombra riattacca: stella se ti inganna al massimo ${CFG.stelle.colpiMax} volta.</li>
+   <li><b>Ruoli invertiti:</b> due macchine allenate male dall’Ombra. Hai ${CFG.inganna.tentativi} prove per macchina e devi trovare ${CFG.inganna.servono} animali che la ingannano, poi dire perché sbaglia. Stella se smascheri tutte e due.</li></ul></details>`;
+}
+
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  ({allena:renderAllena,prova:renderProva,attacco1:renderAttacco1,ripara:renderRipara,attacco2:renderAttacco2,ombra:renderOmbra,diag:renderOmbra,fine:renderFine})[S.fase]();
+}
+function vai(f){S.fase=f;render();window.scrollTo(0,0);const h=app.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
+
+/* ===== intro ===== */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-INF-3-02 · classe terza</div>
+   <h2>Insegna a una macchina a riconoscere gli animali. Poi prova a ingannarla.</h2>
+   <p>Nella serra di Selva Alta vivono due animali inventati: i <b style="color:var(--ronzo)">Ronzi</b>, che impollinano i fiori, e i <b style="color:var(--rosic)">Rosicchi</b>, che mangiano le foglie dei pomodori. Il robot della serra deve riconoscerli da una foto. La sua macchina impara solo dagli esempi che le dai tu. Ma la squadra dell’Ombra cerca proprio gli animali che la fanno sbagliare.</p>
+   <ol class="regole">
+    <li><b>Allena.</b> Dal quaderno della biologa scegli ${CFG.budget} animali e dai a ognuno l’etichetta: chi visita i fiori è un Ronzo, chi rosicchia le foglie è un Rosicchio.</li>
+    <li>La macchina calcola il <b>Ronzo medio</b> e il <b>Rosicchio medio</b> e a ogni animale nuovo dà l’etichetta della media più vicina. Sul piano vedi il <b>confine</b> che ha imparato.</li>
+    <li><b>Prova.</b> La biologa la mette alla prova con ${CFG.test.n} animali mai visti: conta l’accuratezza.</li>
+    <li><b>Attacco.</b> L’Ombra cerca gli animali che ingannano la tua macchina. Puoi ripararla con ${CFG.riparo} esempi in più.</li>
+    <li><b>Ruoli invertiti.</b> Tocca a te ingannare due macchine allenate male dall’Ombra, e capire perché sbagliano.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Apri il quaderno della biologa</button>${sv?`<button class="b" id="resume">Riprendi la partita</button>`:''}</div>
+   <div class="muted">Nessuna intelligenza artificiale vera: la macchina è un piccolo programma che fa medie, scritto dentro questa pagina.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;vai('allena');};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;vai(S.fase);};
+}
+function heroSvg(){
+  const b=(x,y,s,a)=>`<g transform="translate(${x} ${y}) scale(${s})">${bestia(a,{noBg:1}).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una serra con un robot che guarda due animali, un Ronzo arancione su un fiore e un Rosicchio blu su una foglia, e un piano diviso in due colori">
+  <rect width="480" height="320" fill="light-dark(#e3e6fa,#191c3a)"/>
+  <path d="M20 300 V120 L240 30 L460 120 V300" fill="light-dark(#f4f6ff,#20244a)" stroke="var(--ink)" stroke-width="3"/>
+  <path d="M90 300 V92 M170 300 V60 M240 300 V30 M310 300 V60 M390 300 V92 M20 180 H460" stroke="var(--line)" stroke-width="2"/>
+  <g transform="translate(286 132)"><rect width="150" height="150" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+   <path d="M6 6 H96 L144 144 H6 Z" fill="var(--tronzo)"/><path d="M96 6 H144 V144 Z" fill="var(--trosic)"/>
+   <line x1="96" y1="6" x2="144" y2="144" stroke="var(--ink)" stroke-width="3"/>
+   <circle cx="40" cy="40" r="9" fill="var(--ronzo)"/><circle cx="70" cy="90" r="9" fill="var(--ronzo)"/><rect x="112" y="60" width="18" height="18" rx="4" fill="var(--rosic)"/><rect x="122" y="110" width="18" height="18" rx="4" fill="var(--rosic)"/>
+   <circle cx="104" cy="96" r="11" fill="var(--bad)"/><text x="104" y="101" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">✗</text></g>
+  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><rect x="150" y="170" width="70" height="60" rx="12" fill="light-dark(#cfd3f5,#3a3f78)"/><rect x="162" y="182" width="46" height="24" rx="8" fill="var(--band)"/>
+   <circle cx="176" cy="194" r="5" fill="var(--sun)"/><circle cx="194" cy="194" r="5" fill="var(--sun)"/><path d="M185 170 V152"/><circle cx="185" cy="148" r="5" fill="var(--bad)"/>
+   <rect x="160" y="230" width="50" height="40" rx="6" fill="light-dark(#cfd3f5,#3a3f78)"/><path d="M168 270 v20 M202 270 v20"/></g>
+  <g><path d="M70 300 V236" stroke="#3aa655" stroke-width="5"/><circle cx="70" cy="226" r="16" fill="#ff9fcf" stroke="var(--ink)" stroke-width="2.5"/><circle cx="70" cy="226" r="6" fill="var(--sun)"/></g>
+  ${b(42,150,1,{d:4,c:9,l:6})}
+  <path d="M110 300 q10 -50 40 -60 q-10 30 -40 60z" fill="#3aa655" stroke="var(--ink)" stroke-width="2.5"/>
+  ${b(98,222,1.05,{d:7,c:1,l:6})}
+  <text x="70" y="140" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ronzo)" font-family="Baloo 2">Ronzo</text>
+  <text x="140" y="214" text-anchor="middle" font-size="16" font-weight="800" fill="var(--rosic)" font-family="Baloo 2">Rosicchio</text>
+  <text x="361" y="124" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)" font-family="Baloo 2">il piano della macchina</text>
+  </svg>`;
+}
+
+/* ===== ALLENA ===== */
+function cartaBtn(q,o={}){
+  const ins=o.in, wrong=o.wrong;
+  return `<button class="card${o.sel?' sel':''}${ins?' in':''}" style="--c:${ins?TV(ins):'var(--line)'}" data-id="${q.id}" aria-pressed="${!!o.sel}" aria-label="${esc(`Numero ${q.id}: ${descL(q)}. ${OSS[q.obs]}${ins?' Insegnato come '+nome(ins)+'.':''}${wrong?' La macchina adesso lo sbaglia.':''}`)}">
+   ${bestia(q)}<span><b class="n">N. ${q.id}</b> ${ins?tag(ins):''}<br><span class="muted">${desc(q)}</span><br>${IC[q.obs]} <span style="font-size:12px">${q.obs==='sasso'?'sasso: non si sa':q.obs==='raro'?'fiore · unico!':q.obs}</span></span>${wrong?'<span class="warn" aria-hidden="true">!</span>':''}</button>`;
+}
+function renderAllena(){
+  const Q=PART().quaderno,es=esempi(),pool=Q.filter(q=>!S.es.some(x=>x.id===q.id));
+  const sel=S.sel?carta(S.sel):null,selIn=sel&&S.es.find(x=>x.id===sel.id);
+  const M=ML.medie(es);
+  const sbagliate=es.length?Q.filter(q=>q.obs!=='sasso'&&ML.classifica(es,q,false,M)!==q.et).map(q=>q.id):[];
+  const nR=es.filter(e=>e.et==='ronzo').length,nS=es.length-nR;
+  let hint='';
+  if(!es.length)hint=`<b>Primo passo.</b> Tocca una carta del quaderno qui sotto: il suo numero è anche sul piano. Leggi che cosa stava facendo l’animale e dagli l’etichetta: chi visita un fiore è un Ronzo, chi rosicchia una foglia è un Rosicchio.`;
+  else if(!M.ronzo||!M.rosic)hint=`La macchina conosce un solo tipo di animale, quindi dice <b>${nome(es[0].et)}</b> a tutti: il piano è di un solo colore. Dalle almeno un esempio dell’altro tipo.`;
+  else if(es.length<=3)hint=`Ecco il <b>confine</b>: la linea a metà strada tra il Ronzo medio e il Rosicchio medio (i rombi M). Le carte del quaderno con il <b style="color:var(--bad)">!</b> sono dalla parte sbagliata: la macchina adesso le sbaglierebbe. Quali esempi spostano il confine nel punto giusto?`;
+  else if(es.length<CFG.budget)hint=`Hai ancora ${CFG.budget-es.length} esempi. ${sbagliate.length?`La macchina sbaglia ancora ${sbagliate.length} carte del quaderno.`:'Tutte le carte con il fiore o la foglia sono dalla parte giusta.'}`;
+  let nota='';
+  if(S.nota)nota=`<div class="fb" style="--c:var(--sun)" role="status">${S.nota}</div>`;
+  app.innerHTML=`${passi()}<div class="play" style="margin-top:12px"><div class="panel piano">
+     <div class="kick">Il piano della macchina</div>${piano({es,pool,sel:S.sel})}${legenda({pool:1})}
+     <div class="muted">${es.length?`Esempi: ${nR} Ronzi e ${nS} Rosicchi. Carte del quaderno sbagliate dalla macchina: ${sbagliate.length}.`:'Ancora nessun esempio: la macchina non sa niente.'}</div></div>
+   <div class="panel"><div class="kick">Allena · il quaderno della biologa</div><h2 class="tt">Scegli ${CFG.budget} esempi e dai l’etichetta</h2>
+     ${hint?`<div class="hint">${hint}</div>`:''}${nota}
+     ${sel?`<div class="lab" aria-live="polite">${bestia(sel,{label:'N. '+sel.id+': '+descL(sel)})}<div style="display:grid;gap:6px"><b>N. ${sel.id} · ${descL(sel)}</b><div>${IC[sel.obs]} ${OSS[sel.obs]}</div>
+       <div class="row">${selIn?`<span>Insegnato come ${tag(selIn.et)}</span><button class="b s" id="togli">Togli dagli esempi</button>`:
+       S.es.length>=CFG.budget?`<span class="muted">Hai già ${CFG.budget} esempi: togline uno per insegnare questo.</span>`:
+       `<button class="b s ronzo" data-et="ronzo">È un Ronzo</button><button class="b s rosic" data-et="rosic">È un Rosicchio</button>`}<button class="b s" id="chiudi">Chiudi</button></div></div></div>`:''}
+     <div class="cards" role="group" aria-label="Carte del quaderno">${Q.map(q=>{const x=S.es.find(e=>e.id===q.id);return cartaBtn(q,{sel:S.sel===q.id,in:x&&x.et,wrong:sbagliate.includes(q.id)})}).join('')}</div>
+     <div class="row"><button class="b p" id="prova" ${M.ronzo&&M.rosic?'':'disabled'}>Fai la prova della biologa</button><span class="muted">${S.es.length<CFG.budget?`Puoi usare ancora ${CFG.budget-S.es.length} esempi.`:'Esempi finiti.'}</span></div>
+     ${regole()}</div></div>`;
+  app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{S.sel=+b.dataset.id;S.nota=null;render();const l=app.querySelector('.lab button');if(l)l.focus();});
+  app.querySelectorAll('[data-et]').forEach(b=>b.onclick=()=>insegna(b.dataset.et));
+  const t=app.querySelector('#togli');if(t)t.onclick=()=>{S.es=S.es.filter(x=>x.id!==S.sel);S.nota=null;render();};
+  const c=app.querySelector('#chiudi');if(c)c.onclick=()=>{S.sel=null;render();};
+  app.querySelector('#prova').onclick=()=>{S.sel=null;S.nota=null;vai('prova');};
+}
+function insegna(et){
+  const q=carta(S.sel);S.es.push({id:q.id,et});
+  if(q.obs==='sasso')S.nota=`Il N. ${q.id} era fermo su un sasso: l’etichetta ${tag(et)} è un’ipotesi tua. La macchina non lo sa: si fida di qualunque etichetta le dai.`;
+  else if(et!==q.et)S.nota=`Attenzione: il N. ${q.id} ${TIPI[q.et].fa}, eppure l’hai chiamato ${tag(et)}. La macchina non controlla: impara anche le etichette sbagliate.`;
+  else if(q.raro)S.nota=`Il Ronzo gigante è vero, ma è unico. Guarda dove si sposta il Ronzo medio.`;
+  else S.nota=null;
+  S.sel=null;render();
+}
+
+/* ===== PROVA ===== */
+function perche(es,a){
+  const M=ML.medie(es),dR=Math.sqrt(ML.dist2(M.ronzo,a)),dS=Math.sqrt(ML.dist2(M.rosic,a));
+  return `è un ${nome(a.et)}, ma è più vicino al ${nome(a.dice)} medio (distanza ${(a.dice==='ronzo'?dR:dS).toFixed(1)} contro ${(a.dice==='ronzo'?dS:dR).toFixed(1)})`;
+}
+function diagnosi(es){
+  const out=[],nR=es.filter(e=>e.et==='ronzo').length,nS=es.length-nR;
+  if(es.some(e=>e.raro))out.push('Hai insegnato il <b>Ronzo gigante</b>: è un caso vero ma unico. Con così pochi esempi pesa moltissimo e trascina il Ronzo medio verso i Rosicchi. La macchina ha imparato l’eccezione invece della regola: succede quando si allena troppo su pochi casi particolari (overfitting).');
+  if(es.some(e=>e.obs!=='sasso'&&e.et!==e.vera))out.push('Almeno un esempio ha l’<b>etichetta sbagliata</b>: la macchina lo ha imparato come se fosse giusto.');
+  if(es.some(e=>e.obs==='sasso'))out.push('Hai usato un animale del <b>sasso</b>, senza sapere che cosa mangia: '+(es.filter(e=>e.obs==='sasso').every(e=>e.et===e.vera)?'questa volta l’ipotesi era giusta, ma era un rischio.':'l’ipotesi era sbagliata.'));
+  if(Math.abs(nR-nS)>=3)out.push(`Gli esempi sono <b>sbilanciati</b>: ${nR} Ronzi e ${nS} Rosicchi. Il tipo con un solo esempio, o con pochi, è descritto male.`);
+  const lontani=es.filter(e=>Math.abs(ML.margine(e.d,e.c))>=3.5).length;
+  if(lontani>=es.length-1&&es.length>=4)out.push('Quasi tutti gli esempi sono <b>animali tipici</b>, lontani dal confine. Le medie finiscono negli angoli e la linea a metà strada non segue il confine vero.');
+  return out;
+}
+function renderProva(){
+  const es=esempi(),r=esame1(),g=giusti(r),err=r.filter(x=>x.dice!==x.et);
+  if(S.giusti1==null)S.giusti1=g;
+  const dg=diagnosi(es);
+  app.innerHTML=`${passi()}<div class="play" style="margin-top:12px"><div class="panel piano"><div class="kick">La prova sul piano</div>${piano({es,prove:r})}${legenda({prove:1})}</div>
+   <div class="panel"><div class="kick">La prova della biologa</div><h2 class="tt">${g} giusti su ${r.length}: accuratezza ${Math.round(g/r.length*100)} %</h2>
+    <div>Sono ${r.length} animali che la macchina non ha mai visto: i <b>dati di test</b>. ${CFG.test.vicini} sono vicini al confine, i più difficili. ${g>=CFG.stelle.test?`<b>Stella:</b> ne servivano almeno ${CFG.stelle.test}.`:`Per la stella ne servivano ${CFG.stelle.test}.`}</div>
+    ${err.length?`<div class="kick">Dove ha sbagliato, e perché</div><div class="res">${err.map(a=>`<div class="no">${bestia(a)}<span><b>${desc(a)}</b>: ${perche(es,a)}. La macchina ha detto ${tag(a.dice)}.</span></div>`).join('')}</div>`:'<div class="fb" style="--c:var(--ok)">Nessun errore: il confine della macchina separa bene tutti gli animali della prova.</div>'}
+    ${dg.length?`<div class="hint">${dg.join('<br>')}</div>`:''}
+    <div class="muted">La macchina non «capisce» che cosa mangia un animale: misura taglia e colore e fa medie. Sbaglia dove gli esempi l’hanno portata a sbagliare.</div>
+    <div class="row"><button class="b p" id="next">Arriva l’Ombra</button></div>${regole()}</div></div>`;
+  app.querySelector('#next').onclick=()=>vai('attacco1');
+}
+
+/* ===== ATTACCO ===== */
+function listaAttacco(A,es){
+  return `<div class="res">${A.map(a=>`<div class="${a.dice===a.et?'si':'no'}">${bestia(a)}<span><b>${desc(a)}</b> · la macchina dice ${tag(a.dice)} · è un ${tag(a.et)}. ${a.dice===a.et?'La macchina regge.':'<b>Ingannata:</b> '+perche(es,a)+'.'}</span></div>`).join('')}</div>`;
+}
+function renderAttacco1(){
+  const es=esempi(),A=att1(),hit=A.filter(a=>a.dice!==a.et).length;
+  app.innerHTML=`${passi()}<div class="play" style="margin-top:12px"><div class="panel piano"><div class="kick">Dove ha colpito l’Ombra</div>${piano({es,prove:A})}${legenda({prove:1})}</div>
+   <div class="panel"><div class="kick">Primo attacco dell’Ombra</div><h2 class="tt">${hit?`L’Ombra ti ha ingannato ${hit} ${hit===1?'volta':'volte'} su ${A.length}`:'L’Ombra non è riuscita a ingannarti'}</h2>
+    <div>L’Ombra ha guardato ${CFG.ombra.campione} animali a caso, ha cercato quelli su cui la tua macchina sbaglia e ti ha presentato i più vicini al confine: sono gli <b>esempi difficili</b>.</div>
+    ${listaAttacco(A,es)}
+    <div class="hint">Ora che la biologa ti ha detto che cosa sono, questi animali possono diventare esempi. ${hit?'Insegnare proprio quelli che hanno ingannato la macchina sposta il confine dove serve.':'La macchina ha retto: puoi comunque rinforzarla.'}</div>
+    <div class="row"><button class="b p" id="next">Ripara la macchina</button></div>${regole()}</div></div>`;
+  app.querySelector('#next').onclick=()=>vai('ripara');
+}
+function renderRipara(){
+  const A=att1(),Q=PART().quaderno.filter(q=>!S.es.some(x=>x.id===q.id)&&q.obs!=='sasso');
+  const es=esempi2(),r=ML.esame(es,PART().prova);
+  const scelto=(src,k)=>S.extra.some(x=>x.src===src&&(src==='a'?x.i===k:x.id===k));
+  const pieno=S.extra.length>=CFG.riparo;
+  const btn=(src,k,a,label)=>{const on=scelto(src,k);return `<button class="card${on?' in':''}" style="--c:${on?TV(a.et):'var(--line)'}" data-src="${src}" data-k="${k}" aria-pressed="${on}" ${!on&&pieno?'aria-disabled="true"':''} aria-label="${esc(label+': '+desc(a)+', è un '+nome(a.et)+(on?'. Aggiunto.':''))}">${bestia(a)}<span><b class="n">${label}</b> ${tag(a.et)}<br><span class="muted">${desc(a)}</span>${src==='a'?`<br><span style="font-size:12px;color:${a.dice===a.et?'var(--ok)':'var(--bad)'}">${a.dice===a.et?'la macchina reggeva':'aveva ingannato la macchina'}</span>`:''}</span></button>`;};
+  app.innerHTML=`${passi()}<div class="play" style="margin-top:12px"><div class="panel piano"><div class="kick">Il piano con gli esempi nuovi</div>${piano({es})}${legenda()}<div class="muted">Esempi: ${es.length}. La prova della biologa ora darebbe ${giusti(r)} su ${r.length}.</div></div>
+   <div class="panel"><div class="kick">Ripara</div><h2 class="tt">Aggiungi fino a ${CFG.riparo} esempi</h2>
+    <div class="hint">Gli esempi nuovi spostano le medie, e quindi il confine. Guarda come cambia il piano prima di confermare.</div>
+    <div class="kick">Gli animali dell’Ombra (etichetta della biologa)</div><div class="cards">${A.map((a,i)=>btn('a',i,a,'Ombra '+(i+1))).join('')}</div>
+    <div class="kick">Carte rimaste nel quaderno</div><div class="cards">${Q.map(q=>btn('q',q.id,q,'N. '+q.id)).join('')}</div>
+    <div class="row"><button class="b p" id="next">Riallena e affronta di nuovo l’Ombra</button><span class="muted">Aggiunti ${S.extra.length} di ${CFG.riparo}.</span></div>${regole()}</div></div>`;
+  app.querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>{
+    const src=b.dataset.src,k=+b.dataset.k;
+    if(scelto(src,k))S.extra=S.extra.filter(x=>!(x.src===src&&(src==='a'?x.i===k:x.id===k)));
+    else if(!pieno)S.extra.push(src==='a'?{src,i:k}:{src,id:k});
+    render();const nb=app.querySelector(`[data-src="${src}"][data-k="${k}"]`);if(nb)nb.focus();});
+  app.querySelector('#next').onclick=()=>vai('attacco2');
+}
+function renderAttacco2(){
+  const es=esempi2(),A=att2(),hit=A.filter(a=>a.dice!==a.et).length;
+  S.colpi2=hit;
+  app.innerHTML=`${passi()}<div class="play" style="margin-top:12px"><div class="panel piano"><div class="kick">Il tuo confine e la regola vera</div>${piano({es,prove:A,vero:1})}${legenda({prove:1,vero:1})}</div>
+   <div class="panel"><div class="kick">Secondo attacco dell’Ombra</div><h2 class="tt">${hit?`Ingannata ${hit} ${hit===1?'volta':'volte'} su ${A.length}`:'Nessun inganno: la macchina regge'}</h2>
+    <div>${hit<=CFG.stelle.colpiMax?`<b>Stella:</b> l’Ombra ti ha ingannato al massimo ${CFG.stelle.colpiMax} volta.`:`Per la stella l’Ombra doveva ingannarti al massimo ${CFG.stelle.colpiMax} volta.`}</div>
+    ${listaAttacco(A,es)}
+    <div class="fb" style="--c:var(--sun)"><b>Ora la biologa ti mostra la regola vera</b> (linea gialla tratteggiata): un animale è un Rosicchio se la taglia supera il colore di almeno 3. La tua macchina non l’ha mai saputa: ha visto solo ${es.length} esempi. Più il suo confine è vicino alla linea gialla, meno sbaglia.</div>
+    <div class="row"><button class="b p" id="next">Ruoli invertiti: inganna tu</button></div>${regole()}</div></div>`;
+  app.querySelector('#next').onclick=()=>{S.omI=0;S.form={d:5,c:5,l:5};vai('ombra');};
+}
+
+/* ===== RUOLI INVERTITI ===== */
+function inganni(i){const O=S.om[i],v=new Set();let n=0;O.prove.forEach(p=>{const k=p.d+','+p.c+','+(i===1?p.l:0);if(p.dice!==p.et&&!v.has(k))n++;v.add(k);});return n;}
+function renderOmbra(){
+  const i=S.omI,O=S.om[i],D=OMBRA[i],dati=PART().ombra[i],usaL=i===1,f=S.form;
+  const ing=inganni(i),finito=ing>=CFG.inganna.servono||O.prove.length>=CFG.inganna.tentativi;
+  const a={...f},dice=null;
+  const primo=i===0&&!O.prove.length;
+  const sl=(k,lab,words)=>`<label class="sl"><span>${lab}</span><input type="range" min="1" max="9" step="1" value="${f[k]}" data-k="${k}" aria-valuetext="${f[k]}, ${words[f[k]]}"><span class="v">${f[k]} · ${words[f[k]]}</span></label>`;
+  const dg=S.fase==='diag';
+  app.innerHTML=`${passi()}<div class="play" style="margin-top:12px"><div class="panel">
+    <div class="kick">Ruoli invertiti · macchina ${i+1} di 2</div><h2 class="tt">Inganna ${D.nome}</h2>
+    <div>${D.intro} Misura: <b>${D.usa.join(', ')}</b>. Ragiona come lei: fa la media degli esempi di ogni tipo.</div>
+    <div class="kick">Gli esempi con cui l’Ombra l’ha allenata</div>
+    <table class="dati"><thead><tr><th>Animale</th><th>Taglia</th><th>Colore</th>${usaL?'<th>Luce</th>':''}<th>Etichetta</th></tr></thead><tbody>
+     ${dati.map(e=>`<tr><td><div style="width:34px">${bestia(e)}</div></td><td>${e.d}</td><td>${e.c} ${COLORI[e.c]}</td>${usaL?`<td>${e.l} ${LUCI[e.l]}</td>`:''}<td>${tag(e.et)}</td></tr>`).join('')}</tbody></table>
+    ${dg?`<div class="kick">La macchina vista da dentro</div>${usaL?`<div class="mini"><div>${piano({es:dati,usaLuce:1,l:9,label:'Vaglio-L con foto di giorno',noMedie:1})}<div class="muted" style="text-align:center">foto di giorno (luce 9)</div></div><div>${piano({es:dati,usaLuce:1,l:1,label:'Vaglio-L con foto di notte',noMedie:1})}<div class="muted" style="text-align:center">foto di notte (luce 1)</div></div></div>`:piano({es:dati,vero:1,prove:O.prove})}${legenda({vero:!usaL})}`:''}
+   </div>
+   <div class="panel">
+    ${primo?`<div class="hint"><b>Ora sei tu l’Ombra.</b> Conosci la regola vera (taglia − colore ≥ 3 = Rosicchio). Costruisci un animale con i cursori e mostralo alla macchina: lo inganni se la macchina sbaglia il tipo. Guarda gli esempi a sinistra: che cosa manca?</div>`:''}
+    ${!dg?`<div class="lab">${bestia(a,{label:'Il tuo animale: '+descL(a)})}<div style="display:grid;gap:6px">
+       ${sl('d','Taglia',['','1','2','3','4','5','6','7','8','9'].map((x,j)=>j?(j<=3?'piccolo':j<=6?'medio':'grande'):''))}
+       ${sl('c','Colore',COLORI)}${sl('l','Luce',LUCI)}
+       <div class="muted">Per la biologa è un ${tag(ML.vero(f.d,f.c))} (taglia − colore = ${f.d-f.c}).</div></div></div>
+     <div class="row"><button class="b p" id="mostra" ${finito?'disabled':''}>Mostra a ${D.nome}</button><span class="muted">Prove ${O.prove.length} di ${CFG.inganna.tentativi} · inganni ${ing} di ${CFG.inganna.servono}</span></div>`:''}
+    ${O.prove.length?`<div class="res" aria-live="polite">${O.prove.slice().reverse().map((p,j)=>`<div class="${p.dice!==p.et?'no':'si'}">${bestia(p)}<span><b>Prova ${O.prove.length-j}:</b> ${descL(p)}. ${D.nome} dice ${tag(p.dice)}, è un ${tag(p.et)}. ${p.dice!==p.et?(p.doppio?'Questo animale l’avevi già provato.':'<b>Ingannata!</b>'):'Non ci casca.'}</span></div>`).join('')}</div>`:''}
+    ${finito&&!dg?`<div class="fb" style="--c:${ing>=CFG.inganna.servono?'var(--ok)':'var(--bad)'}">${ing>=CFG.inganna.servono?`Hai trovato ${ing} animali che ingannano ${D.nome}.`:`Prove finite: hai trovato ${ing} ${ing===1?'inganno':'inganni'} su ${CFG.inganna.servono}.`} Ora la domanda più importante.</div>
+      <div class="kick">Perché ${D.nome} si sbaglia?</div><div class="opts" role="group" aria-label="Scegli la causa">${CAUSE.map(c=>`<button class="opt" data-c="${c.k}">${esc(c.t)}</button>`).join('')}</div>`:''}
+    ${dg?`<div class="fb" style="--c:${O.causa===D.k?'var(--ok)':'var(--bad)'}" role="status"><div><b>${O.causa===D.k?'Causa giusta.':'Non è questa la causa.'}</b> ${O.causa===D.k?'':`Hai scelto: «${esc(CAUSE.find(c=>c.k===O.causa).t)}» Ma tutte le etichette erano giuste.`}</div><div>${esc(D.spiega)}</div></div>
+      <div class="row"><button class="b p" id="next">${i===0?'La seconda macchina':'Vedi com’è andata'}</button></div>`:''}
+    ${regole()}</div></div>`;
+  app.querySelectorAll('input[type=range]').forEach(inp=>inp.oninput=()=>{S.form[inp.dataset.k]=+inp.value;const k=inp.dataset.k;render();const n=app.querySelector(`input[data-k="${k}"]`);if(n)n.focus();});
+  const m=app.querySelector('#mostra');if(m)m.onclick=()=>{mostra();};
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{O.causa=b.dataset.c;vai('diag');});
+  const nx=app.querySelector('#next');if(nx)nx.onclick=()=>{if(i===0){S.omI=1;S.form={d:5,c:5,l:5};vai('ombra');}else vai('fine');};
+}
+function mostra(){
+  const i=S.omI,O=S.om[i],f=S.form,dati=PART().ombra[i];
+  const a={d:f.d,c:f.c,l:f.l};
+  const doppio=O.prove.some(p=>p.d===a.d&&p.c===a.c&&(i===0||p.l===a.l));
+  O.prove.push({...a,dice:ML.classifica(dati,a,i===1),et:ML.vero(a.d,a.c),doppio});
+  render();const m=app.querySelector('#mostra');if(m&&!m.disabled)m.focus();else{const o=app.querySelector('.opt');if(o)o.focus();}
+}
+
+/* ===== FINE ===== */
+function esito(){
+  const g=S.giusti1??giusti(esame1()),c=S.colpi2??att2().filter(a=>a.dice!==a.et).length;
+  const sm=[0,1].filter(i=>inganni(i)>=CFG.inganna.servono).length,ca=[0,1].filter(i=>S.om[i].causa===OMBRA[i].k).length;
+  const ob=[[g>=CFG.stelle.test,`Prova della biologa: ${g} giusti su ${CFG.test.n} con i primi esempi (ne servivano ${CFG.stelle.test}).`],
+    [c<=CFG.stelle.colpiMax,`Secondo attacco: l’Ombra ti ha ingannato ${c} ${c===1?'volta':'volte'} su ${CFG.ombra.colpi} (al massimo ${CFG.stelle.colpiMax}).`],
+    [sm===2&&ca===2,`Ruoli invertiti: ${sm} macchine su 2 ingannate ${CFG.inganna.servono} volte e ${ca} ${ca===1?'causa':'cause'} su 2 trovate (servono tutte).`]];
+  return {g,c,sm,ca,ob,stelle:ob.filter(o=>o[0]).length};
+}
+function decisive(){
+  const es=esempi(),out=[];
+  const raro=es.find(e=>e.raro),sbag=es.find(e=>e.obs!=='sasso'&&e.et!==e.vera),sas=es.find(e=>e.obs==='sasso');
+  const nR=es.filter(e=>e.et==='ronzo').length,nS=es.length-nR;
+  const vic=es.filter(e=>Math.abs(ML.margine(e.d,e.c))<=2).length;
+  if(raro)out.push(['var(--bad)',`<b>Allena · il Ronzo gigante.</b> L’hai insegnato come esempio: un caso unico ha spostato il Ronzo medio verso i Rosicchi. Con pochi esempi, un’eccezione diventa regola (overfitting).`]);
+  else if(sbag)out.push(['var(--bad)',`<b>Allena · un’etichetta sbagliata.</b> Il N. ${sbag.id} ${TIPI[sbag.vera].fa} ma l’hai chiamato ${nome(sbag.et)}: la macchina l’ha imparato così.`]);
+  else if(Math.abs(nR-nS)>=3)out.push(['var(--bad)',`<b>Allena · esempi sbilanciati.</b> ${nR} Ronzi e ${nS} Rosicchi: il tipo con meno esempi era descritto male.`]);
+  else if(sas)out.push([sas.et===sas.vera?'var(--sun)':'var(--bad)',`<b>Allena · l’animale sul sasso.</b> Il N. ${sas.id} non aveva un’etichetta sicura: l’hai chiamato ${nome(sas.et)} ${sas.et===sas.vera?'e per fortuna era giusto':'ma era un '+nome(sas.vera)}.`]);
+  else if(vic>=2&&nR>=2&&nS>=2)out.push(['var(--ok)',`<b>Allena · esempi vicini al confine.</b> Hai scelto ${nR} Ronzi e ${nS} Rosicchi, ${vic} dei quali vicini al confine: le medie si sono avvicinate alla linea giusta.`]);
+  else out.push(['var(--sun)',`<b>Allena · animali tipici.</b> ${es.length-vic} esempi su ${es.length} erano lontani dal confine: le medie sono finite negli angoli e la linea non seguiva la regola vera.`]);
+  const wrongC=[0,1].find(i=>S.om[i].causa&&S.om[i].causa!==OMBRA[i].k);
+  if(wrongC!=null)out.push(['var(--bad)',`<b>Ruoli invertiti · ${OMBRA[wrongC].nome}.</b> Hai dato la colpa a «${esc(CAUSE.find(c=>c.k===S.om[wrongC].causa).t)}» ${esc(OMBRA[wrongC].spiega)}`]);
+  else{const L=S.om[1].prove.find(p=>p.dice!==p.et),Sx=S.om[0].prove.find(p=>p.dice!==p.et);
+    if(L)out.push(['var(--ok)',`<b>Ruoli invertiti · Vaglio-L.</b> Un ${nome(L.et)} con luce «${LUCI[L.l]}» è diventato un ${nome(L.dice)}: la macchina guardava la luce, una coincidenza dei dati, non l’animale.`]);
+    else if(Sx)out.push(['var(--ok)',`<b>Ruoli invertiti · Vaglio-S.</b> Un ${nome(Sx.et)} di ${desc(Sx)} è diventato un ${nome(Sx.dice)}: la macchina conosceva solo Rosicchi giganti e blu.`]);
+    else{const nx=S.extra.length;out.push(['var(--sun)',`<b>Ripara.</b> Hai aggiunto ${nx} esempi dopo il primo attacco. ${nx?'Gli esempi difficili spostano il confine dove la macchina sbagliava.':'Senza esempi nuovi la macchina restava la stessa.'}`]);}}
+  return out.slice(0,2).map(([c,t])=>`<div class="dec" style="--c:${c}">${t}</div>`).join('');
+}
+function renderFine(){
+  const e=esito(),st=e.stelle,es=esempi2();
+  app.innerHTML=`${passi()}<div class="panel" style="margin-top:12px"><div class="kick">Fine della partita</div><h2 style="font-size:34px">${st===3?'Allenatrice e ispettrice di macchine':st===2?'Quasi a prova di Ombra':st===1?'Il primo passo':'L’Ombra ha vinto questa volta'}</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${e.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div class="piano" style="display:grid;gap:10px;align-content:start"><div class="kick">La tua macchina finale e la regola vera</div>${piano({es,prove:ML.esame(es,PART().prova),vero:1})}${legenda({prove:1,vero:1})}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>${decisive()}
+     <div><b>Per riflettere.</b> Un’app che riconosce i volti è stata allenata soprattutto con foto di persone di un solo gruppo. Chi rischia di essere confuso più spesso? Quali esempi aggiungeresti, e chi dovrebbe controllare l’app prima di usarla?</div>
+     <div class="muted">Il mondo della serra è inventato e la macchina è semplificata: le macchine vere usano molte più caratteristiche e molti più esempi, ma imparano anche loro solo da quello che vedono.</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra partita</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole del machine learning</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();started=true;vai('allena');};
+}
+
+/* ===================== classe, stampa e glossario ===================== */
+const SEME_CLASSE=2026;
+function buildClasse(){
+  document.getElementById('classeTxt').innerHTML=`
+  <div class="print-only"><h2>Inganna il classificatore · regole per il docente</h2><p>MC-INF-3-02 · Machine learning e intelligenza artificiale: come imparano le macchine</p></div>
+  <h2 class="noprint">In classe: una squadra allena, l’altra inganna</h2>
+  <p>Squadre di 3-4 studenti, a coppie di squadre (Allenatori e Ombra), poi si scambiano i ruoli. Durata: circa 50 minuti più 10 di discussione. Serve solo il materiale stampato, un righello e una matita per squadra: la «macchina» la fanno gli studenti, con medie e righello.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: la plancia del piano, la scheda della squadra, le ${PART_CLASSE().quaderno.length} carte del quaderno (ritagliate).</li>
+  <li>Per ogni squadra Ombra: le carte sfida (24 animali senza etichetta).</li>
+  <li>Per il docente: la tabella di arbitraggio con la regola vera, e le due pagine «dati dell’Ombra» per l’ultima fase.</li></ul>
+  <h3>1. Allenare (15 minuti)</h3>
+  <ol><li>Gli Allenatori scelgono ${CFG.budget} carte del quaderno e scrivono l’etichetta: fiore = Ronzo, foglia = Rosicchio. Il sasso non ha etichetta sicura; il Ronzo gigante è unico.</li>
+  <li>Calcolano il <b>Ronzo medio</b> (media delle taglie e media dei colori dei Ronzi) e il <b>Rosicchio medio</b>, e li segnano sulla plancia.</li>
+  <li>Tracciano con il righello l’<b>asse del segmento</b> che unisce le due medie: è il confine della macchina. Da una parte tutto è Ronzo, dall’altra Rosicchio.</li>
+  <li>Scrivono la <b>regola della squadra</b> a parole, guardando la linea (per esempio «grande e blu = Rosicchio»).</li></ol>
+  <h3>2. Ingannare (15 minuti)</h3>
+  <ol><li>L’Ombra pesca dalle carte sfida e sceglie ${CFG.ombra.colpi} animali che secondo lei la macchina sbaglia. Li consegna agli Allenatori, che li piazzano sulla plancia e dicono che cosa risponde la loro macchina.</li>
+  <li>Il docente legge la tabella di arbitraggio: ogni animale classificato male è un <b>inganno</b> (1 punto all’Ombra).</li>
+  <li>Gli Allenatori possono aggiungere ${CFG.riparo} esempi, ricalcolare le medie e ritracciare la linea. L’Ombra riattacca con ${CFG.ombra.colpi} carte nuove. Poi si scambiano i ruoli.</li></ol>
+  <h3>3. Le macchine dell’Ombra (10 minuti)</h3>
+  <p>Ogni squadra riceve i dati di Vaglio-S e Vaglio-L. Deve inventare un animale (taglia, colore, luce) che ognuna delle due macchine sbaglia, verificarlo con le medie e scrivere perché la macchina sbaglia.</p>
+  <h3>Discussione (10 minuti)</h3>
+  <p>Quali esempi spostano di più il confine? Che cosa succede con un caso raro? Perché una macchina che non ha mai visto Rosicchi verdi li confonde? Dove abbiamo visto nella vita reale dati sbilanciati o coincidenze diventate regole?</p>
+  <h3>Tabella di arbitraggio</h3>
+  <p>Ogni animale ha un tipo vero: Rosicchio se la taglia supera il colore di almeno 3 (taglia − colore ≥ 3), altrimenti Ronzo. La tabella stampata riporta il tipo per tutte le 81 combinazioni. In caso di dubbio su una casella vicino alla linea, si misura con il righello la distanza dalle due medie: vince la più vicina.</p>
+  <p class="muted">Il mondo della serra è inventato: la regola serve al gioco, non descrive animali reali. La macchina è un classificatore vero ma semplice (il centroide più vicino).</p>`;
+}
+const PART_CLASSE=()=>CACHE['classe']||(CACHE['classe']=ML.partita(SEME_CLASSE));
+function pianoStampa(){ // plancia vuota, chiara anche in stampa
+  let g='';const s=56,L=70,T=20;
+  for(let d=1;d<=9;d++)for(let c=1;c<=9;c++)g+=`<rect x="${L+(d-1)*s}" y="${T+(9-c)*s}" width="${s}" height="${s}" fill="#fff" stroke="#9aa0c0"/>`;
+  for(let i=1;i<=9;i++){g+=`<text x="${L+(i-.5)*s}" y="${T+9*s+22}" text-anchor="middle" font-size="16" font-weight="800" fill="#191c3a">${i}</text>`;
+    g+=`<rect x="${L-34}" y="${T+(9-i)*s}" width="16" height="${s}" fill="${COL[i]}"/><text x="${L-40}" y="${T+(9.5-i)*s+5}" text-anchor="end" font-size="16" font-weight="800" fill="#191c3a">${i}</text>`;}
+  g+=`<text x="${L+4.5*s}" y="${T+9*s+46}" text-anchor="middle" font-size="16" font-weight="800" fill="#191c3a">taglia →</text><text transform="translate(16 ${T+4.5*s}) rotate(-90)" text-anchor="middle" font-size="16" font-weight="800" fill="#191c3a">colore: blu → arancio</text>`;
+  return `<svg viewBox="0 0 ${L+9*s+10} ${T+9*s+56}" role="img" aria-label="Plancia vuota del piano taglia-colore">${g}</svg>`;
+}
+function cartaStampa(q,titolo,mostraObs){
+  return `<div class="pc" style="--c:#4d48c9"><h3>${titolo}</h3>${bestia(q)}<div><b>Taglia</b> ${q.d} · <b>Colore</b> ${q.c} (${COLORI[q.c]})<br><b>Luce</b> ${q.l} (${LUCI[q.l]})</div>${mostraObs?`<div>${OSS[q.obs]}</div>`:''}</div>`;
+}
+function buildPrint(){
+  const PC=PART_CLASSE(),r=ML.rngFrom(77);
+  const sfide=ML.shuffle(ML.tutti(),r).slice(0,24).map(([d,c])=>({d,c,l:1+Math.floor(r()*9)}));
+  const tab=`<table class="arb"><tr><th>colore ↓ / taglia →</th>${[1,2,3,4,5,6,7,8,9].map(d=>`<th>${d}</th>`).join('')}</tr>${[9,8,7,6,5,4,3,2,1].map(c=>`<tr><th>${c} ${COLORI[c]}</th>${[1,2,3,4,5,6,7,8,9].map(d=>{const v=ML.vero(d,c);return `<td class="${v==='rosic'?'S':'R'}">${v==='rosic'?'Ros':'Ron'}</td>`}).join('')}</tr>`).join('')}</table>`;
+  const datiOmbra=(i)=>{const D=OMBRA[i],dati=PC.ombra[i];return `<div class="pc" style="--c:#191c3a"><h3>${D.nome} · misura ${D.usa.join(', ')}</h3><div>${D.intro}</div>
+    <table class="dati"><tr><th>Taglia</th><th>Colore</th>${i?'<th>Luce</th>':''}<th>Etichetta</th></tr>${dati.map(e=>`<tr><td>${e.d}</td><td>${e.c} ${COLORI[e.c]}</td>${i?`<td>${e.l} ${LUCI[e.l]}</td>`:''}<td>${nome(e.et)}</td></tr>`).join('')}</table>
+    <div>Inventate un animale che ${D.nome} sbaglia: taglia ____ colore ____ ${i?'luce ____':''} · la macchina dice ________ · è un ________</div><div>Perché sbaglia? ______________________________________________</div></div>`;};
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">Inganna il classificatore · carte del quaderno (${PC.quaderno.length})</h2>
+  <p class="muted">Una serie per squadra. Fiore = Ronzo, foglia = Rosicchio; il sasso non dice che cosa mangia.</p>
+  <div class="pcards">${PC.quaderno.map(q=>cartaStampa(q,'N. '+q.id,1)).join('')}</div>
+  <h2 class="pbreak">Plancia del piano (una per squadra)</h2>
+  <div class="plancia">${pianoStampa()}</div>
+  <p>Segnate gli esempi con ○ (Ronzo) e □ (Rosicchio), le due medie con ◆, e tracciate l’asse del segmento tra le medie: è il confine della vostra macchina.</p>
+  <h2 class="pbreak">Scheda della squadra</h2>
+  <div class="pc" style="--c:#4d48c9;font-size:14px"><b>Squadra ____________________</b>
+   <table class="dati"><tr><th>N. carta</th><th>Taglia</th><th>Colore</th><th>Etichetta</th></tr>${'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>'.repeat(CFG.budget+CFG.riparo)}</table>
+   <div><b>Ronzo medio:</b> taglia (somma ____ : ____) = ____ · colore (somma ____ : ____) = ____</div>
+   <div><b>Rosicchio medio:</b> taglia (somma ____ : ____) = ____ · colore (somma ____ : ____) = ____</div>
+   <div><b>La nostra regola, a parole:</b></div><div class="righe"><div></div><div></div></div>
+   <div><b>Primo attacco:</b> inganni ____ su ${CFG.ombra.colpi} · <b>Secondo attacco:</b> inganni ____ su ${CFG.ombra.colpi}</div>
+   <div><b>Che cosa abbiamo cambiato dopo il primo attacco, e perché:</b></div><div class="righe"><div></div><div></div></div></div>
+  <h2 style="margin-top:14px">Le macchine dell’Ombra</h2>
+  <div style="display:grid;gap:10px">${datiOmbra(0)}${datiOmbra(1)}</div>
+  <h2 class="pbreak">Carte sfida per l’Ombra (24)</h2>
+  <p class="muted">Animali senza etichetta. L’Ombra ne sceglie ${CFG.ombra.colpi} per attacco.</p>
+  <div class="pcards">${sfide.map((q,i)=>cartaStampa(q,'Sfida '+(i+1),0)).join('')}</div>
+  <h2 class="pbreak">Tabella di arbitraggio (solo per il docente)</h2>
+  <p>Ron = Ronzo, Ros = Rosicchio. Regola vera: Rosicchio se taglia − colore ≥ 3. Unica eccezione nel quaderno: il Ronzo gigante (carta N. ${PC.quaderno.find(q=>q.raro).id}).</p>${tab}`;
+}
+const GLOSS=[
+ ['Intelligenza artificiale (IA)','Programmi che svolgono compiti che sembrano richiedere intelligenza, come riconoscere immagini o rispondere a domande. Quella del gioco è solo una macchina che fa medie.'],
+ ['Apprendimento automatico (machine learning)','Un modo di costruire programmi: invece di scrivere la regola, si danno al computer molti esempi e lui ricava da solo una regola.'],
+ ['Classificatore','Un modello che assegna a ogni cosa un’etichetta tra poche possibili: Ronzo o Rosicchio, spam o non spam.'],
+ ['Caratteristiche','Le misure che la macchina guarda: qui taglia, colore e, per una macchina, la luce della foto. La macchina non vede altro.'],
+ ['Etichetta','La risposta giusta attaccata a un esempio, scritta da una persona. Se l’etichetta è sbagliata, la macchina impara una cosa sbagliata.'],
+ ['Dati di addestramento','Gli esempi etichettati da cui la macchina impara (training set).'],
+ ['Dati di test','Esempi che la macchina non ha mai visto, usati per controllare se ha imparato davvero o se ricorda solo gli esempi.'],
+ ['Accuratezza','Quante risposte giuste su quante prove: 11 su 12 è il 92 %.'],
+ ['Confine di decisione','La linea che divide il piano tra le due risposte della macchina. Nella macchina delle medie è l’asse del segmento tra le due medie.'],
+ ['Overfitting','Quando una macchina impara troppo dai suoi pochi esempi, anche dalle eccezioni e dagli errori, e poi sbaglia con i casi nuovi.'],
+ ['Dati sbilanciati','Esempi in cui un tipo è molto più presente dell’altro, o è rappresentato solo da casi particolari. La macchina conosce male il tipo raro.'],
+ ['Bias (distorsione)','Un errore sistematico che nasce dai dati: per esempio una coincidenza, come la luce della foto, che la macchina prende per una regola. I bias possono rendere ingiusta una macchina verso un gruppo di persone.'],
+ ['Esempio ingannevole','Un caso costruito apposta per far sbagliare una macchina. Chi progetta i sistemi di IA li cerca per scoprire i punti deboli prima che li trovi qualcun altro.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildClasse();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__INGANNA={S:()=>S,setS:x=>{S=x},CFG,ML,render,PART,esito,
+  start:(seed)=>{S=nuovo(seed);started=true;vai('allena');},vai};
+}
+</script>
+</body>
+</html>
