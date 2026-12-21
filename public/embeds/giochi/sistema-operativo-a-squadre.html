@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Il sistema operativo a squadre (MC-INF-2-01) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il sistema operativo a squadre</title>
+<meta name="claude:search" content="Gioco didattico sul sistema operativo per la classe seconda della scuola media (MC-INF-2-01). Sei il kernel del computer: arrivano le richieste dei programmi e decidi a turno chi usa la CPU, chi entra nella RAM, che cosa fa il disco e chi stampa, tenendo reattivo il programma in primo piano. Versione da soli e carte da stampare per la classe con quattro ruoli: CPU, Memoria, Disco, Periferiche.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f1eefa,#110d1f);--ink:light-dark(#1d1733,#ece8fb);--soft:light-dark(#5a5275,#aca4c8);
+--band:light-dark(#2e2163,#1a1338);--bandink:#fff;--card:light-dark(#fff,#1c1733);--line:light-dark(#dcd5f0,#372f58);
+--acc:light-dark(#5b3cc4,#b9a2ff);--accink:light-dark(#fff,#1a1338);--sun:#ffc83d;--ok:light-dark(#1d7f4e,#62d39a);--bad:light-dark(#c23a2f,#ff8a7d);--warn:light-dark(#a35d00,#ffbf5c);
+--cpu:light-dark(#d1495b,#ff8796);--ram:light-dark(#2f7bd6,#7db5ff);--dsk:light-dark(#2a8f6a,#6fd8ae);--per:light-dark(#b66a00,#ffb54d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(255,200,61,.28),transparent 45%),repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 1px,transparent 1px 22px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(28px,5vw,46px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:14px;font-weight:800;font-size:14px;align-items:end}
+.stats b{font-size:22px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.55);border-radius:10px;padding:6px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b.s{min-height:38px;padding:4px 12px;font-size:14px}
+button.b.danger{border-color:var(--bad);border-style:dashed}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(26px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.clock{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+.clock div{border-radius:7px;height:26px;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--line);color:var(--soft)}
+.clock div.done{background:color-mix(in srgb,var(--acc) 28%,var(--card));color:var(--ink)}
+.clock div.cur{background:var(--acc);color:var(--accink)}
+.msgs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.msgs li{border-left:5px solid var(--c,var(--line));padding:6px 10px;border-radius:0 10px 10px 0;background:color-mix(in srgb,var(--c,var(--line)) 9%,var(--card));font-size:15px}
+.msgs li.ok{--c:var(--ok)}.msgs li.bad{--c:var(--bad)}.msgs li.arr{--c:var(--acc)}.msgs li.info{--c:var(--soft)}
+.why{font-size:14px;color:var(--ink);margin-top:2px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tab{font:inherit;cursor:pointer;display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:14px;position:relative;min-height:64px}
+.tab svg{width:28px;height:28px;color:var(--c)}
+.tab[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--card))}
+.tab .n{position:absolute;top:4px;right:6px;min-width:22px;height:22px;border-radius:11px;background:var(--line);color:var(--ink);font-size:12px;display:grid;place-items:center;padding:0 5px}
+.tab .n.u{background:var(--bad);color:#fff}
+.view{border:2px solid var(--c);border-radius:16px;padding:12px;display:grid;gap:10px;background:color-mix(in srgb,var(--c) 4%,var(--card))}
+.view h3{font-size:22px;display:flex;align-items:center;gap:8px}.view h3 svg{width:28px;height:28px;color:var(--c)}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.opt svg{width:32px;height:32px;color:var(--pc)}
+.opt:hover:not([aria-disabled=true]),.opt:focus-visible{border-color:var(--c)}
+.opt[aria-pressed=true]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card))}
+.opt[aria-disabled=true]{cursor:default;opacity:.6}
+.opt .t{font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px;background:var(--line);color:var(--ink);white-space:nowrap}
+.tag.fg{background:var(--sun);color:#3a2a00}.tag.bad{background:var(--bad);color:#fff}.tag.ok{background:var(--ok);color:#fff}.tag.warn{background:var(--warn);color:#fff}
+.pips{display:inline-flex;gap:3px;vertical-align:middle}.pips i{width:11px;height:11px;border-radius:3px;background:var(--pc,var(--acc))}.pips i.v{background:transparent;border:2px solid var(--line)}
+.ram{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.ram div{height:54px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;text-align:center;line-height:1.1;padding:2px;overflow:hidden}
+.ram div.u{background:var(--pc);border-color:var(--pc);color:#fff}
+.ram div.x{background:repeating-linear-gradient(135deg,var(--pc) 0 6px,color-mix(in srgb,var(--pc) 35%,var(--card)) 6px 12px);border-color:var(--bad);color:#fff;text-shadow:0 1px 2px #000}
+.li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.li svg{width:30px;height:30px;color:var(--pc)}
+.grp{display:grid;gap:6px}
+.side{display:grid;gap:14px}
+.req{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.req:first-of-type{border-top:0}
+.req svg{width:28px;height:28px;color:var(--pc)}
+.gantt{display:grid;gap:4px}
+.grow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px;align-items:center;font-size:13px;font-weight:800}
+.gcells{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px}
+.gcells i{height:22px;border-radius:4px;background:var(--pc,transparent);border:1px dashed var(--line);font-style:normal;font-size:11px;display:grid;place-items:center;color:#fff}
+.gcells i.u{border:0}.gcells i.f{background:transparent;border:1px solid var(--line);opacity:.4}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:860px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800;font-size:13px}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(680px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,6,25,.55)}
+dialog .panel{border:0}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pc{border:2px solid var(--c,#5b3cc4);border-radius:12px;padding:8px;display:grid;gap:4px;align-content:start;break-inside:avoid;background:#fff;color:#1d1733;font-size:12px;line-height:1.3}
+.pc h4{margin:0;font:800 14px/1.1 "Baloo 2",sans-serif;display:flex;gap:6px;align-items:center}.pc h4 svg{width:22px;height:22px;flex:none;color:var(--c)}
+.pc .ruolo{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--c);border-radius:6px;padding:1px 6px;justify-self:start}
+.box{font-size:15px;letter-spacing:2px}
+table.arb{border-collapse:collapse;width:100%;font-size:12px;background:#fff;color:#1d1733}
+table.arb th,table.arb td{border:1px solid #cfc6ea;padding:3px 5px;text-align:center}
+table.arb th{background:#efeafc}
+.plancia{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px}
+.plancia div{border:2px solid #1d1733;border-radius:5px;height:34px;font-size:10px;font-weight:800;padding:1px 3px;color:#1d1733;background:#fff}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats,body.stampa .tema{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:#fff;color:#1d1733;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#dcd5f0;background:#fff;color:#1d1733}
+ .prose{max-width:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Il sistema operativo <span>a squadre</span></h1>
+    <div class="sub">MC-INF-2-01 · Il sistema operativo: chi gestisce le risorse del computer · il kernel sei tu</div></div>
+    <div class="row"><div class="stats" id="stats"></div><button class="tema noprint" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#parole" id="t-parole">Le parole del sistema operativo</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose" id="regoleclasse"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte da stampare</h2><p>Per ogni sessione: le carte richiesta divise per ruolo, le plance dei quattro ruoli e la tabella dell’Utente. Si stampano su A4 dalla pagina <code>index.html?stampa</code> o dal PDF.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole del sistema operativo</h2></div>
+  <h2 class="print-only pbreak">Le parole del sistema operativo</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<dialog id="regole" aria-labelledby="regole-h"><div class="panel">
+  <h2 id="regole-h" style="font-size:28px">Come funziona il computer che governi</h2>
+  <ol class="regole">
+   <li><b>Memoria.</b> Un programma, per partire, deve avere i suoi blocchi di RAM. Quando ha finito resta «chiuso» in memoria: liberala subito, se no i blocchi restano occupati per niente.</li>
+   <li><b>Disco.</b> Fa una cosa alla volta: carica i programmi nella RAM, salva i file, carica i driver. Se non scegli, serve il primo della coda.</li>
+   <li><b>CPU.</b> In ogni tempo lavora per un solo programma: lo scegli tu. Se nessuno è scelto, resta ferma.</li>
+   <li><b>Primo piano.</b> Il programma che l’utente sta usando, dopo ogni tempo di CPU, aspetta l’utente per un tempo. Se resta senza CPU e senza disco per ${CFG.reattivita} tempi di fila, si blocca: è uno <b>scatto</b>.</li>
+   <li><b>Periferiche.</b> La stampante stampa ${CFG.pagineTempo} pagina per tempo, un documento alla volta. Una stampante nuova funziona solo dopo che il disco ha caricato il suo <b>driver</b>.</li>
+   <li><b>Spazio pieno?</b> Puoi spostare sul disco un programma pronto (memoria virtuale): libera subito la RAM, ma per tornare deve essere ricaricato.</li>
+  </ol>
+  <p class="muted">È un modello a punteggio: blocchi e tempi non sono misure reali, servono a confrontare le scelte.</p>
+  <div class="row"><button class="b p" id="chiudi-regole">Ho capito</button></div>
+</div></dialog>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Il sistema operativo a squadre · dati del gioco (MC-INF-2-01).
+   Questo blocco è copiato tale e quale in index.html da build.py: si modificano i numeri qui.
+   È un modello a punteggio: «blocchi» di memoria e «tempi» non sono misure reali, servono a confrontare le scelte. */
+const CFG = {
+  reattivita: 2,       // il programma in primo piano si blocca («scatto») se resta senza CPU né disco per 2 tempi di fila
+  pausaPrimoPiano: 1,  // dopo un tempo di CPU il programma in primo piano aspetta l'utente (clic, tasti, immagini) per 1 tempo
+  tempiChiuso: 2,      // un programma chiuso lasciato in memoria per 2 tempi conta come «memoria non liberata»
+  pagineTempo: 1,      // pagine che la stampante stampa in un tempo
+  spostamento: 0.3,    // probabilità che un programma di sfondo arrivi un tempo prima (o dopo) del previsto
+  stella1MaxRitardi: 0,// stella «richieste in tempo»: nessuna richiesta in ritardo in tutta la giornata
+  stella2MaxScatti: 2, // stella «primo piano reattivo»: al massimo 2 scatti
+  stella3MaxErrori: 3  // stella «risorse in ordine»: CPU ferma con programmi pronti + memoria non liberata + conflitti in stampante
+};
+
+// I programmi. b = nome breve (nella RAM e nel grafico) · col = colore nella memoria e nel grafico della CPU.
+const PROG = {
+  scrittura: {n: 'Videoscrittura', b: 'Scrittura', ic: 'doc', col: '#2f6fd6'},
+  musica:    {n: 'Lettore musicale', b: 'Musica', ic: 'nota', col: '#c2458f'},
+  browser:   {n: 'Browser', b: 'Browser', ic: 'globo', col: '#13917f'},
+  gioco:     {n: 'Gioco d’avventura', b: 'Gioco', ic: 'gioco', col: '#7c4dd6'},
+  chat:      {n: 'Chat di classe', b: 'Chat', ic: 'chat', col: '#d9822b'},
+  antivirus: {n: 'Antivirus', b: 'Antivirus', ic: 'scudo', col: '#5b6b7a'},
+  aggiorna:  {n: 'Aggiornamento', b: 'Aggiorn.', ic: 'freccia', col: '#2b8a3e'},
+  video:     {n: 'Videochiamata', b: 'Video', ic: 'cam', col: '#d6453d'},
+  presenta:  {n: 'Presentazione', b: 'Present.', ic: 'lavagna', col: '#b8860b'},
+  foto:      {n: 'Foto della gita', b: 'Foto', ic: 'foto', col: '#1f8fbf'},
+  backup:    {n: 'Copia di sicurezza', b: 'Copia', ic: 'disco', col: '#6d5bd0'}
+};
+
+/* Le tre sessioni della giornata. Per ogni richiesta:
+   arr = tempo di arrivo · fg = in primo piano (l'utente lo sta usando) · mem = blocchi di RAM
+   car = tempi di disco per caricare il programma · cpu = tempi di CPU di lavoro
+   salva = tempi di disco per scrivere il file · stampa = pagine · scad = entro quale tempo dev'essere finita
+   file = percorso nel file system (per salva) · cosa = che cosa chiede l'utente */
+const SESSIONI = [
+ {id: 'compiti', t: 'Mattina: i compiti di tecnologia', ram: 6, dur: 13, driver: false,
+  d: 'Devi scrivere una relazione, stamparla e intanto ascolti musica e cerchi informazioni.',
+  richieste: [
+   {p: 'scrittura', fg: true, arr: 0, mem: 2, car: 1, cpu: 4, salva: 1, stampa: 2, scad: 11, file: '/Utenti/Sara/Documenti/Scuola/relazione.odt', cosa: 'Scrivi la relazione, salvala e stampala'},
+   {p: 'musica', arr: 1, mem: 1, car: 1, cpu: 2, scad: 7, cosa: 'Fai partire la playlist'},
+   {p: 'browser', arr: 3, mem: 3, car: 1, cpu: 3, scad: 12, cosa: 'Cerca le informazioni sul riciclo della carta'}
+  ]},
+ {id: 'gioco', t: 'Pomeriggio: si gioca, ma il computer lavora', ram: 6, dur: 15, driver: false,
+  d: 'Stai giocando. Intanto arrivano la chat, la scansione dell’antivirus e un aggiornamento da scaricare.',
+  richieste: [
+   {p: 'gioco', fg: true, arr: 0, mem: 3, car: 2, cpu: 6, scad: 14, cosa: 'Gioca la partita'},
+   {p: 'chat', arr: 1, mem: 1, car: 1, cpu: 2, scad: 6, cosa: 'Leggi il messaggio della classe'},
+   {p: 'antivirus', arr: 2, mem: 1, car: 1, cpu: 3, scad: 15, cosa: 'Controlla i file (scansione programmata)'},
+   {p: 'aggiorna', arr: 4, mem: 2, car: 1, cpu: 2, salva: 2, scad: 14, file: '/Sistema/Aggiornamenti/pacchetto.dat', cosa: 'Scarica e installa l’aggiornamento'}
+  ]},
+ {id: 'video', t: 'Sera: videochiamata con la classe', ram: 8, dur: 16, driver: true,
+  d: 'Fate una videochiamata di gruppo. Intanto prepari la presentazione e stampi con la stampante nuova appena collegata.',
+  richieste: [
+   {p: 'video', fg: true, arr: 0, mem: 3, car: 1, cpu: 6, scad: 15, cosa: 'Partecipa alla videochiamata'},
+   {p: 'presenta', arr: 1, mem: 2, car: 1, cpu: 3, salva: 1, scad: 10, file: '/Utenti/Sara/Documenti/Scuola/presentazione.odp', cosa: 'Modifica e salva la presentazione'},
+   {p: 'foto', arr: 3, mem: 2, car: 2, cpu: 2, stampa: 2, scad: 13, cosa: 'Apri due foto della gita e stampale'},
+   {p: 'backup', arr: 6, mem: 2, car: 1, cpu: 2, salva: 2, scad: 16, file: '/Copie/Scuola/', cosa: 'Fai la copia di sicurezza della cartella Scuola'}
+  ]}
+];
+
+// Spiegazioni degli errori tipici (B04: la sconfitta che spiega).
+const SPIEGA = {
+  scattoCPU: 'Un programma ha monopolizzato la CPU. Il sistema operativo divide il tempo del processore a turni brevi (multitasking): il programma in primo piano deve avere il suo turno spesso, se no smette di rispondere.',
+  scattoRAM: 'Il programma in primo piano aspettava memoria. Se la RAM è piena di programmi chiusi o fermi, il sistema operativo deve liberarla o spostare qualcosa sul disco.',
+  scattoDisco: 'Il programma in primo piano aspettava il disco, che stava lavorando per altri. Un buon sistema operativo dà la precedenza a ciò che l’utente sta usando.',
+  scattoSwap: 'Il programma in primo piano era stato spostato sul disco: per tornare a funzionare deve essere ricaricato in RAM, e intanto è fermo.',
+  idle: 'La CPU è rimasta ferma mentre c’erano programmi pronti: un tempo di lavoro perso. Lo scheduler deve scegliere sempre qualcuno.',
+  lasciato: 'Un programma chiuso è rimasto in memoria: i suoi blocchi di RAM erano inutili ma occupati. Il sistema operativo deve recuperare la memoria appena un programma termina.',
+  conflitto: 'Due programmi hanno usato la stampante nello stesso momento: le pagine si sono mescolate e sono da rifare. Le periferiche si usano una alla volta, con la coda di stampa.',
+  ritardo: 'Una richiesta non è finita in tempo. Chi ha una scadenza vicina va servito prima; chi può aspettare, aspetta.'
+};
+
+// Glossario (concetti della scheda MC-INF-2-01).
+const GLOSS = [
+ ['Sistema operativo', 'Il programma che gestisce le risorse hardware e software del computer e permette a tutte le applicazioni di funzionare. Le sue quattro funzioni: processi, memoria, file system, periferiche.'],
+ ['Kernel', 'Il cuore del sistema operativo: la parte che decide chi usa la CPU, la memoria e le periferiche. In questo gioco il kernel sei tu.'],
+ ['Processo', 'Un programma in esecuzione. Il sistema operativo crea un processo quando avvii un’applicazione e lo chiude quando termina.'],
+ ['Multitasking', 'Eseguire più processi «insieme», dando a ciascuno brevi frazioni di tempo del processore, a turno. Sono così brevi che sembra tutto contemporaneo.'],
+ ['Scheduler', 'La parte del sistema operativo che decide a quale processo tocca la CPU e per quanto tempo. Dà la precedenza a ciò che l’utente sta usando.'],
+ ['Primo piano e sfondo', 'In primo piano c’è il programma che stai usando: deve rispondere subito. Sullo sfondo lavorano gli altri (antivirus, aggiornamenti, musica).'],
+ ['RAM', 'La memoria di lavoro: veloce ma limitata e volatile. Un programma, per funzionare, deve essere caricato nella RAM.'],
+ ['Memoria virtuale (swap)', 'Quando la RAM è piena, il sistema operativo sposta sul disco i processi fermi e li ricarica quando servono. Funziona, ma è lento.'],
+ ['File system', 'Il modo in cui i file sono organizzati sul disco: un albero di cartelle e sottocartelle. Il sistema operativo legge e scrive i file per i programmi.'],
+ ['Percorso', 'La sequenza di cartelle che porta a un file, per esempio /Utenti/Sara/Documenti/Scuola/relazione.odt.'],
+ ['Driver', 'Il programma che traduce tra una periferica (stampante, webcam, chiavetta) e il sistema operativo. Senza driver la periferica non si può usare.'],
+ ['Coda di stampa', 'La lista dei documenti che aspettano la stampante. Le pagine si stampano un documento alla volta, nell’ordine della coda.'],
+ ['Interfaccia utente', 'Il modo in cui parli con il sistema operativo: grafica (finestre, icone, tocco) o a riga di comando (comandi scritti).'],
+ ['Avvio (boot)', 'Accensione, controllo dell’hardware, caricamento del kernel, servizi, schermata di accesso: poi il sistema operativo è pronto a ricevere richieste.']
+];
+
+</script>
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Il sistema operativo a squadre · motore della simulazione (MC-INF-2-01).
+   Stesso codice nel gioco (copiato da build.py) e nelle simulazioni di bilanciamento.js.
+   Stati di un processo: futuro → nuovo (aspetta RAM) → carica (disco) → pronto (CPU) → salva (disco) → chiuso (RAM da liberare) → fatto.
+   Dallo stato pronto può essere spostato su disco (swap) e poi ricaricato (ricarica).
+   Il programma in primo piano, dopo ogni tempo di CPU, aspetta l'utente per un tempo (stato utente): non gli serve la CPU di continuo, ma spesso. */
+const M = (() => {
+  const bl = n => n === 1 ? '1 blocco' : n + ' blocchi';
+  const IN_RAM = ['carica', 'pronto', 'utente', 'salva', 'chiuso', 'ricarica'];
+  function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+  /** Le richieste di una sessione; con r i programmi di sfondo possono arrivare un tempo prima o dopo. */
+  function variante(k, r) {
+    const S0 = SESSIONI[k];
+    return S0.richieste.map(q => {
+      let d = 0;
+      if (r && !q.fg) { const x = r(); d = x < CFG.spostamento / 2 ? -1 : x > 1 - CFG.spostamento / 2 ? 1 : 0; }
+      if (q.arr + d < 1 || q.scad + d > S0.dur) d = 0;
+      return Object.assign({}, q, {arr: q.arr + d, scad: q.scad + d});
+    });
+  }
+
+  /** Stato iniziale di una sessione. */
+  function sessione(k, richieste) {
+    const S0 = SESSIONI[k];
+    const s = {k, t: 0, dur: S0.dur, ram: S0.ram, driverOk: !S0.driver, opn: 0,
+      procs: richieste.map((q, i) => Object.assign({salva: 0, stampa: 0, fg: false}, q, {id: i, nome: PROG[q.p].n, breve: PROG[q.p].b, col: PROG[q.p].col,
+        stato: 'futuro', cpu0: q.cpu, attesa: 0, chiusoDa: 0, fine: null, late: false, lasciato: false, swapOk: false})),
+      disco: [], dsel: null, csel: null, prn: null, coda: [], jn: 0, gantt: [], dgantt: [],
+      st: {scatti: 0, idle: 0, lasciati: 0, conflitti: 0, ritardi: 0, fogli: 0}, err: [], msg: [], finita: false};
+    if (S0.driver) { s.disco.push({id: s.opn++, op: 'driver', pid: null, n: 1, tot: 1}); s.msg.push({c: 'info', x: 'Hai collegato una stampante nuova: prima di usarla il disco deve caricare il suo driver.'}); }
+    arrivi(s);
+    return s;
+  }
+  const P = (s, id) => s.procs[id];
+  const usata = s => s.procs.filter(p => IN_RAM.includes(p.stato)).reduce((a, p) => a + p.mem, 0);
+  const libere = s => s.ram - usata(s);
+  function arrivi(s) {
+    for (const p of s.procs) if (p.stato === 'futuro' && p.arr <= s.t) { p.stato = 'nuovo'; s.msg.push({c: 'arr', x: `Arriva una richiesta: ${p.nome}${p.fg ? ' (in primo piano)' : ''}. Chiede ${bl(p.mem)} di RAM.`}); }
+  }
+  /** t = numero del tempo (da 1) in cui è successo; di solito quello in corso. */
+  function errore(s, tipo, testo, peso, t) { s.err.push({k: s.k, t: t || s.t + 1, tipo, testo, peso}); }
+
+  // ---------- azioni del giocatore (prima di «Avanti») ----------
+  function dai(s, id) {
+    const p = P(s, id); if (!p || p.stato !== 'nuovo') return {ok: false, x: 'Questo programma non aspetta memoria.'};
+    if (libere(s) < p.mem) return {ok: false, x: `Servono ${bl(p.mem)} liberi e ce ne sono ${libere(s)}. Libera la memoria dei programmi chiusi o sposta su disco un programma fermo.`};
+    if (p.car > 0) { p.stato = 'carica'; s.disco.push({id: s.opn++, op: 'carica', pid: id, n: p.car, tot: p.car}); }
+    else p.stato = 'pronto';
+    return {ok: true};
+  }
+  function libera(s, id) { const p = P(s, id); if (!p || p.stato !== 'chiuso') return {ok: false}; p.stato = 'fatto'; return {ok: true}; }
+  function swapOut(s, id) {
+    const p = P(s, id); if (!p || p.stato !== 'pronto') return {ok: false};
+    p.stato = 'swap'; p.swapOk = false; if (s.csel === id) s.csel = null;
+    s.disco.push({id: s.opn++, op: 'swapout', pid: id, n: 1, tot: 1});
+    return {ok: true};
+  }
+  function swapIn(s, id) {
+    const p = P(s, id); if (!p || p.stato !== 'swap') return {ok: false};
+    if (!p.swapOk) return {ok: false, x: 'Il disco non ha ancora finito di scrivere questo programma.'};
+    if (libere(s) < p.mem) return {ok: false, x: `Servono ${bl(p.mem)} liberi.`};
+    p.stato = 'ricarica'; s.disco.push({id: s.opn++, op: 'swapin', pid: id, n: 1, tot: 1});
+    return {ok: true};
+  }
+  function cpu(s, id) { const p = P(s, id); if (!p || (p.stato !== 'pronto' && p.stato !== 'utente')) return {ok: false}; s.csel = id; return {ok: true}; }
+  function disco(s, opId) { if (!s.disco.some(o => o.id === opId)) return {ok: false}; s.dsel = opId; return {ok: true}; }
+  /** Manda un documento della coda alla stampante. subito = anche se è occupata (conflitto). */
+  function stampa(s, jid, subito) {
+    const j = s.coda.find(x => x.id === jid); if (!j) return {ok: false};
+    if (!s.driverOk) return {ok: false, x: 'Manca ancora il driver della stampante: il disco deve caricarlo.'};
+    if (s.prn && !subito) return {ok: false, x: 'La stampante è occupata.'};
+    if (s.prn) {
+      const a = s.prn; s.st.conflitti++; s.st.fogli += (a.tot - a.n);
+      errore(s, 'conflitto', `Hai mandato «${P(s, j.pid).nome}» alla stampante mentre stampava «${P(s, a.pid).nome}»: pagine mescolate, tutte e due da rifare.`, 2);
+      a.n = a.tot; s.coda.push(a); s.prn = null;
+      s.coda = s.coda.filter(x => x !== j); j.n = j.tot; s.coda.push(j);
+      s.msg.push({c: 'bad', x: 'Conflitto in stampante: pagine mescolate. I due documenti tornano in coda.'});
+      return {ok: true, conflitto: true};
+    }
+    s.coda = s.coda.filter(x => x !== j); s.prn = j; return {ok: true};
+  }
+
+  // ---------- un tempo ----------
+  function fineLavoro(s, p) {
+    if (p.stampa > 0) { s.coda.push({id: s.jn++, pid: p.id, n: p.stampa, tot: p.stampa}); s.msg.push({c: 'info', x: `${p.nome} ha finito e manda ${p.stampa} pagine in coda di stampa.`}); }
+    else { p.fine = s.t + 1; s.msg.push({c: 'ok', x: `${p.nome}: richiesta completata.`}); }
+    p.stato = 'chiuso'; p.chiusoDa = 0;
+  }
+  function avanti(s) {
+    if (s.finita) return;
+    s.msg = [];
+    const served = new Set();
+    // memoria non liberata
+    for (const p of s.procs) if (p.stato === 'chiuso') {
+      p.chiusoDa++;
+      if (p.chiusoDa >= CFG.tempiChiuso && !p.lasciato) { p.lasciato = true; s.st.lasciati++; errore(s, 'lasciato', `${p.nome} era chiuso ma teneva ancora ${bl(p.mem)} di RAM.`, 2); s.msg.push({c: 'bad', x: `${p.nome} è chiuso ma occupa ancora ${bl(p.mem)}: memoria non liberata.`}); }
+    }
+    // CPU
+    const c = s.csel !== null ? P(s, s.csel) : null;
+    if (c && c.stato === 'pronto') {
+      c.cpu--; served.add(c.id); s.gantt.push(c.id);
+      if (c.cpu === 0) {
+        s.csel = null;
+        if (c.salva > 0) { c.stato = 'salva'; s.disco.push({id: s.opn++, op: 'salva', pid: c.id, n: c.salva, tot: c.salva}); s.msg.push({c: 'info', x: `${c.nome} ha finito il lavoro in CPU e chiede al disco di salvare il file.`}); }
+        else fineLavoro(s, c);
+      } else if (c.fg && CFG.pausaPrimoPiano > 0) { c.stato = 'utente'; c.pausa = CFG.pausaPrimoPiano; c.appena = true; }
+    } else {
+      s.gantt.push(null); if (c && c.stato !== 'pronto' && c.stato !== 'utente') s.csel = null;
+      const pronti = s.procs.filter(p => p.stato === 'pronto');
+      if (pronti.length) { s.st.idle++; errore(s, 'idle', `Al tempo ${s.t + 1} la CPU è rimasta ferma mentre ${pronti.map(p => p.nome).join(' e ')} ${pronti.length > 1 ? 'erano pronti' : 'era pronto'}.`, 1); s.msg.push({c: 'bad', x: 'La CPU è rimasta ferma, ma c’era un programma pronto.'}); }
+    }
+    // disco
+    let op = s.disco.find(o => o.id === s.dsel) || s.disco[0];
+    s.dgantt.push(op ? op.pid : -1);
+    if (op) {
+      op.n--; if (op.pid !== null) served.add(op.pid);
+      if (op.n <= 0) {
+        s.disco = s.disco.filter(o => o !== op); if (s.dsel === op.id) s.dsel = null;
+        const p = op.pid !== null ? P(s, op.pid) : null;
+        if (op.op === 'driver') { s.driverOk = true; s.msg.push({c: 'ok', x: 'Driver della stampante caricato: ora si può stampare.'}); }
+        else if (op.op === 'carica' || op.op === 'swapin') { p.stato = 'pronto'; s.msg.push({c: 'ok', x: `${p.nome} è in RAM ed è pronto per la CPU.`}); }
+        else if (op.op === 'swapout') p.swapOk = true;
+        else if (op.op === 'salva') { s.msg.push({c: 'ok', x: `File salvato: ${p.file || p.nome}.`}); fineLavoro(s, p); }
+      }
+    }
+    // stampante
+    if (s.prn) {
+      s.prn.n -= CFG.pagineTempo;
+      if (s.prn.n <= 0) { const p = P(s, s.prn.pid); p.fine = s.t + 1; s.msg.push({c: 'ok', x: `Stampa finita: ${p.nome}. Richiesta completata.`}); s.prn = null; }
+    }
+    // primo piano
+    for (const p of s.procs) if (p.fg && ['nuovo', 'carica', 'pronto', 'ricarica', 'swap', 'salva'].includes(p.stato)) {
+      if (served.has(p.id)) { p.attesa = 0; continue; }
+      p.attesa++;
+      if (p.attesa >= CFG.reattivita) {
+        p.attesa = 0; s.st.scatti++;
+        let tipo = 'scattoCPU', perche;
+        if (p.stato === 'nuovo') { tipo = 'scattoRAM'; perche = `aspettava ${bl(p.mem)} di RAM`; }
+        else if (p.stato === 'swap') { tipo = 'scattoSwap'; perche = 'era stato spostato sul disco'; }
+        else if (p.stato !== 'pronto') { tipo = 'scattoDisco'; perche = 'aspettava il disco, occupato da altri'; }
+        else { const h = s.gantt.slice(-CFG.reattivita).filter(x => x !== null).map(x => P(s, x).nome); perche = h.length ? `la CPU era a ${[...new Set(h)].join(' e ')}` : 'la CPU era ferma'; }
+        errore(s, tipo, `${p.nome} si è bloccato per ${CFG.reattivita} tempi: ${perche}.`, 3);
+        s.msg.push({c: 'bad', x: `${p.nome} non risponde: l’utente vede lo schermo bloccato (${perche}).`});
+      }
+    }
+    for (const p of s.procs) if (p.stato === 'utente') { if (p.appena) p.appena = false; else if (--p.pausa <= 0) p.stato = 'pronto'; }
+    s.t++;
+    arrivi(s);
+    for (const p of s.procs) if (!p.fine && !p.late && s.t > p.scad && p.stato !== 'futuro') {
+      p.late = true; s.st.ritardi++; errore(s, 'ritardo', `${p.nome} doveva finire entro il tempo ${p.scad} e non ce l’ha fatta.`, 3, s.t);
+      s.msg.push({c: 'bad', x: `${p.nome} è in ritardo: la scadenza era il tempo ${p.scad}.`});
+    }
+    const tuttoFatto = s.procs.every(p => p.fine && p.stato === 'fatto') && !s.coda.length && !s.prn;
+    if (s.t >= s.dur || tuttoFatto) chiudi(s);
+  }
+  function chiudi(s) {
+    s.finita = true;
+    for (const p of s.procs) {
+      if (!p.fine && !p.late) { p.late = true; s.st.ritardi++; errore(s, 'ritardo', `${p.nome} non è finito prima della fine della sessione.`, 3, s.t); }
+      if (p.stato === 'chiuso' && !p.lasciato && p.chiusoDa >= 1) { p.lasciato = true; s.st.lasciati++; errore(s, 'lasciato', `${p.nome} è rimasto chiuso in memoria fino alla fine.`, 2, s.t); }
+    }
+  }
+  /** Le stelle di una giornata (somma delle sessioni). */
+  function valuta(ris) {
+    const tot = {scatti: 0, idle: 0, lasciati: 0, conflitti: 0, ritardi: 0, fogli: 0};
+    for (const r of ris) for (const k in tot) tot[k] += r.st[k];
+    const errori = tot.idle + tot.lasciati + tot.conflitti;
+    const ob = [tot.ritardi <= CFG.stella1MaxRitardi, tot.scatti <= CFG.stella2MaxScatti, errori <= CFG.stella3MaxErrori];
+    return {tot, errori, ob, stelle: ob.filter(Boolean).length};
+  }
+  return {bl, rngFrom, variante, sessione, usata, libere, dai, libera, swapOut, swapIn, cpu, disco, stampa, avanti, valuta, IN_RAM};
+})();
+
+</script>
+<script>
+// PROTOTYPE - NOT FOR PRODUCTION
+// Strategie automatiche per bilanciamento.js e test-partita.js. Ognuna fa le azioni di UN tempo sullo stato s, poi si chiama M.avanti.
+const STRATEGIE = function (M) {
+  const pr = (s, st) => s.procs.filter(p => p.stato === st);
+  const urg = p => p.scad - (p.cpu + (p.salva || 0) + (p.stampa || 0));
+  const S = {
+    'A caso': (s, r) => {
+      for (const p of pr(s, 'nuovo')) if (r() < .5) M.dai(s, p.id);
+      for (const p of pr(s, 'chiuso')) if (r() < .4) M.libera(s, p.id);
+      for (const p of pr(s, 'swap')) if (r() < .4) M.swapIn(s, p.id);
+      const pn = pr(s, 'pronto');
+      if (pn.length && r() < .1) M.swapOut(s, pn[Math.floor(r() * pn.length)].id);
+      const pn2 = pr(s, 'pronto'); if (pn2.length && r() < .7) M.cpu(s, pn2[Math.floor(r() * pn2.length)].id);
+      if (s.disco.length) M.disco(s, s.disco[Math.floor(r() * s.disco.length)].id);
+      if (s.coda.length && r() < .6) M.stampa(s, s.coda[0].id, r() < .4);
+    },
+    'Ingenua: un programma alla volta, finché finisce': (s) => {
+      const nn = pr(s, 'nuovo').sort((a, b) => a.id - b.id);
+      for (const p of nn) if (!M.dai(s, p.id).ok) { for (const c of pr(s, 'chiuso')) M.libera(s, c.id); M.dai(s, p.id); }
+      const cur = s.csel !== null && s.procs[s.csel].stato === 'pronto';
+      if (!cur) { const pn = pr(s, 'pronto').sort((a, b) => a.id - b.id); if (pn.length) M.cpu(s, pn[0].id); }
+      if (!s.prn && s.coda.length) M.stampa(s, s.coda[0].id);
+    },
+    'Ingenua: la CPU sempre al primo piano, gli altri dopo': (s) => {
+      for (const c of pr(s, 'chiuso')) M.libera(s, c.id);
+      for (const p of pr(s, 'nuovo').sort((a, b) => b.fg - a.fg || a.id - b.id)) M.dai(s, p.id);
+      const fg = s.procs.find(p => p.fg && (p.stato === 'pronto' || p.stato === 'utente'));
+      const pn = pr(s, 'pronto').sort((a, b) => a.id - b.id); if (fg) M.cpu(s, fg.id); else if (pn.length) M.cpu(s, pn[0].id);
+      if (s.coda.length) M.stampa(s, s.coda[0].id, !!s.prn);
+    },
+    'Buona: turni, precedenza al primo piano, scadenze, memoria liberata subito': (s, r, distr = 0) => {
+      const fa = () => r() >= distr;
+      for (const c of pr(s, 'chiuso')) if (fa()) M.libera(s, c.id);
+      const nn = pr(s, 'nuovo').sort((a, b) => b.fg - a.fg || urg(a) - urg(b));
+      for (const p of nn) {
+        if (M.dai(s, p.id).ok) continue;
+        if (p.fg) { const v = pr(s, 'pronto').filter(x => !x.fg).sort((a, b) => urg(b) - urg(a))[0]; if (v && fa()) { M.swapOut(s, v.id); M.dai(s, p.id); } }
+      }
+      for (const p of pr(s, 'swap').sort((a, b) => urg(a) - urg(b))) M.swapIn(s, p.id);
+      const pn = pr(s, 'pronto'), fg = pn.find(p => p.fg), bg = pn.filter(p => !p.fg).sort((a, b) => urg(a) - urg(b));
+      let scelta = null;
+      if (fg && (fg.attesa >= 1 || !bg.length)) scelta = fg; else if (bg.length) scelta = bg[0]; else if (fg) scelta = fg;
+      if (scelta && fa()) M.cpu(s, scelta.id);
+      const fop = s.disco.find(o => o.pid !== null && s.procs[o.pid].fg);
+      const op = fop || s.disco.slice().sort((a, b) => (a.pid === null ? -99 : urg(s.procs[a.pid])) - (b.pid === null ? -99 : urg(s.procs[b.pid])))[0];
+      if (op && fa()) M.disco(s, op.id);
+      if (!s.prn && s.coda.length) M.stampa(s, s.coda[0].id);
+    }
+  };
+  S['Turni a rotazione, senza guardare le scadenze'] = (s) => {
+    for (const c of pr(s, 'chiuso')) M.libera(s, c.id);
+    for (const p of pr(s, 'nuovo').sort((a, b) => b.fg - a.fg || a.id - b.id)) if (!M.dai(s, p.id).ok && p.fg) { const v = pr(s, 'pronto').filter(x => !x.fg)[0]; if (v) { M.swapOut(s, v.id); M.dai(s, p.id); } }
+    for (const p of pr(s, 'swap')) M.swapIn(s, p.id);
+    const pn = pr(s, 'pronto'); if (pn.length) { s.rr = ((s.rr || 0) + 1); M.cpu(s, pn[s.rr % pn.length].id); }
+    if (!s.prn && s.coda.length) M.stampa(s, s.coda[0].id);
+  };
+  S['Buona ma distratta (salta 1 azione su 6)'] = (s, r) => S['Buona: turni, precedenza al primo piano, scadenze, memoria liberata subito'](s, r, 1 / 6);
+  return S;
+};
+if (typeof module !== 'undefined') module.exports = STRATEGIE;
+
+</script>
+<script>
+{
+const SAVE='sistema-operativo-a-squadre-v1',TK='sistema-operativo-a-squadre-tema';
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app');
+
+/* pittogrammi */
+const G=(b)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ doc:G('<path d="M12 5h17l8 8v30H12z"/><path d="M29 5v8h8M17 21h14M17 27h14M17 33h9"/>'),
+ nota:G('<path d="M18 36V10l20-4v26"/><circle cx="13" cy="36" r="5"/><circle cx="33" cy="32" r="5"/>'),
+ globo:G('<circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c6 6 6 30 0 36M24 6c-6 6-6 30 0 36"/>'),
+ gioco:G('<path d="M10 16h28a6 6 0 0 1 6 6l2 12a5 5 0 0 1-9 3l-4-5H15l-4 5a5 5 0 0 1-9-3l2-12a6 6 0 0 1 6-6z"/><path d="M14 22v8M10 26h8M32 24h.1M36 28h.1"/>'),
+ chat:G('<path d="M6 10h36v22H20l-9 8v-8H6z"/><path d="M14 19h20M14 25h12"/>'),
+ scudo:G('<path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z"/><path d="M17 24l5 5 9-10"/>'),
+ freccia:G('<path d="M24 6v26M14 22l10 10 10-10"/><path d="M8 36v6h32v-6"/>'),
+ cam:G('<rect x="4" y="13" width="28" height="22" rx="4"/><path d="M32 21l12-6v18l-12-6z"/>'),
+ lavagna:G('<rect x="6" y="6" width="36" height="26" rx="2"/><path d="M24 32v8M16 42l8-4 8 4M13 24l7-7 6 5 9-9"/>'),
+ foto:G('<rect x="5" y="10" width="38" height="28" rx="3"/><circle cx="17" cy="20" r="4"/><path d="M5 34l12-10 8 7 7-5 11 9"/>'),
+ disco:G('<ellipse cx="24" cy="11" rx="16" ry="6"/><path d="M8 11v26c0 3 7 6 16 6s16-3 16-6V11M8 24c0 3 7 6 16 6s16-3 16-6"/>'),
+ cpu:G('<rect x="12" y="12" width="24" height="24" rx="3"/><rect x="19" y="19" width="10" height="10"/><path d="M18 6v6M24 6v6M30 6v6M18 36v6M24 36v6M30 36v6M6 18h6M6 24h6M6 30h6M36 18h6M36 24h6M36 30h6"/>'),
+ ram:G('<rect x="4" y="14" width="40" height="18" rx="2"/><path d="M10 19v8M17 19v8M24 19v8M31 19v8M38 19v8M8 32v5M14 32v5M20 32v5M28 32v5M34 32v5M40 32v5"/>'),
+ hdd:G('<rect x="6" y="8" width="36" height="32" rx="4"/><circle cx="24" cy="22" r="8"/><circle cx="24" cy="22" r="1.5"/><path d="M28 34h8"/>'),
+ stampante:G('<path d="M14 18V6h20v12"/><rect x="6" y="18" width="36" height="16" rx="3"/><path d="M14 28h20v14H14zM36 24h.1"/>'),
+ utente:G('<circle cx="24" cy="15" r="8"/><path d="M8 42c2-9 8-14 16-14s14 5 16 14"/>')
+};
+const icP=p=>IC[PROG[p.p||p].ic];
+const VISTE=[{k:'cpu',n:'CPU',ic:'cpu',c:'var(--cpu)'},{k:'ram',n:'Memoria',ic:'ram',c:'var(--ram)'},{k:'disco',n:'Disco',ic:'hdd',c:'var(--dsk)'},{k:'per',n:'Periferiche',ic:'stampante',c:'var(--per)'}];
+const V={};VISTE.forEach(v=>V[v.k]=v);
+
+/* stato */
+let S=null,started=false,nota='';
+function nuovo(seed){
+  seed=seed??((Date.now()%1e9)|0);const r=M.rngFrom(seed);
+  const rich=SESSIONI.map((_,k)=>M.variante(k,r));
+  return {seed,rich,k:0,s:M.sessione(0,rich[0]),ris:[],fase:'gioco',vista:'ram',ultimi:[],errT:[]};
+}
+function salva(){if(!started)return;try{if(S.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.s&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||!S||S.fase==='fine'){el.innerHTML='';return;}
+  const s=S.s,tot=S.ris.reduce((a,r)=>a+r.st.scatti,0)+(S.fase==='gioco'?s.st.scatti:0);
+  el.innerHTML=`<div>Sessione<b>${S.k+1} / ${SESSIONI.length}</b></div><div>Tempo<b>${Math.min(s.t+1,s.dur)} / ${s.dur}</b></div><div>RAM<b>${M.usata(s)} / ${s.ram}</b></div><div>Scatti<b>${tot}</b></div>`;
+}
+function render(){stats();salva();
+  if(!started)return renderIntro();
+  if(S.fase==='gioco')return renderGioco();
+  if(S.fase==='pausa')return renderPausa();
+  if(S.fase==='fine')return renderFine();
+}
+
+/* ===================== intro ===================== */
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-INF-2-01 · classe seconda · da soli 10-15 minuti</div>
+   <h2>Il computer ha un capo invisibile: oggi sei tu</h2>
+   <p>Ogni volta che apri un’app, salvi un file o stampi, qualcuno decide chi usa il processore, dove va in memoria, che cosa fa il disco. È il <b>sistema operativo</b>. Per una giornata fai tu il suo lavoro, in tre sessioni: i compiti, il gioco, la videochiamata.</p>
+   <ol class="regole">
+    <li>Arrivano le <b>richieste</b> dei programmi. Passi tra quattro viste: <b>CPU</b>, <b>Memoria</b>, <b>Disco</b>, <b>Periferiche</b>. Ognuna vede solo la sua coda.</li>
+    <li>Dai la RAM a chi arriva, scegli che cosa fa il disco e chi usa la CPU, manda i documenti in stampa. Poi premi <b>Avanti di un tempo</b>.</li>
+    <li>La CPU lavora per un programma alla volta: a turni brevi sembra che lavorino tutti insieme (<b>multitasking</b>).</li>
+    <li>Il programma in <b>primo piano</b> deve rispondere sempre: se resta fermo ${CFG.reattivita} tempi di fila, si blocca.</li>
+    <li>Tre stelle: nessuna richiesta in ritardo; al massimo ${CFG.stella2MaxScatti} scatti del primo piano; al massimo ${CFG.stella3MaxErrori} errori di gestione (CPU ferma, memoria non liberata, stampe mescolate).</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Accendi il computer</button>${sv?`<button class="b" id="resume">Riprendi dalla sessione ${sv.k+1}, tempo ${Math.min(sv.s.t+1,sv.s.dur)}</button>`:''}<button class="b" id="rg">Le regole</button></div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;render();};
+  app.querySelector('#rg').onclick=apriRegole;
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
+}
+const icAt=(k,x,y,w,c)=>IC[k].replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${w}" style="color:${c}" `);
+function heroSvg(){
+  const L='light-dark(#fff,#241d42)',st='var(--ink)';
+  const lab=(x,y,t,c)=>`<g transform="translate(${x} ${y})"><rect x="-44" y="-15" width="88" height="28" rx="10" fill="${c}"/><text y="5" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Nunito Sans,sans-serif">${t}</text></g>`;
+  return `<svg viewBox="0 0 480 340" role="img" aria-label="Uno schermo al centro con il kernel; intorno la CPU, la memoria RAM, il disco e la stampante; dall’alto arrivano le richieste dei programmi">
+  <rect width="480" height="340" fill="light-dark(#e3dcf7,#1f1840)"/>
+  <g stroke="light-dark(#cfc4f0,#2e2659)" stroke-width="2">${Array.from({length:12},(_,i)=>`<line x1="${i*44}" y1="0" x2="${i*44}" y2="340"/>`).join('')}</g>
+  <g stroke="${st}" stroke-width="3" stroke-dasharray="6 5" fill="none"><path d="M240 170 L110 100"/><path d="M240 170 L370 100"/><path d="M240 170 L110 260"/><path d="M240 170 L370 260"/></g>
+  <g stroke="${st}" stroke-width="3" stroke-linejoin="round">
+   <rect x="180" y="118" width="120" height="86" rx="10" fill="${L}"/><rect x="192" y="130" width="96" height="62" rx="4" fill="var(--band)"/>
+   <path d="M222 204 l-8 18 h52 l-8 -18" fill="${L}"/>
+   <circle cx="240" cy="161" r="17" fill="var(--sun)"/><path d="M231 160 l6 6 l12 -12" fill="none" stroke="var(--band)" stroke-width="4"/>
+   <rect x="70" y="62" width="80" height="62" rx="8" fill="light-dark(#ffd6dc,#5a2430)"/><rect x="92" y="78" width="36" height="30" rx="4" fill="var(--cpu)"/>
+   ${[0,1,2,3].map(i=>`<path d="M${90+i*13} 62 v-10 M${90+i*13} 124 v10"/>`).join('')}
+   <rect x="324" y="72" width="96" height="44" rx="6" fill="light-dark(#d6e6ff,#1f3558)"/>${[0,1,2,3,4].map(i=>`<rect x="${332+i*17}" y="80" width="12" height="20" rx="2" fill="${i<3?'var(--ram)':L}"/>`).join('')}
+   <path d="M334 116 v8 M350 116 v8 M366 116 v8 M382 116 v8 M398 116 v8 M412 116 v8"/>
+   <ellipse cx="110" cy="236" rx="38" ry="12" fill="light-dark(#d4f3e6,#1d4a3a)"/><path d="M72 236 v34 c0 7 17 12 38 12 s38 -5 38 -12 v-34" fill="light-dark(#d4f3e6,#1d4a3a)"/><path d="M72 252 c0 7 17 12 38 12 s38 -5 38 -12" fill="none"/>
+   <path d="M346 236 v-20 h48 v20" fill="${L}"/><rect x="330" y="236" width="80" height="34" rx="6" fill="light-dark(#ffe2b8,#5a3a10)"/><path d="M346 262 h48 v26 h-48 z" fill="${L}"/><path d="M354 272 h32 M354 280 h22"/>
+  </g>
+  ${lab(110,30,'CPU','var(--cpu)')}${lab(372,46,'RAM','var(--ram)')}${lab(110,312,'Disco','var(--dsk)')}${lab(372,312,'Stampa','var(--per)')}
+  <g transform="translate(210 18) rotate(-6)" stroke="${st}" stroke-width="2.5"><rect width="62" height="44" rx="6" fill="${L}"/>${icAt('cam',15,6,32,'#d6453d')}</g>
+  <g transform="translate(262 56) rotate(8)" stroke="${st}" stroke-width="2.5"><rect width="54" height="40" rx="6" fill="${L}"/>${icAt('doc',12,5,30,'#2f6fd6')}</g>
+  <g transform="translate(172 60) rotate(-12)" stroke="${st}" stroke-width="2.5"><rect width="50" height="38" rx="6" fill="${L}"/>${icAt('nota',11,5,28,'#c2458f')}</g>
+  <text x="240" y="250" text-anchor="middle" font-size="18" font-weight="800" fill="${st}" font-family="Baloo 2,sans-serif">il kernel</text>
+  </svg>`;
+}
+{const o=document.querySelector('#regole ol');o.innerHTML=o.innerHTML.replace(/\$\{CFG\.reattivita\}/g,CFG.reattivita).replace(/\$\{CFG\.pagineTempo\}/g,CFG.pagineTempo);}
+function apriRegole(){const d=document.getElementById('regole');if(d.showModal)d.showModal();else d.setAttribute('open','');}
+document.getElementById('chiudi-regole').onclick=()=>document.getElementById('regole').close();
+
+/* ===================== partita ===================== */
+const vivi=s=>s.procs.filter(p=>p.stato!=='futuro');
+function inCoda(s,p){return s.coda.some(j=>j.pid===p.id)||(s.prn&&s.prn.pid===p.id);}
+function stato(s,p){
+  if(s.finita&&!p.fine)return ['non finito','bad'];
+  switch(p.stato){
+   case 'nuovo':return ['aspetta memoria','warn'];
+   case 'carica':return ['il disco lo carica',''];
+   case 'pronto':return s.csel===p.id?['in CPU nel prossimo tempo','ok']:['pronto per la CPU','warn'];
+   case 'utente':return ['aspetta l’utente',''];
+   case 'salva':return ['salva sul disco',''];
+   case 'ricarica':return ['torna in RAM',''];
+   case 'swap':return ['spostato sul disco','warn'];
+   case 'chiuso':return ['chiuso: memoria da liberare','bad'];
+   case 'fatto':return p.fine?['finito ✓','ok']:inCoda(s,p)?['in stampa','']:['fatto',''];
+  }
+  return ['',''];
+}
+function pips(n,tot,col){return `<span class="pips" style="--pc:${col}" aria-hidden="true">${'<i></i>'.repeat(Math.max(0,tot-n))}${'<i class="v"></i>'.repeat(Math.max(0,n))}</span>`;}
+function cpuFerma(s){const c=s.csel!==null?s.procs[s.csel]:null;return !(c&&c.stato==='pronto');}
+function badge(k){
+  const s=S.s;
+  if(k==='cpu'){const pr=s.procs.filter(p=>p.stato==='pronto');const fg=pr.find(p=>p.fg&&p.attesa>=1&&s.csel!==p.id);return {n:pr.length,u:!!fg||(pr.length>0&&cpuFerma(s))};}
+  if(k==='ram'){const n=s.procs.filter(p=>p.stato==='nuovo'||p.stato==='chiuso').length;return {n,u:n>0};}
+  if(k==='disco')return {n:s.disco.length,u:false};
+  const n=s.coda.length;return {n:n+(s.prn?1:0),u:n>0&&!s.prn&&s.driverOk};
+}
+function guida(s){
+  if(S.k!==0)return '';
+  const p0=s.procs[0];
+  if(s.t===0&&p0.stato==='nuovo')return '<b>Primo passo.</b> È arrivata la Videoscrittura (in primo piano: l’utente la sta usando). Apri la vista <b>Memoria</b> e dalle i suoi 2 blocchi di RAM: un programma, per funzionare, deve stare in memoria.';
+  if(s.t===0&&p0.stato==='carica')return 'Ora il <b>disco</b> deve copiare il programma nella RAM: ci vuole 1 tempo. Premi <b>Avanti di un tempo</b>.';
+  const pr=s.procs.filter(p=>p.stato==='pronto');
+  if(s.t<=6&&pr.length&&cpuFerma(s))return `<b>${esc(pr.map(p=>p.nome).join(' e '))} ${pr.length>1?'sono pronti':'è pronto'}.</b> Apri la vista <b>CPU</b> e scegli chi lavora nel prossimo tempo. Se non scegli, la CPU resta ferma.`;
+  if(s.t<=6&&p0.stato==='utente'&&s.procs.some(p=>p.stato==='nuovo'))return 'Mentre la Videoscrittura aspetta che l’utente scriva, è arrivato un altro programma: in <b>Memoria</b> dagli i suoi blocchi.';
+  if(s.t<=6&&p0.stato==='utente')return 'La Videoscrittura ora aspetta l’utente (sta scrivendo): in questo tempo non le serve la CPU. Dalla a un altro, poi torna a lei: è il <b>multitasking</b>.';
+  if(s.procs.some(p=>p.stato==='chiuso')&&!S.ris.length&&s.st.lasciati===0)return 'Un programma ha finito: è <b>chiuso</b> ma tiene ancora la sua RAM. In <b>Memoria</b> premi «Libera».';
+  if(s.coda.length&&!s.prn)return 'C’è un documento in coda di stampa: apri <b>Periferiche</b> e mandalo alla stampante.';
+  if(s.t<=6&&s.procs.some(p=>p.stato==='nuovo'))return 'È arrivata una richiesta: in <b>Memoria</b> dalle i suoi blocchi, se ci sono.';
+  return '';
+}
+function renderGioco(){
+  const s=S.s,v=V[S.vista],g=guida(s);
+  const clock=Array.from({length:s.dur},(_,i)=>`<div class="${i<s.t?'done':i===s.t?'cur':''}">${i+1}</div>`).join('');
+  const errT=S.errT||[];
+  app.innerHTML=`<div class="play"><div class="panel">
+   <div class="kick">Sessione ${S.k+1} di ${SESSIONI.length} · ${esc(SESSIONI[S.k].t)}</div>
+   <div class="clock" role="img" aria-label="Tempo ${s.t+1} di ${s.dur}">${clock}</div>
+   ${S.ultimi.length||errT.length?`<ul class="msgs" aria-live="polite">${S.ultimi.map(m=>`<li class="${m.c}">${esc(m.x)}</li>`).join('')}${[...new Set(errT)].map(t=>`<li class="bad"><b>Perché è un problema.</b> <span class="why">${esc(SPIEGA[t])}</span></li>`).join('')}</ul>`:`<div>${esc(SESSIONI[S.k].d)}</div>`}
+   ${g?`<div class="hint">${g}</div>`:''}
+   ${nota?`<div class="hint" role="alert">${esc(nota)}</div>`:''}
+   <div class="tabs" role="group" aria-label="Viste del sistema operativo">${VISTE.map(x=>{const b=badge(x.k);return `<button class="tab" style="--c:${x.c}" data-v="${x.k}" aria-pressed="${S.vista===x.k}" aria-label="Vista ${x.n}${b.n?`, ${b.n} in coda`:''}${b.u?', serve una decisione':''}">${IC[x.ic]}<span>${x.n}</span>${b.n||b.u?`<span class="n${b.u?' u':''}" aria-hidden="true">${b.u&&!b.n?'!':b.n}</span>`:''}</button>`}).join('')}</div>
+   <div class="view" style="--c:${v.c}" id="vista">${vista(S.vista)}</div>
+   <div class="row"><button class="b p" id="avanti">Avanti di un tempo ▸</button><button class="b" id="rg">Le regole</button><span class="muted">${cpuFerma(s)&&s.procs.some(p=>p.stato==='pronto')?'Attenzione: la CPU nel prossimo tempo resta ferma.':''}</span></div>
+  </div>
+  <div class="side">${richieste()}<div class="panel"><div class="kick">Chi ha usato la CPU</div>${ganttRiga(s,true)}<div class="muted">Una casella per tempo. Grigio tratteggiato: CPU ferma.</div></div></div></div>`;
+  app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.vista=b.dataset.v;nota='';render();app.querySelector(`.tab[data-v="${S.vista}"]`).focus();});
+  app.querySelector('#avanti').onclick=avanti;
+  app.querySelector('#rg').onclick=apriRegole;
+  legaVista();
+}
+function richieste(){
+  const s=S.s;
+  return `<div class="panel"><div class="kick">Le richieste dell’utente</div>${vivi(s).map(p=>{const [t,c]=stato(s,p);const late=p.late;
+    return `<div class="req" style="--pc:${p.col}">${icP(p)}<div><div><b>${esc(p.nome)}</b> ${p.fg?'<span class="tag fg">primo piano</span>':''}</div><div class="muted">${esc(p.cosa)}</div>
+     <div class="row" style="gap:6px;margin-top:2px"><span class="tag ${c}">${t}</span>${p.fine?'':`<span class="tag ${late?'bad':p.scad-s.t<=2?'warn':''}">${late?'in ritardo':'entro il tempo '+p.scad}</span>`}</div></div></div>`}).join('')||'<div class="muted">Nessuna richiesta per ora.</div>'}
+   ${s.procs.some(p=>p.stato==='futuro')?`<div class="muted">Altre richieste arriveranno.</div>`:''}</div>`;
+}
+function ganttRiga(s,vivo){
+  const cells=Array.from({length:s.dur},(_,i)=>{const id=s.gantt[i];if(i>=s.gantt.length)return `<i class="f" aria-hidden="true"></i>`;if(id===null||id===undefined)return `<i title="ferma"></i>`;const p=s.procs[id];return `<i class="u" style="--pc:${p.col}" title="${esc(p.nome)}">${esc(p.breve.slice(0,2))}</i>`;}).join('');
+  const desc=s.gantt.map((id,i)=>`tempo ${i+1}: ${id===null?'ferma':s.procs[id].nome}`).join('; ');
+  return `<div class="gcells" role="img" aria-label="${esc(desc||'Nessun tempo ancora')}">${cells}</div>`;
+}
+function vista(k){
+  const s=S.s;
+  if(k==='cpu'){
+    const ps=s.procs.filter(p=>p.stato==='pronto'||p.stato==='utente');
+    return `<h3>${IC.cpu} CPU: chi lavora nel prossimo tempo?</h3>
+     <div class="muted">Un programma alla volta. Il primo piano dopo ogni turno aspetta l’utente per un tempo, poi vuole di nuovo la CPU.</div>
+     <div class="grp" role="group" aria-label="Programmi pronti">${ps.map(p=>{const ut=p.stato==='utente';const sel=s.csel===p.id;
+      return `<button class="opt" style="--pc:${p.col}" data-cpu="${p.id}" aria-pressed="${sel}" ${ut?'aria-disabled="true"':''} aria-label="${esc(p.nome+(p.fg?', primo piano':'')+'. Mancano '+p.cpu+' tempi di CPU. Entro il tempo '+p.scad+(ut?'. Ora aspetta l’utente':''))}">${icP(p)}
+       <span><span class="t">${esc(p.nome)}</span> ${p.fg?'<span class="tag fg">primo piano</span>':''}<br><span class="muted">${ut?'aspetta l’utente in questo tempo':p.fg&&p.attesa>=1?'<b style="color:var(--bad)">fermo da 1 tempo: se resta senza CPU si blocca!</b>':'mancano '+p.cpu+' tempi di CPU · entro il tempo '+p.scad}</span></span>
+       <span>${pips(p.cpu,p.cpu0,p.col)}</span></button>`}).join('')||'<div class="muted">Nessun programma pronto: la CPU aspetta che la memoria e il disco preparino qualcuno.</div>'}</div>
+     ${s.csel!==null&&s.procs[s.csel].stato==='utente'?'<div class="hint">Hai scelto un programma che in questo tempo aspetta l’utente: la CPU resterebbe ferma.</div>':''}`;
+  }
+  if(k==='ram'){
+    const cells=[];for(const p of s.procs)if(M.IN_RAM.includes(p.stato))for(let i=0;i<p.mem;i++)cells.push(p);
+    const bar=Array.from({length:s.ram},(_,i)=>{const p=cells[i];return p?`<div class="${p.stato==='chiuso'?'x':'u'}" style="--pc:${p.col}">${esc(p.breve)}</div>`:'<div></div>';}).join('');
+    const L=(st)=>s.procs.filter(p=>p.stato===st);
+    const riga=(p,btn)=>`<div class="li" style="--pc:${p.col}">${icP(p)}<div><b>${esc(p.nome)}</b> ${p.fg?'<span class="tag fg">primo piano</span>':''}<div class="muted">${M.bl(p.mem)}${p.stato==='nuovo'?` · poi ${p.car} tempi di disco per caricarlo`:''}</div></div>${btn}</div>`;
+    const lib=M.libere(s);
+    return `<h3>${IC.ram} Memoria RAM: ${lib===1?"1 blocco libero":lib+" blocchi liberi"} su ${s.ram}</h3>
+     <div class="ram" role="img" aria-label="RAM: ${cells.length} blocchi occupati su ${s.ram}${L('chiuso').length?', di cui alcuni da programmi chiusi':''}">${bar}</div>
+     ${L('nuovo').length?`<div class="kick">Aspettano memoria</div><div class="grp">${L('nuovo').map(p=>riga(p,`<button class="b s" data-dai="${p.id}" ${lib<p.mem?'aria-disabled="true"':''}>Dai ${M.bl(p.mem)}</button>`)).join('')}</div>`:''}
+     ${L('chiuso').length?`<div class="kick">Chiusi: blocchi da liberare</div><div class="grp">${L('chiuso').map(p=>riga(p,`<button class="b s" data-lib="${p.id}">Libera ${p.mem}</button>`)).join('')}</div>`:''}
+     ${L('pronto').length?`<div class="kick">In RAM, pronti (si possono spostare sul disco)</div><div class="grp">${L('pronto').map(p=>riga(p,`<button class="b s" data-out="${p.id}">Sposta sul disco</button>`)).join('')}</div>`:''}
+     ${L('swap').length?`<div class="kick">Spostati sul disco (memoria virtuale)</div><div class="grp">${L('swap').map(p=>riga(p,`<button class="b s" data-in="${p.id}" ${!p.swapOk||lib<p.mem?'aria-disabled="true"':''}>Riporta in RAM</button>`)).join('')}</div>`:''}
+     ${!L('nuovo').length&&!L('chiuso').length&&!L('pronto').length&&!L('swap').length?'<div class="muted">Niente da fare in memoria in questo tempo.</div>':''}`;
+  }
+  if(k==='disco'){
+    const cur=s.disco.find(o=>o.id===s.dsel)||s.disco[0];
+    const nome=o=>{const p=o.pid!==null?s.procs[o.pid]:null;
+      if(o.op==='driver')return ['Carica il driver della stampante nuova','senza driver la stampante non si può usare'];
+      if(o.op==='carica')return [`Carica ${p.nome} nella RAM`,p.fg?'primo piano: l’utente aspetta':'entro il tempo '+p.scad];
+      if(o.op==='salva')return [`Salva il file di ${p.nome}`,p.file||''];
+      if(o.op==='swapout')return [`Scrive ${p.nome} nello spazio di swap`,'memoria virtuale'];
+      return [`Riporta ${p.nome} nella RAM`,'dallo spazio di swap'];};
+    return `<h3>${IC.hdd} Disco: che cosa fa nel prossimo tempo?</h3>
+     <div class="muted">Il disco fa un’operazione alla volta. Se non scegli, serve il primo della coda.</div>
+     <div class="grp" role="group" aria-label="Coda del disco">${s.disco.map(o=>{const [t,d]=nome(o);const p=o.pid!==null?s.procs[o.pid]:null;
+      return `<button class="opt" style="--pc:${p?p.col:'var(--dsk)'}" data-dsk="${o.id}" aria-pressed="${cur===o}" aria-label="${esc(t+'. '+d+'. Mancano '+o.n+' tempi')}">${p?icP(p):IC.stampante}<span><span class="t">${esc(t)}</span>${p&&p.fg?' <span class="tag fg">primo piano</span>':''}<br><span class="muted">${esc(d)}</span></span><span>${pips(o.n,o.tot,p?p.col:'var(--dsk)')}</span></button>`}).join('')||'<div class="muted">Coda vuota: il disco è libero.</div>'}</div>`;
+  }
+  const pr=s.prn?s.procs[s.prn.pid]:null;
+  return `<h3>${IC.stampante} Periferiche: la stampante</h3>
+   <div class="li" style="--pc:var(--per)">${IC.stampante}<div><b>${s.driverOk?(pr?`Stampa ${esc(pr.nome)}`:'Libera'):'Manca il driver'}</b><div class="muted">${s.driverOk?(pr?`mancano ${s.prn.n} pagine`:'pronta per il prossimo documento'):'il disco deve caricare il driver prima di stampare'}</div></div>${pr?pips(s.prn.n,s.prn.tot,pr.col):''}</div>
+   <div class="kick">Coda di stampa</div>
+   <div class="grp">${s.coda.map(j=>{const p=s.procs[j.pid];return `<div class="li" style="--pc:${p.col}">${icP(p)}<div><b>${esc(p.nome)}</b><div class="muted">${j.tot} pagine · entro il tempo ${p.scad}</div></div>${s.prn?`<button class="b s danger" data-sub="${j.id}">Stampa subito</button>`:`<button class="b s" data-prn="${j.id}" ${s.driverOk?'':'aria-disabled="true"'}>Stampa</button>`}</div>`}).join('')||'<div class="muted">Nessun documento in coda.</div>'}</div>
+   ${s.prn&&s.coda.length?'<div class="muted">La stampante è occupata: il documento aspetta in coda. «Stampa subito» lo manda lo stesso.</div>':''}`;
+}
+function azione(res){nota=res&&!res.ok&&res.x?res.x:'';render();}
+function legaVista(){
+  const s=S.s,q=(sel,f)=>app.querySelectorAll(sel).forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true'&&!b.dataset.dai&&!b.dataset.in)return;f(b);});
+  const rifocus=(sel)=>{const e=app.querySelector(sel);if(e)e.focus();else{const v=app.querySelector('#vista button');(v||app.querySelector('#avanti')).focus();}};
+  q('[data-cpu]',b=>{if(b.getAttribute('aria-disabled')==='true'){nota='In questo tempo aspetta l’utente: non può usare la CPU.';render();return;}azione(M.cpu(s,+b.dataset.cpu));rifocus(`[data-cpu="${b.dataset.cpu}"]`);});
+  q('[data-dai]',b=>{azione(M.dai(s,+b.dataset.dai));rifocus('#vista button');});
+  q('[data-lib]',b=>{azione(M.libera(s,+b.dataset.lib));rifocus('#vista button');});
+  q('[data-out]',b=>{azione(M.swapOut(s,+b.dataset.out));rifocus('#vista button');});
+  q('[data-in]',b=>{azione(M.swapIn(s,+b.dataset.in));rifocus('#vista button');});
+  q('[data-dsk]',b=>{azione(M.disco(s,+b.dataset.dsk));rifocus(`[data-dsk="${b.dataset.dsk}"]`);});
+  q('[data-prn]',b=>{if(b.getAttribute('aria-disabled')==='true'){nota='Manca ancora il driver della stampante: il disco deve caricarlo.';render();return;}azione(M.stampa(s,+b.dataset.prn,false));rifocus('#vista button');});
+  q('[data-sub]',b=>{azione(M.stampa(s,+b.dataset.sub,true));S.ultimi=S.s.msg.slice();S.errT=['conflitto'];render();rifocus('#vista button');});
+}
+function avanti(){
+  const s=S.s,n0=s.err.length;nota='';
+  M.avanti(s);
+  S.ultimi=s.msg.slice();S.errT=s.err.slice(n0).map(e=>e.tipo);
+  if(s.finita){S.ris.push(s);S.fase='pausa';render();window.scrollTo(0,0);app.querySelector('#next').focus();return;}
+  render();app.querySelector('#avanti').focus();
+}
+
+/* ===================== fine sessione ===================== */
+function renderPausa(){
+  const s=S.s,ul=S.k===SESSIONI.length-1,st=s.st;
+  const e=s.err.slice().sort((a,b)=>b.peso-a.peso||a.t-b.t);
+  const tipi=[...new Set(e.map(x=>x.tipo))];
+  app.innerHTML=`<div class="play"><div class="panel">
+   <div class="kick">Fine della sessione ${S.k+1} di ${SESSIONI.length}</div><h2 style="font-size:30px">${esc(SESSIONI[S.k].t)}</h2>
+   <div class="row"><span class="tag ${st.ritardi?'bad':'ok'}">${st.ritardi} in ritardo</span><span class="tag ${st.scatti?'bad':'ok'}">${pl(st.scatti,'scatto','scatti')}</span><span class="tag ${st.idle?'warn':'ok'}">CPU ferma ${pl(st.idle,'volta','volte')}</span><span class="tag ${st.lasciati?'warn':'ok'}">${st.lasciati} memoria non liberata</span><span class="tag ${st.conflitti?'warn':'ok'}">${pl(st.conflitti,'stampa mescolata','stampe mescolate')}</span></div>
+   <div class="kick">Chi ha usato la CPU</div>${ganttRiga(s)}${legenda(s)}
+   ${e.length?`<div class="kick">Che cosa è andato storto</div>${e.slice(0,3).map(x=>`<div class="dec" style="--c:var(--bad)"><b>Tempo ${x.t}:</b> ${esc(x.testo)}</div>`).join('')}${tipi.slice(0,2).map(t=>`<div class="muted">${esc(SPIEGA[t])}</div>`).join('')}`:'<div class="dec" style="--c:var(--ok)">Sessione perfetta: tutto in tempo, primo piano sempre reattivo, nessuna risorsa sprecata.</div>'}
+   ${!ul?`<div class="hint"><b>Prossima sessione:</b> ${esc(SESSIONI[S.k+1].t)}. ${esc(SESSIONI[S.k+1].d)} RAM: ${SESSIONI[S.k+1].ram} blocchi.</div>`:''}
+   <div class="row"><button class="b p" id="next">${ul?'Com’è andata la giornata':'Inizia la sessione '+(S.k+2)}</button></div></div>
+   <div class="side">${richieste()}</div></div>`;
+  app.querySelector('#next').onclick=()=>{
+    if(ul){S.fase='fine';render();window.scrollTo(0,0);return;}
+    S.k++;S.s=M.sessione(S.k,S.rich[S.k]);S.fase='gioco';S.ultimi=[];S.errT=[];S.vista='ram';render();window.scrollTo(0,0);};
+}
+function legenda(s){return `<div class="legend">${s.procs.filter(p=>s.gantt.includes(p.id)).map(p=>`<span style="color:${p.col}">■ ${esc(p.nome)}</span>`).join('')}<span class="muted">tratteggio: CPU ferma</span></div>`;}
+
+/* ===================== fine giornata ===================== */
+function renderFine(){
+  const v=M.valuta(S.ris),t=v.tot;
+  const ob=[[v.ob[0],`Richieste in tempo: ${t.ritardi} in ritardo (obiettivo: ${CFG.stella1MaxRitardi===0?'nessuna':'al massimo '+CFG.stella1MaxRitardi}).`],
+   [v.ob[1],`Primo piano reattivo: ${pl(t.scatti,'scatto','scatti')} (al massimo ${CFG.stella2MaxScatti}).`],
+   [v.ob[2],`Risorse in ordine: ${pl(v.errori,'errore','errori')} di gestione (al massimo ${CFG.stella3MaxErrori}): CPU ferma ${t.idle}, memoria non liberata ${t.lasciati}, stampe mescolate ${t.conflitti}.`]];
+  const tutti=S.ris.flatMap(s=>s.err);
+  const dec=[];for(const e of tutti.slice().sort((a,b)=>b.peso-a.peso||a.k-b.k||a.t-b.t)){if(dec.length<2&&!dec.some(d=>d.tipo===e.tipo))dec.push(e);}
+  const buone=[];
+  if(!t.scatti)buone.push('Il programma in primo piano ha sempre avuto il suo turno: per l’utente il computer non si è mai bloccato.');
+  if(!t.lasciati)buone.push('Hai liberato la memoria di ogni programma appena chiuso: la RAM era sempre pronta per chi arrivava.');
+  if(!t.ritardi)buone.push('Ogni richiesta è finita entro la sua scadenza: hai servito prima chi aveva meno tempo.');
+  if(!t.conflitti)buone.push('La stampante ha lavorato un documento alla volta, nell’ordine della coda.');
+  app.innerHTML=`<div class="panel"><div class="kick">Fine della giornata · si spegne il computer</div><h2 style="font-size:34px">La tua giornata da sistema operativo</h2>
+   <div class="stars" aria-label="${v.stelle} stelle su 3">${'★'.repeat(v.stelle)}<i>${'★'.repeat(3-v.stelle)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="sr">${o[0]?'Raggiunto: ':'Non raggiunto: '}</span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Chi ha usato la CPU, sessione per sessione</div>
+     <div class="gantt">${S.ris.map((s,i)=>`<div class="grow"><span>${['Mattina','Pomeriggio','Sera'][i]||'Sessione '+(i+1)}</span>${ganttRiga(s)}</div>`).join('')}</div>
+     <div class="legend">${S.ris.flatMap(s=>s.procs.filter(p=>s.gantt.includes(p.id))).map(p=>`<span style="color:${p.col}">■ ${esc(p.nome)}</span>`).join('')}<span class="muted">tratteggio: CPU ferma</span></div>
+     <div class="muted">Una buona giornata ha poche caselle tratteggiate e il colore del primo piano che torna spesso, a turni con gli altri.</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.length?dec.map(e=>`<div class="dec" style="--c:var(--bad)"><b>${['Mattina','Pomeriggio','Sera'][e.k]} · tempo ${e.t}:</b> ${esc(e.testo)} <span class="muted">${esc(SPIEGA[e.tipo])}</span></div>`).join(''):''}
+     ${buone.slice(0,2-dec.length).map(x=>`<div class="dec" style="--c:var(--ok)">${esc(x)}</div>`).join('')}
+     <div><b>Per riflettere.</b> Il processore lavora per un solo programma alla volta: perché allora ti sembra che musica, chat e videochiamata vadano tutte insieme? E che cosa succede al tuo telefono quando la memoria è piena?</div>
+     <div class="muted">Il modello è semplificato: blocchi e tempi servono a confrontare le scelte, non sono misure reali.</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra giornata</button><a class="b" href="#parole">Le parole del sistema operativo</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();render();window.scrollTo(0,0);};
+}
+
+/* ===================== stampa ===================== */
+function soluzione(k){
+  const st=STRATEGIE(M)['Buona: turni, precedenza al primo piano, scadenze, memoria liberata subito'];
+  const s=M.sessione(k,M.variante(k));while(!s.finita){st(s,()=>.5);M.avanti(s);}return s;
+}
+function buildRegole(){
+  const arb=k=>{const S0=SESSIONI[k],sol=soluzione(k);return `<h3>Sessione ${k+1} · ${esc(S0.t)} (RAM ${S0.ram} blocchi, ${S0.dur} tempi${S0.driver?', stampante nuova: il primo lavoro del disco è il driver':''})</h3>
+   <table class="arb"><tr><th>Arriva al tempo</th><th>Programma</th><th>Primo piano</th><th>RAM</th><th>Carica (disco)</th><th>CPU</th><th>Salva (disco)</th><th>Pagine</th><th>Entro il tempo</th></tr>
+   ${S0.richieste.map(q=>`<tr><td>${q.arr+1}</td><td style="text-align:left">${esc(PROG[q.p].n)}</td><td>${q.fg?'sì':''}</td><td>${q.mem}</td><td>${q.car}</td><td>${q.cpu}</td><td>${q.salva||''}</td><td>${q.stampa||''}</td><td>${q.scad}</td></tr>`).join('')}</table>
+   <p class="muted" style="margin:4px 0">Una soluzione possibile (CPU, tempo per tempo): ${sol.gantt.map((id,i)=>`${i+1} ${id===null?'—':esc(sol.procs[id].nome.split(' ')[0])}`).join(' · ')}.</p>`;};
+  document.getElementById('regoleclasse').innerHTML=`
+  <div class="print-only"><h2>Il sistema operativo a squadre · regole per la classe</h2><p>MC-INF-2-01 · Il sistema operativo: chi gestisce le risorse del computer</p></div>
+  <h2 class="noprint">In classe: il computer siamo noi</h2>
+  <p>Ogni squadra di 4 è un computer. Ogni studente è una parte del sistema operativo: <b>CPU</b>, <b>Memoria</b>, <b>Disco</b>, <b>Periferiche</b>. Il docente fa l’<b>Utente</b>: annuncia le richieste e tiene il tempo. Ognuno vede <b>solo le sue carte</b>: per coordinarsi bisogna parlare. Durata: una sessione 12-15 minuti, più 10 di discussione.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: le quattro plance di ruolo, le carte richiesta della sessione ritagliate e divise per ruolo, una matita.</li>
+  <li>Per il docente: questa tabella (arrivi e scadenze) e il foglio dei punti.</li></ul>
+  <h3>Un tempo (circa 40 secondi)</h3>
+  <ol><li><b>Utente.</b> Dice il numero del tempo e annuncia le richieste che arrivano: ogni ruolo riceve la sua carta di quel programma.</li>
+  <li><b>Memoria.</b> Se ci sono blocchi liberi, scrive il programma sulla plancia RAM e dice «Disco, carica …». Quando un programma è chiuso, cancella i suoi blocchi.</li>
+  <li><b>Disco.</b> Fa un’operazione sola: barra una casella della carta che sceglie (caricare, salvare, driver). Quando un caricamento è finito dice «CPU, … è pronto».</li>
+  <li><b>CPU.</b> Sceglie un solo programma pronto e barra una casella di CPU; scrive il nome nella sua striscia del tempo. Il programma in primo piano, dopo un turno, salta il tempo successivo (l’utente sta scrivendo o guardando).</li>
+  <li><b>Periferiche.</b> Carica le pagine in coda; la stampante stampa una pagina per tempo, un documento alla volta. Se è nuova, aspetta il driver dal Disco.</li></ol>
+  <p>Si parla solo con le parole del sistema operativo: «pronto», «chiuso», «libera», «in coda», «primo piano», «salvato».</p>
+  <h3>Punti (gli stessi del gioco da soli)</h3>
+  <p>Il docente segna: richieste finite dopo la scadenza; <b>scatti</b> (il programma in primo piano senza CPU né disco per ${CFG.reattivita} tempi di fila); <b>errori</b>: CPU ferma con un programma pronto, programma chiuso lasciato in RAM per ${CFG.tempiChiuso} tempi, due documenti in stampa insieme. Tre stelle: nessun ritardo, al massimo ${CFG.stella2MaxScatti} scatti, al massimo ${CFG.stella3MaxErrori} errori.</p>
+  <p><b>Per discutere.</b> Chi ha dovuto aspettare di più? Che cosa succedeva quando la CPU non mollava un programma? Perché un computer «lento» spesso ha la memoria piena? A che cosa serve un driver?</p>
+  <h2 class="pbreak" style="margin-top:18px">Tabella dell’Utente (arbitraggio)</h2>
+  <p class="muted">I tempi si contano da 1. Le richieste di sfondo arrivano sempre al tempo scritto (nel gioco da soli possono spostarsi di un tempo).</p>
+  ${SESSIONI.map((_,k)=>arb(k)).join('')}`;
+}
+function buildPrint(){
+  const ruoli=[{k:'cpu',n:'CPU',c:'#d1495b'},{k:'ram',n:'Memoria',c:'#2f7bd6'},{k:'disco',n:'Disco',c:'#2a8f6a'},{k:'per',n:'Periferiche',c:'#b66a00'}];
+  const bx=n=>`<span class="box">${'☐'.repeat(n)}</span>`;
+  const carta=(q,r)=>{const P0=PROG[q.p];const h=`<span class="ruolo" style="--c:${r.c}">${r.n}</span><h4 style="--c:${P0.col}">${IC[P0.ic]}${esc(P0.n)}</h4>`;
+    if(r.k==='cpu')return `<div class="pc" style="--c:${r.c}">${h}<div>${q.fg?'<b>Primo piano:</b> dopo ogni turno salta un tempo, poi va servito subito.':'Sfondo.'}</div><div>CPU: ${bx(q.cpu)}</div><div>Entro il tempo <b>${q.scad}</b></div></div>`;
+    if(r.k==='ram')return `<div class="pc" style="--c:${r.c}">${h}<div>Chiede <b>${M.bl(q.mem)}</b> di RAM.</div><div>${bx(q.mem)}</div><div>${q.fg?'Primo piano: ha la precedenza.':'Si può spostare sul disco se serve spazio.'}</div></div>`;
+    if(r.k==='disco')return `<div class="pc" style="--c:${r.c}">${h}<div>Carica: ${bx(q.car)}</div>${q.salva?`<div>Salva: ${bx(q.salva)}<br><span style="font-size:10px;overflow-wrap:anywhere">${esc(q.file)}</span></div>`:''}<div>Entro il tempo <b>${q.scad}</b></div></div>`;
+    return q.stampa?`<div class="pc" style="--c:${r.c}">${h}<div>Stampa <b>${q.stampa} pagine</b> quando il programma ha finito.</div><div>${bx(q.stampa)}</div><div>Entro il tempo <b>${q.scad}</b></div></div>`:'';};
+  const plancia=(n,lab)=>`<div class="plancia" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${Array.from({length:n},(_,i)=>`<div>${lab?lab(i):''}</div>`).join('')}</div>`;
+  document.getElementById('printcards').innerHTML=SESSIONI.map((S0,k)=>`
+   <h2 class="pbreak print-only">Il sistema operativo a squadre · carte</h2>
+   <h2 style="margin-top:10px">Sessione ${k+1} · ${esc(S0.t)}</h2><p class="muted" style="margin:2px 0 8px">${esc(S0.d)} Ritagliate le carte e date a ogni ruolo solo le sue, quando l’Utente annuncia il programma.</p>
+   <div class="pcards">${S0.richieste.flatMap(q=>ruoli.map(r=>carta(q,r))).join('')}${S0.driver?`<div class="pc" style="--c:#2a8f6a"><span class="ruolo" style="--c:#2a8f6a">Disco</span><h4>${IC.stampante}Driver della stampante</h4><div>Stampante nuova: carica il driver ${bx(1)}</div><div>Finché non è caricato, Periferiche non può stampare.</div></div>`:''}</div>`).join('')+`
+   <h2 class="pbreak" style="margin-top:18px">Plance dei ruoli (una serie per squadra)</h2>
+   <div class="pc" style="--c:#d1495b;margin-bottom:8px"><span class="ruolo" style="--c:#d1495b">CPU</span><h4>${IC.cpu}La striscia del tempo: chi ha usato la CPU</h4>${plancia(16,i=>i+1)}<div>In ogni casella scrivi il programma che ha lavorato. Casella vuota = CPU ferma (è un errore se c’era qualcuno pronto).</div></div>
+   <div class="pc" style="--c:#2f7bd6;margin-bottom:8px"><span class="ruolo" style="--c:#2f7bd6">Memoria</span><h4>${IC.ram}La RAM (6 o 8 blocchi secondo la sessione)</h4>${plancia(8,i=>'blocco '+(i+1))}<div>Scrivi a matita il programma in ogni blocco; cancella appena è chiuso. Spostato sul disco: scrivilo qui sotto. ____________________</div></div>
+   <div class="pc" style="--c:#2a8f6a;margin-bottom:8px"><span class="ruolo" style="--c:#2a8f6a">Disco</span><h4>${IC.hdd}La coda del disco</h4>${plancia(16,i=>i+1)}<div>In ogni tempo una sola operazione: scrivi che cosa hai fatto (C = carica, S = salva, D = driver, W = swap).</div></div>
+   <div class="pc" style="--c:#b66a00;margin-bottom:8px"><span class="ruolo" style="--c:#b66a00">Periferiche</span><h4>${IC.stampante}La stampante e la coda di stampa</h4>${plancia(16,i=>i+1)}<div>Driver caricato ☐ · In ogni tempo una pagina di un solo documento. Coda: 1. __________ 2. __________ 3. __________</div></div>
+   <div class="pc" style="--c:#5b3cc4"><span class="ruolo" style="--c:#5b3cc4">Utente (docente)</span><h4>${IC.utente}Foglio dei punti</h4><div>In ritardo: ☐☐☐☐☐ · Scatti del primo piano: ☐☐☐☐☐ · CPU ferma: ☐☐☐☐☐ · Memoria non liberata: ☐☐☐☐☐ · Stampe mescolate: ☐☐☐</div><div>★ nessun ritardo · ★ al massimo ${CFG.stella2MaxScatti} scatti · ★ al massimo ${CFG.stella3MaxErrori} errori</div></div>`;
+}
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${esc(t)}</h3><div>${esc(d)}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+function applicaTema(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}
+try{applicaTema(localStorage.getItem(TK));}catch(e){}
+document.getElementById('tema').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';applicaTema(nx);try{localStorage.setItem(TK,nx)}catch(e){}};
+buildRegole();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__SO={S:()=>S,setS:x=>{S=x;started=true;render();},render,start:(seed)=>{S=nuovo(seed);started=true;render();},avanti,vista:k=>{S.vista=k;render();}};
+}
+</script>
+</body>
+</html>

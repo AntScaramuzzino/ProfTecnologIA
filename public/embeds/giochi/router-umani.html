@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Router umani (MC-COM-3-01) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Router umani</title>
+<meta name="claude:search" content="Gioco didattico sulle reti per la classe terza della scuola media (MC-COM-3-01). Ogni router della valle ha una tabella di instradamento: la scrivi prima, poi i pacchetti numerati di tutti i messaggi partono insieme, passo dopo passo. Code sui collegamenti lenti, una frana annunciata che interrompe un cavo, il destinatario che rimette in fila i pacchetti. Versione da soli e materiali da stampare per fare i router in classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0fb,#0c0d22);--ink:light-dark(#191a3d,#e6e7fb);--soft:light-dark(#555880,#a3a6cf);
+--band:light-dark(#26236b,#15133f);--bandink:#fff;--card:light-dark(#fff,#17183a);--line:light-dark(#d5d8f0,#2f3163);
+--acc:light-dark(#4840c4,#a7a3ff);--sun:#ffb347;--ok:light-dark(#127a4c,#5fd29a);--bad:light-dark(#c0262d,#ff7f86);
+--cable:light-dark(#8a8db3,#6d70a3);--node:light-dark(#fff,#21234d);--field:light-dark(#e3e6f8,#121331);
+--m0:light-dark(#c24a05,#ff9a52);--m1:light-dark(#0a7a5a,#4fd6a8);--m2:light-dark(#b0204f,#ff7aa6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(255,179,71,.35),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end;flex-wrap:wrap}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+.tema{font:inherit;font-weight:800;font-size:13px;color:#fff;background:transparent;border:2px solid rgba(255,255,255,.5);border-radius:10px;padding:4px 10px;cursor:pointer;min-height:36px}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,.nodo:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#10113a)}
+button.b:disabled{opacity:.45;cursor:default}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;align-items:start}
+@media(max-width:940px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.livelli{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.livelli div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.livelli div.done{background:color-mix(in srgb,var(--ok) 25%,var(--card));color:var(--ink)}
+.livelli div.ko{background:color-mix(in srgb,var(--bad) 22%,var(--card));color:var(--ink)}
+.livelli div.cur{background:var(--acc);color:light-dark(#fff,#10113a)}
+.msgs{display:grid;gap:6px}
+.msg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;border-left:6px solid var(--c);padding:6px 10px;border-radius:0 12px 12px 0;background:color-mix(in srgb,var(--c) 9%,var(--card))}
+.pk{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 4px;border-radius:6px;background:var(--c);color:light-dark(#fff,#10113a);font-weight:800;font-size:13px}
+.mappa svg{width:100%;height:auto;display:block;background:var(--field);border-radius:16px;touch-action:manipulation}
+.nodo{cursor:pointer}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);font-weight:700}
+.event{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--bad);border-radius:16px;padding:10px 12px}
+.event svg{width:48px;height:48px;color:var(--bad)}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.rtabs{display:flex;flex-wrap:wrap;gap:6px}
+.rtabs button{font:inherit;font-weight:800;font-size:14px;min-height:40px;padding:4px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.rtabs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.rtabs i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--line)}
+.rtabs i.on{background:var(--ok)}
+.trow{display:grid;gap:6px;padding:10px;border:2px solid var(--line);border-radius:14px;border-left:6px solid var(--c)}
+.trow label{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;font-weight:700}
+.trow select{font:inherit;font-size:15px;min-height:42px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px;width:100%}
+.trow .mia{font-size:14px;color:var(--soft)}
+details.regole-g{border:1px solid var(--line);border-radius:16px;padding:10px 14px;background:var(--card)}
+details.regole-g summary{cursor:pointer;font-weight:800;min-height:32px}
+details.regole-g ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.orologio{font-family:"Baloo 2";font-weight:800;font-size:30px;line-height:1}
+.slots{display:flex;flex-wrap:wrap;gap:4px}
+.slot{display:grid;grid-template-rows:auto auto;justify-items:center;border:2px dashed var(--line);border-radius:10px;padding:3px 6px;min-width:44px;font-size:13px}
+.slot b{font-size:11px;color:var(--soft)}
+.slot.ok{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.slot.ko{border-style:solid;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.log{display:grid;gap:4px;font-size:14px;max-height:180px;overflow:auto}
+.log div{border-left:3px solid var(--line);padding-left:8px}
+.log .rosso{border-color:var(--bad)}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:8px}
+.fb ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:840px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+table.arb{border-collapse:collapse;width:100%;font-size:14px}
+table.arb th,table.arb td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.arb th{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+@media(max-width:560px){.mappa .nodo text:first-of-type{font-size:17px}.mappa .nodo text:last-of-type{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.pkt{transition:none!important}}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pc{border:2px solid var(--c,#4840c4);border-radius:12px;padding:8px 10px;display:grid;gap:4px;break-inside:avoid;background:#fff;color:#191a3d;font-size:13px;line-height:1.3}
+.pc h3{font-size:17px}
+.busta{border:2px dashed #555880;border-radius:10px;padding:8px;display:grid;gap:2px;background:#fff;color:#191a3d;font-size:12px;break-inside:avoid}
+.busta .n{font-family:"Baloo 2";font-weight:800;font-size:24px;line-height:1;color:var(--c)}
+.busta .w{font-size:18px;font-weight:800;border-top:1px dashed #b9bcd8;padding-top:4px}
+.buste{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.scheda{border:2px solid #191a3d;border-radius:12px;padding:10px;background:#fff;color:#191a3d;break-inside:avoid;display:grid;gap:6px;font-size:13px}
+.scheda table{border-collapse:collapse;width:100%}.scheda td,.scheda th{border:1.5px solid #191a3d;padding:6px;height:34px;text-align:left;font-size:13px}
+.schede{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#191a3d;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#d5d8f0}
+ .mappa svg{background:#f3f4fc}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Router <span>umani</span></h1>
+    <div class="sub">MC-COM-3-01 · Telecomunicazioni e reti · pacchetti, indirizzi e instradamento</div></div>
+    <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole delle reti</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Router umani · regole per la classe</h2><p>MC-COM-3-01 · Telecomunicazioni e reti</p></div>
+  <h2 class="noprint">In classe: la valle è la vostra aula</h2>
+  <p>Sette studenti fanno i router della valle, seduti nei punti della mappa; gli altri sono mittenti, destinatari e osservatori. Ogni collegamento è un filo di lana teso tra due router. I messaggi viaggiano in buste-pacchetto, una parola per busta. Durata: circa 45 minuti più 10 di discussione.</p>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni router: la sua scheda-tabella (una pagina ne ha due) e una matita.</li>
+  <li>Per i mittenti: le buste-pacchetto ritagliate. Per i destinatari: il foglio del destinatario.</li>
+  <li>Per il docente: la mappa della valle, la tabella di arbitraggio e le carte frana (se ne pesca una di nascosto).</li>
+  <li>Gomitolo di lana: un filo per collegamento; due fili per il collegamento in fibra Ponte–Mulino. Un cartellino «2 passi» sui fili lunghi.</li></ul>
+  <h3>1. Programmazione (10 minuti)</h3>
+  <ol><li>Il docente legge i tre messaggi: chi li spedisce, a quale indirizzo, quanti pacchetti. Annuncia la frana: «uno dei due cavi segnati si romperà durante l’invio».</li>
+  <li>Ogni router compila la sua tabella: per ogni rete di destinazione scrive il vicino a cui passare la busta e, se vuole, una seconda strada (se guasto oppure a turno). I router possono parlarsi solo con i vicini collegati da un filo.</li>
+  <li>Da questo momento le tabelle non si cambiano più: si gira il foglio.</li></ol>
+  <h3>2. Invio (15 minuti)</h3>
+  <ol><li>I mittenti consegnano tutte le buste al proprio router, in ordine di numero.</li>
+  <li>Il docente scandisce «Passo 1», «Passo 2»…: a ogni passo ogni router passa al massimo <b>una busta per filo</b> (due sulla fibra), seguendo la tabella alla lettera. Le altre buste aspettano in fila sul banco: è la coda.</li>
+  <li>Sul filo da «2 passi» la busta resta a metà strada (un osservatore la tiene) per un passo.</li>
+  <li>Al passo scritto sulla carta frana il docente taglia (o abbassa) il filo: le buste in coda per quel filo seguono la seconda strada, se c’è; altrimenti il router le mette nel cestino.</li>
+  <li>Ogni router segna un trattino sulla busta quando la passa: all’ottavo trattino la busta va nel cestino (girava in tondo).</li>
+  <li>Il destinatario mette ogni busta nella casella del suo numero, anche se arriva in disordine, e alza la mano quando la frase è completa.</li></ol>
+  <h3>3. Confronto (10 minuti)</h3>
+  <p>Si scrive alla lavagna il passo in cui ogni frase è stata completata, la scadenza (11 passi) e le buste finite nel cestino. Poi si rigioca con le tabelle corrette e una nuova carta frana.</p>
+  <p><b>Per discutere.</b> Dove si è formata la coda più lunga, e perché proprio lì? Che cosa sarebbe successo senza seconde strade? Perché ogni busta porta un numero, oltre all’indirizzo? Nella rete vera chi scrive le tabelle?</p>
+  <p class="muted">Il modello è semplificato: i passi non sono misure reali di tempo. Nelle reti vere i router aggiornano le tabelle da soli, scambiandosi informazioni con i vicini, e un pacchetto perso viene spedito di nuovo.</p>
+  <h3 class="pbreak">Tabella di arbitraggio (per il docente)</h3>
+  <table class="arb"><thead><tr><th>Situazione</th><th>Che cosa succede</th></tr></thead><tbody>
+  <tr><td>La busta arriva al router della sua rete (indirizzo 6.3 → rete 6)</td><td>Consegnata: il router la passa al destinatario. Conta solo il primo numero dell’indirizzo.</td></tr>
+  <tr><td>La tabella non ha la riga per quella rete</td><td>Il router non sa dove mandarla: cestino.</td></tr>
+  <tr><td>Più buste vogliono lo stesso filo nello stesso passo</td><td>Passa la prima in fila (una per filo, due sulla fibra). Le altre aspettano: è la coda.</td></tr>
+  <tr><td>Due buste viaggiano in versi opposti sullo stesso filo</td><td>Nessun problema: ogni verso ha la sua capacità.</td></tr>
+  <tr><td>Il filo indicato è rotto</td><td>Si usa la seconda strada se scritta; se no, cestino.</td></tr>
+  <tr><td>Seconda strada «a turno»</td><td>Il router alterna: una busta sulla prima strada, la successiva sulla seconda, e così via.</td></tr>
+  <tr><td>La busta ha già 8 trattini</td><td>Cestino: girava in tondo.</td></tr>
+  <tr><td>Un router cambia la tabella durante l’invio</td><td>Non si può: le tabelle si correggono solo tra un invio e l’altro.</td></tr>
+  <tr><td>La frase non è completa alla scadenza</td><td>Il messaggio non è arrivato in tempo, anche se le buste arrivano dopo.</td></tr>
+  </tbody></table>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>La mappa della valle, le schede-tabella dei router, le buste-pacchetto, il foglio del destinatario e le carte frana.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole delle reti</h2></div>
+  <h2 class="print-only pbreak">Le parole delle reti</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Router umani · dati e motore della simulazione (MC-COM-3-01).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto da bilanciamento.js:
+   si modificano i numeri qui. Il modello è semplificato (passi, non millisecondi). */
+const CFG = {
+  ttl: 8,            // salti massimi di un pacchetto: oltre, il router lo scarta (girava in tondo)
+  invii: 3,          // invii disponibili per ogni rete
+  passoMs: 700,      // durata di un passo nell'animazione
+  stellePrimo: 3,    // reti risolte al primo invio per la stella «al primo colpo»
+  stelleVeloci: 4,   // reti consegnate entro record + margine per la stella «rete veloce»
+  margine: 0         // passi concessi oltre il record per contare la rete come veloce
+};
+
+/* Frasi dei messaggi: ogni parola viaggia in un pacchetto. Divise per numero di parole. */
+const FRASI = {
+  4: ['Gita spostata a giovedì', 'Portate il caschetto domani', 'Il pullman parte presto', 'Torneo di pallavolo rinviato',
+      'La palestra resta chiusa', 'Serve aiuto in biblioteca', 'Il coro prova oggi', 'Domani lezione nel bosco'],
+  5: ['La mensa oggi apre tardi', 'Domani si va al museo', 'Laboratorio aperto al primo piano', 'Portate le scarpe da ginnastica',
+      'La recita inizia alle nove', 'Il ponte è chiuso stamattina', 'Cerchiamo voci per il coro'],
+  6: ['La corsa campestre parte dal mulino', 'Il pullman arriva alle otto precise', 'Oggi merenda offerta dalla classe terza',
+      'Il campo di calcio è allagato', 'Domani portate il quaderno a quadretti', 'La mostra delle scienze apre sabato'],
+  7: ['La gara di corsa parte dal mulino', 'Domani la lezione di musica è annullata', 'Il pullman della gita arriva alle otto', 'Oggi la merenda la offre la terza',
+      'Le iscrizioni al torneo chiudono venerdì sera'],
+  8: ['Il giornalino della valle esce la settimana prossima', 'Le foto della gita sono nella cartella comune',
+      'La partita di sabato si gioca al lago', 'Il concerto di fine anno sarà in piazza']
+};
+
+/* Le reti dei livelli. x,y in un riquadro 600 × 380. cap = pacchetti per passo in ogni verso;
+   len = passi che un pacchetto impiega ad attraversare il collegamento.
+   msg: da = router di partenza, host = computer del mittente, a = rete di arrivo, ah = computer del destinatario.
+   varianti: n = parole di ogni messaggio; guasto = collegamento che si interrompe e passo. record = miglior tempo
+   trovato dalla ricerca in bilanciamento.js (node bilanciamento.js --record). */
+const RETI = [
+ {id:'r1', titolo:'Il primo messaggio', scadenza:8,
+  brief:'Il Monte deve avvisare il Lago. Il messaggio è diviso in pacchetti numerati: scrivi nelle tabelle dei router la strada verso la rete 4.',
+  nodi:[{id:'A',nome:'Monte',rete:1,x:80,y:190},{id:'B',nome:'Bosco',rete:2,x:270,y:80},{id:'C',nome:'Ponte',rete:3,x:270,y:300},
+        {id:'D',nome:'Lago',rete:4,x:470,y:190},{id:'E',nome:'Fiume',rete:5,x:470,y:330}],
+  link:[{a:'A',b:'B',cap:1,len:1},{a:'A',b:'C',cap:1,len:1},{a:'B',b:'D',cap:1,len:1},{a:'C',b:'D',cap:1,len:1},{a:'C',b:'E',cap:1,len:1}],
+  msg:[{da:'A',host:7,a:4,ah:2}],
+  varianti:[{n:[4],record:5},{n:[5],record:6}],
+  soluzione:{A:{4:{v:'B'}},B:{4:{v:'D'}}}},
+
+ {id:'r2', titolo:'L’ingorgo', scadenza:9,
+  brief:'Due messaggi partono insieme. Il collegamento Ponte–Mulino porta un solo pacchetto per passo: se ci passano tutti, si forma la coda.',
+  nodi:[{id:'A',nome:'Monte',rete:1,x:70,y:80},{id:'B',nome:'Bosco',rete:2,x:70,y:250},{id:'C',nome:'Ponte',rete:3,x:220,y:165},
+        {id:'D',nome:'Mulino',rete:4,x:390,y:165},{id:'E',nome:'Fiume',rete:5,x:540,y:80},{id:'F',nome:'Lago',rete:6,x:540,y:250},
+        {id:'G',nome:'Prato',rete:7,x:200,y:340},{id:'H',nome:'Colle',rete:8,x:410,y:340}],
+  link:[{a:'A',b:'C',cap:1,len:1},{a:'B',b:'C',cap:1,len:1},{a:'C',b:'D',cap:1,len:1},{a:'D',b:'E',cap:1,len:1},{a:'D',b:'F',cap:1,len:1},
+        {a:'B',b:'G',cap:1,len:1},{a:'G',b:'H',cap:1,len:2},{a:'H',b:'F',cap:1,len:1}],
+  msg:[{da:'A',host:3,a:5,ah:8},{da:'B',host:5,a:6,ah:1}],
+  varianti:[{n:[5,5],record:8},{n:[5,4],record:7},{n:[4,5],record:8}],
+  soluzione:{A:{5:{v:'C'}},C:{5:{v:'D'}},D:{5:{v:'E'}},B:{6:{v:'G'}},G:{6:{v:'H'}},H:{6:{v:'F'}}}},
+
+ {id:'r3', titolo:'Il cavo della frana', scadenza:10, sblocca:['riserva'],
+  brief:'Sta per scendere una frana: uno dei due cavi segnati si interromperà durante l’invio, non si sa quale né quando. Da qui puoi dare a ogni riga una seconda strada.',
+  nodi:[{id:'A',nome:'Monte',rete:1,x:60,y:190},{id:'B',nome:'Bosco',rete:2,x:190,y:190},{id:'C',nome:'Ponte',rete:3,x:340,y:90},
+        {id:'D',nome:'Lago',rete:4,x:520,y:190},{id:'E',nome:'Prato',rete:5,x:340,y:300}],
+  link:[{a:'A',b:'B',cap:1,len:1},{a:'B',b:'C',cap:1,len:1,rischio:true},{a:'C',b:'D',cap:1,len:1,rischio:true},
+        {a:'B',b:'E',cap:1,len:1},{a:'C',b:'E',cap:1,len:1},{a:'E',b:'D',cap:1,len:2}],
+  msg:[{da:'A',host:4,a:4,ah:9}],
+  varianti:[{n:[6],guasto:{l:'B-C',passo:4},record:9},{n:[6],guasto:{l:'C-D',passo:5},record:9},
+            {n:[6],guasto:{l:'C-D',passo:7},record:9},{n:[6],guasto:{l:'B-C',passo:7},record:9}],
+  soluzione:{A:{4:{v:'B'}},B:{4:{v:'C',s:'E',m:'riserva'}},C:{4:{v:'D',s:'E',m:'riserva'}},E:{4:{v:'D'}}}},
+
+ {id:'r4', titolo:'Il file grande', scadenza:8, sblocca:['riserva','turno'],
+  brief:'Un messaggio lungo, una sola uscita non basta. Da qui la seconda strada può anche lavorare «a turno»: un pacchetto di qua, uno di là.',
+  nodi:[{id:'A',nome:'Monte',rete:1,x:60,y:190},{id:'B',nome:'Bosco',rete:2,x:210,y:80},{id:'C',nome:'Colle',rete:3,x:390,y:80},
+        {id:'D',nome:'Prato',rete:4,x:210,y:300},{id:'E',nome:'Mulino',rete:5,x:390,y:300},{id:'F',nome:'Lago',rete:6,x:540,y:190}],
+  link:[{a:'A',b:'B',cap:1,len:1},{a:'B',b:'C',cap:1,len:1},{a:'C',b:'F',cap:1,len:1},{a:'A',b:'D',cap:1,len:1},
+        {a:'D',b:'E',cap:1,len:2},{a:'E',b:'F',cap:1,len:1},{a:'B',b:'D',cap:1,len:1}],
+  msg:[{da:'A',host:2,a:6,ah:6}],
+  varianti:[{n:[8],record:7},{n:[7],record:6}],
+  soluzione:{A:{6:{v:'B',s:'D',m:'turno'}},B:{6:{v:'C'}},C:{6:{v:'F'}},D:{6:{v:'E'}},E:{6:{v:'F'}}}},
+
+ {id:'r5', titolo:'Tutta la valle', scadenza:11, sblocca:['riserva','turno'],
+  brief:'Tre messaggi, sette router, una frana annunciata su due cavi. Il collegamento Ponte–Mulino è in fibra: porta 2 pacchetti per passo.',
+  nodi:[{id:'A',nome:'Monte',rete:1,x:60,y:90},{id:'B',nome:'Bosco',rete:2,x:60,y:300},{id:'C',nome:'Ponte',rete:3,x:200,y:195},
+        {id:'D',nome:'Mulino',rete:4,x:370,y:90},{id:'E',nome:'Prato',rete:5,x:370,y:300},{id:'F',nome:'Lago',rete:6,x:545,y:90},
+        {id:'G',nome:'Faro',rete:7,x:545,y:300}],
+  link:[{a:'A',b:'C',cap:1,len:1},{a:'B',b:'C',cap:1,len:1},{a:'A',b:'D',cap:1,len:2},{a:'B',b:'E',cap:1,len:2},{a:'C',b:'D',cap:2,len:1},
+        {a:'C',b:'E',cap:1,len:1},{a:'D',b:'E',cap:1,len:1},{a:'D',b:'F',cap:1,len:1,rischio:true},{a:'E',b:'G',cap:1,len:1,rischio:true},
+        {a:'E',b:'F',cap:1,len:2},{a:'F',b:'G',cap:1,len:1}],
+  msg:[{da:'A',host:5,a:6,ah:3},{da:'B',host:8,a:7,ah:2},{da:'G',host:1,a:1,ah:4}],
+  varianti:[{n:[6,5,4],guasto:{l:'D-F',passo:4},record:8},{n:[6,5,4],guasto:{l:'E-G',passo:3},record:9},
+            {n:[5,6,4],guasto:{l:'D-F',passo:6},record:7},{n:[6,4,5],guasto:{l:'E-G',passo:5},record:8}],
+  soluzione:{A:{6:{v:'C'}},B:{7:{v:'E'}},C:{6:{v:'D'},1:{v:'A'}},D:{6:{v:'F',s:'E',m:'riserva'},1:{v:'C'}},
+             E:{7:{v:'G',s:'F',m:'riserva'},6:{v:'F'},1:{v:'C'}},F:{7:{v:'G'},1:{v:'D'}},G:{1:{v:'E',s:'F',m:'riserva'}}}}
+];
+
+/* ======================= motore (stessa logica per il gioco e per bilanciamento.js) ======================= */
+const NET = {
+  chiave(a,b){return a<b?a+'-'+b:b+'-'+a;},
+  vicini(rete,id){return rete.link.filter(l=>l.a===id||l.b===id).map(l=>l.a===id?l.b:l.a);},
+  linkDi(rete,a,b){return rete.link.find(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));},
+  nodoRete(rete,n){return rete.nodi.find(x=>x.rete===n);},
+  nodo(rete,id){return rete.nodi.find(x=>x.id===id);},
+  /** reti di destinazione dei messaggi del livello: sono le righe delle tabelle */
+  destinazioni(rete){return [...new Set(rete.msg.map(m=>m.a))].sort((a,b)=>a-b);},
+  /** pacchetti di una variante: ogni parola un pacchetto, con mittente, destinatario e numero d'ordine */
+  pacchetti(rete,variante,parole){
+    const out=[];
+    rete.msg.forEach((m,i)=>{const N=variante.n[i];for(let k=1;k<=N;k++)out.push({id:i+'.'+k,msg:i,n:k,N,dest:m.a,parola:parole?parole[i][k-1]:''});});
+    // i pacchetti entrano nel router del mittente nell'ordine dei numeri, un messaggio alla volta a turno
+    return out.sort((p,q)=>p.n-q.n||p.msg-q.msg);
+  },
+  /**
+   * Simula l'invio. tab = {A:{4:{v:'B',s:'E',m:'riserva'|'turno'}}}.
+   * Restituisce i fotogrammi (per l'animazione), le consegne, le perdite con la causa e l'esito.
+   */
+  simula(rete,variante,tab,parole){
+    const P=NET.pacchetti(rete,variante,parole),byId={};P.forEach(p=>{p.hops=0;byId[p.id]=p;});
+    const g=variante.guasto,giu=new Set(),code={},turni={},viaggio=[],frames=[],eventi=[],codaMax={};
+    const consegne=[],persi=[];let ultimo=0;
+    const su=(a,b)=>!giu.has(NET.chiave(a,b));
+    const stato=()=>{const s={};
+      for(const k in code)code[k].forEach((id,i)=>s[id]={s:'coda',r:k.split('>')[0],v:k.split('>')[1],i});
+      viaggio.forEach(t=>s[t.p]={s:'via',r:t.u,v:t.v,f:(t.len-t.rest+.5)/t.len});
+      consegne.forEach(c=>s[c.id]={s:'ok',t:c.t});persi.forEach(c=>s[c.id]={s:'perso',r:c.r,c:c.c,t:c.t});return s;};
+    const perdi=(p,r,c,t)=>{persi.push({id:p.id,r,c,t});eventi.push({t,k:'perso',p:p.id,r,c});};
+    function instrada(p,r,t){
+      const nr=NET.nodo(rete,r);
+      if(nr.rete===p.dest){consegne.push({id:p.id,t,msg:p.msg,n:p.n});ultimo=Math.max(ultimo,t);return;}
+      if(p.hops>=CFG.ttl)return perdi(p,r,'giro',t);
+      const row=tab[r]&&tab[r][p.dest];
+      if(!row||!row.v)return perdi(p,r,'riga',t);
+      let v=null;const okV=su(r,row.v),okS=row.s&&row.s!==row.v&&su(r,row.s);
+      if(row.s&&row.m==='turno'&&okV&&okS){const k=r+'|'+p.dest;turni[k]=(turni[k]||0)+1;v=turni[k]%2?row.v:row.s;}
+      else if(okV)v=row.v;else if(okS)v=row.s;
+      if(!v)return perdi(p,r,'guasto',t);
+      const k=r+'>'+v;(code[k]=code[k]||[]).push(p.id);
+    }
+    P.forEach(p=>instrada(p,rete.msg[p.msg].da,0));
+    frames.push({t:0,fase:'via',s:stato()});
+    const maxT=rete.scadenza+12;
+    for(let t=1;t<=maxT;t++){
+      if(g&&g.passo===t){giu.add(g.l);eventi.push({t,k:'guasto',l:g.l});
+        const [a,b]=g.l.split('-');
+        for(const k of [a+'>'+b,b+'>'+a]){const q=code[k]||[];delete code[k];q.forEach(id=>instrada(byId[id],k.split('>')[0],t));}}
+      // invio: ogni collegamento porta al massimo cap pacchetti per verso
+      for(const l of rete.link)for(const [u,v] of [[l.a,l.b],[l.b,l.a]]){
+        const k=u+'>'+v,q=code[k];if(!q||!q.length||!su(u,v))continue;
+        // coda di congestione: conta solo i pacchetti arrivati da un altro router (non quelli in partenza dal mittente)
+        const attesa=q.filter(id=>byId[id].hops>0).length;if(attesa)codaMax[NET.chiave(u,v)]=Math.max(codaMax[NET.chiave(u,v)]||0,attesa);
+        for(let j=0;j<l.cap&&q.length;j++)viaggio.push({p:q.shift(),u,v,len:l.len,rest:l.len});
+        if(!q.length)delete code[k];}
+      frames.push({t,fase:'via',s:stato()});
+      // arrivo
+      const arr=[];for(let i=viaggio.length-1;i>=0;i--){const x=viaggio[i];x.rest--;if(!x.rest){arr.unshift(x);viaggio.splice(i,1);}}
+      arr.forEach(x=>{const p=byId[x.p];p.hops++;instrada(p,x.v,t);});
+      frames.push({t,fase:'arr',s:stato()});
+      if(!viaggio.length&&!Object.keys(code).length)break;
+    }
+    const inGiro=P.filter(p=>!consegne.some(c=>c.id===p.id)&&!persi.some(c=>c.id===p.id)).map(p=>p.id);
+    const tardi=consegne.filter(c=>c.t>rete.scadenza);
+    const ok=!persi.length&&!inGiro.length&&!tardi.length;
+    return {ok,tempo:ultimo,consegne,persi,inGiro,tardi,frames,eventi,codaMax,pacchetti:P};
+  }
+};
+
+if (typeof module !== 'undefined') module.exports = {CFG, FRASI, RETI, NET};
+
+</script>
+<script>
+{
+const SAVE='router-umani-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MCOL=['var(--m0)','var(--m1)','var(--m2)'];
+const PCOL=['#c24a05','#0a7a5a','#b0204f'];
+const RIDOTTO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* seme e generatore riproducibili */
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function nuovo(seed){
+  seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
+  const usate=new Set();
+  const liv=RETI.map(rt=>{const vi=Math.floor(r()*rt.varianti.length),v=rt.varianti[vi];
+    const parole=v.n.map(n=>{const f=shuffle(FRASI[n],r).find(x=>!usate.has(x))||FRASI[n][0];usate.add(f);return f.split(' ');});
+    return {vi,parole};});
+  return {seed,liv,l:0,invio:1,tab:{},sel:null,fase:'intro',ris:[],esito:null};
+}
+let S=nuovo(),started=false;
+const app=document.getElementById('app');
+
+const RT=()=>RETI[S.l];
+const VAR=()=>RT().varianti[S.liv[S.l].vi];
+const sbl=k=>(RT().sblocca||[]).includes(k);
+const nodo=id=>NET.nodo(RT(),id);
+const msgDi=dest=>RT().msg.findIndex(m=>m.a===dest);
+const nomeRete=n=>{const x=NET.nodoRete(RT(),n);return x?x.nome:'?';};
+const indir=(rete,host)=>rete+'.'+host;
+const linkNome=k=>{const [a,b]=k.split('-');return nodo(a).nome+'–'+nodo(b).nome;};
+
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started){const c={...S,esito:null,fase:S.fase==='run'||S.fase==='esito'?'prog':S.fase};if(S.fase==='esito'&&S.esito&&S.esito.chiusa)return;localStorage.setItem(SAVE,JSON.stringify(c));}}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.liv&&d.fase!=='intro'&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'||S.fase==='fine'){el.innerHTML='';return}
+  el.innerHTML=`<div>Rete<b>${S.l+1} / ${RETI.length}</b></div><div>Invio<b>${S.invio} / ${CFG.invii}</b></div><div>Scadenza<b>${RT().scadenza} passi</b></div>`;
+}
+
+/* ===================== disegni ===================== */
+const P=(b)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ frana:P('<path d="M4 42h40L30 12l-6 8-5-6z"/><circle cx="34" cy="34" r="3"/><circle cx="26" cy="36" r="2"/><path d="M8 30l6-3"/>'),
+ busta:P('<rect x="6" y="12" width="36" height="24" rx="3"/><path d="M6 14l18 12 18-12"/>')
+};
+function geo(rt,a,b){const A=NET.nodo(rt,a),B=NET.nodo(rt,b);const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy);return {A,B,ux:dx/L,uy:dy/L,L,px:-dy/L,py:dx/L};}
+const RAD=27;
+/** mappa della rete: cavi, router, computer di mittenti e destinatari, frecce delle tabelle */
+function mappaSvg(rt,opt={}){
+  const tab=opt.tab||{},sel=opt.sel,v=opt.variante,stat=opt.statico;
+  let cavi='',frecce='',nodi='',pc='';
+  const giu=opt.giu||new Set();
+  for(const l of rt.link){const g=geo(rt,l.a,l.b),k=NET.chiave(l.a,l.b),rotto=giu.has(k);
+    const mx=(g.A.x+g.B.x)/2,my=(g.A.y+g.B.y)/2;
+    if(l.cap>1)cavi+=`<line x1="${g.A.x}" y1="${g.A.y}" x2="${g.B.x}" y2="${g.B.y}" stroke="var(--cable)" stroke-width="13" stroke-linecap="round" opacity=".45"/>`;
+    cavi+=`<line x1="${g.A.x}" y1="${g.A.y}" x2="${g.B.x}" y2="${g.B.y}" stroke="${rotto?'var(--bad)':'var(--cable)'}" stroke-width="${l.cap>1?6:4}" ${l.rischio?'stroke-dasharray="10 7"':''} stroke-linecap="round"/>`;
+    if(opt.coda&&opt.coda===k)cavi+=`<line x1="${g.A.x}" y1="${g.A.y}" x2="${g.B.x}" y2="${g.B.y}" stroke="var(--sun)" stroke-width="16" stroke-linecap="round" opacity=".55"/>`;
+    if(l.len>1)cavi+=`<g transform="translate(${mx+g.px*16} ${my+g.py*16})"><rect x="-26" y="-10" width="52" height="20" rx="10" fill="var(--card)" stroke="var(--cable)"/><text y="4" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">2 passi</text></g>`;
+    if(l.cap>1)cavi+=`<g transform="translate(${mx+g.px*20} ${my+g.py*20})"><rect x="-21" y="-10" width="42" height="20" rx="10" fill="var(--card)" stroke="var(--cable)"/><text y="4" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">fibra</text></g>`;
+    if(l.rischio)cavi+=`<g transform="translate(${mx+g.px*20} ${my+g.py*20})"><circle r="11" fill="${rotto?'var(--bad)':'var(--card)'}" stroke="var(--bad)" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="${rotto?'#fff':'var(--bad)'}">${rotto?'×':'!'}</text></g>`;
+  }
+  // frecce delle tabelle: per ogni router e ogni rete di destinazione
+  const dests=NET.destinazioni(rt);
+  for(const n of rt.nodi){const t=tab[n.id]||{};
+    dests.forEach((d,di)=>{const row=t[d];if(!row)return;const mi=rt.msg.findIndex(m=>m.a===d),col=MCOL[mi];
+      const fr=(to,tipo)=>{if(!to)return '';const g=geo(rt,n.id,to);const off=(di-(dests.length-1)/2)*9+ (dests.length>1?0:0);
+        const bx=g.A.x+g.ux*(RAD+24)+g.px*(off+11),by=g.A.y+g.uy*(RAD+24)+g.py*(off+11);const ang=Math.atan2(g.uy,g.ux)*180/Math.PI;
+        return `<g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${ang.toFixed(1)})"><path d="M-14 0 H2" stroke="${col}" stroke-width="3.5" stroke-linecap="round" ${tipo==='riserva'?'stroke-dasharray="3 3"':''}/><path d="M0 -6 L11 0 L0 6Z" fill="${tipo==='riserva'?'var(--card)':col}" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/></g>`;};
+      frecce+=fr(row.v,'v')+(row.s?fr(row.s,row.m):'');});
+  }
+  for(const n of rt.nodi){
+    const isSel=sel===n.id,src=rt.msg.map((m,i)=>m.da===n.id?i:-1).filter(i=>i>=0),dst=rt.msg.map((m,i)=>m.a===n.rete?i:-1).filter(i=>i>=0);
+    nodi+=`<g class="nodo" data-r="${n.id}" ${stat?'':`tabindex="0" role="button" aria-pressed="${isSel}" aria-label="Router ${n.nome}, rete ${n.rete}. Apri la sua tabella"`}>
+      <circle cx="${n.x}" cy="${n.y}" r="${RAD+(isSel?5:0)}" fill="var(--node)" stroke="${isSel?'var(--acc)':'var(--ink)'}" stroke-width="${isSel?5:3}"/>
+      <text x="${n.x}" y="${n.y-3}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)" font-family="Baloo 2, sans-serif">${n.nome}</text>
+      <text x="${n.x}" y="${n.y+13}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--soft)">rete ${n.rete}</text></g>`;
+    const tags=[...src.map(i=>['da',i]),...dst.map(i=>['a',i])];
+    tags.forEach(([k,i],j)=>{const m=rt.msg[i];const up=n.y<200;const by=n.y+(up?-RAD-16:RAD+16)+(up?-j*22:j*22);
+      const txt=k==='da'?`${indir(NET.nodo(rt,m.da).rete,m.host)} →`:`→ ${indir(m.a,m.ah)}`;
+      pc+=`<g transform="translate(${n.x} ${by})"><rect x="-34" y="-10" width="68" height="20" rx="6" fill="${MCOL[i]}"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="var(--card)">${k==='da'?'✉ ':''}${txt}</text></g>`;});
+  }
+  return `<svg viewBox="0 0 600 400" role="${stat?'img':'group'}" aria-label="${esc(opt.label||'Mappa della rete '+rt.titolo)}">${cavi}${frecce}${pc}${nodi}<g class="pacchetti"></g><g class="code"></g><g class="segni">${opt.segni||''}</g></svg>`;
+}
+
+function heroSvg(){
+  const kid=(x,y,c)=>`<g transform="translate(${x} ${y})" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><circle cx="0" cy="-30" r="12" fill="light-dark(#f6d3b4,#c79a78)"/><path d="M-16 12 v-20 q16-14 32 0 v20z" fill="${c}"/><rect x="-14" y="-14" width="28" height="20" rx="3" fill="#fff" transform="rotate(-8)"/><path d="M-9 -8 h16 M-9 -2 h12" stroke-width="2" transform="rotate(-8)"/></g>`;
+  const env=(x,y,n,c,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-15" y="-11" width="30" height="22" rx="3" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/><path d="M-15 -9 l15 10 15-10" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="10" cy="7" r="8" fill="${c}"/><text x="10" y="11" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${n}</text></g>`;
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una valle di montagna: quattro ragazzi fanno i router, uniti da fili, e si passano buste numerate">
+  <rect width="480" height="320" fill="var(--field)"/>
+  <path d="M0 150 L70 70 L130 130 L200 40 L280 130 L340 80 L420 140 L480 100 V320 H0Z" fill="light-dark(#c9cdf0,#272a5c)"/>
+  <path d="M200 40 l-22 26 l12 -4 l10 10 l10 -10 l12 4z" fill="light-dark(#fff,#c9cdf0)"/>
+  <path d="M0 210 Q120 170 240 200 T480 190 V320 H0Z" fill="light-dark(#b9e3c6,#1f4a37)"/>
+  <path d="M0 300 Q160 270 300 290 T480 280" fill="none" stroke="light-dark(#8fc3ee,#3d6fa3)" stroke-width="10" stroke-linecap="round"/>
+  <g stroke="var(--acc)" stroke-width="4" fill="none" stroke-linecap="round"><path d="M80 200 L210 150"/><path d="M210 150 L370 190"/><path d="M80 200 L250 260"/><path d="M250 260 L370 190"/></g>
+  <path d="M210 150 L250 260" stroke="var(--bad)" stroke-width="4" stroke-dasharray="9 7" fill="none"/>
+  ${env(140,170,1,'#c24a05',-12)}${env(300,165,2,'#c24a05',8)}${env(170,236,3,'#c24a05',10)}${env(315,232,4,'#c24a05',-10)}
+  ${kid(80,214,'#4840c4')}${kid(210,164,'#0a7a5a')}${kid(250,274,'#b0204f')}${kid(370,204,'#c24a05')}
+  <circle cx="420" cy="52" r="26" fill="var(--sun)"/>
+  </svg>`;
+}
+
+/* ===================== flusso ===================== */
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='prog')return renderProg();
+  if(S.fase==='fine')return renderFine();
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-COM-3-01 · classe terza</div>
+   <h2>Ogni router decide da che parte mandare i pacchetti</h2>
+   <p>Nella valle ci sono sette paesi, e ognuno ha un router. I messaggi non viaggiano interi: sono divisi in pacchetti, una parola per pacchetto, ognuno con l’indirizzo e il suo numero. Tu scrivi le tabelle dei router, poi tutti i pacchetti partono insieme.</p>
+   <ol class="regole">
+    <li>Tocca un router e compila la sua <b>tabella</b>: per ogni rete di destinazione scegli a quale vicino passare i pacchetti.</li>
+    <li>Premi <b>Invia</b>: a ogni passo ogni collegamento porta un solo pacchetto per verso (due sulla fibra). Gli altri aspettano in <b>coda</b>.</li>
+    <li>Un collegamento a rischio si può interrompere durante l’invio: dalla rete 3 puoi dare ai router una <b>seconda strada</b>.</li>
+    <li>Il destinatario rimette in fila i pacchetti con il loro numero. La frase deve essere completa entro la <b>scadenza</b>.</li>
+    <li>Cinque reti, tre invii per rete. Alla fine una stella per ogni obiettivo: tutti i messaggi consegnati; almeno ${CFG.stellePrimo} reti al primo invio; almeno ${CFG.stelleVeloci} reti nel tempo da battere.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Comincia dalla prima rete</button>${sv?`<button class="b" id="resume">Riprendi dalla rete ${sv.l+1}</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();started=true;entraRete();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;S.fase='prog';render();};
+}
+function entraRete(){S.tab={};S.invio=1;S.esito=null;S.fase='prog';S.sel=RT().msg[0].da;render();window.scrollTo(0,0);}
+
+function livelliBar(){
+  return `<div class="livelli" aria-label="Reti della partita">${RETI.map((r,i)=>{const x=S.ris[i];return `<div class="${i===S.l&&S.fase!=='fine'?'cur':x?(x.ok?'done':'ko'):''}">Rete ${i+1}</div>`}).join('')}</div>`;
+}
+function messaggiHtml(conParole){
+  const rt=RT(),v=VAR();
+  return `<div class="msgs">${rt.msg.map((m,i)=>{const da=nodo(m.da),a=NET.nodoRete(rt,m.a);
+    return `<div class="msg" style="--c:${MCOL[i]}"><span class="pk">${v.n[i]}</span><div><b>${da.nome} → ${a.nome}</b> · da ${indir(da.rete,m.host)} a <b>${indir(m.a,m.ah)}</b> <span class="muted">(rete ${m.a}, computer ${m.ah})</span><div class="muted">${v.n[i]} pacchetti, numerati da 1 a ${v.n[i]}${conParole?': «'+esc(S.liv[S.l].parole[i].join(' '))+'»':''}</div></div></div>`}).join('')}</div>`;
+}
+function franaHtml(){
+  const rt=RT(),r=rt.link.filter(l=>l.rischio);if(!r.length)return '';
+  return `<div class="event">${IC.frana}<div><b>Frana annunciata.</b> Durante l’invio si interromperà ${r.length>1?'uno dei cavi tratteggiati':'il cavo tratteggiato'}: ${r.map(l=>`<b>${nodo(l.a).nome}–${nodo(l.b).nome}</b>`).join(' oppure ')}. Non si sa quale né a che passo. I pacchetti in coda per quel cavo seguono la seconda strada, se c’è; se no, si perdono.</div></div>`;
+}
+
+/* ---------- programmazione ---------- */
+function renderProg(){
+  const rt=RT(),v=VAR();
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${livelliBar()}
+    <div class="kick">Rete ${S.l+1} di ${RETI.length} · invio ${S.invio} di ${CFG.invii}</div>
+    <h2 style="font-size:30px">${esc(rt.titolo)}</h2>
+    <div>${esc(rt.brief)}</div>
+    ${messaggiHtml(false)}
+    ${franaHtml()}
+    <div class="mappa" id="mappa"></div>
+    <div class="legenda" aria-hidden="true"><span>→ freccia piena: invia verso</span>${sbl('riserva')?'<span>⇢ freccia tratteggiata: seconda strada se guasto (a turno: piena)</span>':''}<span>cavo spesso: fibra, 2 pacchetti per passo</span><span>«2 passi»: cavo lungo</span></div>
+    <div class="row"><button class="b p" id="invia">Invia tutti i pacchetti</button><span class="muted">Scadenza: passo ${rt.scadenza} · tempo da battere: ${v.record} passi</span></div>
+  </div>
+  <div class="side"><div id="hint"></div><div class="panel" id="editor"></div>${regoleHtml()}</div></div>`;
+  disegnaMappa();disegnaEditor();disegnaHint();
+  app.querySelector('#invia').onclick=invia;
+}
+function disegnaMappa(){
+  const box=app.querySelector('#mappa');
+  box.innerHTML=mappaSvg(RT(),{tab:S.tab,sel:S.sel});
+  box.querySelectorAll('.nodo').forEach(g=>{const f=()=>{S.sel=g.dataset.r;disegnaMappa();disegnaEditor();salva();};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();box.querySelector(`.nodo[data-r="${S.sel}"]`).focus();}};});
+}
+function righeComplete(id){const rt=RT(),n=nodo(id);return NET.destinazioni(rt).filter(d=>d!==n.rete).every(d=>S.tab[id]&&S.tab[id][d]&&S.tab[id][d].v);}
+function disegnaEditor(){
+  const rt=RT(),n=nodo(S.sel),vic=NET.vicini(rt,n.id);
+  const el=app.querySelector('#editor');
+  const opt=(val,cur,txt)=>`<option value="${val}" ${val===cur?'selected':''}>${esc(txt)}</option>`;
+  const vn=id=>{const l=NET.linkDi(rt,n.id,id);return `${nodo(id).nome}${l.cap>1?' (fibra)':''}${l.len>1?' (2 passi)':''}${l.rischio?' (a rischio)':''}`;};
+  el.innerHTML=`<div class="kick">Tabelle dei router</div>
+   <div class="rtabs" role="group" aria-label="Scegli il router">${rt.nodi.map(x=>`<button data-r="${x.id}" aria-pressed="${x.id===S.sel}"><i class="${righeComplete(x.id)?'on':''}" aria-hidden="true"></i>${x.nome}</button>`).join('')}</div>
+   <h3 style="font-size:22px">Router ${n.nome} · rete ${n.rete}</h3>
+   <div class="muted">Vicini: ${vic.map(id=>nodo(id).nome).join(', ')}.</div>
+   ${NET.destinazioni(rt).map(d=>{const mi=msgDi(d),row=(S.tab[n.id]||{})[d]||{};
+     if(d===n.rete)return `<div class="trow" style="--c:${MCOL[mi]}"><b>Rete ${d} · ${nomeRete(d)}</b><div class="mia">È la rete di questo router: i pacchetti per ${d}.x si consegnano qui, al computer giusto.</div></div>`;
+     const sec=row.s?row.s+'|'+(row.m||'riserva'):'';
+     return `<div class="trow" style="--c:${MCOL[mi]}"><b>Pacchetti per la rete ${d} · ${nomeRete(d)}</b>
+      <label>Invia verso<select data-d="${d}" data-k="v" aria-label="Router ${n.nome}, pacchetti per la rete ${d}: invia verso">${opt('',row.v||'','— scegli —')}${vic.map(id=>opt(id,row.v||'',vn(id))).join('')}</select></label>
+      ${sbl('riserva')?`<label>Seconda strada<select data-d="${d}" data-k="s" aria-label="Router ${n.nome}, rete ${d}: seconda strada">${opt('',sec,'nessuna')}${vic.filter(id=>id!==row.v).map(id=>opt(id+'|riserva',sec,vn(id)+' · se guasto')+(sbl('turno')?opt(id+'|turno',sec,vn(id)+' · a turno'):'')).join('')}</select></label>`:''}
+     </div>`;}).join('')}`;
+  el.querySelectorAll('.rtabs button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.r;disegnaMappa();disegnaEditor();el.querySelector(`.rtabs button[data-r="${S.sel}"]`).focus();salva();});
+  el.querySelectorAll('select').forEach(s=>s.onchange=()=>{const d=+s.dataset.d;S.tab[n.id]=S.tab[n.id]||{};const row=S.tab[n.id][d]=S.tab[n.id][d]||{};
+    if(s.dataset.k==='v'){row.v=s.value||undefined;if(row.s===row.v){delete row.s;delete row.m;}}
+    else{if(s.value){const [a,m]=s.value.split('|');row.s=a;row.m=m;}else{delete row.s;delete row.m;}}
+    if(!row.v&&!row.s)delete S.tab[n.id][d];
+    const k=s.dataset.d+s.dataset.k;disegnaMappa();disegnaEditor();disegnaHint();salva();const f=el.querySelector(`select[data-d="${d}"][data-k="${s.dataset.k}"]`);if(f)f.focus();});
+}
+/* primo minuto guidato: segue la strada dei pacchetti e indica il prossimo router da programmare */
+function disegnaHint(){
+  const box=app.querySelector('#hint'),rt=RT();let h='';
+  if(S.l===0){const m=rt.msg[0];let x=m.da,g=0;const vis=new Set();
+    while(g++<10){const n=nodo(x);if(n.rete===m.a){h=`<b>La strada è completa.</b> Segui le frecce dal Monte al Lago. Ora premi <b>Invia tutti i pacchetti</b> e guarda i pacchetti partire uno per passo.`;break;}
+      if(vis.has(x)){h=`<b>Attenzione:</b> le frecce tornano al router ${n.nome}. I pacchetti girerebbero in tondo.`;break;}vis.add(x);
+      const row=(S.tab[x]||{})[m.a];
+      if(!row||!row.v){h=x===m.da?`<b>Comincia dal Monte.</b> Il messaggio parte dal computer 1.7, collegato al router Monte. Nella sua tabella scegli a quale vicino passare i pacchetti per la <b>rete 4</b> (il Lago).`
+        :`<b>Ora il router ${n.nome}.</b> I pacchetti arriveranno qui: apri la sua tabella (tocca ${n.nome} sulla mappa) e scegli a chi passarli per arrivare alla rete 4.`;break;}
+      x=row.v;}}
+  else if(S.l===2&&S.invio===1)h='<b>Nuovo: la seconda strada.</b> Nel router che sta prima di un cavo a rischio, scegli una seconda strada «se guasto». Controlla che anche i router di quella strada sappiano dove mandare i pacchetti.';
+  else if(S.l===3&&S.invio===1)h='<b>Nuovo: a turno.</b> Con la seconda strada «a turno» il router alterna: pacchetto 1 di qua, 2 di là, 3 di qua… Le due strade lavorano insieme, ma i pacchetti possono arrivare in disordine.';
+  else if(S.l===1&&S.invio===1)h='<b>Prima di inviare</b> conta: quanti pacchetti dovranno passare sul cavo Ponte–Mulino? Uno per passo…';
+  box.innerHTML=h?`<div class="hint" role="status">${h}</div>`:'';
+}
+function regoleHtml(){
+  return `<details class="regole-g"><summary>Le regole della rete</summary><ul>
+   <li>Un router guarda solo la <b>rete</b> dell’indirizzo: per 6.3 legge 6.</li>
+   <li>A ogni passo un cavo porta <b>1 pacchetto per verso</b>; la fibra 2. Un cavo «2 passi» ne impiega due.</li>
+   <li>I pacchetti che non passano aspettano in <b>coda</b>, nell’ordine di arrivo.</li>
+   <li>Senza riga per quella rete il router <b>scarta</b> il pacchetto.</li>
+   <li>Dopo ${CFG.ttl} salti un pacchetto viene scartato: girava in tondo.</li>
+   ${sbl('riserva')?'<li><b>Se guasto</b>: si usa la seconda strada solo quando la prima è interrotta.</li>':''}
+   ${sbl('turno')?'<li><b>A turno</b>: il router alterna le due strade, un pacchetto per ciascuna.</li>':''}
+   <li>Il destinatario rimette in fila i pacchetti con il loro <b>numero</b>.</li></ul></details>`;
+}
+
+/* ---------- invio e animazione ---------- */
+let anim=null;
+function invia(){
+  const rt=RT(),v=VAR();
+  const res=NET.simula(rt,v,S.tab,S.liv[S.l].parole);
+  S.esito={res,i:0,play:true,chiusa:false};S.fase='run';stats();
+  renderRun();
+}
+function renderRun(){
+  const rt=RT();
+  app.innerHTML=`<div class="play"><div class="panel">
+    ${livelliBar()}
+    <div class="kick">Rete ${S.l+1} · invio ${S.invio} di ${CFG.invii} · i pacchetti viaggiano</div>
+    <h2 style="font-size:30px">${esc(rt.titolo)}</h2>
+    ${messaggiHtml(false)}
+    <div class="mappa" id="mappa">${mappaSvg(rt,{tab:S.tab,statico:true,label:'Mappa della rete con i pacchetti in viaggio'})}</div>
+    <div id="esito"></div>
+  </div>
+  <div class="side"><div class="panel"><div class="kick">Orologio della rete</div>
+    <div class="orologio" id="clock" aria-live="polite">passo 0</div>
+    <div class="ctrl"><button class="b" id="pausa">Pausa</button><button class="b" id="passo">Un passo</button><button class="b" id="tutto">Vai alla fine</button></div>
+    <div class="kick">I destinatari rimettono in fila</div><div id="riass" style="display:grid;gap:10px"></div>
+    <div class="kick">Diario dei router</div><div class="log" id="log"></div></div>${regoleHtml()}</div></div>`;
+  app.querySelector('#pausa').onclick=()=>{S.esito.play=!S.esito.play;app.querySelector('#pausa').textContent=S.esito.play?'Pausa':'Riprendi';if(S.esito.play)tick();};
+  app.querySelector('#passo').onclick=()=>{S.esito.play=false;app.querySelector('#pausa').textContent='Riprendi';avanza(2);};
+  app.querySelector('#tutto').onclick=()=>{S.esito.play=false;S.esito.i=S.esito.res.frames.length-1;frame();};
+  frame();tick();
+}
+function tick(){clearTimeout(anim);if(!S.esito||!S.esito.play||S.fase!=='run')return;anim=setTimeout(()=>{avanza(1);tick();},RIDOTTO?CFG.passoMs:CFG.passoMs/2);}
+function avanza(k){const E=S.esito;if(E.i>=E.res.frames.length-1)return;E.i=Math.min(E.res.frames.length-1,E.i+k);frame();}
+function posPkt(rt,st){
+  if(st.s==='coda'){const g=geo(rt,st.r,st.v);const d=RAD+14+Math.min(st.i,5)*20;return [g.A.x+g.ux*d-g.px*13,g.A.y+g.uy*d-g.py*13];}
+  if(st.s==='via'){const g=geo(rt,st.r,st.v);const d=RAD+(g.L-2*RAD)*st.f;return [g.A.x+g.ux*d-g.px*13,g.A.y+g.uy*d-g.py*13];}
+  return null;
+}
+function frame(){
+  const E=S.esito,rt=RT(),res=E.res,F=res.frames[E.i];
+  const svg=app.querySelector('#mappa svg'),layer=svg.querySelector('.pacchetti');
+  // cavi interrotti
+  const g=res.eventi.find(e=>e.k==='guasto'&&e.t<=F.t);
+  if(g&&!svg.dataset.giu){app.querySelector('#mappa').innerHTML=mappaSvg(rt,{tab:S.tab,statico:true,giu:new Set([g.l]),label:'Mappa della rete con i pacchetti in viaggio: un cavo è interrotto'});app.querySelector('#mappa svg').dataset.giu=1;return frame();}
+  if(!g&&svg.dataset.giu){app.querySelector('#mappa').innerHTML=mappaSvg(rt,{tab:S.tab,statico:true});return frame();}
+  for(const p of res.pacchetti){const st=F.s[p.id];let el=layer.querySelector(`[data-p="${p.id}"]`);
+    if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('data-p',p.id);el.setAttribute('class','pkt');
+      el.innerHTML=`<rect x="-9" y="-9" width="18" height="18" rx="4" fill="${PCOL[p.msg]}" stroke="#fff" stroke-width="1.5"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${p.n}</text>`;
+      el.style.transition=RIDOTTO?'none':`transform ${CFG.passoMs/2-60}ms ease-in-out, opacity .3s`;layer.appendChild(el);}
+    let xy=st?posPkt(rt,st):null;
+    if(st&&st.s==='perso'){const n=nodo(st.r);xy=[n.x+RAD+4,n.y+RAD+4];el.querySelector('rect').setAttribute('fill','var(--bad)');el.style.opacity=st.t===F.t?1:0;}
+    else if(st&&st.s==='ok'){const m=rt.msg[p.msg],n=NET.nodoRete(rt,m.a);xy=[n.x,n.y];el.style.opacity=0;}
+    else el.style.opacity=xy?1:0;
+    if(xy)el.style.transform=`translate(${xy[0].toFixed(1)}px,${xy[1].toFixed(1)}px)`;
+  }
+  // etichetta della coda: quanti pacchetti aspettano su ogni cavo
+  const code={};for(const id in F.s){const st=F.s[id];if(st.s==='coda'){const k=st.r+'>'+st.v;code[k]=(code[k]||0)+1;}}
+  svg.querySelector('.code').innerHTML=Object.entries(code).filter(([k,n])=>n>=3).map(([k,n])=>{const [u,v]=k.split('>');const gg=geo(rt,u,v);const d=RAD+14+Math.min(n-1,5)*20+24;
+    const x=gg.A.x+gg.ux*d-gg.px*13,y=gg.A.y+gg.uy*d-gg.py*13;return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-24" y="-10" width="48" height="20" rx="10" fill="var(--sun)"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#191a3d">coda ${n}</text></g>`;}).join('');
+  app.querySelector('#clock').innerHTML=`passo ${F.t}<div class="muted" style="font-family:inherit;font-size:14px;font-weight:800;${F.t>rt.scadenza?'color:var(--bad)':''}">scadenza: passo ${rt.scadenza}${F.t>rt.scadenza?' · superata':''}</div>`;
+  // riassemblaggio
+  const giunti=res.consegne.filter(c=>c.t<F.t||(c.t===F.t&&F.fase==='arr'));
+  app.querySelector('#riass').innerHTML=rt.msg.map((m,i)=>{const N=VAR().n[i];const arr=giunti.filter(c=>c.msg===i);const persi=res.persi.filter(c=>(c.t<F.t||(c.t===F.t&&F.fase==='arr'))&&c.id.startsWith(i+'.'));
+    const slots=Array.from({length:N},(_,k)=>{const n=k+1,ok=arr.find(c=>c.n===n),ko=persi.find(c=>c.id===i+'.'+n);return `<div class="slot ${ok?'ok':ko?'ko':''}" style="--c:${MCOL[i]}"><b>${n}</b><span>${ok?esc(S.liv[S.l].parole[i][k]):ko?'perso':'…'}</span></div>`}).join('');
+    return `<div><div style="font-weight:800;color:${MCOL[i]}">Al computer ${indir(m.a,m.ah)} (${nomeRete(m.a)})</div><div class="slots" aria-label="Pacchetti arrivati ${arr.length} su ${N}">${slots}</div>${arr.length?`<div class="muted">Ordine di arrivo: ${arr.map(c=>c.n).join(', ')}</div>`:''}</div>`;}).join('');
+  // diario
+  const righe=[];res.eventi.filter(e=>e.t<=F.t&&!(e.t===F.t&&F.fase==='via'&&e.k==='perso')).forEach(e=>{
+    if(e.k==='guasto')righe.push(`<div class="rosso"><b>Passo ${e.t}:</b> la frana interrompe il cavo ${linkNome(e.l)}.</div>`);
+    else{const p=res.pacchetti.find(x=>x.id===e.p),n=nodo(e.r);righe.push(`<div class="rosso"><b>Passo ${e.t}:</b> ${n.nome} scarta il pacchetto ${p.n} per la rete ${p.dest}: ${e.c==='riga'?'nessuna riga in tabella':e.c==='giro'?'troppi salti, girava in tondo':'cavo interrotto e nessuna seconda strada'}.</div>`);}});
+  rt.msg.forEach((m,i)=>{const c=giunti.filter(x=>x.msg===i);if(c.length===VAR().n[i]){const t=Math.max(...c.map(x=>x.t));righe.push(`<div><b>Passo ${t}:</b> ${nomeRete(m.a)} ha tutti i pacchetti e ricompone la frase.</div>`);}});
+  app.querySelector('#log').innerHTML=righe.join('')||'<div class="muted">Nessun problema, per ora.</div>';
+  if(E.i>=res.frames.length-1&&!E.mostrato){E.mostrato=true;mostraEsito();}
+}
+
+/* ---------- esito: sconfitta che spiega ---------- */
+function analizza(res){
+  const rt=RT(),cause=[];
+  const per=(c)=>res.persi.filter(x=>x.c===c);
+  const grp=(arr)=>{const m={};arr.forEach(x=>{const p=res.pacchetti.find(q=>q.id===x.id);const k=x.r+'|'+p.dest;(m[k]=m[k]||{r:x.r,d:p.dest,n:[],t:x.t}).n.push(p.n);});return Object.values(m);};
+  grp(per('riga')).forEach(x=>cause.push({k:'riga',r:x.r,d:x.d,txt:`Il router <b>${nodo(x.r).nome}</b> ha ricevuto pacchetti per la rete ${x.d} (${x.n.join(', ')}) ma nella sua tabella non c’è la riga per la rete ${x.d}: non sapeva dove mandarli e li ha scartati.`}));
+  grp(per('guasto')).forEach(x=>{const g=res.eventi.find(e=>e.k==='guasto');cause.push({k:'guasto',r:x.r,d:x.d,txt:`Al passo ${g.t} la frana ha interrotto il cavo <b>${linkNome(g.l)}</b>. Il router <b>${nodo(x.r).nome}</b> aveva in coda i pacchetti ${x.n.join(', ')} per la rete ${x.d}, senza una seconda strada: persi. Un percorso alternativo, scritto prima, li avrebbe salvati.`});});
+  grp(per('giro')).forEach(x=>cause.push({k:'giro',r:x.r,d:x.d,txt:`I pacchetti ${x.n.join(', ')} per la rete ${x.d} hanno fatto ${CFG.ttl} salti senza arrivare: le tabelle li rimandavano indietro e giravano in tondo. Il router <b>${nodo(x.r).nome}</b> li ha scartati. Segui le frecce di quel colore: tornano su sé stesse.`}));
+  const tardi=res.tardi.length||res.inGiro.length;
+  if(tardi){let peg=null,mx=0;for(const k in res.codaMax)if(res.codaMax[k]>mx){mx=res.codaMax[k];peg=k;}
+    const late=rt.msg.map((m,i)=>i).filter(i=>res.tardi.some(c=>c.msg===i)||res.inGiro.some(id=>id.startsWith(i+'.')));
+    cause.push({k:'tardi',l:peg,txt:`${late.map(i=>`Il messaggio per la rete ${rt.msg[i].a} (${nomeRete(rt.msg[i].a)})`).join(' e ')} ${late.length>1?'sono arrivati':'è arrivato'} completo solo al passo ${res.tempo}, ma la scadenza era il passo ${rt.scadenza}. ${peg&&mx>1?`La coda più lunga era sul cavo <b>${linkNome(peg)}</b>: ${mx} pacchetti in attesa. È una congestione: troppi pacchetti sullo stesso cavo. Fai passare una parte del traffico da un’altra strada.`:'La strada scelta è troppo lunga.'}`});}
+  return cause;
+}
+function mostraEsito(){
+  const E=S.esito,res=E.res,rt=RT(),v=VAR(),box=app.querySelector('#esito');
+  const cause=analizza(res);
+  const prec=S.ris[S.l];
+  const tent={ok:res.ok,invio:S.invio,tempo:res.tempo,record:v.record,cause:cause.map(c=>c.k),tab:JSON.parse(JSON.stringify(S.tab))};
+  if(!E.registrato){E.registrato=true;S.storico=S.storico||{};(S.storico[S.l]=S.storico[S.l]||[]).push(tent);}
+  const veloce=res.ok&&res.tempo<=v.record+CFG.margine;
+  // segni sulla mappa: coda più lunga e router che hanno scartato
+  const c0=cause.find(c=>c.k==='tardi');
+  const segni=cause.filter(c=>c.r).map(c=>{const n=nodo(c.r);return `<circle cx="${n.x}" cy="${n.y}" r="${RAD+9}" fill="none" stroke="var(--bad)" stroke-width="4" stroke-dasharray="6 4"/>`}).join('');
+  const m=app.querySelector('#mappa');m.innerHTML=mappaSvg(rt,{tab:S.tab,statico:true,coda:c0&&c0.l,segni,giu:new Set(res.eventi.filter(e=>e.k==='guasto').map(e=>e.l))});
+  // la mappa ridisegnata perde i pacchetti: mostra lo stato finale
+  E.i=res.frames.length-1;
+  let html;
+  if(res.ok){
+    const ordine=res.consegne;const fuori=rt.msg.some((mm,i)=>{const a=ordine.filter(c=>c.msg===i).map(c=>c.n);return a.some((n,k)=>k&&n<a[k-1]);});
+    html=`<div class="fb" style="--c:var(--ok)" role="status"><b style="font-size:20px">Consegnato al passo ${res.tempo}.</b>
+     <div>Scadenza ${rt.scadenza}, tempo da battere ${v.record}. ${veloce?'Hai battuto il tempo: la rete era ben organizzata.':`Ci sei arrivato, ma si poteva fare in ${v.record} passi.${(()=>{let mx=0,k=null;for(const x in res.codaMax)if(res.codaMax[x]>mx){mx=res.codaMax[x];k=x;}return k&&mx>2?` La coda più lunga: ${mx} pacchetti sul cavo ${linkNome(k)}.`:'';})()}`}</div>
+     ${rt.msg.map((mm,i)=>`<div><span style="color:${MCOL[i]};font-weight:800">${nomeRete(mm.a)}</span> ha ricevuto i pacchetti in quest’ordine: ${ordine.filter(c=>c.msg===i).map(c=>c.n).join(', ')}. Con i numeri li rimette in fila: «${esc(S.liv[S.l].parole[i].join(' '))}».</div>`).join('')}
+     ${fuori?'<div class="muted">Alcuni pacchetti sono arrivati in disordine perché hanno fatto strade diverse: senza il numero d’ordine la frase sarebbe sbagliata.</div>':''}
+     <div class="row">${S.invio<CFG.invii&&!veloce?`<button class="b" id="ancora">Prova a battere il tempo (invio ${S.invio+1})</button>`:''}<button class="b p" id="next">${S.l+1<RETI.length?'Passa alla rete '+(S.l+2):'Vedi com’è andata'}</button></div></div>`;
+    if(!prec||!prec.ok||res.tempo<prec.tempo)S.ris[S.l]={ok:true,invio:prec&&prec.ok?prec.invio:S.invio,tempo:res.tempo,record:v.record};
+  } else {
+    const ultimo=S.invio>=CFG.invii;
+    html=`<div class="fb" style="--c:var(--bad)" role="status"><b style="font-size:20px">${res.persi.length?`${res.persi.length} ${res.persi.length===1?'pacchetto perso':'pacchetti persi'}: il messaggio non si ricompone.`:'Il messaggio è arrivato tardi.'}</b>
+     <ul>${cause.map(c=>`<li>${c.txt}</li>`).join('')}</ul>
+     ${res.persi.length?'<div class="muted">Nella rete vera il destinatario si accorge del numero mancante e chiede di rispedire il pacchetto: si salva il messaggio, ma si perde tempo.</div>':''}
+     <div class="row">${ultimo?(prec&&prec.ok?`<button class="b p" id="next">${S.l+1<RETI.length?'Passa alla rete '+(S.l+2):'Vedi com’è andata'}</button>`:`<button class="b" id="sol">Mostra una soluzione</button><button class="b p" id="next">${S.l+1<RETI.length?'Passa alla rete '+(S.l+2):'Vedi com’è andata'}</button>`):`<button class="b p" id="fix">Correggi le tabelle (invio ${S.invio+1} di ${CFG.invii})</button>`}</div></div>`;
+    if(ultimo&&!(prec&&prec.ok))S.ris[S.l]={ok:false,invio:S.invio,tempo:res.tempo,record:v.record};
+  }
+  box.innerHTML=html;
+  const q=s=>box.querySelector(s);
+  if(q('#fix'))q('#fix').onclick=()=>{S.invio++;S.esito=null;S.fase='prog';render();window.scrollTo(0,0);};
+  if(q('#ancora'))q('#ancora').onclick=()=>{S.invio++;S.esito=null;S.fase='prog';render();window.scrollTo(0,0);};
+  if(q('#sol'))q('#sol').onclick=()=>{m.innerHTML=mappaSvg(rt,{tab:rt.soluzione,statico:true,label:'Una soluzione possibile'});q('#sol').outerHTML='<span class="muted">Sulla mappa: le frecce di una soluzione possibile. Seguile partendo da ogni mittente.</span>';};
+  if(q('#next'))q('#next').onclick=prossima;
+  const f=q('#fix')||q('#next');if(f)f.focus({preventScroll:true});
+  box.scrollIntoView({block:'nearest',behavior:RIDOTTO?'auto':'smooth'});
+  salva();
+}
+function prossima(){
+  clearTimeout(anim);
+  if(S.l+1<RETI.length){S.l++;entraRete();}
+  else{S.fase='fine';S.esito=null;render();window.scrollTo(0,0);}
+}
+
+/* ---------- fine ---------- */
+function grafico(){
+  const W=520,H=230,l=34,r=14,t=16,b=44,max=14;
+  const X=i=>l+(i+.5)*(W-l-r)/RETI.length,Y=v=>t+(max-v)*(H-t-b)/max,bw=(W-l-r)/RETI.length*.42;
+  let g='';
+  [0,5,10].forEach(v=>g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--soft)">${v}</text>`);
+  RETI.forEach((rt,i)=>{const x=S.ris[i]||{ok:false,tempo:0,invio:3,record:rt.varianti[0].record};const tv=Math.min(max,x.tempo||0);
+    g+=`<rect x="${X(i)-bw/2}" y="${Y(tv)}" width="${bw}" height="${Y(0)-Y(tv)}" rx="4" fill="${x.ok?(x.tempo<=x.record+CFG.margine?'var(--ok)':'var(--acc)'):'var(--bad)'}" opacity=".85"/>`;
+    g+=`<line x1="${X(i)-bw/2-6}" x2="${X(i)+bw/2+6}" y1="${Y(rt.scadenza)}" y2="${Y(rt.scadenza)}" stroke="var(--bad)" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+    g+=`<line x1="${X(i)-bw/2-6}" x2="${X(i)+bw/2+6}" y1="${Y(x.record)}" y2="${Y(x.record)}" stroke="var(--sun)" stroke-width="3"/>`;
+    g+=`<text x="${X(i)}" y="${H-26}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">Rete ${i+1}</text><text x="${X(i)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--soft)">${x.ok?x.invio+(x.invio===1?' invio':' invii'):'non riuscita'}</text>`;});
+  const desc=RETI.map((rt,i)=>{const x=S.ris[i];return `rete ${i+1}: ${x&&x.ok?'consegnata al passo '+x.tempo+', tempo da battere '+x.record+', '+x.invio+' invii':'non riuscita'}`}).join('; ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Passo di consegna per ogni rete: ${desc}" style="width:100%;height:auto;background:var(--card);border-radius:12px">${g}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">■ nel tempo da battere</span><span style="color:var(--acc)">■ consegnata</span><span style="color:var(--bad)">■ non riuscita · - - scadenza</span><span style="color:light-dark(#a86400,var(--sun))">— tempo da battere</span></div>`;
+}
+/* le due scelte decisive: le reti in cui il primo invio è fallito (o riuscito) per il concetto chiave */
+const LEZ={
+ riga:['una riga mancante','Ogni router lungo la strada deve sapere dove mandare i pacchetti per quella rete: basta una riga mancante e il pacchetto si perde.'],
+ giro:['le frecce in tondo','Due tabelle che si rimandano i pacchetti creano un anello: il limite di salti li fa scartare.'],
+ guasto:['la seconda strada','Un percorso alternativo scritto prima (ridondanza) salva i pacchetti quando un cavo si interrompe.'],
+ tardi:['la coda','Un cavo porta pochi pacchetti per passo: se tutti i messaggi lo usano si forma la coda (congestione). Dividere il traffico su strade diverse accorcia i tempi.']
+};
+function decisive(){
+  const out=[];
+  for(let i=0;i<RETI.length;i++){const h=(S.storico||{})[i]||[];if(!h.length)continue;const p=h[0],x=S.ris[i];
+    if(!p.ok){const k=p.cause[0];out.push({i,peso:3,ok:x&&x.ok,k,txt:`Rete ${i+1}, «${RETI[i].titolo}»: al primo invio ${k==='tardi'?'il messaggio è arrivato oltre la scadenza':'si sono persi pacchetti'} per ${LEZ[k][0]}. ${x&&x.ok?`Poi l’hai corretto all’invio ${x.invio}.`:'Non sei riuscito a correggerlo in tre invii.'}`,lez:LEZ[k][1]});}
+    else if(i>=1){const t=p.tab,rt=RETI[i];const usaRis=Object.values(t).some(r=>Object.values(r).some(w=>w.s&&w.m==='riserva')),usaTurno=Object.values(t).some(r=>Object.values(r).some(w=>w.s&&w.m==='turno'));
+      out.push({i,peso:1,ok:true,k:'ok',txt:`Rete ${i+1}, «${rt.titolo}»: consegnata al primo invio, al passo ${p.tempo}${usaRis?', con le seconde strade pronte':''}${usaTurno?', con due strade a turno':''}.`,lez:i===1?'Hai diviso il traffico prima che si formasse la coda.':usaRis?'Le seconde strade sono la ridondanza della rete: si scrivono prima del guasto.':'Le tabelle erano coerenti dal mittente al destinatario.'});}}
+  return out.sort((a,b)=>b.peso-a.peso||b.i-a.i).slice(0,2);
+}
+function renderFine(){
+  const ris=RETI.map((_,i)=>S.ris[i]||{ok:false});
+  const tutte=ris.every(x=>x.ok),primo=ris.filter(x=>x.ok&&x.invio===1).length,veloci=ris.filter(x=>x.ok&&x.tempo<=x.record+CFG.margine).length,cons=ris.filter(x=>x.ok).length;
+  const ob=[[tutte,`Tutti i messaggi consegnati interi e in tempo: ${cons} reti su ${RETI.length}.`],[primo>=CFG.stellePrimo,`Al primo invio: ${primo} reti su ${RETI.length} (ne servivano ${CFG.stellePrimo}). Vuol dire prevedere la strada dei pacchetti prima di inviarli.`],[veloci>=CFG.stelleVeloci,`Rete veloce: ${veloci} reti nel tempo da battere (ne servivano ${CFG.stelleVeloci}).`]];
+  const st=ob.filter(o=>o[0]).length;const dec=decisive();
+  app.innerHTML=`<div class="panel"><div class="kick">Fine della partita</div><h2 style="font-size:34px">La tua rete della valle</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Rete per rete: il passo di consegna</div>${grafico()}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${dec.map(d=>`<div class="dec" style="--c:${d.ok?'var(--ok)':'var(--bad)'}"><b>${d.txt}</b> <span class="muted">${d.lez}</span></div>`).join('')||'<div class="muted">Nessuna rete giocata fino in fondo.</div>'}
+     <div><b>Per riflettere.</b> Su Internet nessuno scrive a mano le tabelle di milioni di router. Come potrebbero i router accorgersi da soli che un cavo si è rotto e cambiare strada?</div>
+     <div class="muted">Il modello è semplificato: i passi non sono tempi reali e le reti vere aggiornano le tabelle da sole.</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra partita</button><a class="b" href="#parole">Le parole delle reti</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();started=true;entraRete();};
+}
+
+/* ===================== stampa e glossario ===================== */
+function buildPrint(){
+  const rt=RETI[4],frasi=['La corsa campestre parte dal mulino','La recita inizia alle nove','Il coro prova oggi'];
+  const n=[6,5,4];const parole=frasi.map(f=>f.split(' '));
+  let h=`<h2 class="print-only pbreak">Router umani · la mappa della valle</h2>
+   <p class="muted">Rete per la classe: sette router, tre messaggi. Cavi tratteggiati: a rischio di frana. Cavo spesso: fibra, 2 buste per passo. «2 passi»: la busta resta a metà filo per un passo. Scadenza: passo ${rt.scadenza}.</p>
+   <div class="mappa" style="max-width:760px">${mappaSvg(rt,{statico:true,label:'Mappa della valle per la classe'})}</div>
+   <div class="pcards" style="margin-top:8px">${rt.msg.map((m,i)=>`<div class="pc" style="--c:${PCOL[i]}"><h3 style="color:${PCOL[i]}">Messaggio ${i+1}</h3><div>Da <b>${NET.nodo(rt,m.da).nome}</b> (${indir(NET.nodo(rt,m.da).rete,m.host)}) a <b>${NET.nodoRete(rt,m.a).nome}</b> (${indir(m.a,m.ah)})</div><div>${n[i]} buste</div></div>`).join('')}</div>
+   <h2 class="pbreak" style="margin-top:18px">Schede-tabella dei router</h2><p class="muted">Una per router. Si compila prima dell’invio e poi non si cambia. Ricordate: un pacchetto per filo a ogni passo (due sulla fibra).</p>
+   <div class="schede">${rt.nodi.map(x=>`<div class="scheda"><b style="font-size:18px">Router ${x.nome} · rete ${x.rete}</b><div>Vicini: ${NET.vicini(rt,x.id).map(id=>{const l=NET.linkDi(rt,x.id,id);return NET.nodo(rt,id).nome+(l.cap>1?' (fibra)':'')+(l.len>1?' (2 passi)':'')+(l.rischio?' (a rischio)':'')}).join(', ')}</div>
+     <table><thead><tr><th>Pacchetti per la rete</th><th>Invia verso</th><th>Seconda strada</th><th>se guasto / a turno</th></tr></thead><tbody>${NET.destinazioni(rt).map(d=>d===x.rete?`<tr><td>${d} (la mia rete)</td><td colspan="3">consegno al computer</td></tr>`:`<tr><td>${d} · ${NET.nodoRete(rt,d).nome}</td><td></td><td></td><td>☐ guasto ☐ turno</td></tr>`).join('')}</tbody></table>
+     <div class="muted" style="color:#555880">Buste passate: _____ · scartate: _____</div></div>`).join('')}</div>
+   <h2 class="pbreak" style="margin-top:18px">Buste-pacchetto da ritagliare</h2><p class="muted">Ogni busta: indirizzo del mittente, indirizzo del destinatario, numero d’ordine. Sul retro si segnano i salti (massimo ${CFG.ttl}).</p>
+   <div class="buste">${rt.msg.map((m,i)=>parole[i].map((w,k)=>`<div class="busta" style="--c:${PCOL[i]}"><div class="row" style="justify-content:space-between"><span class="n">${k+1}<small style="font-size:13px">/${parole[i].length}</small></span>${IC.busta.replace('<svg','<svg style="width:28px;height:28px;color:'+PCOL[i]+'"')}</div><div>Da <b>${indir(NET.nodo(rt,m.da).rete,m.host)}</b> a <b>${indir(m.a,m.ah)}</b></div><div class="w">${esc(w)}</div><div style="color:#555880">salti: □□□□□□□□</div></div>`).join('')).join('')}</div>
+   <h2 class="pbreak" style="margin-top:18px">Foglio del destinatario</h2><p class="muted">Metti ogni busta nella casella del suo numero, anche se arriva in disordine. Scrivi anche il passo di arrivo.</p>
+   ${rt.msg.map((m,i)=>`<div class="scheda" style="margin-bottom:10px"><b style="font-size:17px">Computer ${indir(m.a,m.ah)} · ${NET.nodoRete(rt,m.a).nome} · messaggio ${i+1}</b><table><tr>${parole[i].map((_,k)=>`<th style="text-align:center">${k+1}</th>`).join('')}</tr><tr>${parole[i].map(()=>'<td style="height:44px"></td>').join('')}</tr><tr>${parole[i].map(()=>'<td style="font-size:11px">passo:</td>').join('')}</tr></table><div>Ordine di arrivo: _________________ · frase completa al passo ____ (scadenza ${rt.scadenza})</div></div>`).join('')}
+   <h2 style="margin-top:18px">Carte frana (il docente ne pesca una di nascosto)</h2>
+   <div class="pcards">${rt.varianti.map(v=>`<div class="pc" style="--c:#c0262d"><h3>${IC.frana.replace('<svg','<svg style="width:30px;height:30px;color:#c0262d;vertical-align:middle"')} Frana!</h3><div>Al <b>passo ${v.guasto.passo}</b> si interrompe il cavo <b>${v.guasto.l.split('-').map(id=>NET.nodo(rt,id).nome).join('–')}</b>.</div></div>`).join('')}<div class="pc" style="--c:#c0262d"><h3>Nessuna frana</h3><div>Oggi il cavo regge. Chi aveva scritto le seconde strade le aveva pronte comunque.</div></div></div>`;
+  document.getElementById('printcards').innerHTML=h;
+}
+const GLOSS=[
+ ['Pacchetto','Un pezzo piccolo di un messaggio. Su Internet un messaggio non viaggia intero: viene diviso in tanti pacchetti, che viaggiano ognuno per conto suo.'],
+ ['Indirizzo IP','Il numero che identifica un dispositivo in rete. Ogni pacchetto porta l’indirizzo di chi spedisce e di chi riceve. Nel gioco è semplificato in due numeri, rete e computer (6.3); un indirizzo IPv4 vero ne ha quattro, come 192.168.1.1.'],
+ ['Numero d’ordine','Il numero che ogni pacchetto porta con sé. Serve al destinatario per rimettere in fila i pacchetti, anche se arrivano in disordine.'],
+ ['Router','L’apparecchio che collega reti diverse e decide da che parte mandare ogni pacchetto, guardando l’indirizzo di destinazione.'],
+ ['Tabella di instradamento','L’elenco che il router consulta: per ogni rete di destinazione, il vicino a cui passare il pacchetto. Nelle reti vere i router la aggiornano da soli, scambiandosi informazioni.'],
+ ['Instradamento','La scelta, router dopo router, della strada che il pacchetto percorre. Nessun router conosce tutta la strada: ognuno decide solo il passo successivo.'],
+ ['Collegamento e capacità','Il cavo (o il ponte radio) tra due router. Può portare solo un certo numero di dati al secondo: la fibra ottica ne porta molti di più del rame.'],
+ ['Coda e congestione','Quando arrivano più pacchetti di quanti un collegamento ne possa portare, gli altri aspettano in coda. Se le code crescono, la rete è congestionata e tutto rallenta.'],
+ ['Ritardo','Il tempo che un pacchetto impiega ad arrivare: dipende dalla lunghezza della strada, dal numero di router attraversati e dal tempo passato in coda.'],
+ ['Percorso alternativo e ridondanza','Avere più strade possibili verso la stessa destinazione. Se un collegamento si guasta, i pacchetti passano da un’altra parte: la rete regge anche se un pezzo si rompe.'],
+ ['Dividere il carico','Mandare i pacchetti a turno su due strade, perché lavorino insieme. Il messaggio arriva prima, ma i pacchetti possono arrivare in disordine.'],
+ ['Limite di salti (TTL)','Ogni pacchetto porta un contatore dei router che può attraversare; quando si esaurisce, il pacchetto viene scartato. Così un errore nelle tabelle non lo fa girare in tondo per sempre. Nel gioco il limite è 8; nelle reti vere il valore di partenza è spesso 64.'],
+ ['Riassemblaggio','Rimettere insieme i pacchetti nell’ordine giusto, con i numeri d’ordine. Su Internet lo fa il protocollo TCP, che chiede anche di rispedire i pacchetti mancanti.'],
+ ['TCP/IP','Le regole comuni (protocolli) con cui le reti di Internet si capiscono. IP si occupa degli indirizzi e della strada dei pacchetti; TCP controlla che arrivino tutti e in ordine.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+document.getElementById('tema').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('router-umani-tema',r.dataset.theme)}catch(e){}};
+try{const t=localStorage.getItem('router-umani-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__RU={S:()=>S,setS:x=>{S=x},CFG,RETI,start:(seed)=>{S=nuovo(seed);started=true;entraRete();},
+  setTab:t=>{S.tab=JSON.parse(JSON.stringify(t));render();},invia,fine:()=>{S.esito.play=false;S.esito.i=S.esito.res.frames.length-1;frame();},prossima,render};
+}
+</script>
+</body>
+</html>

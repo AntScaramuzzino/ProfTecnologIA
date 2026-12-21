@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · La gru (MC-ENE-3-01) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La gru</title>
+<meta name="claude:search" content="Gioco didattico sulle macchine semplici per la classe terza della scuola media (MC-ENE-3-01). In un cantiere accetti commesse di carichi sempre più pesanti e li sollevi combinando leve, carrucole, paranchi, piani inclinati e verricelli: il vantaggio meccanico riduce la forza ma allunga la corda da tirare. Versione da soli e carte da stampare per la classe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3efe6,#11171b);--ink:light-dark(#1d262b,#eef0ec);--soft:light-dark(#5b6266,#a9b3b7);
+--band:light-dark(#22343f,#0b1418);--bandink:#fff;--card:light-dark(#fff,#1a2429);--line:light-dark(#ddd5c4,#33424a);
+--acc:light-dark(#b85407,#ffa65a);--accink:light-dark(#fff,#2a1500);--sun:#ffc21a;--steel:light-dark(#5d7480,#8fa7b3);
+--ok:light-dark(#1c7d4c,#62d39a);--bad:light-dark(#b8322a,#ff8378);--late:light-dark(#9a6a00,#ffcf5c);--sky:light-dark(#dfeaf0,#17262e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:repeating-linear-gradient(-45deg,transparent 0 22px,rgba(255,194,26,.07) 22px 44px)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,input:focus-visible+span,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b,a.b{font:inherit;font-weight:800;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b:disabled{opacity:.45;cursor:default}
+button.s{min-height:36px;padding:4px 12px;font-size:14px}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+/* partita */
+.play{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:920px){.play{grid-template-columns:minmax(0,1fr)}}
+.side{display:grid;gap:14px}
+.turni{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.turni div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft)}
+.turni div.ok{background:color-mix(in srgb,var(--ok) 30%,var(--card));color:var(--ink)}
+.turni div.tardi{background:color-mix(in srgb,var(--late) 35%,var(--card));color:var(--ink)}
+.turni div.fallita{background:color-mix(in srgb,var(--bad) 30%,var(--card));color:var(--ink)}
+.turni div.cur{background:var(--acc);color:var(--accink)}
+.offerte{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:640px){.offerte{grid-template-columns:minmax(0,1fr)}}
+.off{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:8px;align-content:start;padding:14px;border-radius:18px;border:2px solid var(--line);background:var(--card)}
+.off:hover,.off:focus-visible{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.off h3{font-size:21px;display:flex;gap:10px;align-items:center}
+.off h3 svg,.cm h3 svg{width:44px;height:44px;flex:none;color:var(--steel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:4px;align-items:center;font-weight:800;font-size:13px;border-radius:999px;padding:3px 10px;background:color-mix(in srgb,var(--steel) 16%,var(--card));white-space:nowrap}
+.chip.pay{background:color-mix(in srgb,var(--sun) 40%,var(--card))}
+.chip.tipo{background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+.off .go{justify-self:start;font-weight:800;color:var(--acc)}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:8px 12px 12px;margin:0;display:grid;gap:8px}
+legend{font-weight:800;padding:0 6px}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{position:relative;cursor:pointer}
+.radios input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.radios span{display:grid;gap:0;min-height:44px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.25}
+.radios span small{font-weight:700;color:var(--soft);font-size:12.5px}
+.radios input:checked+span{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.radios input:disabled+span{opacity:.5;cursor:default}
+.radios .buy{display:grid;gap:2px;min-height:44px;padding:6px 12px;border-radius:12px;border:2px dashed var(--steel);font:inherit;font-weight:800;font-size:14px;line-height:1.25;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.radios .buy small{font-weight:700;color:var(--soft);font-size:12.5px}
+.radios .buy:disabled{opacity:.5;cursor:default}
+.stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stepper b{font-family:"Baloo 2";font-size:24px;min-width:70px;text-align:center}
+.scene svg{width:100%;max-width:560px;margin:auto;height:auto;display:block;border-radius:16px;background:var(--sky)}
+table.calc{width:100%;border-collapse:collapse;font-size:15px}
+table.calc th,table.calc td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.calc th{font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.03em}
+table.calc td.v{font-weight:800;white-space:nowrap;text-align:right}
+table.calc tr.si td.v{color:var(--ok)}table.calc tr.no td.v{color:var(--bad)}table.calc tr.lt td.v{color:var(--late)}
+.form{font-family:ui-monospace,Consolas,monospace;font-size:13.5px}
+.f2{display:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:520px){table.calc{font-size:14px}table.calc th:nth-child(2),table.calc td:nth-child(2){display:none}table.calc .f2{display:block;font-size:12.5px}}
+.verdict{border-radius:14px;padding:12px 14px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;gap:6px}
+.mag{display:grid;gap:6px}
+.mag div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.mag svg{width:34px;height:34px;color:var(--steel)}
+.mag .no{opacity:.72}
+details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c);padding:8px 12px;background:color-mix(in srgb,var(--c) 8%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.prose{max-width:840px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.gloss svg{width:100%;max-width:220px;height:auto;color:var(--steel)}
+/* stampa */
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cm{border:2px solid var(--c,#b85407);border-radius:14px;padding:10px;display:grid;gap:5px;align-content:start;break-inside:avoid;background:#fff;color:#1d262b;font-size:12.5px;line-height:1.35}
+.cm h3{font-size:17px;display:flex;gap:8px;align-items:center}.cm h3 svg{width:36px;height:36px;color:#5d7480}
+.cm .big{font-family:"Baloo 2";font-size:20px;font-weight:800}
+.cm .chip{background:#eef2f4;font-size:11.5px}.cm .chip.pay{background:#ffe9a8}.cm .chip.tipo{background:#fbe3cf}
+table.pt{width:100%;border-collapse:collapse;font-size:12px;background:#fff;color:#1d262b}
+table.pt th,table.pt td{border:1px solid #9aa6ab;padding:4px 5px;text-align:left;vertical-align:top}
+table.pt th{background:#eef2f4}
+table.pt.vuota{table-layout:fixed;font-size:10.5px}table.pt.vuota td{height:52px}table.pt.vuota th:first-child{width:24px}
+@media print{.gloss svg{max-width:60px}.gloss .panel{break-inside:avoid}}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@page{size:A4;margin:12mm}
+@media print{
+ body{background:#fff;color:#1d262b;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#ddd5c4;background:#fff;color:#1d262b}
+ .prose{max-width:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>La <span>gru</span></h1>
+    <div class="sub">MC-ENE-3-01 · Macchine semplici e principi di meccanica · guadagni in forza, paghi in corda</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#parole" id="t-parole">Le macchine semplici</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose" id="regoleclasse"></div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Carte da stampare</h2><p>Carte macchina, carte commessa, la plancia del cantiere con la tabella dei calcoli e, per il docente, la tabella di arbitraggio. Si stampano in A4 da questa pagina o dal PDF.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le macchine semplici</h2><p>Le sei macchine semplici, le formule del vantaggio meccanico e le parole del cantiere.</p></div>
+  <h2 class="print-only pbreak">Le macchine semplici</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   La gru · dati e regole del gioco (MC-ENE-3-01 Macchine semplici e principi di meccanica).
+   Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
+   Le stesse funzioni (nuovaPartita, offerte, calcola, opzioni, esegui, stelle) le usa bilanciamento.js.
+   Modello SENZA ATTRITO, dichiarato nel gioco: nella realtà serve sempre un po' più di forza.
+   Fisica: P = m · g con g = 10 N/kg (in realtà 9,8). Vantaggio meccanico VM = P / F.
+   Leva: F · bF = P · bR, quindi VM = bF / bR. Piano inclinato: F = P · h / l, quindi VM = l / h.
+   Carrucola fissa VM 1, carrucola mobile VM 2, paranco VM = numero dei tratti di corda che reggono il carico.
+   Verricello (ruota e asse): VM = raggio della manovella / raggio del tamburo.
+   Macchina composta: i VM si moltiplicano. Nessun guadagno di lavoro: la forza si sposta di h · VM. */
+const CFG = {
+  g: 10,                     // N per kg
+  turni: 8,                  // commesse da portare a termine
+  cassaIniziale: 100,         // monete
+  operaiIniziali: 2, operaiMin: 1, operaiMax: 4,
+  forzaOperaio: 250,         // N che un operaio tira senza fatica per tutto il lavoro
+  paga: 10,                  // monete per operaio per ogni commessa
+  velocita: 6,               // metri al minuto: quanta strada fa la forza (corda tirata o mano sulla manovella)
+  tempoLeva: 2,              // minuti per un lavoro con la leva
+  ritardo: 0.5,              // in ritardo: si incassa la metà
+  leva: {lunghezza: 2, passo: 0.25},
+  livelliTurno: [[1, 1], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [4, 5]],
+  primoTurno: ['malta', 'cemento'],
+  stelle: {sollevati: 8, inTempo: 7, cassa: 1100}
+};
+/* macchine: vm = vantaggio meccanico, prezzo in monete (0 = già in cantiere) */
+const MACCHINE = {
+  fissa:  {n: 'Carrucola fissa', tipo: 'corda', vm: 1, prezzo: 0, formula: 'VM = 1',
+           d: 'Una ruota appesa in cima alla gru. Cambia la direzione della forza (tiri in giù, il carico sale) ma non la riduce.'},
+  mobile: {n: 'Carrucola mobile', tipo: 'corda', vm: 2, prezzo: 40, formula: 'VM = 2',
+           d: 'La ruota sale con il carico: due tratti di corda lo reggono. Metà forza, ma il doppio di corda da tirare.'},
+  p4:     {n: 'Paranco a 4 tratti', tipo: 'corda', vm: 4, prezzo: 110, formula: 'VM = 4 tratti',
+           d: 'Due carrucole fisse e due mobili: quattro tratti di corda reggono il carico. Un quarto della forza, quattro volte la corda.'},
+  p6:     {n: 'Paranco a 6 tratti', tipo: 'corda', vm: 6, prezzo: 180, formula: 'VM = 6 tratti',
+           d: 'Tre carrucole fisse e tre mobili: sei tratti di corda. Un sesto della forza, sei volte la corda.'},
+  v4:     {n: 'Verricello piccolo', tipo: 'verr', R: 40, r: 10, vm: 4, prezzo: 90, formula: 'VM = 40 cm : 10 cm = 4',
+           d: 'Ruota e asse: la manovella (raggio 40 cm) fa girare il tamburo (raggio 10 cm) che avvolge la corda.'},
+  v10:    {n: 'Verricello grande', tipo: 'verr', R: 50, r: 5, vm: 10, prezzo: 220, formula: 'VM = 50 cm : 5 cm = 10',
+           d: 'Manovella da 50 cm, tamburo da 5 cm. Moltiplica per 10 la forza, ma la mano gira tanto.'},
+  r3:     {n: 'Rampa da 3 m', tipo: 'rampa', l: 3, prezzo: 30, formula: 'VM = l : h = 3 m : h',
+           d: 'Un piano inclinato di tavole robuste. Più è lunga rispetto all\'altezza, meno forza serve.'},
+  r6:     {n: 'Rampa da 6 m', tipo: 'rampa', l: 6, prezzo: 70, formula: 'VM = l : h = 6 m : h',
+           d: 'Piano inclinato lungo: pendenza dolce, poca forza, tanta strada da spingere.'},
+  stanga: {n: 'Stanga da 2 m', tipo: 'leva', prezzo: 0, formula: 'VM = bF : bR',
+           d: 'Una barra d\'acciaio e un fulcro da spostare. Diventa leva di 1°, 2° o 3° genere a seconda di dove metti fulcro, carico e forza.'}
+};
+const INIZIALI = ['fissa', 'stanga'];
+const NEGOZIO = ['mobile', 'p4', 'p6', 'v4', 'v10', 'r3', 'r6'];
+/* commesse: tipo solleva (con la gru), carica (sul camion: rampa o gru), leva (pochi centimetri, solo leva).
+   kg = massa, h = altezza in metri, scad = minuti a disposizione, corsa = quanto può spostarsi la mano sulla leva (m) */
+const COMMESSE = [
+  {id: 'malta',     liv: 1, tipo: 'solleva', ic: 'secchio', kg: 50,   h: 4,    scad: 10, paga: 45,  t: 'Secchi di malta al primo piano', d: 'I muratori del primo piano aspettano la malta.'},
+  {id: 'cemento',   liv: 1, tipo: 'carica',  ic: 'sacchi',  kg: 100,  h: 1.2,  scad: 10, paga: 50,  t: 'Sacchi di cemento sul camion', d: 'Quattro sacchi da 25 kg sul pianale del camion.'},
+  {id: 'tombino',   liv: 1, tipo: 'leva',    ic: 'tombino', kg: 120,  h: 0.1,  corsa: 0.8, paga: 45, t: 'Il tombino di ghisa', d: 'Va alzato di 10 cm per controllare il tubo sotto.'},
+  {id: 'sbarra',    liv: 1, tipo: 'leva',    ic: 'sbarra',  kg: 10,   h: 1.5,  corsa: 0.5, paga: 50, t: 'La sbarra del cancello', d: 'Leggera, ma la punta deve salire di 1,5 m mentre la mano si sposta al massimo di 50 cm.'},
+  {id: 'tegole',    liv: 1, tipo: 'solleva', ic: 'tegole',  kg: 80,   h: 8,    scad: 12, paga: 55,  t: 'Tegole sul tetto', d: 'Un pacco di tegole fino al tetto della casetta.'},
+  {id: 'betoniera', liv: 2, tipo: 'carica',  ic: 'betoniera', kg: 150, h: 1.2, scad: 12, paga: 90,  t: 'Betoniera sul camion', d: 'La betoniera piccola va caricata per il cantiere vicino.'},
+  {id: 'granito',   liv: 2, tipo: 'leva',    ic: 'masso',   kg: 400,  h: 0.1,  corsa: 0.8, paga: 90, t: 'Il blocco di granito', d: 'Va alzato di 10 cm per infilarci sotto i rulli.'},
+  {id: 'mattoni',   liv: 2, tipo: 'solleva', ic: 'pallet',  kg: 300,  h: 7,    scad: 15, paga: 110,  t: 'Pallet di mattoni al secondo piano', d: 'Trecento chili di mattoni, e il muro non aspetta.'},
+  {id: 'finestre',  liv: 2, tipo: 'solleva', ic: 'finestra', kg: 200, h: 4,    scad: 10, paga: 100,  t: 'Finestre al primo piano', d: 'Una cassa di finestre con i vetri già montati.'},
+  {id: 'ponteggio', liv: 2, tipo: 'solleva', ic: 'tubi',    kg: 250,  h: 10,   scad: 20, paga: 110,  t: 'Tubi del ponteggio', d: 'Un fascio di tubi d\'acciaio fino all\'ultimo piano del ponteggio.'},
+  {id: 'travi',     liv: 3, tipo: 'solleva', ic: 'trave',   kg: 600,  h: 10,   scad: 30, paga: 200, t: 'Travi d\'acciaio al terzo piano', d: 'Due travi per il solaio nuovo.'},
+  {id: 'generatore',liv: 3, tipo: 'carica',  ic: 'generatore', kg: 400, h: 1.5, scad: 10, paga: 180, t: 'Generatore sul piano di carico', d: 'Il generatore della festa del paese va caricato sul rimorchio alto.'},
+  {id: 'caldaia',   liv: 3, tipo: 'solleva', ic: 'caldaia', kg: 450,  h: 12,   scad: 25, paga: 190, t: 'La caldaia sul tetto', d: 'Il tecnico la aspetta sul tetto della scuola.'},
+  {id: 'masso',     liv: 3, tipo: 'leva',    ic: 'masso',   kg: 600,  h: 0.05, corsa: 0.8, paga: 170, t: 'Il masso nel giardino', d: 'Va staccato da terra di 5 cm per farci passare le cinghie.'},
+  {id: 'cassone',   liv: 3, tipo: 'carica',  ic: 'cassone', kg: 600,  h: 1,    scad: 10, paga: 190, t: 'Il cassone degli attrezzi', d: 'Sul rimorchio, alto un metro. Il camion parte tra dieci minuti.'},
+  {id: 'vasca',     liv: 4, tipo: 'solleva', ic: 'vasca',   kg: 1500, h: 12,   scad: 60, paga: 340, t: 'La vasca dell\'acqua sul tetto', d: 'Una vasca d\'acciaio vuota da una tonnellata e mezza.'},
+  {id: 'escavatore',liv: 4, tipo: 'carica',  ic: 'escavatore', kg: 1200, h: 1.5, scad: 20, paga: 300, t: 'Il miniescavatore sul camion', d: 'Il motore è rotto: va caricato a mano sul pianale.'},
+  {id: 'campana',   liv: 4, tipo: 'solleva', ic: 'campana', kg: 1000, h: 20,   scad: 60, paga: 360, t: 'La campana sul campanile', d: 'Restaurata, torna su a venti metri.'},
+  {id: 'muro',      liv: 4, tipo: 'leva',    ic: 'masso',   kg: 750,  h: 0.05, corsa: 0.8, paga: 260, t: 'La pietra del muro a secco', d: 'Va sollevata di 5 cm per rimettere in piano il muro.'},
+  {id: 'impianto',  liv: 4, tipo: 'solleva', ic: 'caldaia', kg: 800,  h: 15,   scad: 40, paga: 300, t: 'Il condizionatore del cinema', d: 'Ottocento chili fino al tetto, a quindici metri.'},
+  {id: 'statua',    liv: 5, tipo: 'solleva', ic: 'statua',  kg: 2000, h: 8,    scad: 45, paga: 520, t: 'La statua sul piedistallo alto', d: 'Due tonnellate di bronzo, per l\'inaugurazione della piazza.'},
+  {id: 'serbatoio', liv: 5, tipo: 'carica',  ic: 'vasca',   kg: 2500, h: 1.5,  scad: 30, paga: 520, t: 'Il serbatoio sul treno merci', d: 'Due tonnellate e mezza sul carro ferroviario.'}
+];
+const COM = {}; COMMESSE.forEach(c => COM[c.id] = c);
+const TIPI = {
+  solleva: {n: 'Sollevare con la gru', breve: 'gru', d: 'Si usa la gru: carrucole o paranchi, a mano o con un verricello.'},
+  carica:  {n: 'Caricare sul camion', breve: 'rampa o gru', d: 'Pochi metri di altezza: rampa (piano inclinato) oppure gru.'},
+  leva:    {n: 'Fare leva', breve: 'leva', d: 'Pochi centimetri di altezza: si usa la stanga come leva.'}
+};
+
+function rngFrom(seed) { let s = seed | 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mescola(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/** Prepara una partita: per ogni turno due commesse, una per ciascun livello indicato in CFG.livelliTurno. */
+function nuovaPartita(seed) {
+  const r = rngFrom(seed), usate = new Set(CFG.primoTurno), turni = [CFG.primoTurno.slice()];
+  for (let t = 1; t < CFG.turni; t++) {
+    const coppia = CFG.livelliTurno[t].map(l => {
+      const c = mescola(COMMESSE.filter(x => x.liv === l && !usate.has(x.id)), r)[0];
+      usate.add(c.id); return c.id;
+    });
+    turni.push(coppia);
+  }
+  return {seed, turno: 0, cassa: CFG.cassaIniziale, operai: CFG.operaiIniziali, ho: INIZIALI.slice(), turni, log: [], storia: [CFG.cassaIniziale], acquisti: []};
+}
+const forzaSquadra = S => S.operai * CFG.forzaOperaio;
+const peso = c => c.kg * CFG.g;
+/** Bracci della leva lunga L: gen 1 fulcro a x dal carico; gen 2 carico a x dal fulcro; gen 3 forza a x dal fulcro. */
+function bracci(gen, x) {
+  const L = CFG.leva.lunghezza;
+  if (gen === 1) return {bR: x, bF: L - x};
+  if (gen === 2) return {bR: x, bF: L};
+  return {bR: L, bF: x};
+}
+/**
+ * Calcola che cosa succede con una configurazione (cfg) su una commessa (c) con forza di squadra Fsq.
+ * cfg: {modo:'gru'|'rampa'|'leva', corda:'fissa'|'mobile'|'p4'|'p6', rampa:'r3'|'r6', verr:'mani'|'v4'|'v10', gen:1|2|3, x}
+ * Restituisce vm, forza necessaria F, strada della forza s (m), tempo (min) ed esiti dei controlli.
+ */
+function calcola(c, cfg, Fsq) {
+  const P = peso(c), out = {P, Fsq, h: c.h, modo: cfg.modo};
+  const vV = cfg.verr && cfg.verr !== 'mani' ? MACCHINE[cfg.verr].vm : 1;
+  if (cfg.modo === 'leva') {
+    const b = bracci(cfg.gen, cfg.x);
+    Object.assign(out, b, {vm: b.bF / b.bR, vV: 1});
+    out.s = c.h * out.vm; out.t = CFG.tempoLeva;
+  } else if (cfg.modo === 'rampa') {
+    const l = MACCHINE[cfg.rampa].l;
+    Object.assign(out, {l, vmBase: l / c.h, vV, vm: l / c.h * vV, s: l * vV});
+    out.t = out.s / CFG.velocita;
+  } else {
+    const vC = MACCHINE[cfg.corda].vm;
+    Object.assign(out, {vmBase: vC, vV, vm: vC * vV, s: c.h * vC * vV});
+    out.t = out.s / CFG.velocita;
+  }
+  out.F = P / out.vm;
+  out.okModo = cfg.modo === 'leva' ? c.tipo === 'leva' : cfg.modo === 'rampa' ? c.tipo === 'carica' : c.tipo !== 'leva';
+  out.okF = out.F <= Fsq + 1e-9;
+  out.okCorsa = cfg.modo !== 'leva' || out.s <= c.corsa + 1e-9;
+  out.okT = cfg.modo === 'leva' || out.t <= c.scad + 1e-9;
+  out.su = out.okModo && out.okF && out.okCorsa;           // il carico arriva su
+  out.esito = !out.su ? 'fallita' : out.okT ? 'ok' : 'tardi';
+  out.lavoro = P * c.h;                                     // J: uguale a F · s, sempre
+  return out;
+}
+/** Tutte le configurazioni possibili con le macchine possedute (ho) per una commessa. */
+function opzioni(ho, c) {
+  const verr = ['mani', ...['v4', 'v10'].filter(k => ho.includes(k))], o = [];
+  if (c.tipo === 'leva') { for (const gen of [1, 2, 3]) for (let x = CFG.leva.passo; x < CFG.leva.lunghezza - 1e-9; x += CFG.leva.passo) o.push({modo: 'leva', gen, x: Math.round(x * 100) / 100}); return o; }
+  for (const k of ['fissa', 'mobile', 'p4', 'p6']) if (ho.includes(k)) for (const v of verr) o.push({modo: 'gru', corda: k, verr: v});
+  if (c.tipo === 'carica') for (const k of ['r3', 'r6']) if (ho.includes(k)) for (const v of verr) o.push({modo: 'rampa', rampa: k, verr: v});
+  return o;
+}
+/** Macchine usate da una configurazione (per il resoconto). */
+function usate(cfg) {
+  if (cfg.modo === 'leva') return ['stanga'];
+  const u = cfg.modo === 'rampa' ? [cfg.rampa] : [cfg.corda];
+  if (cfg.verr && cfg.verr !== 'mani') u.push(cfg.verr);
+  return u;
+}
+function compra(S, k) { const m = MACCHINE[k]; if (S.ho.includes(k) || S.cassa < m.prezzo) return false; S.cassa -= m.prezzo; S.ho.push(k); S.acquisti.push({k, turno: S.turno}); return true; }
+/** Esegue la commessa scelta con la configurazione data: paga gli operai, incassa, registra. */
+function esegui(S, id, cfg) {
+  const c = COM[id], r = calcola(c, cfg, forzaSquadra(S));
+  const incasso = r.esito === 'ok' ? c.paga : r.esito === 'tardi' ? Math.round(c.paga * CFG.ritardo) : 0;
+  const salari = S.operai * CFG.paga;
+  S.cassa += incasso - salari;
+  const alt = S.turni[S.turno].find(x => x !== id);
+  const L = {turno: S.turno, id, alt, cfg: {...cfg}, r, incasso, salari, operai: S.operai, ho: S.ho.slice(), cassa: S.cassa};
+  S.log.push(L); S.storia.push(S.cassa); S.turno++;
+  return L;
+}
+/** Tre obiettivi di fine partita. */
+function stelle(S) {
+  const su = S.log.filter(L => L.r.su).length, inTempo = S.log.filter(L => L.r.esito === 'ok').length;
+  const ob = [
+    {k: 'sollevati', ok: su >= CFG.stelle.sollevati, v: su},
+    {k: 'tempo', ok: inTempo >= CFG.stelle.inTempo, v: inTempo},
+    {k: 'cassa', ok: S.cassa >= CFG.stelle.cassa, v: S.cassa}
+  ];
+  return {ob, n: ob.filter(o => o.ok).length};
+}
+if (typeof module !== 'undefined') module.exports = {CFG, MACCHINE, INIZIALI, NEGOZIO, COMMESSE, COM, TIPI, rngFrom, mescola, nuovaPartita, forzaSquadra, peso, bracci, calcola, opzioni, usate, compra, esegui, stelle};
+
+</script>
+<script>
+{
+const SAVE='la-gru-v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/** Numero all'italiana: virgola decimale, al massimo d cifre dopo la virgola. */
+const num=(x,d=2)=>{const r=Math.round(x*10**d)/10**d;return r.toLocaleString('it-IT',{maximumFractionDigits:d});};
+const N_=x=>num(x,1)+' N';
+
+/* ===================== pittogrammi ===================== */
+const P=(b)=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ secchio:P('<path d="M12 16h24l-3 24H15z"/><path d="M12 16c0-8 24-8 24 0"/><path d="M15 24h18"/>'),
+ sacchi:P('<path d="M8 40V22c0-3 2-5 5-5h8c3 0 5 2 5 5v18z"/><path d="M22 40V20c0-3 2-5 5-5h8c3 0 5 2 5 5v20z"/><path d="M4 42h40"/>'),
+ tombino:P('<ellipse cx="24" cy="30" rx="18" ry="8"/><path d="M10 28l28 4M14 25l22 9M24 22v16"/>'),
+ sbarra:P('<path d="M8 42V28"/><circle cx="8" cy="26" r="3"/><path d="M10 25l32-12"/><path d="M18 22l2 4M26 19l2 4M34 16l2 4"/>'),
+ tegole:P('<path d="M6 34l18-16 18 16"/><path d="M10 40h28M12 30h24M16 26h16"/>'),
+ betoniera:P('<path d="M14 14l20 6-4 14-18-4z"/><path d="M12 30l-4 10M30 34l4 6M6 40h32"/><circle cx="36" cy="40" r="3"/>'),
+ masso:P('<path d="M6 40c0-10 6-20 16-22 10-2 20 6 20 22z"/><path d="M16 30l6-4 4 6M30 24l4 4"/>'),
+ pallet:P('<rect x="8" y="12" width="32" height="22"/><path d="M8 19h32M8 26h32M18 12v7M30 19v7M18 26v8"/><path d="M6 34h36v6H6z"/>'),
+ finestra:P('<rect x="10" y="8" width="28" height="32"/><path d="M24 8v32M10 24h28"/>'),
+ tubi:P('<circle cx="12" cy="18" r="5"/><circle cx="24" cy="18" r="5"/><circle cx="36" cy="18" r="5"/><circle cx="18" cy="30" r="5"/><circle cx="30" cy="30" r="5"/><path d="M6 40h36"/>'),
+ trave:P('<path d="M4 16h40M4 32h40M4 16v4h40v-4M4 32v-4h40v4M22 20h4v8h-4z"/>'),
+ generatore:P('<rect x="6" y="14" width="36" height="22" rx="3"/><path d="M26 18l-6 8h6l-4 8"/><path d="M10 40v-4M38 40v-4"/>'),
+ caldaia:P('<rect x="12" y="6" width="24" height="34" rx="3"/><circle cx="24" cy="18" r="5"/><path d="M18 30h12M16 44v-4M32 44v-4"/>'),
+ cassone:P('<rect x="6" y="16" width="36" height="22" rx="2"/><path d="M6 24h36M20 24v6h8v-6"/>'),
+ vasca:P('<path d="M8 14h32v22c0 4-4 6-16 6S8 40 8 36z"/><ellipse cx="24" cy="14" rx="16" ry="4"/>'),
+ escavatore:P('<rect x="6" y="28" width="20" height="8" rx="4"/><path d="M8 28v-8h10v8M18 20l12-10 8 12"/><path d="M38 22l-4 8h8z"/>'),
+ campana:P('<path d="M24 6v4M14 34c0-14 2-22 10-22s10 8 10 22z"/><path d="M10 34h28"/><circle cx="24" cy="38" r="3"/>'),
+ statua:P('<circle cx="24" cy="10" r="4"/><path d="M24 14v12M16 20l8-2 8 2M24 26l-5 8M24 26l5 8"/><path d="M14 36h20v6H14z"/>'),
+ squadra:P('<circle cx="16" cy="14" r="5"/><circle cx="32" cy="14" r="5"/><path d="M6 40c0-10 4-16 10-16s10 6 10 16M22 40c0-10 4-16 10-16s10 6 10 16"/>'),
+ fissa:P('<path d="M24 4v8"/><circle cx="24" cy="18" r="7"/><path d="M17 18v24M31 18v12"/><rect x="26" y="30" width="10" height="10"/>'),
+ mobile:P('<path d="M14 4v24M34 4h-4"/><circle cx="22" cy="28" r="7"/><path d="M15 28V4M29 28V4M22 35v3"/><rect x="17" y="38" width="10" height="7"/>'),
+ p4:P('<circle cx="18" cy="10" r="5"/><circle cx="30" cy="10" r="5"/><circle cx="18" cy="32" r="5"/><circle cx="30" cy="32" r="5"/><path d="M13 10v22M23 10v22M25 10v22M35 10v22"/><rect x="18" y="38" width="12" height="7"/>'),
+ p6:P('<circle cx="12" cy="10" r="4"/><circle cx="24" cy="10" r="4"/><circle cx="36" cy="10" r="4"/><circle cx="12" cy="32" r="4"/><circle cx="24" cy="32" r="4"/><circle cx="36" cy="32" r="4"/><path d="M8 10v22M16 10v22M20 10v22M28 10v22M32 10v22M40 10v22"/><rect x="16" y="38" width="16" height="7"/>'),
+ v4:P('<circle cx="22" cy="26" r="6"/><path d="M22 26l14-10"/><circle cx="36" cy="16" r="2.5"/><path d="M10 40l12-14 12 14z"/><path d="M22 20V4"/>'),
+ v10:P('<circle cx="22" cy="26" r="4"/><path d="M22 26l18-14"/><circle cx="40" cy="12" r="2.5"/><path d="M10 40l12-14 12 14z"/><path d="M22 22V4"/>'),
+ r3:P('<path d="M6 40h28L34 26z"/><path d="M6 40L34 26"/><rect x="16" y="28" width="7" height="6" transform="rotate(-26 19 31)"/>'),
+ r6:P('<path d="M4 40h40v-12z"/><path d="M4 40l40-12"/><rect x="18" y="30" width="7" height="6" transform="rotate(-16 21 33)"/>'),
+ stanga:P('<path d="M4 30l40-10"/><path d="M18 40l4-13 4 13z"/><rect x="4" y="22" width="8" height="7"/><path d="M42 12v8"/>'),
+ cuneo:P('<path d="M10 12h28L24 42z"/><path d="M24 4v6"/>'),
+ vite:P('<path d="M24 4v6M18 10h12M20 10v32l4 4 4-4V10"/><path d="M20 16l8-3M20 22l8-3M20 28l8-3M20 34l8-3"/>')
+};
+const ICM=k=>IC[k]||IC.stanga;
+
+/* ===================== stato ===================== */
+let S=null;              // stato della partita (vedi nuovaPartita in dati.js)
+let U={fase:'intro'};    // stato dell'interfaccia: fase, commessa scelta, configurazione, ultimo esito
+let started=false;
+const app=document.getElementById('app');
+function salva(){try{if(!started||U.fase==='intro')return;if(U.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify({S,U}));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.S&&d.U&&d.U.fase!=='fine'&&d.U.fase!=='intro'?d:null;}catch(e){return null;}}
+function nuova(seed){S=nuovaPartita(seed??((Date.now()%1e9)|0));U={fase:'bacheca'};started=true;}
+
+const Fsq=()=>forzaSquadra(S);
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||U.fase==='intro'){el.innerHTML='';return}
+  el.innerHTML=`<div>Commessa<b>${Math.min(S.turno+1,CFG.turni)} / ${CFG.turni}</b></div><div>Cassa<b>${S.cassa} monete</b></div><div>Squadra<b>${S.operai} · ${Fsq()} N</b></div>`;
+}
+function turni(){
+  return `<div class="turni" aria-label="Commesse: ${S.log.length} fatte su ${CFG.turni}">${Array.from({length:CFG.turni},(_,i)=>{const L=S.log[i];return `<div class="${L?L.r.esito:i===S.turno?'cur':''}" title="${L?esc(COM[L.id].t):''}">${i+1}</div>`}).join('')}</div>`;
+}
+function chips(c){
+  const P=peso(c);
+  return `<div class="chips"><span class="chip tipo">${TIPI[c.tipo].breve}</span><span class="chip">${num(c.kg)} kg → P = ${num(P)} N</span><span class="chip">${c.tipo==='leva'?`alzare di ${num(c.h*100)} cm`:`h = ${num(c.h)} m`}</span>${c.tipo==='leva'?`<span class="chip">mano: corsa max ${num(c.corsa*100)} cm</span>`:`<span class="chip">tempo max ${c.scad} min</span>`}<span class="chip pay">paga ${c.paga}</span></div>`;
+}
+function regoleBox(open){
+  return `<details class="reg"${open?' open':''}><summary>Regole e formule</summary><ul>
+  <li><b>Peso</b>: P = massa × ${CFG.g} N/kg. Un operaio tira al massimo ${CFG.forzaOperaio} N; paga ${CFG.paga} monete a commessa.</li>
+  <li><b>Vantaggio meccanico</b>: VM = P : F, quindi F = P : VM. Nelle macchine composte i VM si moltiplicano.</li>
+  <li><b>Leva</b>: F × bF = P × bR, VM = bF : bR. 1° genere fulcro in mezzo, 2° carico in mezzo, 3° forza in mezzo.</li>
+  <li><b>Piano inclinato</b>: F = P × h : l, VM = l : h. <b>Carrucola</b> fissa VM 1, mobile VM 2, paranco VM = tratti di corda. <b>Verricello</b>: VM = raggio manovella : raggio tamburo.</li>
+  <li><b>Niente è gratis</b>: la forza fa h × VM metri di strada (sulla leva: la corsa della mano). La squadra ne fa ${CFG.velocita} al minuto. Oltre il tempo massimo: metà paga.</li>
+  <li>Modello senza attrito: nella realtà serve sempre un po’ di forza in più.</li></ul></details>`;
+}
+function magazzino(){
+  return `<div class="mag">${['fissa','stanga',...NEGOZIO].map(k=>{const m=MACCHINE[k],ho=S.ho.includes(k);return `<div class="${ho?'':'no'}">${ICM(k)}<span><b>${m.n}</b><br><span class="muted">${esc(m.formula)}</span></span><span class="muted">${ho?'tua':m.prezzo+' mon.'}</span></div>`}).join('')}</div>`;
+}
+
+/* ===================== scena disegnata ===================== */
+/** Disegna la macchina montata. su: 0 carico a terra, 1 carico arrivato; fail: carico fermo. */
+function scena(c,cfg,r,su=0){
+  const W=360,H=250,G0=226;
+  const box=(x,y,w,h,label)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="light-dark(#d9a441,#a7782a)" stroke="var(--ink)" stroke-width="2.5"/><text x="${x+w/2}" y="${y+h/2+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#1d262b">${label}</text></g>`;
+  const kg=num(c.kg)+' kg';
+  let g='';
+  if(cfg.modo==='leva'){
+    const L=CFG.leva.lunghezza,X0=40,X1=320,sx=(X1-X0)/L,yb=176;
+    const pos={1:{car:0,ful:cfg.x,for:L},2:{ful:0,car:cfg.x,for:L},3:{ful:0,for:cfg.x,car:L}}[cfg.gen];
+    const px=v=>X0+v*sx;
+    const ang=su?7*(pos.car<pos.ful?1:-1):0;
+    const fx=px(pos.ful);
+    g+=`<g transform="rotate(${ang} ${fx} ${yb})"><rect x="${X0-6}" y="${yb-5}" width="${X1-X0+12}" height="10" rx="4" fill="var(--steel)" stroke="var(--ink)" stroke-width="2"/>`;
+    g+=box(px(pos.car)-28,yb-5-34,56,34,kg);
+    const su_=cfg.gen===1;
+    const fxp=px(pos.for);
+    g+=su_?`<g stroke="var(--acc)" stroke-width="5" stroke-linecap="round" fill="var(--acc)"><line x1="${fxp}" x2="${fxp}" y1="${yb-60}" y2="${yb-14}"/><path d="M${fxp-9} ${yb-22} L${fxp} ${yb-7} L${fxp+9} ${yb-22}Z"/></g>`
+      :`<g stroke="var(--acc)" stroke-width="5" stroke-linecap="round" fill="var(--acc)"><line x1="${fxp}" x2="${fxp}" y1="${yb-8}" y2="${yb-52}"/><path d="M${fxp-9} ${yb-50} L${fxp} ${yb-65} L${fxp+9} ${yb-50}Z"/></g>`;
+    g+=`<text x="${fxp+(pos.for>1.8?-12:12)}" y="${yb-40}" text-anchor="${pos.for>1.8?'end':'start'}" font-size="14" font-weight="800" fill="var(--acc)">F</text></g>`;
+    g+=`<path d="M${fx-16} ${yb+36} L${fx} ${yb+5} L${fx+16} ${yb+36}Z" fill="var(--ink)"/><rect x="20" y="${yb+36}" width="320" height="6" fill="var(--soft)"/>`;
+    // quote dei bracci
+    const q=(a,b,y,t,col)=>{const x1=px(Math.min(a,b)),x2=px(Math.max(a,b));return `<g stroke="${col}" stroke-width="2"><line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}"/><line x1="${x1}" x2="${x1}" y1="${y-5}" y2="${y+5}"/><line x1="${x2}" x2="${x2}" y1="${y-5}" y2="${y+5}"/></g><text x="${(x1+x2)/2}" y="${y-6}" text-anchor="middle" font-size="13" font-weight="800" fill="${col}">${t}</text>`;};
+    g+=q(pos.ful,pos.car,32,`bR ${num(r.bR)} m`,'var(--ink)')+q(pos.ful,pos.for,62,`bF ${num(r.bF)} m`,'var(--acc)');
+    g+=`<text x="340" y="${H-6}" text-anchor="end" font-size="13" font-weight="800" fill="var(--soft)">leva di ${cfg.gen}° genere · stanga ${num(L)} m</text>`;
+  } else if(cfg.modo==='rampa'){
+    const l=MACCHINE[cfg.rampa].l,base=Math.sqrt(l*l-c.h*c.h),s=Math.min(46,(W-40-84)/base),x0=40,x1=x0+base*s,y1=G0-c.h*s;
+    const t=su?0.86:0.1,lx=x0+(x1-x0)*t,ly=G0+(y1-G0)*t,ang=-Math.atan2(G0-y1,x1-x0)*180/Math.PI;
+    g+=`<rect x="${x1}" y="${y1}" width="${W-x1-6}" height="${G0-y1}" fill="light-dark(#9fb2bb,#3f535d)" stroke="var(--ink)" stroke-width="2.5"/><text x="${(x1+W)/2}" y="${y1+(G0-y1)/2+5}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">camion</text>`;
+    g+=`<path d="M${x0} ${G0} L${x1} ${y1} L${x1} ${G0}Z" fill="light-dark(#e8cf9c,#5e4b2c)" stroke="var(--ink)" stroke-width="2.5"/>`;
+    g+=`<g transform="translate(${lx} ${ly}) rotate(${ang})">${box(-26,-32,52,32,kg)}</g>`;
+    g+=`<line x1="${x1-6}" x2="${x1-6}" y1="${y1+4}" y2="${G0}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 3"/><text x="${x1-10}" y="${G0-8}" text-anchor="end" font-size="13" font-weight="800" fill="var(--acc)">h ${num(c.h)} m</text>`;
+    g+=`<text x="${(x0+x1)/2-18}" y="${(G0+y1)/2-12}" font-size="13" font-weight="800" fill="var(--ink)" transform="rotate(${ang} ${(x0+x1)/2} ${(G0+y1)/2})">l = ${l} m</text>`;
+    if(cfg.verr!=='mani'){g+=`<g transform="translate(${x1+30} ${y1-28})"><circle r="9" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line x1="0" y1="0" x2="${cfg.verr==='v10'?20:14}" y2="-10" stroke="var(--ink)" stroke-width="3"/></g><line x1="${lx}" y1="${ly-16}" x2="${x1+30}" y2="${y1-28}" stroke="var(--ink)" stroke-width="1.5"/>`;}
+    g+=`<rect x="0" y="${G0}" width="${W}" height="${H-G0}" fill="light-dark(#cbbf9f,#3a3428)"/>`;
+    g+=`<text x="10" y="22" font-size="13" font-weight="800" fill="var(--soft)">piano inclinato ${l} m${cfg.verr!=='mani'?' + '+MACCHINE[cfg.verr].n.toLowerCase():''}</text>`;
+  } else {
+    const k=cfg.corda,n=MACCHINE[k].vm,mob=k!=='fissa',top=44,mx=54,hx=236;
+    const ytop=58,yground=G0-30,yLoad=su?ytop+52:yground;
+    g+=`<g stroke="var(--ink)" stroke-width="3"><line x1="${mx}" y1="${G0}" x2="${mx}" y2="${top-14}"/><line x1="${mx+16}" y1="${G0}" x2="${mx+16}" y2="${top-14}"/></g>`;
+    for(let y=G0;y>top;y-=22)g+=`<line x1="${mx}" y1="${y}" x2="${mx+16}" y2="${y-22}" stroke="var(--ink)" stroke-width="1.5"/>`;
+    g+=`<rect x="${mx-20}" y="${top-14}" width="${W-mx-10}" height="12" fill="var(--sun)" stroke="var(--ink)" stroke-width="2.5"/>`;
+    // edificio con l'altezza
+    g+=`<rect x="${W-58}" y="${ytop+86}" width="52" height="${G0-ytop-86}" fill="light-dark(#c9b9a6,#4a3f36)" stroke="var(--ink)" stroke-width="2"/><text x="${W-32}" y="${ytop+80}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--acc)">h ${num(c.h)} m</text>`;
+    const nt=Math.max(1,Math.ceil(n/2)),nb=mob?Math.floor(n/2):0,R=7;
+    const tx=i=>hx-(nt-1)*14+i*28;
+    for(let i=0;i<nt;i++)g+=`<line x1="${tx(i)}" y1="${top-2}" x2="${tx(i)}" y2="${ytop-R}" stroke="var(--ink)" stroke-width="2"/><circle cx="${tx(i)}" cy="${ytop}" r="${R}" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>`;
+    const yb=yLoad-22;
+    // tratti di corda che reggono il carico (n tratti)
+    let tratti='';
+    if(!mob){tratti=`<line x1="${tx(0)+R}" y1="${ytop}" x2="${tx(0)+R}" y2="${yLoad}" />`;}
+    else{for(let j=0;j<n;j++){const x=hx-(n-1)*7+j*14;tratti+=`<line x1="${x}" y1="${ytop+4}" x2="${x}" y2="${yb}"/>`;}
+      for(let i=0;i<nb;i++){const bx=hx-(nb-1)*14+i*28;g+=`<circle cx="${bx}" cy="${yb}" r="${R}" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>`;}
+      g+=`<line x1="${hx}" y1="${yb+R}" x2="${hx}" y2="${yLoad}" stroke="var(--ink)" stroke-width="2"/>`;}
+    g=`<g stroke="var(--acc)" stroke-width="2.2">${tratti}</g>`+g;
+    // capo della corda verso la squadra o il verricello
+    const ex=tx(0),wx=mx+46,wy=G0-24;
+    g+=`<polyline points="${ex},${ytop-R} ${mx+22},${ytop-R} ${mx+22},${wy-12} ${wx},${wy-12}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>`;
+    if(cfg.verr!=='mani')g+=`<g transform="translate(${wx} ${wy})"><path d="M-14 24 L0 0 L14 24Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="2"/><circle r="${cfg.verr==='v10'?6:9}" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line x1="0" y1="0" x2="${cfg.verr==='v10'?24:16}" y2="-12" stroke="var(--ink)" stroke-width="3"/></g>`;
+    else g+=`<g transform="translate(${wx+8} ${wy-4})" stroke="var(--ink)" stroke-width="2.5" fill="none"><circle cx="0" cy="-16" r="6"/><path d="M0 -10 v18 M0 8 l-8 16 M0 8 l8 16 M0 -4 l-10 -6"/></g>`;
+    g+=box(hx-34,yLoad,68,30,kg);
+    g+=`<rect x="0" y="${G0}" width="${W}" height="${H-G0}" fill="light-dark(#cbbf9f,#3a3428)"/>`;
+    g+=`<text x="10" y="18" font-size="13" font-weight="800" fill="var(--soft)">${MACCHINE[k].n.toLowerCase()} · ${n} ${n===1?'tratto':'tratti'}${cfg.verr!=='mani'?' + '+MACCHINE[cfg.verr].n.toLowerCase():''}</text>`;
+  }
+  const lab=`${COM[c.id].t}: ${cfg.modo==='leva'?`leva di ${cfg.gen}° genere`:cfg.modo==='rampa'?'piano inclinato':MACCHINE[cfg.corda].n}${cfg.verr&&cfg.verr!=='mani'?' con '+MACCHINE[cfg.verr].n:''}. Vantaggio meccanico ${num(r.vm)}.${su?' Il carico è arrivato.':''}`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab)}">${g}</svg>`;
+}
+
+/* ===================== tabella dei calcoli ===================== */
+function righeCalcolo(c,cfg,r){
+  const rows=[];
+  rows.push({t:'Peso del carico',f:`P = m × g = ${num(c.kg)} kg × ${CFG.g} N/kg`,v:num(r.P)+' N'});
+  let fv;
+  if(cfg.modo==='leva')fv=`VM = bF : bR = ${num(r.bF)} : ${num(r.bR)}`;
+  else if(cfg.modo==='rampa')fv=`VM = l : h${r.vV>1?' × verricello':''} = ${num(r.l)} : ${num(c.h)}${r.vV>1?' × '+r.vV:''}`;
+  else fv=`VM = ${MACCHINE[cfg.corda].vm} (${MACCHINE[cfg.corda].n.toLowerCase()})${r.vV>1?' × '+r.vV+' (verricello)':''}`;
+  rows.push({t:'Vantaggio meccanico',f:fv,v:num(r.vm)});
+  rows.push({t:'Forza che serve',f:`F = P : VM = ${num(r.P)} : ${num(r.vm)} · squadra ${r.Fsq} N`,v:N_(r.F),ok:r.okF?'si':'no'});
+  if(cfg.modo==='leva'){
+    rows.push({t:'Corsa della mano',f:`s = h × VM = ${num(c.h)} m × ${num(r.vm)} · massimo ${num(c.corsa)} m`,v:num(r.s)+' m',ok:r.okCorsa?'si':'no'});
+  }else{
+    rows.push({t:'Strada della forza',f:cfg.modo==='rampa'?`s = l${r.vV>1?' × verricello':''} = ${num(r.l)} m${r.vV>1?' × '+r.vV:''}`:`s = h × VM = ${num(c.h)} m × ${num(r.vm)}`,v:num(r.s)+' m'});
+    rows.push({t:'Tempo',f:`t = s : ${CFG.velocita} m/min · massimo ${c.scad} min`,v:num(r.t,1)+' min',ok:r.okT?'si':'lt'});
+  }
+  rows.push({t:'Lavoro',f:`F × s = ${num(r.F,1)} × ${num(r.s)} = P × h = ${num(r.P)} × ${num(c.h)}`,v:num(r.lavoro)+' J'});
+  return rows;
+}
+function tabella(c,cfg,r){
+  return `<table class="calc"><caption class="kick" style="text-align:left;padding-bottom:4px">Tabella dei calcoli</caption><thead><tr><th>Che cosa</th><th>Calcolo</th><th style="text-align:right">Risultato</th></tr></thead><tbody>${righeCalcolo(c,cfg,r).map(x=>`<tr class="${x.ok||''}"><td><b>${x.t}</b><div class="form f2 muted">${esc(x.f)}</div></td><td class="form">${esc(x.f)}</td><td class="v">${x.v}${x.ok==='si'?' ✓':x.ok==='no'?' ✗':x.ok==='lt'?' !':''}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ===================== soluzioni (per i consigli dopo un errore) ===================== */
+/** Le soluzioni in tempo più economiche con le macchine possedute più al massimo una da comprare. */
+function soluzioni(ho,c,cassa){
+  const out=[];
+  for(const extra of [null,...NEGOZIO.filter(k=>!ho.includes(k)&&MACCHINE[k].prezzo<=cassa)]){
+    const h2=extra?[...ho,extra]:ho;
+    for(const cfg of opzioni(h2,c)){
+      if(extra&&!usate(cfg).includes(extra))continue;
+      for(let o=CFG.operaiMin;o<=CFG.operaiMax;o++){const r=calcola(c,cfg,o*CFG.forzaOperaio);if(r.esito==='ok'){out.push({cfg,o,extra,r,costo:(extra?MACCHINE[extra].prezzo:0)+o*CFG.paga});break;}}
+    }
+  }
+  return out.sort((a,b)=>a.costo-b.costo||a.r.t-b.r.t);
+}
+function descCfg(cfg){
+  if(cfg.modo==='leva'){const b=bracci(cfg.gen,cfg.x);return `leva di ${cfg.gen}° genere con bF ${num(b.bF)} m e bR ${num(b.bR)} m`;}
+  const a=cfg.modo==='rampa'?MACCHINE[cfg.rampa].n.toLowerCase():MACCHINE[cfg.corda].n.toLowerCase();
+  return a+(cfg.verr&&cfg.verr!=='mani'?' con il '+MACCHINE[cfg.verr].n.toLowerCase():cfg.modo==='rampa'?' spinta a mano':' tirata a mano');
+}
+function descSol(x){return `${descCfg(x.cfg)}, ${x.o} ${x.o===1?'operaio':'operai'}${x.extra?` (comprando ${MACCHINE[x.extra].n.toLowerCase()}, ${MACCHINE[x.extra].prezzo} monete)`:''}: VM ${num(x.r.vm)}, F = ${N_(x.r.F)}${x.cfg.modo==='leva'?`, corsa ${num(x.r.s)} m`:`, ${num(x.r.t,1)} min`}`;}
+
+/* ===================== schermate ===================== */
+function render(focusId){stats();salva();
+  if(!started||U.fase==='intro')renderIntro();
+  else if(U.fase==='bacheca')renderBacheca();
+  else if(U.fase==='cantiere')renderCantiere();
+  else if(U.fase==='esito')renderEsito();
+  else renderFine();
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus();}
+}
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-ENE-3-01 · classe terza</div>
+   <h2>Un cantiere, una gru e una squadra che tira ${CFG.operaiIniziali*CFG.forzaOperaio} N</h2>
+   <p>Hai aperto un’impresa di sollevamenti. I clienti offrono commesse: malta, mattoni, travi, una campana, una statua di bronzo. Le braccia della squadra non bastano mai: servono le macchine semplici, e bisogna sapere quanto aiutano.</p>
+   <ol class="regole">
+    <li>Ogni turno scegli una commessa su due. Il carico pesa <b>P = massa × ${CFG.g}</b> newton; ogni operaio tira al massimo <b>${CFG.forzaOperaio} N</b>.</li>
+    <li>Monta leve, carrucole, paranchi, rampe e verricelli. Il <b>vantaggio meccanico</b> divide la forza: <b>F = P : VM</b>. Combinando le macchine i VM si moltiplicano.</li>
+    <li>Niente è gratis: la forza fa <b>h × VM</b> metri di strada e la squadra ne tira ${CFG.velocita} al minuto. Troppo vantaggio e arrivi in ritardo: metà paga.</li>
+    <li>Con le paghe compri macchine migliori o assumi operai, e affronti carichi più pesanti.</li>
+    <li>Dopo ${CFG.turni} commesse, una stella per ogni obiettivo: tutti i carichi su, almeno ${CFG.stelle.inTempo} in tempo, almeno ${CFG.stelle.cassa} monete in cassa.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Apri il cantiere</button>${sv?`<button class="b" id="resume">Riprendi dalla commessa ${Math.min(sv.S.turno+1,CFG.turni)}</button>`:''}</div>
+   <div class="muted">Modello senza attrito, con g = ${CFG.g} N/kg: nella realtà serve un po’ più di forza.</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{nuova();render('top');window.scrollTo(0,0);};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv.S;U=sv.U;started=true;render();};
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una gru da cantiere con un paranco solleva un pallet di mattoni; a terra un operaio gira la manovella del verricello">
+  <rect width="480" height="320" fill="var(--sky)"/><circle cx="410" cy="60" r="30" fill="var(--sun)" opacity=".85"/>
+  <g fill="light-dark(#c9b9a6,#4a3f36)" stroke="var(--ink)" stroke-width="3"><rect x="300" y="120" width="140" height="170"/></g>
+  <g fill="light-dark(#eef3f5,#2b3b43)" stroke="var(--ink)" stroke-width="2.5"><rect x="318" y="140" width="28" height="26"/><rect x="394" y="140" width="28" height="26"/><rect x="318" y="190" width="28" height="26"/><rect x="394" y="190" width="28" height="26"/><rect x="356" y="240" width="28" height="50"/></g>
+  <g stroke="var(--ink)" stroke-width="3"><line x1="90" y1="292" x2="90" y2="36"/><line x1="112" y1="292" x2="112" y2="36"/></g>
+  <g stroke="var(--ink)" stroke-width="1.8">${Array.from({length:11},(_,i)=>`<line x1="90" y1="${292-i*23}" x2="112" y2="${269-i*23}"/>`).join('')}</g>
+  <rect x="40" y="22" width="380" height="16" fill="var(--sun)" stroke="var(--ink)" stroke-width="3"/>
+  <g stroke="var(--ink)" stroke-width="1.8">${Array.from({length:19},(_,i)=>`<line x1="${40+i*20}" y1="38" x2="${60+i*20}" y2="22"/>`).join('')}</g>
+  <rect x="40" y="38" width="40" height="30" fill="var(--steel)" stroke="var(--ink)" stroke-width="3"/>
+  <g stroke="var(--acc)" stroke-width="3"><line x1="236" y1="62" x2="236" y2="146"/><line x1="248" y1="62" x2="248" y2="146"/><line x1="260" y1="62" x2="260" y2="146"/><line x1="272" y1="62" x2="272" y2="146"/></g>
+  <g fill="var(--card)" stroke="var(--ink)" stroke-width="3"><circle cx="242" cy="60" r="10"/><circle cx="266" cy="60" r="10"/><circle cx="242" cy="148" r="10"/><circle cx="266" cy="148" r="10"/></g>
+  <line x1="254" y1="38" x2="254" y2="50" stroke="var(--ink)" stroke-width="3"/>
+  <line x1="254" y1="158" x2="254" y2="176" stroke="var(--ink)" stroke-width="3"/>
+  <g stroke="var(--ink)" stroke-width="3"><rect x="222" y="176" width="64" height="44" fill="light-dark(#c8553d,#9a3f2c)"/><path d="M222 190h64M222 205h64M242 176v14M266 190v15M242 205v15" stroke-width="2"/><rect x="218" y="220" width="72" height="8" fill="light-dark(#d9a441,#a7782a)"/></g>
+  <polyline points="230,60 230,52 120,52 120,250 150,250" fill="none" stroke="var(--acc)" stroke-width="3"/>
+  <g transform="translate(160 262)"><path d="M-18 30 L0 0 L18 30Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="3"/><circle r="12" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line x1="0" y1="0" x2="26" y2="-14" stroke="var(--ink)" stroke-width="4"/></g>
+  <g transform="translate(200 246)" stroke="var(--ink)" stroke-width="3" fill="none"><circle cx="0" cy="-8" r="8" fill="var(--sun)"/><path d="M-9 -12 h18" stroke-width="4"/><path d="M0 0 v26 M0 26 l-9 20 M0 26 l9 20 M0 8 l-14 -16"/></g>
+  <rect y="292" width="480" height="28" fill="light-dark(#cbbf9f,#3a3428)"/>
+  </svg>`;
+}
+function renderBacheca(){
+  const ids=S.turni[S.turno],primo=S.turno===0;
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Commessa ${S.turno+1} di ${CFG.turni} · la bacheca del cantiere</div>
+   <h2 style="font-size:28px">Quale lavoro accetti?</h2>
+   ${primo?`<div class="hint"><b>Primo lavoro.</b> Fai il conto prima di accettare: la squadra tira ${Fsq()} N. Se il peso P è più grande, ti serve un vantaggio meccanico almeno <b>VM = P : ${Fsq()}</b>. La malta pesa 50 kg, cioè 500 N: basta la carrucola fissa che hai già. I sacchi di cemento pesano 1000 N: VM almeno 2.</div>`:`<div class="muted">Una volta accettato, il lavoro va fatto. Prima controlla: che VM serve con la tua squadra? Ce l’hai, o puoi comprarlo con ${S.cassa} monete?</div>`}
+   <div class="offerte">${ids.map(id=>{const c=COM[id];return `<button class="off" data-id="${id}" aria-label="${esc(`Accetta: ${c.t}. ${TIPI[c.tipo].n}. ${c.kg} chili, peso ${peso(c)} newton, ${c.tipo==='leva'?'da alzare di '+num(c.h*100)+' centimetri, corsa massima della mano '+num(c.corsa*100)+' centimetri':'altezza '+num(c.h)+' metri, tempo massimo '+c.scad+' minuti'}. Paga ${c.paga} monete.`)}">
+     <h3>${ICM(c.ic)}${esc(c.t)}</h3><div>${esc(c.d)}</div>${chips(c)}<div class="muted">${esc(TIPI[c.tipo].d)}</div><span class="go">Accetta questo lavoro →</span></button>`}).join('')}</div>
+  </div>
+  <div class="side">
+   <div class="panel"><div class="kick">La tua squadra</div><div style="display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center">${IC.squadra.replace('<svg','<svg style="width:40px;height:40px;color:var(--steel)"')}<div><b>${S.operai} operai × ${CFG.forzaOperaio} N = ${Fsq()} N</b><div class="muted">Puoi assumerne fino a ${CFG.operaiMax} in cantiere, a ${CFG.paga} monete l’uno per commessa.</div></div></div></div>
+   <div class="panel"><div class="kick">Il magazzino · ${S.cassa} monete</div>${magazzino()}<div class="muted">Le macchine si comprano in cantiere, dopo aver scelto il lavoro.</div></div>
+   ${regoleBox(false)}
+  </div></div>`;
+  app.querySelectorAll('.off').forEach(b=>b.onclick=()=>scegliCommessa(b.dataset.id));
+}
+function cfgIniziale(c){
+  if(c.tipo==='leva')return {modo:'leva',gen:1,x:1};
+  return {modo:'gru',corda:'fissa',verr:'mani',rampa:S.ho.includes('r6')?'r6':S.ho.includes('r3')?'r3':null};
+}
+function scegliCommessa(id){U={fase:'cantiere',id,cfg:cfgIniziale(COM[id])};render('top');window.scrollTo(0,0);}
+function radio(name,val,cur,label,sub,dis){
+  return `<label><input type="radio" name="${name}" value="${val}" ${val===cur?'checked':''} ${dis?'disabled':''}><span>${label}${sub?`<small>${sub}</small>`:''}</span></label>`;
+}
+function buy(k){const m=MACCHINE[k],no=S.cassa<m.prezzo;return `<button class="buy" data-buy="${k}" ${no?'disabled':''} aria-label="${esc(`Compra ${m.n}, ${m.formula}, ${m.prezzo} monete${no?'. Non hai abbastanza monete':''}`)}">${esc(m.n)}<small>${esc(m.formula)} · compra ${m.prezzo}</small></button>`;}
+function scelteMontaggio(c){
+  const cfg=U.cfg,h=[];
+  if(c.tipo==='leva'){
+    const L=CFG.leva.lunghezza,b=bracci(cfg.gen,cfg.x);
+    const cosa={1:'Fulcro: distanza dal carico',2:'Carico: distanza dal fulcro',3:'Forza: distanza dal fulcro'}[cfg.gen];
+    h.push(`<fieldset><legend>Genere della leva</legend><div class="radios">${radio('gen',1,cfg.gen,'1° genere','fulcro in mezzo')}${radio('gen',2,cfg.gen,'2° genere','carico in mezzo')}${radio('gen',3,cfg.gen,'3° genere','forza in mezzo')}</div></fieldset>`);
+    h.push(`<fieldset><legend>${cosa}</legend><div class="stepper"><button class="b s" id="xm" aria-label="Avvicina di ${num(CFG.leva.passo*100)} centimetri" ${cfg.x<=CFG.leva.passo+1e-9?'disabled':''}>−</button><b aria-live="polite">${num(cfg.x)} m</b><button class="b s" id="xp" aria-label="Allontana di ${num(CFG.leva.passo*100)} centimetri" ${cfg.x>=L-CFG.leva.passo-1e-9?'disabled':''}>+</button><span class="muted">bF ${num(b.bF)} m · bR ${num(b.bR)} m · stanga ${num(L)} m</span></div></fieldset>`);
+    return h.join('');
+  }
+  if(c.tipo==='carica'){
+    const hoR=['r3','r6'].filter(k=>S.ho.includes(k));
+    h.push(`<fieldset><legend>Come sale il carico</legend><div class="radios">${radio('modo','gru',cfg.modo,'Con la gru','carrucole o paranco')}${radio('modo','rampa',cfg.modo,'Sulla rampa','piano inclinato',!hoR.length)}</div></fieldset>`);
+    if(cfg.modo==='rampa')h.push(`<fieldset><legend>Rampa (piano inclinato)</legend><div class="radios">${['r3','r6'].map(k=>S.ho.includes(k)?radio('rampa',k,cfg.rampa,MACCHINE[k].n,`VM = ${MACCHINE[k].l} : ${num(c.h)} = ${num(MACCHINE[k].l/c.h)}`):buy(k)).join('')}</div></fieldset>`);
+    else if(!hoR.length)h.push(`<fieldset><legend>Rampe in negozio</legend><div class="radios">${['r3','r6'].map(buy).join('')}</div></fieldset>`);
+  }
+  if(cfg.modo==='gru')h.push(`<fieldset><legend>Carrucole sulla gru</legend><div class="radios">${['fissa','mobile','p4','p6'].map(k=>S.ho.includes(k)?radio('corda',k,cfg.corda,MACCHINE[k].n,MACCHINE[k].formula):buy(k)).join('')}</div></fieldset>`);
+  h.push(`<fieldset><legend>Chi tira la corda</legend><div class="radios">${radio('verr','mani',cfg.verr,'Le mani della squadra','VM 1')}${['v4','v10'].map(k=>S.ho.includes(k)?radio('verr',k,cfg.verr,MACCHINE[k].n,MACCHINE[k].formula):buy(k)).join('')}</div></fieldset>`);
+  return h.join('');
+}
+function verdetto(r,c){
+  if(!r.okF)return {c:'var(--bad)',t:`Così non sale: servono ${N_(r.F)}, la squadra ne tira ${r.Fsq}.`};
+  if(!r.okCorsa)return {c:'var(--bad)',t:`Così non sale: la mano dovrebbe spostarsi di ${num(r.s)} m, ma ne ha solo ${num(c.corsa)}.`};
+  if(!r.okT)return {c:'var(--late)',t:`Sale, ma in ${num(r.t,1)} minuti: oltre i ${c.scad} del cliente. Metà paga.`};
+  return {c:'var(--ok)',t:c.tipo==='leva'?'Sale: forza e corsa della mano bastano.':`Sale in ${num(r.t,1)} minuti, entro i ${c.scad} del cliente.`};
+}
+function renderCantiere(){
+  const c=COM[U.id],cfg=U.cfg,r=calcola(c,cfg,Fsq()),v=verdetto(r,c),primo=S.turno===0;
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Commessa ${S.turno+1} di ${CFG.turni} · in cantiere</div>
+   <div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center"><span style="width:52px;color:var(--steel)">${ICM(c.ic)}</span><div style="display:grid;gap:6px"><h2 style="font-size:26px">${esc(c.t)}</h2>${chips(c)}</div></div>
+   <div class="scene">${scena(c,cfg,r,0)}</div>
+   ${primo?`<div class="hint"><b>Guarda la tabella.</b> Ogni volta che cambi macchina, i conti si rifanno: la forza che serve scende, ma la strada della forza sale. Il <b>lavoro</b> (forza × strada) resta sempre uguale: le macchine non lo regalano.</div>`:''}
+   <h3 style="font-size:20px">Monta la macchina</h3>
+   ${scelteMontaggio(c)}
+  </div>
+  <div class="side">
+   <div class="panel"><div class="kick">La squadra · ${S.cassa} monete</div>
+    <div class="stepper"><button class="b s" id="om" aria-label="Un operaio in meno" ${S.operai<=CFG.operaiMin?'disabled':''}>−</button><b>${S.operai}</b><button class="b s" id="op" aria-label="Un operaio in più" ${S.operai>=CFG.operaiMax?'disabled':''}>+</button><span>${S.operai} × ${CFG.forzaOperaio} N = <b>${Fsq()} N</b></span></div>
+    <div class="muted">Paga della squadra per questa commessa: ${S.operai*CFG.paga} monete.</div></div>
+   <div class="panel">${tabella(c,cfg,r)}
+   <div class="verdict" style="--c:${v.c}" role="status"><b>${v.t}</b></div>
+   <div class="row"><button class="b p" id="solleva">${c.tipo==='leva'?'Fai leva!':'Solleva!'}</button><span class="muted">Il lavoro accettato va fatto: controlla i conti.</span></div></div>
+   ${regoleBox(primo)}
+  </div></div>`;
+  app.querySelectorAll('input[type=radio]').forEach(i=>i.onchange=()=>{const k=i.name,val=k==='gen'?+i.value:i.value;U.cfg={...U.cfg,[k]:val};if(k==='modo'&&val==='rampa'&&!U.cfg.rampa)U.cfg.rampa=S.ho.includes('r6')?'r6':'r3';render(i.name+'-'+i.value);});
+  app.querySelectorAll('input[type=radio]').forEach(i=>i.id=i.name+'-'+i.value);
+  app.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy;if(!compra(S,k))return;const m=MACCHINE[k];
+    if(m.tipo==='corda')U.cfg={...U.cfg,modo:'gru',corda:k};else if(m.tipo==='verr')U.cfg={...U.cfg,verr:k};else if(m.tipo==='rampa')U.cfg={...U.cfg,modo:'rampa',rampa:k};render(m.tipo==='verr'?'verr-'+k:m.tipo==='rampa'?'rampa-'+k:'corda-'+k);});
+  const st=(id,f)=>{const b=app.querySelector('#'+id);if(b)b.onclick=f;};
+  st('xm',()=>{U.cfg={...U.cfg,x:Math.round((U.cfg.x-CFG.leva.passo)*100)/100};render('xm');});
+  st('xp',()=>{U.cfg={...U.cfg,x:Math.round((U.cfg.x+CFG.leva.passo)*100)/100};render('xp');});
+  st('om',()=>{S.operai--;render('om');});
+  st('op',()=>{S.operai++;render('op');});
+  st('solleva',solleva);
+}
+function solleva(){
+  const c=COM[U.id],prima={ho:S.ho.slice(),cassa:S.cassa,operai:S.operai};
+  const L=esegui(S,U.id,U.cfg);
+  L.sol=soluzioni(prima.ho,c,prima.cassa).slice(0,1).map(x=>({cfg:x.cfg,o:x.o,extra:x.extra}));
+  L.solAll=soluzioni(prima.ho.concat(NEGOZIO),c,1e9).length>0;
+  U={fase:'esito',id:U.id,cfg:U.cfg};render('avanti');window.scrollTo(0,0);
+}
+function perche(L){
+  const c=COM[L.id],r=L.r,o=[];
+  if(!r.okF){
+    const vmMin=r.P/r.Fsq;
+    o.push(`<b>Perché.</b> Con VM ${num(r.vm)} servivano F = ${num(r.P)} : ${num(r.vm)} = ${N_(r.F)}, ma la squadra tirava ${r.Fsq} N. Serviva un vantaggio meccanico di almeno ${num(r.P)} : ${r.Fsq} = <b>${num(vmMin)}</b>.`);
+    if(L.cfg.modo==='leva'&&L.cfg.gen===3)o.push('La leva di 3° genere ha la forza più vicina al fulcro del carico: VM minore di 1. Guadagna spostamento, non forza.');
+  }else if(!r.okCorsa){
+    o.push(`<b>Perché.</b> Con VM ${num(r.vm)} la mano deve fare ${num(c.h)} m × ${num(r.vm)} = ${num(r.s)} m di strada, ma qui può spostarsi solo di ${num(c.corsa)} m. ${r.vm>1?'Più vantaggio in forza vuol dire più strada per la mano.':'Per far salire tanto la punta con poca corsa della mano serve una leva che guadagni spostamento: forza vicina al fulcro.'}`);
+  }else if(!r.okT){
+    o.push(`<b>Perché.</b> Ogni volta che il VM raddoppia, la strada della forza raddoppia. Con VM ${num(r.vm)} la forza ha fatto ${num(r.s)} m, cioè ${num(r.t,1)} minuti a ${CFG.velocita} m/min. ${L.cfg.modo==='gru'?`Per stare nei ${c.scad} minuti il VM doveva restare sotto ${num(c.scad*CFG.velocita)} : ${num(c.h)} = <b>${num(c.scad*CFG.velocita/c.h)}</b>, e sopra ${num(r.P)} : ${r.Fsq} = ${num(r.P/r.Fsq)}.`:''}`);
+  }else{
+    const vmMin=r.P/r.Fsq;
+    o.push(`<b>Conti giusti.</b> Serviva un VM di almeno ${num(r.P)} : ${r.Fsq} = ${num(vmMin)}${c.tipo==='leva'?` e al massimo corsa : h = ${num(c.corsa)} : ${num(c.h)} = ${num(c.corsa/c.h)}`:''}; il tuo era ${num(r.vm)}.${c.tipo==='leva'?(r.vm<1?' Una leva con VM minore di 1 non aiuta in forza: fa fare tanta strada al carico con poca strada della mano.':''):` La forza ha fatto ${num(r.s)} m di strada in ${num(r.t,1)} minuti.`}`);
+  }
+  if(r.esito!=='ok'){
+    if(L.sol&&L.sol.length){const x=L.sol[0];const rr=calcola(c,x.cfg,x.o*CFG.forzaOperaio);o.push(`<b>Si poteva così:</b> ${descSol({...x,r:rr})}.`);}
+    else if(L.solAll)o.push('<b>Si poteva?</b> Non con le monete che avevi: questo lavoro andava lasciato all’altra impresa, o preparato comprando prima le macchine giuste.');
+    else o.push('<b>Si poteva?</b> No: nessuna macchina del negozio bastava. Era un lavoro da rifiutare.');
+  }
+  return o.map(x=>`<div>${x}</div>`).join('');
+}
+function renderEsito(){
+  const L=S.log[S.log.length-1],c=COM[L.id],r=L.r,ultimo=S.turno>=CFG.turni;
+  const tit={ok:'Su, e in tempo!',tardi:'Su, ma in ritardo',fallita:c.tipo==='leva'?'Il carico non si stacca':'Il carico non si muove'}[r.esito];
+  const col={ok:'var(--ok)',tardi:'var(--late)',fallita:'var(--bad)'}[r.esito];
+  app.innerHTML=`<div class="play"><div class="panel">
+   ${turni()}
+   <div class="kick">Commessa ${L.turno+1} di ${CFG.turni} · com’è andata</div>
+   <h2 style="font-size:30px;color:${col}">${tit}</h2>
+   <div class="scene">${scena(c,L.cfg,r,r.su?1:0)}</div>
+   <div class="verdict" style="--c:${col}" role="status">${perche(L)}
+    <div class="muted">Il lavoro non cambia: F × s = ${num(r.F,1)} N × ${num(r.s)} m = ${num(r.lavoro)} J, proprio come P × h = ${num(r.P)} N × ${num(c.h)} m. La macchina ha cambiato <i>come</i> lo fai, non <i>quanto</i>.</div></div>
+   ${tabella(c,L.cfg,r)}
+   <div class="row"><button class="b p" id="avanti">${ultimo?'Chiudi il cantiere':'Alla bacheca: commessa '+(S.turno+1)}</button></div>
+  </div>
+  <div class="side"><div class="panel"><div class="kick">I conti della commessa</div>
+   <div>Paga del cliente: <b>${L.incasso}</b> monete${r.esito==='tardi'?` (metà di ${c.paga})`:r.esito==='fallita'?` (su ${c.paga})`:''}</div>
+   <div>Paga della squadra: <b>−${L.salari}</b> monete (${L.operai} operai)</div>
+   <div style="font-family:'Baloo 2';font-size:26px;font-weight:800">Cassa: ${S.cassa} monete</div></div>
+   ${regoleBox(false)}</div></div>`;
+  app.querySelector('#avanti').onclick=()=>{U={fase:ultimo?'fine':'bacheca'};render(ultimo?'again':null);window.scrollTo(0,0);};
+}
+function grafico(){
+  const W=520,H=220,l=46,rr=14,t=14,b=30,st=S.storia,mx=Math.max(CFG.stelle.cassa+100,...st),mn=Math.min(0,...st);
+  const X=i=>l+i*(W-l-rr)/CFG.turni,Y=v=>t+(mx-v)*(H-t-b)/(mx-mn);
+  const pts=st.map((v,i)=>`${X(i)},${Y(v)}`).join(' ');
+  const grid=[0,CFG.stelle.cassa].map(v=>`<line x1="${l}" x2="${W-rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'var(--sun)':'var(--line)'}" stroke-dasharray="${v?'5 4':''}" stroke-width="2"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v}</text>`).join('');
+  const dots=S.log.map((L,i)=>`<circle cx="${X(i+1)}" cy="${Y(st[i+1])}" r="6" fill="${{ok:'var(--ok)',tardi:'var(--late)',fallita:'var(--bad)'}[L.r.esito]}" stroke="var(--ink)" stroke-width="1.5"/>`).join('');
+  const buys=S.acquisti.map(a=>`<text x="${X(a.turno)+4}" y="${H-b+16}" font-size="12" fill="var(--acc)" font-weight="800">▲</text>`).join('');
+  const ax=Array.from({length:CFG.turni+1},(_,i)=>`<text x="${X(i)}" y="${H-10+ (i?0:0)}" text-anchor="middle" font-size="12" fill="var(--soft)">${i?i:'via'}</text>`).join('');
+  const desc=st.map((v,i)=>`${i?'dopo la commessa '+i:'all’inizio'} ${v}`).join(', ');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cassa commessa per commessa: ${desc}." style="width:100%;height:auto;background:var(--card);border-radius:12px">${grid}<polyline fill="none" stroke="var(--ink)" stroke-width="3" points="${pts}"/>${dots}${ax}</svg>
+  <div class="muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:var(--ok)">● in tempo</span><span style="color:var(--late)">● in ritardo</span><span style="color:var(--bad)">● non salito</span><span style="color:var(--sun)">- - obiettivo ${CFG.stelle.cassa}</span></div>`;
+}
+/** Le due scelte che hanno deciso la partita: l'acquisto che ha reso di più e l'errore che è costato di più. */
+function decisive(){
+  const out=[];
+  let best=null;
+  for(const a of S.acquisti){const usi=S.log.filter(L=>L.turno>=a.turno&&L.r.su&&usate(L.cfg).includes(a.k));const resa=usi.reduce((t,L)=>t+L.incasso,0);if(!best||resa-MACCHINE[a.k].prezzo>best.netto)best={a,usi,resa,netto:resa-MACCHINE[a.k].prezzo};}
+  if(best&&best.usi.length)out.push(`<div class="dec" style="--c:var(--ok)"><b>L’investimento: ${MACCHINE[best.a.k].n.toLowerCase()}</b>, comprato alla commessa ${best.a.turno+1} per ${MACCHINE[best.a.k].prezzo} monete. Ha lavorato in ${best.usi.length} ${best.usi.length===1?'commessa':'commesse'} (${best.usi.map(L=>esc(COM[L.id].t.toLowerCase())).join(', ')}) e ha portato ${best.resa} monete. <span class="muted">${esc(MACCHINE[best.a.k].formula)}: è il VM che ha reso possibili i carichi grandi.</span></div>`);
+  else if(S.acquisti.length)out.push(`<div class="dec" style="--c:var(--late)"><b>L’investimento sbagliato:</b> hai comprato ${S.acquisti.map(a=>MACCHINE[a.k].n.toLowerCase()).join(', ')}, ma nessun carico è salito con ${S.acquisti.length>1?'queste macchine':'questa macchina'}. Prima di comprare, calcola il VM che ti serve.</div>`);
+  else out.push(`<div class="dec" style="--c:var(--late)"><b>Nessun investimento.</b> Senza comprare macchine, i lavori grandi restano fuori portata: una squadra di ${CFG.operaiMax} tira al massimo ${CFG.operaiMax*CFG.forzaOperaio} N, cioè ${CFG.operaiMax*CFG.forzaOperaio/CFG.g} kg senza vantaggio meccanico.</div>`);
+  const persi=S.log.filter(L=>L.r.esito!=='ok').map(L=>({L,perso:COM[L.id].paga-L.incasso})).sort((a,b)=>b.perso-a.perso);
+  if(persi.length){const {L,perso}=persi[0],c=COM[L.id],r=L.r;
+    out.push(`<div class="dec" style="--c:${r.esito==='tardi'?'var(--late)':'var(--bad)'}"><b>Commessa ${L.turno+1} · ${esc(c.t)}:</b> ${r.esito==='tardi'?`in ritardo (${num(r.t,1)} min su ${c.scad}) con VM ${num(r.vm)}`:!r.okF?`non è salito: servivano ${N_(r.F)} e la squadra ne tirava ${r.Fsq}`:`non è salito: la mano doveva fare ${num(r.s)} m, ne aveva ${num(c.corsa)}`}. Hai perso ${perso} monete. ${L.sol&&L.sol.length?`<span class="muted">Si poteva con: ${esc(descSol({...L.sol[0],r:calcola(c,L.sol[0].cfg,L.sol[0].o*CFG.forzaOperaio)}))}.</span>`:''}</div>`);
+  }else{
+    const sp=S.log.map(L=>({L,extra:L.r.t&&COM[L.id].tipo!=='leva'?L.r.vm/(L.r.P/L.r.Fsq):1})).sort((a,b)=>b.extra-a.extra)[0];
+    const alt=S.log.map(L=>({L,d:COM[L.alt].paga-COM[L.id].paga})).sort((a,b)=>b.d-a.d)[0];
+    if(alt&&alt.d>0)out.push(`<div class="dec" style="--c:var(--acc)"><b>Commessa ${alt.L.turno+1}:</b> hai scelto «${esc(COM[alt.L.id].t)}» invece di «${esc(COM[alt.L.alt].t)}», che pagava ${alt.d} monete in più. <span class="muted">Lavoro sicuro o lavoro grande: con le macchine giuste in magazzino si può osare.</span></div>`);
+    else out.push(`<div class="dec" style="--c:var(--acc)"><b>Commessa ${sp.L.turno+1} · ${esc(COM[sp.L.id].t)}:</b> hai usato un VM ${num(sp.L.r.vm)} quando ne bastava ${num(sp.L.r.P/sp.L.r.Fsq)}. Il carico è salito, ma la forza ha fatto ${num(sp.L.r.s)} m di strada.</div>`);
+  }
+  return out.join('');
+}
+function renderFine(){
+  const st=stelle(S),[o1,o2,o3]=st.ob;
+  const ob=[[o1.ok,`Tutti i carichi su: ${o1.v} commesse su ${CFG.turni} portate a termine (ne servivano ${CFG.stelle.sollevati}).`],
+    [o2.ok,`Puntuale: ${o2.v} commesse consegnate in tempo (almeno ${CFG.stelle.inTempo}). Il VM giusto, non il più grande.`],
+    [o3.ok,`Impresa che cresce: ${S.cassa} monete in cassa (almeno ${CFG.stelle.cassa}).`]];
+  app.innerHTML=`<div class="panel"><div class="kick">Fine dei lavori · ${CFG.turni} commesse</div><h2 style="font-size:34px">Il tuo cantiere</h2>
+   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
+   <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="sr">${o[0]?'Ottenuta: ':'Mancata: '}</span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">La cassa commessa per commessa</div>${grafico()}
+     <div class="kick">Il tuo magazzino finale</div><div class="row">${S.ho.map(k=>`<span class="chip">${esc(MACCHINE[k].n)}</span>`).join('')}</div></div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
+     ${decisive()}
+     <div><b>Per riflettere.</b> Quando combini un paranco e un verricello, i loro VM si moltiplicano. Che cosa paghi in cambio, ogni volta? Trova a casa una macchina composta (forbici, apriscatole, bicicletta) e prova a dire dove sono il fulcro, la forza e la resistenza.</div>
+     <div class="muted">Il modello è semplificato: niente attrito, g = ${CFG.g} N/kg, monete e minuti servono a confrontare le scelte.</div>
+     <div class="row"><button class="b p" id="again">Apri un nuovo cantiere</button><a class="b" href="#parole">Le macchine semplici</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{nuova();render();window.scrollTo(0,0);};
+}
+
+/* ===================== regole per la classe, stampa, glossario ===================== */
+function vmMin(c,o){return peso(c)/(o*CFG.forzaOperaio);}
+function vmMax(c){return c.tipo==='leva'?c.corsa/c.h:null;}
+function arbitro(c){
+  const s=soluzioni(INIZIALI.concat(NEGOZIO),c,1e9);
+  // soluzione esempio con 2 operai se esiste, altrimenti la più economica
+  const x=s.find(z=>z.o===CFG.operaiIniziali)||s[0];
+  const lim=c.tipo==='leva'?`VM ≤ ${num(c.corsa)} : ${num(c.h)} = ${num(c.corsa/c.h)} (corsa)`:c.tipo==='solleva'?`VM ≤ ${c.scad} × ${CFG.velocita} : ${num(c.h)} = ${num(c.scad*CFG.velocita/c.h)} (tempo)`:`gru: VM ≤ ${num(c.scad*CFG.velocita/c.h)} · rampa: s = l × verricello ≤ ${c.scad*CFG.velocita} m`;
+  return `<tr><td><b>${esc(c.t)}</b><br>${TIPI[c.tipo].breve} · liv. ${c.liv}</td><td>${num(peso(c))} N</td><td>${[2,3,4].map(o=>num(vmMin(c,o))).join(' / ')}</td><td>${lim}</td><td>${x?esc(descCfg(x.cfg))+` · ${x.o} op. · VM ${num(x.r.vm)} · F ${N_(x.r.F)}${c.tipo==='leva'?` · corsa ${num(x.r.s)} m`:` · ${num(x.r.t,1)} min`}`:'—'}</td><td>${c.paga}</td></tr>`;
+}
+function buildClasse(){
+  document.getElementById('regoleclasse').innerHTML=`
+  <div class="print-only"><h2>La gru · regole per la classe</h2><p>MC-ENE-3-01 · Macchine semplici e principi di meccanica</p></div>
+  <h2 class="noprint">In classe: imprese di sollevamento</h2>
+  <p>Ogni squadra (4 studenti) è un’impresa di sollevamenti con la sua plancia. Tutte le squadre vedono le stesse commesse: il docente ne scopre due per turno e ogni impresa sceglie la sua. Durata: circa 45 minuti per 6 commesse, più 10 di discussione.</p>
+  <h3>Ruoli (ruotano a ogni commessa)</h3>
+  <ul><li><b>Capocantiere</b>: decide quale commessa accettare, dopo aver sentito gli altri.</li>
+  <li><b>Ingegnere</b>: compila la riga della tabella dei calcoli (P, VM, F, strada, tempo).</li>
+  <li><b>Magazziniere</b>: compra le carte macchina e tiene la cassa.</li>
+  <li><b>Verificatore</b>: rifà il conto della forza e del tempo prima di consegnare.</li></ul>
+  <h3>Materiale</h3>
+  <ul><li>Per ogni squadra: plancia del cantiere con la tabella dei calcoli, una stanga (carta) e una carrucola fissa. Le altre carte macchina stanno nel negozio sulla cattedra, una copia per squadra.</li>
+  <li>Per il docente: il mazzo delle commesse diviso per livello (1-5) e la tabella di arbitraggio. Una calcolatrice per squadra va bene: l’obiettivo è scegliere la macchina, non fare le divisioni.</li></ul>
+  <h3>Un turno (6-7 minuti)</h3>
+  <ol><li><b>Bacheca.</b> Il docente scopre due commesse: una del livello del turno e una del livello dopo (turno 1: livelli 1 e 1; turno 2: 1 e 2; turno 3: 2 e 2; turno 4: 2 e 3; turno 5: 3 e 3; turno 6: 3 e 4).</li>
+  <li><b>Scelta e acquisti.</b> Ogni impresa sceglie una commessa, decide quanti operai (da 1 a ${CFG.operaiMax}, ${CFG.forzaOperaio} N l’uno, ${CFG.paga} monete l’uno) e compra le macchine che servono.</li>
+  <li><b>Calcoli.</b> L’ingegnere scrive la riga: P = m × ${CFG.g}; VM della macchina composta (si moltiplicano); F = P : VM; strada = h × VM (rampa: l × verricello; leva: corsa della mano); tempo = strada : ${CFG.velocita}.</li>
+  <li><b>Consegna.</b> Il docente controlla con la tabella di arbitraggio: se F supera la forza della squadra, o la corsa supera quella permessa, il carico non sale (paga 0). Se il tempo supera il massimo: metà paga. La squadra paga comunque gli operai.</li></ol>
+  <p><b>Fine.</b> Vince chi ha più monete, ma si contano anche le stelle: tutti i carichi su, al massimo uno in ritardo, cassa alta. In classe, con 6 commesse, la stella della cassa vale a partire da 600 monete.</p>
+  <h3>Prova dal vero (facoltativa, 15 minuti)</h3>
+  <p>Con un dinamometro, una carrucola da laboratorio e un peso da 1 kg: misurate la forza con la carrucola fissa e con la mobile, e la corda tirata per sollevare il peso di 20 cm. La forza misurata sarà un po’ più grande del calcolo: è l’attrito, che nel gioco non c’è.</p>
+  <p><b>Per discutere.</b> Perché non conviene usare sempre la macchina con il VM più alto? Dove si vede che il lavoro non cambia? La gru vera del cantiere quali macchine semplici contiene? Il braccio di una gru, mosso da un pistone vicino al perno, che leva è?</p>
+  <p class="muted">Il modello è semplificato: niente attrito, g = ${CFG.g} N/kg (in realtà 9,8), forza di un operaio e velocità sono valori di gioco ragionevoli, non misure.</p>`;
+}
+function cartaMacchina(k){
+  const m=MACCHINE[k];
+  return `<div class="cm" style="--c:#5d7480"><h3>${ICM(k)}${esc(m.n)}</h3><div class="big">${esc(m.formula)}</div><div>${esc(m.d)}</div><div class="chips"><span class="chip pay">${m.prezzo?m.prezzo+' monete':'in dotazione'}</span>${m.tipo==='corda'?'<span class="chip">strada = h × VM</span>':m.tipo==='rampa'?'<span class="chip">strada = l</span>':m.tipo==='verr'?'<span class="chip">si combina con gru o rampa</span>':'<span class="chip">corsa = h × VM</span>'}</div></div>`;
+}
+function cartaCommessa(c){
+  return `<div class="cm" style="--c:${['','#8a9aa0','#5d7480','#b85407','#8b2f1c','#22343f'][c.liv]}"><h3>${ICM(c.ic)}${esc(c.t)}</h3><div>${esc(c.d)}</div><div class="chips"><span class="chip tipo">${TIPI[c.tipo].breve}</span><span class="chip">livello ${c.liv}</span></div>
+   <div><b>${num(c.kg)} kg</b> · P = ______ N</div><div>${c.tipo==='leva'?`Alzare di <b>${num(c.h*100)} cm</b> · corsa mano max <b>${num(c.corsa*100)} cm</b>`:`Altezza <b>${num(c.h)} m</b> · tempo max <b>${c.scad} min</b>`}</div><div class="chips"><span class="chip pay">paga ${c.paga} monete</span></div></div>`;
+}
+function buildPrint(){
+  const ord=COMMESSE.slice().sort((a,b)=>a.liv-b.liv);
+  document.getElementById('printcards').innerHTML=`
+  <h2 class="print-only pbreak">La gru · carte macchina (una serie per squadra nel negozio)</h2>
+  <h2 class="noprint">Carte macchina</h2>
+  <div class="pcards">${['fissa','stanga',...NEGOZIO].map(cartaMacchina).join('')}</div>
+  <div class="cm" style="--c:#b85407;margin-top:10px"><b>Come si combinano.</b> Gru: una carta carrucola o paranco, più eventualmente un verricello: VM = VM carrucole × VM verricello. Rampa (solo per caricare, h fino a 1,5 m): VM = l : h, più eventualmente un verricello. Leva: solo la stanga, per sollevare di pochi centimetri. Operaio: ${CFG.forzaOperaio} N, paga ${CFG.paga} monete a commessa, da 1 a ${CFG.operaiMax}.</div>
+  <h2 class="pbreak" style="margin-top:18px">Carte commessa (${COMMESSE.length}, per livello)</h2>
+  <p class="muted">P si scrive in classe: massa × ${CFG.g}. Il docente divide il mazzo per livello e scopre due carte a turno.</p>
+  <div class="pcards">${ord.map(cartaCommessa).join('')}</div>
+  <h2 class="pbreak" style="margin-top:18px">Plancia del cantiere · impresa ______________________</h2>
+  <p>Cassa iniziale: <b>${CFG.cassaIniziale} monete</b>. In dotazione: carrucola fissa e stanga da 2 m. Squadra iniziale: ${CFG.operaiIniziali} operai.</p>
+  <table class="pt vuota"><thead><tr><th>N.</th><th>Commessa</th><th>P (N)</th><th>Operai e forza (N)</th><th>Macchine montate</th><th>VM totale</th><th>F = P : VM</th><th>Strada (m)</th><th>Tempo (min)</th><th>Esito</th><th>Cassa</th></tr></thead>
+  <tbody>${Array.from({length:CFG.turni},(_,i)=>`<tr><td>${i+1}</td>${'<td></td>'.repeat(10)}</tr>`).join('')}</tbody></table>
+  <p class="muted">Ricorda: F × strada = P × h. Se non torna, c’è un errore nei conti.</p>
+  <h2 class="pbreak" style="margin-top:18px">Tabella di arbitraggio (per il docente)</h2>
+  <p class="muted">VM minimo = P : forza della squadra. Il limite dice fin dove si può salire con il VM prima di arrivare in ritardo o di superare la corsa della mano. La soluzione è un esempio: ce ne possono essere altre.</p>
+  <table class="pt"><thead><tr><th>Commessa</th><th>P</th><th>VM minimo con 2 / 3 / 4 operai</th><th>Limite</th><th>Una soluzione</th><th>Paga</th></tr></thead><tbody>${ord.map(arbitro).join('')}</tbody></table>`;
+}
+const GLOSS=[
+ ['stanga','Leva','Un’asta rigida che ruota attorno a un fulcro. F × bF = R × bR, quindi VM = bF : bR. 1° genere: fulcro tra forza e resistenza (forbici, altalena). 2° genere: resistenza in mezzo (carriola, schiaccianoci): VM sempre maggiore di 1. 3° genere: forza in mezzo (pinzette, braccio della gru): VM minore di 1, guadagna spostamento.'],
+ ['r6','Piano inclinato','Una superficie in pendenza. Senza attrito F = P × h : l, quindi VM = l : h. Più la rampa è lunga rispetto all’altezza, meno forza serve, ma più strada si fa.'],
+ ['fissa','Carrucola fissa','Una ruota con la gola, appesa ferma. VM = 1: non riduce la forza ma ne cambia la direzione, così si tira verso il basso usando anche il proprio peso.'],
+ ['mobile','Carrucola mobile e paranco','La carrucola mobile sale con il carico, retta da due tratti di corda: VM = 2, si tira il doppio di corda. Il paranco combina carrucole fisse e mobili: VM = numero dei tratti che reggono il carico.'],
+ ['v4','Ruota e asse (verricello)','Una ruota grande (o una manovella) unita a un asse piccolo. VM = raggio della ruota : raggio dell’asse. Esempi: verricello, maniglia della porta, volante, cacciavite.'],
+ ['cuneo','Cuneo','Un piano inclinato che si muove: trasforma una spinta in due forze laterali. Esempi: ascia, coltello, chiodo, fermaporta. Più è sottile, più è efficace.'],
+ ['vite','Vite','Un piano inclinato avvolto intorno a un cilindro. Ogni giro avanza di un passo: più il passo è piccolo, meno forza serve e più giri si fanno. Esempi: viti, cavatappi, martinetto dell’auto.'],
+ ['p4','Vantaggio meccanico','VM = resistenza : forza. Maggiore di 1: la macchina aiuta in forza. Minore di 1: aiuta in spostamento o velocità. Nelle macchine composte i VM si moltiplicano.'],
+ ['v10','Il lavoro non si guadagna','Lavoro = forza × spostamento (in joule). Senza attrito, il lavoro fatto dalla forza è uguale a quello fatto sul carico: F × s = P × h. Quello che si guadagna in forza si perde in spostamento. Con l’attrito, il lavoro fatto è sempre un po’ di più.'],
+ ['squadra','Peso e forza','La forza si misura in newton (N). Il peso di un corpo è P = m × g; sulla Terra g è circa 9,8 N/kg, nel gioco arrotondato a 10. Un sacco da 25 kg pesa circa 250 N.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([k,t,d])=>`<div class="panel"><div style="width:64px;color:var(--steel)">${ICM(k)}</div><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildClasse();buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__GRU={S:()=>S,U:()=>U,CFG,render,start:(seed)=>{nuova(seed);render();},scegli:id=>scegliCommessa(id),setCfg:(cfg)=>{U.cfg={...U.cfg,...cfg};render();},operai:n=>{S.operai=n;render();},compra:k=>{const ok=compra(S,k);render();return ok;},solleva,avanti:()=>document.querySelector('#avanti').click(),soluzioni};
+}
+</script>
+</body>
+</html>

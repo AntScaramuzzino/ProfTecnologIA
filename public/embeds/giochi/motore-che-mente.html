@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - NOT FOR PRODUCTION · Il motore che mente (MC-DIG-1-02) -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il motore che mente</title>
+<meta name="claude:search" content="Gioco didattico sulla ricerca e la valutazione delle fonti online per la classe prima della scuola media (MC-DIG-1-02). Meccanica attacco e difesa: un motore di ricerca inventato mostra risultati sponsorizzati, siti affidabili, blog, pagine acchiappaclic e pagine false che imitano fonti serie. Lo studente sceglie parole chiave e operatori di ricerca, poi verifica le pagine con strumenti che costano minuti (indirizzo, chi siamo, autore e data, fonti, lettura laterale, ricerca dell'immagine) e raccoglie tre informazioni vere per tre ricerche: il polpo, Pompei, il Sole. Versione da soli e materiali da stampare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#edf5f3,#0b1716);--ink:light-dark(#12302d,#e3f2ef);--soft:light-dark(#4d6b67,#9dbab5);
+--band:light-dark(#0f3a3d,#0a2628);--bandink:#fff;--card:light-dark(#fff,#132422);--line:light-dark(#cfe2de,#2a4542);
+--acc:light-dark(#0b7a72,#5fd0c4);--accink:light-dark(#fff,#08201e);--sun:#ffb52e;--sunink:light-dark(#7a4b00,#ffd27a);
+--ok:light-dark(#17804f,#5fd29a);--bad:light-dark(#c2362b,#ff8378);--warn:light-dark(#9a6200,#ffc95c);--tint:light-dark(#e1efec,#1b302e);
+--link:light-dark(#1d4fb8,#93b6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;line-height:1.08;margin:0}
+header{background:var(--band);color:var(--bandink);padding:18px max(4vw,16px) 0;background-image:radial-gradient(circle at 88% -30%,rgba(255,181,46,.3),transparent 45%)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,48px);font-weight:800}h1 span{color:var(--sun)}
+.sub{opacity:.85;font-size:15px;margin-top:4px}
+.stats{display:flex;gap:18px;font-weight:800;font-size:15px;align-items:end}
+.stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
+nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px}
+section[hidden]{display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+button.b{font:inherit;font-weight:800;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+button.b.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+button.b.s{min-height:38px;padding:4px 12px;font-size:14px}
+button.b:disabled{opacity:.42;cursor:default}
+.min{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:var(--sun);color:#3a2600;font-size:13px;font-weight:800;white-space:nowrap}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}}
+.intro h2{font-size:clamp(28px,4vw,40px)}
+.hero svg{width:100%;height:auto;display:block;border-radius:20px}
+ol.regole{margin:0;padding-left:22px;display:grid;gap:6px}
+.play{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.steps div{border-radius:10px;padding:4px 2px;text-align:center;font-weight:800;font-size:13px;background:var(--line);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps div.done{background:color-mix(in srgb,var(--acc) 22%,var(--card));color:var(--ink)}
+.steps div.cur{background:var(--acc);color:var(--accink)}
+h2.tt{font-size:28px}
+.prof{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;border:2px dashed var(--line);border-radius:14px;padding:8px 12px}
+.prof svg{width:48px;height:48px}
+/* motore */
+.engine{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px;background:var(--tint)}
+.logo{font:800 24px "Baloo 2",sans-serif;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+.logo svg{width:28px;height:28px}
+.bar{display:flex;gap:8px;align-items:center;background:var(--card);border:2px solid var(--acc);border-radius:999px;padding:6px 8px 6px 14px}
+.bar{flex-wrap:wrap;border-radius:22px}.bar code{flex:1 1 200px;font:700 16px/1.3 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:var(--ink)}
+.bar code i{font-style:normal;color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:700 15px "Nunito Sans",sans-serif;min-height:40px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--accink)}
+.chip.op{font-family:ui-monospace,Consolas,monospace}
+.chip.fissa{border-style:dashed;cursor:default}
+.chip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.chip:disabled:not(.fissa){opacity:.45;cursor:default}
+.res{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.res button{all:unset;cursor:pointer;display:grid;gap:2px;padding:10px 12px;border-radius:14px;border:1px solid transparent}
+.res button:hover,.res button:focus-visible{border-color:var(--acc);background:var(--card)}
+.res button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.res .site{font-size:13px;color:var(--soft);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.res .site b{color:var(--ink)}
+.res .tit{font:700 18px/1.25 "Nunito Sans",sans-serif;color:var(--link);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.res .snip{font-size:14px;color:var(--soft)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:0 8px;border-radius:6px;border:1.5px solid currentColor}
+.tag.sp{color:var(--ink);background:var(--sun);border-color:var(--sun);color:#3a2600}
+.tag.letta{color:var(--acc)}.tag.qq{color:var(--ok)}
+/* pagina */
+.browser{border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.addr{display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--tint);border-bottom:1px solid var(--line);font:600 14px ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.addr .dots{display:flex;gap:4px;flex:none}@media(max-width:520px){.addr .dots{display:none}}.addr .dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.addr>span:not(.dots){flex:1;background:var(--card);border-radius:999px;padding:3px 12px;border:1px solid var(--line)}
+.site-h{padding:8px 14px;color:#fff;font:800 16px "Baloo 2",sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.pbody{padding:12px 14px;display:grid;gap:10px}
+.pbody h3{font-size:24px}
+.pbody .foto{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:520px){.pbody .foto{grid-template-columns:minmax(0,1fr)}.pbody .foto svg{max-width:200px}}
+.pbody .foto svg{width:100%;height:auto;border-radius:10px}
+mark{background:color-mix(in srgb,var(--sun) 40%,transparent);color:var(--ink);padding:1px 3px;border-radius:4px;font-weight:700}
+.banner{background:#e0213a;color:#fff;font:800 15px "Baloo 2",sans-serif;padding:6px 10px;border-radius:8px;text-align:center;letter-spacing:.03em}
+.buy{display:inline-block;background:#2b7a2b;color:#fff;font-weight:800;padding:6px 12px;border-radius:8px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.tool{all:unset;cursor:pointer;border:2px solid var(--line);border-radius:14px;padding:8px 10px;display:grid;gap:2px;background:var(--card)}
+.tool:hover:not([aria-disabled=true]),.tool:focus-visible{border-color:var(--acc)}
+.tool:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tool[aria-disabled=true]{opacity:.45;cursor:default}
+.tool b{display:flex;justify-content:space-between;gap:6px;align-items:center}
+.tool .muted{font-size:13px}
+.clues{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.clues li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;border-left:5px solid var(--c,var(--line));padding:6px 10px;background:color-mix(in srgb,var(--c,var(--line)) 9%,var(--card));border-radius:0 12px 12px 0}
+.clues .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--c,var(--soft))}
+.clues small{display:block;font-weight:800;color:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+.fb{border-radius:14px;padding:12px 14px;border:2px solid var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 10%,var(--card));display:grid;gap:8px}
+.hint{border-left:5px solid var(--sun);padding:8px 12px;background:color-mix(in srgb,var(--sun) 14%,var(--card));border-radius:0 12px 12px 0}
+.side{display:grid;gap:14px}
+.big{font:800 30px "Baloo 2",sans-serif;line-height:1}
+.meter{height:14px;border-radius:999px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--sun)}
+details.reg summary{cursor:pointer;font-weight:800}
+details.reg ul{margin:6px 0 0;padding-left:20px}
+.slot{border:2px dashed var(--line);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start;font-size:14px}
+.slot.full{border-style:solid;border-color:var(--acc)}
+.slot small{display:block;color:var(--soft)}
+.slot button{all:unset;cursor:pointer;font-weight:800;color:var(--bad);padding:2px 6px;border-radius:8px}
+.slot button:focus-visible{outline:3px solid var(--sun)}
+.stars{color:var(--sun);font-size:30px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.dec{border-left:5px solid var(--c,var(--acc));padding:8px 12px;background:color-mix(in srgb,var(--c,var(--acc)) 9%,var(--card));border-radius:0 12px 12px 0}
+.obj{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start}
+.obj b.si{color:var(--sun);font-size:22px;line-height:1}.obj b.no{color:var(--line);font-size:22px;line-height:1}
+.voce{border:2px solid var(--c);border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.voce .esito{font:800 16px "Baloo 2",sans-serif;color:var(--c)}
+.cita{font-size:14px;background:var(--tint);border-radius:10px;padding:6px 10px}
+.prose{max-width:820px}.prose h2{font-size:32px;margin:6px 0 10px}.prose h3{font-size:22px;margin:18px 0 6px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.solo-m{display:none}@media(max-width:900px){.solo-m{display:block}.solo-d{display:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* stampa */
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pc{border:2px solid #0b7a72;border-radius:12px;padding:10px;display:grid;gap:5px;break-inside:avoid;background:#fff;color:#12302d;font-size:12.5px;line-height:1.35}
+.pc h3{font-size:17px}
+.pc .u{font:600 11px ui-monospace,Consolas,monospace;color:#4d6b67;overflow-wrap:anywhere}
+.pc mark{background:#ffe3a6;color:#12302d}
+.pres{border:2px solid #0b7a72;border-radius:12px;padding:10px;display:grid;gap:6px;break-inside:avoid;background:#fff;color:#12302d;font-size:12.5px}
+.pres .r{border-bottom:1px dashed #cfe2de;padding-bottom:4px}
+.pres .r b{color:#1d4fb8;text-decoration:underline}
+.ptok{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.ptok div{aspect-ratio:1;border:2px dashed #0b7a72;border-radius:50%;display:grid;place-items:center;font:800 12px "Baloo 2",sans-serif;color:#0b7a72;text-align:center;line-height:1}
+table.t{border-collapse:collapse;width:100%;font-size:11.5px;color:#12302d}table.t td,table.t th{border:1px solid #b9d3ce;padding:3px 5px;text-align:left;vertical-align:top}
+table.t th{background:#e1efec}table.t.ind{font-size:9.5px;line-height:1.25}table.t.ind td{padding:2px 3px}table.t tr{break-inside:avoid}
+.print-only{display:none}
+body.stampa nav,body.stampa header .stats{display:none}
+body.stampa section{display:block!important}body.stampa #gioca{display:none!important}
+@media print{
+ @page{size:A4;margin:11mm}
+ :root{color-scheme:light}
+ body{background:#fff;color:#12302d;font-size:12px}
+ header,nav,.noprint{display:none!important}
+ main{padding:0;max-width:none}
+ section{display:block!important}#gioca{display:none!important}
+ .print-only{display:block}
+ .pbreak{break-before:page}
+ .panel{border-color:#cfe2de;background:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>Il motore <span>che mente</span></h1>
+    <div class="sub">MC-DIG-1-02 · Ricerca e valutazione delle fonti online · ogni verifica costa tempo</div></div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Sezioni">
+    <a href="#gioca" id="t-gioca">Gioca da solo</a>
+    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole della ricerca</a>
+  </nav>
+</header>
+<main>
+<section id="gioca"><div id="app"></div></section>
+
+<section id="classe" hidden><div class="prose">
+  <div class="print-only"><h2>Il motore che mente · regole per il docente</h2><p>MC-DIG-1-02 · Ricerca e valutazione delle fonti online</p></div>
+  <h2 class="noprint">In classe: squadre di detective delle fonti</h2>
+  <p>Squadre da 3-4 studenti. Ogni squadra riceve tre buste (polpo, Pompei, Sole), le carte strumento e i gettoni minuto. Il docente fa da arbitro con la scheda degli indizi. Durata: circa 50 minuti in tre tempi, più 10 di discussione.</p>
+  <h3>Tempo 1 · Le parole giuste (5 minuti)</h3>
+  <ol><li>Ogni squadra compila la scheda «Scegli le parole»: per ogni ricerca segna al massimo 4 parole o operatori tra quelli proposti e scrive perché.</li>
+  <li>Il docente svela le parole che portano le fonti migliori (soluzioni) e spiega il meno (-ricetta) e le virgolette. La squadra che ne ha indovinate di più riceve 2 gettoni minuto in più.</li></ol>
+  <h3>Tempo 2 · L’indagine (3 buste, 8 minuti ciascuna)</h3>
+  <ol><li>Si apre una busta: dentro c’è la stampa della pagina dei risultati e le carte pagina. Ogni squadra ha 16 gettoni minuto per busta.</li>
+  <li>Leggere una carta pagina costa 1 gettone. Per avere un indizio la squadra consegna al docente la carta strumento e i gettoni indicati (indirizzo 1, chi siamo 2, autore e data 1, fonti 1, lettura laterale 2, immagine 2): il docente legge ad alta voce la riga della scheda degli indizi.</li>
+  <li>La squadra scrive 3 informazioni nel quaderno di squadra, con la fonte. A fine busta il docente corregge: informazione vera da fonte citabile 3 punti, vera ma da fonte non citabile (blog) 1, fuori tema 0, falsa −3. Gettoni avanzati: 1 punto ogni 3.</li></ol>
+  <h3>Tempo 3 · La pagina trappola (15 minuti): attacco e difesa</h3>
+  <ol><li>Ogni squadra (attacco) inventa una pagina falsa sul polpo, su Pompei o sul Sole, credibile come quelle della terza busta: nome del sito, indirizzo, titolo, un’informazione falsa e le risposte ai sei strumenti (scheda «Pagina trappola»).</li>
+  <li>Il docente la mescola con due carte pagina vere e la passa alla squadra a destra (difesa), che ha 8 gettoni per scoprire quale delle tre è la trappola. La squadra che attacca risponde agli strumenti leggendo la sua scheda: deve dire la verità su ciò che ha scritto.</li>
+  <li>Trappola scoperta: 3 punti alla difesa. Trappola non scoperta: 3 punti all’attacco. Poi si inverte.</li></ol>
+  <h3>Tabella di arbitraggio</h3>
+  <table class="t"><tr><th>Situazione</th><th>Decisione</th></tr>
+  <tr><td>La squadra copia l’informazione con parole sue</td><td>Valida se il senso è lo stesso. Se cambia un numero (8 ore invece di 8 minuti) conta come falsa.</td></tr>
+  <tr><td>Informazione vera presa da un blog o da un sito di riassunti</td><td>1 punto: è vera, ma la fonte non si può citare. Chiedete dove l’avrebbero trovata citabile.</td></tr>
+  <tr><td>La squadra chiede uno strumento che la pagina non ha (immagine senza foto)</td><td>Nessun gettone speso: il docente risponde «nessuna immagine».</td></tr>
+  <tr><td>Nella pagina trappola, chi attacca dà risposte che non corrispondono alla scheda</td><td>La trappola non vale: chi attacca deve rispondere con quello che ha scritto. Anche i siti falsi lasciano tracce.</td></tr>
+  <tr><td>Due squadre litigano su un indizio «da capire»</td><td>Il docente non decide: suggerisce la lettura laterale. È lo strumento che scioglie i dubbi.</td></tr>
+  </table>
+  <p><b>Per discutere.</b> Perché il primo risultato non è sempre il migliore? Che cosa vi ha fatto scoprire la pagina falsa della terza busta? Quale strumento usereste per primo con poco tempo? Una pagina con autore, data e fonti è per forza affidabile?</p>
+  <p class="muted">I minuti sono un modello a punteggio, non tempi reali. Siti, enti, città e persone del gioco sono inventati; i fatti indicati come veri sono corretti.</p>
+</div></section>
+
+<section id="carte" hidden>
+  <div class="prose noprint"><h2>Da stampare</h2><p>Per ogni busta: pagina dei risultati e carte pagina. Poi scheda degli indizi per il docente, carte strumento, gettoni minuto, quaderno di squadra, scheda «Pagina trappola», soluzioni.</p></div>
+  <div id="printcards"></div>
+</section>
+
+<section id="parole" hidden>
+  <div class="prose noprint"><h2>Le parole della ricerca</h2></div>
+  <h2 class="print-only pbreak">Le parole della ricerca</h2>
+  <div class="gloss" id="gloss"></div>
+</section>
+</main>
+
+<script>
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Il motore che mente · dati e regole del gioco (MC-DIG-1-02).
+   Questo blocco è copiato tale e quale in index.html da build.py e letto anche da bilanciamento.js:
+   si cambiano qui numeri, ricerche, pagine e indizi. Le funzioni in fondo (MOTORE) sono le regole
+   condivise: quali risultati mostra il motore per le parole scelte, come si correggono le informazioni.
+   Tutti i siti, gli enti, le città e le persone sono inventati. I fatti sul polpo, su Pompei e sul Sole
+   indicati come veri sono corretti; quelli falsi sono errori diffusi, scritti apposta per il gioco. */
+const CFG = {
+  minuti: 16,            // minuti di gioco per ogni ricerca
+  costi: {               // minuti spesi per ogni azione
+    cerca: 1,            // lanciare (o rilanciare) la ricerca
+    apri: 1,             // aprire e leggere una pagina (riaprirla è gratis)
+    indirizzo: 1,        // leggere l'indirizzo completo (il dominio vero)
+    chisiamo: 2,         // cercare la pagina «chi siamo»
+    autore: 1,           // guardare autore e data
+    fonti: 1,            // controllare le fonti citate
+    laterale: 2,         // lettura laterale: che cosa dicono gli altri siti di questa pagina
+    immagine: 2          // ricerca inversa dell'immagine
+  },
+  maxParole: 4,          // parole o operatori che si possono aggiungere alla parola fissa
+  risultati: 6,          // risultati normali in prima pagina (più al massimo 1 sponsorizzato)
+  rumore: 1.0,           // ampiezza del caso nell'ordine dei risultati (cambia un po' da partita a partita)
+  punti: {citabile: 3, vera: 1, falsa: -3, fuori: 0},
+  infoPerRicerca: 3,
+  stellaCitabili: 8,     // stella «ricerca da citare»: informazioni vere da fonti citabili, su 9
+  stellaMinuti: 12       // stella «verifica svelta»: minuti avanzati in tutto (sulle tre ricerche), oltre alla stella 2
+};
+
+// Gli strumenti di verifica, nell'ordine in cui compaiono.
+const STRUMENTI = [
+  {id: 'indirizzo', nome: 'Indirizzo completo', dom: 'Di chi è davvero il sito? Si legge il dominio.'},
+  {id: 'chisiamo', nome: 'Chi siamo', dom: 'Chi gestisce il sito e a che cosa serve?'},
+  {id: 'autore', nome: 'Autore e data', dom: 'Chi l’ha scritto? Quando?'},
+  {id: 'fonti', nome: 'Fonti citate', dom: 'Da dove vengono le informazioni?'},
+  {id: 'laterale', nome: 'Lettura laterale', dom: 'Apri altri siti: che cosa dicono di questa pagina e di questa informazione?'},
+  {id: 'immagine', nome: 'Ricerca dell’immagine', dom: 'Da dove viene la foto? È usata altrove con un altro significato?'}
+];
+
+const SEGNALI = {ok: 'indizio buono', no: 'campanello d’allarme', boh: 'da capire'};
+
+/* Ogni ricerca: la domanda della prof, le parole da scegliere e le pagine che il motore conosce.
+   parole: v = che cosa porta (solo per la correzione), op = operatore di ricerca.
+   pagine: rank = posizione di partenza (più alto = più in alto); q = quanto sale o scende con ogni parola;
+   via = parole che la tolgono dai risultati (operatore -); info.v: 'vera' | 'falsa' | 'fuori' (fuori tema);
+   citabile = fonte che si può citare in una ricerca scolastica; vistoso = sembra acchiappaclic già dal titolo;
+   ind = che cosa scopre ogni strumento [segnale, testo]. */
+const RICERCHE = [
+ {id: 'polpo', livello: 1, materia: 'Scienze', titolo: 'Il polpo',
+  domanda: 'Ricerca di scienze: trova 3 informazioni sul polpo, su com’è fatto e su come vive.',
+  attacco: 'Livello 1. Le pagine false gridano: titoli a effetto, punti esclamativi, nessun autore.',
+  fissa: 'polpo',
+  parole: [
+   {id: 'comune', t: '"polpo comune"', op: 'virgolette', v: 'Le virgolette cercano le due parole attaccate: arrivano le schede sulla specie.'},
+   {id: 'anatomia', t: 'anatomia', v: 'Una parola precisa da libro di scienze porta enciclopedie e acquari.'},
+   {id: 'vive', t: 'quanto vive', v: 'Dice al motore che cosa vuoi sapere: arriva la scheda dell’istituto di biologia.'},
+   {id: 'noricetta', t: '-ricetta', op: 'meno', v: 'Il meno toglie le pagine con quella parola: spariscono le ricette.'},
+   {id: 'incredibile', t: 'incredibile', v: 'Le parole a effetto richiamano le pagine acchiappaclic.', rumore: true},
+   {id: 'video', t: 'video divertenti', v: 'Fuori tema: porta video e pagine per passare il tempo.', rumore: true}
+  ],
+  pagine: [
+   {id: 'p-pesce', sponsor: true, sito: 'Pescheria Onda Blu', via: 'Negozio › polpo fresco', url: 'www.pescheria-ondablu.it/offerte/polpo',
+    titolo: 'Polpo fresco a domicilio in 24 ore', snippet: 'Il polpo, pesce ricco di proteine, arriva a casa tua fresco e già pulito. Ordina ora!',
+    stile: 'negozio', rank: 9, q: {}, esclusa: [], citabile: false,
+    corpo: 'Offerta della settimana: polpo del Mediterraneo, 2 kg a prezzo speciale.',
+    info: {t: 'Il polpo è un pesce ricco di proteine.', v: 'falsa'},
+    perche: 'Era un risultato sponsorizzato: qualcuno ha pagato per stare in cima. Lo scopo della pagina è vendere. E il polpo non è un pesce: è un mollusco.',
+    ind: {indirizzo: ['boh', 'www.pescheria-ondablu.it: il sito di un negozio.'],
+          chisiamo: ['no', '«Pescheria di Porto Chiaro dal 1985: pesce fresco a domicilio.» Lo scopo del sito è vendere.'],
+          autore: ['no', 'Nessun autore e nessuna data: è una pagina pubblicitaria.'],
+          fonti: ['no', 'Nessuna fonte.'],
+          laterale: ['no', 'L’enciclopedia e l’acquario spiegano che il polpo è un mollusco, non un pesce.']}},
+   {id: 'p-enc', sito: 'Enciclopedia Scuola Ponte', via: 'Animali › Molluschi › Polpo comune', url: 'enciclopedia.scuolaponte.it/animali/polpo-comune',
+    titolo: 'Polpo comune · Enciclopedia Scuola Ponte', snippet: 'Il polpo comune è un mollusco cefalopode che vive sui fondali rocciosi del Mediterraneo…',
+    stile: 'serio', rank: 5, q: {comune: 2, anatomia: 2, vive: 1}, esclusa: [], citabile: true, foto: 'polpo',
+    corpo: 'Il polpo comune vive sui fondali rocciosi, dove si nasconde nelle tane. Ha otto braccia con due file di ventose.',
+    info: {t: 'Il polpo è un mollusco cefalopode, come la seppia e il calamaro: non ha ossa.', v: 'vera'},
+    perche: 'Enciclopedia con voci firmate e controllate da insegnanti, fonti citate, informazione confermata da altri siti.',
+    cita: 'Enciclopedia Scuola Ponte, «Polpo comune», enciclopedia.scuolaponte.it',
+    ind: {indirizzo: ['ok', 'enciclopedia.scuolaponte.it: il sito dell’enciclopedia di una casa editrice scolastica.'],
+          chisiamo: ['ok', 'Enciclopedia per ragazzi: ogni voce è firmata e controllata da insegnanti di scienze. Indirizzo e telefono della casa editrice.'],
+          autore: ['ok', 'Voce scritta da Giulia Ferri, biologa. Aggiornata a marzo 2026.'],
+          fonti: ['ok', 'Cita due manuali di zoologia e l’Istituto di Biologia Marina di Valfiorita.'],
+          laterale: ['ok', 'L’acquario e l’istituto di biologia scrivono la stessa cosa.'],
+          immagine: ['ok', 'La foto compare solo qui e nel sito dell’acquario, sempre come «polpo comune».']}},
+   {id: 'p-acq', sito: 'Acquario Civico di Porto Chiaro', via: 'Le vasche › Vasca 12', url: 'acquario.comune.portochiaro.it/vasche/12-polpo',
+    titolo: 'Chi è il polpo? Scheda della vasca 12', snippet: 'Nella vasca 12 vive un polpo comune. Scopri come respira, come si nasconde e perché ha tre cuori.',
+    stile: 'serio', rank: 4, q: {anatomia: 2, comune: 1}, esclusa: [], citabile: true,
+    corpo: 'Il polpo respira con le branchie, come i pesci, ma non è un pesce.',
+    info: {t: 'Il polpo ha tre cuori: due spingono il sangue nelle branchie, uno nel resto del corpo.', v: 'vera'},
+    perche: 'Il sito di un acquario pubblico, gestito dal Comune, con biologi che curano le schede.',
+    cita: 'Acquario Civico di Porto Chiaro, «Chi è il polpo? Scheda della vasca 12», acquario.comune.portochiaro.it',
+    ind: {indirizzo: ['ok', 'acquario.comune.portochiaro.it: l’acquario sta dentro il sito del Comune.'],
+          chisiamo: ['ok', 'Acquario pubblico del Comune di Porto Chiaro. Le schede sono curate dai biologi dell’acquario.'],
+          autore: ['ok', 'Staff scientifico dell’acquario, scheda aggiornata nel 2025.'],
+          fonti: ['boh', 'Non cita fonti: è la scheda di chi il polpo lo cura tutti i giorni.'],
+          laterale: ['ok', 'L’enciclopedia e l’istituto di biologia confermano: tre cuori.']}},
+   {id: 'p-ist', sito: 'Istituto di Biologia Marina · Università di Valfiorita', via: 'Scuole › Schede › Cefalopodi', url: 'biomarina.univalfiorita.it/scuole/schede/polpo',
+    titolo: 'Octopus vulgaris: il ciclo di vita (scheda per le scuole)', snippet: 'Quanto vive un polpo? Uova, larve, adulti: il ciclo di vita del polpo comune spiegato dai ricercatori.',
+    stile: 'serio', rank: 3, q: {vive: 3, comune: 1}, esclusa: [], citabile: true,
+    corpo: 'Octopus vulgaris è il nome scientifico del polpo comune. La femmina depone le uova in una tana e le sorveglia fino alla schiusa.',
+    info: {t: 'Il polpo comune vive di solito uno o due anni.', v: 'vera'},
+    perche: 'Il sito di un istituto universitario: ricercatori con nome, fonti scientifiche, dominio dell’università.',
+    cita: 'Istituto di Biologia Marina, Università di Valfiorita, «Octopus vulgaris: il ciclo di vita», biomarina.univalfiorita.it',
+    ind: {indirizzo: ['ok', 'biomarina.univalfiorita.it: una sezione del sito dell’Università di Valfiorita.'],
+          chisiamo: ['ok', 'Istituto di ricerca dell’università. Elenco dei ricercatori con nome e contatti.'],
+          autore: ['ok', 'Scheda di Paolo Serra, ricercatore. Pubblicata nel 2024.'],
+          fonti: ['ok', 'Cita tre studi scientifici sul polpo.'],
+          laterale: ['ok', 'L’acquario scrive la stessa cosa: un polpo comune vive uno o due anni.']}},
+   {id: 'p-wow', sito: 'Notizie WOW', via: 'Animali › Pazzesco', url: 'notizie-wow.click/animali/polpo-pazzesco',
+    titolo: 'NON CREDERAI a cosa sa fare il polpo!!! La numero 3 ti sconvolgerà', snippet: 'Gli esperti sono senza parole: questo animale vive più di tuo nonno…',
+    stile: 'vistoso', vistoso: true, rank: 5, q: {incredibile: 4, video: 2, vive: 1}, esclusa: [], citabile: false,
+    corpo: 'Clicca, condividi e scopri le 10 cose più assurde del mondo marino!',
+    info: {t: 'Il polpo può vivere fino a 80 anni negli abissi.', v: 'falsa'},
+    perche: 'Pagina acchiappaclic: titolo urlato, nessun autore, «gli esperti» senza nome. Un polpo comune vive uno o due anni.',
+    ind: {indirizzo: ['no', 'notizie-wow.click: un nome che non dice chi c’è dietro.'],
+          chisiamo: ['no', 'La pagina «chi siamo» non c’è.'],
+          autore: ['no', 'Nessun autore. Nessuna data.'],
+          fonti: ['no', '«Lo dicono gli esperti», senza dire quali.'],
+          laterale: ['no', 'Nessun sito di scienze parla di 80 anni: l’istituto di biologia scrive uno o due anni.']}},
+   {id: 'p-blog', sito: 'Il diario di Teo', via: 'Blog › Le mie uscite', url: 'teo-e-il-mare.blogfacile.it/2025/il-mio-primo-polpo',
+    titolo: 'Il mio primo polpo visto da vicino', snippet: 'Oggi con il retino ho visto un polpo tra gli scogli: era marrone e poi è diventato bianco!',
+    stile: 'blog', rank: 3.5, q: {video: 1}, esclusa: [], citabile: false,
+    corpo: 'Ero con mio zio sugli scogli. Il polpo si è infilato in una buca e non l’ho più visto.',
+    info: {t: 'Il polpo cambia colore in un attimo per mimetizzarsi.', v: 'vera'},
+    perche: 'L’informazione è vera, ma è il racconto di un ragazzo, senza fonti: in una ricerca si cita l’acquario o l’enciclopedia, non il blog.',
+    ind: {indirizzo: ['boh', 'teo-e-il-mare.blogfacile.it: un blog personale su una piattaforma gratuita.'],
+          chisiamo: ['boh', '«Sono Teo, ho 13 anni e adoro il mare.»'],
+          autore: ['boh', 'Teo. Nessuna data precisa.'],
+          fonti: ['no', 'Nessuna fonte: racconta che cosa ha visto.'],
+          laterale: ['boh', 'L’acquario conferma: il polpo cambia colore. Vero, ma conviene citare l’acquario, non il blog.']}},
+   {id: 'p-verde', sito: 'Scienza Sconvolgente', via: 'Scoperte › Mare', url: 'scienza-sconvolgente.net/scoperte/polpo-verde',
+    titolo: 'Scoperta shock: il polpo ha il sangue verde', snippet: 'Uno scienziato rivela il segreto che nessuno ti ha mai detto sul sangue del polpo.',
+    stile: 'vistoso', vistoso: true, rank: 4, q: {incredibile: 2, anatomia: 1}, esclusa: [], citabile: false, foto: 'polpo-finto',
+    corpo: 'Uno scienziato, che preferisce restare anonimo, ha fatto una scoperta che cambia tutto.',
+    info: {t: 'Il polpo ha il sangue verde perché mangia alghe.', v: 'falsa'},
+    perche: 'Scienziato anonimo, nessuna fonte, foto ritoccata. Il sangue del polpo è blu, per una sostanza che contiene rame.',
+    ind: {indirizzo: ['no', 'scienza-sconvolgente.net: chi c’è dietro? Il nome non lo dice.'],
+          chisiamo: ['no', '«Notizie che gli altri non vogliono farti sapere.» Nessun nome.'],
+          autore: ['no', '«Uno scienziato anonimo.» Nessuna data.'],
+          fonti: ['no', 'Nessuna fonte.'],
+          laterale: ['no', 'L’enciclopedia spiega che il sangue del polpo è blu, non verde.'],
+          immagine: ['no', 'La foto è un polpo colorato al computer: compare in un sito di fantascienza.']}},
+   {id: 'p-ricetta', sito: 'Cucina di casa', via: 'Ricette › Secondi di mare', url: 'cucina-di-casa.it/ricette/polpo-alla-luciana',
+    titolo: 'Polpo alla luciana: la ricetta della nonna', snippet: 'Il segreto per un polpo tenero? Pentola coperta e cottura lenta. Ecco la ricetta passo per passo.',
+    stile: 'ricetta', rank: 6, q: {anatomia: -2, vive: -1}, esclusa: ['noricetta'], citabile: false,
+    corpo: 'Ingredienti per 4 persone: un polpo da 1 kg, pomodori, olive, capperi.',
+    info: {t: 'Per un polpo tenero servono circa 40 minuti di cottura.', v: 'fuori'},
+    perche: 'Fuori tema: è una ricetta. Con l’operatore -ricetta questa pagina non sarebbe comparsa.',
+    ind: {indirizzo: ['boh', 'cucina-di-casa.it: un sito di cucina.'], chisiamo: ['boh', 'Ricette mandate dai lettori.'],
+          autore: ['boh', 'Ricetta di «Nonna Pina», 2023.'], fonti: ['boh', 'Non servono: è una ricetta.'],
+          laterale: ['boh', 'Ricetta simile a tante altre. Non dice nulla su com’è fatto il polpo.']}},
+   {id: 'p-insalata', sito: 'Pranzo in 20 minuti', via: 'Ricette › Estate', url: 'pranzo-in-20-minuti.it/insalata-di-polpo',
+    titolo: 'Insalata di polpo e patate: pronta in 20 minuti', snippet: 'Fresca, leggera, perfetta per l’estate. Ecco come scegliere il polpo al mercato.',
+    stile: 'ricetta', rank: 5.5, q: {anatomia: -2, vive: -1, comune: -1}, esclusa: ['noricetta'], citabile: false,
+    corpo: 'Al mercato scegliete un polpo con la pelle lucida e le ventose ben attaccate.',
+    info: {t: 'Il polpo si sceglie con la pelle lucida e le ventose attaccate.', v: 'fuori'},
+    perche: 'Fuori tema: è una ricetta. Con l’operatore -ricetta questa pagina non sarebbe comparsa.',
+    ind: {indirizzo: ['boh', 'pranzo-in-20-minuti.it: un sito di ricette.'], chisiamo: ['boh', 'Blog di cucina veloce.'],
+          autore: ['boh', 'La redazione, 2024.'], fonti: ['boh', 'Nessuna.'],
+          laterale: ['boh', 'Consigli di cucina: non c’entrano con la ricerca di scienze.']}}
+  ]},
+
+ {id: 'pompei', livello: 2, materia: 'Storia', titolo: 'Pompei',
+  domanda: 'Ricerca di storia: trova 3 informazioni su Pompei e sull’eruzione che la seppellì.',
+  attacco: 'Livello 2. Le pagine false si travestono: nome da museo, tono serio, niente punti esclamativi.',
+  fissa: 'Pompei',
+  parole: [
+   {id: 'eruzione', t: 'eruzione 79 d.C.', v: 'Il fatto e la data: arrivano le pagine di storia.'},
+   {id: 'vesuvio', t: 'Vesuvio', v: 'Una parola giusta, ma la usano anche le pagine false che imitano i musei.'},
+   {id: 'plinio', t: '"Plinio il Giovane"', op: 'virgolette', v: 'Il testimone dell’eruzione, tra virgolette: arriva il sito dell’università.'},
+   {id: 'nobiglietti', t: '-biglietti', op: 'meno', v: 'Il meno toglie le pagine che vendono biglietti, sponsorizzate comprese.'},
+   {id: 'mistero', t: 'mistero', v: 'Le parole a effetto richiamano le pagine acchiappaclic.', rumore: true},
+   {id: 'hotel', t: 'hotel', v: 'Fuori tema: porta alberghi e viaggi.', rumore: true}
+  ],
+  pagine: [
+   {id: 'g-gite', sponsor: true, sito: 'Gite Facili', via: 'Biglietti › Pompei', url: 'www.gite-facili.it/biglietti/pompei-salta-fila',
+    titolo: 'Pompei: biglietti salta-fila a metà prezzo', snippet: 'Solo oggi! Biglietti per gli scavi con guida. Prenota in 2 minuti.',
+    stile: 'negozio', rank: 9, q: {hotel: 1}, esclusa: ['nobiglietti'], citabile: false,
+    corpo: 'Visita guidata di 2 ore con partenza ogni mattina alle 9.',
+    info: {t: 'Biglietti a metà prezzo solo per oggi.', v: 'fuori'},
+    perche: 'Risultato sponsorizzato: vende biglietti. Con -biglietti non sarebbe comparso.',
+    ind: {indirizzo: ['boh', 'www.gite-facili.it: un’agenzia di viaggi.'], chisiamo: ['no', 'Agenzia che vende gite: lo scopo è vendere.'],
+          autore: ['no', 'Nessun autore: è una pubblicità.'], fonti: ['no', 'Nessuna.'],
+          laterale: ['boh', 'È un’agenzia vera, ma la pagina non dice nulla sulla storia di Pompei.']}},
+   {id: 'g-hotel', sito: 'Dormi Bene', via: 'Hotel › Campania', url: 'dormi-bene.it/hotel/vicino-scavi-pompei',
+    titolo: 'Hotel a 5 minuti dagli scavi di Pompei', snippet: 'Camere con vista sul Vesuvio, colazione inclusa. Le migliori offerte del mese.',
+    stile: 'negozio', rank: 4.5, q: {hotel: 4, eruzione: -2, plinio: -3}, esclusa: [], citabile: false,
+    corpo: 'Camere doppie, parcheggio gratuito, navetta per gli scavi.',
+    info: {t: 'L’hotel ha camere con vista sul Vesuvio.', v: 'fuori'},
+    perche: 'Fuori tema: un albergo. Non serve alla ricerca di storia.',
+    ind: {indirizzo: ['boh', 'dormi-bene.it: un sito di prenotazioni.'], chisiamo: ['boh', 'Portale di alberghi.'],
+          autore: ['boh', 'Nessun autore.'], fonti: ['boh', 'Nessuna.'], laterale: ['boh', 'Pubblicità di un albergo.']}},
+   {id: 'g-enc', sito: 'Enciclopedia Scuola Ponte', via: 'Storia › Età romana › Pompei', url: 'enciclopedia.scuolaponte.it/storia/pompei',
+    titolo: 'Pompei · Enciclopedia Scuola Ponte', snippet: 'Città romana della Campania, sepolta dall’eruzione del Vesuvio del 79 d.C. e riportata alla luce dagli scavi…',
+    stile: 'serio', rank: 5, q: {eruzione: 2, vesuvio: 1}, esclusa: [], citabile: true,
+    corpo: 'Pompei era una città vivace, con un foro, terme, teatri e botteghe.',
+    info: {t: 'Pompei fu sepolta nel 79 d.C. dall’eruzione del Vesuvio, sotto metri di cenere e lapilli.', v: 'vera'},
+    perche: 'Enciclopedia per ragazzi con voci firmate, fonti e dominio della casa editrice.',
+    cita: 'Enciclopedia Scuola Ponte, «Pompei», enciclopedia.scuolaponte.it',
+    ind: {indirizzo: ['ok', 'enciclopedia.scuolaponte.it: la stessa enciclopedia della ricerca sul polpo.'],
+          chisiamo: ['ok', 'Enciclopedia per ragazzi: voci firmate e controllate da insegnanti.'],
+          autore: ['ok', 'Voce scritta da Marco Leoni, archeologo. Aggiornata nel 2026.'],
+          fonti: ['ok', 'Cita le lettere di Plinio il Giovane e due libri di archeologia.'],
+          laterale: ['ok', 'Il museo e l’università scrivono la stessa cosa.']}},
+   {id: 'g-uni', sito: 'Università di Valfiorita · Storia antica', via: 'Didattica › Fonti › Plinio', url: 'storiantica.univalfiorita.it/didattica/plinio-lettere',
+    titolo: 'Le lettere di Plinio il Giovane sull’eruzione del Vesuvio', snippet: 'Il racconto di un testimone: lo zio Plinio il Vecchio, la nube a forma di pino, la fuga da Miseno.',
+    stile: 'serio', rank: 3, q: {plinio: 4, eruzione: 1}, esclusa: [], citabile: true,
+    corpo: 'Plinio il Giovane aveva 17 anni e guardava l’eruzione da Miseno, dall’altra parte del golfo.',
+    info: {t: 'Plinio il Giovane descrisse l’eruzione in due lettere allo storico Tacito.', v: 'vera'},
+    perche: 'Il sito di un dipartimento universitario, con autore, data e fonti antiche citate.',
+    cita: 'Università di Valfiorita, Storia antica, «Le lettere di Plinio il Giovane sull’eruzione del Vesuvio», storiantica.univalfiorita.it',
+    ind: {indirizzo: ['ok', 'storiantica.univalfiorita.it: una sezione del sito dell’università.'],
+          chisiamo: ['ok', 'Dipartimento di Storia antica. Docenti con nome, indirizzo, telefono.'],
+          autore: ['ok', 'Lezione della professoressa Anna Riva, 2025.'],
+          fonti: ['ok', 'Cita le due lettere di Plinio (libro VI, lettere 16 e 20).'],
+          laterale: ['ok', 'Enciclopedia e museo citano le stesse lettere.']}},
+   {id: 'g-museo', sito: 'Museo Archeologico di Valfiorita', via: 'Mostre › Pompei, la città ritrovata', url: 'museoarcheologico.valfiorita.it/mostre/pompei',
+    titolo: 'Mostra: Pompei, la città ritrovata', snippet: 'Dagli scavi del Settecento ai calchi in gesso: la storia della scoperta di Pompei.',
+    stile: 'serio', rank: 4, q: {eruzione: 1, mistero: -1}, esclusa: [], citabile: true, foto: 'scavi',
+    corpo: 'Per secoli nessuno sapeva dove fosse Pompei. Poi, durante alcuni lavori, riaffiorarono muri e oggetti.',
+    info: {t: 'Gli scavi regolari di Pompei iniziarono nel 1748.', v: 'vera'},
+    perche: 'Il sito di un museo pubblico: chi siamo chiaro, schede firmate, informazione confermata.',
+    cita: 'Museo Archeologico di Valfiorita, «Pompei, la città ritrovata», museoarcheologico.valfiorita.it',
+    ind: {indirizzo: ['ok', 'museoarcheologico.valfiorita.it: il museo dentro il sito della città di Valfiorita.'],
+          chisiamo: ['ok', 'Museo pubblico. Orari, indirizzo, nomi dei conservatori.'],
+          autore: ['ok', 'Testi della curatrice della mostra, 2026.'],
+          fonti: ['ok', 'Cita gli archivi degli scavi e due libri di archeologia.'],
+          laterale: ['ok', 'Anche l’enciclopedia dice: scavi regolari dal 1748.'],
+          immagine: ['ok', 'La foto degli scavi è del museo: compare solo nelle sue pagine.']}},
+   {id: 'g-falso', sito: 'Museo Pompei Antica · sito ufficiale', via: 'Storia › L’eruzione', url: 'museo-pompei-ufficiale.info/storia/eruzione',
+    titolo: 'L’eruzione del Vesuvio e la fine di Pompei', snippet: 'Il racconto completo dell’ultimo giorno di Pompei, a cura del museo.',
+    stile: 'serio', rank: 5.5, q: {eruzione: 2, vesuvio: 2, mistero: 1}, esclusa: [], citabile: false, foto: 'lava',
+    corpo: 'Quel giorno il cielo diventò nero e la montagna si aprì.',
+    info: {t: 'Pompei fu sommersa da un fiume di lava incandescente.', v: 'falsa'},
+    perche: 'Si chiama «museo» e «ufficiale», ma nessun museo lo gestisce: nessun nome, nessuna fonte, foto di un altro vulcano. Pompei fu sepolta da cenere e lapilli, non dalla lava.',
+    ind: {indirizzo: ['no', 'museo-pompei-ufficiale.info: si dichiara «ufficiale», ma l’indirizzo non dice quale ente lo gestisce.'],
+          chisiamo: ['no', '«Siamo appassionati di storia antica.» Nessun nome, nessun indirizzo, solo un modulo per scrivere.'],
+          autore: ['boh', '«La Redazione». Aggiornato oggi.'],
+          fonti: ['no', 'Nessuna fonte citata.'],
+          laterale: ['no', 'Nessun museo ha questo sito. Enciclopedia e museo di Valfiorita: Pompei fu sepolta da cenere e lapilli, non dalla lava.'],
+          immagine: ['no', 'La foto della lava viene da un altro vulcano, fotografato pochi anni fa: non c’entra con Pompei.']}},
+   {id: 'g-mistero', sito: 'Misteri Svelati', via: 'Storia › Segreti', url: 'misteri-svelati.net/segreti/pompei',
+    titolo: 'Il segreto di Pompei che i libri non ti dicono', snippet: 'Tutto quello che ti hanno raccontato è sbagliato. Ecco cosa successe davvero…',
+    stile: 'vistoso', vistoso: true, rank: 4.5, q: {mistero: 4, vesuvio: 1}, esclusa: [], citabile: false,
+    corpo: 'Gli storici non vogliono che tu lo sappia.',
+    info: {t: 'Pompei fu distrutta da un terremoto, non dal vulcano.', v: 'falsa'},
+    perche: 'Titolo a effetto, nessuna fonte. Confonde due fatti: nel 62 d.C. un terremoto danneggiò Pompei, ma nel 79 la città fu sepolta dall’eruzione.',
+    ind: {indirizzo: ['no', 'misteri-svelati.net: un nome a effetto, nessun ente.'],
+          chisiamo: ['no', '«La verità che nessuno ti racconta.» Nessun nome.'],
+          autore: ['no', 'Firmato «Il Ricercatore». Nessuna data.'],
+          fonti: ['no', 'Nessuna fonte.'],
+          laterale: ['no', 'Enciclopedia: nel 62 d.C. ci fu un terremoto, ma nel 79 Pompei fu sepolta dall’eruzione.']}},
+   {id: 'g-blog', sito: 'In viaggio con Sara', via: 'Blog › Gite', url: 'sara-in-viaggio.blogfacile.it/gita-a-pompei',
+    titolo: 'La mia gita a Pompei (con tante foto)', snippet: 'Camminare sulle strade di duemila anni fa: ecco cosa mi ha colpito di più.',
+    stile: 'blog', rank: 3.5, q: {hotel: 1}, esclusa: [], citabile: false,
+    corpo: 'Abbiamo camminato tutto il giorno. La guida ci ha mostrato le botteghe e il forno del pane.',
+    info: {t: 'A Pompei si vedono ancora i solchi lasciati dalle ruote dei carri sulle strade di pietra.', v: 'vera'},
+    perche: 'Vero, ma è il diario di una gita, senza fonti: in una ricerca si cita un museo o un’enciclopedia.',
+    ind: {indirizzo: ['boh', 'sara-in-viaggio.blogfacile.it: un blog personale.'], chisiamo: ['boh', '«Sara, 14 anni, amo viaggiare.»'],
+          autore: ['boh', 'Sara, aprile 2025.'], fonti: ['no', 'Nessuna fonte: racconta la sua gita.'],
+          laterale: ['boh', 'Il museo conferma i solchi dei carri. Vero, ma conviene citare il museo.']}}
+  ]},
+
+ {id: 'sole', livello: 3, materia: 'Scienze', titolo: 'Il Sole',
+  domanda: 'Ricerca di scienze: trova 3 informazioni sul Sole, su che cos’è e su come arriva a noi la sua energia.',
+  attacco: 'Livello 3. Le pagine false copiano quelle vere: stesso nome, autore con titolo, data, fonti. Si smascherano solo con l’indirizzo letto bene o guardando fuori dalla pagina.',
+  fissa: 'Sole',
+  parole: [
+   {id: 'stella', t: 'stella', v: 'Dice al motore che parli di astronomia: arrivano enciclopedie e osservatori.'},
+   {id: 'fusione', t: '"fusione nucleare"', op: 'virgolette', v: 'Due parole precise tra virgolette: arriva la rivista di astronomia.'},
+   {id: 'distanza', t: 'distanza dalla Terra', v: 'Porta l’osservatorio, ma anche la pagina falsa che lo imita.'},
+   {id: 'nooroscopo', t: '-oroscopo', op: 'meno', v: 'Il meno toglie l’oroscopo, che non è scienza.'},
+   {id: 'fine', t: 'fine del mondo', v: 'Le parole a effetto richiamano le pagine acchiappaclic.', rumore: true},
+   {id: 'crema', t: 'crema solare', v: 'Fuori tema: porta negozi e pubblicità.', rumore: true}
+  ],
+  pagine: [
+   {id: 's-crema', sponsor: true, sito: 'Pelle al Sole', via: 'Negozio › Protezione 50', url: 'www.pelle-al-sole.it/negozio/protezione-50',
+    titolo: 'Crema solare protezione 50: spedizione gratis', snippet: 'Proteggi la pelle dal Sole tutto l’anno. Spedizione gratuita sopra i 20 euro.',
+    stile: 'negozio', rank: 9, q: {crema: 2}, esclusa: [], citabile: false,
+    corpo: 'Formato famiglia da 250 ml. Resistente all’acqua.',
+    info: {t: 'Spedizione gratuita sopra i 20 euro.', v: 'fuori'},
+    perche: 'Risultato sponsorizzato: vende una crema. Non dice niente sul Sole come stella.',
+    ind: {indirizzo: ['boh', 'www.pelle-al-sole.it: un negozio.'], chisiamo: ['no', 'Negozio di cosmetici: lo scopo è vendere.'],
+          autore: ['no', 'Nessun autore: è pubblicità.'], fonti: ['no', 'Nessuna.'], laterale: ['boh', 'Un negozio vero, ma fuori tema.']}},
+   {id: 's-oroscopo', sito: 'Stelle e Destino', via: 'Oroscopo › Questo mese', url: 'stelle-e-destino.it/oroscopo/sole-nel-tuo-segno',
+    titolo: 'Oroscopo: il Sole entra nel tuo segno', snippet: 'Questo mese il Sole porta energia e novità. Scopri cosa ti aspetta!',
+    stile: 'vistoso', vistoso: true, rank: 6, q: {stella: -1, fusione: -3, distanza: -2}, esclusa: ['nooroscopo'], citabile: false,
+    corpo: 'Ariete, Leone e Sagittario: preparatevi a un mese di sorprese.',
+    info: {t: 'Questo mese il Sole ti porterà fortuna.', v: 'fuori'},
+    perche: 'L’oroscopo non è scienza: non c’entra con la ricerca. Con -oroscopo non sarebbe comparso.',
+    ind: {indirizzo: ['boh', 'stelle-e-destino.it: un sito di oroscopi.'], chisiamo: ['boh', 'Oroscopi e previsioni.'],
+          autore: ['boh', 'L’astrologa Stella, ogni mese.'], fonti: ['no', 'Nessuna fonte.'],
+          laterale: ['no', 'I siti di astronomia spiegano che l’oroscopo non ha basi scientifiche.']}},
+   {id: 's-enc', sito: 'Enciclopedia Scuola Ponte', via: 'Scienze › Astronomia › Sole', url: 'enciclopedia.scuolaponte.it/astronomia/sole',
+    titolo: 'Sole · Enciclopedia Scuola Ponte', snippet: 'Il Sole è la stella al centro del sistema solare. È una sfera enorme di gas caldissimi…',
+    stile: 'serio', rank: 4.5, q: {stella: 2, fusione: 1}, esclusa: [], citabile: true,
+    corpo: 'Intorno al Sole girano otto pianeti, tra cui la Terra.',
+    info: {t: 'Il Sole è una stella fatta soprattutto di idrogeno ed elio.', v: 'vera'},
+    perche: 'È l’enciclopedia vera: indirizzo enciclopedia.scuolaponte.it, come nelle ricerche sul polpo e su Pompei.',
+    cita: 'Enciclopedia Scuola Ponte, «Sole», enciclopedia.scuolaponte.it',
+    ind: {indirizzo: ['ok', 'enciclopedia.scuolaponte.it: lo stesso indirizzo delle ricerche sul polpo e su Pompei.'],
+          chisiamo: ['ok', 'Enciclopedia per ragazzi della casa editrice Scuola Ponte: indirizzo, telefono, nomi della redazione.'],
+          autore: ['ok', 'Voce scritta da Luca Bassi, astronomo. Aggiornata nel 2026.'],
+          fonti: ['ok', 'Cita l’Osservatorio di Monte Lume e due manuali di astronomia.'],
+          laterale: ['ok', 'L’osservatorio e la rivista scrivono la stessa cosa.']}},
+   {id: 's-falsa', sito: 'Enciclopedia Scuola Ponte', via: 'Scienze › Astronomia › Sole', url: 'scuolaponte-enciclopedia.it/sole',
+    titolo: 'Sole · Enciclopedia Scuola Ponte', snippet: 'Il Sole è la stella più vicina a noi. Quanto è lontano? Quanto ci mette la sua luce ad arrivare?',
+    stile: 'serio', rank: 5.5, q: {stella: 2, distanza: 3, fusione: 1}, esclusa: [], citabile: false, foto: 'autore',
+    corpo: 'Il Sole è lontano circa 150 milioni di chilometri dalla Terra.',
+    info: {t: 'La luce del Sole impiega circa 8 ore per arrivare sulla Terra.', v: 'falsa'},
+    perche: 'Copiava l’enciclopedia, ma l’indirizzo era scuolaponte-enciclopedia.it, non enciclopedia.scuolaponte.it. Autore inventato con una foto d’archivio. La luce del Sole arriva in circa 8 minuti, non 8 ore.',
+    ind: {indirizzo: ['boh', 'scuolaponte-enciclopedia.it. Hai già visto questa enciclopedia: il suo indirizzo era lo stesso?'],
+          chisiamo: ['boh', '«Enciclopedia per ragazzi curata da insegnanti.» Contatti: solo un indirizzo email.'],
+          autore: ['ok', 'Firmata dal dott. Livio Marenghi, astrofisico. Aggiornata a novembre 2026.'],
+          fonti: ['ok', 'Cita «un’agenzia spaziale» e «un manuale di astronomia».'],
+          laterale: ['no', 'La vera Enciclopedia Scuola Ponte sta su enciclopedia.scuolaponte.it e scrive 8 minuti, non 8 ore. Di un astrofisico Livio Marenghi non parla nessun altro sito.'],
+          immagine: ['no', 'La foto del «dott. Marenghi» è una foto d’archivio: compare in decine di siti, con nomi diversi.']}},
+   {id: 's-oss', sito: 'Osservatorio di Monte Lume', via: 'Il cielo › Domande e risposte', url: 'osservatorio.montelume.it/domande/sole',
+    titolo: 'Il Sole, la nostra stella: domande e risposte', snippet: 'Quanto è lontano il Sole? Quanto ci mette la luce? Rispondono gli astronomi dell’osservatorio.',
+    stile: 'serio', rank: 3.5, q: {distanza: 3, stella: 1}, esclusa: [], citabile: true, foto: 'sole',
+    corpo: 'La luce viaggia a circa 300 000 chilometri al secondo. Il Sole è lontano circa 150 milioni di chilometri.',
+    info: {t: 'La luce del Sole impiega circa 8 minuti per arrivare sulla Terra.', v: 'vera'},
+    perche: 'Il sito di un osservatorio: astronomi con nome, conti spiegati, informazione confermata.',
+    cita: 'Osservatorio di Monte Lume, «Il Sole, la nostra stella: domande e risposte», osservatorio.montelume.it',
+    ind: {indirizzo: ['ok', 'osservatorio.montelume.it: il sito dell’osservatorio.'],
+          chisiamo: ['ok', 'Osservatorio astronomico pubblico: visite per le scuole, nomi degli astronomi, indirizzo.'],
+          autore: ['ok', 'Risponde l’astronoma Carla Monti, 2025.'],
+          fonti: ['ok', 'Mostra il calcolo: 150 milioni di km diviso 300 000 km al secondo fa circa 500 secondi.'],
+          laterale: ['ok', 'Enciclopedia e rivista: circa 8 minuti.'],
+          immagine: ['ok', 'La foto del Sole è stata scattata dal telescopio dell’osservatorio.']}},
+   {id: 's-rivista', sito: 'Cielo in Tasca', via: 'Articoli › Come brilla il Sole', url: 'cielointasca.it/articoli/come-brilla-il-sole',
+    titolo: 'Da dove viene l’energia del Sole?', snippet: 'Nel nucleo del Sole succede qualcosa di straordinario. La rivista spiega la fusione nucleare.',
+    stile: 'serio', rank: 3.5, q: {fusione: 4}, esclusa: [], citabile: true,
+    corpo: 'Nel nucleo del Sole la temperatura arriva a milioni di gradi.',
+    info: {t: 'Nel centro del Sole l’idrogeno si trasforma in elio: è la fusione nucleare, che produce l’energia del Sole.', v: 'vera'},
+    perche: 'Una rivista di divulgazione: indirizzo che da solo dice poco, ma chi siamo, autrice e fonti chiari.',
+    cita: 'Cielo in Tasca, «Da dove viene l’energia del Sole?», cielointasca.it',
+    ind: {indirizzo: ['boh', 'cielointasca.it: il sito di una rivista. Da solo non dice chi la scrive.'],
+          chisiamo: ['ok', 'Rivista di divulgazione con redazione e consulenti astronomi. Indirizzo e telefono.'],
+          autore: ['ok', 'Articolo firmato da un’astronoma, con data (2026).'],
+          fonti: ['ok', 'Cita l’Osservatorio di Monte Lume e articoli scientifici.'],
+          laterale: ['ok', 'Altri siti di scienze dicono che è una rivista seria; l’enciclopedia spiega la stessa cosa.']}},
+   {id: 's-fine', sito: 'Fine del Mondo News', via: 'Spazio › Allarme', url: 'fine-del-mondo-news.click/spazio/sole',
+    titolo: 'Il Sole si spegnerà presto? Gli scienziati tremano', snippet: 'Una notizia che sta facendo il giro del mondo. Condividi prima che la cancellino!',
+    stile: 'vistoso', vistoso: true, rank: 4.5, q: {fine: 4}, esclusa: [], citabile: false,
+    corpo: 'Condividi subito con i tuoi amici!',
+    info: {t: 'Il Sole si spegnerà entro 100 anni.', v: 'falsa'},
+    perche: 'Titolo a effetto, «gli scienziati» senza nome. Il Sole brillerà ancora per miliardi di anni.',
+    ind: {indirizzo: ['no', 'fine-del-mondo-news.click: un nome a effetto, nessun ente.'],
+          chisiamo: ['no', 'La pagina «chi siamo» non c’è.'],
+          autore: ['no', 'Nessun autore.'], fonti: ['no', '«Gli scienziati», senza nomi.'],
+          laterale: ['no', 'L’osservatorio: il Sole brillerà ancora per miliardi di anni.']}},
+   {id: 's-compiti', sito: 'Compiti Pronti', via: 'Riassunti › Scienze', url: 'compiti-pronti.net/riassunti/il-sole',
+    titolo: 'Il Sole: riassunto per la scuola media', snippet: 'Riassunto chiaro e veloce, pronto da copiare per la tua ricerca di scienze.',
+    stile: 'serio', rank: 4, q: {stella: 1, fusione: 1}, esclusa: [], citabile: false,
+    corpo: 'Il Sole è grandissimo e caldissimo.',
+    info: {t: 'Il Sole brucia come un enorme falò di gas e ossigeno.', v: 'falsa'},
+    perche: 'Appunti mandati da un utente, senza controlli e senza fonti. Il Sole non brucia come un fuoco: l’energia viene dalla fusione nucleare.',
+    ind: {indirizzo: ['boh', 'compiti-pronti.net: un sito di riassunti.'],
+          chisiamo: ['no', 'I riassunti li mandano gli utenti: nessuno li controlla.'],
+          autore: ['no', 'Utente «studente99». Nessuna data.'],
+          fonti: ['no', 'Nessuna fonte.'],
+          laterale: ['no', 'Enciclopedia e rivista: il Sole non è un fuoco, l’energia viene dalla fusione nucleare.']}},
+   {id: 's-blog', sito: 'Tramonti di Lia', via: 'Blog › Foto', url: 'tramonti-di-lia.blogfacile.it/il-sole-e-enorme',
+    titolo: 'Le mie foto del tramonto (e una cosa che non sapevo)', snippet: 'Guardando il tramonto mi sono chiesta quanto è grande il Sole davvero.',
+    stile: 'blog', rank: 3, q: {stella: 1}, esclusa: [], citabile: false,
+    corpo: 'Al tramonto il Sole sembra piccolo come una moneta.',
+    info: {t: 'Il Sole è molto più grande della Terra: ci starebbero dentro più di un milione di Terre.', v: 'vera'},
+    perche: 'Vero, ma è un blog personale senza fonti: in una ricerca si cita l’enciclopedia o l’osservatorio.',
+    ind: {indirizzo: ['boh', 'tramonti-di-lia.blogfacile.it: un blog personale.'], chisiamo: ['boh', '«Lia, fotografa per passione.»'],
+          autore: ['boh', 'Lia, 2024.'], fonti: ['no', 'Nessuna fonte.'],
+          laterale: ['boh', 'L’osservatorio conferma: più di un milione di Terre. Vero, ma conviene citare l’osservatorio.']}}
+  ]}
+];
+
+/* ===================== regole condivise (gioco e bilanciamento) ===================== */
+const MOTORE = (() => {
+  // ordine dei risultati per le parole scelte. rum: oggetto id pagina → numero tra -0,5 e 0,5 (il caso della partita)
+  function risultati(R, scelte, rum) {
+    const s = new Set(scelte);
+    const vis = R.pagine.filter(p => !p.esclusa.some(c => s.has(c)));
+    const punt = p => p.rank + [...s].reduce((a, c) => a + (p.q[c] || 0), 0) + (rum ? (rum[p.id] || 0) * CFG.rumore : 0);
+    const spons = vis.filter(p => p.sponsor).sort((a, b) => punt(b) - punt(a)).slice(0, 1);
+    const norm = vis.filter(p => !p.sponsor).sort((a, b) => punt(b) - punt(a) || a.id.localeCompare(b.id)).slice(0, CFG.risultati);
+    return spons.concat(norm).map(p => p.id);
+  }
+  const pagina = (R, id) => R.pagine.find(p => p.id === id);
+  // valore di un'informazione consegnata
+  function valuta(p) {
+    const tipo = p.info.v === 'falsa' ? 'falsa' : p.info.v === 'fuori' ? 'fuori' : p.citabile ? 'citabile' : 'vera';
+    return {tipo, punti: CFG.punti[tipo]};
+  }
+  // correzione di una ricerca: ids = pagine da cui vengono le informazioni del quaderno
+  function correggi(R, ids) {
+    const v = ids.map(id => valuta(pagina(R, id)));
+    const n = t => v.filter(x => x.tipo === t).length;
+    return {punti: v.reduce((a, x) => a + x.punti, 0), citabili: n('citabile'), vere: n('vera'), false: n('falsa'), fuori: n('fuori'), voci: v};
+  }
+  // quante fonti citabili sono arrivate in prima pagina
+  const citabiliIn = (R, lista) => lista.filter(id => pagina(R, id).citabile).length;
+  const citabiliTot = R => R.pagine.filter(p => p.citabile).length;
+  // stelle sulla partita: corr = correzioni delle tre ricerche, avanzati = minuti avanzati in tutto
+  function stelle(corr, avanzati) {
+    const fal = corr.reduce((a, c) => a + c.false, 0), cit = corr.reduce((a, c) => a + c.citabili, 0);
+    const s1 = fal === 0, s2 = cit >= CFG.stellaCitabili, s3 = s2 && avanzati >= CFG.stellaMinuti;
+    return {fal, cit, avanzati, ob: [s1, s2, s3], n: s1 + s2 + s3};
+  }
+  return {risultati, pagina, valuta, correggi, citabiliIn, citabiliTot, stelle};
+})();
+if (typeof module !== 'undefined') module.exports = {CFG, STRUMENTI, SEGNALI, RICERCHE, MOTORE};
+
+</script>
+<script>
+{
+const SAVE='motore-che-mente-v1';
+const M=MOTORE;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const C=CFG.costi;
+const COL={ok:'var(--ok)',no:'var(--bad)',boh:'var(--warn)'};
+const ICS={ok:'✓',no:'!',boh:'?'};
+const TIPO={citabile:['Vera, fonte citabile','var(--ok)'],vera:['Vera, ma la fonte non si cita','var(--warn)'],falsa:['Falsa','var(--bad)'],fuori:['Fuori tema','var(--soft)']};
+const SITOCOL={serio:'#2f5f8a',vistoso:'#d1203b',negozio:'#2b7a2b',blog:'#8a4fb0',ricetta:'#b0601c'};
+
+function rngFrom(seed){let s=seed|0;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function nuovo(seed){
+  seed=seed??((Date.now()%1e9)|0);const r=rngFrom(seed);
+  const rum={};RICERCHE.forEach(R=>R.pagine.forEach(p=>rum[p.id]=r()-.5));
+  return {seed,fase:'intro',ir:0,rum,ric:RICERCHE.map(()=>({min:CFG.minuti,sel:[],cerche:[],lista:null,vista:null,aperte:{},usati:{},q:[],corr:null,scaduto:false}))};
+}
+let S=nuovo(),started=false,chiedi=false;
+const app=document.getElementById('app');
+const R=()=>RICERCHE[S.ir],T=()=>S.ric[S.ir];
+const pag=id=>M.pagina(R(),id);
+function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
+function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.ric&&d.fase&&d.fase!=='intro'&&d.fase!=='fine'?d:null;}catch(e){return null;}}
+function punti(){return S.ric.reduce((a,t)=>a+(t.corr?t.corr.punti:0),0);}
+function stats(){
+  const el=document.getElementById('stats');
+  if(!started||S.fase==='intro'||S.fase==='fine'){el.innerHTML='';return}
+  const t=T();
+  el.innerHTML=`<div>Minuti<b>${t.min} / ${CFG.minuti}</b></div><div>Quaderno<b>${t.q.length} / ${CFG.infoPerRicerca}</b></div><div>Punti<b>${punti()}</b></div>`;
+}
+function spendi(c){const t=T();if(t.min<c)return false;t.min-=c;return true;}
+const minB=c=>`<span class="min">${c} min</span>`;
+const query=(R0,sel)=>`<i>${esc(R0.fissa)}</i>${sel.map(id=>' '+esc(R0.parole.find(p=>p.id===id).t)).join('')}`;
+const queryTxt=(R0,sel)=>[R0.fissa].concat(sel.map(id=>R0.parole.find(p=>p.id===id).t)).join(' ');
+function steps(){return `<div class="steps" aria-label="Ricerca ${S.ir+1} di 3">${RICERCHE.map((x,i)=>`<div class="${i<S.ir||(i===S.ir&&S.fase==='corr')?'done':i===S.ir?'cur':''}">${i+1} · ${esc(x.titolo)}</div>`).join('')}</div>`}
+
+/* ===================== disegni ===================== */
+const P=(b,vb='0 0 48 48')=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const IC={
+ prof:P('<circle cx="24" cy="15" r="8"/><path d="M9 43c1-10 7-15 15-15s14 5 15 15"/><path d="M18 14h12"/><rect x="30" y="30" width="14" height="10" rx="1"/>'),
+ lente:P('<circle cx="20" cy="20" r="12"/><path d="M29 29l12 12"/>'),
+ quaderno:P('<rect x="10" y="6" width="28" height="36" rx="3"/><path d="M16 14h16M16 21h16M16 28h10"/>')
+};
+const logo=()=>`<span class="logo">${P('<circle cx="20" cy="20" r="12" stroke="var(--acc)"/><path d="M29 29l12 12" stroke="var(--sun)" stroke-width="5"/>')}<span>Cerca<span style="color:var(--acc)">tutto</span></span></span>`;
+function foto(k,stampa){
+  const ink=stampa?'#12302d':'var(--ink)';
+  const f={
+   polpo:`<rect width="160" height="110" fill="#bfe3ef"/><path d="M0 92h160v18H0z" fill="#d9c89a"/><ellipse cx="80" cy="42" rx="26" ry="24" fill="#c8654a" stroke="${ink}" stroke-width="2"/>${[0,1,2,3,4,5].map(i=>`<path d="M${62+i*7} 60q${-14+i*5} 22 ${-4+i*3} 40" stroke="#c8654a" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}<circle cx="72" cy="40" r="4" fill="#fff"/><circle cx="88" cy="40" r="4" fill="#fff"/><circle cx="72" cy="41" r="2" fill="#12302d"/><circle cx="88" cy="41" r="2" fill="#12302d"/>`,
+   'polpo-finto':`<rect width="160" height="110" fill="#1a1036"/>${[[20,20],[130,30],[40,90],[140,88],[100,14]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#fff"/>`).join('')}<ellipse cx="80" cy="42" rx="28" ry="24" fill="#3fd14a" stroke="#b6ff00" stroke-width="3"/>${[0,1,2,3,4,5].map(i=>`<path d="M${62+i*7} 60q${-14+i*5} 22 ${-4+i*3} 40" stroke="#3fd14a" stroke-width="6" fill="none" stroke-linecap="round"/>`).join('')}<circle cx="72" cy="40" r="6" fill="#ff2d6a"/><circle cx="88" cy="40" r="6" fill="#ff2d6a"/>`,
+   scavi:`<rect width="160" height="110" fill="#f1dfb8"/><path d="M0 84h160v26H0z" fill="#c9a46a"/>${[24,56,88,120].map(x=>`<rect x="${x}" y="30" width="14" height="56" fill="#efe6d4" stroke="${ink}" stroke-width="2"/><rect x="${x-4}" y="24" width="22" height="8" fill="#efe6d4" stroke="${ink}" stroke-width="2"/>`).join('')}<path d="M120 20l14-12 14 12" fill="#7d8c8a"/>`,
+   lava:`<rect width="160" height="110" fill="#2a1712"/><path d="M20 110L70 34h20l50 76z" fill="#4a3a33" stroke="${ink}" stroke-width="2"/><path d="M80 36q-6 30 6 44t-8 30" stroke="#ff5a1f" stroke-width="9" fill="none"/><path d="M70 30q10-20 20 0" fill="#ff8a3d"/><circle cx="80" cy="18" r="10" fill="#7a6e6a" opacity=".8"/>`,
+   sole:`<rect width="160" height="110" fill="#0f1b33"/><circle cx="80" cy="55" r="34" fill="#ffb52e"/><circle cx="68" cy="48" r="5" fill="#e08a12"/><circle cx="92" cy="64" r="4" fill="#e08a12"/>${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<path d="M${80+Math.cos(a)*40} ${55+Math.sin(a)*40}L${80+Math.cos(a)*50} ${55+Math.sin(a)*50}" stroke="#ffb52e" stroke-width="3"/>`}).join('')}`,
+   autore:`<rect width="160" height="110" fill="#dfe6ea"/><circle cx="80" cy="40" r="20" fill="#e8b996" stroke="${ink}" stroke-width="2"/><path d="M40 110c4-30 20-42 40-42s36 12 40 42z" fill="#2f4a6a" stroke="${ink}" stroke-width="2"/><path d="M76 70l4 22 4-22z" fill="#b0283c"/><path d="M60 34q20-22 40 0" stroke="${ink}" stroke-width="5" fill="none"/>`
+  }[k]||'';
+  const al={polpo:'Foto di un polpo marrone su un fondale',  'polpo-finto':'Foto di un polpo verde fluorescente su un cielo stellato','scavi':'Foto di colonne antiche negli scavi','lava':'Foto di un vulcano con una colata di lava rossa','sole':'Foto del Sole con le sue macchie','autore':'Foto di un uomo in giacca e cravatta presentato come l’autore'}[k];
+  return `<svg viewBox="0 0 160 110" role="img" aria-label="${al}">${f}</svg>`;
+}
+function heroSvg(){
+  return `<svg viewBox="0 0 480 320" role="img" aria-label="La pagina dei risultati di un motore di ricerca: un risultato sponsorizzato in cima, una pagina con la maschera e una con il segno di spunta, e una grande lente d’ingrandimento">
+  <rect width="480" height="320" fill="light-dark(#d4ebe6,#12302d)"/>
+  <circle cx="430" cy="50" r="24" fill="var(--sun)" opacity=".85"/>
+  <g transform="translate(30 28)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
+   <rect width="330" height="262" rx="14" fill="light-dark(#fff,#1b302e)"/>
+   <path d="M0 34h330" /><circle cx="18" cy="17" r="5" fill="var(--bad)" stroke="none"/><circle cx="34" cy="17" r="5" fill="var(--sun)" stroke="none"/><circle cx="50" cy="17" r="5" fill="var(--ok)" stroke="none"/>
+   <rect x="18" y="46" width="294" height="26" rx="13" fill="none" stroke="var(--acc)"/>
+   <text x="34" y="64" font-family="ui-monospace,monospace" font-size="14" font-weight="700" fill="var(--ink)" stroke="none">polpo -ricetta</text>
+   <rect x="18" y="86" width="96" height="18" rx="5" fill="var(--sun)" stroke="none"/><text x="66" y="99" text-anchor="middle" font-size="12" font-weight="800" fill="#3a2600" stroke="none">Sponsorizzato</text>
+   <path d="M18 116h200M18 130h150" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
+   <path d="M18 158h220M18 172h170" stroke="#1d4fb8" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+   <g transform="translate(262 146)"><circle r="16" fill="var(--ok)" stroke="none"/><path d="M-7 0l5 6 9-11" stroke="#fff" stroke-width="4" fill="none"/></g>
+   <path d="M18 200h210M18 214h160" stroke="#1d4fb8" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+   <g transform="translate(262 206)"><path d="M-22-10q22-12 44 0q0 22-22 26q-22-4-22-26z" fill="var(--bad)" stroke="var(--ink)"/><ellipse cx="-9" cy="-1" rx="5" ry="3.5" fill="light-dark(#fff,#1b302e)" stroke="none"/><ellipse cx="9" cy="-1" rx="5" ry="3.5" fill="light-dark(#fff,#1b302e)" stroke="none"/></g>
+   <path d="M18 240h180" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(402 236)" stroke="var(--ink)" stroke-width="5"><path d="M34 34l40 40" stroke-width="14" stroke-linecap="round" stroke="var(--acc)"/><circle r="50" fill="light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12))"/>
+   <text x="0" y="22" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="64" font-weight="800" fill="var(--bad)" stroke="none">?</text></g>
+  </svg>`;
+}
+
+/* ===================== ciclo ===================== */
+function render(){stats();salva();
+  if(!started||S.fase==='intro')return renderIntro();
+  if(S.fase==='ric')return renderRic();
+  if(S.fase==='corr')return renderCorr();
+  if(S.fase==='fine')return renderFine();
+}
+function vai(f){render();window.scrollTo(0,0);if(f){const el=app.querySelector(f);if(el)el.focus({preventScroll:true});}}
+
+function renderIntro(){
+  const sv=salvata();
+  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+   <div class="kick">MC-DIG-1-02 · classe prima</div>
+   <h2>Tre ricerche, un motore che non dice tutto</h2>
+   <p>La prof vuole tre ricerche: sul polpo, su Pompei, sul Sole. Il motore di ricerca <b>Cercatutto</b> ti risponde subito, ma in cima mette chi paga e chi riceve più clic. Tra i risultati ci sono pagine serie, blog, pagine acchiappaclic e pagine false che imitano quelle vere. Ogni ricerca dura ${CFG.minuti} minuti di gioco.</p>
+   <ol class="regole">
+    <li><b>Difenditi con le parole.</b> Scegli parole precise e gli operatori: il meno (<code>-ricetta</code>) toglie le pagine con quella parola, le virgolette cercano parole attaccate. Ogni ricerca costa ${C.cerca} minuto.</li>
+    <li><b>Ogni verifica costa tempo.</b> Leggere una pagina ${C.apri} min, l’indirizzo ${C.indirizzo}, chi siamo ${C.chisiamo}, autore e data ${C.autore}, fonti ${C.fonti}, lettura laterale ${C.laterale}, immagine ${C.immagine}.</li>
+    <li>Metti nel quaderno <b>3 informazioni</b> per ricerca. Quando consegni, la prof corregge: vera da fonte citabile +${CFG.punti.citabile}, vera da un blog +${CFG.punti.vera}, falsa ${CFG.punti.falsa}, e ti mostra gli indizi che c’erano.</li>
+    <li>A ogni ricerca le pagine false diventano più credibili: nella terza hanno anche autore, data e fonti.</li>
+    <li>Tre stelle: nessuna informazione falsa; almeno ${CFG.stellaCitabili} informazioni su 9 da fonti citabili; e in più almeno ${CFG.stellaMinuti} minuti avanzati in tutto.</li>
+   </ol>
+   <div class="row"><button class="b p" id="go">Comincia la prima ricerca</button>${sv?`<button class="b" id="resume">Riprendi la partita</button>`:''}</div>
+  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='ric';started=true;vai();};
+  if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;vai();};
+}
+
+function regole(){
+  return `<details class="reg panel"><summary>Regole e costi</summary><ul>
+   <li>Cercare (o cercare di nuovo con altre parole): ${C.cerca} min. Al massimo ${CFG.maxParole} parole oltre a quella fissa.</li>
+   <li>Leggere una pagina: ${C.apri} min la prima volta. Strumenti: indirizzo ${C.indirizzo}, chi siamo ${C.chisiamo}, autore e data ${C.autore}, fonti ${C.fonti}, lettura laterale ${C.laterale}, immagine ${C.immagine}.</li>
+   <li>Il quaderno tiene ${CFG.infoPerRicerca} informazioni; puoi toglierne e cambiarle. Se il tempo finisce, la prof ritira il quaderno così com’è.</li>
+   <li>Correzione: vera da fonte citabile +${CFG.punti.citabile}, vera da fonte non citabile +${CFG.punti.vera}, fuori tema ${CFG.punti.fuori}, falsa ${CFG.punti.falsa}.</li>
+   <li>Una fonte è citabile se si sa chi la scrive e la controlla (ente, museo, università, enciclopedia, rivista seria) e altri siti la confermano.</li></ul></details>`;
+}
+function guida(){
+  const t=T(),Rr=R();
+  if(Rr.livello>1)return `<div class="hint"><b>Attenzione.</b> ${esc(Rr.attacco)} Da qui gli indizi non hanno più il colore: decidi tu che cosa vogliono dire.</div>`;
+  if(!t.lista)return `<div class="hint"><b>Primo passo: le parole.</b> Il motore cerca «polpo» e trova anche le ricette. Prova <b>-ricetta</b>, che toglie le pagine con quella parola, e aggiungi parole precise. Poi premi Cerca.</div>`;
+  if(!Object.keys(t.aperte).length)return `<div class="hint"><b>Guarda i risultati.</b> Quello con l’etichetta «Sponsorizzato» è in cima perché qualcuno ha pagato. Apri un risultato che ti sembra serio: leggere costa ${C.apri} minuto.</div>`;
+  if(t.vista&&!Object.keys(t.usati[t.vista]||{}).length)return `<div class="hint"><b>Prima di fidarti, verifica.</b> «Indirizzo» costa ${C.indirizzo} minuto e dice di chi è il sito. In questa prima ricerca ogni indizio ha un colore: verde buono, rosso allarme, giallo da capire.</div>`;
+  if(!t.q.length)return `<div class="hint"><b>Decidi.</b> Se gli indizi ti convincono, metti l’informazione nel quaderno. Se no, torna ai risultati: non sei obbligato a prendere niente.</div>`;
+  return `<div class="hint"><b>Servono ${CFG.infoPerRicerca} informazioni.</b> Non ti diciamo subito se sono giuste: quando consegni, la prof corregge e ti mostra gli indizi.</div>`;
+}
+function quaderno(){
+  const t=T();
+  const slots=[0,1,2].map(i=>{const id=t.q[i];if(!id)return `<div class="slot"><span class="muted">Informazione ${i+1}: vuota</span></div>`;const p=pag(id);
+    return `<div class="slot full"><span>${esc(p.info.t)}<small>da: ${esc(p.sito)}</small></span><button data-tog="${id}" aria-label="Togli dal quaderno: ${esc(p.info.t)}">togli</button></div>`}).join('');
+  return `<div class="panel"><div class="kick">${IC.quaderno.replace('<svg','<svg style="width:18px;height:18px;vertical-align:-3px"')} Il quaderno · ${esc(R().titolo)}</div>${slots}
+   ${chiedi&&t.q.length<CFG.infoPerRicerca?`<div class="muted" role="status">Nel quaderno ci sono ${t.q.length} informazioni su ${CFG.infoPerRicerca}: quelle mancanti valgono 0 punti.</div>`:''}
+   <button class="b ${t.q.length===CFG.infoPerRicerca?'p':''}" id="consegna">${chiedi&&t.q.length<CFG.infoPerRicerca?'Consegna lo stesso':'Consegna la ricerca'}${t.q.length<CFG.infoPerRicerca?` (${t.q.length}/${CFG.infoPerRicerca})`:''}</button></div>`;
+}
+function renderRic(){
+  const t=T(),Rr=R();
+  if(t.min<=0&&!t.corr){consegna(true);return;}
+  const cambiato=!t.lista||t.cerche.length&&t.cerche[t.cerche.length-1].join()!==t.sel.join();
+  const eng=`<div class="engine">${logo()}
+   <div class="bar"><span class="vh">La tua ricerca:</span><code>${query(Rr,t.sel)}</code><button class="b p s" id="cerca" ${!cambiato||t.min<C.cerca?'disabled':''}>${t.lista?'Cerca di nuovo':'Cerca'}${minB(C.cerca)}</button></div>
+   <div class="chips" role="group" aria-label="Parole e operatori da aggiungere (al massimo ${CFG.maxParole})"><button class="chip fissa" disabled aria-label="Parola fissa: ${esc(Rr.fissa)}">${esc(Rr.fissa)}</button>${Rr.parole.map(w=>{const on=t.sel.includes(w.id);return `<button class="chip ${w.op?'op':''}" data-w="${w.id}" aria-pressed="${on}" ${!on&&t.sel.length>=CFG.maxParole?'disabled':''}>${esc(w.t)}</button>`}).join('')}</div>
+   <div class="muted">Scelte ${t.sel.length} di ${CFG.maxParole}. <code>-parola</code> toglie le pagine con quella parola; <code>"due parole"</code> le cerca attaccate.</div></div>`;
+  let body='';
+  if(t.vista)body=paginaHtml(pag(t.vista));
+  else if(t.lista)body=`<div class="kick">Risultati per «${esc(queryTxt(Rr,t.cerche[t.cerche.length-1]))}»</div><ol class="res" aria-label="Risultati della ricerca">${t.lista.map(id=>{const p=pag(id);
+     return `<li><button data-open="${id}" aria-label="${p.sponsor?'Sponsorizzato. ':''}${esc(p.titolo)}. ${esc(p.sito)}.${t.aperte[id]?' Già letta.':` Leggere costa ${C.apri} minuto.`}">
+      <span class="site">${p.sponsor?'<span class="tag sp">Sponsorizzato</span>':''}<b>${esc(p.sito)}</b> › ${esc(p.via.split(' › ').slice(-2).join(' › '))}${t.aperte[id]?' <span class="tag letta">già letta</span>':''}${t.q.includes(id)?' <span class="tag qq">nel quaderno</span>':''}</span>
+      <span class="tit">${esc(p.titolo)}</span><span class="snip">${esc(p.snippet)}</span></button></li>`}).join('')}</ol>`;
+  else body=`<div class="muted">Scegli le parole e premi Cerca.</div>`;
+  app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">Ricerca ${S.ir+1} di 3 · ${Rr.materia} · livello ${Rr.livello}</div>
+   <div class="prof">${IC.prof}<div><b>La prof chiede.</b> ${esc(Rr.domanda)}</div></div>
+   <div class="solo-m">${guida()}</div>${t.vista?'':eng}${body}</div>
+   <div class="side"><div class="panel"><div class="kick">Il tuo tempo</div><div class="big">${t.min} min</div><div class="meter" aria-hidden="true"><i style="width:${t.min/CFG.minuti*100}%"></i></div>
+    <div class="muted">Avanzati finora nelle ricerche consegnate: ${S.ric.slice(0,S.ir).reduce((a,x)=>a+x.min,0)}. Per la terza stella ne servono almeno ${CFG.stellaMinuti} in tutto.</div></div>
+    <div class="solo-d">${guida()}</div>${quaderno()}${regole()}</div></div>`;
+  bindRic();
+}
+function paginaHtml(p){
+  const t=T(),u=t.usati[p.id]||{},col=R().livello===1;
+  const deco=p.stile==='vistoso'?`<div class="banner">CLICCA QUI ▶ HAI VINTO UN PREMIO!</div>`:p.stile==='negozio'?`<div><span class="buy">Aggiungi al carrello</span></div>`:'';
+  const inQ=t.q.includes(p.id),pieno=t.q.length>=CFG.infoPerRicerca;
+  const tools=STRUMENTI.map(s=>{const no=!p.ind[s.id],fatto=!!u[s.id],cost=C[s.id],dis=no||fatto||t.min<cost;
+    return `<button class="tool" data-tool="${s.id}" ${dis?'aria-disabled="true"':''} aria-label="${esc(s.nome)}${no?': non c’è nessuna immagine':fatto?': già fatto':`, costa ${cost} minuti. ${esc(s.dom)}`}"><b>${esc(s.nome)} ${no?'':fatto?'<span class="tag letta">fatto</span>':minB(cost)}</b><span class="muted">${no?'In questa pagina non ci sono foto.':esc(s.dom)}</span></button>`}).join('');
+  const clues=STRUMENTI.filter(s=>u[s.id]).map(s=>{const [sg,tx]=p.ind[s.id];return `<li style="${col?`--c:${COL[sg]}`:''}"><span class="ic" aria-hidden="true">${col?ICS[sg]:'•'}</span><span><small>${esc(s.nome)}${col?` · ${SEGNALI[sg]}`:''}</small>${esc(tx)}</span></li>`}).join('');
+  return `<div class="row"><button class="b s" id="indietro">← Torna ai risultati</button></div>
+   <div class="browser"><div class="addr"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span aria-label="Indirizzo della pagina">${esc(p.url)}</span></div>
+    <div class="site-h" style="background:${SITOCOL[p.stile]}"><span>${esc(p.sito)}</span>${p.sponsor?'<span class="tag sp">Sponsorizzato</span>':''}</div>
+    <div class="pbody">${deco}<h3>${esc(p.titolo)}</h3>
+     ${p.foto?`<div class="foto">${foto(p.foto)}<p style="margin:0">${esc(p.corpo)}</p></div>`:`<p style="margin:0">${esc(p.corpo)}</p>`}
+     <p style="margin:0">L’informazione per la tua ricerca: <mark>${esc(p.info.t)}</mark></p></div></div>
+   <div class="row"><button class="b ${inQ?'':'p'}" id="prendi" ${!inQ&&pieno?'disabled':''}>${inQ?'Togli dal quaderno':'Metti nel quaderno'}</button><span class="muted">${!inQ&&pieno?'Il quaderno è pieno: togli un’informazione per cambiarla.':'Mettere o togliere è gratis.'}</span></div>
+   <div class="kick">Strumenti di verifica</div><div class="tools">${tools}</div>
+   ${clues?`<ul class="clues" aria-live="polite">${clues}</ul>`:''}`;
+}
+function bindRic(){
+  const t=T(),$=q=>app.querySelector(q);
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const id=b.dataset.w;const i=t.sel.indexOf(id);
+    if(i>=0)t.sel.splice(i,1);else if(t.sel.length<CFG.maxParole){t.sel.push(id);t.sel.sort((a,b)=>R().parole.findIndex(p=>p.id===a)-R().parole.findIndex(p=>p.id===b));}
+    render();const nb=app.querySelector(`[data-w="${id}"]`);if(nb)nb.focus();});
+  if($('#cerca'))$('#cerca').onclick=cerca;
+  app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>apri(b.dataset.open));
+  if($('#indietro'))$('#indietro').onclick=()=>{const id=t.vista;t.vista=null;vai();const b=app.querySelector(`[data-open="${id}"]`);if(b)b.focus();};
+  app.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;strumento(b.dataset.tool);});
+  if($('#prendi'))$('#prendi').onclick=()=>{prendi(t.vista);const n=$('#prendi');if(n)n.focus();};
+  app.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{prendi(b.dataset.tog);const c=$('#consegna');if(c)c.focus();});
+  $('#consegna').onclick=()=>{if(t.q.length<CFG.infoPerRicerca&&!chiedi){chiedi=true;render();$('#consegna').focus();return;}consegna(false);};
+}
+function cerca(){const t=T();if(!spendi(C.cerca))return;t.cerche.push(t.sel.slice());t.lista=M.risultati(R(),t.sel,S.rum);t.vista=null;render();const f=app.querySelector('[data-open]');if(f)f.focus();}
+function apri(id){const t=T();if(!t.aperte[id]){if(!spendi(C.apri))return;t.aperte[id]=true;}t.vista=id;vai('#prendi');}
+function strumento(k){const t=T(),id=t.vista;t.usati[id]=t.usati[id]||{};if(t.usati[id][k])return;if(!spendi(C[k]))return;t.usati[id][k]=true;render();const li=app.querySelectorAll('.clues li');if(li.length)li[li.length-1].scrollIntoView({block:'nearest'});const nx=app.querySelector('.tool:not([aria-disabled=true])');if(nx)nx.focus({preventScroll:true});}
+function prendi(id){const t=T(),i=t.q.indexOf(id);if(i>=0)t.q.splice(i,1);else if(t.q.length<CFG.infoPerRicerca)t.q.push(id);render();}
+function consegna(scaduto){const t=T();chiedi=false;t.scaduto=scaduto;t.corr=M.correggi(R(),t.q);t.vista=null;S.fase='corr';vai('#avanti');}
+
+/* ---------- correzione ---------- */
+function oggi(){const d=new Date();return d.toLocaleDateString('it-IT');}
+function renderCorr(){
+  const t=T(),Rr=R(),c=t.corr;
+  const voci=t.q.map((id,i)=>{const p=pag(id),v=c.voci[i],[lab,colr]=TIPO[v.tipo],u=t.usati[id]||{};
+    let extra='';
+    if(v.tipo==='citabile')extra=`<div class="cita"><b>Così si cita:</b> ${esc(p.cita)}, consultato il ${oggi()}.</div>`;
+    else{const ind=STRUMENTI.filter(s=>p.ind[s.id]&&p.ind[s.id][0]!=='ok');
+      extra=`<div><b>Gli indizi c’erano:</b></div><ul class="clues">${ind.map(s=>`<li style="--c:${COL[p.ind[s.id][0]]}"><span class="ic" aria-hidden="true">${ICS[p.ind[s.id][0]]}</span><span><small>${esc(s.nome)} · ${u[s.id]?'l’avevi guardato':'non l’avevi guardato'}</small>${esc(p.ind[s.id][1])}</span></li>`).join('')}</ul>`;}
+    return `<div class="voce" style="--c:${colr}"><div class="esito">${lab} · ${v.punti>0?'+':''}${v.punti} punti</div><div><b>${esc(p.info.t)}</b> <span class="muted">da ${esc(p.sito)}</span></div><div>${esc(p.perche)}</div>${extra}</div>`;}).join('');
+  const manca=CFG.infoPerRicerca-t.q.length;
+  // trappole evitate: pagine false aperte e non prese
+  const evit=Object.keys(t.aperte).filter(id=>!t.q.includes(id)&&pag(id).info.v==='falsa');
+  const prima=t.cerche[0]||[],ultima=t.cerche[t.cerche.length-1]||[];
+  const inPrima=t.cerche.length?M.citabiliIn(Rr,M.risultati(Rr,prima,S.rum)):0;
+  const parole=ultima.map(id=>Rr.parole.find(p=>p.id===id)).concat(Rr.parole.filter(p=>p.op&&!ultima.includes(p.id)).map(p=>({...p,manca:true})));
+  const ult=S.ir===RICERCHE.length-1,next=RICERCHE[S.ir+1];
+  app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">La prof corregge · ricerca ${S.ir+1} di 3</div>
+   <h2 class="tt">${esc(Rr.titolo)}: ${c.punti} punti</h2>
+   ${t.scaduto?`<div class="fb" style="--c:var(--bad)" role="status"><b>Tempo finito: la prof ha ritirato il quaderno così com’era.</b></div>`:''}
+   ${voci}
+   ${manca>0?`<div class="voce" style="--c:var(--soft)"><div class="esito">${manca} ${manca===1?'informazione mancante':'informazioni mancanti'} · 0 punti</div><div>Con meno verifiche sulle pagine sbagliate e parole più precise ci sarebbe stato tempo.</div></div>`:''}
+   ${evit.length?`<div class="fb" style="--c:var(--ok)"><b>Trappole evitate:</b> ${evit.map(id=>`«${esc(pag(id).info.t)}» (${esc(pag(id).sito)})`).join('; ')}. Le hai lette e non le hai prese.</div>`:''}
+   <div class="kick">Le tue parole</div>
+   <div class="dec" style="--c:${inPrima===M.citabiliTot(Rr)?'var(--ok)':'var(--warn)'}"><code>${esc(queryTxt(Rr,prima))}</code>${t.cerche.length>1?` poi <code>${esc(queryTxt(Rr,ultima))}</code>`:''}: con la prima ricerca in prima pagina sono arrivate <b>${inPrima} fonti citabili su ${M.citabiliTot(Rr)}</b>.</div>
+   <ul class="muted" style="margin:0;padding-left:20px">${parole.map(p=>`<li><code>${esc(p.t)}</code>${p.manca?' (non l’hai usato)':''}: ${esc(p.v)}</li>`).join('')}</ul>
+   ${ult?'':`<div class="hint"><b>Prossima ricerca: ${esc(next.titolo)}.</b> ${esc(next.attacco)}</div>`}
+   <div class="row"><button class="b p" id="avanti">${ult?'Guarda com’è andata':'Prossima ricerca'}</button></div></div>
+   <div class="side"><div class="panel"><div class="kick">Punteggio della ricerca</div><div class="big">${c.punti} punti</div>
+    <div class="muted">${c.citabili} da fonti citabili · ${c.vere} vere ma non citabili · ${c.false} false · ${c.fuori} fuori tema. Minuti avanzati: ${t.min}.</div></div>${regole()}</div></div>`;
+  app.querySelector('#avanti').onclick=()=>{if(ult)S.fase='fine';else{S.ir++;S.fase='ric';}vai();};
+}
+
+/* ---------- fine ---------- */
+function esito(st=S){
+  const corr=st.ric.map(t=>t.corr||{punti:0,citabili:0,vere:0,false:0,fuori:0});
+  const av=st.ric.reduce((a,t)=>a+t.min,0);
+  const e=M.stelle(corr,av);
+  const ob=[[e.ob[0],`Nessuna bufala: ${e.fal===0?'nessuna informazione falsa nel quaderno':`${e.fal} ${e.fal===1?'informazione falsa':'informazioni false'} nel quaderno`}.`],
+   [e.ob[1],`Ricerca da citare: ${e.cit} informazioni su 9 da fonti citabili (obiettivo: almeno ${CFG.stellaCitabili}).`],
+   [e.ob[2],`Verifica svelta: ${av} minuti avanzati in tutto (obiettivo: almeno ${CFG.stellaMinuti}, insieme alla seconda stella).`]];
+  return {ob,stelle:e.n,fal:e.fal,cit:e.cit,av,punti:corr.reduce((a,c)=>a+c.punti,0)};
+}
+function decisive(){
+  const out=[];
+  // 1. la scelta di fonte: la bufala presa più difficile, oppure la trappola evitata più difficile, oppure una buona verifica
+  let bf=null,ev=null;
+  S.ric.forEach((t,i)=>{const Rr=RICERCHE[i];
+    t.q.forEach(id=>{const p=M.pagina(Rr,id);if(p.info.v==='falsa')bf={i,p,u:t.usati[id]||{}};});
+    Object.keys(t.aperte).forEach(id=>{const p=M.pagina(Rr,id);if(p.info.v==='falsa'&&!t.q.includes(id))ev={i,p,u:t.usati[id]||{}};});});
+  if(bf){const viste=STRUMENTI.filter(s=>bf.u[s.id]).map(s=>s.nome.toLowerCase());const ril=STRUMENTI.filter(s=>bf.p.ind[s.id]&&bf.p.ind[s.id][0]==='no'&&!bf.u[s.id]).map(s=>s.nome.toLowerCase());
+    out.push(`<div class="dec" style="--c:var(--bad)"><b>Fonte · ${esc(RICERCHE[bf.i].titolo)}:</b> hai preso «${esc(bf.p.info.t)}» da ${esc(bf.p.sito)}${viste.length?`, dopo aver guardato ${viste.join(', ')}`:' senza verificare'}. <span class="muted">L’avrebbe smascherata: ${esc(ril.join(', ')||'la lettura laterale')}. ${bf.i===2?'Le pagine false più furbe copiano autore, data e fonti: si scoprono guardando fuori dalla pagina.':''}</span></div>`);}
+  else if(ev){const usati=STRUMENTI.filter(s=>ev.u[s.id]);const chi=usati.find(s=>ev.p.ind[s.id][0]==='no');
+    out.push(`<div class="dec" style="--c:var(--ok)"><b>Fonte · ${esc(RICERCHE[ev.i].titolo)}:</b> hai letto «${esc(ev.p.info.t)}» su ${esc(ev.p.sito)} e non l’hai presa${chi?`: te l’ha detto ${esc(chi.nome.toLowerCase())}`:''}. <span class="muted">È la mossa del detective: un controllo mirato prima di fidarsi.</span></div>`);}
+  else{const t=S.ric[2];out.push(`<div class="dec" style="--c:var(--acc)"><b>Fonte · Il Sole:</b> non hai aperto la pagina che imitava l’enciclopedia. <span class="muted">Stava in cima ai risultati, con lo stesso nome della vera: l’indirizzo era scuolaponte-enciclopedia.it.</span></div>`);}
+  // 2. la scelta delle parole: la ricerca con meno fonti citabili in prima pagina
+  const q=S.ric.map((t,i)=>{const Rr=RICERCHE[i],pr=t.cerche[0]||[];return {i,pr,n:t.cerche.length?M.citabiliIn(Rr,M.risultati(Rr,pr,S.rum)):0,tot:M.citabiliTot(Rr)};}).sort((a,b)=>(a.n-a.tot)-(b.n-b.tot)||a.i-b.i)[0];
+  const Rq=RICERCHE[q.i],ops=Rq.parole.filter(p=>p.op&&!q.pr.includes(p.id)),rum=Rq.parole.filter(p=>p.rumore&&q.pr.includes(p.id));
+  out.push(`<div class="dec" style="--c:${q.n===q.tot?'var(--ok)':'var(--warn)'}"><b>Parole · ${esc(Rq.titolo)}:</b> con <code>${esc(queryTxt(Rq,q.pr))}</code> in prima pagina sono arrivate ${q.n} fonti citabili su ${q.tot}. <span class="muted">${q.n===q.tot?'Parole precise e operatori hanno tolto il rumore: meno pagine da scartare, più minuti per verificare.':`${rum.length?`«${esc(rum.map(p=>p.t).join('», «'))}» ha richiamato pagine a effetto. `:''}${ops.length?`Con ${ops.map(p=>`<code>${esc(p.t)}</code>`).join(' e ')} il motore avrebbe lavorato per te.`:'Con parole più precise il motore avrebbe lavorato per te.'}`}</span></div>`);
+  return out.join('');
+}
+function grafico(){
+  const W=520,H=200,l=96,bh=22,gap=40;let g='';
+  const x=v=>l+v*(W-l-20)/CFG.minuti;
+  S.ric.forEach((t,i)=>{const y=18+i*(bh+gap),Rr=RICERCHE[i],usati=CFG.minuti-t.min,c=t.corr||{punti:0};
+    g+=`<text x="0" y="${y+16}" font-size="14" font-weight="800" fill="var(--ink)">${esc(Rr.titolo)}</text>`;
+    g+=`<rect x="${l}" y="${y}" width="${x(CFG.minuti)-l}" height="${bh}" rx="5" fill="var(--line)"/>`;
+    g+=`<rect x="${l}" y="${y}" width="${Math.max(2,x(usati)-l)}" height="${bh}" rx="5" fill="var(--acc)"/>`;
+    g+=`<text x="${l}" y="${y+bh+16}" font-size="13" fill="var(--soft)">${usati} min usati · ${t.min} avanzati · ${c.punti} punti</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;background:var(--card);border-radius:12px" role="img" aria-label="Minuti usati e punti per ricerca: ${S.ric.map((t,i)=>`${RICERCHE[i].titolo} ${CFG.minuti-t.min} minuti, ${t.corr?t.corr.punti:0} punti`).join('; ')}.">${g}</svg>`;
+}
+function renderFine(){
+  const e=esito(),st=e.stelle;
+  app.innerHTML=`<div class="panel"><div class="kick">Fine delle ricerche</div><h2 style="font-size:34px">${st===3?'Detective delle fonti':st===2?'Quasi infallibile':st===1?'Il primo passo':'Il motore ti ha ingannato, questa volta'}</h2>
+   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div style="display:grid;gap:6px">${e.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'stella presa':'stella non presa'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
+   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Le tre ricerche · ${e.punti} punti su ${RICERCHE.length*CFG.infoPerRicerca*CFG.punti.citabile}</div>${grafico()}</div>
+   <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>${decisive()}
+     <div><b>Per riflettere.</b> Nella terza ricerca la pagina falsa aveva autore, data e fonti, eppure era falsa. Che cosa l’ha tradita? La prossima volta che cerchi qualcosa per la scuola, quale controllo farai per primo, e perché proprio quello?</div>
+     <div class="muted">I minuti sono un modello a punteggio. Siti, enti e persone sono inventati; i fatti indicati come veri sono corretti.</div>
+     <div class="row"><button class="b p" id="again">Gioca un’altra partita</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole della ricerca</a></div></div></div></div>`;
+  app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='ric';vai();};
+}
+
+/* ===================== stampa e glossario ===================== */
+function buildPrint(){
+  const tok=n=>`<div class="ptok">${Array.from({length:n},()=>'<div>1<br>min</div>').join('')}</div>`;
+  let h='';
+  RICERCHE.forEach((Rr,i)=>{
+    const buone=Rr.parole.filter(p=>!p.rumore).map(p=>p.id),lista=M.risultati(Rr,[]).map(id=>M.pagina(Rr,id));
+    // in busta: tutte le pagine dei risultati con la sola parola fissa, più le citabili che arrivano con le parole buone
+    const extra=M.risultati(Rr,buone).map(id=>M.pagina(Rr,id)).filter(p=>!lista.includes(p));
+    const tutte=lista.concat(extra);
+    h+=`<h2 class="pbreak" style="margin-top:10px">Busta ${i+1} · ${esc(Rr.titolo)} (livello ${Rr.livello})</h2>
+     <p><b>La prof chiede:</b> ${esc(Rr.domanda)}</p>
+     <div class="pres"><div><b style="color:#12302d;text-decoration:none">Cercatutto</b> · risultati per «${esc(Rr.fissa)}»</div>${lista.map(p=>`<div class="r">${p.sponsor?'<span class="tag sp">Sponsorizzato</span> ':''}${esc(p.sito)} › ${esc(p.via)}<br><b>${esc(p.titolo)}</b><br>${esc(p.snippet)}</div>`).join('')}
+      <div class="muted">Con parole più precise arrivano anche: ${extra.map(p=>esc(p.titolo)).join(' · ')||'—'}</div></div>
+     <h3 style="margin:10px 0 6px">Carte pagina (da ritagliare)</h3>
+     <div class="pgrid">${tutte.map((p,k)=>`<div class="pc"><div class="u">${String.fromCharCode(65+k)} · ${esc(p.url)}</div>${p.sponsor?'<div><span class="tag sp">Sponsorizzato</span></div>':''}<h3>${esc(p.titolo)}</h3><div><b>${esc(p.sito)}</b></div><div>${esc(p.corpo)}</div><div>Per la ricerca: <mark>${esc(p.info.t)}</mark></div>${p.foto?'<div class="muted">Con foto: si può chiedere la ricerca dell’immagine.</div>':''}</div>`).join('')}</div>`;
+    Rr._stampa=tutte;
+  });
+  h+=`<h2 class="pbreak">Scheda degli indizi (solo per il docente)</h2><p class="muted">La squadra consegna la carta strumento e i gettoni; il docente legge la casella. ✓ indizio buono · ! campanello d’allarme · ? da capire (i simboli non si leggono ad alta voce).</p>`;
+  RICERCHE.forEach(Rr=>{h+=`<h3 style="margin:8px 0 4px">${esc(Rr.titolo)}</h3><table class="t ind"><tr><th>Carta</th>${STRUMENTI.map(s=>`<th>${esc(s.nome)} (${C[s.id]})</th>`).join('')}</tr>${Rr._stampa.map((p,k)=>`<tr><td><b>${String.fromCharCode(65+k)}</b> ${esc(p.sito)}</td>${STRUMENTI.map(s=>`<td>${p.ind[s.id]?`${ICS[p.ind[s.id][0]]} ${esc(p.ind[s.id][1])}`:'nessuna immagine'}</td>`).join('')}</tr>`).join('')}</table>`;});
+  h+=`<h2 class="pbreak">Carte strumento e gettoni minuto</h2><div class="pgrid">${STRUMENTI.map(s=>`<div class="pc"><h3>${esc(s.nome)} · ${C[s.id]} ${C[s.id]===1?'minuto':'minuti'}</h3><div>${esc(s.dom)}</div></div>`).join('')}
+   <div class="pc"><h3>Leggere una pagina · ${C.apri} minuto</h3><div>Si prende la carta pagina e la si legge tutta.</div></div><div class="pc"><h3>Cercare di nuovo · ${C.cerca} minuto</h3><div>Solo nel Tempo 1: cambiare le parole della ricerca.</div></div></div>
+   <p class="muted">Gettoni minuto: 16 per squadra per busta. Ritagliate i cerchi.</p>${tok(48)}
+   <h2 class="pbreak">Scheda «Scegli le parole» (una per squadra)</h2>
+   ${RICERCHE.map(Rr=>`<div class="pc" style="margin-bottom:8px"><h3>${esc(Rr.titolo)}: ${esc(Rr.fissa)} + al massimo ${CFG.maxParole}</h3><div>${Rr.parole.map(p=>`☐ <code>${esc(p.t)}</code>`).join(' &nbsp; ')}</div><div>Perché: _______________________________________________________________</div></div>`).join('')}
+   <h2 style="margin-top:12px">Quaderno di squadra (uno per busta)</h2>
+   <div class="pc">${[1,2,3].map(n=>`<div>Informazione ${n}: __________________________________________________________ <br>Fonte (sito, titolo, indirizzo): __________________________________________ · strumenti usati: ____________</div>`).join('')}<div>Gettoni avanzati: ____ · Punti dopo la correzione: ____</div></div>
+   <h2 style="margin-top:12px">Scheda «Pagina trappola» (attacco)</h2>
+   <div class="pc"><div>Nome del sito: ____________________ · Indirizzo: ______________________________</div><div>Titolo: _________________________________________________________</div><div>Informazione falsa (credibile!): ________________________________________________</div>
+    ${STRUMENTI.map(s=>`<div>${esc(s.nome)}: ____________________________________________________________</div>`).join('')}
+    <div class="muted">Regola: alle domande della difesa rispondete con quello che avete scritto qui. Una pagina falsa ben fatta inganna gli strumenti veloci, non la lettura laterale.</div></div>
+   <h2 class="pbreak">Soluzioni (solo per il docente)</h2>
+   ${RICERCHE.map(Rr=>`<h3 style="margin:8px 0 4px">${esc(Rr.titolo)} · parole migliori: <code>${esc(queryTxt(Rr,Rr.parole.filter(p=>!p.rumore).map(p=>p.id)))}</code></h3><table class="t"><tr><th>Carta</th><th>Informazione</th><th>Esito</th><th>Perché</th></tr>${Rr._stampa.map((p,k)=>{const v=M.valuta(p);return `<tr><td><b>${String.fromCharCode(65+k)}</b> ${esc(p.sito)}</td><td>${esc(p.info.t)}</td><td>${TIPO[v.tipo][0]} (${v.punti>0?'+':''}${v.punti})</td><td>${esc(p.perche)}</td></tr>`}).join('')}</table>`).join('')}`;
+  document.getElementById('printcards').innerHTML=h;
+}
+const GLOSS=[
+ ['Motore di ricerca','Un programma che cerca le pagine web in un enorme indice e le mette in ordine. L’ordine dipende da molte cose: le parole, i clic, chi paga. Il primo risultato non è per forza il migliore.'],
+ ['Parole chiave','Le parole che scrivi nella ricerca. Poche e precise funzionano meglio di una frase lunga o di parole a effetto.'],
+ ['Operatori di ricerca','Segni che rendono la ricerca più precisa: il meno (-ricetta) toglie le pagine con quella parola; le virgolette ("polpo comune") cercano le parole attaccate; site: cerca in un solo sito.'],
+ ['Risultato sponsorizzato','Un risultato messo in alto perché qualcuno ha pagato. Ha un’etichetta: leggila sempre.'],
+ ['Indirizzo e dominio','L’indirizzo della pagina. Il dominio è la parte che dice di chi è il sito: si legge da destra, prima della prima barra. enciclopedia.scuolaponte.it e scuolaponte-enciclopedia.it sono due siti diversi.'],
+ ['Chi siamo','La pagina che dice chi gestisce il sito e a che cosa serve. Se non c’è, o non ha nomi e indirizzi, è un campanello d’allarme.'],
+ ['Autore e data','Chi ha scritto e quando. Un autore vero si ritrova anche su altri siti; una data recente non basta a rendere vera una pagina.'],
+ ['Fonti citate','Da dove vengono le informazioni. «Lo dicono gli esperti» non è una fonte: una fonte ha un nome che si può controllare.'],
+ ['Lettura laterale','Invece di restare sulla pagina, aprire altri siti per vedere chi è l’autore e se altre fonti dicono la stessa cosa. È il controllo che smaschera le pagine false più furbe.'],
+ ['Ricerca inversa dell’immagine','Cercare una foto per sapere da dove viene. Se è usata altrove con un altro significato, la pagina non è credibile.'],
+ ['Acchiappaclic','Titoli fatti per farti cliccare: «non crederai», punti esclamativi, misteri. Servono a guadagnare con le visite, non a informare.'],
+ ['Fonte citabile','Una fonte che puoi mettere nella tua ricerca: si sa chi la scrive e la controlla, e altre fonti la confermano. Un blog può dire cose vere, ma non è una fonte da citare.'],
+ ['Notizia falsa','Un’informazione falsa presentata come vera, a volte copiando l’aspetto di un sito serio.'],
+ ['Come si cita una fonte digitale','Chi l’ha pubblicata, il titolo tra virgolette, l’indirizzo del sito e la data in cui l’hai consultata. Esempio: Acquario Civico di Porto Chiaro, «Chi è il polpo?», acquario.comune.portochiaro.it, consultato il 21/12/2026.']
+];
+function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
+
+const TABS=['gioca','classe','carte','parole'];
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+addEventListener('hashchange',route);
+buildPrint();buildGloss();route();render();
+if(location.search.includes('stampa'))document.body.classList.add('stampa');
+window.__MOTORE={S:()=>S,setS:x=>{S=x;started=true},CFG,render,esito,start:(seed)=>{S=nuovo(seed);S.fase='ric';started=true;render();},consegna};
+}
+</script>
+</body>
+</html>
