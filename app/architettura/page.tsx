@@ -44,6 +44,7 @@ const ZONE = [
   { emoji: "🔍", nome: "OSSERVA", desc: "Case study su oggetto concreto. 2 Professioni del Futuro 2030 ciascuna con immagine AI, testo narrativo e competenze chiave CLIL.", colore: "#27AE60", bg: "#E9F7EF" },
   { emoji: "🔬", nome: "SPERIMENTA", desc: "Attività pratiche su 3 livelli DigComp selezionabili: ● Base · ●● Intermedio · ●●● Avanzato.", colore: "#8E44AD", bg: "#F5EEF8" },
   { emoji: "🌍", nome: "AGISCI", desc: "Compito di realtà autentico. Rubrica di valutazione accessibile via drawer sticky. Metacognizione.", colore: "#16A085", bg: "#E8F8F5" },
+  { emoji: "🎲", nome: "GIOCA", desc: "Il gioco della MC con copertina, modi di gioco, guida per il docente e materiali da stampare. Più un'escape room con cinque lucchetti.", colore: "#B45309", bg: "#FFFBEB" },
   { emoji: "🃏", nome: "RIPASSA", desc: "Processo interattivo (4-7 step), checklist di verifica, quiz 18 domande (6F+6I+6A) con feedback, 18 flashcard.", colore: "#6366F1", bg: "#EEF2FF" },
   { emoji: "💼", nome: "PROFESSIONI", desc: "2 Professioni del Futuro 2030: immagine AI dedicata, testo narrativo da OSSERVA, lista competenze chiave con tag colore per ciascuna.", colore: "#0E7490", bg: "#ECFEFF" },
   { emoji: "🌐", nome: "CLIL", desc: "4 termini chiave in italiano e inglese con pronuncia IPA, esempio d'uso in contesto e link semantico alla MC.", colore: "#B45309", bg: "#FFFBEB" },
@@ -90,7 +91,7 @@ export default function ArchitetturaPage() {
           <p className="mt-4 max-w-3xl text-base leading-7 text-slate-600">
             ProfTecnologIA è un ecosistema didattico integrato: un libro strutturato su micro-competenze,
             un sistema di 5 agenti AI per la produzione dei contenuti, e un sito Next.js per la fruizione digitale.
-            Ogni MC ha 8 tab nel navigator: 6 zone di apprendimento (INNESCA → RIPASSA) + 2 tab supplementari
+            Ogni MC ha 9 tab nel navigator: 7 zone di apprendimento (INNESCA → RIPASSA) + 2 tab supplementari
             (PROFESSIONI con 2 professioni 2030, CLIL con 4 termini bilingue). Più quiz 18 domande,
             18 flashcard, microlearning, e glossario 297 competenze in 13 macro-categorie.
             Questa pagina documenta la struttura del sistema per editori, docenti e ricercatori.
@@ -119,8 +120,8 @@ export default function ArchitetturaPage() {
 
         {/* Le 5 zone */}
         <section>
-          <h2 className="mb-2 text-xl font-black text-slate-950">Gli 8 tab del navigator per ogni MC</h2>
-          <p className="mb-5 text-sm text-slate-500">6 zone di apprendimento + 2 tab supplementari (PROFESSIONI, CLIL). Navigator sticky con colore area. Lo studente sa sempre dove si trova.</p>
+          <h2 className="mb-2 text-xl font-black text-slate-950">I 9 tab del navigator per ogni MC</h2>
+          <p className="mb-5 text-sm text-slate-500">7 zone di apprendimento + 2 tab supplementari (PROFESSIONI, CLIL). Navigator sticky con colore area. Lo studente sa sempre dove si trova.</p>
           <div className="space-y-3">
             {ZONE.map((z, i) => (
               <div key={z.nome} className="flex items-start gap-4 rounded-xl border p-4"

@@ -20,6 +20,7 @@ import {
   getMCDeckSlides,
   getMCEsploraImages,
 } from "@/lib/content-loader";
+import { getGiochiPerMC } from "@/lib/giochi";
 import { areaAccent, cx, levelBadge } from "@/lib/ui";
 import { getSdgBadge, normalizeSdgList } from "@/lib/sdg-badges";
 import { OG_IMAGE, jsonLdHtml, mcSchema } from "@/lib/seo";
@@ -174,6 +175,7 @@ export default async function MCPage({ params }: Props) {
             deckSlides={deckSlides}
             esploraImages={esploraImages}
             sdgIndex={sdgIndex}
+            giochi={getGiochiPerMC(mc.id)}
           />
         </div>
 

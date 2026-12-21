@@ -66,12 +66,12 @@ export default function LaboratoriPage() {
       />
       <div className="mx-auto max-w-screen-2xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="mb-8 max-w-3xl">
-          <p className="font-mono text-xs font-black uppercase tracking-widest text-teal-800">Zona SPERIMENTA</p>
+          <p className="font-mono text-xs font-black uppercase tracking-widest text-teal-800">Zone INNESCA e GIOCA</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">Laboratori interattivi</h1>
           <p className="mt-4 text-base leading-7 text-slate-700 sm:text-lg sm:leading-8">
             Ogni laboratorio porta una micro-competenza dal libro allo schermo, su tre livelli: base, intermedio e
-            avanzato. Accanto c'è un'escape room: cinque lucchetti da aprire con i contenuti della MC. Li trovi
-            anche nella scheda SPERIMENTA della MC. Con «LIM» si aprono a schermo intero, con testo e pulsanti grandi
+            avanzato. Accanto c'è un'escape room: cinque lucchetti da aprire con i contenuti della MC. Nella MC
+            il laboratorio è nella scheda INNESCA, l'escape room nella scheda GIOCA. Con «LIM» si aprono a schermo intero, con testo e pulsanti grandi
             per la lavagna interattiva.
           </p>
           <p className="mt-3 text-base leading-7 text-slate-700">
@@ -123,7 +123,7 @@ export default function LaboratoriPage() {
                     style={{ borderTopColor: color, borderTopWidth: 4 }}
                   >
                     {/* L'immagine è un secondo accesso alla stessa pagina: il link con il nome è sotto */}
-                    <Link href={`/mc/${l.mcId}#sperimenta`} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden bg-slate-100">
+                    <Link href={`/mc/${l.mcId}#innesca`} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden bg-slate-100">
                       {cover ? (
                         <img
                           src={cover.src}
@@ -149,14 +149,14 @@ export default function LaboratoriPage() {
                         {l.mcId}
                       </p>
                       <h3 className="text-lg font-black leading-snug tracking-tight text-slate-950">
-                        <Link href={`/mc/${l.mcId}#sperimenta`} className="hover:underline hover:underline-offset-4">
+                        <Link href={`/mc/${l.mcId}#innesca`} className="hover:underline hover:underline-offset-4">
                           {l.titolo}
                         </Link>
                       </h3>
                       <p className="line-clamp-3 text-sm leading-6 text-slate-700">{l.descrizione}</p>
                       <div className="mt-auto flex flex-wrap gap-1.5 pt-2 text-[13px] font-bold">
                         <Link
-                          href={`/mc/${l.mcId}#sperimenta`}
+                          href={`/mc/${l.mcId}#innesca`}
                           className="rounded-lg px-2.5 py-1.5 text-white"
                           style={{ background: color }}
                           aria-label={`${l.titolo}: apri il laboratorio nella MC`}

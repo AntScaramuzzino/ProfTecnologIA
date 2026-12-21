@@ -35,9 +35,11 @@ export interface ResourcesSummary {
   hasInfografica?: boolean;
   /** Infografiche di processo collocate nei paragrafi di ESPLORA */
   esploraInfograficaCount?: number;
-  /** Laboratorio interattivo (SPERIMENTA) */
+  /** Laboratorio interattivo (INNESCA) */
   laboratorio?: { titolo: string; archetipo: string } | null;
-  /** Escape room (SPERIMENTA) */
+  /** Giochi della MC (GIOCA) */
+  giochi?: { titolo: string; meccanica: string }[];
+  /** Escape room (GIOCA) */
   escapeRoom?: { titolo: string } | null;
   /** Compito di realtà (AGISCI) */
   hasCompito?: boolean;
@@ -86,6 +88,13 @@ function buildGroups(s: ResourcesSummary): ZoneGroup[] {
       items: [
         { icon: "🎧", label: "Audio di apertura", count: null, available: s.hasAudio },
         { icon: "▶️", label: "Video per la classe capovolta", count: flipped, available: flipped > 0 },
+        {
+          icon: "🧪",
+          label: "Laboratorio interattivo",
+          detail: s.laboratorio ? `${s.laboratorio.titolo} · ${s.laboratorio.archetipo} · 3 livelli` : undefined,
+          count: null,
+          available: !!s.laboratorio,
+        },
       ],
     },
     {
@@ -114,13 +123,19 @@ function buildGroups(s: ResourcesSummary): ZoneGroup[] {
       zoneId: "SPERIMENTA",
       label: "Sperimenta",
       items: [
-        {
-          icon: "🧪",
-          label: "Laboratorio interattivo",
-          detail: s.laboratorio ? `${s.laboratorio.titolo} · ${s.laboratorio.archetipo} · 3 livelli` : undefined,
-          count: null,
-          available: !!s.laboratorio,
-        },
+        { icon: "🔬", label: "Attività sui livelli base, intermedio e avanzato", count: null, available: true },
+      ],
+    },
+    {
+      zoneId: "AGISCI",
+      label: "Agisci",
+      items: [{ icon: "🌍", label: "Compito di realtà", count: null, available: !!s.hasCompito }],
+    },
+    {
+      zoneId: "GIOCA",
+      label: "Gioca",
+      items: [
+        ...(s.giochi ?? []).map((g) => ({ icon: "🎲", label: g.titolo, detail: g.meccanica, count: null, available: true })),
         {
           icon: "🔐",
           label: "Escape room",
@@ -129,11 +144,6 @@ function buildGroups(s: ResourcesSummary): ZoneGroup[] {
           available: !!s.escapeRoom,
         },
       ],
-    },
-    {
-      zoneId: "AGISCI",
-      label: "Agisci",
-      items: [{ icon: "🌍", label: "Compito di realtà", count: null, available: !!s.hasCompito }],
     },
     {
       zoneId: "RIPASSA",

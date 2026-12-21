@@ -114,7 +114,7 @@ export default function LabInterattivoEmbed({
       </div>
       <p className="mt-2 text-xs leading-5 text-slate-500">
         {kind === "lab"
-          ? "Il laboratorio ha tre livelli, come le attività qui sotto, e ognuno si chiude con una verifica di 4 domande. I risultati delle verifiche entrano nei tuoi progressi; gli appunti restano su questo dispositivo."
+          ? "Il laboratorio ha tre livelli, come le attività di SPERIMENTA, e ognuno si chiude con una verifica di 4 domande. I risultati delle verifiche entrano nei tuoi progressi; gli appunti restano su questo dispositivo."
           : "Cinque lucchetti da aprire con i contenuti della micro-competenza: ogni lucchetto dà un simbolo del codice della porta. Si gioca da soli o in squadra alla LIM; il record resta su questo dispositivo."}
       </p>
     </section>
