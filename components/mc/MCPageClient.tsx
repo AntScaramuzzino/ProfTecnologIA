@@ -1074,7 +1074,6 @@ function ZonePanel({
     const mcLevel = mc.outputApp.livelloDigComp === "H" ? "A" : (mc.outputApp.livelloDigComp as DigCompLevel);
     const dotsMap: Record<DigCompLevel, string> = { F: "●", I: "●●", A: "●●●" };
     const lab = getLaboratorio(mc.id);
-    const gioco = giochi[0];
     const hasStrumenti = mc.id === MC_OFFICINA || ["MC-DIS-2-01", "MC-DIS-2-02", "MC-DIS-3-01"].includes(mc.id);
 
     const levelTabs = levels.map((ls) => ({
@@ -1133,14 +1132,15 @@ function ZonePanel({
         )}
 
         {/* 3. Laboratorio e gioco: due schede con immagine che portano alla loro zona */}
-        {onNavigate && (lab || gioco) && (
+        {onNavigate && (lab || giochi.length > 0) && (
           <section aria-labelledby="sperimenta-schermo">
             <h2 id="sperimenta-schermo" className="mb-4 text-xl font-black tracking-tight text-slate-950">
               Continua sullo schermo
             </h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {gioco && (
+            <div className={cx("grid gap-4 sm:grid-cols-2", giochi.length > 1 && "xl:grid-cols-3")}>
+              {giochi.map((gioco) => (
                 <SchedaRimando
+                  key={gioco.slug}
                   tipo={`Gioco · ${gioco.meccanica}`}
                   titolo={gioco.titolo}
                   testo={gioco.pitch}
@@ -1148,7 +1148,7 @@ function ZonePanel({
                   azione="Vai a GIOCA"
                   onClick={() => onNavigate("GIOCA")}
                 />
-              )}
+              ))}
               {lab && (
                 <SchedaRimando
                   tipo={`Laboratorio · ${lab.archetipo}`}
