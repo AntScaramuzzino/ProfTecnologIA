@@ -107,7 +107,7 @@ export default function GiochiPage() {
             Giochi 3D
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700 sm:text-base sm:leading-7">
-            Due simulazioni in 3D, ancora in prova. Si aprono su Google AI Studio, fuori dal Book: serve la connessione
+            Due simulazioni in 3D. Si aprono su Google AI Studio, fuori dal Book: serve la connessione
             e valgono le condizioni di quel servizio. Meglio un computer o la LIM che un telefono.
           </p>
           <ul className="mt-6 grid gap-6 md:grid-cols-2">

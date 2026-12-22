@@ -23,9 +23,9 @@ export const GIOCHI_3D: Gioco3D[] = [
     copertina: "la-storia-nelle-rocce.webp",
     ambito: "Scienze e Storia",
     pitch:
-      "Uno scavo paleontologico in 3D: cerchi sei reperti con il georadar, li liberi dalla roccia con piccone, scalpello e pennello, poi li misuri e li cataloghi.",
+      "Uno scavo paleontologico in 3D, con tre scenari a difficoltà crescente: cerchi sei reperti con il georadar, li liberi dalla roccia con lo strumento giusto per ogni strato, poi li misuri e li cataloghi.",
     inClasse:
-      "Prima di scavare chiedete quale strumento usare in ogni strato e perché. Dimensioni e datazioni dei reperti sono semplificate: verificatele insieme su una fonte.",
+      "Prima di scavare chiedete quale strumento usare in ogni strato e perché. Lo scavo è immaginario, con fossili di luoghi diversi: scegliete un reperto e verificate età e dimensioni su una fonte.",
   },
   {
     slug: "industria-3d",
@@ -35,8 +35,8 @@ export const GIOCHI_3D: Gioco3D[] = [
     ambito: "Processi produttivi",
     mcId: "MC-SIS-3-01",
     pitch:
-      "Costruisci una fabbrica automatica: estrai i minerali, li trasformi in componenti e prodotti finiti, colleghi le macchine con i nastri e tieni in equilibrio l'energia.",
+      "Costruisci una fabbrica automatica: estrai i minerali, li trasformi in componenti e prodotti finiti, colleghi le macchine con i nastri e fai quadrare energia, costi e contratti da consegnare.",
     inClasse:
-      "Fermate il gioco e seguite un prodotto dalla materia prima alla vendita: a ogni passaggio quanto aumenta il suo valore? Poi cercate quali costi il gioco non conta.",
+      "Fermate il gioco e seguite un prodotto dalla materia prima alla vendita: a ogni passaggio quanto aumenta il suo valore, e quanto costa? Poi confrontate la fabbrica che inquina di più con quella che inquina di meno.",
   },
 ];
