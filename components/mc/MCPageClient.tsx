@@ -53,11 +53,13 @@ import GeoGebraOrthographicProjectionEmbed from "@/components/mc/GeoGebraOrthogr
 import ProiezioniCallout from "@/components/mc/ProiezioniCallout";
 import AssonometrieCallout from "@/components/mc/AssonometrieCallout";
 import LabInterattivoEmbed from "@/components/mc/LabInterattivoEmbed";
-import GiocoCallout from "@/components/mc/GiocoCallout";
+import GiocoScheda from "@/components/mc/GiocoScheda";
+import SchedaRimando from "@/components/mc/SchedaRimando";
 import OfficinaMotiviEmbed from "@/components/mc/OfficinaMotiviEmbed";
 import { MC_OFFICINA } from "@/lib/officina-motivi";
 import MCRailToggle from "@/components/mc/MCRailToggle";
-import { getEscapeRoom, getLaboratorio } from "@/lib/laboratori";
+import { getEscapeRoom, getLaboratorio, labCover } from "@/lib/laboratori";
+import type { Gioco } from "@/lib/giochi";
 import type { MCTextContent, VisualAsset, VideoItem, QuizQuestion, FlashcardItem, MicrolearningInteractives, EsploraImage } from "@/lib/content-loader";
 import type { MC } from "@/lib/mc-loader";
 
@@ -80,6 +82,8 @@ interface MCPageClientProps {
   esploraImages?: EsploraImage[];
   /** Indice SDG di tutte le MC — usato per rilevare badge appena sbloccati */
   sdgIndex?: SdgEntry[];
+  /** Giochi della MC (lib/giochi.ts), mostrati nel tab GIOCA; filtrati dal server per non portare tutto il catalogo nel browser */
+  giochi?: Gioco[];
 }
 
 // ── Mapping sezione MD → tab ID ──────────────────────────────────────────────
@@ -90,6 +94,7 @@ const ZONE_TABS: NavigatorTab[] = [
   { id: "OSSERVA",      label: "OSSERVA" },
   { id: "SPERIMENTA",   label: "SPERIMENTA" },
   { id: "AGISCI",       label: "AGISCI" },
+  { id: "GIOCA",        label: "GIOCA" },
   { id: "RIPASSA",      label: "RIPASSA" },
   { id: "PROFESSIONE",  label: "PROFESSIONI" },
   { id: "CLIL",         label: "CLIL" },
@@ -176,26 +181,37 @@ function getGeoGebraConstruction(title: string): GeoGebraConstructionConfig | nu
 
 // ── Splitta il body di SPERIMENTA in 3 livelli ───────────────────────────────
 
-function splitSperimentaByLevel(body: string): { level: DigCompLevel; title: string; body: string }[] {
-  // Pattern: @@SUBHEAD: ● BASE ... oppure ### ● BASE ...
-  const levelPattern = /(?:@@SUBHEAD:|(?:^|\n)#{2,3}\s*)([●]+\s*(?:BASE|INTERMEDIO|AVANZATO)[^\n]*)/gi;
-  const matches: { index: number; level: DigCompLevel; title: string }[] = [];
+function splitSperimentaByLevel(body: string): {
+  /** Testo prima del primo livello (avvisi, note di sicurezza), senza il richiamo alla rubrica */
+  intro: string;
+  levels: { level: DigCompLevel; title: string; body: string }[];
+} {
+  // Pattern: @@SUBHEAD: ● BASE — ... ; in alcune MC i pallini mancano (@@SUBHEAD:BASE — ...)
+  const levelPattern = /(?:@@SUBHEAD:|(?:^|\n)#{2,3}[ \t]*)[●\s]*((?:BASE|INTERMEDIO|AVANZATO)(?=[ \t]*(?:[—–:-]|\n|$))[^\n]*)/g;
+  const matches: { index: number; end: number; level: DigCompLevel; title: string }[] = [];
   let m: RegExpExecArray | null;
   while ((m = levelPattern.exec(body)) !== null) {
-    const raw = m[1].trim();
-    const level: DigCompLevel = /AVANZATO/i.test(raw) ? "A" : /INTERMEDIO/i.test(raw) ? "I" : "F";
-    matches.push({ index: m.index, level, title: raw.replace(/^[●\s]+/, "").trim() });
+    const title = m[1].trim();
+    const level: DigCompLevel = title.startsWith("AVANZATO") ? "A" : title.startsWith("INTERMEDIO") ? "I" : "F";
+    matches.push({ index: m.index, end: levelPattern.lastIndex, level, title });
   }
-  if (matches.length === 0) return [{ level: "F", title: "Attività", body }];
+  if (matches.length === 0) return { intro: "", levels: [{ level: "F", title: "Attività", body }] };
 
-  return matches.map((match, i) => ({
-    level: match.level,
-    title: match.title,
-    body: body.slice(
-      match.index + match.title.length + 15, // salta l'header
-      matches[i + 1]?.index ?? body.length,
-    ).trim(),
-  }));
+  const intro = body
+    .slice(0, matches[0].index)
+    .split("\n")
+    .filter((l) => !/rubrica|criteri/i.test(l) && !/^\s*-{3,}\s*$/.test(l))
+    .join("\n")
+    .trim();
+
+  return {
+    intro,
+    levels: matches.map((match, i) => ({
+      level: match.level,
+      title: match.title.replace(/^(?:BASE|INTERMEDIO|AVANZATO)[\s—–:-]*/, ""),
+      body: body.slice(match.end, matches[i + 1]?.index ?? body.length).trim(),
+    })),
+  };
 }
 
 // ── Immagine illustrativa per paragrafo di ESPLORA (match sul titolo ###) ─────
@@ -486,6 +502,7 @@ function ZonePanel({
   onLabResult,
   onExplorationScene,
   explorationSeen = null,
+  giochi = [],
 }: {
   tabId: string;
   section: { title: string; body: string } | undefined;
@@ -524,7 +541,29 @@ function ZonePanel({
   onExplorationScene?: (esplorazione: EsplorazioneImmersiva, scena: string) => void;
   /** Scene già visitate dallo studente, per slug dell'esplorazione; null finché i progressi non sono stati letti */
   explorationSeen?: Record<string, string[]> | null;
+  /** Giochi della MC, per i tab GIOCA e SPERIMENTA */
+  giochi?: Gioco[];
 }) {
+  // ── GIOCA — gioco della MC ed escape room, non dipende dal Markdown ───────
+  if (tabId === "GIOCA") {
+    const escape = getEscapeRoom(mc.id);
+    return (
+      <div className="space-y-10 px-4 py-6 sm:px-6">
+        {giochi.map((g) => (
+          <GiocoScheda key={g.slug} gioco={g} />
+        ))}
+        {escape && (
+          <section aria-labelledby="gioca-escape-room">
+            <p id="gioca-escape-room" className="text-xs font-black uppercase tracking-widest text-slate-500">
+              🔐 {giochi.length > 0 ? "E poi l’escape room" : "Escape room"}
+            </p>
+            <LabInterattivoEmbed mcId={mc.id} kind="escape" />
+          </section>
+        )}
+      </div>
+    );
+  }
+
   // ── RIPASSA — non dipende da sezione MD, render sempre ───────────────────
   if (tabId === "RIPASSA") {
     // Seleziona la migliore sketchnote: preferisce playground-densa, poi ripassa-sketchnote base
@@ -1031,41 +1070,97 @@ function ZonePanel({
 
   // ── SPERIMENTA — LevelTabs ────────────────────────────────────────────────
   if (tabId === "SPERIMENTA") {
-    const levelSections = splitSperimentaByLevel(body);
+    const { intro, levels } = splitSperimentaByLevel(body);
     const mcLevel = mc.outputApp.livelloDigComp === "H" ? "A" : (mc.outputApp.livelloDigComp as DigCompLevel);
     const dotsMap: Record<DigCompLevel, string> = { F: "●", I: "●●", A: "●●●" };
+    const lab = getLaboratorio(mc.id);
+    const hasStrumenti = mc.id === MC_OFFICINA || ["MC-DIS-2-01", "MC-DIS-2-02", "MC-DIS-3-01"].includes(mc.id);
 
-    const levelTabs = levelSections.map((ls) => ({
+    const levelTabs = levels.map((ls) => ({
       level: ls.level,
       label: LEVEL_LABEL[ls.level],
       dots: dotsMap[ls.level],
-      children: <ReadableBodyInTab body={ls.body} compact />,
+      children: (
+        <>
+          <h3 className="mb-4 text-lg font-black leading-snug text-slate-950 sm:text-xl">{ls.title}</h3>
+          <ReadableBodyInTab body={ls.body} compact />
+        </>
+      ),
     }));
 
     return (
-      <div className="px-4 py-6 sm:px-6">
-        {mc.id === MC_OFFICINA && <OfficinaMotiviEmbed className="mb-8" />}
-        {mc.id === "MC-DIS-2-01" && <ProiezioniCallout className="mb-6" />}
-        {(mc.id === "MC-DIS-2-02" || mc.id === "MC-DIS-3-01") && <AssonometrieCallout className="mb-6" />}
-        {mc.id === "MC-DIS-2-01" && (
-          <GeoGebraOrthographicProjectionEmbed className="mb-8" />
-        )}
-        {getLaboratorio(mc.id) && (
-          <p className="mb-6 rounded-lg border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-950">
-            🎮 Il laboratorio interattivo è nella scheda INNESCA.{" "}
+      <div className="space-y-10 px-4 py-6 sm:px-6">
+        {/* 1. Le attività: sono il cuore della zona e vengono per prime */}
+        <section aria-labelledby="sperimenta-attivita">
+          <h2 id="sperimenta-attivita" className="text-xl font-black tracking-tight text-slate-950">
+            {levelTabs.length > 1 ? "Scegli il tuo livello" : "Attività"}
+          </h2>
+          <p className="mb-4 mt-1 text-sm leading-6 text-slate-600">
+            Prima di iniziare leggi la rubrica: dice come sarà valutato il lavoro.
             {onNavigate && (
-              <button type="button" onClick={() => onNavigate("INNESCA")} className="font-bold underline underline-offset-2">
-                Vai al laboratorio
-              </button>
+              <>
+                {" "}
+                <button type="button" onClick={() => onNavigate("AGISCI")} className="font-bold text-slate-800 underline underline-offset-2">
+                  Vai alla rubrica in AGISCI
+                </button>
+              </>
             )}
           </p>
+          {intro && (
+            <div className="mb-4">
+              <ReadableBodyInTab body={intro} compact />
+            </div>
+          )}
+          {levelTabs.length > 1 ? (
+            <LevelTabs tabs={levelTabs} defaultLevel={mcLevel} />
+          ) : (
+            <ReadableBodyInTab body={body} compact />
+          )}
+        </section>
+
+        {/* 2. Gli strumenti di disegno, solo nelle MC che li hanno */}
+        {hasStrumenti && (
+          <section aria-labelledby="sperimenta-strumenti">
+            <h2 id="sperimenta-strumenti" className="mb-4 text-xl font-black tracking-tight text-slate-950">
+              Strumenti per disegnare
+            </h2>
+            {mc.id === MC_OFFICINA && <OfficinaMotiviEmbed />}
+            {mc.id === "MC-DIS-2-01" && <ProiezioniCallout className="mb-6" />}
+            {(mc.id === "MC-DIS-2-02" || mc.id === "MC-DIS-3-01") && <AssonometrieCallout />}
+            {mc.id === "MC-DIS-2-01" && <GeoGebraOrthographicProjectionEmbed />}
+          </section>
         )}
-        {getEscapeRoom(mc.id) && <LabInterattivoEmbed mcId={mc.id} kind="escape" className="mb-8" />}
-        <GiocoCallout mcId={mc.id} className="mb-8" />
-        {levelTabs.length > 1 ? (
-          <LevelTabs tabs={levelTabs} defaultLevel={mcLevel} />
-        ) : (
-          <ReadableBodyInTab body={body} compact />
+
+        {/* 3. Laboratorio e gioco: due schede con immagine che portano alla loro zona */}
+        {onNavigate && (lab || giochi.length > 0) && (
+          <section aria-labelledby="sperimenta-schermo">
+            <h2 id="sperimenta-schermo" className="mb-4 text-xl font-black tracking-tight text-slate-950">
+              Continua sullo schermo
+            </h2>
+            <div className={cx("grid gap-4 sm:grid-cols-2", giochi.length > 1 && "xl:grid-cols-3")}>
+              {giochi.map((gioco) => (
+                <SchedaRimando
+                  key={gioco.slug}
+                  tipo={`Gioco · ${gioco.meccanica}`}
+                  titolo={gioco.titolo}
+                  testo={gioco.pitch}
+                  immagine={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/assets/giochi/${gioco.copertina}`}
+                  azione="Vai a GIOCA"
+                  onClick={() => onNavigate("GIOCA")}
+                />
+              ))}
+              {lab && (
+                <SchedaRimando
+                  tipo={`Laboratorio · ${lab.archetipo}`}
+                  titolo={lab.titolo}
+                  testo={lab.descrizione}
+                  immagine={labCover(mc.id)?.src}
+                  azione="Vai al laboratorio in INNESCA"
+                  onClick={() => onNavigate("INNESCA")}
+                />
+              )}
+            </div>
+          </section>
         )}
       </div>
     );
@@ -1187,6 +1282,7 @@ export function MCPageClient({
   deckSlides = [],
   esploraImages = [],
   sdgIndex = [],
+  giochi = [],
 }: MCPageClientProps) {
   // Pre-computa la sezione APPENDICE (fuori dai 5 tab)
   const appendiceSection = useMemo(() => {
@@ -1200,7 +1296,11 @@ export function MCPageClient({
     const map = new Map<string, { title: string; body: string }>();
     for (const s of text.sections) {
       const tabId = sectionToTabId(s.title);
-      if (tabId) map.set(tabId, s);
+      if (!tabId) continue;
+      // Alcune MC hanno due sezioni SPERIMENTA (la seconda è «SPERIMENTA — avanzato»): si leggono di seguito,
+      // altrimenti la seconda cancellerebbe le attività sui tre livelli
+      const prev = map.get(tabId);
+      map.set(tabId, prev && tabId === "SPERIMENTA" ? { ...prev, body: `${prev.body}\n\n${s.body}` } : s);
     }
     return map;
   }, [text]);
@@ -1230,6 +1330,7 @@ export function MCPageClient({
   // Tab con contenuto MD + tab speciali (non dipendono dal Markdown)
   const availableTabs = ZONE_TABS.filter((tab) => {
     if (tab.id === "RIPASSA") return true;
+    if (tab.id === "GIOCA") return giochi.length > 0 || !!getEscapeRoom(mc.id);
     if (tab.id === "PROFESSIONE") return !!(mc.professioni_future?.length || mc.professione_futura?.titolo);
     if (tab.id === "CLIL") return (mc.clil_termini?.length ?? 0) > 0 || !!appendiceSection;
     return sectionMapClean.has(tab.id);
@@ -1294,7 +1395,7 @@ export function MCPageClient({
   useEffect(() => {
     const apply = () => {
       const h = window.location.hash.replace("#", "").toUpperCase();
-      const id = h === "PROFESSIONI" ? "PROFESSIONE" : h === "QUIZ" ? "RIPASSA" : h;
+      const id = h === "PROFESSIONI" ? "PROFESSIONE" : h === "QUIZ" ? "RIPASSA" : h === "GIOCO" || h === "GIOCHI" || h === "ESCAPE" ? "GIOCA" : h;
       if (ZONE_TABS.some((z) => z.id === id)) setForcedTab(id);
     };
     apply();
@@ -1333,6 +1434,7 @@ export function MCPageClient({
       esploraInfograficaCount: countEsploraInfographics(mc.id, visuals),
       laboratorio: lab ? { titolo: lab.titolo, archetipo: lab.archetipo } : null,
       escapeRoom: esc ? { titolo: esc.titolo } : null,
+      giochi: giochi.map((g) => ({ titolo: g.titolo, meccanica: g.meccanica })),
       hasCompito: sectionMapClean.has("AGISCI"),
       microlearningCount: (microlearningData?.process ? 1 : 0) + (microlearningData?.checklist ? 1 : 0),
       quizCount: quizData ? quizData.length : 0,
@@ -1341,7 +1443,7 @@ export function MCPageClient({
       clilCount: mc.clil_termini?.length ?? 0,
       hasAppendice: !!appendiceSection,
     };
-  }, [hookAudioSrc, videoPlaylist, flashcards, quizData, visuals, deckSlides, esploraImages, microlearningData, sectionMapClean, appendiceSection, mc]);
+  }, [hookAudioSrc, videoPlaylist, flashcards, quizData, visuals, deckSlides, esploraImages, microlearningData, sectionMapClean, appendiceSection, mc, giochi]);
 
   return (
     <div className="flex flex-col">
@@ -1389,6 +1491,7 @@ export function MCPageClient({
             onLabResult={handleLabResult}
             onExplorationScene={handleExplorationScene}
             explorationSeen={explorationSeen}
+            giochi={giochi}
           />
         )}
       </MCNavigator>

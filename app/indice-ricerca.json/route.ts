@@ -66,7 +66,7 @@ export async function GET() {
       titolo: l.titolo,
       sotto: `${l.archetipo} · ${l.mcId} ${titoloMC.get(l.mcId) ?? ""}`.trim(),
       testo: l.descrizione,
-      href: `/mc/${l.mcId}/#sperimenta`,
+      href: `/mc/${l.mcId}/#innesca`,
       area: l.area,
     });
   }
@@ -77,7 +77,7 @@ export async function GET() {
       titolo: e.titolo,
       sotto: `${e.mcId} ${titoloMC.get(e.mcId) ?? ""}`.trim(),
       testo: e.descrizione,
-      href: `/mc/${e.mcId}/#sperimenta`,
+      href: `/mc/${e.mcId}/#gioca`,
       area: e.mcId.split("-")[1],
     });
   }

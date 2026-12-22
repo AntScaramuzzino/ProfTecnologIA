@@ -32,6 +32,7 @@ const DEFAULT_TABS: NavigatorTab[] = [
   { id: "OSSERVA",   label: "OSSERVA" },
   { id: "SPERIMENTA",label: "SPERIMENTA" },
   { id: "AGISCI",    label: "AGISCI" },
+  { id: "GIOCA",     label: "GIOCA" },
   { id: "RIPASSA",   label: "RIPASSA" },
 ];
 
@@ -160,7 +161,7 @@ export function MCNavigator({ tabs = DEFAULT_TABS, areaHex, forcedActiveId, onFo
                 "text-xs font-black uppercase tracking-tight transition-colors duration-150",
                 isActive ? "flex-none px-3 bg-[var(--tab-tint)] sm:bg-transparent" : "flex-1 min-w-[40px]",
                 // desktop (sm+): layout originale a colonna con etichette sempre visibili
-                "sm:flex-none sm:flex-col sm:gap-0.5 sm:min-w-[80px] sm:px-4 sm:py-3 sm:text-sm sm:tracking-wider",
+                "sm:flex-none sm:flex-col sm:gap-0.5 sm:min-w-[72px] sm:px-3 sm:py-3 sm:text-sm sm:tracking-wider",
                 "border-b-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset",
                 isActive
                   ? "border-b-current text-slate-900"

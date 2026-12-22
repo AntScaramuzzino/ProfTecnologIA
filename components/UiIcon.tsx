@@ -1,5 +1,5 @@
 import {
-  BookA, BookOpen, BriefcaseBusiness, ChartColumn, Compass, Earth, FlaskConical, Globe, KeyRound,
+  BookA, BookOpen, BriefcaseBusiness, ChartColumn, Compass, Dices, Earth, FlaskConical, Globe, KeyRound,
   Languages, Layers, Library, Mail, PencilRuler, Search, Telescope, Zap, type LucideIcon,
 } from "lucide-react";
 
@@ -10,6 +10,7 @@ const ICONS: Record<string, LucideIcon> = {
   OSSERVA: Search,
   SPERIMENTA: FlaskConical,
   AGISCI: Earth,
+  GIOCA: Dices,
   RIPASSA: Layers,
   PROFESSIONE: BriefcaseBusiness,
   CLIL: Languages,
