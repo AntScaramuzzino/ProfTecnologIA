@@ -40,6 +40,20 @@ export default function GiochiPage() {
             </a>
             .
           </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a
+              href="https://www.proftecnologia.it/giochi/corso/ragazzi"
+              className="inline-flex items-center rounded-full bg-amber-700 px-4 py-2 text-sm font-bold text-white hover:bg-amber-800"
+            >
+              Corso per studenti: diventa game designer
+            </a>
+            <a
+              href="https://www.proftecnologia.it/giochi/corso/insegnanti"
+              className="inline-flex items-center rounded-full border border-amber-700 px-4 py-2 text-sm font-bold text-amber-800 hover:bg-amber-50"
+            >
+              Corso per docenti
+            </a>
+          </div>
         </div>
 
         <ul className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
