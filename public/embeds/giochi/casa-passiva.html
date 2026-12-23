@@ -704,7 +704,7 @@ function drawResults(){
   box.hidden=false;
   let fb='';
   if(T.rev&&prev){const k=T.rev.crit,a=prev.r.pti[k],b=r.pti[k];
-    fb=`<div class="fb ${b>a?'si':'no'}">Volevi migliorare <b>${CRIT[k].n.toLowerCase()}</b> perché «${T.rev.causa.toLowerCase()}». ${b>a?`Da ${a} a ${b}: ipotesi confermata.`:b===a?`È rimasto a ${a}: la causa era un’altra, o la modifica non la toccava?`:`È sceso da ${a} a ${b}: che cosa ha avuto l’effetto opposto?`} ${T.diff.length?`Hai cambiato: ${T.diff.join(', ')}.`:''}</div>`;}
+    fb=`<div class="fb ${b>a?'si':'no'}">Volevi migliorare <b>${CRIT[k].n.toLowerCase()}</b> perché «${T.rev.causa.toLowerCase()}». ${b>a?`Da ${a} a ${b}: il criterio è migliorato. È merito della causa che avevi indicato?`:b===a?`È rimasto a ${a}: la causa era un’altra, o la modifica non la toccava?`:`È sceso da ${a} a ${b}: che cosa ha avuto l’effetto opposto?`} ${T.diff.length?`Hai cambiato: ${T.diff.join(', ')}.`:''}</div>`;}
   const delta=prev?r.totale-prev.r.totale:null;
   box.innerHTML=`<div class="kick">Collaudo ${S.tent.length}${S.libero?'':' di '+CASA.collaudi}</div>
   <div class="score"><div class="big" style="color:${r.totale>=c.obiettivo?'var(--ok)':'var(--ink)'}">${r.totale}</div><div><b>punti su 100</b><div class="muted">obiettivo del committente: ${c.obiettivo}${delta!=null?` · ${delta>0?'+':''}${delta} rispetto al collaudo prima`:''}</div></div>
@@ -762,11 +762,11 @@ function summary(){
     `Due stelle: hai progettato una casa che soddisfa i criteri pesati di ${c.nome} nel clima di ${c.citta}.`,
     `Tre stelle: hai bilanciato inverno, estate, luce e costo con 8 punti oltre l’obiettivo di ${c.nome}.`][stars];
   const box=app.querySelector('#res');box.hidden=false;
-  box.innerHTML=`<div class="kick">Riepilogo · ${c.nome}</div><div class="score"><div class="big">${pt}</div><div><b>punti</b><div class="muted">miglior collaudo ${bestT} + ${migl} miglioramenti × 5 + ${conf} ipotesi confermate × 3</div></div>
+  box.innerHTML=`<div class="kick">Riepilogo · ${c.nome}</div><div class="score"><div class="big">${pt}</div><div><b>punti</b><div class="muted">miglior collaudo ${bestT} + ${migl} miglioramenti × 5 + ${conf} criteri migliorati come volevi × 3</div></div>
   <div style="margin-left:auto;font-size:34px;color:var(--gold)" aria-label="${stars} stelle su 3">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div></div>
   <div style="font-weight:800">${starTxt}</div>
   ${T.length>1?`<div class="kick" style="margin-top:8px">Le tue ipotesi alla prova</div><div class="ipo">${T.slice(1).map((t,i)=>{const a=T[i].r.pti[t.rev?t.rev.crit:'inverno'],b=t.r.pti[t.rev?t.rev.crit:'inverno'];const dt=t.r.totale-T[i].r.totale;
-    return `<div class="${t.rev&&b>a?'si':'no'}"><b>Collaudo ${i+2}.</b> ${t.rev?`Volevi migliorare <b>${CRIT[t.rev.crit].n.toLowerCase()}</b> perché «${t.rev.causa.toLowerCase()}». È successo: ${CRIT[t.rev.crit].n.toLowerCase()} ${a} → ${b}, ${dt===0?'totale invariato':`totale ${dt>0?'+':''}${dt}`}. ${b>a?'Ipotesi confermata.':'Ipotesi smentita: la causa era un’altra.'}`:'Nessuna ipotesi scritta.'} ${t.diff.length?`<span class="muted">Hai cambiato: ${t.diff.join(', ')}.</span>`:''}</div>`}).join('')}</div>`:''}
+    return `<div class="${t.rev&&b>a?'si':'no'}"><b>Collaudo ${i+2}.</b> ${t.rev?`Volevi migliorare <b>${CRIT[t.rev.crit].n.toLowerCase()}</b> perché «${t.rev.causa.toLowerCase()}». È successo: ${CRIT[t.rev.crit].n.toLowerCase()} ${a} → ${b}, ${dt===0?'totale invariato':`totale ${dt>0?'+':''}${dt}`}. ${b>a?'Il criterio è migliorato: è merito della causa che avevi indicato?':'Il criterio non è migliorato: la causa era un’altra?'}`:'Nessuna ipotesi scritta.'} ${t.diff.length?`<span class="muted">Hai cambiato: ${t.diff.join(', ')}.</span>`:''}</div>`}).join('')}</div>`:''}
   <div class="refl"><b>Per riflettere:</b> quale ipotesi il collaudo ha smentito, e che cosa ti ha fatto capire dell’edificio come sistema? La stessa scelta funzionerebbe con un altro clima?</div>
   <div>${bestT>=c.obiettivo?`Hai superato l’obiettivo del committente (${c.obiettivo}).`:`L’obiettivo del committente era ${c.obiettivo}: riprova, oppure prova un altro clima e torna dopo.`}</div>
   <div class="row"><button class="b p" id="other">Un altro committente</button><button class="b" id="retry">Riprova ${c.citta}</button></div>`;

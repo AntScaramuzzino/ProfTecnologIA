@@ -498,8 +498,8 @@ function collaudo(C, p){
   const cst = 1 - 0.6 * Math.max(0, c - 0.6 * C.budget) / (0.4 * C.budget);
   const crit = {protezione: b.prot, conservazione: b.cons, costo: Math.max(0, Math.min(1, cst)), trasporto: trasp, fine: fv};
   const punti = Math.round(Object.keys(CRIT).reduce((s, k) => s + crit[k] * CRIT[k].peso, 0));
-  const ok = b.protOk && b.consOk && sup.length === 0 && fv >= CFG.fineMin - 1e-9;
-  const verde = ok && A.etichOk && fv >= CFG.fineStella - 1e-9 && trasp >= CFG.trasportoStella - 1e-9;
+  const ok = b.protOk && b.consOk && A.etichOk && sup.length === 0 && fv >= CFG.fineMin - 1e-9;
+  const verde = ok && fv >= CFG.fineStella - 1e-9 && trasp >= CFG.trasportoStella - 1e-9;
   return {ok, verde, punti, crit, superate: b.superate, protOk: b.protOk, consOk: b.consOk, A, sup, costo: c};
 }
 /* tipo di errore di un collaudo non approvato, per l'aiuto */
@@ -659,7 +659,7 @@ function renderCommessa(){
     <li><b>Scaffale.</b> Per ogni punto di barriera che manca (aria, umidità o luce) il cibo dura la metà. Una chiusura non ermetica lascia passare aria e umidità (−2); un liquido esce se il materiale si inzuppa o la chiusura non è a tenuta.</li>
     <li><b>Dopo l’apertura.</b> Se la famiglia non finisce la confezione prima che il cibo si rovini, il resto si butta: la conservazione non passa.</li>
     <li><b>Bidone.</b> Il fine vita dipende dal materiale (un solo materiale si ricicla meglio di strati incollati; il riuso è il meglio) e dall’etichetta giusta.</li>
-    <li><b>Approvata</b> se protegge, conserva, non ha strati superflui e ha fine vita almeno ${pct(CFG.fineMin)}. Uno strato è superfluo se toglierlo non cambia protezione né conservazione.</li></ul></details>
+    <li><b>Approvata</b> se protegge, conserva, ha l’etichetta giusta, non ha strati superflui e ha fine vita almeno ${pct(CFG.fineMin)}. Uno strato è superfluo se toglierlo non cambia protezione né conservazione.</li></ul></details>
   </div>
   <div id="guida" style="margin-top:12px"></div>
   <div class="play" style="margin-top:12px">
@@ -1101,7 +1101,7 @@ function buildPrint(){
    <tr><td><b>Strati superflui</b></td><td>Per vassoio, alveoli, porzioni, scatola, film, fascetta: «se lo togliete, protezione o durata calano?». Se no, è superfluo. Le porzioni incartate una a una sono sempre imballaggio eccessivo.</td></tr>
    <tr><td><b>Bidone</b></td><td>Fine vita = media pesata sui grammi del valore di ogni materiale (vetro ${pct(MAT.vetro.fine)}, alluminio ${pct(MAT.alluminio.fine)}, carta ${pct(MAT.carta.fine)}, plastica ${pct(MAT.plastica.fine)}, bioplastica ${pct(MAT.bioplastica.fine)}, poliaccoppiato ${pct(MAT.poliaccoppiato.fine)}, cartone per bevande ${pct(COMMESSE[1].mat.poliaccoppiato.fine)}, sacchetto plastica + alluminio ${pct(COMMESSE[2].mat.poliaccoppiato.fine)}, vuoto a rendere 100 %). Se l’etichetta è sbagliata il contenitore vale il ${pct(CFG.etichettaSbagliata)}. −10 punti per ogni strato superfluo.</td></tr>
    <tr><td><b>Trasporto</b></td><td>Grammi × km (× ${nn(CFG.rendereViaggio)} con il vuoto a rendere). Punteggio = 1 ÷ (1 + grammi × km ÷ ${CFG.refTrasporto}).</td></tr>
-   <tr><td><b>Approvata</b></td><td>Caduta e scaffale superati, nessuno strato superfluo, fine vita almeno ${pct(CFG.fineMin)}. <b>Impatto basso</b> (seconda stella): anche etichetta giusta, fine vita almeno ${pct(CFG.fineStella)}, trasporto almeno ${pct(CFG.trasportoStella)}.</td></tr></table>
+   <tr><td><b>Approvata</b></td><td>Caduta e scaffale superati, etichetta giusta, nessuno strato superfluo, fine vita almeno ${pct(CFG.fineMin)}. <b>Impatto basso</b> (seconda stella): anche fine vita almeno ${pct(CFG.fineStella)}, trasporto almeno ${pct(CFG.trasportoStella)}.</td></tr></table>
    <h3 style="margin-top:5mm">Punti</h3><table><tr>${Object.values(CRIT).map(x=>`<th>${x.n}</th>`).join('')}</tr><tr>${Object.values(CRIT).map(x=>`<td>${x.peso}</td>`).join('')}</tr></table>
    <p>Prova facoltativa dal vero: un cracker nella confezione di carta e cartoncino della squadra, lasciata cadere da 30 cm, 60 cm e 1 m. Contate i pezzi rotti e confrontate con la plancia.</p>`;
   const rev=`<table><tr><th>Collaudo</th><th>Che cosa non ha retto</th><th>Dove interveniamo</th><th>Perché, secondo noi (prima di modificare)</th><th>Che cosa cambiamo</th><th>Ipotesi confermata?</th></tr>

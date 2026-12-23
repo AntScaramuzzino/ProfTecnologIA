@@ -374,7 +374,7 @@ export const GIOCHI: Gioco[] = [
       "Progetta: orientamento del lato lungo, finestre per ogni lato, isolante, vetri, schermature, tetto e pareti. Ogni scelta ha un costo; fuori budget il progetto vale zero.",
       "Collaudo: punti su 100 per inverno, estate, luce naturale e costo, classe energetica, grafico delle temperature e le osservazioni del collaudatore.",
       "Prima di modificare scegli il criterio da migliorare e la causa che pensi lo stia abbassando: il collaudo dopo dice se l'ipotesi era giusta.",
-      "Dopo tre collaudi: miglior punteggio, più 5 punti per ogni miglioramento e 3 per ogni ipotesi confermata.",
+      "Dopo tre collaudi: miglior punteggio, più 5 punti per ogni miglioramento e 3 per ogni criterio migliorato come volevi.",
     ],
     materiali: [
       "Da soli: un dispositivo con il browser.",
@@ -836,7 +836,7 @@ export const GIOCHI: Gioco[] = [
       "Per ognuno dei quattro campi scegli la coltura, il concime, l'irrigazione e la difesa. Sotto il campo vedi quanto renderà quest'anno e quanto spendi.",
       "Al raccolto ogni campo spiega che cosa ha tolto monete: nutrienti, sete, parassiti o gelo.",
       "Le scelte lasciano effetti per l'anno dopo: fertilità e parassiti dei campi, acqua nell'invaso, biodiversità del podere.",
-      "Dopo 8 anni una stella per il raccolto, una per il suolo sano e una per l'acqua risparmiata.",
+      "Dopo 8 anni una stella per il raccolto, una per il suolo sano e una per l'acqua risparmiata. Le ultime due valgono solo con almeno 65 monete guadagnate.",
     ],
     materiali: [
       "Da soli: un dispositivo con il browser, anche senza account.",
@@ -886,7 +886,7 @@ export const GIOCHI: Gioco[] = [
       "Ritaglia le sagome: per ogni mobile scrivi in millimetri quanto diventa sul disegno in quella scala.",
       "Disponi i mobili sulla pianta quadrettata: le posizioni si leggono in millimetri, il brief è in centimetri. Il tratteggio è lo spazio d'uso (sedie, ante) da lasciare libero.",
       "Scrivi le cifre di quota in centimetri veri e chiedi il collaudo: punti per sagome, mobili, passaggi, distanze, quote, con la spiegazione di ogni errore.",
-      "Prima di correggere scegli che cosa vuoi migliorare e perché; il collaudo dopo dice se l'ipotesi era giusta. Tre stelle alla fine delle tre commesse.",
+      "Prima di correggere scegli che cosa vuoi migliorare e perché; il collaudo dopo dice se il criterio è migliorato. Tre stelle alla fine delle tre commesse.",
     ],
     materiali: [
       "Da soli: un dispositivo con il browser.",
@@ -986,7 +986,7 @@ export const GIOCHI: Gioco[] = [
       "Scegli un test: costa 1 gettone e ti dà un referto, per esempio «affonda, densità tra 2 e 3» o «la lampadina si accende».",
       "Nella tabella compare che cosa darebbe quel test con ogni materiale: escludi quelli che non tornano.",
       "Quando resta un materiale consegnalo, poi scegli tra tre usi quello adatto e la proprietà che lo spiega.",
-      "Dopo 5 campioni: una stella per 4 campioni riconosciuti, una per non più di 11 test, una per 4 usi giusti e motivati.",
+      "Dopo 5 campioni: una stella per 4 campioni riconosciuti, una per non più di 11 test (solo con 4 campioni riconosciuti), una per 4 usi giusti e motivati.",
     ],
     materiali: [
       "Da soli: un dispositivo con il browser.",

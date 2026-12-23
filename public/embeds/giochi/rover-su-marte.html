@@ -523,6 +523,9 @@ const DIRN=['nord','est','sud','ovest'];
 const app=document.getElementById('app');
 let S=null;
 const BEST_KEY='rover-su-marte-best';
+// Con la memoria del browser bloccata il record non si salva, ma il gioco parte lo stesso.
+function leggiRecord(){try{return +localStorage.getItem(BEST_KEY)||0;}catch{return 0;}}
+function salvaRecord(v){try{localStorage.setItem(BEST_KEY,v);}catch{}}
 function newGame(){S={mi:0,punti:0,storia:[],fase:'intro'};render();}
 function mission(){const m=ROVER.missioni[S.mi];return S.coppia&&S.botProg&&m.libera?{...m,bot:S.botProg,botF:S.botFn}:m;}
 /* In coppia (solo nella missione libera): il giocatore 2 programma il rover arancione senza farlo vedere, poi il giocatore 1 scrive il suo. */
@@ -655,7 +658,7 @@ function heroSvg(){
   </svg>`;
 }
 function renderIntro(){
-  const best=+localStorage.getItem(BEST_KEY)||0;
+  const best=leggiRecord();
   app.innerHTML=`<div class="panel"><div class="intro">
   <div><div class="kick">Sei il centro di controllo</div><h2>Guida il rover, ma senza telecomando</h2>
   <p>I comandi impiegano minuti per arrivare su Marte: non puoi guidare il rover in diretta. Scrivi tutto il programma, lo invii e guardi che cosa succede. Sulla stessa pianura c’è il rover arancione di un’altra squadra, con il suo programma.</p>
@@ -906,7 +909,7 @@ function showOutcome(){
 }
 function renderEnd(){
   const max=ROVER.missioni.filter(x=>!x.libera).length*4+5;
-  const best=Math.max(+localStorage.getItem(BEST_KEY)||0,S.punti);localStorage.setItem(BEST_KEY,best);
+  const best=Math.max(leggiRecord(),S.punti);salvaRecord(best);
   app.innerHTML=`<div class="panel"><div class="kick">Fine delle missioni</div><h2 style="font-size:36px">${S.punti} ${S.punti===1?'punto':'punti'} su ${max}</h2>
   <p>${S.punti>=max*.75?'Centro di controllo da manuale: programmi corti e pochi bug.':S.punti>=max*.45?'Buon lavoro: ogni debug ti ha avvicinato alla soluzione.':'Marte è difficile: rigioca le missioni che ti hanno fatto più fatica.'} Il tuo record: ${best} ${best===1?'punto':'punti'}.</p>
   <table><thead><tr><th>Missione</th><th>Esito</th><th>Invii</th><th>Punti</th></tr></thead><tbody>

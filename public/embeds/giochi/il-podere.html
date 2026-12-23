@@ -188,6 +188,7 @@ const CFG = {
   inizio: {F: 6, P: 1, A: 12, B: 6, M: 30}, // fertilità, parassiti (per campo); acqua, biodiversità, monete (podere)
   max: {F: 10, P: 10, A: 12, B: 10},
   crescitaParassiti: [1, 2, 4, 6], // parassiti che nascono in un anno: 1° anno della stessa coltura, 2°, 3°, dal 4° in poi
+  stelleReddito: 65,             // suolo e acqua contano solo se il podere produce: almeno metà delle monete del raccolto
   stella1Reddito: 130,           // stella «raccolto»: monete guadagnate in 8 anni (ricavi meno spese)
   stella2F: 7,                   // stella «suolo sano»: fertilità media finale almeno 7 (si parte da 6) ...
   stella2P: 2,                   // ... parassiti medi finali al massimo 2 ...
@@ -350,12 +351,13 @@ function risolviAnno(S, scelte) {
 function stelle(S) {
   const Fm = S.campi.reduce((t, c) => t + c.F, 0) / S.campi.length;
   const Pm = S.campi.reduce((t, c) => t + c.P, 0) / S.campi.length;
+  const produce = S.reddito >= CFG.stelleReddito;
   const ob = [
     {k: 'raccolto', ok: S.reddito >= CFG.stella1Reddito, v: S.reddito},
-    {k: 'suolo', ok: Fm >= CFG.stella2F && Pm <= CFG.stella2P && S.B >= CFG.stella2B, Fm, Pm, B: S.B},
-    {k: 'acqua', ok: S.acquaUsata <= CFG.stella3Acqua, v: S.acquaUsata}
+    {k: 'suolo', ok: produce && Fm >= CFG.stella2F && Pm <= CFG.stella2P && S.B >= CFG.stella2B, Fm, Pm, B: S.B},
+    {k: 'acqua', ok: produce && S.acquaUsata <= CFG.stella3Acqua, v: S.acquaUsata}
   ];
-  return {ob, n: ob.filter(o => o.ok).length, Fm, Pm};
+  return {ob, n: ob.filter(o => o.ok).length, Fm, Pm, produce};
 }
 if (typeof module !== 'undefined') module.exports = {CFG, COLT, CONC, IRR, DIF, EVENTI, MAZZO_EVENTI, forzaDifesa, rngFrom, mescola, nuovaPartita, costoCampo, costoTotale, parassitiInizio, risolviAnno, stelle};
 
@@ -463,7 +465,7 @@ function renderIntro(){
     <li>Vedi subito quanto renderà il campo quest’anno. Quello che le scelte lasciano al suolo lo scopri l’anno dopo.</li>
     <li>Il grano e i pomodori consumano azoto; le leguminose e il sovescio lo rimettono. La stessa coltura anno dopo anno fa crescere i parassiti.</li>
     <li>L’acqua dell’invaso è poca: l’irrigazione a goccia ne usa metà di quella a pioggia. Ogni anno conosci in anticipo siccità, gelate e attacchi di parassiti.</li>
-    <li>Dopo ${CFG.anni} anni una stella per ogni obiettivo: <b>raccolto</b> (almeno ${CFG.stella1Reddito} monete guadagnate), <b>suolo sano</b>, <b>acqua risparmiata</b> (al massimo ${CFG.stella3Acqua} secchi presi dall’invaso).</li>
+    <li>Dopo ${CFG.anni} anni una stella per ogni obiettivo: <b>raccolto</b> (almeno ${CFG.stella1Reddito} monete guadagnate), <b>suolo sano</b>, <b>acqua risparmiata</b> (al massimo ${CFG.stella3Acqua} secchi presi dall’invaso). Suolo e acqua valgono solo se guadagni almeno ${CFG.stelleReddito} monete: un podere deve anche produrre.</li>
    </ol>
    <div class="row"><button class="b p" id="go">Comincia il primo anno</button>${sv?`<button class="b" id="resume">Riprendi dall’anno ${Math.min(sv.G.anno+(sv.fase==='raccolto'?0:1),CFG.anni)}</button>`:''}<a class="b" href="#regole">Come funziona</a></div>
    <div class="muted">Modello a punteggio: monete, secchi e livelli da 0 a 10 servono a confrontare le scelte, non sono misure reali.</div>
@@ -621,6 +623,7 @@ function renderFine(){
   const ob=[[o1.ok,`Raccolto: ${g.reddito>=0?`hai guadagnato ${g.reddito}`:`hai perso ${-g.reddito}`} monete in ${CFG.anni} anni (ne servivano almeno ${CFG.stella1Reddito} guadagnate).`],
     [o2.ok,`Suolo sano: fertilità media ${num(st.Fm)} (almeno ${CFG.stella2F}), parassiti medi ${num(st.Pm)} (al massimo ${CFG.stella2P}), biodiversità ${g.B} (almeno ${CFG.stella2B}).`],
     [o3.ok,`Acqua risparmiata: hai preso ${g.acquaUsata} secchi dall’invaso (al massimo ${CFG.stella3Acqua}).`]];
+  if(!st.produce)[ob[1],ob[2]].forEach(o=>o[1]+=` Vale solo con almeno ${CFG.stelleReddito} monete guadagnate.`);
   const conta={};g.storia.forEach(h=>h.righe.forEach(r=>{conta[r.s.c]=(conta[r.s.c]||0)+1;}));
   const nGoc=g.storia.reduce((t,h)=>t+h.righe.filter(r=>r.s.i==='goc').length,0),nPio=g.storia.reduce((t,h)=>t+h.righe.filter(r=>r.s.i==='pio').length,0);
   const {g1,g2}=grafici();
@@ -664,7 +667,7 @@ function buildRegole(){
   <p><b>Biodiversità</b> (da 0 a 10): −1 per ogni campo trattato con insetticida, −1 se tutti e quattro i campi hanno la stessa coltura, +1 con almeno tre colture diverse, +1 per ogni campo a sovescio.</p>
   <h3>Gli eventi</h3><ul>${Object.values(EVENTI).map(e=>`<li><b>${e.n}.</b> ${e.d}</li>`).join('')}</ul>
   <p>Il primo anno è normale; gli altri sette si pescano da un mazzo di dieci carte. Ogni evento si conosce prima di seminare.</p>
-  <h3>Le tre stelle</h3><ul><li><b>Raccolto:</b> almeno ${CFG.stella1Reddito} monete guadagnate in ${CFG.anni} anni (raccolti meno spese).</li><li><b>Suolo sano:</b> alla fine fertilità media almeno ${CFG.stella2F}, parassiti medi al massimo ${CFG.stella2P}, biodiversità almeno ${CFG.stella2B}.</li><li><b>Acqua risparmiata:</b> al massimo ${CFG.stella3Acqua} secchi presi dall’invaso in ${CFG.anni} anni.</li></ul>
+  <h3>Le tre stelle</h3><ul><li><b>Raccolto:</b> almeno ${CFG.stella1Reddito} monete guadagnate in ${CFG.anni} anni (raccolti meno spese).</li><li><b>Suolo sano:</b> alla fine fertilità media almeno ${CFG.stella2F}, parassiti medi al massimo ${CFG.stella2P}, biodiversità almeno ${CFG.stella2B}.</li><li><b>Acqua risparmiata:</b> al massimo ${CFG.stella3Acqua} secchi presi dall’invaso in ${CFG.anni} anni.</li></ul><p>Suolo e acqua valgono solo con almeno ${CFG.stelleReddito} monete guadagnate: un podere deve anche produrre.</p>
   <p class="muted">Modello a punteggio: i numeri non sono misure reali. Nella realtà la goccia risparmia dal 30 al 50% dell’acqua rispetto alla pioggia; nel gioco è arrotondato a metà.</p>
   <p class="noprint"><a class="b" href="#gioca">Torna al gioco</a></p>`;
 }
@@ -685,7 +688,7 @@ function buildClasse(){
   <li><b>Effetti in ritardo (2 minuti).</b> Si aggiornano sulla plancia fertilità e parassiti di ogni campo e la biodiversità. Valgono dall’anno dopo.</li>
   <li><b>Carta del prossimo anno.</b> Il docente pesca la carta evento dell’anno dopo e la legge: le piogge d’inverno ricaricano l’invaso del numero scritto sulla carta.</li></ol>
   <h3>Fine (10 minuti)</h3>
-  <p>Ogni squadra conta le stelle (con 6 anni: raccolto almeno 95 monete, acqua al massimo 27 secchi; il suolo sano resta uguale). Poi si confrontano i grafici: chi ha guadagnato di più nei primi due anni? Chi alla fine? Perché non sono le stesse squadre?</p>
+  <p>Ogni squadra conta le stelle (con 6 anni: raccolto almeno 95 monete, acqua al massimo 27 secchi; il suolo sano resta uguale; suolo e acqua valgono solo con almeno 48 monete). Poi si confrontano i grafici: chi ha guadagnato di più nei primi due anni? Chi alla fine? Perché non sono le stesse squadre?</p>
   <p><b>Per discutere.</b> Perché la monocoltura sembra conveniente all’inizio? Che cosa fanno le leguminose per il campo? Perché la goccia si usa soprattutto per ortaggi, frutteti e vigneti? Quale di queste scelte si può provare nell’orto della scuola?</p>
   <p class="muted">Il modello è semplificato: monete, secchi e livelli da 0 a 10 servono a confrontare le scelte, non sono misure reali. Le soglie per 6 anni sono verificate con le stesse partite simulate della versione da soli.</p>`;
 }
