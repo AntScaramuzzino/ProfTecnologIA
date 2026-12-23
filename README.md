@@ -35,6 +35,14 @@ npm install
 npm run dev
 ```
 
+## Giochi
+
+I file in `public/embeds/giochi/` sono copie: non si correggono qui. I sorgenti stanno nel repository
+`proftecnologia-giochi`, cartella `prototypes/<slug>/`, dove il README spiega come rigenerarli.
+
+- Le stesse copie vanno anche nel sito (`proftecnologia-site`, `public/giochi/`): si aggiornano insieme.
+- I testi delle schede sono in `lib/giochi.ts` e devono dire le stesse regole del gioco e del PDF.
+
 ## Stack
 
 - Next.js 16 con App Router, TypeScript
