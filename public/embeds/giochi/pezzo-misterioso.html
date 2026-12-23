@@ -5,16 +5,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Il pezzo misterioso</title>
+<meta name="description" content="Ognuno vede una sola vista del pezzo, il costruttore non ne vede nessuna. Solo mettendo insieme prospetto, pianta e fianco, con le parole del disegno tecnico, la squadra lo ricostruisce.">
 <meta name="claude:search" content="Gioco didattico sulle proiezioni ortogonali per la scuola media (MC-DIS-2-01). Un pezzo fatto di cubetti è descritto da prospetto, pianta e fianco secondo il metodo europeo, con linee nascoste tratteggiate. Da soli si riconosce il pezzo tra i candidati usando meno viste possibile, oppure lo si costruisce e si collauda. In squadra ogni giocatore vede una sola vista e il costruttore non ne vede nessuna. Ci sono carte da stampare e regole per la classe.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>@font-face{font-family:"Baloo 2";src:url(caratteri/baloo-2-latin-wght-normal.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Baloo 2";src:url(caratteri/baloo-2-latin-ext-wght-normal.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Nunito Sans";src:url(caratteri/nunito-sans-latin-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Nunito Sans";src:url(caratteri/nunito-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 1000;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}</style>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f4f6fb,#0b1020);--ink:light-dark(#141a2e,#e9ecf7);--soft:light-dark(#525b78,#a3abc8);
 --band:light-dark(#22306b,#141c3f);--bandink:#fff;--card:light-dark(#fff,#151d38);--line:light-dark(#d5dbec,#2a3560);
 --acc:#ef5b3a;--acc2:light-dark(#3651c9,#8aa0ff);--ok:light-dark(#1d7a4a,#5fd29a);--warn:light-dark(#a35d00,#f3b04c);
 --draw:light-dark(#141a2e,#e9ecf7);--ref:light-dark(#9aa4c4,#4a5784);
---pro:#3651c9;--pia:#1d8a6a;--fia:#b0479b;--cos:#d9822b}
+--pro:light-dark(#3651c9,#9db9ff);--pia:light-dark(#1a7a5d,#5fd2ad);--fia:light-dark(#b0479b,#ffa8e6);--cos:light-dark(#a85a10,#f3b04c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -29,6 +32,8 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:800}
 .stats b{font-size:24px;font-family:"Baloo 2",sans-serif;display:block;line-height:1}
 .lives{display:flex;gap:4px}.lives svg{width:22px;height:22px}
 nav{display:flex;gap:4px;max-width:1240px;margin:14px auto 0;overflow-x:auto}
+@media(max-width:600px){nav{flex-wrap:wrap}}
+@media(max-width:600px){nav{flex-wrap:wrap}}
 nav a{flex:none;color:var(--bandink);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:12px 12px 0 0;opacity:.8}
 nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
 nav a:focus-visible,button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
@@ -89,7 +94,7 @@ button.b:disabled{opacity:.45;cursor:default}
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .pc{border:2px solid var(--ink);border-radius:14px;padding:12px;background:var(--card);display:flex;flex-direction:column;gap:6px;min-height:250px;break-inside:avoid}
 .pc.wide{grid-column:1/-1;min-height:0}
-.pc .t{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;align-self:start;color:#fff}
+.pc .t{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;align-self:start;color:light-dark(#fff,#0b1020)}
 .pc h3{font-size:22px}
 .pc svg{width:100%;height:150px}
 .pc p{margin:0;font-size:14px}
@@ -105,7 +110,7 @@ button.b:disabled{opacity:.45;cursor:default}
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
 th,td{border:1px solid var(--line);padding:8px;text-align:center}
 th:first-child,td:first-child{text-align:start;font-weight:700}
-@media print{header,nav,.noprint{display:none!important}body{background:#fff;color:#000;--draw:#000;--ref:#999;--card:#fff;--line:#bbb}main{padding:0}.pc{min-height:0}.sheet{grid-template-columns:repeat(3,1fr)}}
+@media print{:root{color-scheme:light!important}header,nav,.noprint{display:none!important}body{background:#fff;color:#000;--draw:#000;--ref:#999;--card:#fff;--line:#bbb}main{padding:0}.pc{min-height:0}.sheet{grid-template-columns:repeat(3,1fr)}}
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
@@ -472,7 +477,7 @@ function stampaCandidati(p){/* candidati fissi per ogni pezzo: stesso seme, stes
 }
 const CAND=Object.fromEntries(G.pezzi.map(p=>[p.id,stampaCandidati(p)]));
 function carte(){
-  const tag=(t,c)=>`<span class="t" style="background:${c}">${t}</span>`;
+  const tag=(t,c)=>`<span class="t" style="background:${c}${c[0]==='#'?';color:#fff':''}">${t}</span>`;
   const out=[];
   for(const p of G.pezzi){
     const V=viste(p.h);
@@ -536,6 +541,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
  <div class="pt-f-in">
   <a class="pt-f-marchio" href="https://book.proftecnologia.it/" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="61" height="61" rx="13" fill="#0D3C78" stroke="#E3F0FC" stroke-width="3"/><path d="M32 19.5C27 15.5 19.5 14.5 11 15.5V46c8.5-1 16 0 21 4z" fill="#fff"/><path d="M32 19.5c5-4 12.5-5 21-4V46c-8.5-1-16 0-21 4z" fill="#E3F0FC"/><path d="M42.5 23.5l1.9 4.6 4.6 1.9-4.6 1.9-1.9 4.6-1.9-4.6-4.6-1.9 4.6-1.9z" fill="#0D3C78"/></svg><span>ProfTecnologIA</span></a>
   <div class="pt-f-testo">
+   <p class="pt-f-play"><a href="https://play.proftecnologia.it/scheda/pezzo-misterioso" target="_top">Scheda e guida per il docente</a> · <a href="https://play.proftecnologia.it/?classe=2" target="_top">Altri giochi di classe 2ª</a> · <a href="https://play.proftecnologia.it/" target="_top">Torna a Play</a></p>
    <p><b>Il pezzo misterioso</b> · gioco della MicroCompetenza MC-DIS-2-01 «Proiezioni ortogonali e sezioni» del Book ProfTecnologIA.</p>
    <p>Ideazione, progetto didattico e cura: Antonio Scaramuzzino. Scheda e materiali: <a href="https://book.proftecnologia.it/giochi/pezzo-misterioso/" target="_blank" rel="noopener">book.proftecnologia.it</a></p>
    <p>© 2026 Antonio Scaramuzzino · ProfTecnologIA. Tutti i diritti riservati.</p>
