@@ -494,7 +494,7 @@ function renderIntro(){
     <li>Il referto ti dice una <b>proprietà</b> del campione. Nella tabella compare che cosa darebbe quel test con ogni materiale.</li>
     <li>Tocca i materiali che non tornano per escluderli: la tabella si sfoltisce. Quando ne resta uno, consegnalo.</li>
     <li>Poi scegli l’<b>uso</b> adatto al materiale e la proprietà che lo spiega.</li>
-    <li>Alla fine una stella per ogni obiettivo: almeno ${CFG.stella1} campioni riconosciuti, al massimo ${CFG.stella2} test in tutto, almeno ${CFG.stella3} usi giusti e motivati.</li>
+    <li>Alla fine una stella per ogni obiettivo: almeno ${CFG.stella1} campioni riconosciuti, al massimo ${CFG.stella2} test in tutto (vale solo con ${CFG.stella1} campioni riconosciuti), almeno ${CFG.stella3} usi giusti e motivati.</li>
    </ol>
    <div class="row"><button class="b p" id="go">Apri il laboratorio</button>${sv?`<button class="b" id="resume">Riprendi dal campione ${sv.i+1}</button>`:''}</div>
   </div><div class="hero">${heroSvg()}</div></div>`;
@@ -640,7 +640,7 @@ function avanti(){
 function stelle(){
   const id=S.log.filter(L=>L.idOk).length,tt=S.log.reduce((a,L)=>a+L.test.length,0),us=S.log.filter(L=>L.usoOk&&L.motOk).length;
   const ob=[[id>=CFG.stella1,`Occhio da tecnico: ${id} campioni su ${CFG.campioni} riconosciuti (ne servivano ${CFG.stella1}).`],
-    [tt<=CFG.stella2,`Laboratorio efficiente: ${tt} test in tutto (al massimo ${CFG.stella2}). Con la strategia migliore: ${S.log.reduce((a,L)=>a+L.best.length,0)}.`],
+    [tt<=CFG.stella2&&id>=CFG.stella1,`Laboratorio efficiente: ${tt} test in tutto (al massimo ${CFG.stella2}${id<CFG.stella1?`, ma vale solo con almeno ${CFG.stella1} campioni riconosciuti`:''}). Con la strategia migliore: ${S.log.reduce((a,L)=>a+L.best.length,0)}.`],
     [us>=CFG.stella3,`Il materiale giusto al posto giusto: ${us} usi giusti e motivati su ${CFG.campioni} (ne servivano ${CFG.stella3}).`]];
   return {ob,n:ob.filter(o=>o[0]).length,id,tt,us};
 }
