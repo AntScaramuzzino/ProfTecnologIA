@@ -247,7 +247,7 @@ const CRIT = {
 // cause tra cui scegliere prima di modificare: il collaudo successivo dice se l'ipotesi era giusta
 const CAUSE = {
   scala:   ['La scala è troppo piccola: il disegno usa poco foglio', 'La scala è troppo grande: il disegno esce dal foglio'],
-  sagome:  ['Ho diviso per la scala ma ho lasciato i centimetri', 'Ho copiato la misura vera senza ridurla', 'Ho scambiato larghezza e profondità', 'Ho sbagliato un calcolo'],
+  sagome:  ['Ho diviso per la scala ma ho lasciato i centimetri', 'Ho copiato la misura senza ridurla con la scala giusta', 'Ho scambiato larghezza e profondità', 'Ho sbagliato un calcolo'],
   arredi:  ['Manca qualche mobile', 'Due mobili si sovrappongono', 'Un mobile sporge dal muro'],
   passaggi:['Le file sono troppo vicine', 'Un mobile chiude la strada verso la porta', 'Ho convertito male la larghezza del passaggio', 'Lo spazio d’uso di un mobile è occupato'],
   distanze:['Ho messo i mobili troppo vicini (o lontani) dalla parete', 'Ho convertito male la distanza in millimetri'],
@@ -451,6 +451,25 @@ function collaudo(A, st){
   return res;
 }
 
+/* Quante volte la causa scelta (indice in CAUSE) compare in un collaudo. Passaggi 0-2 e distanze 0-1 si vedono allo stesso modo
+   nel disegno (uno spazio non raggiunto, una distanza sbagliata): il collaudo non può distinguerli e li accetta tutti. */
+function contaCausa(r, crit, i){
+  const n = r.note, z = r.zone;
+  if (crit === 'scala') return n.scala && (i === 0 ? n.scala.scelta > n.scala.migliore : n.scala.scelta < n.scala.migliore) ? 1 : 0;
+  if (crit === 'sagome') return n.sagome.filter(x => [['cm'], ['vera','catalogo'], ['scambio'], ['calcolo','x10']][i].includes(x.err)).length;
+  if (crit === 'arredi') return i === 0 ? n.arredi.mancano.reduce((a, m) => a + m.n, 0) : (i === 1 ? n.arredi.sovr : n.arredi.fuori).length;
+  if (crit === 'passaggi') return i === 3 ? z.filter(x => x.occupata || x.fuori).length : (r.porteAperte ? 0 : 1) + z.filter(x => !x.occupata && !x.fuori && !x.raggiunta).length;
+  if (crit === 'distanze') return n.distanze.reduce((a, d) => a + d.fuori.length, 0);
+  if (crit === 'quote') return n.quote.filter(q => (i === 0 ? ['mm'] : ['calcolo']).includes(q.err)).length;
+  return 0;
+}
+/* Dopo una revisione: l'ipotesi è confermata se la causa c'era, la modifica l'ha ridotta e il criterio è salito */
+function verificaIpotesi(prima, dopo, crit, i){
+  const a = contaCausa(prima, crit, i), b = contaCausa(dopo, crit, i);
+  const da = Math.round(prima.crit[crit] * 100), al = Math.round(dopo.crit[crit] * 100);
+  return {presente: a > 0, ridotta: b < a, meglio: al > da, confermata: a > 0 && b < a && al > da, da, al};
+}
+
 /* Stelle della partita, dall'ultimo collaudo di ogni aula */
 function stelle(esiti){ // esiti: [{coll:[res...]}]
   const ult = esiti.map(e => e.coll[e.coll.length - 1]);
@@ -461,7 +480,7 @@ function stelle(esiti){ // esiti: [{coll:[res...]}]
   return {s1, s2, s3, primo, n:(s1?1:0)+(s2?1:0)+(s3?1:0)};
 }
 
-if (typeof module !== 'undefined') module.exports = {CFG, AULE, CRIT, CAUSE, AIUTI, LATI, cmMm, sagomaGiusta, tipoDi, scalaMigliore, entraNelFoglio, impronta, latoRuotato, strisce, sovrapp, distParete, rettDisegno, quoteGeo, numero, diagnosiSagoma, collaudo, stelle};
+if (typeof module !== 'undefined') module.exports = {verificaIpotesi, contaCausa, CFG, AULE, CRIT, CAUSE, AIUTI, LATI, cmMm, sagomaGiusta, tipoDi, scalaMigliore, entraNelFoglio, impronta, latoRuotato, strisce, sovrapp, distParete, rettDisegno, quoteGeo, numero, diagnosiSagoma, collaudo, stelle};
 
 </script>
 <script>
@@ -852,14 +871,22 @@ function spiega(a,st,r){
     return `<b>${esc(q.n)}</b>: ${w}`;});
   return out;
 }
+/* Che cosa dice il collaudo della causa scelta: distingue «il criterio è salito» da «avevi ragione sul perché» */
+function esitoIpotesi(v){
+  const m=v.al>v.da?`è salito da ${v.da} a ${v.al}`:v.al===v.da?`è rimasto a ${v.da}`:`è sceso da ${v.da} a ${v.al}`;
+  if(v.confermata)return `Ipotesi confermata: la causa c’era, l’hai corretta e il criterio ${m}.`;
+  if(!v.presente)return v.meglio?`Il criterio ${m}, ma non per la causa che avevi indicato: nel collaudo di prima quel problema non c’era. Che cosa l’ha fatto salire?`:`Il criterio ${m}. La causa era un’altra: nel collaudo di prima quel problema non c’era.`;
+  if(!v.ridotta)return v.meglio?`Il criterio ${m}, ma la causa che avevi indicato è ancora lì: è migliorato per un altro motivo. Quale?`:`Il criterio ${m}. La causa c’era davvero, ma la modifica non l’ha toccata.`;
+  return `Hai corretto la causa che avevi indicato, ma il criterio ${m}: che cosa ha avuto l’effetto opposto?`;
+}
 function drawRes(){
   const box=app.querySelector('#res');const u=U(),a=A();
   if(!u.coll.length){box.hidden=true;return;}
   const k=u.coll.length-1,T=u.coll[k],r=esito(S.a,k),prev=k?esito(S.a,k-1):null,ex=spiega(a,T.st,r);
   box.hidden=false;
   let fb='';
-  if(T.rev&&prev){const cr=T.rev.crit,x=Math.round(prev.crit[cr]*100),y=Math.round(r.crit[cr]*100);
-    fb=`<div class="fb" style="--c:${y>x?'var(--ok)':'var(--bad)'}">Volevi migliorare <b>${CRIT[cr].n.toLowerCase()}</b> perché «${esc(T.rev.causa.toLowerCase())}». ${y>x?`Da ${x} a ${y}: il criterio è migliorato. È merito della causa che avevi indicato?`:y===x?`È rimasto a ${x}: la causa era un’altra, o la modifica non la toccava?`:`È sceso da ${x} a ${y}: che cosa ha avuto l’effetto opposto?`}</div>`;}
+  if(T.rev&&prev){const cr=T.rev.crit,v=verificaIpotesi(prev,r,cr,T.rev.i);
+    fb=`<div class="fb" style="--c:${v.confermata?'var(--ok)':'var(--bad)'}">Volevi migliorare <b>${CRIT[cr].n.toLowerCase()}</b> perché «${esc(T.rev.causa.toLowerCase())}». ${esitoIpotesi(v)}</div>`;}
   box.innerHTML=`<div class="kick">Collaudo ${k+1} di ${CFG.collaudi}</div>
    <div class="score"><div class="big" style="color:${r.ok?'var(--ok)':'var(--ink)'}">${r.punti}</div><div><b>punti su 100</b><div class="muted">${r.ok?'Approvato: il costruttore può arredare.':'Da rivedere: guarda i criteri non pieni.'}${prev?` · ${r.punti-prev.punti>=0?'+':''}${r.punti-prev.punti} rispetto a prima`:''}</div></div></div>
    ${fb}
@@ -880,7 +907,7 @@ function drawLock(){
    <div class="row"><button class="b p" id="unlock" ${d.crit&&d.causa!=null?'':'disabled'}>Sblocca il disegno</button></div></div>`;
   L.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{u.revDraft={crit:b.dataset.rc};drawLock();L.querySelector(`[data-rc="${b.dataset.rc}"]`).focus();});
   L.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{u.revDraft.causa=+b.dataset.ca;drawLock();L.querySelector('#unlock').focus();});
-  L.querySelector('#unlock').onclick=()=>{const dd=u.revDraft;u.rev={crit:dd.crit,causa:CAUSE[dd.crit][dd.causa]};u.revDraft=null;u.locked=false;
+  L.querySelector('#unlock').onclick=()=>{const dd=u.revDraft;u.rev={crit:dd.crit,i:dd.causa,causa:CAUSE[dd.crit][dd.causa]};u.revDraft=null;u.locked=false;
     if(dd.crit==='scala'&&A().scale){u.scala=null;u.sag={};u.pezzi=[];u.quote={};S.fase='scala';render();window.scrollTo(0,0);return;}
     drawAll();app.querySelector('#sheet').scrollIntoView({behavior:'smooth',block:'start'});};
 }
@@ -913,7 +940,7 @@ function momenti(){
       else pos.push({c:'var(--ok)',t:`<b>${esc(a.nome)} · la scala:</b> 1:${f} al primo colpo: ${fmt(a.W*10/f)} × ${fmt(a.H*10/f)} mm, la più grande che entra nel riquadro.`});}
     if(r.ok)pos.push({c:'var(--ok)',t:`<b>${esc(a.nome)}:</b> approvata al primo collaudo. Hai trasformato il brief in millimetri prima di disegnare.`});
     ['sagome','passaggi','distanze','quote','arredi'].forEach((k,j)=>{if(r.crit[k]<1&&ex[k]&&ex[k].length)neg.push({p:[3,3,2,2,1][j],c:'var(--bad)',t:`<b>${esc(a.nome)}, primo collaudo · ${CRIT[k].n.toLowerCase()}:</b> ${ex[k][0]}`});});
-    u.coll.forEach((c,k)=>{if(k&&c.rev){const x=esito(i,k-1).crit[c.rev.crit],y=esito(i,k).crit[c.rev.crit];if(y<=x)neg.push({p:1,c:'var(--bad)',t:`<b>${esc(a.nome)}, revisione ${k}:</b> volevi migliorare ${CRIT[c.rev.crit].n.toLowerCase()} perché «${esc(c.rev.causa.toLowerCase())}», ma non è migliorato: la causa era un’altra.`});}});
+    u.coll.forEach((c,k)=>{if(k&&c.rev){const v=verificaIpotesi(esito(i,k-1),esito(i,k),c.rev.crit,c.rev.i);if(!v.confermata)neg.push({p:1,c:'var(--bad)',t:`<b>${esc(a.nome)}, revisione ${k}:</b> volevi migliorare ${CRIT[c.rev.crit].n.toLowerCase()} perché «${esc(c.rev.causa.toLowerCase())}». ${esitoIpotesi(v)}`});}});
   });
   neg.sort((x,y)=>y.p-x.p);
   const tutte=[];const usate=new Set();

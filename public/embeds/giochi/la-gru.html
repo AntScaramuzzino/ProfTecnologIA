@@ -188,6 +188,7 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 const CFG = {
   g: 10,                     // N per kg
   turni: 8,                  // commesse da portare a termine
+  turnoVM: 2,                // da questo turno (contando da 0) il VM minimo lo calcola chi gioca prima del verdetto
   cassaIniziale: 100,         // monete
   operaiIniziali: 2, operaiMin: 1, operaiMax: 4,
   forzaOperaio: 250,         // N che un operaio tira senza fatica per tutto il lavoro
@@ -531,8 +532,8 @@ function righeCalcolo(c,cfg,r){
   rows.push({t:'Lavoro',f:`F × s = ${num(r.F,1)} × ${num(r.s)} = P × h = ${num(r.P)} × ${num(c.h)}`,v:num(r.lavoro)+' J'});
   return rows;
 }
-function tabella(c,cfg,r){
-  return `<table class="calc"><caption class="kick" style="text-align:left;padding-bottom:4px">Tabella dei calcoli</caption><thead><tr><th>Che cosa</th><th>Calcolo</th><th style="text-align:right">Risultato</th></tr></thead><tbody>${righeCalcolo(c,cfg,r).map(x=>`<tr class="${x.ok||''}"><td><b>${x.t}</b><div class="form f2 muted">${esc(x.f)}</div></td><td class="form">${esc(x.f)}</td><td class="v">${x.v}${x.ok==='si'?' ✓':x.ok==='no'?' ✗':x.ok==='lt'?' !':''}</td></tr>`).join('')}</tbody></table>`;
+function tabella(c,cfg,r,muta){
+  return `<table class="calc"><caption class="kick" style="text-align:left;padding-bottom:4px">Tabella dei calcoli</caption><thead><tr><th>Che cosa</th><th>Calcolo</th><th style="text-align:right">Risultato</th></tr></thead><tbody>${righeCalcolo(c,cfg,r).map(x=>muta?{...x,ok:''}:x).map(x=>`<tr class="${x.ok||''}"><td><b>${x.t}</b><div class="form f2 muted">${esc(x.f)}</div></td><td class="form">${esc(x.f)}</td><td class="v">${x.v}${x.ok==='si'?' ✓':x.ok==='no'?' ✗':x.ok==='lt'?' !':''}</td></tr>`).join('')}</tbody></table>`;
 }
 
 /* ===================== soluzioni (per i consigli dopo un errore) ===================== */
@@ -661,8 +662,25 @@ function verdetto(r,c){
   if(!r.okT)return {c:'var(--late)',t:`Sale, ma in ${num(r.t,1)} minuti: oltre i ${c.scad} del cliente. Metà paga.`};
   return {c:'var(--ok)',t:c.tipo==='leva'?'Sale: forza e corsa della mano bastano.':`Sale in ${num(r.t,1)} minuti, entro i ${c.scad} del cliente.`};
 }
+/** Il riquadro che, dalla terza commessa, chiede il VM minimo prima di dire se il carico sale. */
+function chiediVM(){
+  return `<form class="verdict" id="vmForm" style="--c:var(--acc)"><label for="vmMio"><b>Ora il conto lo fai tu.</b> Quale vantaggio meccanico serve almeno, con questa squadra?</label>
+   <div class="row"><input id="vmMio" inputmode="decimal" autocomplete="off" size="6" value="${esc(U.vmMio||'')}" aria-describedby="vmMsg" style="font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:110px"><button class="b" type="submit" id="vmOk">Controlla</button></div>
+   <span id="vmMsg" role="status">${U.vmMsg||'Usa il peso del carico e la forza della squadra. Un decimale basta.'}</span></form>`;
+}
+/** Controlla il VM scritto (5% di tolleranza). Dopo due errori mostra il calcolo. */
+function controllaVM(testo){
+  const c=COM[U.id],P=calcola(c,U.cfg,Fsq()).P,giusto=P/Fsq(),x=parseFloat(String(testo).replace(',','.')),calcolo=`${num(P)} N : ${num(Fsq())} N = <b>${num(giusto)}</b>`;
+  if(!Number.isFinite(x)){U={...U,vmMio:'',vmMsg:'Scrivi un numero, per esempio 2,5.'};return;}
+  if(Math.abs(x-giusto)<=Math.max(.05,giusto*.05)){U={...U,vmFatto:true,vmMsg:`Giusto: ${calcolo}.`};return;}
+  const n=(U.vmErr||0)+1;
+  if(n>=2){U={...U,vmFatto:true,vmMsg:`Il conto è VM minimo = P : forza della squadra, cioè ${calcolo}.`};return;}
+  U={...U,vmErr:n,vmMio:testo,vmMsg:'Non torna. Dividi il peso del carico (P) per la forza che tira la squadra.'};
+}
 function renderCantiere(){
   const c=COM[U.id],cfg=U.cfg,r=calcola(c,cfg,Fsq()),v=verdetto(r,c),primo=S.turno===0;
+  // Dalla terza commessa il conto lo fa chi gioca: verdetto e segni ✓ ✗ arrivano dopo il VM minimo.
+  const daFare=S.turno>=CFG.turnoVM&&!U.vmFatto;
   app.innerHTML=`<div class="play"><div class="panel">
    ${turni()}
    <div class="kick">Commessa ${S.turno+1} di ${CFG.turni} · in cantiere</div>
@@ -677,8 +695,8 @@ function renderCantiere(){
    <div class="panel"><div class="kick">La squadra · ${S.cassa} monete</div>
     <div class="stepper"><button class="b s" id="om" aria-label="Un operaio in meno" ${S.operai<=CFG.operaiMin?'disabled':''}>−</button><b>${S.operai}</b><button class="b s" id="op" aria-label="Un operaio in più" ${S.operai>=CFG.operaiMax?'disabled':''}>+</button><span>${S.operai} × ${CFG.forzaOperaio} N = <b>${Fsq()} N</b></span></div>
     <div class="muted">Paga della squadra per questa commessa: ${S.operai*CFG.paga} monete.</div></div>
-   <div class="panel">${tabella(c,cfg,r)}
-   <div class="verdict" style="--c:${v.c}" role="status"><b>${v.t}</b></div>
+   <div class="panel">${tabella(c,cfg,r,daFare)}
+   ${daFare?chiediVM():`<div class="verdict" style="--c:${v.c}" role="status">${U.vmMsg?`<span>${U.vmMsg}</span>`:''}<b>${v.t}</b></div>`}
    <div class="row"><button class="b p" id="solleva">${c.tipo==='leva'?'Fai leva!':'Solleva!'}</button><span class="muted">Il lavoro accettato va fatto: controlla i conti.</span></div></div>
    ${regoleBox(primo)}
   </div></div>`;
@@ -689,9 +707,10 @@ function renderCantiere(){
   const st=(id,f)=>{const b=app.querySelector('#'+id);if(b)b.onclick=f;};
   st('xm',()=>{U.cfg={...U.cfg,x:Math.round((U.cfg.x-CFG.leva.passo)*100)/100};render('xm');});
   st('xp',()=>{U.cfg={...U.cfg,x:Math.round((U.cfg.x+CFG.leva.passo)*100)/100};render('xp');});
-  st('om',()=>{S.operai--;render('om');});
-  st('op',()=>{S.operai++;render('op');});
+  st('om',()=>{S.operai--;U={...U,vmMsg:''};render('om');});
+  st('op',()=>{S.operai++;U={...U,vmMsg:''};render('op');});
   st('solleva',solleva);
+  const vf=app.querySelector('#vmForm');if(vf)vf.onsubmit=e=>{e.preventDefault();controllaVM(vf.querySelector('#vmMio').value);render(U.vmFatto?'solleva':'vmMio');};
 }
 function solleva(){
   const c=COM[U.id],prima={ho:S.ho.slice(),cassa:S.cassa,operai:S.operai};

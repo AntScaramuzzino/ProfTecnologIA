@@ -152,7 +152,7 @@ body.stampa #gioca{display:none!important}
 <header class="band">
   <div class="top">
     <div><h1>Casa <span>passiva</span></h1>
-    <div class="sub">MC-AMB-2-04 · Architettura bioclimatica ed efficienza energetica degli edifici · prototipo della meccanica “Sandbox di progetto” · P08, P17, B04, R03, R04</div></div>
+    <div class="sub">MC-AMB-2-04 · Architettura bioclimatica ed efficienza energetica degli edifici</div></div>
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
   <nav aria-label="Sezioni">
@@ -185,7 +185,7 @@ body.stampa #gioca{display:none!important}
       <li>Si ripete fino a tre collaudi.</li>
     </ol>
     <h3>Punti</h3>
-    <p>Il punteggio del miglior collaudo, più 5 punti per ogni collaudo che migliora il precedente. Un bonus di 5 punti alla squadra la cui ipotesi di revisione, letta ad alta voce, viene confermata dal collaudo successivo.</p>
+    <p>Il punteggio del miglior collaudo, più 5 punti per ogni ipotesi confermata: la causa scritta prima di modificare c’era davvero, la modifica l’ha corretta e il criterio è salito. L’ipotesi si legge ad alta voce prima del collaudo.</p>
     <h3>Variante: committenti diversi e revisione tra pari</h3>
     <ol>
       <li>Ogni squadra riceve un committente diverso (Torino, Palermo, Roma; con più squadre lo stesso committente va a due squadre lontane).</li>
@@ -223,11 +223,9 @@ const CASA = {
   pianta: { lungo: 12, corto: 8.5, altezza: 2.8, area: 100 },   // metri, m²
   finestra: 2.4,                 // m² per finestra
   maxFinestre: { lungo: 4, corto: 2 },
-  orientamenti: [                // dove guarda il lato lungo principale (fronte)
-    { id: 'S', nome: 'Sud', fronte: 'S' },
-    { id: 'E', nome: 'Est', fronte: 'E' },
-    { id: 'O', nome: 'Ovest', fronte: 'O' },
-    { id: 'N', nome: 'Nord', fronte: 'N' },
+  orientamenti: [                // su quali punti cardinali guardano le due facciate lunghe
+    { id: 'S', nome: 'A nord e a sud', fronte: 'S' },
+    { id: 'E', nome: 'A est e a ovest', fronte: 'E' },
   ],
   isolante: [
     { cm: 0, U: 1.25, costo: 0, nome: 'Nessuno' },
@@ -318,7 +316,7 @@ function maxFinestre(orient, lato) {
 }
 
 function progettoIniziale() {
-  return { orient: 'N', fin: { N: 2, E: 1, S: 1, O: 2 }, isolante: 0, vetro: 'singolo', schermo: 'nessuna', tetto: 'tegole', massa: 'leggera' };
+  return { orient: 'S', fin: { N: 2, E: 1, S: 1, O: 2 }, isolante: 0, vetro: 'singolo', schermo: 'nessuna', tetto: 'tegole', massa: 'leggera' };
 }
 
 function costo(p) {
@@ -390,7 +388,7 @@ function collaudo(p, cli) {
 // differenze tra due progetti, in parole
 function differenze(a, b) {
   const C = CASA, out = [];
-  if (a.orient !== b.orient) out.push(`lato lungo verso ${C.orientamenti.find(o => o.id === b.orient).nome}`);
+  if (a.orient !== b.orient) out.push(`facciate lunghe ${C.orientamenti.find(o => o.id === b.orient).nome.toLowerCase()}`);
   for (const l of LATI) if (a.fin[l] !== b.fin[l]) out.push(`finestre a ${({ N: 'nord', E: 'est', S: 'sud', O: 'ovest' })[l]}: ${a.fin[l]} → ${b.fin[l]}`);
   if (a.isolante !== b.isolante) out.push(`isolante ${C.isolante[b.isolante].nome}`);
   if (a.vetro !== b.vetro) out.push(`vetro ${C.vetro.find(v => v.id === b.vetro).nome.toLowerCase()}`);
@@ -439,12 +437,38 @@ const CAUSE = {
   ],
 };
 
+// La causa scelta prima di modificare: c'era davvero nel progetto (presente)? e quanto pesa (misura: più bassa è, meglio è)?
+function esaminaCausa(p, r, id) {
+  const C = CASA, somma = f => LATI.reduce((a, l) => a + f(l), 0);
+  const sch = C.schermature.find(s => s.id === p.schermo), vet = C.vetro.find(v => v.id === p.vetro);
+  const sole = (mesi, est) => somma(l => p.fin[l] * vet.g * sch.f[l][est ? 1 : 0] * mesi.reduce((a, m) => a + C.sole[l][m], 0));
+  switch (id) {
+    case 'disperde': return { presente: p.isolante < 2 || p.vetro === 'singolo', misura: r.H };
+    case 'sole-inv': return { presente: p.fin.S < 3, misura: -sole([10, 11, 0, 1, 2], false) };
+    case 'trattiene': case 'massa': return { presente: p.massa === 'leggera', misura: p.massa === 'leggera' ? 1 : 0 };
+    case 'sole-est': return { presente: p.schermo === 'nessuna' || ['E', 'O'].some(l => p.fin[l] >= 2 && sch.f[l][1] > 0.5), misura: sole([5, 6, 7], true) };
+    case 'tetto': return { presente: p.tetto === 'tegole', misura: p.tetto === 'tegole' ? 1 : 0 };
+    case 'aria': return { presente: !r.trasv, misura: r.trasv ? 0 : 1 };
+    case 'poche': return { presente: r.Aw / C.pianta.area < 0.2, misura: -r.Aw };
+    case 'ombra': return { presente: sch.luce < 1, misura: -sch.luce };
+    case 'caro': return { presente: r.pti.costo < 100, misura: r.euro };
+  }
+}
+/* Dopo una revisione: l'ipotesi è confermata se la causa c'era, la modifica l'ha ridotta e il criterio è salito.
+   prima e dopo: { p: progetto, r: collaudo } */
+function verificaIpotesi(prima, dopo, crit, id) {
+  const a = esaminaCausa(prima.p, prima.r, id), b = esaminaCausa(dopo.p, dopo.r, id);
+  const da = prima.r.pti[crit], al = dopo.r.pti[crit];
+  const ridotta = b.misura < a.misura - 1e-9, meglio = al > da;
+  return { presente: a.presente, ridotta, meglio, confermata: a.presente && ridotta && meglio, da, al };
+}
+
 // criterio con la perdita pesata più grande (lo stesso ordine usato dal collaudatore)
 function puntoDebole(r, cli) {
   return Object.keys(r.pti).sort((a, b) => (100 - r.pti[b]) * cli.pesi[b] - (100 - r.pti[a]) * cli.pesi[a])[0];
 }
 
-if (typeof module !== 'undefined') module.exports = { puntoDebole, CASA, osservazioni, CAUSE, collaudo, costo, progettoIniziale, differenze, latiLunghi, maxFinestre, LATI };
+if (typeof module !== 'undefined') module.exports = { verificaIpotesi, puntoDebole, CASA, osservazioni, CAUSE, collaudo, costo, progettoIniziale, differenze, latiLunghi, maxFinestre, LATI };
 
 </script>
 <script>
@@ -472,7 +496,7 @@ const fmt1=n=>n.toLocaleString('it-IT',{maximumFractionDigits:1});
 
 // ===================== stato =====================
 const app=document.getElementById('app');
-const BEST='casa-passiva-best';
+const BEST='casa-passiva-best-2'; // -2: dal dicembre 2026 il punteggio si conta in un altro modo
 let S={fase:'intro',punti:{},libero:false,aiuto:{}};
 function best(){try{return JSON.parse(localStorage.getItem(BEST))||{}}catch(e){return {}}}
 function cli(){return CASA.committenti.find(c=>c.id===S.cli);}
@@ -615,7 +639,7 @@ function startClient(id,libero){
   Object.assign(S,{cli:id,libero,p:progettoIniziale(),tent:[],res:null,rev:null,locked:false,fase:'progetto'});render();
 }
 const GRUPPI=[
-  {k:'orient',n:'Orientamento del lato lungo',ic:'compass',opts:()=>CASA.orientamenti.map(o=>({v:o.id,t:o.nome}))},
+  {k:'orient',n:'Orientamento: dove guardano le facciate lunghe',ic:'compass',opts:()=>CASA.orientamenti.map(o=>({v:o.id,t:o.nome}))},
   {k:'isolante',n:'Isolamento a cappotto',ic:'wall',opts:()=>CASA.isolante.map((o,i)=>({v:i,t:o.nome,c:o.costo}))},
   {k:'vetro',n:'Vetri delle finestre',ic:'glass',opts:()=>CASA.vetro.map(o=>({v:o.id,t:o.nome,c:o.costo,u:'a finestra'}))},
   {k:'schermo',n:'Schermature',ic:'shade',opts:()=>CASA.schermature.map(o=>({v:o.id,t:o.nome,c:o.costo}))},
@@ -649,7 +673,7 @@ function drawViews(){
 function drawGroups(){
   const p=S.p,g=app.querySelector('#groups');
   const optBtn=(k,o)=>`<button class="opt" data-k="${k}" data-v="${o.v}" aria-pressed="${p[k]===o.v}">${o.t}${o.c!=null?` <small>${o.c?'+'+eur(o.c):'0 €'}${o.u?' '+o.u:''}</small>`:''}</button>`;
-  let h=`<div class="grp"><div class="lab">${IC[GRUPPI[0].ic]}${GRUPPI[0].n}<span class="muted">il fronte da 12 m</span></div><div class="opts">${GRUPPI[0].opts().map(o=>optBtn('orient',o)).join('')}</div></div>`;
+  let h=`<div class="grp"><div class="lab">${IC[GRUPPI[0].ic]}${GRUPPI[0].n}<span class="muted">12 m, fino a 4 finestre ciascuna</span></div><div class="opts">${GRUPPI[0].opts().map(o=>optBtn('orient',o)).join('')}</div></div>`;
   h+=`<div class="grp"><div class="lab">${IC.window}Finestre per lato<span class="muted">${CASA.finestra} m² l’una</span></div><div class="win4">${LATI.map(l=>{const mx=maxFinestre(p.orient,l);return `<div class="step"><span>${LATON[l]}</span><div class="ctr"><button data-f="${l}" data-d="-1" aria-label="Una finestra in meno a ${LATON[l]}">−</button><b>${p.fin[l]}</b><button data-f="${l}" data-d="1" aria-label="Una finestra in più a ${LATON[l]}">+</button></div><span class="muted" style="font-size:11px">max ${mx}</span></div>`}).join('')}</div></div>`;
   for(const G of GRUPPI.slice(1))h+=`<div class="grp"><div class="lab">${IC[G.ic]}${G.n}</div><div class="opts">${G.opts().map(o=>optBtn(G.k,o)).join('')}</div></div>`;
   g.innerHTML=h;
@@ -703,8 +727,8 @@ function drawResults(){
   const T=S.tent[S.tent.length-1],r=T.r,prev=S.tent[S.tent.length-2];
   box.hidden=false;
   let fb='';
-  if(T.rev&&prev){const k=T.rev.crit,a=prev.r.pti[k],b=r.pti[k];
-    fb=`<div class="fb ${b>a?'si':'no'}">Volevi migliorare <b>${CRIT[k].n.toLowerCase()}</b> perché «${T.rev.causa.toLowerCase()}». ${b>a?`Da ${a} a ${b}: il criterio è migliorato. È merito della causa che avevi indicato?`:b===a?`È rimasto a ${a}: la causa era un’altra, o la modifica non la toccava?`:`È sceso da ${a} a ${b}: che cosa ha avuto l’effetto opposto?`} ${T.diff.length?`Hai cambiato: ${T.diff.join(', ')}.`:''}</div>`;}
+  if(T.rev&&prev){const k=T.rev.crit,v=verificaIpotesi(prev,T,k,T.rev.id);
+    fb=`<div class="fb ${v.confermata?'si':'no'}">Volevi migliorare <b>${CRIT[k].n.toLowerCase()}</b> perché «${T.rev.causa.toLowerCase()}». ${esitoIpotesi(v)} ${T.diff.length?`Hai cambiato: ${T.diff.join(', ')}.`:''}</div>`;}
   const delta=prev?r.totale-prev.r.totale:null;
   box.innerHTML=`<div class="kick">Collaudo ${S.tent.length}${S.libero?'':' di '+CASA.collaudi}</div>
   <div class="score"><div class="big" style="color:${r.totale>=c.obiettivo?'var(--ok)':'var(--ink)'}">${r.totale}</div><div><b>punti su 100</b><div class="muted">obiettivo del committente: ${c.obiettivo}${delta!=null?` · ${delta>0?'+':''}${delta} rispetto al collaudo prima`:''}</div></div>
@@ -728,6 +752,14 @@ function drawAiuto(){
   const g=A.n>CASA.aiutoDopo?1:0;d.hidden=false;
   d.innerHTML=`<b>Aiuto · ${CRIT[A.crit].n.toLowerCase()}${g?' · secondo suggerimento':''}</b>Per ${A.n} collaudi di fila il punto più debole è stato ${({inverno:'l’inverno',estate:'l’estate',luce:'la luce naturale',costo:'il costo'})[A.crit]}. ${CASA.aiuti[A.crit][g]}`;
 }
+/* Che cosa dice il collaudo della causa scelta: distingue «il criterio è salito» da «avevi ragione sul perché» */
+function esitoIpotesi(v){
+  const m=v.al>v.da?`è salito da ${v.da} a ${v.al}`:v.al===v.da?`è rimasto a ${v.da}`:`è sceso da ${v.da} a ${v.al}`;
+  if(v.confermata)return `Ipotesi confermata: la causa c’era, l’hai corretta e il criterio ${m}.`;
+  if(!v.presente)return v.meglio?`Il criterio ${m}, ma non per la causa che avevi indicato: nel progetto di prima quel problema non c’era. Che cosa l’ha fatto salire?`:`Il criterio ${m}. La causa era un’altra: nel progetto di prima quel problema non c’era.`;
+  if(!v.ridotta)return v.meglio?`Il criterio ${m}, ma la causa che avevi indicato è ancora lì: è migliorato per un altro motivo. Quale?`:`Il criterio ${m}. La causa c’era davvero, ma la modifica non l’ha toccata.`;
+  return `Hai corretto la causa che avevi indicato, ma il criterio ${m}: che cosa ha avuto l’effetto opposto?`;
+}
 function drawLock(){
   const L=app.querySelector('#lock');
   if(!S.locked){L.hidden=true;return;}
@@ -740,7 +772,7 @@ function drawLock(){
   <div class="row"><button class="b p" id="unlock" ${st.crit&&st.causa?'':'disabled'}>Sblocca il progetto</button></div>`;
   L.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{S.revDraft={crit:b.dataset.rc};drawLock();});
   L.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{S.revDraft.causa=b.dataset.ca;drawLock();});
-  L.querySelector('#unlock').onclick=()=>{const d=S.revDraft;S.rev={crit:d.crit,causa:CAUSE[d.crit].find(x=>x.id===d.causa).t};S.revDraft=null;S.locked=false;drawLock();drawGroups();drawTestBtn();};
+  L.querySelector('#unlock').onclick=()=>{const d=S.revDraft;S.rev={crit:d.crit,id:d.causa,causa:CAUSE[d.crit].find(x=>x.id===d.causa).t};S.revDraft=null;S.locked=false;drawLock();drawGroups();drawTestBtn();};
 }
 function drawHist(){
   const h=app.querySelector('#hist');
@@ -751,9 +783,8 @@ function drawHist(){
 function summary(){
   const c=cli();const T=S.tent;
   const bestT=Math.max(...T.map(t=>t.r.totale));
-  const migl=T.slice(1).filter((t,i)=>t.r.totale>T[i].r.totale).length;
-  const conf=T.slice(1).filter((t,i)=>t.rev&&t.r.pti[t.rev.crit]>T[i].r.pti[t.rev.crit]).length;
-  const pt=bestT+5*migl+3*conf;
+  const conf=T.slice(1).filter((t,i)=>t.rev&&verificaIpotesi(T[i],t,t.rev.crit,t.rev.id).confermata).length;
+  const pt=bestT+5*conf;
   S.punti[c.id]=pt;
   const b=best();if(!b[c.id]||pt>b[c.id]){b[c.id]=pt;localStorage.setItem(BEST,JSON.stringify(b));}
   const stars=bestT>=c.obiettivo+8?3:bestT>=c.obiettivo?2:bestT>=c.obiettivo-15?1:0;
@@ -762,11 +793,11 @@ function summary(){
     `Due stelle: hai progettato una casa che soddisfa i criteri pesati di ${c.nome} nel clima di ${c.citta}.`,
     `Tre stelle: hai bilanciato inverno, estate, luce e costo con 8 punti oltre l’obiettivo di ${c.nome}.`][stars];
   const box=app.querySelector('#res');box.hidden=false;
-  box.innerHTML=`<div class="kick">Riepilogo · ${c.nome}</div><div class="score"><div class="big">${pt}</div><div><b>punti</b><div class="muted">miglior collaudo ${bestT} + ${migl} miglioramenti × 5 + ${conf} criteri migliorati come volevi × 3</div></div>
+  box.innerHTML=`<div class="kick">Riepilogo · ${c.nome}</div><div class="score"><div class="big">${pt}</div><div><b>punti</b><div class="muted">miglior collaudo ${bestT} + ${conf} ${conf===1?'ipotesi confermata':'ipotesi confermate'} × 5</div></div>
   <div style="margin-left:auto;font-size:34px;color:var(--gold)" aria-label="${stars} stelle su 3">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div></div>
   <div style="font-weight:800">${starTxt}</div>
-  ${T.length>1?`<div class="kick" style="margin-top:8px">Le tue ipotesi alla prova</div><div class="ipo">${T.slice(1).map((t,i)=>{const a=T[i].r.pti[t.rev?t.rev.crit:'inverno'],b=t.r.pti[t.rev?t.rev.crit:'inverno'];const dt=t.r.totale-T[i].r.totale;
-    return `<div class="${t.rev&&b>a?'si':'no'}"><b>Collaudo ${i+2}.</b> ${t.rev?`Volevi migliorare <b>${CRIT[t.rev.crit].n.toLowerCase()}</b> perché «${t.rev.causa.toLowerCase()}». È successo: ${CRIT[t.rev.crit].n.toLowerCase()} ${a} → ${b}, ${dt===0?'totale invariato':`totale ${dt>0?'+':''}${dt}`}. ${b>a?'Il criterio è migliorato: è merito della causa che avevi indicato?':'Il criterio non è migliorato: la causa era un’altra?'}`:'Nessuna ipotesi scritta.'} ${t.diff.length?`<span class="muted">Hai cambiato: ${t.diff.join(', ')}.</span>`:''}</div>`}).join('')}</div>`:''}
+  ${T.length>1?`<div class="kick" style="margin-top:8px">Le tue ipotesi alla prova</div><div class="ipo">${T.slice(1).map((t,i)=>{const v=t.rev&&verificaIpotesi(T[i],t,t.rev.crit,t.rev.id);const dt=t.r.totale-T[i].r.totale;
+    return `<div class="${v&&v.confermata?'si':'no'}"><b>Collaudo ${i+2}.</b> ${t.rev?`Volevi migliorare <b>${CRIT[t.rev.crit].n.toLowerCase()}</b> perché «${t.rev.causa.toLowerCase()}». ${esitoIpotesi(v)} ${dt===0?'Il totale è invariato':`Il totale fa ${dt>0?'+':''}${dt}`}.`:'Nessuna ipotesi scritta.'} ${t.diff.length?`<span class="muted">Hai cambiato: ${t.diff.join(', ')}.</span>`:''}</div>`}).join('')}</div>`:''}
   <div class="refl"><b>Per riflettere:</b> quale ipotesi il collaudo ha smentito, e che cosa ti ha fatto capire dell’edificio come sistema? La stessa scelta funzionerebbe con un altro clima?</div>
   <div>${bestT>=c.obiettivo?`Hai superato l’obiettivo del committente (${c.obiettivo}).`:`L’obiettivo del committente era ${c.obiettivo}: riprova, oppure prova un altro clima e torna dopo.`}</div>
   <div class="row"><button class="b p" id="other">Un altro committente</button><button class="b" id="retry">Riprova ${c.citta}</button></div>`;
@@ -807,7 +838,7 @@ function buildPrint(){
   CASA.massa.forEach(o=>h+=card('mass',o.nome,o.costo?eur(o.costo):'0 €',D.massa[o.id],'#8f5a3c'));
   h+=`</div><h2 class="pbreak" style="margin-top:20px">Scheda progetto</h2><div class="fp"><div class="row" style="justify-content:space-between"><b>Studio ____________ · Committente ____________</b><span>Collaudo ☐ 1 ☐ 2 ☐ 3</span></div>
   <table><tbody>
-  <tr><th>Lato lungo verso</th><td>☐ Sud ☐ Est ☐ Ovest ☐ Nord</td><td style="width:90px">—</td></tr>
+  <tr><th>Facciate lunghe</th><td>☐ a nord e a sud ☐ a est e a ovest</td><td style="width:90px">—</td></tr>
   <tr><th>Finestre</th><td>Nord ___ · Est ___ · Sud ___ · Ovest ___ · totale ___</td><td>_______ €</td></tr>
   <tr><th>Vetri</th><td>☐ singolo ☐ doppio ☐ triplo</td><td>(nel costo finestre)</td></tr>
   <tr><th>Isolante</th><td>☐ nessuno ☐ 6 cm ☐ 12 cm ☐ 20 cm</td><td>_______ €</td></tr>

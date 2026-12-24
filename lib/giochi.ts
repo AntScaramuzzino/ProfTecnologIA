@@ -104,8 +104,8 @@ export const GIOCHI: Gioco[] = [
     copertina: "pezzo-misterioso.webp",
     modalita: [
       { nome: "Da soli", chi: "1 studente", durata: "15 minuti", descrizione: "8 round su tre livelli: riconosci il pezzo tra sei candidati o costruiscilo dalle viste." },
-      { nome: "Squadra su un dispositivo", chi: "3 o 4 studenti", durata: "10-15 minuti a pezzo", descrizione: "Attorno a un tablet o alla LIM: ognuno guarda di nascosto la sua vista, il costruttore monta il pezzo." },
-      { nome: "In classe con le carte", chi: "gruppi da 4", durata: "10-15 minuti a pezzo", descrizione: "Carte vista stampate, cubetti a incastro sul banco e collaudo del docente." },
+      { nome: "Squadra su un dispositivo", chi: "3 o 4 studenti", durata: "3 pezzi da 10-15 minuti", descrizione: "Attorno a un tablet o alla LIM: ognuno guarda di nascosto la sua vista, il costruttore monta il pezzo." },
+      { nome: "In classe con le carte", chi: "gruppi da 4", durata: "3 pezzi da 10-15 minuti", descrizione: "Carte vista stampate, cubetti a incastro sul banco e collaudo del docente." },
     ],
     impari: [
       "leggere prospetto, pianta e fianco secondo il metodo europeo",
@@ -371,10 +371,10 @@ export const GIOCHI: Gioco[] = [
     ],
     comeSiGioca: [
       "Scegli il committente e leggi il brief: città, clima, budget e peso di ogni criterio.",
-      "Progetta: orientamento del lato lungo, finestre per ogni lato, isolante, vetri, schermature, tetto e pareti. Ogni scelta ha un costo; fuori budget il progetto vale zero.",
+      "Progetta: dove guardano le facciate lunghe, finestre per ogni lato, isolante, vetri, schermature, tetto e pareti. Ogni scelta ha un costo; fuori budget il progetto vale zero.",
       "Collaudo: punti su 100 per inverno, estate, luce naturale e costo, classe energetica, grafico delle temperature e le osservazioni del collaudatore.",
       "Prima di modificare scegli il criterio da migliorare e la causa che pensi lo stia abbassando: il collaudo dopo dice se l'ipotesi era giusta.",
-      "Dopo tre collaudi: miglior punteggio, più 5 punti per ogni miglioramento e 3 per ogni criterio migliorato come volevi.",
+      "Dopo tre collaudi: miglior punteggio, più 5 punti per ogni ipotesi confermata, cioè causa giusta, corretta e criterio salito.",
     ],
     materiali: [
       "Da soli: un dispositivo con il browser.",
@@ -508,7 +508,7 @@ export const GIOCHI: Gioco[] = [
     mcTitolo: "Intelligenza Artificiale: concetti, etica e applicazioni",
     classe: 3,
     area: "DIG",
-    meccanica: "IA come master",
+    meccanica: "Master simulato",
     pitch:
       "Tre macchine stanno per decidere a scuola: chi orientare all'ITI, a chi prestare un portatile, quali messaggi bloccare. Ognuna nasconde un bias. Con sei domande devi scoprirlo, provarlo con una coppia di domande che cambia una cosa sola e scrivere il rapporto.",
     file: "interroga-la-macchina.html",
@@ -773,7 +773,7 @@ export const GIOCHI: Gioco[] = [
     copertina: "quadro-guasto.webp",
     modalita: [
       { nome: "Da soli", chi: "1 studente", durata: "10-15 minuti", descrizione: "Otto guasti in un laboratorio di riparazioni: passi dal banco allo schema, misuri con il tester (6 misure a caso) e dichiari il guasto." },
-      { nome: "In classe con le carte", chi: "coppie o terne", durata: "10-12 minuti a caso", descrizione: "Carte ruolo Schema, Circuito e Tester che non si mostrano: ci si parla con le parole giuste, ogni misura costa un gettone." },
+      { nome: "In classe con le carte", chi: "coppie o terne", durata: "3 casi da 10-12 minuti", descrizione: "Carte ruolo Schema, Circuito e Tester che non si mostrano: ci si parla con le parole giuste, ogni misura costa un gettone." },
     ],
     impari: [
       "leggere uno schema elettrico con i simboli normalizzati",
@@ -1223,7 +1223,7 @@ export const GIOCHI: Gioco[] = [
     copertina: "sistema-operativo-a-squadre.webp",
     modalita: [
       { nome: "Da soli", chi: "1 studente", durata: "10-15 minuti", descrizione: "Una giornata in tre sessioni (compiti, gioco, videochiamata): passi tra le viste CPU, Memoria, Disco e Periferiche e servi tutte le richieste in tempo." },
-      { nome: "In classe con le carte", chi: "squadre di 4 più il docente", durata: "12-15 minuti a sessione", descrizione: "Ruoli CPU, Memoria, Disco e Periferiche: ognuno vede solo le sue carte richiesta e la sua plancia, e ci si coordina a voce. Il docente fa l'Utente." },
+      { nome: "In classe con le carte", chi: "squadre di 4 più il docente", durata: "3 sessioni da 12-15 minuti", descrizione: "Ruoli CPU, Memoria, Disco e Periferiche: ognuno vede solo le sue carte richiesta e la sua plancia, e ci si coordina a voce. Il docente fa l'Utente." },
     ],
     impari: [
       "le quattro funzioni del sistema operativo: processi, memoria, file system, periferiche",
@@ -1566,7 +1566,7 @@ export const GIOCHI: Gioco[] = [
     mcTitolo: "Imprenditorialità e innovazione tecnologica",
     classe: 3,
     area: "SIS",
-    meccanica: "IA come master",
+    meccanica: "Master simulato",
     pitch:
       "La tua squadra lancia una startup scolastica e la descrive con il canvas. Alla Fiera delle Idee tre investitori decidono ognuno con un criterio segreto: con sette domande scopri che cosa guardano, ritocchi il progetto e scegli a chi presentarlo.",
     file: "pitch-investitore.html",
@@ -1624,7 +1624,7 @@ export const GIOCHI: Gioco[] = [
     copertina: "casa-in-panne.webp",
     modalita: [
       { nome: "Da soli", chi: "1 studente", durata: "10-15 minuti", descrizione: "Otto chiamate della stessa famiglia: passi dalla pianta elettrica a quella idrica e a quella termica, fai al massimo 4 sopralluoghi, dichiari la causa e scegli l'intervento." },
-      { nome: "In classe con le carte", chi: "terne (o coppie)", durata: "6-8 minuti a chiamata", descrizione: "Ognuno ha la plancia del suo impianto e una striscia di sopralluoghi che non si mostra: si discute che cosa guardare, ogni sopralluogo costa un gettone." },
+      { nome: "In classe con le carte", chi: "terne (o coppie)", durata: "5 chiamate da 6-8 minuti", descrizione: "Ognuno ha la plancia del suo impianto e una striscia di sopralluoghi che non si mostra: si discute che cosa guardare, ogni sopralluogo costa un gettone." },
     ],
     impari: [
       "riconoscere i componenti degli impianti elettrico, idrico e termico di una casa",
@@ -2028,7 +2028,7 @@ export const GIOCHI: Gioco[] = [
     copertina: "sala-controllo.webp",
     modalita: [
       { nome: "Da soli", chi: "1 studente", durata: "10-15 minuti", descrizione: "Sei casi della stessa aula-serra: fai a turno il decisore, che chiede al massimo 3 grafici, e l'analista, che giudica ogni grafico affidabile o sospetto. Poi dichiari la spiegazione e scegli che cosa fare." },
-      { nome: "In classe con le carte", chi: "gruppi di 3-4", durata: "7-8 minuti a caso", descrizione: "Un analista tiene coperto il foglio con i 9 grafici del caso e descrive solo quello chiesto; i decisori hanno le carte ipotesi e 3 gettoni grafico. Il ruolo di analista gira a ogni caso." },
+      { nome: "In classe con le carte", chi: "gruppi di 3-4", durata: "4 casi da 7-8 minuti", descrizione: "Un analista tiene coperto il foglio con i 9 grafici del caso e descrive solo quello chiesto; i decisori hanno le carte ipotesi e 3 gettoni grafico. Il ruolo di analista gira a ogni caso." },
     ],
     impari: [
       "riconoscere sensori, trasduttori, attuatori e microcontrollore in un piccolo sistema IoT",
@@ -2070,7 +2070,7 @@ export const GIOCHI: Gioco[] = [
     mcTitolo: "Disegno CAD e progettazione digitale",
     classe: 3,
     area: "DIS",
-    meccanica: "IA come cliente",
+    meccanica: "Master simulato",
     pitch:
       "Il tuo studio riceve una commessa: un supporto per telefono da stampare in 3D, una targhetta o un porta-pennarelli da tagliare al laser. Il cliente spiega a metà e poi cambia idea due volte: chi ha disegnato con parametri e vincoli cambia un numero, chi ha scritto le misure a mano rifà.",
     file: "la-commessa.html",
@@ -2328,7 +2328,7 @@ export const GIOCHI: Gioco[] = [
     copertina: "centrale-operativa.webp",
     modalita: [
       { nome: "Da soli", chi: "1 studente", durata: "10-15 minuti", descrizione: "Tre giornate: in centrale leggi la mappa dei dati e mandi 4 squadre, in strada guardi la scena e scegli che cosa fare. Tra una giornata e l’altra spendi i crediti per decidere quali dati raccogliere." },
-      { nome: "In classe con le carte", chi: "gruppi di 4-5", durata: "15 minuti a giornata", descrizione: "Due operatori di centrale con la mappa e le carte strato, due o tre squadre con il mazzo coperto delle carte strada. Il gruppo intero fa da consiglio dei dati tra una giornata e l’altra." },
+      { nome: "In classe con le carte", chi: "gruppi di 4-5", durata: "3 giornate da 15 minuti", descrizione: "Due operatori di centrale con la mappa e le carte strato, due o tre squadre con il mazzo coperto delle carte strada. Il gruppo intero fa da consiglio dei dati tra una giornata e l’altra." },
     ],
     impari: [
       "riconoscere che cosa misurano i sensori urbani: cassonetti, pressione dell’acqua, polveri PM10, lampioni, traffico",
@@ -2960,6 +2960,7 @@ export const GIOCHI: Gioco[] = [
     consigli: [
       "Il conteggio dei passi è un modello semplice: un confronto o uno scambio valgono un passo. Ditelo subito, prima che qualcuno contesti un pareggio.",
       "Se una squadra vince al primo colpo, chiedetele di prevedere a voce, prima della gara successiva, chi arriverà ultimo e perché.",
+      "Se siete in pochi, bastano tre squadre. Oppure tenete i cartellini in fila sul banco: in gruppi da tre, uno sposta, uno legge l'algoritmo e uno segna i passi.",
     ],
     comandi: "Mouse, tocco o tastiera: scegli la strategia con i pulsanti in alto e i pezzi dello pseudocodice con i menu tratteggiati (Tab, frecce e Invio). Via! fa partire la gara. Durante la gara: Pausa, passo prima e dopo, Vai alla fine, oppure tocca un passo nell'elenco della squadra Blu.",
   },

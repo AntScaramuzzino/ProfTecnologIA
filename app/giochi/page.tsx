@@ -121,8 +121,9 @@ export default function GiochiPage() {
             Giochi 3D
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700 sm:text-base sm:leading-7">
-            Due simulazioni in 3D. Si aprono su Google AI Studio, fuori dal Book: serve la connessione
-            e valgono le condizioni di quel servizio. Meglio un computer o la LIM che un telefono.
+            Due simulazioni già finite, create con Google AI Studio e ospitate lì, fuori dal Book. Mentre si
+            gioca non c&apos;è IA e non serve un account: serve solo la connessione. Meglio un computer o la LIM
+            che un telefono.
           </p>
           <ul className="mt-6 grid gap-6 md:grid-cols-2">
             {GIOCHI_3D.map((g) => (
@@ -150,10 +151,10 @@ export default function GiochiPage() {
                       href={g.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={`Gioca a ${g.titolo} su AI Studio (si apre in una nuova scheda)`}
+                      aria-label={`Gioca a ${g.titolo} (si apre in una nuova scheda)`}
                       className="rounded-full bg-amber-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
                     >
-                      Gioca su AI Studio ↗
+                      Gioca ↗
                     </a>
                     {g.mcId && (
                       <Link
