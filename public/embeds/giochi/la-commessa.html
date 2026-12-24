@@ -249,7 +249,7 @@ const COMMESSE = [
     { k: 'base', n: 'Base', forma: 'rett', layer: 'pieno', base: true, q: ['w', 'h'], qn: { w: 'Larghezza', h: 'Profondità' }, def: { w: 90, h: 60 }, y: () => 0 },
     { k: 'fess', n: 'Fessura', forma: 'rett', layer: 'vuoto', q: ['w', 'h', 'x'], qn: { w: 'Lunghezza', h: 'Larghezza' }, def: { w: 70, h: 10, x: 10 }, y: () => 12 },
     { k: 'cavo', n: 'Foro per il cavo', forma: 'cerchio', layer: 'vuoto', q: ['d', 'x'], def: { d: 8, x: 45 }, feat: 'cavo', y: V => 12 + (V.fess ? V.fess.h / 2 : 5) },
-    { k: 'penna', n: 'Foro per la penna', forma: 'cerchio', layer: 'vuoto', q: ['d', 'x'], def: { d: 12, x: 20 }, feat: 'penna', y: V => V.base.h - 16 }
+    { k: 'penna', n: 'Foro per la penna', forma: 'cerchio', layer: 'vuoto', q: ['d', 'x'], def: { d: 12, x: 20 }, feat: 'penna', y: V => (V.base || { h: 60 }).h - 16 }
   ],
   iniz(S, r) {
     const lt = H.pick(r, [74, 76, 78]), st = H.pick(r, [8, 11, 12]), sp = H.pick(r, [10, 11]);
@@ -333,9 +333,9 @@ const COMMESSE = [
   },
   parti: [
     { k: 'lastra', n: 'Lastra', forma: 'rett', layer: 'taglio', base: true, q: ['w', 'h'], qn: { w: 'Larghezza', h: 'Altezza' }, def: { w: 150, h: 50 }, y: () => 0 },
-    { k: 'scritta', n: 'Riquadro della scritta', forma: 'rett', layer: 'incisione', q: ['w', 'h', 'x'], qn: { w: 'Larghezza', h: 'Altezza' }, def: { w: 120, h: 20, x: 15 }, y: V => (V.lastra.h - (V.scritta ? V.scritta.h : 20)) / 2 },
-    { k: 'foroS', n: 'Foro sinistro', forma: 'cerchio', layer: 'taglio', q: ['d', 'x'], def: { d: 3, x: 10 }, gemello: 'foroD', y: V => V.lastra.h / 2 },
-    { k: 'foroD', n: 'Foro destro', forma: 'cerchio', layer: 'taglio', q: ['d', 'x'], def: { d: 3, x: 140 }, y: V => V.lastra.h / 2 }
+    { k: 'scritta', n: 'Riquadro della scritta', forma: 'rett', layer: 'incisione', q: ['w', 'h', 'x'], qn: { w: 'Larghezza', h: 'Altezza' }, def: { w: 120, h: 20, x: 15 }, y: V => ((V.lastra || { h: 50 }).h - (V.scritta ? V.scritta.h : 20)) / 2 },
+    { k: 'foroS', n: 'Foro sinistro', forma: 'cerchio', layer: 'taglio', q: ['d', 'x'], def: { d: 3, x: 10 }, gemello: 'foroD', y: V => (V.lastra || { h: 50 }).h / 2 },
+    { k: 'foroD', n: 'Foro destro', forma: 'cerchio', layer: 'taglio', q: ['d', 'x'], def: { d: 3, x: 140 }, y: V => (V.lastra || { h: 50 }).h / 2 }
   ],
   iniz(S, r) {
     const ls = H.pick(r, [140, 150]), hs = r() < 0.5 ? 25 : 20, dv = H.pick(r, [4, 5]);
@@ -413,9 +413,9 @@ const COMMESSE = [
   },
   parti: [
     { k: 'piano', n: 'Piano', forma: 'rett', layer: 'taglio', base: true, q: ['w', 'h'], qn: { w: 'Larghezza', h: 'Profondità' }, def: { w: 100, h: 30 }, y: () => 0 },
-    { k: 'fori', n: 'Fila di fori', forma: 'serie', layer: 'taglio', q: ['n', 'd', 'passo', 'x'], def: { n: 4, d: 10, passo: 20, x: 10 }, y: V => ((V.piano.h - (V.nome ? 15 : 0)) / 2) },
+    { k: 'fori', n: 'Fila di fori', forma: 'serie', layer: 'taglio', q: ['n', 'd', 'passo', 'x'], def: { n: 4, d: 10, passo: 20, x: 10 }, y: V => (((V.piano || { h: 30 }).h - (V.nome ? 15 : 0)) / 2) },
     { k: 'nome', n: 'Scritta «CLASSE 3ª»', forma: 'rett', layer: 'incisione', q: ['w', 'h', 'x'], qn: { w: 'Larghezza', h: 'Altezza' }, def: { w: 60, h: 10, x: 5 }, feat: 'nome',
-      y: V => (V.piano.h - 15) / 2 + (V.fori ? V.fori.d / 2 : 5) + 3 }
+      y: V => ((V.piano || { h: 30 }).h - 15) / 2 + (V.fori ? V.fori.d / 2 : 5) + 3 }
   ],
   iniz(S, r) {
     const np = H.pick(r, [6, 7, 8]), dp = H.pick(r, [15, 16, 17]);

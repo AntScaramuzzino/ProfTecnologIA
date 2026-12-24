@@ -325,8 +325,19 @@ const CRIPTO = (() => {
   }
   const colonne = (t, L) => { const s = lettere(t), c = Array.from({length: L}, () => ''); [...s].forEach((x, i) => c[i % L] += x); return c; };
   const C = CFG.costi;
+  // Il pezzo più corto che, ripetuto, dà la chiave.
+  function periodo(k) {
+    for (let p = 1; p < k.length; p++) if (k.length % p === 0 && k.slice(0, p).repeat(k.length / p) === k) return k.slice(0, p);
+    return k;
+  }
   // La spia: stessi strumenti del giocatore, sempre nello stesso ordine. Restituisce i passi e i minuti spesi.
   function spia(metodo, chiave, testo, budget) {
+    // Una chiave che si ripete vale quanto il suo pezzo più corto: ABAB cifra come AB, CCCC come un Cesare.
+    if (metodo === 'vig') {
+      const corta = periodo(chiave);
+      if (corta.length === 1 && corta !== 'A') return spia('cesare', n(corta), testo, budget);
+      chiave = corta;
+    }
     const passi = []; let min = 0;
     const p = (t, m, ok) => { min += m; passi.push({t, m, ok: !!ok, tot: min}); };
     if (metodo === 'nessuno') { p('Legge il messaggio: non è cifrato.', 0, true); }
@@ -364,7 +375,7 @@ const CRIPTO = (() => {
     if (metodo === 'sost') return 4.03e26;
     return 0;
   }
-  return {A, n, ch, isL, lettere, cesare, vig, sost, specchio, contrario, conta, ordinaFreq, ordineSpost, colonne, chi, spia, spazio};
+  return {A, n, ch, isL, lettere, cesare, vig, sost, specchio, contrario, conta, ordinaFreq, ordineSpost, colonne, chi, periodo, spia, spazio};
 })();
 if (typeof module !== 'undefined') module.exports = {CFG, AIUTI, FREQ_IT, PROBABILI, CHIAVI_COMUNI, ATT, DIF, LUCCHETTO, CRIPTO};
 
@@ -692,6 +703,7 @@ function keyInfo(d,n){
   let s=`Chiavi possibili: ${fmt(26**L)}. Il messaggio ha ${n} lettere: ogni colonna ne avrà circa ${c}${c<5?', troppo poche per contare le frequenze':''}.`;
   if(CHIAVI_COMUNI.includes(d.key))s+=' Attenzione: è una parola che usano in tanti.';
   if(/^(.)\1*$/.test(d.key))s+=' Attenzione: la chiave è sempre la stessa lettera, è come un Cesare.';
+  else if(X.periodo(d.key)!==d.key)s+=` Attenzione: «${esc(X.periodo(d.key))}» si ripete, quindi vale come una chiave di ${X.periodo(d.key).length} lettere.`;
   return s;
 }
 function esitoDif(D,d,res){
