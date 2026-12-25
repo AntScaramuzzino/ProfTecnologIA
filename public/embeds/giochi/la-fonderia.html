@@ -153,6 +153,122 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .gloss .ico{width:44px}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* La fonderia · parti proprie della veste */
+body.scena-on{--navx:210px}
+.lavori .offerte{gap:18px}.lavori .off .foto{height:clamp(170px,33vh,300px)}
+.lavori .turni{width:min(440px,100%)}
+.lavori .off.ripiego{grid-template-columns:200px 1fr;grid-template-rows:auto}.lavori .off.ripiego .foto{height:130px}
+.palco .turni{display:flex}.palco .turni div span:not(.sr){position:static;width:auto;height:auto;background:none;font-size:13px;line-height:1}
+.metalli{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metalli .pezzo{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:4px}
+.metalli .pezzo svg,.pezzi input:checked+.pezzo .ling{background:none;padding:0;width:76px;height:60px}
+.sotto2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 20px}
+.stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:920px){.sotto2,.stat3{grid-template-columns:minmax(0,1fr)}}
+.mag.larga{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.palco .chips{gap:5px}
+.radios label>span small,.buy small{font-size:13px}.rot div{font-size:13px}.lavagna table.calc .muted{font-size:13px}
+@media(max-width:760px){.metalli{grid-template-columns:repeat(2,minmax(0,1fr))}.lavori .off.ripiego{grid-template-columns:minmax(0,1fr)}}
+.banco .scheda{grid-template-columns:repeat(3,minmax(0,1fr))}
+
 </style>
 </head>
 <body>
@@ -543,6 +659,8 @@ const IC={
  minerale:P('<path d="M6 38l8-16 10-6 12 4 6 18z"/><path d="M14 22l6 8 8-2 8 10M24 16l4 12"/>'),
  rottame:P('<path d="M6 40l6-10 8 4 6-12 8 6 8-4v16z"/><path d="M14 28l-2-8M30 22l2-8"/>')
 };
+/** Nome della lavorazione con l'articolo giusto. */
+const laLav=k=>(k==='stampaggio'?'lo ':'la ')+LAV[k].n.toLowerCase(),LaLav=k=>{const t=laLav(k);return t[0].toUpperCase()+t.slice(1);};
 const ICM=k=>IC[k]||IC.colata;
 
 /* ===================== stato ===================== */
@@ -555,7 +673,7 @@ function nuova(seed){S=nuovaPartita(seed??((Date.now()%1e9)|0));U={fase:'bacheca
 function stats(){
   const el=document.getElementById('stats');
   if(!started||U.fase==='intro'){el.innerHTML='';return}
-  el.innerHTML=`<div>Mese<b>${Math.min(S.turno+1,CFG.turni)} / ${CFG.turni}</b></div><div>Cassa<b>${S.cassa} monete</b></div><div>Energia<b>${prezzoEnergia(Math.min(S.turno,CFG.turni-1))} mon./unità</b></div><div>Risparmiata col riciclo<b>${S.risparmio} unità</b></div>`;
+  el.innerHTML=`<div>Mese<b>${Math.min(S.turno+1,CFG.turni)} / ${CFG.turni}</b></div><div>Cassa<b>${S.cassa} monete</b></div><div title="Monete per ogni unità di energia">Energia<b>${prezzoEnergia(Math.min(S.turno,CFG.turni-1))} mon.</b></div><div title="Unità di energia risparmiate col riciclo">Riciclo<b>${S.risparmio} u</b></div>`;
 }
 function turni(){
   return `<div class="turni" role="group" aria-label="Ordini: ${S.log.length} evasi su ${CFG.turni}">${Array.from({length:CFG.turni},(_,i)=>{const L=S.log[i];const sim=L?{ok:'✓',parziale:'½',rifiutato:'✗',niente:'✗'}[L.r.esito]:'',lab=L?{ok:'consegnato',parziale:'consegnato in parte',rifiutato:'rifiutato',niente:'niente prodotto'}[L.r.esito]:i===S.turno?'mese in corso':'da fare';return `<div class="${L?L.r.esito:i===S.turno?'cur':''}" title="${L?esc(ORD[L.id].n)+': ':''}${lab}"><span aria-hidden="true">${i+1}${sim?' '+sim:''}</span><span class="sr">Mese ${i+1}: ${lab}</span></div>`}).join('')}</div>`;
@@ -584,35 +702,201 @@ function impiantiBox(){
   ${ORDINE_LAV.map(k=>{const l=LAV[k],ho=S.ho.includes(k);return `<div class="${ho?'':'no'}">${ICM(l.ic)}<span><b>${esc(l.n)}</b>${ho?`<br><span class="muted">${capacita(S,k)} t al mese${S.pot.includes(k)?' (potenziato)':''}</span>`:''}</span><span class="muted">${ho?'tuo':l.prezzo+' mon.'}</span></div>`}).join('')}</div>`;
 }
 
-/* ===================== scena: la catena produttiva ===================== */
-/** Disegna la catena: materia prima → impianto → lavorazione → prodotto, nel colore del metallo. */
-function scena(o,sc,r,fatto){
-  const stretto=matchMedia('(max-width:560px)').matches;
-  // posizioni dei riquadri: largo (in fila) o stretto (in colonna, per i telefoni)
-  const Lay=stretto?{W:320,H:500,bw:146,bh:94,min:[8,8],rot:[166,8],imp:[8,126],forno:[166,126],lav:[87,262],prod:[95,382,130,112],
-      fr:[[81,102,81,124],[239,102,239,124]],cur:['M81 220 C 81 244, 160 236, 160 260','M239 220 C 239 244, 160 236, 160 260'],out:[160,356,160,380]}
-    :{W:600,H:230,bw:128,bh:94,min:[8,14],rot:[8,122],imp:[160,14],forno:[160,122],lav:[332,68],prod:[482,48,110,134],
-      fr:[[136,61,158,61],[136,169,158,169]],cur:['M290 61 C 320 61, 312 115, 330 115','M290 169 C 320 169, 312 115, 330 115'],out:[460,115,478,115]};
-  const {W,H,bw,bh}=Lay,m=sc.metallo,col=m?MC(m):'var(--soft)',M=m?METALLI[m]:null;
-  const box=([x,y],ic,t1,t2,on)=>`<g opacity="${on?1:.45}"><rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="12" fill="var(--card)" stroke="${on?col:'var(--line)'}" stroke-width="3"/><g color="${on?col:'var(--soft)'}">${ICM(ic).replace('<svg ',`<svg x="${x+bw/2-20}" y="${y+8}" width="40" height="40" `)}</g><text x="${x+bw/2}" y="${y+66}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${esc(t1)}</text><text x="${x+bw/2}" y="${y+83}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--soft)">${esc(t2)}</text></g>`;
-  const arr=([x1,y1,x2,y2],on)=>{const c=on?col:'var(--line)',v=x1===x2;return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${c}" stroke-width="${on?5:3}" stroke-linecap="round" ${on?'':'stroke-dasharray="6 6"'}/>`+(v?`<path d="M${x2-7} ${y2-9} L${x2} ${y2} L${x2+7} ${y2-9}" fill="none" stroke="${c}" stroke-width="3"/>`:`<path d="M${x2-9} ${y2-7} L${x2} ${y2} L${x2-9} ${y2+7}" fill="none" stroke="${c}" stroke-width="3"/>`);};
-  let g='';
-  const lin=M?IMPIANTI[M.linea]:null,forno=M&&M.rottame?IMPIANTI[m==='acciaio'?'arco':'rifusione']:null;
-  const prim=r?r.prim:0,rot=r?r.rot:0;
-  g+=box(Lay.min,'minerale',lin?lin.minerale:'minerale',r?tt(prim):'',prim>0);
-  g+=box(Lay.rot,'rottame','rottame',r?tt(rot):'',rot>0);
-  g+=box(Lay.imp,lin?lin.ic:'altoforno',lin?(m==='ghisa'?'altoforno':lin.n.split(' ')[0].toLowerCase()):'impianto',lin?(S.ho.includes(M.linea)?'tuo':'da comprare'):'',prim>0);
-  g+=box(Lay.forno,forno?forno.ic:'rifusione',forno?(m==='acciaio'?'forno ad arco':'rifusione'):'forno',forno?(S.ho.includes(m==='acciaio'?'arco':'rifusione')?'tuo':'da comprare'):(m==='ghisa'?'non per la ghisa':''),rot>0);
-  g+=arr(Lay.fr[0],prim>0)+arr(Lay.fr[1],rot>0);
-  const L=sc.lav?LAV[sc.lav]:null;
-  g+=`<path d="${Lay.cur[0]}" stroke="${prim>0?col:'var(--line)'}" stroke-width="${prim>0?5:3}" fill="none"/><path d="${Lay.cur[1]}" stroke="${rot>0?col:'var(--line)'}" stroke-width="${rot>0?5:3}" fill="none"/>`;
-  g+=box(Lay.lav,L?L.ic:'colata',L?L.n.split(' ')[0]:'lavorazione',r&&L?`${r.cap} t al mese`:'',!!L&&r&&r.fatte>0);
-  g+=arr(Lay.out,r&&r.fatte>0);
-  const esito=fatto?r.esito:null,ce=esito==='ok'?'var(--ok)':esito==='parziale'?'var(--late)':esito?'var(--bad)':col;
-  const [px,py,pw,ph]=Lay.prod,cx=px+pw/2;
-  g+=`<g><rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="14" fill="var(--card)" stroke="${ce}" stroke-width="${fatto?4:3}" ${fatto?'':'stroke-dasharray="7 5"'}/><g color="${ce}">${ICM(o.ic).replace('<svg ',`<svg x="${cx-(stretto?18:24)}" y="${py+(stretto?8:12)}" width="${stretto?36:48}" height="${stretto?36:48}" `)}</g><text x="${cx}" y="${py+(stretto?62:84)}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${r?tt(r.fatte)+' su ':''}${tt(o.t)}</text><text x="${cx}" y="${py+(stretto?80:104)}" text-anchor="middle" font-size="13" font-weight="800" fill="${ce}">${M?esc(M.n.toLowerCase()):'metallo?'}</text>${fatto?`<text x="${cx}" y="${py+(stretto?98:124)}" text-anchor="middle" font-size="13" font-weight="800" fill="${ce}">${{ok:'consegnato',parziale:'in parte',rifiutato:'rifiutato',niente:'niente'}[esito]}</text>`:''}</g>`;
-  const lab=`Catena produttiva per ${o.n}: ${M?M.n:'metallo non scelto'}${r?', '+tt(prim)+' dal minerale e '+tt(rot)+' dal rottame':''}${L?', lavorazione: '+L.n:''}.${fatto?' Esito: '+{ok:'consegnato',parziale:'consegnato in parte',rifiutato:'rifiutato',niente:'niente prodotto'}[r.esito]+'.':''}`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab)}" style="${stretto?'max-width:340px':''}">${g}</svg>`;
+/* ===================== scena illustrata ===================== */
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+
+/* PROTOTYPE - NOT FOR PRODUCTION
+   La fonderia · l'officina disegnata: deposito, forno, siviera, reparto e prodotto.
+   Solo aspetto: nessuna regola e nessun numero del gioco sta qui (sono in dati.js).
+   Pavimento a TERRA; da sinistra: deposito (520), forno (690), siviera (820), reparto (960), prodotto (1160). */
+const TERRA = 450, X = {deposito: 520, forno: 690, siviera: 822, reparto: 965, prodotto: 1150};
+const FUSO = '#ffb020', FUSO2 = '#ff6a1a';
+/* chiaro, medio, scuro di ogni metallo, sempre uguali nei due temi */
+const TINTE = {ghisa: ['#8b9097', '#666b72', '#474b51'], acciaio: ['#9fbdd3', '#6f96b3', '#4a6d88'], alluminio: ['#e6eef2', '#bccbd3', '#8fa3ad'], rame: ['#e59a6d', '#c46f43', '#934a27'], vuoto: ['#ddd3c8', '#cabdb0', '#a89a8d']};
+
+/* ——— prodotti: origine in basso al centro, colorati con il metallo scelto ——— */
+const rotolo = (x, y, r, [a, b, c]) => tond(x, y, r, b) + tond(x, y, r * .8, a) + tond(x, y, r * .62, b) + tond(x, y, r * .42, c) + tond(x, y, r * .28, '#3a2c24');
+const PRODOTTI = {
+  tombino: t => [0, 1, 2].map(i => `<g transform="translate(${i * 4 - 4} ${-i * 15})">${ovale(0, -8, 54, 13, t[2])}${ovale(0, -14, 54, 13, t[1])}</g>`).join('') + `<g transform="translate(4 -44)"><ellipse rx="42" ry="9" fill="none" stroke="${t[2]}" stroke-width="3"/>${tratto('M-32 0H32M-20 -6L20 6M20 -6L-20 6', t[2], 3)}</g>`,
+  filo: t => rotolo(-26, -28, 28, t) + rotolo(30, -28, 28, t) + rotolo(2, -72, 26, t),
+  trave: t => [0, 1].map(i => `<g transform="translate(0 ${-i * 40})">${rett(-70, -36, 140, 9, t[0])}${rett(-70, -27, 140, 18, t[2])}${rett(-70, -9, 140, 9, t[1])}</g>`).join(''),
+  basamento: t => forma('M-58 0L-50 -34H50L58 0Z', t[1]) + forma('M20 -34H50L58 0H24Z', t[2]) + rett(-34, -62, 68, 28, t[0], 3) + rett(12, -62, 22, 28, t[1], 3) + [-40, 40].map(x => ovale(x, -34, 7, 3, t[2])).join(''),
+  lattina: t => [[-40, 0], [0, 0], [40, 0], [-20, -58], [20, -58]].map(([x, y]) => posto(x, y, rett(-16, -52, 32, 50, t[1], 5) + rett(-16, -40, 32, 24, '#d8432f') + rett(6, -52, 10, 50, '#000', 5, 'opacity=".12"') + ovale(0, -52, 13, 4, t[0]) + rett(-4, -54, 8, 2.5, t[2]))).join(''),
+  cavo: t => [-34, 34].map((x, i) => posto(x, 0, tond(0, -32, 32, '#e8c14a') + tond(0, -32, 21, i ? '#c8432f' : '#3f7ec2') + tond(0, -32, 9, '#3a2c24') + tratto('M22 -10C44 -4 40 4 58 -2', i ? '#c8432f' : '#3f7ec2', 6) + tratto('M52 -1L64 -4', t[1], 4))).join(''),
+  chiave: t => [-1, 0, 1].map(i => `<g transform="translate(${i * 36} -4) rotate(${i * 10 - 12})">${rett(-7, -74, 14, 74, t[1], 4)}${tond(0, -4, 12, t[1])}${tond(0, -4, 5, '#3a2c24')}${forma('M-19 -98L-8 -90V-80H8V-90L19 -98C26 -80 16 -66 0 -66C-16 -66 -26 -80 -19 -98Z', t[0])}</g>`).join(''),
+  pentola: t => rett(-46, -46, 92, 46, t[1], 9) + rett(18, -46, 28, 46, t[2], 9, 'opacity=".6"') + rett(-66, -38, 22, 8, '#3a2c24', 4) + rett(44, -38, 22, 8, '#3a2c24', 4) + ovale(0, -46, 48, 9, t[0]) + rett(-6, -64, 12, 10, '#3a2c24', 4),
+  lamiera: t => [0, 1, 2, 3, 4].map(i => forma(`M-72 ${-6 - i * 9}L-40 ${-26 - i * 9}H72L40 ${-6 - i * 9}Z`, i % 2 ? t[1] : t[0]) + rett(-72, -6 - i * 9, 112, 4, t[2])).join(''),
+  bussola: t => [-44, 44].map(x => posto(x, 0, tond(0, -36, 36, t[1]) + tond(0, -36, 28, '#fdf6e6') + forma('M0 -58L6 -36L0 -14L-6 -36Z', '#c8432f') + forma('M0 -14L6 -36H-6Z', '#32485a') + rett(-5, -78, 10, 9, t[2], 3))).join(''),
+  traliccio: t => rotolo(0, -48, 48, t) + tratto('M-52 0L-40 -20M52 0L40 -20', '#8a5a2f', 9),
+  auto: t => forma('M-60 -4V-52L-22 -92H44V-4Z', t[1]) + forma('M-46 -52L-16 -84H34V-52Z', '#bfe0ee') + rett(14, -42, 20, 7, t[2], 3) + tratto('M-60 -30H44', t[2], 3),
+  bobina: t => [-36, 36].map(x => posto(x, 0, rett(-26, -78, 52, 8, '#d9b27a', 3) + rett(-26, -8, 52, 8, '#d9b27a', 3) + rett(-20, -70, 40, 62, t[1]) + [0, 1, 2, 3, 4, 5].map(i => rett(-20, -66 + i * 10, 40, 3, i % 2 ? t[0] : t[2])).join(''))).join(''),
+  gancio: t => tond(0, -92, 12, t[2]) + tond(0, -92, 5, '#f3e8da') + rett(-8, -84, 16, 24, t[1], 4) + tratto('M0 -62C-34 -54 -34 -8 0 -8C28 -8 34 -28 26 -38', t[1], 17) + tratto('M-4 -56C-26 -48 -26 -16 -2 -14', t[0], 4),
+  rotaia: t => [-34, 34].map(x => posto(x, 0, rett(-28, -8, 56, 8, t[1], 2) + rett(-6, -42, 12, 36, t[2]) + rett(-16, -54, 32, 14, t[0], 5))).join('') + rett(-72, -4, 144, 6, '#8a5a2f'),
+  tetto: t => [0, 1, 2].map(i => `<path d="M-74 ${-8 - i * 20}q9 -16 18.500 0t18.500 0t18.500 0t18.500 0t18.500 0t18.500 0t18.500 0t18.500 0" fill="none" stroke="${t[i]}" stroke-width="9"/>`).join(''),
+  foglio: t => rett(-34, -40, 96, 36, t[0], 4) + rett(-34, -14, 96, 10, t[1]) + tond(-34, -26, 26, t[1]) + tond(-34, -26, 18, t[0]) + tond(-34, -26, 9, '#8a5a2f'),
+  peso: t => [-36, 36].map(x => tond(x, -36, 36, t[2]) + tond(x, -36, 28, t[1]) + tond(x, -36, 8, '#f3e8da') + scritta(x, -50, '10', 14, '#fff')).join(''),
+  albero: t => rett(-80, -40, 160, 20, t[1], 5) + rett(-80, -40, 160, 6, t[0], 3) + rett(-30, -58, 60, 56, t[2], 6) + rett(-30, -58, 60, 14, t[1], 6) + rett(50, -52, 14, 44, t[2], 3)
+};
+const prodotto = (ic, m) => (PRODOTTI[ic] || PRODOTTI.basamento)(TINTE[m || 'vuoto']);
+
+/* ——— l'officina ——— */
+function capannone(x0, x1, y0) {
+  let s = rett(x0, y0, x1 - x0, TERRA - y0, '#e9d3bd');
+  for (let i = Math.floor(x0 / 46); i * 46 < x1; i++) for (let r = 0; r < 14; r++) if ((i * 7 + r * 5) % 11 === 0) s += rett(i * 46 + (r % 2) * 23, 120 + r * 24, 40, 14, '#dfc4aa', 2);
+  for (let i = Math.floor(x0 / 260); i * 260 < x1 + 260; i++) { const x = i * 260 + 40;
+    s += rett(x, 96, 150, 150, '#8c5a43', 4) + rett(x + 7, 103, 136, 136, '#bfe0ea', 2) + forma(`M${x + 7} 200C${x + 50} 176 ${x + 90} 206 ${x + 143} 184V239H${x + 7}Z`, '#a9cdb4') + rett(x + 38, 196, 14, 43, '#c98d6d') + rett(x + 58, 178, 11, 61, '#c98d6d');
+    s += [1, 2].map(k => rett(x + 7 + k * 45, 103, 5, 136, '#8c5a43')).join('') + rett(x + 7, 168, 136, 5, '#8c5a43') + rett(x + 196, y0, 20, TERRA - y0, '#6d7f8b') + rett(x + 196, y0, 6, TERRA - y0, '#8798a3'); }
+  s += rett(x0, 58, x1 - x0, 16, '#5b6c77') + rett(x0, 24, x1 - x0, 8, '#5b6c77');
+  for (let x = Math.floor(x0 / 52) * 52; x < x1; x += 52) s += tratto(`M${x} 58L${x + 26} 32L${x + 52} 58`, '#768893', 5);
+  s += rett(x0, y0, x1 - x0, Math.max(0, 24 - y0), '#7c4a37');
+  s += rett(x0, TERRA, x1 - x0, 300, '#b99e88') + rett(x0, TERRA, x1 - x0, 7, '#8f7562');
+  for (let x = Math.floor(x0 / 90) * 90; x < x1; x += 90) s += tratto(`M${x} ${TERRA + 9}L${x - 40} ${TERRA + 80}`, '#a88b74', 3);
+  s += [250, 1420].map((x, n) => posto(x, TERRA, n ? rett(-60, -200, 120, 200, '#5b6c77', 4) + rett(-50, -190, 100, 190, '#cfe6ee') + rett(-44, -76, 88, 60, '#d8432f', 6) + rett(-36, -66, 72, 24, '#bfe0ea', 3) + tond(-26, -14, 14, '#22282d') + tond(26, -14, 14, '#22282d') : [0, 1, 2].map(r => rett(-70, -58 - r * 58, 140, 7, '#8a5a2f') + [-52, -14, 26].map((k, j) => rett(k, -58 - r * 58 - 26 - (j + r) % 3 * 7, 30, 26 + (j + r) % 3 * 7, ['#c98d6d', '#6f96b3', '#d6b25e'][(j + r) % 3], 3)).join('')).join('') + rett(-72, -200, 7, 200, '#6d4527') + rett(65, -200, 7, 200, '#6d4527'))).join('');
+  return s;
+}
+function mucchio(fonte, m, pieno) {
+  const o = pieno ? '' : 'opacity=".28"';
+  if (fonte === 'minerale') { const c = m === 'alluminio' ? ['#c9704a', '#a4532c', '#e09a72'] : m === 'rame' ? ['#b99a45', '#8d7430', '#5fa28c'] : ['#9a5140', '#75392c', '#b87362'];
+    return `<g ${o}>${forma('M-74 0L-56 -34L-30 -48L-12 -76L16 -70L34 -42L58 -30L74 0Z', c[0])}${forma('M16 -70L34 -42L58 -30L74 0H20L28 -30Z', c[1])}${forma('M-56 -34L-30 -48L-24 -26L-46 -14ZM-12 -76L16 -70L4 -50Z', c[2])}</g>`; }
+  const t = TINTE[m === 'ghisa' || !m ? 'acciaio' : m];
+  return `<g ${o}>${forma('M-74 0L-54 -28L-20 -40L8 -56L40 -36L74 0Z', t[2])}<g transform="rotate(-18 -36 -30)">${rett(-48, -46, 24, 34, t[1], 4)}${ovale(-36, -46, 12, 4, t[0])}</g><g transform="rotate(24 24 -44)">${rett(12, -68, 24, 34, t[0], 4)}${rett(12, -58, 24, 12, '#d8432f')}</g>${rett(-20, -26, 62, 10, t[0], 2, 'transform="rotate(-9)"')}${tond(-2, -52, 13, t[1])}${tond(-2, -52, 6, '#3a2c24')}${tratto('M44 -20q12 -18 20 -2', t[1], 5)}</g>`;
+}
+/** Il forno. tipo = chiave di IMPIANTI; k = quanto arde, da 0 a 1; tuo = già comprato. */
+function forno(tipo, k, tuo, t = 0) {
+  const luce = `opacity="${(.25 + .75 * k) * (.9 + .1 * Math.sin(t * 9))}"`, fumo = k > .05 ? [0, 1, 2].map(i => { const q = (t * .35 + i / 3) % 1; return tond(Math.sin(q * 5 + i) * 10, -330 - q * 70, 14 + q * 20, '#8b7f78', `opacity="${.5 * (1 - q) * k}"`); }).join('') : '';
+  const base = {
+    ferro: () => fumo + rett(-26, -336, 52, 40, '#5b4a42') + forma('M-52 -296H52L68 0H-68Z', '#8a5b48') + forma('M14 -296H52L68 0H22Z', '#6d4334') + [0, 1, 2, 3].map(i => rett(-56 - i * 4, -240 + i * 60, 112 + i * 8, 8, '#4d5b65')).join('') + rett(-34, -66, 68, 46, '#3a241b', 8) + rett(-28, -60, 56, 36, FUSO2, 6, luce) + rett(-20, -50, 40, 24, FUSO, 5, luce),
+    alluminio: () => rett(-78, -112, 156, 112, '#7c8d98', 6) + rett(30, -112, 48, 112, '#64747e', 6) + [-46, 0, 46].map(x => rett(x - 13, -204, 26, 110, '#3b4247', 3) + rett(x - 3, -258, 6, 60, '#c46f43')).join('') + rett(-70, -264, 140, 10, '#c46f43', 4) + rett(-66, -64, 132, 34, FUSO2, 4, luce) + rett(-66, -50, 132, 14, FUSO, 4, luce) + forma('M-8 -186L10 -186L0 -162H14L-10 -128L-2 -154H-16Z', '#ffd84d', luce),
+    rame: () => fumo.replace(/-330/g, '-240') + rett(-20, -250, 40, 60, '#5b4a42') + forma('M-72 -196H72L80 0H-80Z', '#a9654a') + forma('M24 -196H72L80 0H32Z', '#87492f') + rett(-76, -140, 152, 8, '#4d5b65') + rett(-40, -88, 80, 56, '#3a241b', 28) + rett(-32, -78, 64, 42, FUSO2, 21, luce) + rett(-20, -60, 40, 22, FUSO, 11, luce),
+    arco: () => rett(-72, -128, 144, 108, '#5d7480', 14) + rett(26, -128, 46, 108, '#48606d', 14) + rett(-78, -140, 156, 18, '#394d58', 8) + [-34, 0, 34].map(x => rett(x - 7, -250, 14, 118, '#2c3338', 3)).join('') + rett(-50, -262, 100, 14, '#c46f43', 5) + rett(-52, -92, 104, 46, '#3a241b', 10) + rett(-46, -86, 92, 34, FUSO2, 8, luce) + (k > .1 ? tratto(`M-34 -84l6 12l-8 8M0 -84l-6 14l9 8M34 -84l5 12l-8 9`, '#fff6cf', 4, luce) : '') + rett(-50, -20, 20, 20, '#394d58') + rett(30, -20, 20, 20, '#394d58'),
+    rifusione: () => fumo.replace(/-330/g, '-200') + rett(-14, -214, 28, 60, '#5b4a42') + rett(-76, -160, 152, 160, '#b5715a', 16) + rett(26, -160, 50, 160, '#93543f', 16) + rett(-48, -104, 96, 62, '#3a241b', 31) + rett(-40, -96, 80, 48, FUSO2, 24, luce) + rett(-26, -76, 52, 24, FUSO, 12, luce)
+  }[tipo]();
+  return tuo ? base : `<g opacity=".3" filter="grayscale(1)">${base}</g>`;
+}
+/** I cinque reparti: q = avanzamento del lavoro da 0 a 1. */
+function reparto(l, m, q, t = 0) {
+  const c = TINTE[m || 'vuoto'], caldo = q > 0 && q < 1, met = caldo ? FUSO2 : c[1], base = rett(-86, -16, 172, 16, '#394d58', 4);
+  if (l === 'laminazione') { const g = t * 220 * (caldo ? 1 : 0); return base + rett(-52, -190, 18, 176, '#48606d', 3) + rett(34, -190, 18, 176, '#48606d', 3) + rett(-60, -204, 120, 18, '#5d7480', 5) + rett(-100, -96, 100, 18, q > 0 ? met : 'none') + rett(0, -91, 100 * q, 9, q > 0 ? met : 'none') + [-126, -48].map((y, i) => `<g transform="translate(0 ${y}) rotate(${i ? -g : g})">${tond(0, 0, 34, '#9fb2bd')}${tond(0, 0, 26, '#b9c8d0')}${tratto('M-24 0H24M0 -24V24', '#7c919d', 5)}${tond(0, 0, 8, '#394d58')}</g>`).join(''); }
+  if (l === 'trafilatura') return base + rett(-34, -128, 30, 112, '#5d7480', 4) + rett(8, -128, 24, 112, '#48606d', 4) + rett(-100, -84, 68, 20, q > 0 ? met : 'none', 4) + rett(-4, -80, 14, 12, q > 0 ? met : 'none') + rett(32, -77, 70 * Math.min(1, q * 1.4), 5, q > 0 ? met : 'none') + posto(-19, -74, tond(0, 0, 15, '#ffd05a') + tond(0, 0, 7, '#3a2c24')) + posto(20, -74, tond(0, 0, 12, '#ffd05a') + tond(0, 0, 4, '#3a2c24')) + rett(-44, -142, 86, 16, '#394d58', 5);
+  if (l === 'stampaggio') { const g = caldo ? Math.abs(Math.sin(t * 5)) * 44 : 0; return base + rett(-74, -236, 18, 222, '#48606d', 3) + rett(56, -236, 18, 222, '#48606d', 3) + rett(-84, -256, 168, 26, '#d6503a', 6) + rett(-10, -232, 20, 60 + g, '#b9c8d0') + rett(-44, -176 + g, 88, 40, '#5d7480', 5) + forma(`M-26 ${-136 + g}H26L18 ${-116 + g}H-18Z`, '#48606d') + rett(-52, -58, 104, 42, '#5d7480', 5) + forma('M-26 -58H26L18 -34H-18Z', '#2f414b') + rett(-46, -64, 92, 6, q > 0 ? met : 'none'); }
+  if (l === 'forgiatura') { const g = caldo ? Math.pow(Math.abs(Math.sin(t * 4)), .6) * 60 : 60; return base + rett(-70, -246, 20, 232, '#48606d', 4) + rett(-70, -262, 116, 28, '#5d7480', 6) + rett(0, -236, 14, 130 - g, '#b9c8d0') + rett(-26, -130 - g + 20, 66, 50, '#394d58', 6) + forma('M-40 -60H54L36 -38H22V-16H-8V-38H-22Z', '#6d7f8b') + rett(-14, -74, 44, 14, q > 0 ? met : 'none', 4) + (caldo && g < 14 ? [[-34, -84], [48, -90], [-26, -104], [40, -72]].map(([x, y]) => tond(x, y, 4, FUSO)).join('') : ''); }
+  return base + rett(-68, -78, 136, 62, l === 'colata' ? '#a98468' : '#cabdb0', 5) + rett(-68, -52, 136, 6, '#7c5b44') + rett(-14, -92, 28, 16, '#7c5b44', 3) + forma('M-40 -70H40V-30C40 -20 -40 -20 -40 -30Z', '#5d4230') + (q > 0 ? `<clipPath id="stampo"><rect x="-40" y="${-20 - 50 * q}" width="80" height="60"/></clipPath><g clip-path="url(#stampo)">${forma('M-40 -70H40V-30C40 -20 -40 -20 -40 -30Z', q < 1 ? FUSO : c[1])}</g>` : '');
+}
+/** Tutta la catena. p = avanzamento della produzione; quando fatto è falso l'officina è ferma e mostra solo che cosa è montato. */
+function officina(o, sc, r, fatto, ho, p, t) {
+  const m = sc.metallo, M = m ? METALLI[m] : null, prim = r ? r.prim : 0, rot = r ? r.rot : 0;
+  const tipo = !m ? 'ferro' : rot > 0 && !prim || (!prim && sc.rottame > 0) ? (m === 'acciaio' ? 'arco' : 'rifusione') : M.linea, tuo = ho.includes(tipo);
+  const fa = fatto && r.fatte > 0, q = fa ? p : 0, arde = fa ? fra(q, .1, .3) * (1 - .6 * fra(q, .6, .8)) : tuo && m ? .3 : .08, lav = sc.lav, lho = !lav || ho.includes(lav);
+  let s = posto(X.deposito - (prim && rot ? 34 : 0), TERRA, mucchio('minerale', m, prim > 0 || !r && !(m && rot)));
+  if (rot || (m && M.rottame && S.rott[M.rottame] && !fatto)) s += posto(X.deposito + (prim ? 44 : 10), TERRA, mucchio('rottame', m, rot > 0), prim ? .85 : 1);
+  s += posto(X.forno, TERRA, forno(tipo, arde, tuo, t));
+  // reparto
+  const w = fa ? (lav === 'colata' ? fra(q, .5, .7) : fra(q, .7, .85)) : 0;
+  s += posto(X.reparto, TERRA, reparto(lav || 'colata', m, fa ? w : 0, t), 1, lav && lho ? '' : 'opacity=".32" filter="grayscale(1)"');
+  // siviera sul carroponte: carica al forno, versa al reparto
+  const va = fa ? (fra(q, .32, .46) - fra(q, .66, .78)) * (lav === 'colata' ? 1 : .05) : 0, giro = fa ? fra(q, .46, .52) - fra(q, .6, .66) : 0, sx = tra(X.siviera - 40, X.siviera + 34, va), sy = 190;
+  s += rett(sx - 26, 74, 52, 14, '#d6a21e', 4) + tratto(`M${sx} 88V${sy - 34}`, '#394d58', 5) + `<g transform="translate(${sx} ${sy}) rotate(${giro * 62})">${tratto('M-30 -4L0 -36L30 -4', '#394d58', 5)}${forma('M-34 -6H34L26 50H-26Z', '#5b6c77')}${forma('M8 -6H34L26 50H12Z', '#44535d')}${ovale(0, -6, 34, 8, fa && q > .3 && q < .68 ? FUSO : '#2c3338')}</g>`;
+  const getto = d => tratto(d, FUSO2, 13) + tratto(d, FUSO, 6);
+  // la colata riempie lo stampo; per gli altri reparti si cola un lingotto, che arriva al reparto caldo ma solido
+  if (giro > .5) s += getto(lav === 'colata' ? `M${sx + 36} ${sy + 28}C${X.reparto - 40} ${sy + 60} ${X.reparto - 26} 300 ${X.reparto - 18} ${TERRA - 74}` : `M${sx + 34} ${sy + 30}Q${sx + 44} 300 ${X.siviera + 6} ${TERRA - 46}`);
+  if (lav && lav !== 'colata') { const v = fa ? fra(q, .5, .6) : 0, vai = fa ? fra(q, .62, .72) : 0;
+    if (vai < 1 && v > 0) s += posto(tra(X.siviera, X.reparto - 70, vai), TERRA - 20 - Math.sin(vai * Math.PI) * 50 - vai * 50, rett(-22, -22 * v, 44, 22 * v, vai > 0 ? FUSO2 : FUSO, 3));
+    s += posto(X.siviera, TERRA, rett(-34, -44, 10, 44, '#5b6c77', 2) + rett(24, -44, 10, 44, '#5b6c77', 2) + rett(-34, -14, 68, 14, '#44535d', 2)); }
+  // materia che entra nel forno
+  if (fa && q < .16) s += [0, 1, 2].map(i => { const k = Math.max(0, Math.min(1, q / .12 - i * .15)); return tond(tra(X.deposito, X.forno, k), tra(TERRA - 60, TERRA - 150, k) - Math.sin(k * Math.PI) * 70, 11 * (k < 1 ? 1 : 0), prim ? '#9a5140' : TINTE[m][1]); }).join('');
+  // prodotto sul bancale
+  const nasce = fatto ? (fa ? fra(q, .8, .95) : 0) : 0;
+  s += posto(X.prodotto, TERRA, rett(-84, -12, 168, 6, '#c99a5f', 2) + [-78, -10, 56].map(x => rett(x, -7, 22, 7, '#8a5a2f')).join(''));
+  const corpo = fatto ? prodotto(o.ic, m) : prodotto(o.ic, null);
+  s += fatto ? posto(tra(X.reparto + 70, X.prodotto, nasce), TERRA - 12, corpo, tra(.3, 1.05, nasce) || .01, `opacity="${nasce}"`) : posto(X.prodotto, TERRA - 12, corpo, 1.05, 'opacity=".6"');
+  // operaio e cliente
+  s += persona(X.reparto + 94, TERRA + 18, {i: 1, veste: '#d6703a', sotto: '#4a3a30', casco: '#f7c948', braccia: fa && q > .4 && q < .7 ? [[-22, -100], [26, -112]] : [[-20, -40], [22, -44]], k: .92});
+  const fine = fatto && p >= 1, giu = fine ? (r.esito === 'ok' ? 1 : -1) : 0;
+  s += persona(X.prodotto + 126, TERRA + 16, {i: 2, veste: '#4c6b8a', capelli: '#6b4226', viso: giu, braccia: giu > 0 ? [[-24, -112], [24, -112]] : giu < 0 ? [[-8, -58], [8, -54]] : [[-18, -46], [18, -44]]});
+  // cartellini: su due righe quando lo schermo è stretto
+  const giuriga = KT > 1.2 ? 32 * KT : 0;
+  if (!fatto) { if (m && !tuo) s += targa(X.forno, TERRA - 120, 'da comprare', '#2b1d17', '#ffcf5c', 16); if (lav && !lho) s += targa(X.reparto, TERRA - 110, 'da comprare', '#2b1d17', '#ffcf5c', 16);
+    s += targa(X.forno, TERRA + 34 + giuriga, m ? {ferro: m === 'ghisa' ? 'altoforno' : 'acciaieria', alluminio: 'elettrolisi', rame: 'forno del rame', arco: 'forno ad arco', rifusione: 'rifusione'}[tipo] : 'metallo?', '#fff') + targa(X.reparto, TERRA + 34, lav ? LAV[lav].n.replace('Fusione e ', '').toLowerCase() : 'lavorazione?', '#fff'); }
+  if (r && prim) s += targa(X.deposito - (rot ? 40 : 0), TERRA + 34, `minerale ${tt(prim)}`, '#fff', '#75392c', 16);
+  if (r && rot) s += targa(X.deposito + (prim ? 58 : 0), TERRA + 34 + (prim ? 28 * KT : 0), `rottame ${tt(rot)}`, '#fff', '#1c6b45', 16);
+  if (!fatto || p >= 1) s += targa(X.prodotto, TERRA + 34 + giuriga, fatto ? `${tt(r.fatte)} su ${tt(o.t)}` : `servono ${tt(o.t)}`, '#2b1d17', '#fff');
+  return s;
+}
+/** Cartolina per la bacheca: dove finirà il prodotto. */
+const LUOGHI = {tombino: 'strada', filo: 'campo', trave: 'edificio', basamento: 'officina', lattina: 'tavola', cavo: 'edificio', chiave: 'officina', pentola: 'monte', lamiera: 'mare', bussola: 'monte', traliccio: 'linea', auto: 'strada', bobina: 'officina', gancio: 'edificio', rotaia: 'strada', tetto: 'edificio', foglio: 'tavola', peso: 'officina', albero: 'pale'};
+function cartolina(o) {
+  const l = {recinzione: 'campo', chiodi: 'officina', lamierini: 'officina'}[o.id] || LUOGHI[o.ic] || 'officina', G = 236;
+  let s = rett(0, 0, 560, 300, '#bfe3ee') + nuvola(110, 60, .8) + nuvola(440, 84, .6);
+  const colli = c => forma(`M0 ${G}V170C90 130 180 190 290 156C400 124 480 180 560 150V${G}Z`, c), suolo = c => rett(0, G, 560, 70, c);
+  if (l === 'strada') s += [20, 100, 190, 400, 480].map((x, i) => rett(x, G - 90 - i * 23 % 50, 66, 150, ['#e9c9a4', '#d8a98a', '#c9d6d2'][i % 3]) + [0, 1, 2].map(k => rett(x + 12, G - 76 + k * 26 - i * 23 % 50, 14, 15, '#7fa6b8') + rett(x + 40, G - 76 + k * 26 - i * 23 % 50, 14, 15, '#7fa6b8')).join('')).join('') + suolo('#6d7780') + [20, 150, 280, 410].map(x => rett(x, G + 34, 70, 6, '#f3e8da')).join('');
+  else if (l === 'campo') s += colli('#9cc79a') + suolo('#b9d07a') + [30, 130, 420, 520].map(x => rett(x, G - 60, 8, 66, '#8a5a2f')).join('') + tratto(`M0 ${G - 46}H560M0 ${G - 24}H560`, '#7a8790', 3);
+  else if (l === 'edificio') s += colli('#a9cdb4') + rett(30, 60, 150, 180, '#dcb99a') + [0, 1, 2].map(k => rett(48, 78 + k * 54, 40, 32, '#86b7cc') + rett(120, 78 + k * 54, 40, 32, '#86b7cc')).join('') + tratto('M430 236V40H540M430 70H400M470 40V84', '#e0a020', 8) + suolo('#cdb394');
+  else if (l === 'tavola') s += rett(0, 0, 560, 300, '#f6d9b0') + [0, 1, 2, 3, 4, 5].map(i => rett(i * 100, 0, 50, 236, '#f2cc97')).join('') + suolo('#b5713c') + rett(0, G, 560, 8, '#8f5528') + tond(90, 214, 26, '#e0632f') + tond(132, 218, 22, '#e8a22c') + tratto('M90 190q4 -12 14 -14', '#4d7a3a', 5);
+  else if (l === 'monte') s += forma(`M-20 ${G}L130 60L230 ${G}Z`, '#8fa9b5') + forma('M130 60L104 108L128 98L144 112L158 108Z', '#fff') + forma(`M330 ${G}L470 40L600 ${G}Z`, '#7b98a6') + forma('M470 40L440 92L466 82L486 98L504 92Z', '#fff') + suolo('#8fbf78');
+  else if (l === 'mare') s += rett(0, 170, 560, 130, '#4d93b5') + forma('M40 170H230L206 206H66Z', '#c8432f') + rett(84, 130, 90, 40, '#f6f1e8') + rett(120, 104, 22, 28, '#e0a020') + tratto('M0 226q28 -12 56 0t56 0t56 0t56 0t56 0t56 0t56 0t56 0t56 0t56 0', '#8cc0d6', 4) + rett(0, 250, 560, 60, '#cdb394');
+  else if (l === 'linea') s += colli('#9cc79a') + suolo('#b9d07a') + [90, 470].map(x => tratto(`M${x - 26} ${G}L${x} 40L${x + 26} ${G}M${x - 44} 84H${x + 44}M${x - 34} 118H${x + 34}M${x - 18} 190L${x + 10} 130M${x + 18} 190L${x - 10} 130`, '#5b6c77', 5)).join('') + tratto('M46 86Q-10 110 -20 108M134 86Q280 150 426 86M124 120Q280 180 436 120M514 86Q560 104 580 104', '#33424c', 2.5);
+  else if (l === 'pale') s += colli('#9cc79a') + suolo('#a9cc85') + [[100, 1], [460, .85]].map(([x, k]) => posto(x, G, forma('M-6 0L-3 -170H3L6 0Z', '#f6f8f8') + [0, 120, 240].map(a => `<g transform="translate(0 -170) rotate(${a + x})">${forma('M-4 0L-7 -30L0 -86L5 -30Z', '#fff')}</g>`).join('') + tond(0, -170, 8, '#c5d0d5'), k)).join('');
+  else s += rett(0, 0, 560, 300, '#e3cbb4') + rett(40, 50, 130, 100, '#8c5a43', 4) + rett(48, 58, 114, 84, '#bfe0ea') + rett(102, 58, 5, 84, '#8c5a43') + rett(400, 70, 130, 8, '#8a5a2f') + [410, 440, 474, 502].map((x, i) => rett(x, 40 + i % 2 * 8, 22, 30 - i % 2 * 8, ['#c8432f', '#6f96b3', '#d6b25e', '#4d8a63'][i], 3)).join('') + suolo('#a58a76');
+  return `<svg viewBox="0 0 560 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}${ovale(290, G + 24, 130, 12, '#000', 'opacity=".18"')}${posto(290, G + 24, prodotto(o.ic, null).replaceAll(TINTE.vuoto[0], '#c9d2d8').replaceAll(TINTE.vuoto[1], '#a3b0b9').replaceAll(TINTE.vuoto[2], '#76858f'), 1.45)}</svg>`;
+}
+/** Lingotto del metallo, per le tessere di scelta. */
+const lingotto = m => { const t = TINTE[m]; return `<svg viewBox="0 0 60 48" aria-hidden="true">${forma('M6 40L14 18H46L54 40Z', t[1])}${forma('M14 18L22 10H52L46 18Z', t[0])}${forma('M46 18L52 10L58 32L54 40Z', t[2])}</svg>`; };
+
+const descrivi=(o,sc,r,fatto)=>`Officina, ${o.n}: ${sc.metallo?METALLI[sc.metallo].n:'metallo non scelto'}${r?', '+tt(r.prim)+' dal minerale e '+tt(r.rot)+' dal rottame':''}${sc.lav?', lavorazione: '+LAV[sc.lav].n:''}.${fatto?' Esito: '+{ok:'consegnato',parziale:'consegnato in parte',rifiutato:'rifiutato',niente:'niente prodotto'}[r.esito]+'.':''}`;
+function accendi(o,sc,r,fatto,moto){
+  const ho=S.ho.slice();
+  anima({sfondo:(a,b,y)=>capannone(a,b,y),mosso:(p,t)=>officina(o,sc,r,fatto,ho,p,t),centro:865,minimo:900,scendi:80,dura:moto&&r.fatte?5:0});
 }
 
 /* ===================== tabella dei conti ===================== */
@@ -633,7 +917,7 @@ function tabella(o,r){
 }
 
 /* ===================== schermate ===================== */
-function render(focusId){stats();salva();
+function render(focusId){stats();salva();vestiPalco(U.fase!=='fine');
   if(!started||U.fase==='intro')renderIntro();
   else if(U.fase==='bacheca')renderBacheca();
   else if(U.fase==='officina')renderOfficina();
@@ -641,48 +925,25 @@ function render(focusId){stats();salva();
   else renderFine();
   if(focusId){const el=document.getElementById(focusId);if(el)el.focus();}
 }
-function heroSvg(){
-  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una fonderia: l'altoforno fuma, una siviera versa metallo fuso arancione in uno stampo, accanto una calamita solleva rottami da un mucchio e due rulli laminano una lamiera">
-  <rect width="480" height="320" fill="var(--sky)"/>
-  <g stroke="var(--ink)" stroke-width="3">
-   <path d="M40 290 L52 110 H104 L116 290Z" fill="light-dark(#6d5d52,#4a3d35)"/>
-   <path d="M52 110 L46 80 H110 L104 110" fill="light-dark(#8a786b,#5d4d43)"/>
-   <rect x="70" y="40" width="16" height="40" fill="light-dark(#8a786b,#5d4d43)"/>
-   <path d="M116 230 h40 v60" fill="none"/>
-  </g>
-  <g fill="light-dark(#cfc4ba,#5b524c)" opacity=".8"><circle cx="78" cy="30" r="12"/><circle cx="96" cy="16" r="10"/><circle cx="116" cy="8" r="8"/></g>
-  <path d="M60 270 h36 v20 h-36z" fill="var(--fuso)" stroke="var(--ink)" stroke-width="3"/>
-  <!-- siviera e colata -->
-  <g stroke="var(--ink)" stroke-width="3"><path d="M176 112 h60 l-8 50 h-44z" fill="light-dark(#5b5f66,#7d838c)"/><path d="M206 60 v52 M180 112 l26 -50 26 50" fill="none"/></g>
-  <path d="M232 150 C 250 160, 252 190, 250 232" stroke="var(--fuso)" stroke-width="10" fill="none" stroke-linecap="round"/>
-  <path d="M232 150 C 250 160, 252 190, 250 232" stroke="#ff6a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <g stroke="var(--ink)" stroke-width="3"><rect x="206" y="232" width="92" height="58" fill="light-dark(#9c8f84,#4d443e)"/><path d="M222 246 h60 v20 h-60z" fill="var(--fuso)"/></g>
-  <!-- calamita e rottami -->
-  <g stroke="var(--ink)" stroke-width="3" fill="none"><path d="M360 20 v50"/><path d="M340 70 h40 v24 a20 20 0 0 1 -40 0z" fill="var(--bad)"/><path d="M340 82 h12 M368 82 h12" stroke="var(--card)" stroke-width="4"/></g>
-  <g stroke="var(--ink)" stroke-width="2.5"><rect x="346" y="126" width="12" height="18" fill="var(--m-acciaio)" transform="rotate(-12 352 135)"/><rect x="364" y="124" width="10" height="16" fill="var(--m-acciaio)" transform="rotate(10 369 132)"/></g>
-  <g stroke="var(--ink)" stroke-width="2.5"><path d="M318 290 l12 -34 l14 10 l12 -22 l18 16 l14 -8 l22 38z" fill="light-dark(#b7aca3,#5a514b)"/><rect x="384" y="262" width="12" height="20" rx="3" fill="var(--m-alluminio)"/><rect x="340" y="270" width="12" height="18" rx="3" fill="var(--m-alluminio)"/><path d="M406 270 c6 -4 10 4 16 0" stroke="var(--m-rame)" stroke-width="4" fill="none"/></g>
-  <!-- laminatoio -->
-  <g stroke="var(--ink)" stroke-width="3"><circle cx="420" cy="170" r="20" fill="var(--card)"/><circle cx="420" cy="214" r="20" fill="var(--card)"/></g>
-  <path d="M330 192 h66 M444 192 h40" stroke="var(--m-acciaio)" stroke-width="6"/>
-  <rect y="290" width="480" height="30" fill="light-dark(#cdbcac,#3a2f28)"/>
-  </svg>`;
-}
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-MAT-1-05 · classe prima</div>
-   <h2>Una piccola fonderia, quattro metalli, otto clienti</h2>
-   <p>Hai ereditato una fabbrica con un altoforno e un reparto di colata. I clienti ordinano tombini, cavi, lattine, travi. Non ti dicono quale metallo: ti dicono che cosa deve saper fare.</p>
-   <ol class="regole">
-    <li>Ogni mese scegli un ordine su due. Leggi le <b>proprietà</b> che chiede (leggero, forte, conduce, non arrugginisce, attratto dalla calamita…) e scegli il metallo: <b>ghisa, acciaio, alluminio o rame</b>.</li>
-    <li>Scegli la <b>lavorazione</b> che dà la forma giusta: colata, laminazione, trafilatura, stampaggio o forgiatura.</li>
-    <li>Il metallo si fa <b>dal minerale</b> o <b>dal rottame</b>. Il rottame costa molta meno energia: l’alluminio rifuso ne chiede un ventesimo.</li>
+  const o=ORD.tombini,sc={metallo:'ghisa',lav:'colata',rottame:0},ho=['ferro','colata'],r={prim:2,rot:0,fatte:2,esito:'ok'};
+  app.innerHTML=palco('Una fonderia al lavoro: il forno acceso, la siviera che versa metallo fuso nello stampo, i tombini finiti e il cliente contento.',`<div class="insegna"><h2>Quattro metalli, otto clienti</h2>
+   <p>I clienti non ti dicono quale metallo vogliono: ti dicono che cosa deve saper fare.</p>
+   <ul class="passi">
+    <li>${ICM('altoforno')}<span><b>Scegli il metallo.</b> Ghisa, acciaio, alluminio o rame: guarda le proprietà.</span></li>
+    <li>${ICM('colata')}<span><b>Scegli la lavorazione</b> che dà la forma giusta.</span></li>
+    <li>${ICM('raccolta')}<span><b>Usa i rottami.</b> Costano molta meno energia del minerale.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Accendi l’altoforno</button>${sv?`<button class="b" id="resume">Riprendi dal mese ${Math.min(sv.S.turno+1,CFG.turni)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole complete</summary><ul>
+    <li>Ogni mese scegli un ordine su due e leggi le <b>proprietà</b> che chiede.</li>
+    <li>Le lavorazioni sono colata, laminazione, trafilatura, stampaggio e forgiatura.</li>
+    <li>Il metallo si fa dal minerale o dal rottame: l’alluminio rifuso chiede un ventesimo dell’energia.</li>
     <li>Con i guadagni compri impianti e reparti, potenzi le linee, raccogli e separi i rottami. Gli imprevisti si annunciano un mese prima.</li>
     <li>Dopo ${CFG.turni} mesi, una stella per ogni obiettivo: almeno ${CFG.stelle.giusti} ordini accettati (di cui ${CFG.stelle.nonFerro} di alluminio o rame), almeno ${CFG.stelle.energia} unità di energia risparmiate col riciclo, almeno ${CFG.stelle.cassa} monete in cassa.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Accendi l’altoforno</button>${sv?`<button class="b" id="resume">Riprendi dal mese ${Math.min(sv.S.turno+1,CFG.turni)}</button>`:''}</div>
-   <div class="muted">I dati dei metalli vengono dalla scheda della MC. Energia, monete e capacità sono un modello di gioco.</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>I dati dei metalli vengono dalla scheda della MC. Energia, monete e capacità sono un modello di gioco.</li></ul></details></div>`,'alto');
+  const S0=S;S=S||{rott:{fe:0,al:0,cu:0,misti:0}};
+  anima({sfondo:(a,b,y)=>capannone(a,b,y),mosso:(p,t)=>officina(o,sc,r,true,ho,calmo()?.56:.14+(t*.09)%.86,t),centro:865,minimo:900,scendi:80,sposta:.12,ciclo:true});S=S0;
   app.querySelector('#go').onclick=()=>{nuova();render();window.scrollTo(0,0);};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv.S;U=sv.U;started=true;render();};
 }
@@ -697,20 +958,14 @@ function eventiBox(){
 }
 function renderBacheca(){
   const ids=offerte(S),primo=S.turno===0;
-  app.innerHTML=`<div class="play"><div class="panel">
-   ${turni()}
-   <div class="kick">Mese ${S.turno+1} di ${CFG.turni} · gli ordini dei clienti</div>
-   <h2 style="font-size:28px">Quale ordine accetti?</h2>
-   ${primo?`<div class="hint"><b>Primo mese.</b> Leggi le proprietà richieste. Per i tombini servono un metallo <b>duro</b> ed <b>economico</b>, in una forma piena e pesante: ce l’hai già, con l’altoforno e il reparto di colata. Il filo per le recinzioni chiede un metallo <b>forte</b> e una lavorazione che fa i fili: dovresti comprarla.</div>`:`<div class="muted">Un ordine accettato va evaso. Prima controlla: quale metallo ha quelle proprietà? Hai l’impianto e il reparto che servono, o puoi comprarli con ${S.cassa} monete?</div>`}
+  app.innerHTML=`<div class="lavori"><div class="testa"><h2 style="font-size:32px">Quale ordine accetti?</h2>${turni()}</div>
    ${eventiBox()}
    <div class="offerte">${ids.map(id=>{const o=ORD[id];return `<button class="off${id==='ripiego'?' ripiego':''}" data-id="${id}" aria-label="${esc(`Accetta: ${o.n}. ${o.d} Proprietà richieste: ${o.deve.map(k=>REQ[k].n).join(', ')}. ${num(o.t)} tonnellate. Paga ${o.paga} monete.`)}">
-     <h3>${ICM(o.ic)}${esc(o.n)}</h3><div>${esc(o.d)}</div>${chips(o)}<span class="go">Accetta questo ordine →</span></button>`}).join('')}</div>
-  </div>
-  <div class="side">
-   <div class="panel"><div class="kick">Rottami in magazzino</div>${magazzinoRottami()}</div>
-   <div class="panel"><div class="kick">La fabbrica · ${S.cassa} monete</div>${impiantiBox()}<div class="muted">Impianti e reparti si comprano in officina, dopo aver scelto l’ordine.</div></div>
-   ${regoleBox(false)}
-  </div></div>`;
+     <div class="foto">${cartolina(o)}</div><div class="testo"><h3>${esc(o.n)}</h3><div>${esc(o.d)}</div>${chips(o)}<span class="go">Accetta questo ordine →</span></div></button>`}).join('')}</div>
+   ${primo?`<div class="hint"><b>Primo mese.</b> Per i tombini serve un metallo <b>duro</b> ed <b>economico</b>: hai già l’altoforno e la colata. Il filo chiede un reparto che non hai ancora.</div>`:''}
+   <div class="sotto2"><div style="display:grid;gap:8px;align-content:start"><div class="kick">Rottami in magazzino</div>${magazzinoRottami()}</div>
+   <details class="reg"><summary>La tua fabbrica: ${S.ho.length} impianti e reparti</summary>${impiantiBox()}<div class="muted">Si comprano in officina, dopo aver scelto l’ordine.</div></details></div>
+   ${regoleBox(false)}</div>`;
   app.querySelectorAll('.off').forEach(b=>b.onclick=()=>scegliOrdine(b.dataset.id));
 }
 function scegliOrdine(id){U={fase:'officina',id,sc:{metallo:null,lav:null,rottame:0}};render('top');window.scrollTo(0,0);}
@@ -747,33 +1002,31 @@ function renderOfficina(){
   if(U.sc.metallo&&U.sc.rottame>maxRot(o))U.sc.rottame=maxRot(o);
   const sc=U.sc;
   const r=sc.metallo&&sc.lav?calcola(S,U.id,sc):null;
-  const lavBtns=ORDINE_LAV.map(k=>{const L=LAV[k];if(!S.ho.includes(k))return buy(k,L.forma);const dis=!lavPronta(S,k);return radio('lav',k,sc.lav,L.n,dis?'serve il laminatoio':L.forma,dis);}).join('');
+  const lavBtns=ORDINE_LAV.map(k=>{const L=LAV[k];if(!S.ho.includes(k)){const p=prezzoDi(k),no=S.cassa<p;return `<button class="pezzo buy" data-buy="${k}" ${no?'disabled':''} aria-label="${esc(`Compra: ${L.n}, ${p} monete. ${L.forma}${no?' Non hai abbastanza monete.':''}`)}">${ICM(L.ic)}<span>${L.n}<small>${L.forma}</small><span class="prezzo">${p} monete</span></span></button>`;}const dis=!lavPronta(S,k);return `<label><input type="radio" id="lav-${k}" name="lav" value="${k}" ${k===sc.lav?'checked':''} ${dis?'disabled':''}><span class="pezzo">${ICM(L.ic)}<span>${L.n}<small>${dis?'serve il laminatoio':L.forma}</small></span></span></label>`;}).join('');
   const potBtn=sc.lav&&S.ho.includes(sc.lav)&&!S.pot.includes(sc.lav)?buy('pot:'+sc.lav,`${CFG.capacita} → ${CFG.capacitaPotenziata} t al mese`):'';
   const v=!r?{c:'var(--soft)',t:'Scegli il metallo e la lavorazione: i conti si fanno da soli.'}
     :!r.lavOk?{c:'var(--bad)',t:'Il reparto scelto non è pronto: lo stampaggio parte da una lamiera. Compra anche la laminazione, poi riprova.'}
-    :!r.lavMetallo?{c:'var(--bad)',t:`La ${LAV[r.lav].n.toLowerCase()} non funziona con la ghisa: è fragile, si lavora solo con la colata.`}
+    :!r.lavMetallo?{c:'var(--bad)',t:`${LaLav(r.lav)} non funziona con la ghisa: è fragile, si lavora solo con la colata.`}
     :!r.fatte?{c:'var(--bad)',t:`Non puoi produrre ${METALLI[r.metallo].n.toLowerCase()}: ti manca ${METALLI[r.metallo].rottame?'l’impianto dal minerale, o il forno e i rottami':'l’impianto'}.`}
     :r.fatte<o.t?{c:'var(--late)',t:`Riesci a fare solo ${tt(r.fatte)} su ${tt(o.t)}: ${r.cap<o.t?'il reparto non basta (potenzialo)':'mancano metallo o impianti'}. Il cliente pagherebbe solo quelle.`}
     :{c:'var(--ok)',t:`Puoi produrre ${tt(r.fatte)}. Se metallo e lavorazione sono quelli giusti, guadagni ${Math.round(o.paga-r.costo)} monete.`};
-  app.innerHTML=`<div class="play"><div class="panel">
-   ${turni()}
-   <div class="kick">Mese ${S.turno+1} di ${CFG.turni} · in officina</div>
-   <div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center"><span style="width:52px;color:var(--ferro)">${ICM(o.ic)}</span><div style="display:grid;gap:6px"><h2 style="font-size:26px">${esc(o.n)}</h2>${chips(o)}</div></div>
-   <div class="reqs" aria-label="Che cosa chiede il cliente">${o.deve.map(k=>`<div><span class="y" aria-hidden="true">●</span><span><b>${esc(REQ[k].n)}.</b> ${esc(REQ[k].d)}</span></div>`).join('')}<div><span class="y" aria-hidden="true">●</span><span><b>Forma.</b> ${esc(o.d)}</span></div></div>
+  app.innerHTML=palco(descrivi(o,sc,r,false),`<div class="cartello">${turni()}<h2>${esc(o.n)}</h2>${chips(o)}</div>
+   <div class="misura"><div class="riga"><span>In cassa</span><span>${S.cassa} monete</span></div><div class="dice" style="--c:${v.c}" role="status">${v.t}</div></div>`)+
+  `<div class="banco"><div class="col">
    ${aiutoBox(o)}
-   <div class="scene">${scena(o,sc,r,false)}</div>
-   ${primo?`<div class="hint"><b>Come si fa.</b> 1) Scegli il metallo e guarda la sua scheda: ha le proprietà che chiede il cliente? 2) Scegli la lavorazione che dà quella forma. 3) Controlla i conti a destra e premi «Produci». Nessuno ti dice prima se il metallo è giusto: lo decide il cliente.</div>`:''}
-   <fieldset><legend>1 · Il metallo</legend><div class="radios">${ORDINE_METALLI.map(m=>radio('metallo',m,sc.metallo,METALLI[m].n,`${num(METALLI[m].densita)} g/cm³ · ${METALLI[m].calamita?'magnetico':'non magnetico'}`,false,MC(m))).join('')}</div>${sc.metallo?schedaMetallo(sc.metallo):''}</fieldset>
-   <fieldset><legend>2 · Da dove viene il metallo</legend>${fontiBox(o)}</fieldset>
-   <fieldset><legend>3 · La lavorazione</legend><div class="radios">${lavBtns}</div>${sc.lav?`<div class="muted">${esc(LAV[sc.lav].d)}</div>`:''}${potBtn?`<div class="row">${potBtn}<span class="muted">Questo reparto fa ${capacita(S,sc.lav)} t al mese; l’ordine è di ${tt(o.t)}.</span></div>`:''}</fieldset>
+   ${primo?`<div class="hint"><b>Come si fa.</b> Scegli metallo e lavorazione, controlla i conti, produci. Se il metallo è giusto lo decide il cliente.</div>`:''}
+   <fieldset><legend>1 · Il metallo</legend><div class="pezzi metalli">${ORDINE_METALLI.map(m=>`<label><input type="radio" id="metallo-${m}" name="metallo" value="${m}" ${m===sc.metallo?'checked':''}><span class="pezzo">${lingotto(m).replace('<svg','<svg class="ling"')}<span>${METALLI[m].n}<small>${num(METALLI[m].densita)} g/cm³</small></span></span></label>`).join('')}</div>${sc.metallo?`<div style="margin-top:10px;display:grid;gap:6px">${schedaMetallo(sc.metallo)}</div>`:''}</fieldset>
+   <fieldset><legend>2 · Da dove viene il metallo</legend><div style="display:grid;gap:8px">${fontiBox(o)}</div></fieldset>
+   <fieldset><legend>3 · La lavorazione</legend><div class="pezzi">${lavBtns}</div>${sc.lav?`<div class="muted" style="margin-top:6px">${esc(LAV[sc.lav].d)}</div>`:''}${potBtn?`<div class="row" style="margin-top:8px">${potBtn}<span class="muted">Ora fa ${capacita(S,sc.lav)} t al mese; ne servono ${tt(o.t)}.</span></div>`:''}</fieldset>
   </div>
-  <div class="side">
-   <div class="panel">${r&&r.lavMetallo?tabella(o,r):'<div class="kick">I conti dell’ordine</div><div class="muted">Compaiono quando hai scelto metallo e lavorazione.</div>'}
-    <div class="verdict" style="--c:${v.c}" role="status"><b>${v.t}</b></div>
-    <div class="row"><button class="b p" id="produci" ${r?'':'disabled'}>Produci e consegna</button><span class="muted">${S.cassa} monete in cassa</span></div></div>
-   <div class="panel"><div class="kick">Rottami in magazzino</div>${magazzinoRottami()}</div>
-   ${regoleBox(primo)}
+  <div class="col">
+   <div class="azione fissa"><button class="b p g" id="produci" ${r?'':'disabled'}>Produci!</button><span class="muted">L’ordine accettato va evaso.</span></div>
+   <div class="reqs" aria-label="Che cosa chiede il cliente"><div class="kick" style="display:block">Che cosa chiede il cliente</div>${o.deve.map(k=>`<div><span class="y" aria-hidden="true">●</span><span><b>${esc(REQ[k].n)}.</b> ${esc(REQ[k].d)}</span></div>`).join('')}<div><span class="y" aria-hidden="true">●</span><span><b>Forma.</b> ${esc(o.d)}</span></div></div>
+   <div class="lavagna">${r&&r.lavMetallo?tabella(o,r):'<div class="kick">I conti dell’ordine</div><div class="muted">Compaiono quando hai scelto metallo e lavorazione.</div>'}</div>
+   <div class="kick">Rottami in magazzino</div>${magazzinoRottami()}
+   ${regoleBox(false)}
   </div></div>`;
+  accendi(o,sc,r,false);
   app.querySelectorAll('input[type=radio]').forEach(i=>i.onchange=()=>{
     if(i.name==='metallo'){U.sc={...U.sc,metallo:i.value};U.sc.rottame=maxRot(o);}
     else{U.sc={...U.sc,[i.name]:i.value};if(U.sc.metallo)U.sc.rottame=maxRot(o);}
@@ -818,7 +1071,7 @@ function perche(L){
   const o=ORD[L.id],r=L.r,M=METALLI[r.metallo],giusti=metalliGiusti(o),h=[];
   if(!r.fatte){h.push(`<b>Non hai prodotto niente.</b> ${!r.lavMetallo?'La ghisa è fragile: si lavora solo per colata.':`Ti mancava il modo di fare ${M.n.toLowerCase()}: l’impianto dal minerale oppure il forno con i rottami.`}`);}
   h.push(`<div class="reqs">${r.giudizio.det.map(x=>`<div><span class="${x.ok?'y':'n'}" aria-hidden="true">${x.ok?'✓':'✗'}</span><span><span class="sr">${x.ok?'Va bene':'Non va bene'}: </span><b>${esc(REQ[x.k].n)}</b>: ${esc(x.perche)}.</span></div>`).join('')}
-   <div><span class="${r.formaOk?'y':'n'}" aria-hidden="true">${r.formaOk?'✓':'✗'}</span><span><span class="sr">${r.formaOk?'Va bene':'Non va bene'}: </span><b>Forma</b>: ${r.formaOk?`la ${LAV[r.lav].n.toLowerCase()} dà proprio ${esc(LAV[r.lav].forma)}.`:`con la ${LAV[r.lav].n.toLowerCase()} escono ${esc(LAV[r.lav].forma)}; qui serviva la <b>${LAV[o.lav].n.toLowerCase()}</b> (${esc(LAV[o.lav].forma)}).`}</span></div></div>`);
+   <div><span class="${r.formaOk?'y':'n'}" aria-hidden="true">${r.formaOk?'✓':'✗'}</span><span><span class="sr">${r.formaOk?'Va bene':'Non va bene'}: </span><b>Forma</b>: ${r.formaOk?`${laLav(r.lav)} dà proprio ${esc(LAV[r.lav].forma)}.`:`con ${laLav(r.lav)} escono ${esc(LAV[r.lav].forma)}; qui serviva <b>${laLav(o.lav)}</b> (${esc(LAV[o.lav].forma)}).`}</span></div></div>`);
   if(!r.giudizio.ok)h.push(`<div>Il metallo giusto era: <b>${giusti.map(m=>METALLI[m].n.toLowerCase()).join(' o ')}</b>.${r.fatte?` Le ${tt(r.fatte)} di ${M.n.toLowerCase()} tornano in magazzino come rottame: il metallo non si butta.`:''}</div>`);
   if(r.esito==='parziale')h.push(`<div>Consegna parziale: ${tt(r.fatte)} su ${tt(o.t)}. ${r.cap<o.t?`Il reparto di ${LAV[r.lav].n.toLowerCase()} fa solo ${r.cap} t al mese: potenziarlo costava ${CFG.prezzoPotenziamento} monete.`:'Mancava metallo: rottami finiti e nessun impianto dal minerale.'}</div>`);
   return h.join('');
@@ -827,22 +1080,19 @@ function renderEsito(){
   const L=S.log[S.log.length-1],o=ORD[L.id],r=L.r,ultimo=S.turno>=CFG.turni;
   const tit={ok:'Consegnato: il cliente è contento',parziale:'Consegnato solo in parte',rifiutato:'Il cliente rifiuta la merce',niente:'Niente da consegnare'}[r.esito];
   const col={ok:'var(--ok)',parziale:'var(--late)',rifiutato:'var(--bad)',niente:'var(--bad)'}[r.esito];
-  app.innerHTML=`<div class="play"><div class="panel">
-   ${turni()}
-   <div class="kick">Mese ${L.turno+1} di ${CFG.turni} · com’è andata</div>
-   <h2 style="font-size:30px;color:${col}">${tit}</h2>
-   <div class="scene">${scena(o,L.scelta,r,true)}</div>
+  const fermo={ok:'#1c7d4c',parziale:'#8a6100'}[r.esito]||'#b8322a';
+  app.innerHTML=palco(descrivi(o,L.scelta,r,true),`<div class="verdettone" style="--c:${fermo}">${tit}<small>${r.incasso?`+${r.incasso} monete`:'nessuna paga'}</small></div><button class="b salta">Salta</button>`,'esito')+
+  `<div class="banco dopo"><div class="col">
    <div class="verdict" style="--c:${col}" role="status">${perche(L)}</div>
    ${U.ritirati&&U.ritirati.length?`<div class="hint"><b>Aiuto ritirato.</b> Questa volta ce l’hai fatta da solo su: ${esc(U.ritirati.join(', '))}.</div>`:''}
    ${r.rot?`<div class="hint"><b>Riciclo.</b> ${tt(r.rot)} di ${METALLI[r.metallo].n.toLowerCase()} dal rottame invece che dal minerale: ${r.risparmio} unità di energia risparmiate${r.metallo==='alluminio'?' (l’alluminio rifuso chiede un ventesimo dell’energia)':r.metallo==='acciaio'?' (dal rottame circa il 30 % dell’energia dell’altoforno)':''}, e niente miniera.</div>`:r.prim&&METALLI[r.metallo].rottame?`<div class="muted">Tutto dal minerale: con i rottami e il forno giusto avresti risparmiato ${r.prim*(ENERGIA[r.metallo].minerale-ENERGIA[r.metallo].rottame)} unità di energia.</div>`:''}
-   <div class="row"><button class="b p" id="avanti">${ultimo?'Chiudi l’anno':'Agli ordini: mese '+(S.turno+1)}</button></div>
   </div>
-  <div class="side"><div class="panel">${r.lavMetallo?tabella(o,r):''}
-   <div>Paga del cliente: <b>${r.incasso}</b> monete${r.esito==='rifiutato'?` (su ${o.paga})`:''}</div>
-   <div>Energia e minerale: <b>−${num(r.costo)}</b> monete</div>
-   <div style="font-family:'Baloo 2';font-size:26px;font-weight:800">Cassa: ${S.cassa} monete</div></div>
-   <div class="panel"><div class="kick">Rottami in magazzino</div>${magazzinoRottami()}</div>
-   ${regoleBox(false)}</div></div>`;
+  <div class="col"><div class="azione fissa"><button class="b p g" id="avanti">${ultimo?'Chiudi l’anno':'Agli ordini'}</button><span class="muted">${ultimo?'':'Mese '+(S.turno+1)+' di '+CFG.turni}</span></div>
+   ${turni()}
+   ${r.lavMetallo?`<div class="lavagna">${tabella(o,r)}</div>`:''}
+   <div>Paga <b>${r.incasso}</b>${r.esito==='rifiutato'?` (su ${o.paga})`:''}, spese <b>−${num(r.costo)}</b>. In cassa <b style="font-family:'Baloo 2';font-size:24px">${S.cassa} monete</b></div>
+   <div class="kick">Rottami in magazzino</div>${magazzinoRottami()}</div></div>`;
+  accendi(o,L.scelta,r,true,!U.visto);U.visto=true;
   app.querySelector('#avanti').onclick=()=>{U={fase:ultimo?'fine':'bacheca'};render(ultimo?'again':null);window.scrollTo(0,0);};
 }
 function grafico(){
@@ -877,7 +1127,7 @@ function decisive(){
   const err=S.log.filter(L=>L.r.esito!=='ok').map(L=>({L,perso:ORD[L.id].paga-L.r.incasso})).sort((a,b)=>b.perso-a.perso)[0];
   if(err){const {L,perso}=err,o=ORD[L.id],r=L.r;
     const motivo=!r.giudizio.ok?`hai usato ${METALLI[r.metallo].n.toLowerCase()}, ma ${esc(r.giudizio.det.find(x=>!x.ok).perche)}. Serviva ${metalliGiusti(o).map(m=>METALLI[m].n.toLowerCase()).join(' o ')}`
-      :!r.formaOk?`il metallo andava bene, ma con la ${LAV[r.lav].n.toLowerCase()} escono ${esc(LAV[r.lav].forma)}: serviva la ${LAV[o.lav].n.toLowerCase()}`
+      :!r.formaOk?`il metallo andava bene, ma con ${laLav(r.lav)} escono ${esc(LAV[r.lav].forma)}: serviva ${laLav(o.lav)}`
       :!r.fatte?`non avevi modo di produrre ${METALLI[r.metallo].n.toLowerCase()}`
       :`hai consegnato solo ${tt(r.fatte)} su ${tt(o.t)}`;
     out.push(`<div class="dec" style="--c:${r.esito==='parziale'?'var(--late)':'var(--bad)'}"><b>Mese ${L.turno+1} · ${esc(o.n)}:</b> ${motivo}. Hai perso ${perso} monete di paga.</div>`);
@@ -994,7 +1244,7 @@ function buildGloss(){
 
 const TABS=['gioca','classe','carte','parole'];
 function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();vestiPalco(U.fase!=='fine');});
 buildClasse();buildPrint();buildGloss();route();render();
 if(location.search.includes('stampa'))document.body.classList.add('stampa');
 window.__FOND={S:()=>S,U:()=>U,CFG,render,start:seed=>{nuova(seed);render();},scegli:id=>scegliOrdine(id),

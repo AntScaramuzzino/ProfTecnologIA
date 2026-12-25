@@ -138,6 +138,137 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Il sistema operativo a squadre · parti proprie della veste */
+body.scena-on{--navx:374px}
+body.scena-on h1{font-size:25px}
+body.scena-on nav a{padding:8px 8px;font-size:13.5px}
+body.scena-on .tema{font-size:0;padding:4px 9px}body.scena-on .tema::before{content:"◐";font-size:18px}
+.palco{background:#1c1549}
+.cartello h2{font-size:20px}.cartello .clock div{font-size:13px;height:24px}
+.cartello .muted{line-height:1.35}
+.passi svg{background:#2e2163;color:#ffc83d}
+.msgs li{border:0;border-radius:12px;padding:9px 13px;font-weight:600}
+.tabs{gap:9px}.tab{min-height:72px;border-width:3px}.tab[aria-pressed=true]{box-shadow:0 4px 0 var(--c);transform:translateY(-2px)}
+.tab svg{width:34px;height:34px}.tab .n{font-size:13px}
+.view{border-width:3px;padding:14px 16px}
+.opt{grid-template-columns:50px minmax(0,1fr) auto;min-height:66px}
+.opt>svg,.li>svg{width:46px;height:46px;padding:8px;border-radius:11px;background:var(--pc);color:#fff}
+.li{grid-template-columns:46px minmax(0,1fr) auto}
+.opt[aria-pressed=true]{box-shadow:0 4px 0 var(--c)}
+.tag{font-size:13px}.pips i{width:15px;height:15px;border-radius:4px}
+.view button.b.s{min-height:44px;background:var(--c);border-color:var(--c);color:light-dark(#fff,#140d2b);font-size:15px}
+.view button.b.danger{background:transparent;color:var(--ink);border-color:var(--bad)}
+.view button.b[aria-disabled=true]{opacity:.45}
+.req>svg{width:40px;height:40px;padding:7px;border-radius:10px;background:var(--pc);color:#fff}.req{grid-template-columns:40px minmax(0,1fr)}
+.gcells i{height:26px;font-size:13px}
+.legend{font-size:14px}
+.palco:not(.alto):not(.esito){height:clamp(300px,47vh,520px)}
+.ram div{height:62px;align-content:center;font-size:13px}.ram div svg{width:28px;height:28px}
+@media(max-width:1000px){.banco .col{display:contents}.banco .msgs{order:-1}}
+@media(max-width:1240px){body.scena-on nav{position:static;margin-top:6px}body.scena-on header .top{flex-wrap:wrap}}
+@media(max-width:760px){.palco>svg,.palco.alto>svg{height:228px}.tab{min-height:60px;font-size:13px}.gcells i{font-size:11px}.cartello .clock div{font-size:12px}.cartello .muted{display:none} .palco:not(.alto):not(.esito){height:auto}.ram div span{display:none}.ram div{height:46px}
+ .azione.fissa button.g{font-size:19px;padding:8px 14px}.azione.fissa #rg{flex:0 0 auto}
+ .li button.b{grid-column:2/-1;justify-self:start}
+}
+
 </style>
 </head>
 <body>
@@ -573,8 +704,141 @@ const icP=p=>IC[PROG[p.p||p].ic];
 const VISTE=[{k:'cpu',n:'CPU',ic:'cpu',c:'var(--cpu)'},{k:'ram',n:'Memoria',ic:'ram',c:'var(--ram)'},{k:'disco',n:'Disco',ic:'hdd',c:'var(--dsk)'},{k:'per',n:'Periferiche',ic:'stampante',c:'var(--per)'}];
 const V={};VISTE.forEach(v=>V[v.k]=v);
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+
+/* Il sistema operativo a squadre · scena: dentro il computer. I programmi sono blocchi che entrano nella RAM,
+   il processore ne fa lavorare uno, il disco carica e salva, la stampante stampa, sul monitor si vede l'effetto per l'utente.
+   Solo disegno: legge lo stato della sessione e non lo cambia. Usa le matite di ../comune/palco.js e i pittogrammi del gioco. */
+const LATO = 70, RX = 312, RY = 236, stretto = () => innerWidth <= 760;
+const ZONA = {ram: [286, 208, 354, 226, '#5aa2ff'], cpu: [672, 58, 176, 206, '#ff8796'], disco: [656, 292, 214, 180, '#5fd6a6'], per: [894, 292, 232, 180, '#ffb54d']};
+/** Dove sta ogni blocco di ogni programma: {id: [{x, y, k}]}. */
+function pianta(s) {
+  const o = {}; let n = 0, c = 0, w = 0; const col = s.ram / 2, x0 = RX + (4 - col) * 39;
+  for (const p of s.procs) {
+    if (M.IN_RAM.includes(p.stato)) o[p.id] = Array.from({length: p.mem}, () => { const i = n++; return {x: x0 + (i % col) * 78, y: RY + Math.floor(i / col) * 78, k: 1}; });
+    else if (p.stato === 'nuovo') { const a = c++; o[p.id] = Array.from({length: p.mem}, (_, j) => ({x: 176 - a * 82, y: 356 - j * 72, k: 1})); }
+    else if (p.stato === 'swap') { const a = w++; o[p.id] = Array.from({length: p.mem}, (_, j) => ({x: 836, y: 306 + a * 62 + j * 9, k: .42})); }
+  }
+  return o;
+}
+/** Un blocco: il primo del programma ha la faccia e il pittogramma. umore: 1 contento, 0 attende, -1 bloccato, 2 dorme */
+function blocco(p, i, {x, y, k}, o = {}, t = 0) {
+  const {pieno = 1, spento = false, umore = 1} = o, L = LATO, c = spento ? '#6c6684' : p.col;
+  let s = rett(0, 5, L, L, '#0b0720', 13, 'opacity=".45"') + (pieno < 1 ? rett(0, 0, L, L, '#2b2358', 13) + `<clipPath id="q${p.id}_${i}"><rect x="0" y="${L * (1 - pieno)}" width="${L}" height="${L}"/></clipPath><g clip-path="url(#q${p.id}_${i})">${rett(0, 0, L, L, c, 13)}</g>` + rett(2, 2, L - 4, L - 4, 'none', 11, `stroke="${c}" stroke-width="4" stroke-dasharray="8 6"`) : rett(0, 0, L, L, c, 13)) + rett(6, 5, L - 12, 9, '#fff', 5, 'opacity=".28"');
+  if (spento) s += [0, 1, 2].map(j => tratto(`M${8 + j * 22} ${L - 8}L${26 + j * 22} 16`, '#8d87a6', 6, 'opacity=".5"')).join('');
+  if (p.fg) s += rett(-1, -1, L + 2, L + 2, 'none', 14, 'stroke="#ffc83d" stroke-width="5"');
+  if (i === 0) {
+    s += icAt(PROG[p.p].ic, 18, 9, 34, '#fff'); const su = o.guarda ? -2.5 : 0;
+    s += umore === 2 ? tratto('M17 49q5 4 10 0M43 49q5 4 10 0', '#fff', 3) + scritta(L - 6, 4 - Math.sin(t * 2) * 3, 'z', 20, '#fff') : [22, 48].map(e => ovale(e, 48, 6.500, 7, '#fff') + tond(e, 49 + su, 3.4, '#1d1733')).join('') + tratto(umore > 0 ? 'M28 58Q35 65 42 58' : umore < 0 ? 'M28 63Q35 56 42 63' : 'M30 60H40', '#fff', 3);
+  }
+  return posto(x.toFixed(1), y.toFixed(1), s, k);
+}
+/** Piastra del computer. */
+function piastra(x0, x1, y0) {
+  const w = x1 - x0; let s = rett(x0, y0, w, 700, '#1c1549');
+  for (let x = Math.floor(x0 / 46) * 46; x < x1; x += 46) s += tratto(`M${x} ${y0}V${120 + (x * 7 % 90)}l18 18V560`, '#2a2163', 3) + ((x / 46) % 3 ? '' : tond(x + 18, 40 + Math.abs(x * 13 % 420), 5, '#3b3084'));
+  for (const [x, y] of [[-70, 330], [-70, 400], [1190, 420], [1190, 350], [1262, 420], [1262, 350], [1262, 90], [1330, 120]]) s += rett(x - 14, y - 4, 28, 44, '#5a4bb0', 6) + ovale(x, y - 4, 14, 6, '#c9c3ec') + tratto(`M${x - 6} ${y - 4}h12`, '#5a4bb0', 2);
+  return s;
+}
+const filo = (d, on, c, t) => tratto(d, '#0f0a2e', 12) + tratto(d, on ? c : '#443894', 5) + (on ? tratto(d, '#fff', 5, `stroke-dasharray="3 26" stroke-dashoffset="${-t * 70}"`) : '');
+const zona = (k, sel, urge, t) => { const [x, y, w, h, c] = ZONA[k]; return rett(x, y, w, h, '#120c33', 20, `opacity=".72"`) + rett(x, y, w, h, 'none', 20, `stroke="${c}" stroke-width="${sel ? 7 : 3}"${sel ? '' : ' opacity=".65"'}`) + (urge ? posto(x + w - 8, y + 8 + Math.sin(t * 4) * 3, tond(0, 0, 19, '#ffc83d') + scritta(0, 9, '!', 26, '#2a1a00')) : ''); };
+
+/** Tutto il computer. o = {s, prima, q: 0..1 spostamento, vista, urge: {}, scatto, scegli} */
+function computer(o, t) {
+  const {s} = o, ora = pianta(s), prima = o.prima || ora, q = fra(o.q, 0, 1), P = s.procs, fg = P.find(p => p.fg);
+  const op = s.disco.find(x => x.id === s.dsel) || s.disco[0], cp = s.csel !== null ? P[s.csel] : null, lavora = cp && cp.stato === 'pronto' ? cp : null;
+  const pr = s.prn ? P[s.prn.pid] : null, corto = stretto();
+  let g = filo('M640 300H664V160H676', !!lavora, '#ff8796', t) + filo('M640 380H660', !!op, '#5fd6a6', t) + filo('M846 130H900', !!lavora && lavora.fg, '#ffc83d', t) + filo('M868 400H898', !!pr, '#ffb54d', t);
+  const zg = (k, dentro) => `<g data-zona="${k}" style="cursor:${o.scegli ? 'pointer' : 'default'}">${zona(k, o.vista === k, o.urge && o.urge[k], t)}${dentro}</g>`;
+  // RAM: il telaio con gli scomparti
+  const col = s.ram / 2, x0 = RX + (4 - col) * 39;
+  g += zg('ram', rett(x0 - 12, RY - 14, col * 78 + 16, 176, '#1f6b4e', 10) + Array.from({length: col * 4}, (_, i) => rett(x0 - 6 + i * 19.5, RY + 162, 12, 12, '#f0c24a', 2)).join('') + Array.from({length: s.ram}, (_, i) => rett(x0 + (i % col) * 78, RY + Math.floor(i / col) * 78, LATO, LATO, '#123f30', 13, 'stroke="#2f8c68" stroke-width="3" stroke-dasharray="7 6"')).join(''));
+  // CPU
+  const giro = lavora ? t : 0;
+  g += zg('cpu', [0, 1, 2, 3, 4].map(i => rett(700 + i * 26, 70, 9, 24, '#c9c3ec', 2) + rett(700 + i * 26, 214, 9, 24, '#c9c3ec', 2)).join('') + rett(690, 84, 140, 140, lavora ? '#d1495b' : '#4a4270', 14) + rett(702, 96, 116, 116, '#120c33', 10) + (lavora ? Array.from({length: 8}, (_, i) => { const a = giro * 2 + i * Math.PI / 4; return tond(760 + 55 * Math.cos(a), 154 + 55 * Math.sin(a), 4, i % 2 ? '#ffc83d' : '#ff8796'); }).join('') + blocco(lavora, 0, {x: 725, y: 118 + Math.sin(t * 8) * 2, k: 1}, {}, t) : [0, 1].map(i => tratto(`M${742 + i * 36} 134V174`, '#8f86c4', 13)).join('')));
+  // disco: piatto, braccio, file in coda
+  const gira = op ? t * 240 : 0, scrive = op && ['salva', 'swapout'].includes(op.op);
+  g += zg('disco', rett(676, 312, 146, 142, '#8f98ad', 14) + rett(684, 320, 130, 126, '#c4cad8', 10) + tond(742, 378, 52, '#e9edf5') + `<g transform="rotate(${gira} 742 378)">${forma('M742 378L742 328A50 50 0 0 1 778 343Z', '#fff')}${forma('M742 378L742 428A50 50 0 0 1 706 413Z', '#fff')}</g>` + tond(742, 378, 36, 'none', 'stroke="#b7bfd0" stroke-width="2"') + tond(742, 378, 13, '#5fd6a6') + `<g transform="rotate(${op ? Math.sin(t * 5) * 9 : -14} 804 440)">${tratto('M804 440L760 392', '#3b4260', 8)}</g>` + tond(804, 440, 9, '#3b4260') + s.disco.slice(0, 4).map((d, i) => posto(832, 312 + i * 36, rett(0, 0, 28, 30, d.pid !== null ? P[d.pid].col : '#ffb54d', 6, d === op ? 'stroke="#fff" stroke-width="3"' : '') + icAt(d.pid !== null ? PROG[P[d.pid].p].ic : 'stampante', 3, 4, 22, '#fff'))).join(''));
+  // stampante
+  const esce = pr ? 1 - (s.prn.n - .5) / s.prn.tot : 0;
+  g += zg('per', rett(960, 316, 100, 46, '#fff', 3) + rett(918, 350, 184, 72, '#e8e3f7', 12) + rett(918, 350, 184, 20, '#b9b0dc', 12) + tond(1080, 390, 7, !s.driverOk ? '#ff6b5e' : pr ? '#ffc83d' : '#5fd6a6') + rett(940, 402, 116, 9, '#1c1549', 4) + (pr ? rett(952, 406, 92, 10 + 44 * esce, '#fff', 2) + rett(960, 414, 60, 5, pr.col, 2) + (esce > .3 ? rett(960, 424, 74, 4, '#b9b0dc', 2) : '') : '') + s.coda.slice(0, 3).map((j, i) => posto(904 + i * 8, 300 + i * 6, rett(0, 0, 40, 46, '#fff', 3, `stroke="${P[j.pid].col}" stroke-width="4"`) + icAt(PROG[P[j.pid].p].ic, 8, 10, 24, P[j.pid].col))).join('') + (s.driverOk ? '' : corto ? '' : targa(1010, 334, 'manca il driver', '#ff6b5e', '#2a0500', 14)));
+  // monitor e utente
+  const fermo = o.scatto, vivo = fg && !fg.fine && fg.stato !== 'futuro', aspetta = vivo && !fermo && fg.stato !== 'utente' && fg.attesa >= 1;
+  g += rett(900, 62, 200, 146, '#0b0720', 14) + rett(910, 72, 180, 118, fermo ? '#3a55c9' : vivo ? '#efeaff' : '#2b2358', 6) + forma('M975 208H1025L1036 240H964Z', '#0b0720')
+    + (fermo ? tond(1000, 118, 24, 'none', 'stroke="#fff" stroke-width="6" stroke-dasharray="104 60"') + scritta(1000, 178, 'bloccato', 22, '#fff') : vivo ? rett(910, 72, 180, 20, fg.col, 6) + icAt(PROG[fg.p].ic, 966, 100, 68, aspetta ? '#b3aacb' : fg.col) + (aspetta ? `<g transform="rotate(${t * 200} 1062 164)">${tond(1062, 164, 13, 'none', 'stroke="#c23a2f" stroke-width="5" stroke-dasharray="54 30"')}</g>` : fg.stato === 'utente' ? forma(`M${1046 + Math.sin(t * 2) * 8} ${148 + Math.cos(t * 2) * 5}l0 30l8 -7l6 12l6 -3l-6 -12h11Z`, '#1d1733', 'stroke="#fff" stroke-width="2"') : '') : fg && fg.fine ? tratto('M978 130L994 148L1026 110', '#5fd6a6', 11) : '');
+  g += ovale(1166, 262, 44, 9, '#120c33') + persona(1166, 260, {i: 2, veste: '#ff7a59', capelli: '#5b2c1a', k: 1.45, viso: fermo ? -1 : aspetta ? 0 : 1, braccia: fermo ? [[-30, -104], [30, -104]] : [[-32, -62], [20, -40]]});
+  // banchina delle richieste in arrivo
+  g += rett(-60, 432, 318, 14, '#6f5fd0', 7) + [-30, 40, 110, 180, 238].map(x => rett(x, 446, 8, 40, '#4a3d9c')).join('');
+  // i programmi, dalla posizione di prima a quella di ora
+  for (const p of P) {
+    const A = prima[p.id], B = ora[p.id]; if (!A && !B) continue;
+    const car = s.disco.find(d => d.pid === p.id && ['carica', 'swapin'].includes(d.op)), dentro = ['carica', 'ricarica'].includes(p.stato);
+    const pieno = dentro ? (car ? .12 + .8 * (1 - car.n / car.tot) : .12) : 1, chiuso = p.stato === 'chiuso' || !B;
+    const umore = chiuso ? 2 : p.fg && (fermo || (p.attesa >= 1 && p.stato !== 'utente')) ? -1 : p.stato === 'nuovo' || p.stato === 'utente' ? 0 : 1;
+    for (let i = 0; i < p.mem; i++) { const a = A ? A[i] : {x: B[i].x - 320, y: B[i].y, k: 1}, b = B ? B[i] : {x: a.x + 35, y: a.y - 60, k: 0}, r = Math.min(1, Math.max(0, q * 1.35 - i * .12)), salto = A && B && (Math.abs(a.x - b.x) > 90) ? -Math.sin(r * Math.PI) * 70 : 0;
+      if (b.k || r < 1) g += blocco(p, i, {x: tra(a.x, b.x, r), y: tra(a.y, b.y, r) + salto, k: Math.max(.01, tra(a.k, b.k, r))}, {pieno, spento: chiuso, umore, guarda: p.stato === 'utente'}, t); }
+    if (B && p.stato === 'utente' && q >= 1) g += posto(B[0].x + 54, B[0].y - 6, ovale(0, 0, 20, 14, '#fff') + [-8, 0, 8].map(d => tond(d, 0, 3, '#5a5275')).join(''));
+  }
+  // cartelli
+  const nomeOp = op ? ({driver: 'carica il driver', carica: 'carica', salva: 'salva', swapout: 'sposta', swapin: 'riporta'}[op.op] + (op.pid !== null ? ' ' + P[op.pid].breve : '')) : 'libero';
+  if (o.cartelli !== false) g += (P.some(p => p.stato === 'nuovo') ? targa(100, 466, corto ? 'arrivi' : 'chiedono memoria', '#ffc83d', '#2a1a00', 15) : '') + targa(462, 450 + (corto ? 14 : 0), `RAM ${M.usata(s)} su ${s.ram}`, '#5aa2ff', '#07142b', 16) + targa(760, corto ? 272 : 262, corto ? 'CPU' : `CPU: ${lavora ? lavora.breve : 'ferma'}`, '#ff8796', '#2b060c', 16) + targa(762, 486, corto ? 'disco' : `Disco: ${nomeOp}`, '#5fd6a6', '#052417', 15) + targa(1012, corto ? 452 : 486, corto ? 'stampa' : pr ? `Stampa: ${pr.breve}` : 'Stampante', '#ffb54d', '#2b1700', 15);
+  return g;
+}
+
+
 /* stato */
-let S=null,started=false,nota='';
+let S=null,started=false,nota='',prima=null,primaK=-1;
 function nuovo(seed){
   seed=seed??((Date.now()%1e9)|0);const r=M.rngFrom(seed);
   const rich=SESSIONI.map((_,k)=>M.variante(k,r));
@@ -587,9 +851,9 @@ function stats(){
   const el=document.getElementById('stats');
   if(!started||!S||S.fase==='fine'){el.innerHTML='';return;}
   const s=S.s,tot=S.ris.reduce((a,r)=>a+r.st.scatti,0)+(S.fase==='gioco'?s.st.scatti:0);
-  el.innerHTML=`<div>Sessione<b>${S.k+1} / ${SESSIONI.length}</b></div><div>Tempo<b>${Math.min(s.t+1,s.dur)} / ${s.dur}</b></div><div>RAM<b>${M.usata(s)} / ${s.ram}</b></div><div>Scatti<b>${tot}</b></div>`;
+  el.innerHTML=`<div>Tempo<b>${Math.min(s.t+1,s.dur)}/${s.dur}</b></div><div>Scatti<b>${tot}</b></div>`;
 }
-function render(){stats();salva();
+function render(){stats();salva();vestiPalco(!started||S.fase!=='fine');
   if(!started)return renderIntro();
   if(S.fase==='gioco')return renderGioco();
   if(S.fase==='pausa')return renderPausa();
@@ -599,49 +863,23 @@ function render(){stats();salva();
 /* ===================== intro ===================== */
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-INF-2-01 · classe seconda · da soli 10-15 minuti</div>
-   <h2>Il computer ha un capo invisibile: oggi sei tu</h2>
-   <p>Ogni volta che apri un’app, salvi un file o stampi, qualcuno decide chi usa il processore, dove va in memoria, che cosa fa il disco. È il <b>sistema operativo</b>. Per una giornata fai tu il suo lavoro, in tre sessioni: i compiti, il gioco, la videochiamata.</p>
-   <ol class="regole">
-    <li>Arrivano le <b>richieste</b> dei programmi. Passi tra quattro viste: <b>CPU</b>, <b>Memoria</b>, <b>Disco</b>, <b>Periferiche</b>. Ognuna vede solo la sua coda.</li>
-    <li>Dai la RAM a chi arriva, scegli che cosa fa il disco e chi usa la CPU, manda i documenti in stampa. Poi premi <b>Avanti di un tempo</b>.</li>
-    <li>La CPU lavora per un programma alla volta: a turni brevi sembra che lavorino tutti insieme (<b>multitasking</b>).</li>
-    <li>Il programma in <b>primo piano</b> deve rispondere sempre: se resta fermo ${CFG.reattivita} tempi di fila, si blocca.</li>
-    <li>Tre stelle: nessuna richiesta in ritardo; al massimo ${CFG.stella2MaxScatti} scatti del primo piano; al massimo ${CFG.stella3MaxErrori} errori di gestione (CPU ferma, memoria non liberata, stampe mescolate).</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Accendi il computer</button>${sv?`<button class="b" id="resume">Riprendi dalla sessione ${sv.k+1}, tempo ${Math.min(sv.s.t+1,sv.s.dur)}</button>`:''}<button class="b" id="rg">Le regole</button></div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.innerHTML=palco('L’interno di un computer: i programmi, blocchi colorati con la faccia, stanno nella memoria; accanto il processore, il disco, la stampante e il monitor dell’utente.',`<div class="insegna"><h2>Il capo invisibile del computer sei tu</h2>
+   <p>Decidi chi usa memoria, processore, disco e stampante: è il lavoro del <b>sistema operativo</b>.</p>
+   <ul class="passi">
+    <li>${IC.ram}<span><b>Dai la memoria</b> ai programmi che arrivano.</span></li>
+    <li>${IC.cpu}<span><b>Scegli chi lavora</b> nel processore, un turno alla volta.</span></li>
+    <li>${IC.cam}<span><b>Non bloccare</b> il programma che l’utente sta usando.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Accendi il computer</button>${sv?`<button class="b" id="resume">Riprendi dalla sessione ${sv.k+1}</button>`:''}<button class="b" id="rg">Le regole</button></div>
+   <details class="reg"><summary>Obiettivi</summary><ul>
+    <li>Tre sessioni: i compiti, il gioco, la videochiamata.</li>
+    <li>Tre stelle: nessuna richiesta in ritardo; al massimo ${CFG.stella2MaxScatti} scatti del programma in primo piano; al massimo ${CFG.stella3MaxErrori} errori di gestione (CPU ferma, memoria non liberata, stampe mescolate).</li></ul></details></div>`,'alto');
+  {const F=nuovo(1);F.s=M.sessione(2,F.rich[2]);const s=F.s;s.driverOk=true;s.disco=[];s.procs.forEach((p,i)=>{p.stato=['pronto','utente','carica','nuovo'][i];});s.disco.push({id:9,op:'carica',pid:2,n:1,tot:2});s.prn={id:0,pid:1,n:1,tot:2};s.csel=0;s.procs[1].mem=2;
+   anima({sfondo:(a,b,y)=>piastra(a,b,y),mosso:(p,t)=>computer({s,q:1,cartelli:false},t),centro:stretto()?640:690,minimo:stretto()?1080:1250,sposta:.16,ciclo:true});}
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;render();};
   app.querySelector('#rg').onclick=apriRegole;
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
 const icAt=(k,x,y,w,c)=>IC[k].replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${w}" style="color:${c}" `);
-function heroSvg(){
-  const L='light-dark(#fff,#241d42)',st='var(--ink)';
-  const lab=(x,y,t,c)=>`<g transform="translate(${x} ${y})"><rect x="-44" y="-15" width="88" height="28" rx="10" fill="${c}"/><text y="5" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Nunito Sans,sans-serif">${t}</text></g>`;
-  return `<svg viewBox="0 0 480 340" role="img" aria-label="Uno schermo al centro con il kernel; intorno la CPU, la memoria RAM, il disco e la stampante; dall’alto arrivano le richieste dei programmi">
-  <rect width="480" height="340" fill="light-dark(#e3dcf7,#1f1840)"/>
-  <g stroke="light-dark(#cfc4f0,#2e2659)" stroke-width="2">${Array.from({length:12},(_,i)=>`<line x1="${i*44}" y1="0" x2="${i*44}" y2="340"/>`).join('')}</g>
-  <g stroke="${st}" stroke-width="3" stroke-dasharray="6 5" fill="none"><path d="M240 170 L110 100"/><path d="M240 170 L370 100"/><path d="M240 170 L110 260"/><path d="M240 170 L370 260"/></g>
-  <g stroke="${st}" stroke-width="3" stroke-linejoin="round">
-   <rect x="180" y="118" width="120" height="86" rx="10" fill="${L}"/><rect x="192" y="130" width="96" height="62" rx="4" fill="var(--band)"/>
-   <path d="M222 204 l-8 18 h52 l-8 -18" fill="${L}"/>
-   <circle cx="240" cy="161" r="17" fill="var(--sun)"/><path d="M231 160 l6 6 l12 -12" fill="none" stroke="var(--band)" stroke-width="4"/>
-   <rect x="70" y="62" width="80" height="62" rx="8" fill="light-dark(#ffd6dc,#5a2430)"/><rect x="92" y="78" width="36" height="30" rx="4" fill="var(--cpu)"/>
-   ${[0,1,2,3].map(i=>`<path d="M${90+i*13} 62 v-10 M${90+i*13} 124 v10"/>`).join('')}
-   <rect x="324" y="72" width="96" height="44" rx="6" fill="light-dark(#d6e6ff,#1f3558)"/>${[0,1,2,3,4].map(i=>`<rect x="${332+i*17}" y="80" width="12" height="20" rx="2" fill="${i<3?'var(--ram)':L}"/>`).join('')}
-   <path d="M334 116 v8 M350 116 v8 M366 116 v8 M382 116 v8 M398 116 v8 M412 116 v8"/>
-   <ellipse cx="110" cy="236" rx="38" ry="12" fill="light-dark(#d4f3e6,#1d4a3a)"/><path d="M72 236 v34 c0 7 17 12 38 12 s38 -5 38 -12 v-34" fill="light-dark(#d4f3e6,#1d4a3a)"/><path d="M72 252 c0 7 17 12 38 12 s38 -5 38 -12" fill="none"/>
-   <path d="M346 236 v-20 h48 v20" fill="${L}"/><rect x="330" y="236" width="80" height="34" rx="6" fill="light-dark(#ffe2b8,#5a3a10)"/><path d="M346 262 h48 v26 h-48 z" fill="${L}"/><path d="M354 272 h32 M354 280 h22"/>
-  </g>
-  ${lab(110,30,'CPU','var(--cpu)')}${lab(372,46,'RAM','var(--ram)')}${lab(110,312,'Disco','var(--dsk)')}${lab(372,312,'Stampa','var(--per)')}
-  <g transform="translate(210 18) rotate(-6)" stroke="${st}" stroke-width="2.5"><rect width="62" height="44" rx="6" fill="${L}"/>${icAt('cam',15,6,32,'#d6453d')}</g>
-  <g transform="translate(262 56) rotate(8)" stroke="${st}" stroke-width="2.5"><rect width="54" height="40" rx="6" fill="${L}"/>${icAt('doc',12,5,30,'#2f6fd6')}</g>
-  <g transform="translate(172 60) rotate(-12)" stroke="${st}" stroke-width="2.5"><rect width="50" height="38" rx="6" fill="${L}"/>${icAt('nota',11,5,28,'#c2458f')}</g>
-  <text x="240" y="250" text-anchor="middle" font-size="18" font-weight="800" fill="${st}" font-family="Baloo 2,sans-serif">il kernel</text>
-  </svg>`;
-}
 {const o=document.querySelector('#regole ol');o.innerHTML=o.innerHTML.replace(/\$\{CFG\.reattivita\}/g,CFG.reattivita).replace(/\$\{CFG\.pagineTempo\}/g,CFG.pagineTempo);}
 function apriRegole(){const d=document.getElementById('regole');if(d.showModal)d.showModal();else d.setAttribute('open','');}
 document.getElementById('chiudi-regole').onclick=()=>document.getElementById('regole').close();
@@ -691,18 +929,21 @@ function renderGioco(){
   const s=S.s,v=V[S.vista],g=guida(s);
   const clock=Array.from({length:s.dur},(_,i)=>`<div class="${i<s.t?'done':i===s.t?'cur':''}">${i+1}</div>`).join('');
   const errT=S.errT||[];
-  app.innerHTML=`<div class="play"><div class="panel">
-   <div class="kick">Sessione ${S.k+1} di ${SESSIONI.length} · ${esc(SESSIONI[S.k].t)}</div>
-   <div class="clock" role="img" aria-label="Tempo ${s.t+1} di ${s.dur}">${clock}</div>
-   ${S.ultimi.length||errT.length?`<ul class="msgs" aria-live="polite">${S.ultimi.map(m=>`<li class="${m.c}">${esc(m.x)}</li>`).join('')}${[...new Set(errT)].map(t=>`<li class="bad"><b>Perché è un problema.</b> <span class="why">${esc(SPIEGA[t])}</span></li>`).join('')}</ul>`:`<div>${esc(SESSIONI[S.k].d)}</div>`}
+  const urge={};VISTE.forEach(x=>urge[x.k]=badge(x.k).u);const ora=pianta(s),da=primaK===S.k&&prima?prima:{},uguale=JSON.stringify(da)===JSON.stringify(ora);
+  app.innerHTML=palco(`Dentro il computer. Memoria: ${M.usata(s)} blocchi occupati su ${s.ram}. ${vivi(s).map(p=>`${p.nome}: ${stato(s,p)[0]}`).join('; ')}.`,`<div class="cartello"><h2>${esc(SESSIONI[S.k].t)}</h2><div class="clock" role="img" aria-label="Tempo ${s.t+1} di ${s.dur}">${clock}</div>${s.t===0?`<div class="muted">${esc(SESSIONI[S.k].d)}</div>`:''}</div>`)+
+  `<div class="banco"><div class="col">
    ${g?`<div class="hint">${g}</div>`:''}
    ${nota?`<div class="hint" role="alert">${esc(nota)}</div>`:''}
    ${boxAiuto()}
-   <div class="tabs" role="group" aria-label="Viste del sistema operativo">${VISTE.map(x=>{const b=badge(x.k);return `<button class="tab" style="--c:${x.c}" data-v="${x.k}" aria-pressed="${S.vista===x.k}" aria-label="Vista ${x.n}${b.n?`, ${b.n} in coda`:''}${b.u?', serve una decisione':''}">${IC[x.ic]}<span>${x.n}</span>${b.n||b.u?`<span class="n${b.u?' u':''}" aria-hidden="true">${b.u&&!b.n?'!':b.n}</span>`:''}</button>`}).join('')}</div>
-   <div class="view" style="--c:${v.c}" id="vista">${vista(S.vista)}</div>
-   <div class="row"><button class="b p" id="avanti">Avanti di un tempo ▸</button><button class="b" id="rg">Le regole</button><span class="muted">${cpuFerma(s)&&s.procs.some(p=>p.stato==='pronto')?'Attenzione: la CPU nel prossimo tempo resta ferma.':''}</span></div>
-  </div>
-  <div class="side">${richieste()}<div class="panel"><div class="kick">Chi ha usato la CPU</div>${ganttRiga(s,true)}<div class="muted">Una casella per tempo. Grigio tratteggiato: CPU ferma.</div></div></div></div>`;
+   <div class="tabs" role="group" aria-label="Viste del sistema operativo">${VISTE.map(x=>{const b=badge(x.k);return `<button class="tab" style="--c:${x.c}" data-v="${x.k}" aria-pressed="${S.vista===x.k}" aria-label="Vista ${x.n}${b.n?`, ${b.n} in coda`:''}${b.u?', serve una decisione':''}">${IC[x.ic]}<span>${x.n}</span>${b.n||b.u?`<span class="n${b.u?' u':''}" aria-hidden="true">${b.u?'!':b.n}</span>`:''}</button>`}).join('')}</div>
+   <div class="view" style="--c:${v.c}" id="vista">${vista(S.vista)}</div></div>
+  <div class="col"><div class="azione fissa"><button class="b p g" id="avanti">Avanti di un tempo</button><button class="b" id="rg">Regole</button></div>
+   ${S.ultimi.length||errT.length?`<ul class="msgs" aria-live="polite">${S.ultimi.map(m=>`<li class="${m.c}">${esc(m.x)}</li>`).join('')}${[...new Set(errT)].map(t=>`<li class="bad"><b>Perché è un problema.</b> <span class="why">${esc(SPIEGA[t])}</span></li>`).join('')}</ul>`:''}
+   ${cpuFerma(s)&&s.procs.some(p=>p.stato==='pronto')?'<b class="avviso">Attenzione: nel prossimo tempo la CPU resta ferma.</b>':''}
+   ${richieste()}<div class="panel"><div class="kick">Chi ha usato la CPU</div>${ganttRiga(s,true)}<div class="muted">Una casella per tempo. Tratteggiata: CPU ferma.</div></div></div></div>`;
+  prima=ora;primaK=S.k;
+  anima({sfondo:(a,b,y)=>piastra(a,b,y),mosso:(p,t)=>computer({s,prima:da,q:calmo()||uguale?1:Math.min(1,t/.75),vista:S.vista,urge,scatto:errT.some(e=>e.startsWith('scatto')),scegli:true},calmo()?0:performance.now()/1000),centro:stretto()?625:575,minimo:1290>innerWidth&&stretto()?1190:1290,scendi:20,ciclo:true});
+  document.getElementById('scena').onclick=e=>{const z=e.target.closest('[data-zona]');if(z){S.vista=z.dataset.zona;nota='';render();}};
   app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.vista=b.dataset.v;nota='';render();app.querySelector(`.tab[data-v="${S.vista}"]`).focus();});
   app.querySelector('#avanti').onclick=avanti;
   app.querySelector('#rg').onclick=apriRegole;
@@ -734,7 +975,7 @@ function vista(k){
   }
   if(k==='ram'){
     const cells=[];for(const p of s.procs)if(M.IN_RAM.includes(p.stato))for(let i=0;i<p.mem;i++)cells.push(p);
-    const bar=Array.from({length:s.ram},(_,i)=>{const p=cells[i];return p?`<div class="${p.stato==='chiuso'?'x':'u'}" style="--pc:${p.col}">${esc(p.breve)}</div>`:'<div></div>';}).join('');
+    const bar=Array.from({length:s.ram},(_,i)=>{const p=cells[i];return p?`<div class="${p.stato==='chiuso'?'x':'u'}" style="--pc:${p.col}">${icP(p)}<span>${esc(p.breve)}</span></div>`:'<div></div>';}).join('');
     const L=(st)=>s.procs.filter(p=>p.stato===st);
     const riga=(p,btn)=>`<div class="li" style="--pc:${p.col}">${icP(p)}<div><b>${esc(p.nome)}</b> ${p.fg?'<span class="tag fg">primo piano</span>':''}<div class="muted">${M.bl(p.mem)}${p.stato==='nuovo'?` · poi ${p.car} tempi di disco per caricarlo`:''}</div></div>${btn}</div>`;
     const lib=M.libere(s);
@@ -808,14 +1049,16 @@ function renderPausa(){
   const s=S.s,ul=S.k===SESSIONI.length-1,st=s.st;
   const e=s.err.slice().sort((a,b)=>b.peso-a.peso||a.t-b.t);
   const tipi=[...new Set(e.map(x=>x.tipo))];
-  app.innerHTML=`<div class="play"><div class="panel">
-   <div class="kick">Fine della sessione ${S.k+1} di ${SESSIONI.length}</div><h2 style="font-size:30px">${esc(SESSIONI[S.k].t)}</h2>
-   <div class="row"><span class="tag ${st.ritardi?'bad':'ok'}">${st.ritardi} in ritardo</span><span class="tag ${st.scatti?'bad':'ok'}">${pl(st.scatti,'scatto','scatti')}</span><span class="tag ${st.idle?'warn':'ok'}">CPU ferma ${pl(st.idle,'volta','volte')}</span><span class="tag ${st.lasciati?'warn':'ok'}">${st.lasciati} memoria non liberata</span><span class="tag ${st.conflitti?'warn':'ok'}">${pl(st.conflitti,'stampa mescolata','stampe mescolate')}</span></div>
-   <div class="kick">Chi ha usato la CPU</div>${ganttRiga(s)}${legenda(s)}
-   ${e.length?`<div class="kick">Che cosa è andato storto</div>${e.slice(0,3).map(x=>`<div class="dec" style="--c:var(--bad)"><b>Tempo ${x.t}:</b> ${esc(x.testo)}</div>`).join('')}${tipi.slice(0,2).map(t=>`<div class="muted">${esc(SPIEGA[t])}</div>`).join('')}`:'<div class="dec" style="--c:var(--ok)">Sessione perfetta: tutto in tempo, primo piano sempre reattivo, nessuna risorsa sprecata.</div>'}
+  const perfetta=!e.length,grave=st.scatti||st.ritardi;
+  app.innerHTML=palco(`Fine della sessione: ${pl(st.scatti,'scatto','scatti')}, ${st.ritardi} richieste in ritardo.`,`<div class="verdettone" style="--c:${perfetta?'#1d7f4e':grave?'#b3322a':'#a35d00'}">${perfetta?'Sessione perfetta':st.ritardi?'Qualcuno ha aspettato troppo':st.scatti?'L’utente ha visto il blocco':'Finito, con qualche spreco'}<small>Sessione ${S.k+1} di ${SESSIONI.length}</small></div>`,'esito')+
+  `<div class="banco"><div class="col">
+   <div class="row"><span class="tag ${st.ritardi?'bad':'ok'}">${st.ritardi} in ritardo</span><span class="tag ${st.scatti?'bad':'ok'}">${pl(st.scatti,'scatto','scatti')}</span><span class="tag ${st.idle?'warn':'ok'}">CPU ferma ${pl(st.idle,'volta','volte')}</span><span class="tag ${st.lasciati?'warn':'ok'}">memoria non liberata: ${st.lasciati}</span><span class="tag ${st.conflitti?'warn':'ok'}">${pl(st.conflitti,'stampa mescolata','stampe mescolate')}</span></div>
+   ${e.length?`<div class="kick">Che cosa è andato storto</div>${e.slice(0,3).map(x=>`<div class="dec" style="--c:var(--bad)"><b>Tempo ${x.t}:</b> ${esc(x.testo)}</div>`).join('')}${tipi.slice(0,2).map(t=>`<div class="muted">${esc(SPIEGA[t])}</div>`).join('')}`:'<div class="dec" style="--c:var(--ok)">Tutto in tempo, primo piano sempre reattivo, nessuna risorsa sprecata.</div>'}
+   <div class="panel"><div class="kick">Chi ha usato la CPU</div>${ganttRiga(s)}${legenda(s)}</div></div>
+   <div class="col"><div class="azione fissa"><button class="b p g" id="next">${ul?'Com’è andata la giornata':'Inizia la sessione '+(S.k+2)}</button></div>
    ${!ul?`<div class="hint"><b>Prossima sessione:</b> ${esc(SESSIONI[S.k+1].t)}. ${esc(SESSIONI[S.k+1].d)} RAM: ${SESSIONI[S.k+1].ram} blocchi.</div>`:''}
-   <div class="row"><button class="b p" id="next">${ul?'Com’è andata la giornata':'Inizia la sessione '+(S.k+2)}</button></div></div>
-   <div class="side">${richieste()}</div></div>`;
+   ${richieste()}</div></div>`;
+  anima({sfondo:(a,b,y)=>piastra(a,b,y),mosso:(p,t)=>computer({s,q:1,scatto:st.scatti>0},t),centro:stretto()?625:575,minimo:stretto()?1190:1290,scendi:20,ciclo:true});
   app.querySelector('#next').onclick=()=>{
     if(ul){S.fase='fine';render();window.scrollTo(0,0);return;}
     S.k++;S.s=M.sessione(S.k,S.rich[S.k]);S.fase='gioco';S.ultimi=[];S.errT=[];S.vista='ram';render();window.scrollTo(0,0);};
@@ -906,7 +1149,7 @@ function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d
 
 const TABS=['gioca','classe','carte','parole'];
 function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();vestiPalco(!started||S.fase!=='fine');window.scrollTo(0,0);});
 function applicaTema(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;}
 try{applicaTema(localStorage.getItem(TK));}catch(e){}
 document.getElementById('tema').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';applicaTema(nx);try{localStorage.setItem(TK,nx)}catch(e){}};

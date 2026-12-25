@@ -148,6 +148,174 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Il troll in redazione · parti proprie della veste */
+body.scena-on{--navx:286px}
+body.scena-on nav a{padding:8px 9px}
+.palco{background:#e6c08a}
+.palco.redazione{height:clamp(430px,61vh,620px)}
+.cartello{width:300px}
+.week div{padding:4px 2px}
+.palco .inbox div{font-size:13px;padding:3px;flex-direction:column;gap:2px;line-height:1.2}
+.palco .inbox div.sca{text-decoration:none}
+/* il ritaglio sulla scrivania */
+.news{position:absolute;left:50%;top:50%;width:min(540px,41vw);max-height:94%;overflow:auto;transform:translate(-50%,-50%) rotate(-.7deg);background:#fffdf4;color:#1d2230;border:0;border-radius:3px;padding:18px 22px 14px;box-shadow:0 14px 26px rgba(40,20,5,.38),0 2px 0 #d9ceb4;gap:9px;background-image:repeating-linear-gradient(0deg,transparent 0 27px,rgba(29,34,48,.035) 27px 28px)}
+.news .tp{border-bottom:3px double #1d2230;padding-bottom:7px;justify-content:space-between;font-size:14px}
+.news .tag{background:#1d2230;font-size:13px}
+.news h2{font-size:clamp(21px,2.1vw,29px);text-wrap:balance}
+.news .corpo{display:grid;gap:12px;align-items:start}.news .corpo.con{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.news .fig{border-radius:2px;border-width:3px;max-width:none}
+.news .meta,.news .eng{color:#555a68}
+.news .meta{border-top:1px dashed #b9ae95;padding-top:7px}
+.news .eng i{background:#ddd3bd}.news .eng i.on{background:linear-gradient(#f4c430,#e05a2b)}
+.news.via{pointer-events:none;z-index:3;animation:via .95s cubic-bezier(.5,0,.8,.4) forwards}
+.news.via.sca{--dx:46vw;--dr:32deg}.news.via.pub{--dx:-46vw;--dr:-14deg}
+.news .impronta{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-12deg);border:6px solid var(--c);color:var(--c);font:800 34px/1 "Baloo 2";padding:8px 18px;border-radius:10px;background:rgba(255,253,244,.8);white-space:nowrap;animation:timbra .2s ease-out}
+@keyframes timbra{from{transform:translate(-50%,-50%) rotate(-12deg) scale(2.2);opacity:0}}
+@keyframes via{0%,46%{transform:translate(-50%,-50%) rotate(-.7deg);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),10%) rotate(var(--dr)) scale(.3);opacity:0}}
+@keyframes arriva{from{transform:translate(-50%,-120%) rotate(5deg)}}
+.news.nuova{animation:arriva .45s .5s cubic-bezier(.2,.9,.3,1.1) backwards}
+/* banco */
+@media(min-width:1001px){.banco{grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr)}}
+.passi svg{background:#f3dcb4}
+.tools{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tool{justify-items:center;text-align:center;align-content:start;padding:10px 8px;border-radius:14px;gap:4px}
+.tool svg{width:56px;height:56px}.tool b{font-size:15.5px;line-height:1.15}.tool small{font-size:13px}
+.tool:hover:not(:disabled){transform:translateY(-3px)}.tool{transition:transform .15s}
+.tool.used{background:color-mix(in srgb,var(--c) 12%,var(--card));border-color:var(--c)}
+.res{border:0;border-radius:2px;background:#fff1a8;color:#1d2230;box-shadow:0 4px 8px rgba(40,20,5,.2);transform:rotate(-.4deg);padding:12px 16px}
+.res b{font-family:"Baloo 2";font-size:19px}.res.trucco{background:#ffc9bd}
+.dec{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.timbro{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:2px;text-align:center;padding:8px 10px 11px;border-radius:16px;background:var(--card);border:3px solid var(--c);color:var(--ink);font:800 18px/1.15 "Baloo 2",sans-serif;box-shadow:0 5px 0 var(--c);transition:transform .1s,box-shadow .1s}
+.timbro svg{width:60px;height:60px;transition:transform .12s}.timbro:hover svg{transform:translateY(-5px)}.timbro:active{transform:translateY(4px);box-shadow:0 1px 0 var(--c)}
+.timbro:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.timbro small{font:700 13px/1.25 "Nunito Sans",sans-serif;color:var(--soft)}
+/* lavagna di sughero */
+.sughero{background:#c79a62;background-image:radial-gradient(#b3844c 1px,transparent 1.5px);background-size:11px 11px;border:8px solid #7a4a2a;border-radius:12px;padding:12px;display:grid;gap:10px;color:#1d2230}
+.sughero .kick{color:#3a220e}
+.sughero .quattro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.polar{background:#fffdf4;padding:8px;box-shadow:0 3px 6px rgba(40,20,5,.3);display:grid;gap:5px;align-content:start;font-size:14px;position:relative}
+.polar:nth-child(odd){transform:rotate(-1deg)}.polar:nth-child(even){transform:rotate(.8deg)}
+.polar .chi{display:flex;gap:7px;align-items:center;font-weight:800}.polar .muted{color:#5d6170;font-size:13px}
+.polar .chip{font-size:13px;background:#fff1a8;border:0;border-left:5px solid var(--c);border-radius:2px;display:block}
+.bars div{font-size:14px;grid-template-columns:142px minmax(0,1fr) 22px}
+/* riunione e fine */
+.volti{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.volti label{position:relative;cursor:pointer}.volti input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;z-index:1;cursor:pointer}
+.volti span.v{display:grid;justify-items:center;gap:4px;text-align:center;border:3px solid var(--line);border-radius:14px;padding:9px 6px;background:var(--card);height:100%;font-size:14px;align-content:start}
+.volti input:checked+.v{border-color:var(--acc);box-shadow:0 5px 0 var(--acc)}.volti input:focus-visible+.v{outline:3px solid var(--acc);outline-offset:2px}
+.volti svg{width:70px;height:70px;border-radius:50%;background:#f3dcb4}
+.smaschera{width:100%;max-width:640px;border-radius:16px;display:block}
+@media(max-width:1000px){.palco.redazione{height:clamp(480px,70vh,640px)}.news{width:54vw}}
+@media(max-width:760px){
+ .palco.redazione{height:auto}.palco.redazione>svg{height:200px}
+ .cartello{width:auto;padding:10px 12px 8px}
+ .news{position:relative;left:auto;top:auto;transform:none;width:auto;max-height:none;margin:-14px 10px 8px;padding:14px 16px}
+ .news.via{display:none}.news.nuova{animation:none}.news .corpo.con{grid-template-columns:minmax(0,1fr)}.news .fig{max-width:250px}
+ .tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tool{grid-template-columns:44px minmax(0,1fr);text-align:left;justify-items:start;align-items:center;column-gap:8px}.tool svg{width:44px;height:44px;grid-row:1/3}
+ .dec.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 12px 14px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
+ .dec.fissa .timbro{grid-template-columns:auto auto;align-items:center;justify-content:center;gap:6px;padding:5px 8px;font-size:16px;min-height:50px}.dec.fissa .timbro svg{width:30px;height:30px}.dec.fissa small{display:none}
+ body:has(.dec.fissa){padding-bottom:84px}
+ .sughero .quattro{grid-template-columns:minmax(0,1fr)}.volti{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
@@ -519,19 +687,162 @@ const av=(r,size)=>`<span class="av" style="--c:${REDATTORI[r].col}${size?`;widt
 const eng=n=>`<span class="eng" aria-label="Coinvolgimento previsto ${n} su 5">Coinvolgimento previsto&nbsp;${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(5-n)}</span>`;
 const clock=(n,v=0)=>`<span class="clock" aria-hidden="true">${'<i></i>'.repeat(n)}${'<i class="v"></i>'.repeat(v)}</span>`;
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+
+/* Il troll in redazione · scene: la redazione dietro la scrivania, la piazza dei lettori, la riunione.
+   Solo disegno: legge lo stato della partita e non lo cambia. Usa le matite di ../comune/palco.js. */
+const CAPELLI = ['#3a2a20', '#8a5a2b', '#1f1b22', '#b86b2c'], stretto = () => innerWidth <= 760;
+/** Dove stanno i quattro redattori: ai lati del foglio su computer, in fila su telefono. */
+const posti = () => stretto() ? [378, 526, 674, 822] : [58, 212, 988, 1142];
+/** Il troll, visto di fronte: origine al mento. */
+const troll = (x, y, k = 1, t = 0) => posto(x, y, `${forma('M-54 30C-62 -40 -40 -84 0 -84C40 -84 62 -40 54 30Z', '#7cb653')}${forma('M-50 -34L-92 -58L-54 -6Z', '#6aa344')}${forma('M50 -34L92 -58L54 -6Z', '#6aa344')}${forma('M-22 -82Q-30 -112 -8 -104Q-4 -126 10 -106Q30 -114 22 -80Z', '#c63d2b')}
+  ${ovale(-19, -36, 14, 15, '#fffdf0')}${ovale(19, -36, 14, 15, '#fffdf0')}${tond(-19 + Math.sin(t * .9) * 6, -34, 6, '#1d2230')}${tond(19 + Math.sin(t * .9) * 6, -34, 6, '#1d2230')}${tratto('M-36 -58L-10 -48M36 -58L10 -48', '#3f6b25', 6)}${ovale(0, -16, 9, 7, '#5f963c')}${tratto('M-24 0Q0 18 24 0', '#1d2230', 4)}${forma('M-14 5L-9 -3L-4 8ZM14 5L9 -3L4 8Z', '#fffdf0')}`, k);
+/** Un foglio di giornale piegato. */
+const giornale = (x, y, a = 0, k = 1) => posto(x, y, `<g transform="rotate(${a})">${rett(-34, -22, 68, 44, '#fffdf4', 2)}${rett(-28, -16, 56, 8, '#1d2230')}${rett(-28, -4, 24, 20, '#a9c4d6')}${[0, 1, 2, 3].map(i => rett(1, -4 + i * 5.4, 27, 2.4, '#9a9688')).join('')}</g>`, k);
+
+/* ——— la redazione ——— */
+function redazione(x0, x1, y0, sera) {
+  const w = x1 - x0; let s = rett(x0, y0, w, 640, '#e6c08a') + rett(x0, 300, w, 340, '#c9925a') + rett(x0, 292, w, 9, '#8a5a34');
+  for (let x = Math.floor(x0 / 90) * 90; x < x1; x += 90) s += rett(x, 301, 3, 130, '#b57f49');
+  // finestre sul paese
+  for (const x of [-40, 296, 760, 1096]) {
+    s += rett(x, 58, 152, 176, '#fff7e6', 4) + `<defs><linearGradient id="v${sera ? 's' : 'g'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sera ? '#31407a' : '#86c5e8'}"/><stop offset="1" stop-color="${sera ? '#e99a62' : '#e4f3ec'}"/></linearGradient></defs>` + rett(x + 9, 67, 134, 158, `url(#v${sera ? 's' : 'g'})`)
+      + forma(`M${x + 9} 225V176L${x + 30} 158L${x + 51} 176V190H${x + 66}V150H${x + 98}V184L${x + 120} 168L${x + 143} 184V225Z`, sera ? '#29305a' : '#b9856a') + [[24, 184], [76, 162], [76, 184], [116, 192]].map(([a, b]) => rett(x + a, b, 10, 12, sera ? '#ffd76a' : '#f4e3cf')).join('') + rett(x + 73, 67, 6, 158, '#fff7e6') + rett(x - 6, 230, 164, 10, '#8a5a34', 2);
+  }
+  s += rett(472, 40, 256, 46, '#23324a', 6) + scritta(600, 72, 'IL CORTILE ONLINE', 24, '#f4c430');
+  for (const [x, c] of [[-90, 3], [1290, 3]]) s += rett(x - 40, 110, 80, 190, '#8a5a34') + [0, 1, 2].map(r => rett(x - 34, 118 + r * 60, 68, 50, '#5f3b20') + [0, 1, 2, 3, 4].map(i => rett(x - 30 + i * 12, 126 + r * 60 + (i % 2) * 6, 10, 42 - (i % 2) * 6, ['#c63d2b', '#2a69ac', '#f4c430', '#2f7d6d', '#fffdf4'][(i + r) % 5])).join('')).join('');
+  return s;
+}
+/** Orologio dei minuti: sei spicchi, quelli pieni restano da spendere. */
+const orologio = (x, y, min, k = 1) => posto(x, y, tond(0, 0, 44, '#1d2230') + tond(0, 0, 38, '#fffdf4') + Array.from({length: CFG.minuti}, (_, i) => { const p = a => [34 * Math.sin(a), -34 * Math.cos(a)], g = 2 * Math.PI / CFG.minuti, [a, b] = p(i * g), [c, d] = p((i + 1) * g); return `<path d="M0 0L${a.toFixed(1)} ${b.toFixed(1)}A34 34 0 0 1 ${c.toFixed(1)} ${d.toFixed(1)}Z" fill="${i < min ? '#f4c430' : '#e9e2d2'}" stroke="#fffdf4" stroke-width="2"/>`; }).join('') + tond(0, 0, 15, '#1d2230') + scritta(0, 7, min, 20, '#fff'), k);
+/** Redattore con il cartellino del nome e una puntina rossa per ogni prova. */
+function redattore(i, x, y, o = {}) {
+  const r = REDATTORI[i], {k = 1.9, attivo = false, prove = 0, verso = 0, viso = 0, t = 0, targhetta = y + 34, dy = 0} = o, su = Math.sin(t * 1.6 + i * 2) * 1.5;
+  return `${attivo ? ovale(x, y - 95 * k, 46 * k, 50 * k, '#fff3bf', 'opacity=".55"') : ''}${persona(x, y + su, {i, veste: r.col, capelli: CAPELLI[i], viso, k, braccia: attivo ? (verso > 0 ? [[-20, -44], [46, -66]] : [[-46, -66], [20, -44]]) : [[-20, -40], [20, -40]]})}
+  ${attivo ? giornale(x + verso * 50 * k, y - 70 * k + su, verso * 8, .62) : ''}`;
+}
+const cartellini = (o, y) => posti().map((x, i) => { const n = o.prove[i], yy = y + (stretto() && i % 2 ? 26 * KT : 0); return targa(x, yy, REDATTORI[i].n + (n ? `, ${n} ${n === 1 ? 'prova' : 'prove'}` : ''), i === o.attivo ? '#f4c430' : '#fff', '#1d2230', 16); }).join('');
+/** La scrivania in primo piano: a sinistra la pila dei pubblicati, a destra il cestino. */
+function scrivania(x0, x1, pub, sca) {
+  let s = rett(x0, 424, x1 - x0, 220, '#7a4a2a') + rett(x0, 418, x1 - x0, 12, '#9a6238') + [0, 1, 2].map(i => rett(x0, 452 + i * 26, x1 - x0, 2, '#6a3e22')).join('');
+  if (stretto()) return s;
+  s += Array.from({length: pub}, (_, i) => giornale(300, 470 - i * 9, i % 2 ? 4 : -3, .9)).join('') + (pub ? '' : rett(262, 474, 76, 6, '#5f3b20', 3));
+  s += forma('M868 448H932L924 512H876Z', '#8fa3b0') + [0, 1, 2].map(i => rett(872 + i, 460 + i * 15, 56 - i * 2, 3, '#6d8290')).join('') + Array.from({length: sca}, (_, i) => tond(882 + (i * 17) % 40, 442 - (i % 2) * 8, 11, i % 2 ? '#fffdf4' : '#efe7d6', 'stroke="#c9bfa9" stroke-width="2"')).join('');
+  return s + posto(120, 494, rett(-18, -34, 36, 34, '#c63d2b', 5) + tratto('M18 -26q16 2 0 18', '#c63d2b', 6) + [0, 1].map(i => tratto(`M${-6 + i * 12} -40q6 -8 0 -16`, '#fff', 3, 'opacity=".5"')).join('')) + posto(1100, 494, tond(0, -20, 24, '#cfe6f2', 'stroke="#1d2230" stroke-width="6"') + tratto('M17 -3L38 18', '#8a5a34', 11));
+}
+function inRedazione(o, t) {
+  const X = posti();
+  return orologio(stretto() ? 600 : 1004, stretto() ? 150 : 124, o.min, stretto() ? 1.2 : 1) + X.map((x, i) => redattore(i, x, 470, {attivo: i === o.attivo, verso: x < 600 ? 1 : -1, t, k: stretto() ? 1.7 : 1.9})).join('') + scrivania(-900, 2100, o.pub, o.sca) + cartellini(o, 448);
+}
+
+/* ——— la piazza dei lettori ——— */
+function piazza(x0, x1, y0) {
+  const w = x1 - x0; let s = `<defs><linearGradient id="pz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3b74"/><stop offset="1" stop-color="#f0a06a"/></linearGradient></defs>${rett(x0, y0, w, 330 - y0, 'url(#pz)')}`;
+  for (let x = Math.floor(x0 / 118) * 118, i = Math.abs(Math.floor(x0 / 118)); x < x1; x += 118, i++) { const h = 130 + (i * 53) % 90, c = ['#b9694a', '#d19a58', '#8f5a6a', '#6f7fa6'][i % 4]; s += rett(x, 330 - h, 112, h, c) + forma(`M${x - 6} ${330 - h}L${x + 56} ${296 - h}L${x + 118} ${330 - h}Z`, '#6b3630') + [0, 1, 2].flatMap(a => [0, 1].map(b => rett(x + 14 + a * 32, 346 - h + b * 46, 20, 28, (a + b + i) % 3 ? '#ffd98a' : '#3d3350', 2))).join(''); }
+  s += rett(x0, 328, w, 330, '#8c8794'); for (let i = 0; i < 9; i++) s += rett(x0, 340 + i * 22, w, 2, '#7a7584');
+  return s;
+}
+/** o = {righe: esiti dell'edizione, fidEd, lett} · p porta i lettori, poi la verità sui falsi */
+function lettori(o, p, t) {
+  const falsi = o.righe.filter(L => L.esito === 'falsoPubblicato').length, usciti = o.righe.filter(L => L.dec !== 'scarta').length, scoperta = falsi ? fra(p, .6, .72) : 0, N = 16;
+  // chiosco con lo schermo del giornale
+  let s = rett(470, 120, 260, 176, '#1d2230', 12) + rett(482, 132, 236, 140, '#fffdf4', 4) + rett(482, 132, 236, 28, '#c63d2b', 4) + scritta(600, 152, 'IL CORTILE ONLINE', 17, '#fff') + rett(580, 296, 40, 60, '#1d2230') + rett(540, 350, 120, 12, '#1d2230', 4);
+  o.righe.forEach((L, i) => { const q = fra(p, .04 + i * .06, .1 + i * .06), y = 176 + i * 25; if (q <= 0) return; const via = L.dec === 'scarta', falso = L.esito === 'falsoPubblicato';
+    s += `<g opacity="${q}">${rett(494, y - 7, 180, 14, via ? '#e4ddcd' : falso && scoperta > .5 ? '#f3b8ad' : '#cfe0ea', 3)}${via ? tratto(`M498 ${y}H670`, '#9a9688', 3) : ''}${falso && scoperta > .5 ? tratto(`M682 ${y - 7}L696 ${y + 7}M696 ${y - 7}L682 ${y + 7}`, '#c63d2b', 5) : via ? '' : tratto(`M681 ${y}L687 ${y + 6}L698 ${y - 7}`, falso ? '#9a9688' : '#1f7a4f', 5)}</g>`; });
+  const arriva = Math.min(N, 4 + o.lett);
+  for (let i = 0; i < arriva; i++) { const dietro = i % 2, lato = i % 4 < 2 ? -1 : 1, fila = Math.floor(i / 4), x = 600 + lato * (190 + fila * 112 + dietro * 52), q = fra(p, .08 + i * .022, .34 + i * .022), triste = falsi && i % 3 !== 2 && scoperta > .5;
+    s += persona(tra(600 + lato * 900, x, q) + (triste && p > .8 ? lato * fra(p, .8, 1) * 26 : 0), (dietro ? 398 : 470) + (q < 1 && q > 0 ? -Math.abs(Math.sin(t * 9 + i)) * 7 : 0), {i, veste: ['#2a69ac', '#c63d2b', '#2f7d6d', '#d18a2a', '#7a4bb0'][i % 5], capelli: CAPELLI[(i + 1) % 4], viso: triste ? -1 : 1, k: dietro ? 1 : 1.25, braccia: triste ? [[-20, -38], [18, -112]] : [[-14, -58], [14, -58]]}) + (triste ? '' : posto(tra(600 + lato * 900, x, q), (dietro ? 398 : 470) - (dietro ? 58 : 73), rett(-8, -11, 16, 22, '#1d2230', 3) + rett(-6, -8, 12, 15, '#bfe3f5', 1))); }
+  if (p > .3 && p < 1) for (let i = 0; i < 12; i++) { const q = (t * .5 + i / 12) % 1, x = 330 + (i * 173) % 560, giu = falsi && scoperta > .5; s += posto(x, 330 - q * 210, giu ? forma('M-10 -8H4L10 2V10H-4L-2 20Q-8 22 -10 12Z', '#c63d2b') : forma('M0 10C-22 -6 -12 -20 0 -9C12 -20 22 -6 0 10Z', '#ff6b6b'), 1, `opacity="${(1 - q).toFixed(2)}"`); }
+  if (falsi) s += troll(1050, 330 + 160 * (1 - fra(p, .3, .5)) + 400 * fra(p, .74, .86), .9, t);
+  return s;
+}
+
+/* ——— la riunione ——— */
+function riunione(o, t) {
+  const X = stretto() ? posti() : [312, 504, 696, 888];
+  return X.map((x, i) => redattore(i, x, 452, {k: 1.8, t, viso: o.accusato === i ? -1 : 0, attivo: false}) + (o.accusato === i ? tond(x, 280, 78, 'none', 'stroke="#1d2230" stroke-width="11"') + tond(x, 280, 78, 'none', 'stroke="#f4c430" stroke-width="5"') + tratto(`M${x + 57} 337L${x + 92} 372`, '#8a5a34', 18) : '')).join('')
+    + rett(-900, 430, 3000, 220, '#7a4a2a') + forma('M170 430L110 640H1090L1030 430Z', '#9a6238') + rett(160, 422, 880, 14, '#b57f49', 4) + o.ids.slice(0, 8).map((_, i) => giornale(330 + i * 78, 503, (i * 37) % 24 - 12, .8)).join('') + X.map((x, i) => { const n = o.prove[i]; return targa(x, 458 + (stretto() && i % 2 ? 26 * KT : 0), REDATTORI[i].n + (n ? `, ${n} ${n === 1 ? 'prova' : 'prove'}` : ''), o.accusato === i ? '#c63d2b' : '#fff', o.accusato === i ? '#fff' : '#1d2230', 16); }).join('');
+}
+/** Il ritratto finale: chi era il troll. preso = accusa giusta. */
+const smaschera = (i, preso) => `<svg viewBox="0 0 520 190" role="img" aria-label="${REDATTORI[i].n} ${preso ? 'si toglie la maschera: sotto c’è il troll' : 'era il troll, e se ne va con la maschera ancora in mano'}" class="smaschera">${rett(0, 0, 520, 190, '#e6c08a')}${rett(0, 150, 520, 40, '#7a4a2a')}${tond(260, 80, 96, '#fff3bf', 'opacity=".7"')}
+  ${rett(214, 118, 92, 80, REDATTORI[i].col, 26)}${troll(260, 122, .86)}${posto(376, 104, tond(0, 0, 34, PELLI[i % 4]) + forma('M-36 -4C-40 -50 40 -50 36 -4C24 -26 -20 -28 -36 -4Z', CAPELLI[i]) + ovale(-12, 2, 6, 7, '#e6c08a') + ovale(12, 2, 6, 7, '#e6c08a') + tratto('M-10 18Q0 24 10 18', '#1d2230', 3) + tratto('M-33 6q-16 16 -30 10', '#1d2230', 2))}${tratto('M300 150Q340 156 350 126', REDATTORI[i].col, 17)}${targa(120, 60, `Era ${REDATTORI[i].n}`, '#c63d2b', '#fff', 22)}${giornale(100, 130, -10)}${giornale(450, 156, 14, .8)}</svg>`;
+
+/* ——— strumenti dei controlli e timbri ——— */
+const STRUMENTI = {
+  fonte: rett(8, 12, 48, 40, '#fffdf4', 5, 'stroke="#1d2230" stroke-width="3"') + tond(23, 28, 7, '#2a69ac') + forma('M12 46C12 36 34 36 34 46Z', '#2a69ac') + rett(38, 24, 13, 4, '#9a9688') + rett(38, 33, 13, 4, '#9a9688'),
+  leggi: rett(10, 6, 36, 50, '#fffdf4', 3, 'stroke="#1d2230" stroke-width="3"') + [14, 22, 30, 38].map(y => rett(16, y, 24, 4, y === 14 ? '#1d2230' : '#9a9688')).join('') + tond(42, 40, 12, '#e7dcf5', 'stroke="#7a4bb0" stroke-width="5"') + tratto('M51 49L59 58', '#7a4bb0', 6),
+  guadagno: [0, 1, 2].map(i => ovale(23, 50 - i * 9, 16, 7, '#e8b52e', 'stroke="#7a4a10" stroke-width="2.5"')).join('') + tond(44, 24, 14, '#f7d04a', 'stroke="#7a4a10" stroke-width="3"') + tratto('M44 16V32M39 21Q44 16 49 21M39 28Q44 33 49 28', '#7a4a10', 2.6),
+  origine: rett(5, 14, 44, 36, '#fffdf4', 3, 'stroke="#1d2230" stroke-width="3" transform="rotate(-7 27 32)"') + forma('M12 44L22 28L30 38L36 32L44 41Z', '#2f7d6d') + tond(36, 24, 4, '#f4c430') + tratto('M58 38A17 17 0 1 0 50 56M58 28V39H47', '#1d2230', 4.5),
+  dato: rett(8, 8, 48, 48, '#fffdf4', 4, 'stroke="#1d2230" stroke-width="3"') + rett(15, 36, 8, 14, '#c63d2b') + rett(28, 26, 8, 24, '#c63d2b') + rett(41, 15, 8, 35, '#c63d2b')
+};
+const strumento = k => `<svg viewBox="0 0 64 64" aria-hidden="true">${STRUMENTI[k]}</svg>`;
+const timbro = c => `<svg viewBox="0 0 64 64" aria-hidden="true">${ovale(32, 12, 12, 10, '#8a5a34')}${forma('M27 20H37L40 40H24Z', '#a9743f')}${rett(10, 38, 44, 12, '#5f3b20', 4)}${rett(12, 50, 40, 7, c, 2)}</svg>`;
+
+
 /* ===================== stato ===================== */
 const app=document.getElementById('app');
-let S=null,started=false;
+let S=null,started=false,visto=-1,ultimo='',accusato=null;
 function salva(){try{if(!S||S.fase==='fine')localStorage.removeItem(SAVE);else if(started)localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
 function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.cur&&d.fase!=='fine'?d:null;}catch(e){return null;}}
 function nuovoSeme(){return (Date.now()%1e9)|0;}
 function stats(){
   const el=document.getElementById('stats');
   if(!started||!S){el.innerHTML='';return;}
-  const ed=Math.min(S.ed+1,CFG.edizioni);
-  el.innerHTML=`<div><b>${ed}/${CFG.edizioni}</b>edizione</div><div><b>${S.fase==='ed'?S.min:'–'}</b>minuti</div><div><b>${S.fid}</b>fiducia</div><div><b>${S.lett}</b>lettori</div>`;
+  el.innerHTML=`<div>Minuti<b>${S.fase==='ed'?S.min:'–'}</b></div><div>Fiducia<b>${S.fid}</b></div><div>Lettori<b>${S.lett}</b></div>`;
 }
-function render(){stats();salva();
+const inScena=()=>!started||!S||S.fase!=='fine';
+function render(){stats();salva();vestiPalco(inScena());
   if(!started||!S)return renderIntro();
   if(S.fase==='ed')return renderEd();
   if(S.fase==='report')return renderReport();
@@ -543,56 +854,32 @@ function avvia(seed){S=R.nuova(seed??nuovoSeme());started=true;render();window.s
 /* ===================== intro ===================== */
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-COM-3-06 · classe terza · da soli, 12-15 minuti</div>
-   <h2>Nella redazione del Cortile Online c’è un troll</h2>
-   <p>Sei il caporedattore del giornale online della scuola media di Borgo Ventoso. Ogni giorno quattro redattori ti portano notizie, foto, dati e offerte di pubblicità. Uno di loro, in segreto, è un troll: infila contenuti manipolati che fanno tanti clic e rovinano la fiducia dei lettori.</p>
-   <ol class="regole">
-    <li>Ogni edizione arrivano ${CFG.perEdizione} contenuti e hai <b>${CFG.minuti} minuti</b> per i controlli: <i>Chi lo dice?</i>, <i>Leggi tutto</i>, <i>Chi ci guadagna?</i> (1 minuto), <i>Da dove viene?</i> e <i>Controlla il dato</i> (2 minuti).</li>
-    <li>Per ogni contenuto decidi: <b>pubblica</b>, <b>correggi e pubblica</b> (se hai trovato il problema e si può sistemare) o <b>scarta</b>.</li>
-    <li>Un falso pubblicato porta lettori subito, ma quando i lettori se ne accorgono la fiducia crolla. Scartare una notizia vera toglie un’informazione utile.</li>
+  app.innerHTML=palco('La redazione del Cortile Online: quattro redattori dietro la scrivania e, da sotto il tavolo, un troll verde che sbircia.',`<div class="insegna"><h2>In redazione c’è un troll</h2>
+   <p>Dirigi il giornale online della scuola. Uno dei quattro redattori infila <b>contenuti truccati</b>.</p>
+   <ul class="passi">
+    <li>${strumento('leggi')}<span><b>Controlla</b> le notizie. Hai ${CFG.minuti} minuti al giorno.</span></li>
+    <li>${timbro('#1f7a4f')}<span><b>Decidi:</b> pubblica, correggi o scarta.</span></li>
+    <li>${strumento('fonte')}<span><b>Raccogli le prove</b> e smaschera il troll.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Apri la redazione</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI_L[Math.min(sv.ed,4)]}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Ogni giorno, da lunedì a venerdì, arrivano ${CFG.perEdizione} contenuti. Tre controlli costano 1 minuto, due ne costano 2.</li>
+    <li>Un falso pubblicato porta lettori subito, ma quando se ne accorgono la fiducia crolla. Scartare una notizia vera toglie un’informazione utile.</li>
     <li>Il troll guarda le tue abitudini: attacca dove controlli meno. Uno dei redattori, invece, sbaglia in buona fede.</li>
-    <li>Venerdì sera accusi il troll con almeno ${CFG.stelle.proveMin} prove di cose fatte <b>apposta</b>. Tre stelle: nessun falso in pagina, al massimo ${CFG.stelle.veraPerseMax} notizia vera scartata, troll smascherato.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Apri la redazione</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI_L[Math.min(sv.ed,4)]}</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Alla fine accusi il troll con almeno ${CFG.stelle.proveMin} prove di cose fatte <b>apposta</b>.</li>
+    <li>Tre stelle: nessun falso in pagina, al massimo ${CFG.stelle.veraPerseMax} notizia vera scartata, troll smascherato.</li></ul></details></div>`,'alto');
+  anima({sfondo:(a,b,y)=>redazione(a,b,y),mosso:(p,t)=>{const X=stretto()?posti():[600,790,980,1170];return X.map((x,i)=>redattore(i,x,452,{k:1.7,t})).join('')+scrivania(-900,2100,3,2)+troll(stretto()?600:880,436+(calmo()?0:Math.max(0,Math.sin(t*.7))*56),.8,t)+rett(-900,470,3000,200,'#6a3e22');},centro:stretto()?600:760,minimo:stretto()?640:1250,sposta:.12,ciclo:true});
   app.querySelector('#go').onclick=()=>avvia();
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
-}
-function heroSvg(){
-  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una redazione: uno schermo con una notizia, una lente d’ingrandimento e un troll verde che sbircia dietro una pila di giornali">
-  <rect width="480" height="320" fill="light-dark(#e9dfcb,#262733)"/>
-  <rect x="0" y="236" width="480" height="84" fill="light-dark(#b98b5a,#4a3a2c)"/><path d="M0 236 h480" stroke="#1d2230" stroke-width="3"/>
-  <g stroke="#1d2230" stroke-width="3" stroke-linejoin="round"><rect x="60" y="54" width="230" height="160" rx="12" fill="#23324a"/><rect x="74" y="68" width="202" height="132" rx="6" fill="light-dark(#fffdf8,#ece8df)"/><path d="M160 214 v18 h30 v-18" fill="#23324a"/><rect x="130" y="228" width="90" height="10" rx="4" fill="#23324a"/></g>
-  <rect x="86" y="80" width="80" height="14" rx="4" fill="#c63d2b"/><text x="126" y="91" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">ULTIM’ORA</text>
-  <path d="M86 108 h176 M86 124 h150" stroke="#1d2230" stroke-width="7" stroke-linecap="round"/>
-  <rect x="86" y="138" width="70" height="50" rx="4" fill="#cfe3f0" stroke="#1d2230" stroke-width="2"/><path d="M90 182 l18 -18 l14 12 l12 -10 l18 16" fill="none" stroke="#2f7d6d" stroke-width="3"/>
-  <path d="M168 146 h90 M168 160 h80 M168 174 h88" stroke="light-dark(#8a8f9c,#6b6f7c)" stroke-width="5" stroke-linecap="round"/>
-  <g transform="translate(236 132) rotate(-20)" stroke="#1d2230" stroke-width="4"><circle r="30" fill="light-dark(rgba(255,255,255,.55),rgba(255,255,255,.25))"/><path d="M22 22 l34 34" stroke-width="10" stroke-linecap="round" stroke="#b5651d"/></g>
-  <g stroke="#1d2230" stroke-width="3" stroke-linejoin="round">
-   <path d="M330 172 c-4 -40 20 -66 52 -66 s56 26 52 66" fill="#86c25c"/>
-   <path d="M334 136 l-30 -22 l26 4 z M430 136 l30 -22 l-26 4 z" fill="#86c25c"/>
-   <circle cx="366" cy="142" r="11" fill="#fff"/><circle cx="400" cy="142" r="11" fill="#fff"/>
-   <circle cx="369" cy="144" r="5" fill="#1d2230"/><circle cx="403" cy="144" r="5" fill="#1d2230"/>
-   <path d="M356 124 l18 6 M410 124 l-18 6"/>
-   <path d="M372 164 q11 8 22 0" fill="none"/>
-  </g>
-  <g stroke="#1d2230" stroke-width="3" stroke-linejoin="round">${[0,1,2,3,4].map(i=>`<rect x="${312-i*2}" y="${230-i*18}" width="150" height="18" rx="3" fill="${i%2?'#fffdf8':'#efe7d6'}"/>`).join('')}</g>
-  <path d="M330 180 h120 M332 196 h110" stroke="#c63d2b" stroke-width="3"/>
-  <text x="386" y="226" text-anchor="middle" font-size="13" font-weight="800" fill="#1d2230">IL CORTILE ONLINE</text>
-  <g fill="#f4c430" stroke="#1d2230" stroke-width="2.5"><circle cx="420" cy="54" r="24"/><path d="M420 40 v14 l9 7" fill="none"/></g>
-  </svg>`;
 }
 
 /* ===================== edizione ===================== */
 function settimana(){return `<div class="week" aria-label="Edizioni della settimana">${GIORNI.map((g,i)=>`<div class="${i<S.ed?'done':i===S.ed?'cur':''}"${i===S.ed?' aria-current="step"':''}>${i<S.ed?'✓ ':''}${g}</div>`).join('')}</div>`;}
-function inbox(){return `<div class="inbox" aria-label="Contenuti di oggi">${S.cur.map((c,i)=>{const it=R.item(c.id);const cl=i===S.i?'cur':c.dec==='scarta'?'sca':c.dec?'pub':'';const seg={cur:'▸ ',sca:'✗ ',pub:'✓ '}[cl]||'';const st={cur:'in esame',sca:'scartato',pub:'pubblicato'}[cl]||'da decidere';return `<div class="${cl}" aria-label="Contenuto ${i+1}: ${st}"><span aria-hidden="true">${seg}</span>${av(c.red,20)}${TIPI[it.tipo].split(' ')[0]}</div>`}).join('')}</div>`;}
+function inbox(){return `<div class="inbox" aria-label="Contenuti di oggi">${S.cur.map((c,i)=>{const it=R.item(c.id);const cl=i===S.i?'cur':c.dec==='scarta'?'sca':c.dec?'pub':'';const seg={cur:'▸ ',sca:'✗ ',pub:'✓ '}[cl]||'';const st={cur:'in esame',sca:'scartato',pub:'pubblicato'}[cl]||'da decidere';return `<div class="${cl}" aria-label="Contenuto ${i+1}: ${TIPI[it.tipo]}, ${st}"><span aria-hidden="true">${seg}${TIPI[it.tipo].split(' ')[0]}</span></div>`}).join('')}</div>`;}
 function lavagna(){
-  return `<div class="panel"><div class="kick">La lavagna della redazione</div>
-  <div class="muted">Le prove nascono quando un controllo scopre un trucco.</div>
+  return `<div class="sughero"><div class="kick">La lavagna delle prove</div><div class="quattro">
   ${REDATTORI.map((r,i)=>{const p=S.prove.filter(x=>x.red===i);const n=S.log.filter(L=>L.red===i).length;
-    return `<div class="red">${av(i)}<div><b>${r.n}</b> <span class="muted">· ${n} ${n===1?'contenuto deciso':'contenuti decisi'}</span><div class="chips">${p.length?p.map(x=>`<span class="chip" style="--c:${CCOL[TEC[x.tec].k]}">${esc(TEC[x.tec].n)} · ${GIORNI[x.ed]}</span>`).join(''):'<span class="muted">nessuna prova</span>'}</div></div></div>`}).join('')}
-  </div>`;
+    return `<div class="polar"><div class="chi">${av(i)}${r.n}</div>${p.length?p.map(x=>`<span class="chip" style="--c:${CCOL[TEC[x.tec].k]}">${esc(TEC[x.tec].n)}, ${GIORNI_L[x.ed]}</span>`).join(''):'<span class="muted">nessuna prova</span>'}<span class="muted">${n} ${n===1?'contenuto deciso':'contenuti decisi'}</span></div>`}).join('')}
+  </div></div>`;
 }
 function abitudini(){
   const max=Math.max(1,...ORDINE_CONTROLLI.map(k=>S.uso[k]));const deb=R.puntoDebole(S);
@@ -611,36 +898,43 @@ function regoleBreve(){
 }
 function renderEd(){
   const c=R.attuale(S),it=R.item(c.id),primo=S.ed===0&&S.i===0;
-  const usati=Object.keys(c.chk);
-  app.innerHTML=`<div class="play"><div class="panel">
-   ${settimana()}
-   <div class="kick">Edizione di ${GIORNI_L[S.ed]} · contenuto ${S.i+1} di ${S.cur.length} · ${clock(S.min,CFG.minuti-S.min)} ${S.min} minuti</div>
-   ${inbox()}
-   ${boxAiuto()}
-   ${primo?`<div class="hint"><b>Primo contenuto.</b> Prima di controllare, guarda i segnali: chi lo firma? il titolo urla? c’è un numero senza base? un link per comprare? un account nuovo? Poi scegli il controllo che risponde a quel dubbio. I minuti non bastano per controllare tutto.</div>`:''}
-   <article class="news" aria-label="Contenuto proposto">
-    <div class="tp"><span class="tag">${TIPI[it.tipo]}</span><span style="display:inline-flex;gap:6px;align-items:center">${av(c.red,24)} proposto da ${REDATTORI[c.red].n}</span></div>
+  const usati=Object.keys(c.chk),oggi=S.log.filter(L=>L.ed===S.ed),nuova=ultimo!==S.ed+c.id;ultimo=S.ed+c.id;
+  const prove=REDATTORI.map((_,i)=>S.prove.filter(x=>x.red===i).length);
+  app.innerHTML=palco(`La redazione. ${REDATTORI[c.red].n} porge un contenuto. Restano ${S.min} minuti per i controlli.`,`<div class="cartello">${settimana()}${inbox()}</div>
+   <article class="news ${nuova&&!calmo()?'nuova':''}" aria-label="Contenuto proposto">
+    <div class="tp"><span class="tag">${TIPI[it.tipo]}</span><span style="display:inline-flex;gap:6px;align-items:center">${av(c.red,26)} lo propone ${REDATTORI[c.red].n}</span></div>
     <h2>${esc(it.tit)}</h2>
-    ${fig(it)}
-    <div>${esc(it.txt)}</div>
+    <div class="corpo ${it.fig?'con':''}">${fig(it)}<div>${esc(it.txt)}</div></div>
     <div class="meta">${esc(it.meta)}</div>
     ${eng(it.eng)}
-   </article>
-   <div class="kick">Controlli</div>
+   </article>`,'redazione')+
+  `<div class="banco"><div class="col">
+   ${boxAiuto()}
+   ${primo?`<div class="hint"><b>Guarda i segnali.</b> Chi firma? Il titolo urla? C’è un numero senza base, un link per comprare, un account nuovo? Scegli il controllo che risponde a quel dubbio: i minuti non bastano per tutto.</div>`:''}
+   <div class="kick">Controlli: ti restano ${S.min} ${S.min===1?'minuto':'minuti'} ${clock(S.min,CFG.minuti-S.min)}</div>
    <div class="tools" role="group" aria-label="Controlli">${ORDINE_CONTROLLI.map(k=>{const C=CONTROLLI[k],u=!!c.chk[k],no=!u&&C.c>S.min;
-     return `<button class="tool${u?' used':''}" style="border-left:6px solid ${CCOL[k]}" data-k="${k}" ${u||no?'disabled':''} aria-label="${esc(C.n+', costa '+C.c+' minuti. '+C.d+(u?' Già usato.':no?' Minuti insufficienti.':''))}"><b>${C.n}</b><small>${clock(C.c)} ${C.c} min · ${esc(C.d)}</small></button>`}).join('')}</div>
-   ${usati.map(k=>`<div class="res" style="--c:${c.chk[k].trovato?'var(--bad)':CCOL[k]}"><b>${CONTROLLI[k].n}${c.chk[k].trovato?' · trucco scoperto: '+esc(TEC[it.tec].n):''}</b>${esc(c.chk[k].t)}</div>`).join('')}
+     return `<button class="tool${u?' used':''}" style="--c:${CCOL[k]}" data-k="${k}" ${u||no?'disabled':''} aria-label="${esc(C.n+', costa '+C.c+' minuti. '+C.d+(u?' Già usato.':no?' Minuti insufficienti.':''))}">${strumento(k)}<b>${C.n}</b><small>${u?'fatto':`${clock(C.c)} ${C.c} min`}</small></button>`}).join('')}</div>
+   ${usati.map(k=>`<div class="res ${c.chk[k].trovato?'trucco':''}"><b>${c.chk[k].trovato?'Trucco scoperto: '+esc(TEC[it.tec].n.toLowerCase()):CONTROLLI[k].n}</b>${esc(c.chk[k].t)}</div>`).join('')}
    ${c.scoperto&&S.prove.length===1&&S.prove[0].id===c.id?`<div class="hint">Hai una prova contro ${REDATTORI[c.red].n}. Una sola prova non basta: anche chi è onesto a volte sbaglia. Il troll lascia più tracce, e i suoi trucchi sono fatti apposta.</div>`:''}
-   <div class="kick">Decidi</div>
-   <div class="dec">
-    <button class="b p" data-d="pubblica">Pubblica</button>
-    ${R.puoCorreggere(S)?`<button class="b p" data-d="correggi" style="background:var(--ok);border-color:var(--ok)">${esc(TEC[it.tec].fix)} e pubblica</button>`:''}
-    <button class="b" data-d="scarta">Scarta</button>
+   ${regoleBreve()}
    </div>
-  </div>
-  <div class="side">${lavagna()}${abitudini()}${regoleBreve()}</div></div>`;
+  <div class="col">
+   <div class="dec fissa" role="group" aria-label="Decidi">
+    <button class="timbro" style="--c:var(--ok)" data-d="pubblica">${timbro('#1f7a4f')}<span>Pubblica</span></button>
+    ${R.puoCorreggere(S)?`<button class="timbro" style="--c:#2a69ac" data-d="correggi">${timbro('#2a69ac')}<span>Correggi</span><small>${esc(TEC[it.tec].fix)}</small></button>`:''}
+    <button class="timbro" style="--c:var(--bad)" data-d="scarta">${timbro('#b8321f')}<span>Scarta</span></button>
+   </div>${lavagna()}${abitudini()}</div></div>`;
+  anima({sfondo:(a,b,y)=>redazione(a,b,y),mosso:(p,t)=>inRedazione({attivo:c.red,min:S.min,prove,pub:oggi.filter(L=>L.dec!=='scarta').length,sca:oggi.filter(L=>L.dec==='scarta').length},t),centro:600,minimo:stretto()?640:1290,scendi:46,ciclo:true});
   app.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const r=R.controlla(S,k);if(r){live(CONTROLLI[k].n+': '+r.t);render();const nx=app.querySelector('.tool:not(:disabled)')||app.querySelector('[data-d]');if(nx)nx.focus({preventScroll:true});}});
-  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d;R.decidi(S,d);live(d==='scarta'?'Scartato.':'Pubblicato.');render();if(S.fase==='ed'){const t=app.querySelector('.news h2');t&&t.setAttribute('tabindex','-1');t&&t.focus({preventScroll:true});}else window.scrollTo(0,0);});
+  app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=b.dataset.d,via=app.querySelector('.news').cloneNode(true);R.decidi(S,d);live(d==='scarta'?'Scartato.':'Pubblicato.');render();timbra(via,d);if(S.fase==='ed'){const t=app.querySelector('.news.nuova h2')||app.querySelector('.news h2');t&&t.setAttribute('tabindex','-1');t&&t.focus({preventScroll:true});}else window.scrollTo(0,0);});
+}
+
+/** Il foglio appena deciso: riceve il timbro e vola nella pila o nel cestino. Solo figura, la partita è già andata avanti. */
+function timbra(el,d){
+  const p=document.getElementById('palco');if(calmo()||stretto()||S.fase!=='ed'||!p)return;
+  el.className='news via '+(d==='scarta'?'sca':'pub');el.setAttribute('aria-hidden','true');
+  const [t,c]={pubblica:['PUBBLICATO','#1f7a4f'],correggi:['CORRETTO','#2a69ac'],scarta:['SCARTATO','#b8321f']}[d];
+  el.insertAdjacentHTML('beforeend',`<span class="impronta" style="--c:${c}">${t}</span>`);el.onanimationend=e=>{if(e.target===el)el.remove();};p.append(el);
 }
 
 /* ===================== fine edizione: i lettori reagiscono ===================== */
@@ -670,37 +964,40 @@ function renderReport(){
   const ok=log.filter(L=>L.esito==='veraOk').length;
   const dk=R.puntoDebole(S),dn=dk.map(k=>`«${CONTROLLI[k].n}»`);const deb=dk.length===ORDINE_CONTROLLI.length?null:dn.length>1?dn.slice(0,-1).join(', ')+' e '+dn[dn.length-1]:dn[0];
   const rilevanti=log.filter(L=>L.esito!=='veraOk');
-  app.innerHTML=`<div class="panel" style="max-width:860px;margin:auto">
-   ${settimana()}
-   <div class="kick">Sera di ${GIORNI_L[S.ed]} · l’edizione è in rete</div>
-   <h2 style="font-size:30px">Che cosa è successo con i lettori</h2>
-   <div class="row" style="font-weight:800"><span>Lettori oggi: +${S.lettEd}</span><span>Fiducia: ${S.fidEd>=0?'+':''}${S.fidEd} (ora ${S.fid})</span><span>${ok} notizie vere pubblicate</span></div>
+  const falsi=log.filter(L=>L.esito==='falsoPubblicato').length,moto=visto!==S.ed;visto=S.ed;
+  app.innerHTML=palco(`La sera di ${GIORNI_L[S.ed]} in piazza: i lettori aprono il giornale. ${falsi?`Scoprono ${falsi===1?'un falso':falsi+' falsi'} e si arrabbiano.`:'Sono contenti.'}`,`<div class="verdettone" style="--c:${falsi?'#b8321f':S.fidEd>0?'#1f7a4f':'#8a5a00'}">${falsi?'I lettori se ne sono accorti':S.fidEd>0?'I lettori si fidano':'Una serata tranquilla'}<small>Fiducia ${S.fidEd>=0?'+':'−'}${Math.abs(S.fidEd)}, lettori +${S.lettEd}</small></div><button class="b salta">Salta</button>`,'esito')+
+  `<div class="banco dopo"><div class="col">
    ${rilevanti.length?rilevanti.map(rigaEsito).join(''):'<div class="fb" style="--c:var(--ok)">Tutto quello che hai pubblicato era vero.</div>'}
+   <div class="muted">${ok===1?'1 notizia vera pubblicata':`${ok} notizie vere pubblicate`}. Fiducia del giornale: ${S.fid}.</div></div>
+  <div class="col"><div class="azione fissa"><button class="b p g" id="next">${ultimo?'Vai alla riunione':'Prepara l’edizione di '+GIORNI_L[S.ed+1]}</button></div>
+   ${settimana()}
    ${ultimo?`<div class="hint"><b>Domani mattina riunione di redazione.</b> È il momento di dire chi è il troll, con le prove sulla lavagna.</div>`:`<div class="hint"><b>Domani:</b> il troll ha guardato i tuoi controlli. ${deb?`${dk.length>1?'Quelli che usi meno sono':'Quello che usi meno è'} ${deb}: domani cercherà di colpire lì.`:(S.uso.fonte?'Li usi tutti allo stesso modo: non ha un punto debole e sceglierà un trucco qualsiasi.':'Oggi non hai usato nessun controllo: può scegliere il trucco che vuole.')}</div>`}
-   <div class="row"><button class="b p" id="next">${ultimo?'Vai alla riunione di redazione':'Prepara l’edizione di '+GIORNI_L[S.ed+1]}</button></div>
-  </div>`;
+   ${lavagna()}</div></div>`;
+  anima({sfondo:(a,b,y)=>piazza(a,b,y),mosso:(p,t)=>lettori({righe:log,lett:S.lettEd},p,t),centro:600,minimo:stretto()?760:1200,dura:moto?5:0});
   app.querySelector('#next').onclick=()=>{aggiornaAiuto();R.chiudiEdizione(S);render();window.scrollTo(0,0);};
   app.querySelector('#next').focus({preventScroll:true});
 }
 
 /* ===================== riunione: l'accusa ===================== */
 function renderRiunione(){
-  app.innerHTML=`<div class="panel" style="max-width:900px;margin:auto">
-   <div class="kick">Sabato mattina · riunione di redazione</div>
-   <h2 style="font-size:30px">Chi è il troll?</h2>
-   <p>Scegli chi accusare e le prove da mostrare (almeno ${CFG.stelle.proveMin}). Attento: una notizia vecchia o una pagina di satira presa sul serio possono essere <b>errori in buona fede</b> (misinformazione). Contro il troll valgono i trucchi che nessuno fa per sbaglio (disinformazione e malinformazione).</p>
-   <fieldset style="border:0;padding:0;margin:0"><legend class="kick">Accusi</legend><div class="pick">
-    ${REDATTORI.map((r,i)=>`<label><input type="radio" name="sosp" value="${i}">${av(i)}<span><b>${r.n}</b> <span class="muted">· ${S.prove.filter(p=>p.red===i).length} prove sulla lavagna</span></span></label>`).join('')}
-    <label><input type="radio" name="sosp" value="-1"><span class="av" style="--c:#8a8f9c" aria-hidden="true">?</span><span>Non accuso nessuno</span></label>
+  const prove=REDATTORI.map((_,i)=>S.prove.filter(p=>p.red===i).length);accusato=null;
+  const volto=i=>`<svg viewBox="-34 -128 68 68" aria-hidden="true">${persona(0,0,{i,veste:REDATTORI[i].col,capelli:CAPELLI[i]})}</svg>`;
+  app.innerHTML=palco('La riunione di redazione: i quattro redattori dietro il tavolo, con le prove sopra.',`<div class="cartello"><h2>Chi è il troll?</h2><div>Sabato mattina, riunione di redazione.</div></div>`)+
+  `<div class="banco"><div class="col">
+   <fieldset><legend class="kick">Chi accusi?</legend><div class="volti">
+    ${REDATTORI.map((r,i)=>`<label><input type="radio" name="sosp" value="${i}"><span class="v">${volto(i)}<b>${r.n}</b><span class="muted">${prove[i]} ${prove[i]===1?'prova':'prove'}</span></span></label>`).join('')}
+    <label><input type="radio" name="sosp" value="-1"><span class="v"><svg viewBox="0 0 68 68" aria-hidden="true">${scritta(34,50,'?',46,'#8a5a34')}</svg><b>Nessuno</b></span></label>
    </div></fieldset>
-   <fieldset style="border:0;padding:0;margin:0"><legend class="kick">Le prove che mostri</legend><div class="pick">
-    ${S.prove.length?S.prove.map(p=>{const it=R.item(p.id);return `<label><input type="checkbox" name="prova" value="${p.id}">${av(p.red)}<span><b>${esc(TEC[p.tec].n)}</b> · ${GIORNI_L[p.ed]}<br><span class="muted">«${esc(it.tit)}», proposto da ${REDATTORI[p.red].n}</span></span></label>`}).join(''):'<div class="muted">Non hai prove: nessun controllo ha scoperto un trucco.</div>'}
-   </div></fieldset>
-   <div class="row"><button class="b p" id="acc">Presenta l’accusa</button><span class="muted" id="msg" aria-live="polite"></span></div>
-  </div>`;
+   <fieldset><legend class="kick">Quali prove mostri? Almeno ${CFG.stelle.proveMin}</legend><div class="pick">
+    ${S.prove.length?S.prove.map(p=>{const it=R.item(p.id);return `<label><input type="checkbox" name="prova" value="${p.id}">${av(p.red)}<span><b>${esc(TEC[p.tec].n)}</b>, ${GIORNI_L[p.ed]}<br><span class="muted">«${esc(it.tit)}», proposto da ${REDATTORI[p.red].n}</span></span></label>`}).join(''):'<div class="muted">Non hai prove: nessun controllo ha scoperto un trucco.</div>'}
+   </div></fieldset></div>
+  <div class="col"><div class="azione fissa"><button class="b p g" id="acc">Presenta l’accusa</button></div><b id="msg" aria-live="polite"></b>
+   <div class="hint">Una notizia vecchia o una pagina di satira presa sul serio possono essere <b>errori in buona fede</b> (misinformazione). Contro il troll valgono i trucchi che nessuno fa per sbaglio (disinformazione e malinformazione).</div></div></div>`;
+  anima({sfondo:(a,b,y)=>redazione(a,b,y),mosso:(p,t)=>riunione({accusato,prove,ids:[...app.querySelectorAll('input[name=prova]:checked')]},t),centro:600,minimo:stretto()?640:1000,scendi:46,ciclo:true});
+  app.querySelectorAll('input[name=sosp]').forEach(x=>x.onchange=()=>{accusato=+x.value;});
   app.querySelector('#acc').onclick=()=>{
     const s=app.querySelector('input[name=sosp]:checked');
-    if(!s){app.querySelector('#msg').textContent='Scegli chi accusare (o «Non accuso nessuno»).';return;}
+    if(!s){app.querySelector('#msg').textContent='Scegli chi accusare (o «Nessuno»).';return;}
     const ids=[...app.querySelectorAll('input[name=prova]:checked')].map(x=>x.value);
     R.accusa(S,+s.value,ids);render();window.scrollTo(0,0);
   };
@@ -743,6 +1040,7 @@ function renderFine(){
   const persi=S.log.filter(L=>L.red===S.troll&&L.tec&&!L.scoperto).length;
   app.innerHTML=`<div class="panel"><div class="kick">Sabato · il giornale della settimana</div><h2 style="font-size:34px">La tua settimana al Cortile Online</h2>
    <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   ${smaschera(S.troll,a.giusto)}
    <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Fiducia e lettori, edizione per edizione</div>${grafico()}
      <div class="hint">Il troll era <b>${tn}</b>; ${fn} sbagliava in buona fede. ${persi?`Dei trucchi del troll, ${persi} sono passati senza che un controllo li scoprisse.`:'Hai scoperto con un controllo tutti i trucchi del troll.'} ${e.falsi.length?'Guarda il grafico: i falsi portano lettori subito e fanno crollare la fiducia dopo. È l’economia dell’attenzione: il clic conta più della verità, per chi vende pubblicità.':''}</div>
@@ -821,7 +1119,7 @@ function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d
 
 const TABS=['gioca','classe','carte','parole'];
 function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();vestiPalco(inScena());window.scrollTo(0,0);});
 buildRegole();buildPrint();buildGloss();route();render();
 if(location.search.includes('stampa'))document.body.classList.add('stampa');
 window.__TROLL={S:()=>S,setS:x=>{S=x;started=true;render();},R,CFG,render,start:seed=>avvia(seed)};
