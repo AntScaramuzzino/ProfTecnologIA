@@ -162,6 +162,130 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Il bacino · parti proprie della veste */
+body.scena-on{--navx:170px}
+.palco{background:#8fd3ee}
+.palco>svg{--ink:#14282c;--card:#fff;--water:#2f86cf}
+@media(min-width:761px){.cartello{width:min(352px,40%)}}
+.cartello .sett{grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.cartello .sett div{padding:3px 0;font-size:13px}.cartello .sett svg{width:18px;height:18px}
+.cartello p{margin:0;font-size:14.5px;line-height:1.35}
+.cartello .prossime{gap:4px 12px}
+.sett div span{font-size:13px}
+.prev{gap:7px}
+.azioni{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.az{align-content:start;padding:12px 14px}.az h3 svg{width:46px;height:46px;padding:7px;border-radius:12px;background:var(--bg)}
+.az .d{line-height:1.35}
+.soldi{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.soldi b{font-size:24px}
+details.giro summary{font-weight:800;cursor:pointer;min-height:32px}details.giro ol.ciclo{margin-top:10px}
+ol.ciclo li .fn{font-size:13px;text-transform:none;letter-spacing:0}
+.tag{font-size:13px}
+@media(min-width:761px){.palco.esito .verdettone{max-width:26%;padding:10px 20px;font-size:clamp(22px,2.4vw,32px)}}
+@media(max-width:760px){.palco.esito>svg{height:320px}}
+.banco>.largo{grid-column:1/-1}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca]:hover{filter:brightness(1.07) drop-shadow(0 0 5px rgba(255,255,255,.7))}
+@media(max-width:760px){body.scena-on .tema{position:absolute;top:7px;right:12px;min-height:32px}body.scena-on .stats{gap:5px}body.scena-on .stats div{padding:2px 7px}}
+@media(max-width:760px){.palco>svg{height:236px}.palco.alto>svg{height:250px}}
+
 </style>
 </head>
 <body>
@@ -174,9 +298,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
   <nav aria-label="Sezioni">
     <a href="#gioca" id="t-gioca">Gioca da solo</a>
     <a href="#regole" id="t-regole">Come funziona</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#classe" id="t-classe">In classe</a>
     <a href="#carte" id="t-carte">Da stampare</a>
-    <a href="#parole" id="t-parole">Le parole dell’acqua</a>
+    <a href="#parole" id="t-parole">Le parole</a>
   </nav>
 </header>
 <main>
@@ -440,61 +564,166 @@ const AZIC={ripara:P('<path d="M8 26h32v8H8z" fill="var(--line)"/><path d="M30 6
  autobotte:P('<rect x="4" y="14" width="26" height="18" rx="6" fill="var(--water)" stroke="var(--ink)"/><path d="M30 20h8l6 6v6H30z" fill="var(--card)"/><circle cx="12" cy="36" r="4" fill="var(--card)"/><circle cx="36" cy="36" r="4" fill="var(--card)"/>')};
 const pesce=c=>`<svg viewBox="0 0 22 16" aria-hidden="true"><path d="M2 8q7-7 14 0q-7 7-14 0z" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/><path d="M16 8l5-4v8z" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/><circle cx="6" cy="7" r="1" fill="var(--ink)"/></svg>`;
 
-function heroSvg(){
-  return `<svg viewBox="0 0 480 330" role="img" aria-label="Il paese in estate: in montagna un lago artificiale chiuso da una diga, un tubo porta l’acqua al potabilizzatore e alla torre dell’acqua, poi alle case; sotto il paese il depuratore restituisce l’acqua al fiume e ai campi">
-  <rect width="480" height="330" fill="var(--sky)"/>
-  <circle cx="420" cy="52" r="28" fill="#e9a23b"/><g stroke="#e9a23b" stroke-width="4" stroke-linecap="round"><path d="M420 10v8M420 86v8M378 52h8M454 52h8M390 22l6 6M444 76l6 6M450 22l-6 6M396 76l-6 6"/></g>
-  <path d="M0 120 L70 40 L130 95 L190 30 L260 110 L0 140Z" fill="light-dark(#9fb3a8,#2c3d38)" stroke="#14282c" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M30 120 Q90 100 170 112 L190 128 L20 130Z" fill="var(--water)" stroke="#14282c" stroke-width="3"/>
-  <path d="M38 118 Q90 108 160 116" stroke="light-dark(#cfe8f8,#3a6d94)" stroke-width="3" fill="none" stroke-dasharray="6 8"/>
-  <path d="M30 120 Q90 128 175 122" stroke="var(--sand)" stroke-width="5" fill="none"/>
-  <path d="M186 108 L196 108 L204 140 L180 140Z" fill="light-dark(#c9c4b6,#5c5a52)" stroke="#14282c" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M0 150 Q120 128 240 146 T480 140 V330 H0Z" fill="light-dark(#d9c99a,#4a4230)"/>
-  <path d="M200 134 C230 150 240 160 262 168" stroke="#5a6b70" stroke-width="6" fill="none"/>
-  <g stroke="#14282c" stroke-width="3" stroke-linejoin="round"><rect x="256" y="152" width="46" height="30" fill="var(--card)"/><path d="M256 162h46M256 172h46" stroke-width="2"/></g>
-  <path d="M302 170 H330" stroke="#5a6b70" stroke-width="6"/>
-  <g stroke="#14282c" stroke-width="3" stroke-linejoin="round"><path d="M332 92h40l-5 30h-30z" fill="var(--water)"/><path d="M340 122l-8 62M364 122l8 62M336 152h32M352 122v62"/></g>
-  <path d="M352 184 C352 200 330 206 300 210" stroke="#5a6b70" stroke-width="6" fill="none" stroke-dasharray="1 0"/>
-  <g stroke="#14282c" stroke-width="3" stroke-linejoin="round">
-   <path d="M196 214 v-28 l18-14 18 14 v28z" fill="light-dark(#f4e6cb,#c9b48a)"/><path d="M236 214 v-36 l16-12 16 12 v36z" fill="light-dark(#f0d8c4,#b89a7c)"/><path d="M272 214 v-24 l14-10 14 10 v24z" fill="light-dark(#f4e6cb,#c9b48a)"/>
-   <path d="M150 214 v-20 h34 v20z" fill="light-dark(#e1e6e8,#8f989b)"/><path d="M158 194 v-14 h6 v14" fill="#8f989b"/>
-  </g>
-  <path d="M220 222 C230 240 250 250 290 258" stroke="var(--dirty)" stroke-width="5" fill="none" stroke-dasharray="8 5"/>
-  <g stroke="#14282c" stroke-width="3"><ellipse cx="318" cy="262" rx="26" ry="10" fill="var(--card)"/><ellipse cx="318" cy="262" rx="14" ry="5" fill="var(--dirty)" opacity=".6"/><ellipse cx="372" cy="258" rx="20" ry="8" fill="var(--card)"/><ellipse cx="372" cy="258" rx="10" ry="4" fill="var(--water)"/></g>
-  <path d="M0 300 Q120 280 240 296 T480 284 V330 H0Z" fill="var(--river)" stroke="#14282c" stroke-width="3"/>
-  <path d="M30 312 q10-6 20 0M140 304 q10-6 20 0M300 300 q10-6 20 0M420 296 q10-6 20 0" stroke="#fff" stroke-width="2.5" fill="none"/>
-  <path d="M392 262 C420 268 430 278 440 290" stroke="var(--water)" stroke-width="4" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
-  <path d="M392 258 C420 250 440 236 452 222" stroke="var(--water)" stroke-width="4" fill="none" stroke-dasharray="2 6" stroke-linecap="round"/>
-  <g transform="translate(420 196)"><path d="M0 26 L14 0 H56 L60 26Z" fill="#8fb862" stroke="#14282c" stroke-width="3" stroke-linejoin="round"/><path d="M14 26 L24 0M30 26 L34 0M46 26 L44 0" stroke="#3d6b22" stroke-width="2.5"/></g>
-  <g fill="var(--water)" stroke="#14282c" stroke-width="1.5"><path d="M214 150 q-4 7 0 10 q4-3 0-10z"/><path d="M226 156 q-4 7 0 10 q4-3 0-10z"/></g>
-  </svg>`;
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
 }
-/* mappa del paese: i quattro tratti della rete, cliccabili per scegliere la riparazione */
-function mappaSvg(g,sc){
-  const pos=[[20,24],[188,24],[20,112],[188,112]];
-  const parts=TRATTI.map((t,i)=>{
-    const tr=g.tratti[i],[x,y]=pos[i],cant=tr.pronto!==null&&tr.p!==DOPO_CANTIERE,scelto=sc.ripara.includes(i),rip=tr.p===DOPO_CANTIERE;
-    const gocce=Math.round(tr.p/2);
-    const drops=Array.from({length:gocce},(_,k)=>`<path d="M${x+18+k*20} ${y+46} q-4 7 0 10 q4-3 0-10z" fill="var(--water)" stroke="var(--ink)" stroke-width="1"/>`).join('');
-    const stato=rip?'riparato':cant?`cantiere, pronto alla settimana ${tr.pronto+1}`:scelto?'cantiere da aprire':`perde il ${tr.p}%`;
-    return `<g><rect x="${x}" y="${y}" width="152" height="76" rx="12" fill="${rip?'color-mix(in srgb,var(--ok) 14%,var(--card))':cant||scelto?'color-mix(in srgb,var(--sun) 18%,var(--card))':'var(--card)'}" stroke="${rip?'var(--ok)':cant||scelto?'var(--sun)':'var(--line)'}" stroke-width="2.5"/>
-      <text x="${x+10}" y="${y+20}" font-size="14" font-weight="800" fill="var(--ink)">${esc(t.n)}</text>
-      <rect x="${x+8}" y="${y+32}" width="136" height="10" rx="5" fill="${rip?'var(--water)':'#7f8c8f'}" stroke="var(--ink)" stroke-width="1.5" ${cant||scelto?'stroke-dasharray="5 3"':''}/>
-      ${rip?'':drops}
-      <text x="${x+10}" y="${y+70}" font-size="13.5" font-weight="700" fill="var(--soft)">${esc(stato)}</text></g>`;
-  }).join('');
-  return `<svg viewBox="0 0 360 196" role="img" aria-label="La rete del paese: ${TRATTI.map((t,i)=>t.n+' '+g.tratti[i].p+'%').join(', ')}. Perdite totali ${perdite(g)}%">
-   <path d="M2 100 H358 M180 4 V192" stroke="var(--water)" stroke-width="6" opacity=".35"/>${parts}</svg>`;
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
 }
-function invasoSvg(A,uso){
-  const W=100,H=100,top=12,bot=88,h=bot-top,k=h/CFG.max.invaso,yA=bot-A*k,yU=bot-Math.max(0,A-uso)*k;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Invaso: ${A} unità su ${CFG.max.invaso}, questa settimana ne escono ${uso}">
-   <path d="M6 ${top} L22 ${bot} H78 L94 ${top}" fill="var(--sand)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-   <clipPath id="ci"><path d="M6 ${top} L22 ${bot} H78 L94 ${top}Z"/></clipPath>
-   <g clip-path="url(#ci)"><rect x="0" y="${yA}" width="${W}" height="${bot-yA}" fill="var(--water)" opacity=".35"/><rect x="0" y="${yU}" width="${W}" height="${bot-yU}" fill="var(--water)"/></g>
-   <path d="M6 ${top} L22 ${bot} H78 L94 ${top}" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
-  </svg>`;
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
 }
+
+/* Il bacino · scene: la valle in sezione, dal lago della diga fino al fiume, con i tubi sotto le strade.
+   Solo disegno: legge lo stato della partita e non decide niente. Matite in ../comune/palco.js. */
+const stretto = () => innerWidth <= 760;
+const TX = [490, 615, 740, 865], TERRA = 300;
+const VEDUTA = () => stretto() ? {centro: 545, minimo: 1110, sposta: 0} : {centro: 570, minimo: 1110, sposta: .13};
+const INCHIOSTRO = '#14282c', ACQUA = '#2f86cf', FOGNA = '#8a7430', IL = v => 150 + (CFG.max.invaso - v) / CFG.max.invaso * 128;
+const CIELO = {normale: ['#8fd3ee', '#fdf0cf'], calore: ['#f3b25c', '#fff0c4'], temporale: ['#5d7383', '#a9bcc6'], turisti: ['#79cdf0', '#e6f6fb']};
+const goccia = (x, y, k = 1, f = ACQUA) => forma(`M${x} ${y}q${-7 * k} ${11 * k} 0 ${16 * k}q${7 * k} ${-5 * k} 0 ${-16 * k}z`, f, `stroke="${INCHIOSTRO}" stroke-width="1.5"`);
+/** Quello che non cambia durante la settimana: cielo, monti, terreno tagliato, sponde. */
+const valle = ev => (x0, x1, y0) => {
+  const [a, b] = CIELO[ev], w = x1 - x0, cupo = ev === 'temporale', arido = ev === 'calore';
+  let s = `<defs><linearGradient id="cielovalle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${rett(x0, y0, w, 330 - y0, 'url(#cielovalle)')}`;
+  s += cupo ? '' : tond(700, 70, arido ? 46 : 34, '#ffc23d') + (arido ? tond(700, 70, 66, '#ffc23d', 'opacity=".3"') : '');
+  s += forma(`M${x0} 330L-330 90L-210 190L-90 40L40 170L190 110L330 330Z`, cupo ? '#6f8791' : '#a9bfae') + forma('M-124 84L-90 40L-52 82L-74 74L-92 90Z', '#fff');
+  s += forma(`M200 330Q420 210 640 262T1100 236T${x1} 250V330Z`, cupo ? '#5f8468' : arido ? '#c2b06a' : '#93bf7c');
+  // la terra tagliata: roccia della diga a sinistra, strati sotto il paese a destra
+  s += forma(`M${x0} 200L-40 176L-22 282H206L216 ${TERRA}H902L930 368H${x1}V446H${x0}Z`, '#b58a5c') + forma(`M${x0} 380H902L930 400H${x1}V446H${x0}Z`, '#9c734a');
+  s += forma('M-44 148L-22 282H206V148Z', '#cdb893') + [178, 212, 246].map(b => tratto(`M${-38 + (b - 150) * .14} ${b}H204`, '#b9a37c', 2)).join('') + tratto('M10 282l14 -10l12 8l16 -12M108 282l10 -9l14 7l9 -8', '#a58d66', 2.5);
+  s += rett(216, TERRA - 5, 688, 11, arido ? '#b7a04f' : '#6f9f4d', 4) + forma('M900 296L932 364L926 372L892 302Z', '#6f9f4d') + rett(926, 362, x1 - 926, 11, arido ? '#b7a04f' : '#6f9f4d', 4);
+  for (let i = 0; i < 26; i++) s += ovale(240 + (i * 173) % 640, 322 + (i * 59) % 92, 7 + i % 4, 4, '#8a6440', 'opacity=".55"');
+  const fo = arido ? '#8a9a4a' : cupo ? '#2f6b45' : '#3f8a4a', lontano = arido ? '#a3a45c' : cupo ? '#4a7358' : '#6fa765';
+  s += [[620, 246, .5], [660, 252, .42], [980, 232, .5], [1020, 238, .44], [1130, 236, .5], [1180, 244, .4], [300, 268, .4]].map(([x, y, k]) => albero(x, y, k, lontano)).join('') + [[436, TERRA, .8], [1128, 362, .9], [1160, 364, .7], [1200, 362, 1]].map(([x, y, k]) => albero(x, y, k, fo)).join('');
+  s += rett(x0, 412, w, 36, arido ? '#c0a552' : '#7fae57') + rett(x0, 440, w, 200, '#8c7a5c');
+  return s + [30, 150, 470, 600, 760, 880, 1010, 1190].map((x, i) => tratto(`M${x} 450q-3 -14 -7 -22M${x + 5} 450q1 -16 4 -27M${x + 10} 450q4 -12 9 -18`, arido ? '#8c8a3a' : '#3f7a3a', 3) + ovale(x + 9, 421, 2.5, 6, '#7a5a34')).join('');
+};
+const albero = (x, y, k = 1, c = '#3f8a4a') => posto(x, y, rett(-3, -16, 6, 18, '#6f5a3a') + tond(0, -30, 15, c) + tond(-10, -21, 10, c) + tond(10, -21, 10, c) + tond(-5, -34, 6, '#fff', 'opacity=".16"'), k);
+const casetta = (x, h, m, tetto, buio) => rett(x - 21, TERRA - h, 42, h, m, 0, `stroke="${INCHIOSTRO}" stroke-width="2.5"`) + forma(`M${x - 27} ${TERRA - h + 2}L${x} ${TERRA - h - 24}L${x + 27} ${TERRA - h + 2}Z`, tetto, `stroke="${INCHIOSTRO}" stroke-width="2.5" stroke-linejoin="round"`) + [0, 1].map(i => rett(x - 14 + i * 17, TERRA - h + 10, 11, 13, buio ? '#ffd45e' : '#a6dbe6', 2, `stroke="${INCHIOSTRO}" stroke-width="1.5"`)).join('') + rett(x - 6, TERRA - 20, 13, 20, '#8a5a3a', 2);
+const QUARTIERI = b => [
+  casetta(465, 48, '#f3dcb4', '#c4573a', b) + casetta(513, 66, '#eac59c', '#a9452c', b),
+  rett(603, 176, 26, 124, '#f6ead2', 0, `stroke="${INCHIOSTRO}" stroke-width="2.5"`) + forma('M598 178L616 144L634 178Z', '#c4573a', `stroke="${INCHIOSTRO}" stroke-width="2.5"`) + tond(616, 196, 9, '#fff', `stroke="${INCHIOSTRO}" stroke-width="2"`) + casetta(576, 52, '#f7e3c4', '#c4573a', b) + casetta(657, 58, '#f0cfae', '#b14d33', b),
+  [715, 768].map((x, i) => rett(x - 23, TERRA - 92 + i * 16, 46, 92 - i * 16, ['#f4b46a', '#8fc3cf'][i], 3, `stroke="${INCHIOSTRO}" stroke-width="2.5"`) + [0, 1, 2, 3, 4, 5].map(k => k > 3 && i ? '' : rett(x - 15 + (k % 2) * 18, TERRA - 82 + i * 16 + (k >> 1) * 24, 12, 13, b ? '#ffd45e' : '#fff', 2)).join('')).join(''),
+  forma(`M822 ${TERRA}V244L846 226V244L870 226V244L894 226V${TERRA}Z`, '#cdd6d8', `stroke="${INCHIOSTRO}" stroke-width="2.5" stroke-linejoin="round"`) + rett(832, 260, 20, 40, '#5b6f74', 2) + rett(866, 258, 18, 14, b ? '#ffd45e' : '#a6dbe6', 2) + rett(876, 190, 12, 44, '#8f989b', 0, `stroke="${INCHIOSTRO}" stroke-width="2"`)
+];
+const ruspa = (x, t) => posto(x, TERRA, rett(-30, -14, 44, 12, '#3b4a4f', 6) + rett(-24, -38, 26, 25, '#ffc23d', 3, `stroke="${INCHIOSTRO}" stroke-width="2"`) + rett(-18, -34, 13, 12, '#cfeaf0', 2) + `<g transform="rotate(${Math.sin(t * 2) * 10} 4 -26)">${tratto('M4 -26L26 -48L40 -20', '#e08a1e', 6)}${forma('M32 -22H50L46 -6H36Z', '#5b6f74')}</g>`) + [-1, 1].map(d => forma(`M${x + d * 48 - 7} ${TERRA}L${x + d * 48} ${TERRA - 22}L${x + d * 48 + 7} ${TERRA}Z`, '#e8602c') + rett(x + d * 48 - 4, TERRA - 13, 8, 4, '#fff')).join('');
+const pesciolino = (x, y, c, v = 1) => `<g transform="translate(${x} ${y}) scale(${v} 1)">${forma('M-13 0Q0 -11 13 0Q0 11 -13 0Z', c)}${forma('M-11 0L-23 -8V8Z', c)}${tond(7, -2, 1.7, INCHIOSTRO)}</g>`;
+/** Gocce che corrono lungo una spezzata: pts = [[x, y]…], q = avanzamento 0-1, n = quante gocce. */
+const corrente = (pts, q, n, col) => { const l = pts.slice(1).map((b, i) => Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1])), L = l.reduce((a, b) => a + b, 0); return Array.from({length: n}, (_, i) => { const z = q * 1.5 - i * .5 / n; if (z <= 0 || z >= 1) return ''; let d = z * L, k = 0; while (d > l[k]) d -= l[k++]; const f = d / l[k]; return tond(tra(pts[k][0], pts[k + 1][0], f), tra(pts[k][1], pts[k + 1][1], f), 6.5, col, `stroke="#fff" stroke-width="2"`); }).join(''); };
+const PERCORSO = {capta: [[196, 268], [236, 268], [236, 286], [270, 286]], sale: [[320, 286], [385, 286], [385, 150]], rete: [[385, 200], [385, 344], [905, 344]], fogna: [[480, 390], [920, 390], [965, 350]], esce: [[1080, 356], [1080, 400], [1080, 456]], riuso: [[1000, 372], [1000, 426], [420, 426]]};
+/** o = {G, sc, ev, invaso, dopo (livello previsto), serb, fiume, giorni, sporca, secca, L, riuso, w, etichette, scelti} ; q = tappa del film (0-6) o 9 = scena intera */
+function bacino(o, t, x0, x1, q = 9) {
+  const g = o.G, w = o.w, y = IL(o.invaso), sera = false, st = stretto(), in_ = (a, b) => Math.max(0, Math.min(1, (q - a) / (b - a)));
+  let s = '';
+  // cielo che si muove
+  if (o.ev === 'temporale') { for (const [x, yy, k] of [[120, 70, 1.5], [420, 52, 1.8], [760, 60, 1.7], [1060, 76, 1.6]]) s += nuvola(x + Math.sin(t * .3) * 14, yy, k, '#46596a', .95); s += Array.from({length: 60}, (_, i) => { const a = -60 + (i * 97) % 1240, b = (90 + (i * 53 + t * 420) % 230); return b < 290 ? `M${a} ${b}l-5 17` : ''; }).join('').replace(/^(.+)$/, d => tratto(d, '#cfe8f8', 2.5, 'opacity=".75"')); if (Math.sin(t * 1.7) > .93) s += tratto('M560 80L536 134H562L540 196', '#ffe27a', 6); }
+  else { s += [0, 1, 2].map(i => { const x = (t * 18 + i * 270) % 1500 - 200, y = 96 + i * 22 + Math.sin(t * 2 + i) * 5, a = Math.sin(t * 7 + i) * 4; return tratto(`M${x} ${y}q7 ${-6 - a} 14 0q7 ${-6 - a} 14 0`, '#3d4a50', 2.5); }).join('') + nuvola(140 + t * 3 % 200, 62, .8, '#fff', o.ev === 'calore' ? .4 : .85) + (o.ev === 'calore' ? [0, 1, 2].map(i => tratto(`M${470 + i * 170} 128q12 -12 24 0t24 0t24 0t24 0`, '#fff', 4, `opacity="${.35 + .25 * Math.sin(t * 2 + i)}"`)).join('') : nuvola(980 + t * 2 % 150, 90, .9)); }
+  // invaso e diga
+  s += forma(`M${-40 + (y - 150) * .14} ${y}H206V282H-22Z`, ACQUA) + tratto(`M${-36 + (y - 150) * .14} ${y + 2}q14 ${Math.sin(t * 2) * 5} 28 0t28 0t28 0t28 0t28 0t28 0t28 0t28 0`, '#bfe3fb', 4) + [0, 1, 2].map(i => y + 16 + i * 17 < 276 ? tratto(`M${22 + i * 48 + Math.sin(t + i * 2) * 12} ${y + 16 + i * 17}h${20 + i * 5}`, '#fff', 2.5, 'opacity=".45"') : '').join('') + tratto('M-45 150L-23 282', '#e9dcc0', 6);
+  if (o.dopo !== undefined && o.dopo < o.invaso) s += tratto(`M-30 ${IL(o.dopo)}H204`, '#fff', 3, 'stroke-dasharray="9 8"');
+  s += forma('M200 138H222L236 304H200Z', '#cfc9ba', `stroke="${INCHIOSTRO}" stroke-width="3" stroke-linejoin="round"`) + rett(194, 130, 36, 11, '#9d978a', 3) + [180, 220, 260].map(b => tratto(`M204 ${b}H${222 + (b - 140) * .08}`, '#a9a394', 2)).join('');
+  s += tratto('M214 304V440', '#5a6b70', 11) + tratto('M214 304V440', '#8cc4ea', 5);
+  // condotte e impianti
+  const scorre = o.invaso > CFG.dmv || o.serb > 0, riusoOn = attivo(g.riusoPronto, w) && g.riusoOn;
+  const tubo = (pts, c, k = 11, v = 0, f = '#fff') => { const d = 'M' + pts.map(p => p.join(' ')).join('L'); return tratto(d, '#4d5d62', k + 4) + tratto(d, c, k - 3) + (v ? tratto(d, f, 2.5, `stroke-dasharray="9 17" stroke-dashoffset="${-t * v}" opacity=".85"`) : ''); };
+  s += tubo(PERCORSO.capta, '#8cc4ea', 11, scorre ? 30 : 0) + tubo([[320, 286], [385, 286], [385, 190]], '#8cc4ea', 11, scorre ? 30 : 0) + tubo(PERCORSO.rete, '#8cc4ea', 13, scorre ? 38 : 0) + tubo(PERCORSO.fogna, '#b39a4e', 13, scorre ? 26 : 0, '#f1e3ae') + tubo(PERCORSO.esce, o.sporca && q >= 5 ? '#b39a4e' : '#8cc4ea', 11, scorre ? 26 : 0);
+  if (g.riusoPronto !== null || o.sc.riuso) s += tubo(PERCORSO.riuso, riusoOn ? '#5fd0a0' : g.riusoPronto === null || !attivo(g.riusoPronto, w) ? '#ffc23d' : '#c3cbc9', 9, riusoOn ? 26 : 0);
+  s += rett(262, 246, 66, 56, '#f2f6f6', 3, `stroke="${INCHIOSTRO}" stroke-width="3"`) + rett(268, 262, 54, 14, ACQUA) + rett(268, 278, 54, 9, '#dcc48e') + rett(268, 287, 54, 9, '#5b6168') + tond(280 + t * 9 % 34, 269, 2.5, '#fff') + tond(270 + t * 13 % 46, 267, 2, '#fff');
+  s += '<g data-tocca="turni">' + rett(336, 92, 98, 210, '#fff', 12, 'opacity="0"') + tratto('M358 190L350 300M412 190L420 300M354 246H416M352 276L418 218M418 276L352 218', '#6f7f84', 5) + rett(346, 128, 78, 64, '#e8f1f3', 8, `stroke="${INCHIOSTRO}" stroke-width="3"`) + (h => rett(350, 188 - h, 70, h, ACQUA, 4))(o.serb / CFG.max.serbatoio * 56) + forma('M340 130L385 100L430 130Z', '#d8664a', `stroke="${INCHIOSTRO}" stroke-width="3" stroke-linejoin="round"`);
+  s += posto(385, 160, tond(0, 0, 19, o.sc.turni ? '#ffc23d' : '#fff', `stroke="${INCHIOSTRO}" stroke-width="3.5"`) + tratto(o.sc.turni ? `M0 0V-12M0 0L${Math.cos(t * 2) * 10} ${Math.sin(t * 2) * 10}` : 'M0 0V-11M0 0L8 5', INCHIOSTRO, 3.5), 1, o.sc.turni ? '' : 'opacity=".55"') + (o.sc.turni && o.etichette && !st ? targa(385, 82, 'acqua a orari', '#ffc23d', '#2a1500', 15) : '') + '</g>';
+  // il paese, un quartiere per ogni tratto di rete
+  QUARTIERI(o.giorni > 0).forEach((c, i) => {
+    const tr = g.tratti[i], x = TX[i], fatto = tr.p === DOPO_CANTIERE, scelto = o.scelti && o.scelti.includes(i), cant = !fatto && (tr.pronto !== null || scelto);
+    s += `<g data-tocca="t${i}">${rett(x - 60, 160, 120, 258, '#fff', 12, `opacity="${scelto ? .28 : 0}"`)}${scelto ? rett(x - 60, 160, 120, 258, 'none', 12, 'stroke="#ffc23d" stroke-width="5"') : ''}${c}${tratto(`M${x} ${TERRA}V344`, '#4d5d62', 11) + tratto(`M${x} ${TERRA}V344`, '#8cc4ea', 5) + tratto(`M${x + 20} ${TERRA}V390`, '#4d5d62', 9) + tratto(`M${x + 20} ${TERRA}V390`, '#b39a4e', 4)}`;
+    if (fatto) s += tratto(`M${x - 50} 344H${x + 50}`, '#1f7a3a', 17) + tratto(`M${x - 50} 344H${x + 50}`, '#8cc4ea', 8);
+    else { s += tratto(`M${x - 34} 337l7 8l-6 8M${x + 28} 336l-6 8l7 8`, INCHIOSTRO, 2.5); const n = Math.round(tr.p / 2); s += Array.from({length: n}, (_, k) => { const f = (t * .55 + k * .37) % 1; return `<g opacity="${1 - f * .8}">${goccia(x - 44 + k * (88 / (n - 1)), 350 + f * 26, .95)}</g>`; }).join(''); }
+    if (cant) s += ruspa(x, t);
+    if (o.etichette) { const et = fatto ? '✓ ' + tr.p + '%' : cant ? 'cantiere' : '−' + tr.p + '%'; s += st ? targa(x, 236 + (i % 2) * 64 - 90, cant ? '…' : et, fatto ? '#1f7a3a' : cant ? '#ffc23d' : '#b3261e', cant ? '#2a1500' : '#fff', 13) : scritta(x, 412, TRATTI[i].n, 14.5, INCHIOSTRO) + targa(x, 372, et, fatto ? '#1f7a3a' : cant ? '#ffc23d' : '#b3261e', cant ? '#2a1500' : '#fff', 16); }
+    s += '</g>';
+  });
+  // depuratore
+  const piu = attivo(g.depuraPronto, w), vasca = (x, r, c) => ovale(x, 358, r, r * .34, '#dfe7e8', `stroke="${INCHIOSTRO}" stroke-width="3"`) + ovale(x, 357, r * .78, r * .22, c) + `<g transform="translate(${x} 356)">${tratto(`M0 0L${Math.cos(t) * r * .75} ${Math.sin(t) * r * .2}`, '#5b6f74', 4)}${tond(0, 0, 4, INCHIOSTRO)}</g>`;
+  const inCostr = g.depuraPronto !== null && !piu, tag = (x, yy, a, on) => o.etichette && !st ? targa(x, yy, a, on ? '#ffc23d' : '#fff', on ? '#2a1500' : INCHIOSTRO, 15) : '';
+  s += '<g data-tocca="depura">' + rett(926, 300, 180, 84, '#fff', 12, 'opacity="0"') + (piu ? posto(0, -15, vasca(1017, 30, '#7fb8a0')) : '') + vasca(972, 40, '#a08a45') + vasca(1062, 36, o.sporca ? '#8f7f46' : '#5aa9d8') + (piu ? '' : g.depuraPronto !== null || o.sc.depura ? posto(0, 62, ruspa(1020, t)) : '') + (piu ? '' : tag(1018, 316, inCostr ? `vasca pronta alla ${g.depuraPronto + 1}ª` : o.sc.depura ? '✓ vasca in più' : '+ vasca', inCostr || o.sc.depura)) + '</g>';
+  // campi
+  const verde = !(o.campiManca > 0) && o.ev !== 'calore' || o.riuso; s += '<g data-tocca="riuso">' + rett(228, 380, 200, 64, '#fff', 12, 'opacity="0"') + [0, 1, 2, 3].map(i => forma(`M${236 + i * 47} 440L${246 + i * 46} 408H${283 + i * 46}L${277 + i * 47} 440Z`, verde ? ['#8fbf4d', '#c9c24d'][i % 2] : '#cbb066') + [0, 1, 2].map(k => tratto(`M${250 + i * 47 + k * 10} 434V${verde ? 418 : 426}`, verde ? '#2f6b26' : '#8c7434', 3.5)).join('')).join('') + tag(326, 392, g.riusoPronto === null ? (o.sc.riuso ? '✓ riuso per i campi' : '+ riuso') : !attivo(g.riusoPronto, w) ? `riuso pronto alla ${g.riusoPronto + 1}ª` : g.riusoOn ? 'riuso acceso' : 'riuso spento', o.sc.riuso || riusoOn) + '</g>';
+  // fiume
+  const sano = Math.max(0, Math.min(10, o.fiume)), col = o.sporca && q >= 5 ? '#6f8060' : sano >= 7 ? '#38a9bf' : sano >= 4 ? '#5a9d9c' : '#7f8a62', yf = o.secca && q >= 5 ? 478 : 452;
+  let on = `M${x0} ${yf}`; for (let x = x0; x < x1; x += 60) on += 'q15 -7 30 0t30 0';
+  s += [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => ovale(60 + i * 118, 458 + (i % 3) * 7, 17, 9, ['#b9ab8c', '#a89a7d'][i % 2])).join('') + forma(on + `V640H${x0}Z`, col) + `<g transform="translate(${t * 22 % 60} 0)">${[0, 1].map(r => tratto(`M${x0 - 60} ${yf + 18 + r * 24}` + 'm0 0h26m54 0h40'.repeat(Math.ceil((x1 - x0) / 120) + 1), '#fff', 3, 'opacity=".45"')).join('')}</g>`;
+  if (o.sporca && q >= 5) s += ovale(1080, yf + 16, 90, 20, '#5e4c1c', 'opacity=".8"') + ovale(1150, yf + 28, 120, 16, '#5e4c1c', 'opacity=".55"');
+  s += Array.from({length: sano}, (_, i) => pesciolino(120 + i * 92 + Math.sin(t * .7 + i * 2) * 22, 494 + (i % 3) * 10 - 6, ['#ff9b42', '#ffd45e', '#f27059'][i % 3], Math.cos(t * .7 + i * 2) >= 0 ? 1 : -1)).join('');
+  // la gente
+  const male = o.giorni > 0;
+  s += persona(552, TERRA, {i: 0, veste: '#7b3fc4', viso: male ? -1 : 1, k: .52, braccia: male ? [[-24, -30], [24, -30]] : [[-20, -38], [24, -88 + Math.sin(t * 3) * 5]]}) + persona(684, TERRA, {i: 1, veste: '#e36414', viso: male ? -1 : 1, k: .52}) + persona(806, TERRA, {i: 2, veste: '#1a8a57', viso: male ? -1 : 0, k: .52});
+  if (male) s += [[552, 1], [684, 1], [806, 1]].map(([x]) => forma(`M${x + 14} ${TERRA - 18}h16l-3 16h-10z`, '#8fa3a8', `stroke="${INCHIOSTRO}" stroke-width="2"`)).join('');
+  if (o.ev === 'turisti') s += [[440, '#d8664a'], [672, '#2a6fdb'], [794, '#ffc23d']].map(([x, c], i) => persona(x, TERRA, {i, veste: c, viso: 1, k: .46, capelli: '#c48a4a'}) + tratto(`M${x + 16} ${TERRA}V${TERRA - 58}`, '#6f5a3a', 3) + forma(`M${x - 8} ${TERRA - 54}Q${x + 16} ${TERRA - 88} ${x + 40} ${TERRA - 54}Z`, c)).join('');
+  if (o.sc.autobotte) s += posto(556, TERRA, rett(-46, -34, 62, 27, ACQUA, 12, `stroke="${INCHIOSTRO}" stroke-width="2.5"`) + forma('M18 -32H34L46 -18V-7H18Z', '#fff', `stroke="${INCHIOSTRO}" stroke-width="2.5"`) + [-32, 2, 34].map(x => tond(x, -5, 7, '#2b3336')).join(''));
+  s += '<g data-tocca="campagna">' + posto(246, TERRA, rett(-3, -40, 5, 40, '#6f5a3a') + rett(-27, -76, 54, 40, o.campagna ? '#fff' : '#e3e9ea', 4, `stroke="${INCHIOSTRO}" stroke-width="2.5"`) + (o.campagna ? goccia(-10, -68, 1.25) + scritta(10, -49, '−2', 16) : tratto('M-14 -50h28M-14 -60h28', '#9fb0b4', 3)), 1, o.campagna ? '' : 'opacity=".8"') + '</g>';
+  // l'acqua che gira, tappa dopo tappa
+  if (q < 9) s += corrente(PERCORSO.capta, in_(0, 1.2), 6, ACQUA) + corrente(PERCORSO.sale, in_(.9, 2.1), 6, ACQUA) + corrente(PERCORSO.rete, in_(1.9, 3.5), 12, ACQUA) + corrente(PERCORSO.fogna, in_(3.3, 4.8), 10, FOGNA) + corrente(PERCORSO.esce, in_(4.6, 5.8), 5, o.sporca ? FOGNA : ACQUA) + (o.riuso ? corrente(PERCORSO.riuso, in_(4.6, 6), 8, '#1f9d6a') : '');
+  const r = o.r; if (r) {
+    const c = (quando, x, yy, testo, f, k = '#fff') => q >= quando ? targa(x, yy, testo, f, k, st ? 12 : 17) : '';
+    s += st ? c(3, 640, 372, `−${r.perse} persi`, '#b3261e') + c(3.4, 676, 150, r.giorni ? `${r.giorni} gg senza` : 'acqua ✓', r.giorni ? '#b3261e' : '#1f7a3a')
+      : c(.6, 292, 224, `${r.prod}`, '#1c5f9c') + c(1.9, 385, 84, `partono ${r.rilascio}`, '#1c5f9c') + c(3, 676, 370, r.perse ? `−${r.perse} persi nei tubi` : 'nessuna perdita', '#b3261e') + c(3.4, 676, 118, r.giorni ? `${r.giorni} ${r.giorni === 1 ? 'giorno' : 'giorni'} senza acqua` : 'acqua in tutte le case', r.giorni ? '#b3261e' : '#1f7a3a') + c(4.6, 1010, 310, r.sporca ? `${r.sporca} non depurate` : `${r.depurata} depurate`, r.sporca ? '#b3261e' : '#1f7a3a') + c(5.4, 900, 488, `fiume ${r.f1 > r.f0 ? '+' : ''}${r.f1 - r.f0 || 'uguale'}`, r.f1 < r.f0 ? '#b3261e' : '#1c5f9c');
+  }
+  return s + targa(st ? 82 : 122, Math.min(262, y + 24 * Math.max(1, KT * .8)), `${Math.round(o.invaso)}`, '#fff', INCHIOSTRO, st ? 14 : 19);
+}
+
 
 /* ===================== stato ===================== */
 function nuovo(seed){seed=seed??((Date.now()%1e9)|0);return {G:nuovaPartita(seed),fase:'sett',rep:null};}
@@ -512,37 +741,38 @@ function stats(){
   const t=`<button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="#fff"/></svg> Tema</button>`;
   if(!started){el.innerHTML=t;bindTema();return}
   const g=S();
-  el.innerHTML=`<div>Settimana<b>${Math.min(g.sett+(U.fase==='report'?0:1),CFG.settimane)} / ${CFG.settimane}</b></div><div>Invaso<b>${g.invaso}</b></div><div>Fondi<b>${g.fondi}</b></div><div>Perdite<b>${perdite(g)}%</b></div><div>Fiume<b>${g.fiume} / ${CFG.max.fiume}</b></div>${t}`;
+  el.innerHTML=`<div>${stretto()?'Sett.':'Settimana'}<b>${Math.min(g.sett+(U.fase==='report'?0:1),CFG.settimane)}/${CFG.settimane}</b></div><div>Fondi<b>${g.fondi}</b></div><div>Perdite<b>${perdite(g)}%</b></div><div>Fiume<b>${g.fiume}/${CFG.max.fiume}</b></div>${t}`;
   bindTema();
 }
 function bindTema(){const b=document.getElementById('tema');if(b)b.onclick=()=>{const r=document.documentElement;const d=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('il-bacino-tema',r.dataset.theme)}catch(e){}};}
 try{const t=localStorage.getItem('il-bacino-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
 
-function render(focusId){stats();salva();
+const inScena=()=>!started||U.fase!=='fine';
+/** Lo stato da disegnare: la valle com'è all'inizio della settimana, con le scelte già visibili. */
+const quadro=(g,ex={})=>({G:g,sc:g.scelte,ev:g.eventi[Math.min(g.sett,CFG.settimane-1)],w:g.sett,invaso:g.invaso,serb:g.serbatoio,fiume:g.fiume,giorni:0,campagna:g.campagnaA!==null&&g.sett>=g.campagnaDa&&g.sett<=g.campagnaA||g.scelte.campagna,...ex});
+function render(focusId){stats();salva();vestiPalco(inScena());
   if(!started)renderIntro();
   else if(U.fase==='sett')renderSett();
   else if(U.fase==='report')renderReport();
   else renderFine();
-  if(focusId){const el=document.getElementById(focusId);if(el)el.focus();}
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true});}
 }
 
 /* ===================== intro ===================== */
 function renderIntro(){
-  const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-AMB-2-05 · classe seconda</div>
+  const sv=salvata(),g=nuovaPartita(1);let lim=[0,1000];
+  app.innerHTML=palco('La valle in sezione: il lago della diga, il potabilizzatore, la torre dell’acqua, il paese con i tubi che perdono sotto le strade, il depuratore e il fiume.',`<div class="insegna"><div class="kick">MC-AMB-2-05 · classe seconda</div>
    <h2>Dodici settimane d’estate senza pioggia</h2>
-   <p>Sei il tecnico dell’acquedotto di un paese di collina. L’acqua arriva da un lago artificiale, l’<b>invaso</b>, che quest’estate non si riempie. Devi portarla a case, laboratori e campi, e restituirla pulita al fiume. Attenzione: le opere più utili funzionano <b>solo dopo qualche settimana</b>.</p>
-   <ol class="regole">
+   <p>Sei il tecnico dell’acquedotto. Il lago cala e i tubi del paese perdono il <b>${perdite(g)}%</b> dell’acqua.</p>
+   <ul class="passi"><li>${AZIC.ripara}<span>Ogni settimana spendi i fondi: tubi, depuratore, riuso, risparmio.</span></li><li>${IC.settimana}<span>Le opere più utili funzionano <b>solo dopo qualche settimana</b>.</span></li><li>${IC.temporale}<span>Guarda le previsioni e preparati prima.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Comincia l’estate</button>${sv?`<button class="b" id="resume">Riprendi dalla settimana ${Math.min(sv.G.sett+(sv.fase==='report'?0:1),CFG.settimane)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
     <li>L’acqua fa un giro: <b>captazione</b> dall’invaso, <b>potabilizzazione</b>, <b>serbatoio pensile</b>, <b>rete</b> di tubi, uso nelle case, <b>fognatura</b>, <b>depuratore</b>, ritorno al <b>fiume</b>.</li>
-    <li>I tubi del paese perdono il ${perdite(nuovaPartita(1))}% dell’acqua che parte dal serbatoio, come la media italiana: ogni goccia persa è stata presa dall’invaso e resa potabile per niente.</li>
-    <li>Ogni settimana scegli che cosa fare con i fondi: riparare un tratto di rete, una campagna di risparmio, la turnazione, il riuso dell’acqua depurata, un depuratore più grande, un’autobotte.</li>
-    <li>Conosci il tempo delle prossime settimane: ondate di calore, temporali, turisti. Il depuratore piccolo non regge un temporale.</li>
+    <li>Il ${perdite(g)}% di perdite è il dato medio italiano riportato nella scheda: ogni goccia persa è stata presa dall’invaso e resa potabile per niente.</li>
+    <li>Conosci il tempo delle prossime settimane. Il depuratore piccolo non regge un temporale.</li>
     <li>Dopo ${CFG.settimane} settimane una stella per ogni obiettivo: <b>acqua sempre</b> (nessun giorno senza acqua, al massimo ${CFG.stellaTurni} settimane di turni), <b>fiume sano</b> (almeno ${CFG.stellaFiume} su 10), <b>perdite ridotte</b> (al massimo ${CFG.stellaPerdite} unità perse nei tubi).</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Comincia la prima settimana</button>${sv?`<button class="b" id="resume">Riprendi dalla settimana ${Math.min(sv.G.sett+(sv.fase==='report'?0:1),CFG.settimane)}</button>`:''}<a class="b" href="#regole">Come funziona</a></div>
-   <div class="muted">Modello a punteggio: «unità» d’acqua, fondi e salute del fiume servono a confrontare le scelte, non sono misure reali. Il ${perdite(nuovaPartita(1))}% di perdite è il dato medio italiano riportato nella scheda.</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Modello a punteggio: «unità» d’acqua, fondi e salute del fiume servono a confrontare le scelte, non sono misure reali.</li></ul></details></div>`,'alto');
+  anima({sfondo:(a,b,c)=>{lim=[a,b];return valle('normale')(a,b,c);},mosso:(p,t)=>bacino(quadro(g,{invaso:190}),t,...lim),centro:545,minimo:stretto()?1110:1690,sposta:.17,ciclo:true});
   app.querySelector('#go').onclick=()=>{U=nuovo();started=true;render();window.scrollTo(0,0);};
   if(sv)app.querySelector('#resume').onclick=()=>{U=sv;started=true;render();window.scrollTo(0,0);};
 }
@@ -569,6 +799,7 @@ function ciclo(r,g,report){
 }
 function azione(k,inner,on){const A=AZ[k];return `<div class="az${on?' on':''}"><h3>${AZIC[k]}${esc(A.n)}</h3><div class="d">${esc(A.d)}</div><div class="muted">Costo ${A.c} ${pl(A.c,'fondo','fondi')} · effetto ${A.rit?`tra ${A.rit} ${pl(A.rit,'settimana','settimane')}`:'subito'}</div>${inner}</div>`;}
 function chip(id,label,checked,dis,small,aria){return `<label class="chip"><input type="checkbox" id="${id}" ${checked?'checked':''} ${dis?'disabled':''} aria-label="${esc(aria||label)}"><span>${esc(label)}${small?` <small>${esc(small)}</small>`:''}</span></label>`;}
+let GIRO=false; // lo schema a otto passaggi resta aperto se lo si apre
 function renderSett(){
   const g=S(),w=g.sett,ev=EVENTI[g.eventi[w]],sc=g.scelte,pr=anteprima(),spesa=costo(sc),resto=g.fondi-spesa;
   const puo=extra=>extra<=resto;
@@ -592,39 +823,31 @@ function renderSett(){
     `<span>Fiume: ${pr.f0} → <b class="${pr.f1<pr.f0?'no':'ok'}">${pr.f1}</b>${pr.secca?' · riceve poca acqua':''}</span>`,
     `<span>Invaso: escono ${cons}, ne restano ${pr.invaso1}. <b class="${aut<rimaste?'no':'ok'}">Così basta per circa ${aut>=50?'molte':aut} settimane</b> <span class="muted">(ne mancano ${rimaste})</span></span>`].join('');
   const primo=w===0;
-  app.innerHTML=`<div class="play"><div class="panel">
-    ${settStrip()}
-    <div class="kick">Settimana ${w+1} di ${CFG.settimane} · decisioni</div>
-    <div class="event">${IC[g.eventi[w]]}<div><b>Questa settimana: ${esc(ev.n)}.</b> ${esc(ev.d)}</div></div>
-    <div class="prossime"><b>Previsioni:</b>${g.eventi.slice(w+1,w+4).map((e,i)=>`<span>${IC[e]} sett. ${w+i+2}: ${esc(EVENTI[e].n.toLowerCase())}</span>`).join('')||'<span>è l’ultima settimana</span>'}</div>
-    ${primo?`<div class="hint"><b>Prima settimana: guarda lo schema qui sotto.</b> L’acqua parte dall’invaso e fa otto passaggi. Al punto 4 vedi quanta se ne perde nei tubi: quasi metà! Prova a <b>riparare il Borgo vecchio</b> (il tratto che perde di più) e guarda come cambiano i numeri. Ricorda: il cantiere dura 2 settimane, il risparmio arriva dopo.</div>`:''}
+  let lim=[0,1000];
+  app.innerHTML=palco(`La valle nella settimana ${w+1}, ${ev.n.toLowerCase()}. Invaso ${g.invaso} su ${CFG.max.invaso}. Rete: ${TRATTI.map((t,i)=>t.n+' '+g.tratti[i].p+'%').join(', ')}. I tratti si scelgono anche dalle caselle sotto la scena.`,`<div class="cartello">${settStrip()}
+    <h2>Settimana ${w+1}: ${esc(ev.n.toLowerCase())}</h2>
+    <p>${esc(ev.d)}</p>
+    <div class="prossime"><b>Poi:</b>${g.eventi.slice(w+1,w+4).map((e,i)=>`<span>${IC[e]}${esc(EVENTI[e].n.toLowerCase())}</span>`).join('')||'<span>è l’ultima settimana</span>'}</div></div>`)+`<div class="banco"><div class="col">
+    ${primo?`<div class="hint"><b>Prima settimana.</b> Le gocce sotto le strade sono acqua persa. Tocca il <b>Borgo vecchio</b>, il quartiere che perde di più, per aprire il cantiere: dura 2 settimane, il risparmio arriva dopo. Si toccano anche il depuratore, i campi, la torre e la bacheca.</div>`:''}
     ${w===1?`<div class="hint">Guarda la riga «Così basta per circa…»: dice per quante settimane basta l’invaso se continui così. Se è meno delle settimane che mancano, devi far scendere il consumo <b>prima</b> che l’invaso si svuoti.</div>`:''}
     ${boxAiuto()}
-    ${ciclo(pr,g,false)}
-    <div class="kick">La rete del paese · tocca un tratto per ripararlo</div>
-    <div class="mappa">${mappaSvg(g,sc)}</div>
-    <div class="kick">Che cosa fai questa settimana?</div>
     <div class="azioni">${az}</div>
+    <div class="azione fissa"><button class="b p g" id="passa">Fai passare la settimana ${w+1}</button><span class="muted">Restano ${resto} fondi</span></div>
   </div>
-  <div class="side">
+  <div class="col">
     <div class="panel"><div class="kick">Se fai così</div>
-      <div class="inv">${invasoSvg(g.invaso,cons)}<div><div class="big">${g.invaso}</div><div class="muted">unità nell’invaso (massimo ${CFG.max.invaso})</div></div></div>
       <div class="prev" aria-live="polite">${prev}</div>
-      <div><b>Fiume ${g.fiume} / ${CFG.max.fiume}</b><div class="pesci" aria-hidden="true">${Array.from({length:CFG.max.fiume},(_,i)=>pesce(i<g.fiume?'var(--river)':'var(--line)')).join('')}</div></div>
-      <div class="row" style="justify-content:space-between"><span>Fondi <b class="big" style="font-size:24px">${g.fondi}</b></span><span>Spesa <b class="big" style="font-size:24px">${spesa}</b></span><span>Restano <b class="big" style="font-size:24px">${resto}</b></span></div>
-      <div class="muted">Ogni settimana entrano ${CFG.entrate} fondi dalle bollette.</div>
-      <button class="b p" id="passa">Fai passare la settimana ${w+1}</button>
-      <a class="b" href="#regole">Rileggi come funziona</a>
-    </div>
+      <div class="soldi"><span>Fondi <b>${g.fondi}</b></span><span>Spesa <b>${spesa}</b></span><span>Restano <b>${resto}</b></span></div>
+      <div class="muted">Ogni settimana entrano ${CFG.entrate} fondi dalle bollette. Nel lago, la riga tratteggiata è il livello a fine settimana.</div></div>
     <div class="panel"><details class="memo"><summary>Promemoria: azioni e ritardi</summary>${memo()}</details></div>
-  </div></div>`;
+  </div><div class="panel largo"><details class="giro"${GIRO?' open':''}><summary>Il giro dell’acqua, numero per numero</summary>${ciclo(pr,g,false)}</details></div></div>`;
+  app.querySelector('.giro').ontoggle=e=>GIRO=e.target.open;
+  anima({sfondo:(a,b,c)=>{lim=[a,b];return valle(g.eventi[w])(a,b,c);},mosso:(p,t)=>bacino(quadro(g,{dopo:pr.invaso1,scelti:sc.ripara,etichette:true,riuso:pr.riuso}),t,...lim),...VEDUTA(),ciclo:true});
+  tocca('data-tocca',k=>{const inp=app.querySelector('#'+(/^t\d$/.test(k)?'a-ripara-'+k[1]:k==='riuso'&&!app.querySelector('#a-riuso')?'a-riuson':'a-'+k));if(inp&&!inp.disabled){inp.checked=!inp.checked;inp.dispatchEvent(new Event('change'));}});
   const bind=(id,fn)=>{const el=app.querySelector('#'+id);if(el)el.onchange=()=>{fn(el.checked);render(id);};};
   TRATTI.forEach((t,i)=>bind(`a-ripara-${i}`,v=>{sc.ripara=sc.ripara.filter(x=>x!==i);if(v)sc.ripara.push(i);}));
   bind('a-campagna',v=>sc.campagna=v);bind('a-turni',v=>sc.turni=v);bind('a-riuso',v=>sc.riuso=v);bind('a-depura',v=>sc.depura=v);bind('a-autobotte',v=>sc.autobotte=v?1:0);bind('a-riuson',v=>g.riusoOn=v);
-  // la mappa: un clic su un tratto lo seleziona
-  const svg=app.querySelector('.mappa svg');
-  svg.querySelectorAll(':scope > g').forEach((el,i)=>{el.style.cursor='pointer';el.addEventListener('click',()=>{const inp=app.querySelector('#a-ripara-'+i);if(inp&&!inp.disabled){inp.checked=!inp.checked;inp.dispatchEvent(new Event('change'));}});});
-  app.querySelector('#passa').onclick=()=>{if(!valide(S(),S().scelte))return;U.rep=risolviSettimana(S(),S().scelte);aggiornaAiuto(U.rep);U.fase='report';render('avanti');window.scrollTo(0,0);};
+  app.querySelector('#passa').onclick=()=>{if(!valide(S(),S().scelte))return;U.rep=risolviSettimana(S(),S().scelte);aggiornaAiuto(U.rep);U.fase='report';U.nuova=true;render('avanti');window.scrollTo(0,0);};
 }
 /* aiuto che si ritira: contatori per tipo di problema, azzerati appena il problema non si ripete */
 function aggiornaAiuto(r){
@@ -663,15 +886,17 @@ function renderReport(){
   const g=S(),rep=U.rep,ev=EVENTI[rep.ev],ultimo=g.sett>=CFG.settimane,next=ultimo?null:EVENTI[g.eventi[g.sett]];
   const titolo=rep.giorni?`${rep.giorni} ${pl(rep.giorni,'giorno','giorni')} senza acqua nelle case`:rep.sc.turni?'Acqua a orari, ma ogni giorno':'Acqua in tutte le case, tutti i giorni';
   const pronti=[];if(rep.sc.riuso)pronti.push(`l’impianto di riuso sarà pronto alla settimana ${g.riusoPronto+1}`);if(rep.sc.depura)pronti.push(`la vasca nuova del depuratore sarà pronta alla settimana ${g.depuraPronto+1}`);rep.sc.ripara.forEach(i=>pronti.push(`il cantiere del ${TRATTI[i].n} finirà alla settimana ${g.tratti[i].pronto+1}`));if(rep.sc.campagna)pronti.push(`la campagna di risparmio vale dalla settimana ${g.campagnaDa+1} alla ${g.campagnaA+1}`);
-  app.innerHTML=`<div class="panel">${settStrip()}
-   <div class="kick">Settimana ${rep.w+1} · com’è andata · ${esc(ev.n)}</div>
-   <h2 style="font-size:32px">${titolo}</h2>
+  const film=U.nuova;U.nuova=false;let lim=[0,1000];
+  app.innerHTML=palco(`La valle alla fine della settimana ${rep.w+1}: ${titolo}. Invaso ${rep.invaso1}, fiume ${rep.f1} su 10.`,`<div class="verdettone" style="--c:${rep.giorni?'#b3261e':rep.sporca||rep.f1<rep.f0?'#8a5200':'#1f7a3a'}">${titolo}<small>Settimana ${rep.w+1} · ${esc(ev.n)}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="banco dopo"><div class="col">
+   ${settStrip()}
    <div class="fb${rep.giorni||rep.sporca||rep.f1<rep.f0?' no':''}" role="status"><b>Perché</b><ul>${perche(rep).map(x=>`<li>${x}</li>`).join('')}</ul></div>
    ${pronti.length?`<div class="hint"><b>In ritardo, ma arriva:</b> ${pronti.join('; ')}.</div>`:''}
-   ${rep.w===0?'<div class="hint">Lo schema qui sotto è la settimana appena passata. Segui i numeri: quello che entra in un passaggio esce verso il successivo, tranne quello che si perde nei tubi o finisce sporco nel fiume.</div>':''}
-   ${ciclo(rep,g,true)}
+  </div><div class="col">
    ${ultimo?'':`<div class="event">${IC[g.eventi[g.sett]]}<div><b>Settimana ${g.sett+1}: ${esc(next.n)}.</b> ${esc(next.d)}</div></div>`}
-   <div class="row"><button class="b p" id="avanti">${ultimo?'Vedi com’è andata l’estate':`Prepara la settimana ${g.sett+1}`}</button><span class="muted">Fondi: ${g.fondi}${ultimo?'':` (sono entrati ${CFG.entrate} dalle bollette)`}</span></div></div>`;
+   <div class="azione fissa"><button class="b p g" id="avanti">${ultimo?'Vedi com’è andata l’estate':`Prepara la settimana ${g.sett+1}`}</button><span class="muted">Fondi: ${g.fondi}${ultimo?'':` (sono entrati ${CFG.entrate} dalle bollette)`}</span></div>
+  </div><div class="panel largo"><details class="giro"${GIRO||rep.w===0?' open':''}><summary>Il giro dell’acqua, numero per numero</summary>${rep.w===0?'<p class="muted" style="margin:6px 0 0">Segui i numeri: quello che entra in un passaggio esce verso il successivo, tranne quello che si perde nei tubi o finisce sporco nel fiume.</p>':''}${ciclo(rep,g,true)}</details></div></div>`;
+  app.querySelector('.giro').ontoggle=e=>GIRO=e.target.open;
+  anima({sfondo:(a,b,c)=>{lim=[a,b];return valle(rep.ev)(a,b,c);},mosso:(p,t)=>{const fatto=p>=1,k=fra(p,0,.3);return bacino(quadro(g,{r:rep,sc:rep.sc,ev:rep.ev,w:rep.w,invaso:tra(rep.invaso0,rep.invaso1,k),serb:tra(rep.s0,rep.s1,fra(p,.15,.45)),fiume:p>.85?rep.f1:rep.f0,giorni:p>.5?rep.giorni:0,sporca:rep.sporca,secca:rep.secca,riuso:rep.riuso,campiManca:rep.campiManca,campagna:g.campagnaDa!==null&&rep.w>=g.campagnaDa&&rep.w<=g.campagnaA}),t,...lim,fatto?9:p*6.2);},...VEDUTA(),dura:film?6.4:0});
   app.querySelector('#avanti').onclick=()=>{U.fase=ultimo?'fine':'sett';U.rep=null;render();window.scrollTo(0,0);};
 }
 

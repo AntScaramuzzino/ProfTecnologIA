@@ -136,6 +136,123 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .gloss .panel{break-inside:avoid}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Ora di punta · parti proprie della veste */
+body.scena-on{--navx:200px}
+body.scena-on nav a{padding:8px 9px}
+body.scena-on header{background-image:none}
+body.scena-on .stats>#stats{background:none;padding:0;border-radius:0}
+.palco{background:var(--grass);height:clamp(320px,48vh,520px)}
+.palco #mosso{pointer-events:none}
+.palco g.qz{cursor:pointer}.palco g.qz:hover .qbg{stroke:var(--acc);stroke-width:4}
+.palco g.qz:focus-visible{outline:none}.palco g.qz:focus-visible .qbg{stroke:var(--sun);stroke-width:5}
+body.scena-on #app>.sotto{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+.insegna h2{font-size:clamp(24px,2.6vw,32px)}
+@media(min-width:761px){.palco.esito .verdettone{left:16px;right:auto;top:auto;bottom:16px;max-width:22%}}
+@media(max-width:760px){
+ .palco,.palco.alto{height:auto}.palco>svg{position:relative;height:274px}.palco.alto>svg{height:200px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:23px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.sotto{margin:10px auto;width:calc(100% - 20px)}
+ body.scena-on .stats{gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -146,11 +263,11 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats" id="stats"></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#regole" id="t-regole">Come funziona</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Da stampare</a>
-    <a href="#parole" id="t-parole">Le parole della mobilità</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#regole" id="t-regole">Regole</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -580,6 +697,115 @@ if (typeof module !== 'undefined') module.exports = {CFG, AIUTI, QUART, KQ, DEST
 </script>
 <script>
 {
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* Ora di punta · la scena: Valfonte vista dall'alto, viva.
+   La mappa del gioco è il palco: le auto corrono o stanno in coda secondo il traffico di ogni strada,
+   bus, bici e tram si muovono sulle loro corsie, sul centro si addensa o si dirada la cappa di smog.
+   Dopo «Avvia la mattina» si guarda l'ora di punta dalle 7:30 alle 9:00. */
+const MK = 520 / 380, MX = 700 - 260 * MK;
+const piccolo = () => innerWidth <= 760;
+const TINTE = ['#d2452f', '#ffffff', '#f2b01e', '#4a5568', '#2f6fb8', '#c7ccd4'];
+function campagna(x0, x1, y0, mappa) {
+  const w = x1 - x0; let h = rett(x0, y0, w, ALTO - y0 + 40, 'var(--grass)');
+  h += forma(`M${x0} 486C${x0 + w * .2} 470 ${MX - 60} 500 ${MX + 4} 484V${ALTO + 40}H${x0}Z`, 'var(--water)', 'opacity=".7"') + forma(`M${MX + 520 * MK - 4} 478C${MX + 800} 460 ${x1 - 200} 500 ${x1} 474V${ALTO + 40}H${MX + 520 * MK - 4}Z`, 'var(--water)', 'opacity=".7"');
+  for (let i = 0; i < 26; i++) { const x = x0 + ((i * 263 + 90) % w), y = 40 + (i * 97) % 400; if (x > MX - 30 && x < MX + 520 * MK + 30) continue; h += tond(x, y, 13 + i % 3 * 4, 'light-dark(#b9d1a0,#34492e)') + tond(x + 12, y + 6, 10, 'light-dark(#a9c58e,#2c4027)'); }
+  return h + mappa.replace('<svg ', `<svg x="${MX}" y="0" width="${520 * MK}" height="520" `);
+}
+const lungo = (s, u, d = 0) => { const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy); return [s.x1 + dx * u - dy / L * d, s.y1 + dy * u + dx / L * d, Math.atan2(dy, dx) * 180 / Math.PI]; };
+const mezzo = (x, y, a, w, hh, c, ex = '') => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(0)})"><rect x="${-w / 2}" y="${-hh / 2}" width="${w}" height="${hh}" rx="2" fill="${c}" stroke="#1f2430" stroke-width="1.1"/>${ex}</g>`;
+/** o = {strade:[{x1,y1,x2,y2,f,bus,corsia,pista}], cen:{x,y}, tram:[[x,y]...]|null, pioggia, smog (0-10), film, mattina, evento, co2, tempo, quota, mezzi:[{n,col,q,pers}], titolo}. */
+function cittaViva(o, t, p) {
+  const tel = piccolo(), film = o.film && p < 1, fermo = calmo(); let m = '';
+  const T = fermo ? 0 : t;
+  o.strade.forEach((s, i) => {
+    const pieno = Math.sqrt(Math.max(0, s.f - 1) / 1.4), n = Math.max(2, Math.min(10, Math.round(pieno * 7 + 1))), vel = .16 / s.f;
+    for (let k = 0; k < n; k++) { const u = ((k / n + T * vel + i * .13) % 1), [x, y, a] = lungo(s, .08 + u * .88, -2.5 + (k % 2) * 5); m += mezzo(x, y, a, 9, 6, TINTE[(k + i) % 6]); }
+    if (s.bus) { const vb = s.corsia ? .2 : .2 / (1 + (s.f - 1) / 2), u = (T * vb + i * .37) % 1, [x, y, a] = lungo(s, .06 + u * .9, 9); m += mezzo(x, y, a, 17, 8, '#2f6fb8', '<rect x="-6" y="-2.5" width="12" height="5" rx="1" fill="#e5f0fc"/>'); }
+    if (s.pista) for (let k = 0; k < 3; k++) { const u = (T * .11 + k / 3 + i * .2) % 1, [x, y] = lungo(s, .08 + u * .88, -10); m += tond(x, y, 3.2, '#3d8f2f', 'stroke="#fff" stroke-width="1"'); }
+  });
+  if (o.tram) { const u = (T * .09) % 1, q = u < .5 ? u * 2 : 2 - u * 2, n = o.tram.length - 1, j = Math.min(n - 1, Math.floor(q * n)), w = q * n - j, a = o.tram[j], b = o.tram[j + 1]; m += mezzo(tra(a[0], b[0], w), tra(a[1], b[1], w), Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, 20, 8, '#1a9a8c', '<rect x="-7" y="-2.5" width="14" height="5" rx="1" fill="#e2faf6"/>'); }
+  // la cappa di smog sul centro
+  const sm = Math.max(0, Math.min(1, o.smog / 10)) * (film ? fra(p, .1, .9) : 1);
+  if (sm > .05) m += `<g opacity="${(.12 + sm * .3).toFixed(2)}">${ovale(o.cen.x, o.cen.y - 26, 40 + sm * 46, 16 + sm * 20, '#6b6f78')}${ovale(o.cen.x - 30, o.cen.y - 18, 26 + sm * 26, 12 + sm * 12, '#7d8189')}${ovale(o.cen.x + 34, o.cen.y - 16, 24 + sm * 24, 11 + sm * 12, '#7d8189')}</g>`;
+  if (o.pioggia && !fermo) for (let i = 0; i < 40; i++) { const x = (i * 137) % 520, y = ((i * 71 + T * 260) % 380); m += `<path d="M${x} ${y}l-3 9" stroke="#4a90c9" stroke-width="1.6" opacity=".7"/>`; }
+  let h = `<g transform="translate(${MX} 0) scale(${MK})">${m}</g>`;
+  // orologio dell'ora di punta
+  const min = film ? 450 + Math.round(fra(p, 0, 1) * 90 / 5) * 5 : 0, ora = film ? `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}` : '';
+  if (film) h += tond(MX + 520 * MK - 60, 58, 44, '#f2b01e', 'stroke="#1f2430" stroke-width="4"') + scritta(MX + 520 * MK - 60, 68, ora, 28, '#1f2430');
+  if (tel) return h;
+  // a sinistra il cartello della mattina, a destra come si muove la città
+  const xs = MX - 290, xd = MX + 520 * MK + 30, W = 260;
+  h += rett(xs, 60, W, 250, 'var(--card)', 18, 'stroke="var(--line)" stroke-width="2"') + `<text x="${xs + 20}" y="98" font-size="19" font-weight="800" fill="var(--soft)">${esc(o.titolo)}</text><text x="${xs + 20}" y="134" font-size="25" font-weight="800" fill="var(--ink)" font-family="Baloo 2,sans-serif">${esc(o.evento)}</text>`;
+  [['Tempo medio', o.tempo], ['CO2', o.co2], ['Sostenibile', o.quota]].forEach(([n, v], i) => { h += `<text x="${xs + 20}" y="${186 + i * 44}" font-size="19" font-weight="700" fill="var(--soft)">${n}</text><text x="${xs + W - 20}" y="${186 + i * 44}" text-anchor="end" font-size="27" font-weight="800" fill="var(--ink)" font-family="Baloo 2,sans-serif">${film && p < .85 ? '…' : esc(v)}</text>`; });
+  const hd = 70 + o.mezzi.length * 40;
+  h += rett(xd, 60, W, hd, 'var(--card)', 18, 'stroke="var(--line)" stroke-width="2"') + `<text x="${xd + 20}" y="98" font-size="19" font-weight="800" fill="var(--soft)">Come si muovono</text>`;
+  o.mezzi.forEach((z, i) => { const y = 132 + i * 40, q = z.q * (film ? fra(p, .2, .9) : 1); h += `<text x="${xd + 20}" y="${y}" font-size="18" font-weight="800" fill="var(--ink)">${esc(z.n)}</text><text x="${xd + W - 20}" y="${y}" text-anchor="end" font-size="18" font-weight="800" fill="var(--ink)">${film && p < .85 ? '' : Math.round(z.q * 100) + '%'}</text>` + rett(xd + 20, y + 7, W - 40, 9, 'var(--line)', 4.5) + rett(xd + 20, y + 7, Math.max(3, (W - 40) * q), 9, z.col, 4.5); });
+  return h;
+}
+
+
 const SAVE='ora-di-punta-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=(x,d=1)=>(Math.round(x*10**d)/10**d).toString().replace('.',',');
@@ -687,37 +913,52 @@ function stats(){
   const t=`<button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="#fff"/></svg> Tema</button>`;
   if(!started){el.innerHTML=t;bindTema();return}
   const g=S(),r=ultimo();
-  el.innerHTML=`<div>Mattina<b>${Math.min(g.sett+(U.fase==='resoconto'?0:1),CFG.settimane)} / ${CFG.settimane}</b></div><div>Fondi<b>${g.fondi}</b></div><div>Tempo medio<b>${num(r.tempo)}′</b></div><div>CO2<b>${r.co2} kg</b></div><div>Sostenibile<b>${Math.round(r.quota)}%</b></div>${t}`;
+  el.innerHTML=`<div>Mattina<b>${Math.min(g.sett+(U.fase==='resoconto'?0:1),CFG.settimane)} / ${CFG.settimane}</b></div><div>Fondi<b>${g.fondi}</b></div><div>Tempo<b>${num(r.tempo)}′</b></div><div>CO2<b>${r.co2} kg</b></div><div>Sostenibile<b>${Math.round(r.quota)}%</b></div>${t}`;
   bindTema();
 }
 function bindTema(){const b=document.getElementById('tema');if(b)b.onclick=()=>{const r=document.documentElement;const d=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark';try{localStorage.setItem('ora-di-punta-tema',r.dataset.theme)}catch(e){}};}
 try{const t=localStorage.getItem('ora-di-punta-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}
 
-function render(focusId){stats();salva();
+let FILM=false;
+function scenaCitta(g,rep,w,x={}){
+  if(/[?&]stampa/.test(location.search))return;
+  const tel=innerWidth<=760,on=id=>attivo(g,id,w);
+  const tramOn=on('tram');
+  const o=Object.assign({strade:KQ.map(q=>Object.assign(strada(q),{f:rep.fq[q],bus:!!QUART[q].bus&&!(tramOn&&TRAM.q.includes(q))&&rep.ev!=='sciopero',corsia:on('corsia-'+q),pista:on('pista-'+q)})),
+    cen:CEN,tram:tramOn&&rep.ev!=='sciopero'?[[QUART.collina.x,QUART.collina.y+14],[CEN.x-30,CEN.y+30],[CEN.x,CEN.y+8],[(CEN.x+QUART.stazione.x)/2+10,(CEN.y+QUART.stazione.y)/2+20],[QUART.stazione.x,QUART.stazione.y+14]]:null,
+    pioggia:rep.ev==='pioggia',smog:rep.smog||0,evento:rep.ev?EVENTI[rep.ev].n:'Mattina normale',titolo:'Valfonte oggi',
+    tempo:num(rep.tempo)+'′',co2:rep.co2+' kg',quota:Math.round(rep.quota)+'%',
+    mezzi:KM.filter(m=>rep.perMezzo[m]>0.01).map(m=>({n:MEZZI[m].n.replace('Scuolabus e pedibus','Scuolabus'),col:MEZZI[m].col,q:rep.perMezzo[m]/rep.pers}))},x);
+  const mappa=mappaSvg(g,rep,w,{click:!!x.click,sel:x.sel});
+  anima({sfondo:(a,b,c)=>campagna(a,b,c,mappa),mosso:(p,t)=>cittaViva(o,t,p),centro:700,minimo:tel?700:1340,dura:o.film?5.5:0,ciclo:true,sposta:x.insegna&&!tel?.2:0,scendi:0});
+  vestiPalco(started);
+}
+function render(focusId){stats();salva();document.body.classList.toggle('scena-on',started&&!/[?&]stampa/.test(location.search)&&!document.getElementById('gioca').hidden);
   if(!started)renderIntro();
   else if(U.fase==='scelta')renderScelta();
   else if(U.fase==='resoconto')renderResoconto();
   else renderFine();
-  if(focusId){const el=document.getElementById(focusId);if(el)el.focus();}
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true});}
 }
 
 /* ===================== intro ===================== */
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+  app.innerHTML=palco('Valfonte vista dall’alto alle otto del mattino: quattro quartieri, il centro, la scuola e la zona industriale; le strade sono rosse e arancioni per il traffico e sul centro c’è una cappa di smog.',`<div class="insegna">
    <div class="kick">MC-COM-3-03 · classe terza</div>
    <h2>Dieci mattine per sciogliere il traffico di Valfonte</h2>
-   <p>Ogni mattina ${pers(FLUSSI.reduce((t,F)=>t+F.p,0)).toLocaleString('it-IT')} persone di Valfonte vanno a scuola, in centro e in fabbrica. Oggi due su tre prendono l’auto: le strade sono in coda e l’aria del centro è pesante. Sei l’assessora o l’assessore alla mobilità. Hai pochi fondi e dieci settimane.</p>
-   <ol class="regole">
+   <p>Ogni mattina ${pers(FLUSSI.reduce((t,F)=>t+F.p,0)).toLocaleString('it-IT')} persone vanno a scuola, in centro e in fabbrica: due su tre in auto. Sei l’assessora o l’assessore alla mobilità, con pochi fondi e dieci settimane.</p>
+   <div class="azione fissa"><button class="b p g" id="go">Comincia la prima mattina</button>${sv?`<button class="b" id="resume">Riprendi dalla mattina ${Math.min(sv.G.sett+(sv.fase==='resoconto'?0:1),CFG.settimane)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ol class="regole">
     <li>Ogni settimana scegli gli <b>interventi</b>: corsie per i bus, piste ciclabili, tram, ZTL, scuolabus, strade nuove… Ognuno costa fondi e ha bisogno di <b>settimane di lavori</b> prima di funzionare.</li>
     <li>Le persone scelgono il mezzo in base al <b>tempo</b> e al <b>costo</b> del viaggio. Le abitudini cambiano piano: ogni settimana solo metà delle persone ci ripensa.</li>
     <li>Attenzione al <b>traffico indotto</b>: se una strada diventa più veloce, altre persone prendono l’auto e dopo qualche settimana la strada si riempie di nuovo.</li>
     <li>Pioggia, scioperi e cantieri sono <b>annunciati</b> una settimana prima.</li>
     <li>Dopo la decima mattina la città va avanti da sola per tre mattine normali. Su quelle si contano le stelle: <b>CO2</b> al massimo ${CFG.stellaCO2} kg, <b>tempo medio</b> al massimo ${num(CFG.stellaTempo)} minuti, <b>mobilità sostenibile</b> almeno ${CFG.stellaQuota}% dei viaggi.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Comincia la prima mattina</button>${sv?`<button class="b" id="resume">Riprendi dalla mattina ${Math.min(sv.G.sett+(sv.fase==='resoconto'?0:1),CFG.settimane)}</button>`:''}<a class="b" href="#regole">Come funziona</a></div>
-   <div class="muted">Modello semplificato: le persone sono contate a gruppi di 100, i tempi e le emissioni sono valori medi arrotondati. Serve a confrontare le scelte, non a prevedere una città vera.</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Modello semplificato: persone contate a gruppi di 100, tempi ed emissioni medi arrotondati. Serve a confrontare le scelte, non a prevedere una città vera. <a href="#regole">Come funziona</a></li>
+   </ol></details>
+  </div>`,'alto');
+  {const g0=nuovaPartita(1),m=mattina(g0,0,'normale',null,true);scenaCitta(g0,{fq:m.T.fq,fc:m.T.fc,cantQ:null,tempo:m.tempo,co2:m.co2,quota:m.quota,smog:m.smog,perMezzo:m.perMezzo,pers:m.pers},0,{insegna:true});}
   app.querySelector('#go').onclick=()=>{U=nuovo();started=true;render();window.scrollTo(0,0);};
   if(sv)app.querySelector('#resume').onclick=()=>{U=sv;started=true;render();window.scrollTo(0,0);};
 }
@@ -772,14 +1013,13 @@ function renderScelta(){
   const citta=INTERVENTI.filter(I=>!I.q);
   const sp=speso(),fatti=Object.keys(g.opere).length;
   const next=w+1<CFG.settimane?g.eventi[w+1]:null;
-  app.innerHTML=`<div class="play"><div class="panel">
+  app.innerHTML=palco('Valfonte vista dall’alto. '+KQ.map(q=>`${QUART[q].n}: strada ${livF(r.fq[q])}`).join('; ')+`; centro ${livF(r.fc)}. Tocca un quartiere per vedere gli interventi.`)+`<div class="play sotto"><div class="panel">
     ${strip()}
     <div class="kick">Mattina ${w+1} di ${CFG.settimane} · le decisioni della giunta</div>
     <div class="event">${IC[ev]}<div><span class="muted">Questa mattina:</span> ${evTxt(ev,cq)}</div></div>
     ${primo?`<div class="hint"><b>Prima mattina: prova così.</b> Guarda la mappa: le strade rosse sono in coda. Clicca un quartiere per vedere che cosa puoi fare lì. Le persone del <b>Lungofiume</b> e della <b>Stazione</b> fanno viaggi di 2-3 km: una <b>pista ciclabile</b> costa poco. In <b>Collina</b> si abita lontano: lì serve un bus che non resti nel traffico. Scegli uno o due interventi e avvia la mattina.</div>`:''}
     ${aiutoBox()}
     ${w===1?`<div class="hint">I lavori richiedono tempo: un intervento comprato oggi funziona dalla mattina scritta sotto il nome. E anche quando è pronto, le persone cambiano abitudine poco alla volta.</div>`:''}
-    <div class="mappa">${mappaSvg(g,r,w,{click:true,sel:U.q})}</div>
     ${legenda()}
     <div class="muted">Strade: ${KQ.map(q=>`${esc(QUART[q].n)} ${livF(r.fq[q])}`).join(' · ')} · centro ${livF(r.fc)}.</div>
     <div class="kick" style="margin-top:4px">Interventi per un quartiere</div>
@@ -810,11 +1050,12 @@ function renderScelta(){
       <div>Più un mezzo «costa» meno degli altri, più persone lo scelgono. Ogni settimana solo metà delle persone cambia idea.</div>
       <div>Le auto rallentano tutte quando la strada è piena: il tempo cresce col quadrato del rapporto tra auto e capacità della strada.</div></div></details></div>
   </div></div>`;
+  scenaCitta(g,r,w,{click:true,sel:U.q,titolo:g.storia.length?'Mattina '+g.storia.length+', com’è andata':'Valfonte oggi'});
   app.querySelectorAll('.it input').forEach(inp=>inp.onchange=()=>{const id=inp.value;if(inp.checked){if(!U.sel.includes(id)&&INT[id].costo<=g.fondi-speso())U.sel.push(id);}else U.sel=U.sel.filter(x=>x!==id);render(inp.id);});
-  const selQ=q=>{U.q=q;render();const b=app.querySelector(`.qtabs button[data-q="${q}"]`);if(b)b.focus();};
+  const selQ=q=>{U.q=q;render();const b=app.querySelector(`.qtabs button[data-q="${q}"]`);if(b)b.focus({preventScroll:true});};
   app.querySelectorAll('.qtabs button').forEach(b=>b.onclick=()=>selQ(b.dataset.q));
-  app.querySelectorAll('.mappa g.qz').forEach(el=>{el.onclick=()=>selQ(el.dataset.q);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selQ(el.dataset.q);}};});
-  app.querySelector('#avvia').onclick=()=>{U.rep=risolviSettimana(S(),U.sel);U.ritirati=aggiornaAiuti(U.rep);U.sel=[];U.fase='resoconto';render('avanti');window.scrollTo(0,0);};
+  {const pb=document.getElementById('palco');pb.onclick=e=>{const el=e.target.closest('g.qz');if(el)selQ(el.dataset.q);};pb.onkeydown=e=>{const el=e.target.closest('g.qz');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selQ(el.dataset.q);}};}
+  app.querySelector('#avvia').onclick=()=>{U.rep=risolviSettimana(S(),U.sel);U.ritirati=aggiornaAiuti(U.rep);U.sel=[];U.fase='resoconto';FILM=true;render('avanti');window.scrollTo(0,0);};
 }
 
 /* ===================== resoconto: il feedback che spiega ===================== */
@@ -848,7 +1089,8 @@ function kpi(lbl,v,d,unit,meglio,stella){const ok=meglio==='giu'?d<0:d>0;return 
 function renderResoconto(){
   const g=S(),rep=U.rep||g.storia[g.storia.length-1],w=rep.sett,prev=w?g.storia[w-1]:ultimoBase(),ultima=g.sett>=CFG.settimane;
   const next=ultima?null:g.eventi[g.sett];
-  app.innerHTML=`<div class="play"><div class="panel">${strip()}
+  const film=FILM;FILM=false;
+  app.innerHTML=palco(`Valfonte, mattina ${w+1}, ${EVENTI[rep.ev].n}. `+KQ.map(q=>`${QUART[q].n}: strada ${livF(rep.fq[q])}`).join('; ')+`; centro ${livF(rep.fc)}.`,'<button class="b salta">Salta</button>')+`<div class="play sotto${film?' dopo':''}"><div class="panel">${strip()}
    <div class="kick">Mattina ${w+1} · ${esc(EVENTI[rep.ev].n)}</div>
    <h2 style="font-size:30px">In media ${num(rep.tempo)} minuti per arrivare, ${rep.co2} kg di CO2</h2>
    <div class="kpis">${kpi('Tempo medio',num(rep.tempo)+'′',rep.tempo-prev.tempo,'′','giu','stella: ≤ '+num(CFG.stellaTempo))}${kpi('CO2',rep.co2,rep.co2-prev.co2,' kg','giu','kg · stella: ≤ '+CFG.stellaCO2)}${kpi('Sostenibile',Math.round(rep.quota)+'%',rep.quota-prev.quota,'%','su','stella: ≥ '+CFG.stellaQuota+'%')}${kpi('Soddisfazione',rep.sodd,rep.sodd-(prev.sodd||70),'','su','sotto '+CFG.sogliaProteste+': niente fondi')}</div>
@@ -858,9 +1100,10 @@ function renderResoconto(){
    ${w===0?'<div class="hint"><b>Leggi il «perché».</b> Ogni mattina ti dice che cosa è cambiato e da dove viene: lavori, meteo, abitudini, traffico indotto.</div>':''}
    ${next?`<div class="event">${IC[next]}<div><span class="muted">La prossima mattina:</span> ${evTxt(next,g.cantieri[g.sett])}</div></div>`:'<div class="hint">Era l’ultima mattina. Ora la città va avanti da sola per tre mattine normali, con le opere che hai lasciato: su quelle si contano le stelle.</div>'}
    <div class="row"><button class="b p" id="avanti">${ultima?'Vedi come va la città dopo di te':`Prepara la mattina ${g.sett+1}`}</button></div></div>
-   <div class="side"><div class="panel"><div class="kick">Le strade questa mattina</div><div class="mappa">${mappaSvg(g,rep,w)}</div>${legenda()}
+   <div class="side"><div class="panel"><div class="kick">Le strade questa mattina</div>${legenda()}
     ${KQ.map(q=>`<div class="qrow"><b>${esc(QUART[q].n)}</b><span class="bar" role="img" aria-label="Strada di ${esc(QUART[q].n)}: ${Math.round(100*rep.V[q]/rep.cap[q])}% della capacità"><i style="width:${Math.min(100,62*rep.V[q]/rep.cap[q])}%;background:${colF(rep.fq[q])}"></i></span><span class="muted">${livF(rep.fq[q])}</span></div>`).join('')}
     <div class="muted">Fondi: ${rep.fondi} (spesi ${rep.spesa}, arrivati ${rep.entrate}). Aria in centro: ${num(rep.smog)} su 10 (più alto = più smog).</div></div></div></div>`;
+  scenaCitta(g,rep,w,{film,titolo:'Mattina '+(w+1)+' di '+CFG.settimane});
   app.querySelector('#avanti').onclick=()=>{U.fase=ultima?'fine':'scelta';U.rep=null;U.ritirati=null;render();window.scrollTo(0,0);};
 }
 
@@ -919,7 +1162,7 @@ function renderFine(){
   const dec=pesi.slice(0,2).map(p=>testoPeso(p,false));
   if(dec.length<2){const o=occasione(g);if(o&&o.voto>0.3)dec.push(testoPeso(o,true));}
   const ultimaV=M.H[M.H.length-1],ind=KQ.reduce((t,q)=>t+ultimaV.ind[q],0);
-  app.innerHTML=`<div class="panel"><div class="kick">Dopo la decima mattina · tre mattine di verifica</div><h2 style="font-size:34px">Valfonte dopo il tuo mandato</h2>
+  app.innerHTML=palco('Valfonte dopo il tuo mandato, nell’ultima mattina di verifica.',`<div class="verdettone" style="--c:${st.n>=2?'var(--ok)':st.n?'#a86a12':'var(--bad)'}">${'★'.repeat(st.n)||'Nessuna stella'}<small>${st.n===1?'1 stella':st.n+' stelle'} su 3</small></div>`,'esito')+`<div class="sotto"><div class="panel"><div class="kick">Dopo la decima mattina · tre mattine di verifica</div><h2 style="font-size:34px">Valfonte dopo il tuo mandato</h2>
    <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
    <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'obiettivo raggiunto':'obiettivo mancato'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start">
@@ -931,7 +1174,8 @@ function renderFine(){
      <div class="muted">Come si misura: il gioco rigioca le tue dieci mattine, con gli stessi eventi, togliendo un intervento alla volta, e guarda di quanto cambiano le tre mattine di verifica.</div>
      <div><b>Per riflettere.</b> Pensa al tragitto da casa tua a scuola. Quale intervento del gioco lo cambierebbe davvero, e chi ci guadagnerebbe? Perché costruire una strada in più non basta a togliere il traffico?</div>
      <div class="muted">Il modello è semplificato: gruppi di 100 persone, tempi e costi arrotondati, emissioni medie indicative (auto 150 g di CO2 per km, bus a gasolio 1,1 kg per km percorso, tram 0,8 kg). Le relazioni sono quelle vere: l’attesa pesa, la coda rallenta tutti, le strade nuove attirano traffico.</div>
-     <div class="row"><button class="b p" id="again">Gioca altre dieci mattine</button><a class="b" href="#parole">Le parole della mobilità</a></div></div></div></div>`;
+     <div class="row"><button class="b p" id="again">Gioca altre dieci mattine</button><a class="b" href="#parole">Le parole della mobilità</a></div></div></div></div></div>`;
+  scenaCitta(g,Object.assign({fq:g.storia[g.storia.length-1].fq,fc:g.storia[g.storia.length-1].fc},ultimaV,{ev:null}),CFG.settimane+2,{titolo:'Dopo il tuo mandato'});
   app.querySelector('#again').onclick=()=>{U=nuovo();render();window.scrollTo(0,0);};
 }
 

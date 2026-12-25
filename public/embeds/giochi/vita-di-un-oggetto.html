@@ -133,6 +133,123 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 }
 @media(max-width:600px){.mapbox .ml{font-size:29px}.mapbox .sl{display:none}.mapbox .big{font-size:27px}.years text{font-size:22px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Vita di un oggetto · parti proprie della veste */
+body.scena-on{--navx:330px}
+body.scena-on nav a{padding:8px 10px}
+body.scena-on header{background-image:none}
+body.scena-on .stats>#stats{background:none;padding:0;border-radius:0}
+.palco{background:#dcefe6;height:clamp(300px,44vh,470px)}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca]:hover{filter:brightness(1.05) drop-shadow(0 0 8px rgba(255,255,255,.95))}
+body.scena-on #app>.sotto{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+body.scena-on .play.sotto{grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr)}
+.insegna h2{font-size:clamp(25px,2.8vw,34px)}
+@media(min-width:761px){.palco.esito .verdettone{left:16px;right:auto;max-width:26%}}
+@media(max-width:900px){body.scena-on .play.sotto{grid-template-columns:minmax(0,1fr)}.play .lato{order:2}}
+@media(max-width:760px){
+ .palco,.palco.alto{height:auto}.palco>svg{position:relative;height:215px}.palco.alto>svg{height:160px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:24px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.sotto{margin:10px auto;width:calc(100% - 20px)}
+ body.scena-on .stats{gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -143,10 +260,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#fogli" id="t-fogli">Fogli da stampare</a>
-    <a href="#parole" id="t-parole">Le parole del ciclo</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#fogli" id="t-fogli">Da stampare</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -542,6 +659,123 @@ if (typeof module !== 'undefined') module.exports = {CFG, OGGETTI, PROGETTO, LAV
 const SAVE='vita-di-un-oggetto-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>(Math.round(v*10)/10).toLocaleString('it-IT');
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* Vita di un oggetto · la scena: la strada della vita dell'oggetto.
+   Sette tappe in fila, dal tavolo del progetto all'isola ecologica; sopra, l'arco che riporta i materiali all'inizio.
+   L'oggetto cammina da una tappa all'altra; a fine vita sale sull'arco verde e torna in circolo, oppure rotola in discarica. */
+const SUOLO = 370, PASSO = 190, XT = i => 170 + i * PASSO, XDISC = 1480;
+const piccolo = () => innerWidth <= 760;
+const INK = '#22342c';
+function paesaggio(x0, x1, y0) {
+  const w = x1 - x0; let h = rett(x0, y0, w, SUOLO - y0, '#dcefe6') + ovale(420, SUOLO, 520, 130, '#c5e2d2') + ovale(1150, SUOLO, 560, 110, '#cfe7d9');
+  h += nuvola(300, 70, 1.1) + nuvola(900, 50, .9) + nuvola(1350, 90, 1);
+  h += rett(x0, SUOLO, w, 130, '#a9c9b6') + rett(x0, SUOLO + 20, w, 44, '#55645d') + tratto(`M${x0} ${SUOLO + 42}H${x1}`, '#f4f1e4', 4, 'stroke-dasharray="26 22"');
+  return h;
+}
+const casa = (x, w, hh, f, tetto) => rett(x - w / 2, SUOLO - hh, w, hh, f, 4, `stroke="${INK}" stroke-width="3"`) + (tetto || '');
+/** I sette luoghi, disegnati attorno a x, con la base sul suolo. */
+const LUOGHI = [
+  x => tratto(`M${x - 44} ${SUOLO}L${x - 30} ${SUOLO - 70}M${x + 44} ${SUOLO}L${x + 30} ${SUOLO - 70}`, INK, 6) + forma(`M${x - 58} ${SUOLO - 62}L${x + 50} ${SUOLO - 96}L${x + 58} ${SUOLO - 78}L${x - 50} ${SUOLO - 44}Z`, '#fffdf6', `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`) + tratto(`M${x - 30} ${SUOLO - 60}L${x + 30} ${SUOLO - 79}M${x - 20} ${SUOLO - 52}L${x + 6} ${SUOLO - 60}`, '#2f6f8f', 3) + tratto(`M${x + 52} ${SUOLO - 96}V${SUOLO - 136}L${x + 22} ${SUOLO - 150}`, INK, 5) + forma(`M${x + 8} ${SUOLO - 160}l30 12l-8 14Z`, '#f0b429', `stroke="${INK}" stroke-width="3"`),
+  x => forma(`M${x - 80} ${SUOLO}Q${x - 30} ${SUOLO - 150} ${x + 10} ${SUOLO - 110}Q${x + 50} ${SUOLO - 150} ${x + 82} ${SUOLO}Z`, '#b9a58c', `stroke="${INK}" stroke-width="3"`) + forma(`M${x - 26} ${SUOLO}V${SUOLO - 34}A22 22 0 0 1 ${x + 18} ${SUOLO - 34}V${SUOLO}Z`, '#3a2e26') + tratto(`M${x - 30} ${SUOLO - 38}H${x + 22}`, '#7b4f2c', 6) + rett(x + 44, SUOLO - 40, 30, 40, '#1d7357', 5, `stroke="${INK}" stroke-width="3"`) + scritta(x + 59, SUOLO - 13, '♻', 18, '#fff'),
+  x => casa(x, 120, 84, '#d9c7ae') + rett(x + 26, SUOLO - 140, 22, 60, '#8b6f55', 0, `stroke="${INK}" stroke-width="3"`) + tond(x - 20, SUOLO - 44, 24, '#f0b429', `stroke="${INK}" stroke-width="3" stroke-dasharray="9 6"`) + tond(x - 20, SUOLO - 44, 8, INK),
+  x => forma(`M${x - 74} ${SUOLO}V${SUOLO - 70}L${x - 38} ${SUOLO - 100}V${SUOLO - 70}L${x - 2} ${SUOLO - 100}V${SUOLO - 70}L${x + 34} ${SUOLO - 100}V${SUOLO - 70}H${x + 74}V${SUOLO}Z`, '#c8d3da', `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`) + rett(x + 44, SUOLO - 150, 20, 80, '#8a98a3', 0, `stroke="${INK}" stroke-width="3"`) + [0, 1, 2].map(i => rett(x - 58 + i * 36, SUOLO - 48, 22, 22, '#fff7d6', 3)).join(''),
+  x => rett(x - 70, SUOLO - 62, 92, 50, '#2f6f8f', 6, `stroke="${INK}" stroke-width="3"`) + forma(`M${x + 22} ${SUOLO - 46}h30l20 20v14h-50Z`, '#d77a2e', `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`) + rett(x + 30, SUOLO - 40, 18, 14, '#dff0f7', 2) + tond(x - 44, SUOLO - 8, 12, INK) + tond(x + 48, SUOLO - 8, 12, INK) + tond(x - 44, SUOLO - 8, 4, '#ccc') + tond(x + 48, SUOLO - 8, 4, '#ccc'),
+  x => casa(x, 120, 76, '#fbe9c9', forma(`M${x - 72} ${SUOLO - 74}L${x} ${SUOLO - 128}L${x + 72} ${SUOLO - 74}Z`, '#b3372b', `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`)) + rett(x - 14, SUOLO - 44, 28, 44, '#7b4f2c', 3) + rett(x - 48, SUOLO - 56, 24, 22, '#bfe3f2', 3) + rett(x + 24, SUOLO - 56, 24, 22, '#bfe3f2', 3),
+  x => [['#2f6f8f', -52], ['#f0b429', -16], ['#1d7357', 20]].map(([c, d]) => rett(x + d, SUOLO - 62, 32, 62, c, 5, `stroke="${INK}" stroke-width="3"`) + rett(x + d - 3, SUOLO - 70, 38, 10, c, 4, `stroke="${INK}" stroke-width="3"`)).join('') + scritta(x + 36, SUOLO - 22, '♻', 18, '#fff'),
+];
+const arco = q => { const a = [XT(6), SUOLO - 150], c = [(XT(6) + XT(1)) / 2, 30], b = [XT(1), SUOLO - 160], u = 1 - q; return [u * u * a[0] + 2 * u * q * c[0] + q * q * b[0], u * u * a[1] + 2 * u * q * c[1] + q * q * b[1]]; };
+/** o = {k, fatti:[bool], nomi:[tappe], scelte:[testo], ogg:(x,y,s)=>svg, film:'avanti'|'firma'|'fine'|'', delta:{E,M,R}, esito:'chiuso'|'aperto'|'', tocca}. */
+function stradaViva(o, t, p) {
+  const tel = piccolo(), film = o.film && p < 1 ? o.film : '', chiuso = o.esito === 'chiuso', aperto = o.esito === 'aperto'; let h = '';
+  // l'arco del ritorno e la discarica
+  const qa = chiuso ? (film === 'fine' ? fra(p, .1, .9) : 1) : 0;
+  h += tratto(`M${XT(6)} ${SUOLO - 150}Q${(XT(6) + XT(1)) / 2} 30 ${XT(1)} ${SUOLO - 160}`, chiuso ? '#1d7357' : '#8fa89a', chiuso ? 9 : 5, chiuso ? '' : 'stroke-dasharray="12 12"') + forma(`M${XT(1) - 14} ${SUOLO - 176}l14 26l14 -26Z`, chiuso ? '#1d7357' : '#8fa89a');
+  if (!tel) h += scritta((XT(6) + XT(1)) / 2, 104, chiuso ? 'torna in circolo' : 'ritorno dei materiali', 20, chiuso ? '#1d7357' : '#6b8377');
+  h += forma(`M${XDISC - 90} ${SUOLO}q40 -70 90 -40q40 -30 90 40Z`, aperto ? '#7d8a96' : '#b6c2c9', `stroke="${INK}" stroke-width="3"`) + (tel ? '' : scritta(XDISC, SUOLO + 96, 'discarica', 20, aperto ? '#b3372b' : '#56615b'));
+  if (aperto) h += tratto(`M${XT(6) + 70} ${SUOLO - 30}Q${XT(6) + 110} ${SUOLO - 90} ${XDISC - 60} ${SUOLO - 40}`, '#b3372b', 6);
+  // le tappe
+  LUOGHI.forEach((f, i) => { const x = XT(i), ora = i === o.k && !o.esito, fatto = o.fatti[i];
+    h += `<g ${o.tocca && fatto ? `data-tocca="${i}"` : ''} opacity="${fatto || ora || o.esito ? 1 : .55}">${rett(x - 90, SUOLO - 170, 180, 280, 'transparent')}${f(x)}`;
+    h += tond(x - 70, SUOLO - 150, 19, ora ? '#f0b429' : fatto ? '#1d7357' : '#fff', `stroke="${INK}" stroke-width="3"`) + scritta(x - 70, SUOLO - 143, fatto && !ora ? '✓' : i + 1, 20, fatto && !ora ? '#fff' : INK);
+    if (!tel) h += targa(x, SUOLO + 88 + (tel ? 0 : (i % 2) * 0), o.nomi[i], ora ? '#f0b429' : '#fffdf6', INK, tel ? 17 : 19);
+    if (fatto && o.scelte[i] && !tel) h += scritta(x, SUOLO + 124 + (i % 2) * 0, o.scelte[i].length > 19 ? o.scelte[i].slice(0, 18) + '…' : o.scelte[i], 16, '#3c4a43');
+    h += '</g>'; });
+  // i punti che si aggiungono al contatore
+  if (film === 'firma' && o.delta) { const q = fra(p, 0, .9), x = XT(o.k); [['E', 'energia', '#b86e00'], ['M', 'materie', '#7b4f2c'], ['R', 'rifiuti', '#4f5d6b']].forEach(([k, n, c], i) => { const v = Math.round(o.delta[k] * 10) / 10; if (!v) return;
+      h += `<g opacity="${1 - fra(p, .75, 1)}">${targa(x + (i - 1) * (tel ? 112 : 160), SUOLO - (tel ? 130 : 190) - q * (tel ? 24 : 60) - i * 6, (v > 0 ? '+' : '') + String(v).replace('.', ',') + ' ' + n, c, "#fff", tel ? 14 : 18)}</g>`; }); }
+  // l'oggetto
+  let ox = XT(o.k), oy = SUOLO + 30, rot = 0, sc = .5;
+  if (film === 'avanti') { const q = fra(p, 0, 1); ox = tra(XT(o.k - 1), XT(o.k), q); oy -= Math.abs(Math.sin(q * Math.PI * 3)) * 16; }
+  if (chiuso) { [ox, oy] = arco(qa); oy += 20; if (qa >= 1) { ox = XT(1); oy = SUOLO - 150; } rot = qa * 360; sc = .42; }
+  if (aperto) { const q = film === 'fine' ? fra(p, .1, .9) : 1; ox = tra(XT(6) + 60, XDISC, q); oy = SUOLO - 20 - Math.sin(q * Math.PI) * 60 - q * 20; rot = q * 200; sc = .42; }
+  h += `<g transform="rotate(${rot} ${ox} ${oy - 20})">${o.ogg(ox, oy - 20, sc)}</g>`;
+  if (tel) { const cam = Math.max(240, Math.min(XDISC - 150, film === 'fine' || o.esito ? ox : ox)); return { h, cam }; }
+  return { h, cam: 0 };
+}
+
+
 const RIDUCI=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LISTE={progetto:PROGETTO,lavorazione:LAVORAZIONE,produzione:PRODUZIONE,trasporto:TRASPORTO,imballaggio:IMBALLAGGIO,uso:USO,fine:FINE};
 const lista=cap=>cap==='materie'?OGGETTI[S.sc.ogg].materiali:LISTE[cap];
@@ -564,7 +798,23 @@ function stats(){
   const v=vita(S.sc);
   el.innerHTML=`<div>Capitolo<b>${Math.min(S.k+1,7)} / 7</b></div><div>Prezzo<b>${prezzo(S.sc)} / ${CFG.prezzoMax}</b></div><div>Impatto<b>${fmt(v.totale)}</b></div>`;
 }
-function render(){stats();salva();
+let FILM='';
+function scenaStrada(x={}){
+  if(location.search.includes('stampa'))return;
+  const tel=innerWidth<=760,ogg=S.sc&&S.sc.ogg||'borraccia',v=S.sc&&S.sc.ogg?vita(S.sc):null;
+  const esito=S.sc&&S.sc.fine?(v.inCircolo?'chiuso':'aperto'):'';
+  const o=Object.assign({k:Math.min(S.k||0,6),fatti:CAPITOLI.map(c=>!!S.log[c.id]),nomi:CAPITOLI.map(c=>c.fase.replace(' e distribuzione','').replace(' e manutenzione','')),
+    scelte:CAPITOLI.map(c=>S.log[c.id]?corto(c.id):''),ogg:(a,b,s)=>oggettoSvg(ogg,a,b,s),esito,film:''},x);
+  const zt=tel&&!esito?1.7:1,zd=tel?1:1.12;
+  anima({sfondo:(a,b,c)=>paesaggio(a-400,b+400,c-300),mosso:(p,t)=>{const m=stradaViva(o,t,p);
+      return tel?`<g transform="translate(700 ${SUOLO+20}) scale(${zt}) translate(${-(esito?835:m.cam)} ${-SUOLO-20})">${m.h}</g>`:`<g transform="translate(790 ${SUOLO+60}) scale(${zd}) translate(-790 ${-SUOLO-60})">${m.h}</g>`;},
+    centro:tel?700:790,minimo:tel?(esito?1050:880):1560,dura:o.film==='fine'?4.2:o.film==='firma'?2.4:o.film==='avanti'?1.8:0,ciclo:false,sposta:x.insegna&&!tel?.17:0,scendi:0});
+  vestiPalco(true);
+  if(o.tocca)tocca('data-tocca',k=>{rileggi(+k);const e=app.querySelector('#rilegge');if(e)e.scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'nearest'});});
+}
+function descStrada(){const fatte=CAPITOLI.filter(c=>S.log[c.id]).length;const v=S.sc.ogg?vita(S.sc):null;
+  return `La strada della vita ${S.sc.ogg?'di '+O().n.toLowerCase():'di un oggetto'}: sette tappe dal progetto alla fine vita, ${fatte} già decise. ${S.sc.fine?(v.inCircolo?'L’oggetto è salito sull’arco verde e torna in circolo.':'L’oggetto è finito in discarica: ciclo aperto.'):'Sopra, l’arco tratteggiato del ritorno dei materiali; in fondo la discarica.'}`;}
+function render(){stats();salva();document.body.classList.toggle('scena-on',started&&S.fase!=='intro'&&!location.search.includes('stampa')&&!document.getElementById('gioca').hidden);
   if(!started||S.fase==='intro')return renderIntro();
   if(S.fase==='scegli')return renderScegli();
   if(S.fase==='capitolo')return renderCapitolo();
@@ -675,27 +925,29 @@ function heroSvg(){
 /* ===================== intro e scelta dell'oggetto ===================== */
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-MAT-1-02 · classe prima · campagna persistente</div>
+  app.innerHTML=palco('La strada della vita di un oggetto: sette tappe in fila, dal tavolo del progetto all’isola ecologica, con l’arco del ritorno dei materiali e la discarica in fondo.',`<div class="insegna">
+   <div class="kick">MC-MAT-1-02 · classe prima</div>
    <h2>Segui un oggetto per tutta la vita</h2>
-   <p>Adotti un oggetto per la classe: una borraccia, uno zaino o una sedia. Lo accompagni in sette capitoli, dal progetto alla fine vita. In ogni capitolo decidi tu, e la decisione resta.</p>
-   <ol class="regole">
+   <p>Adotti una borraccia, uno zaino o una sedia e lo accompagni in sette capitoli, dal progetto alla fine vita. In ogni capitolo decidi tu, e la decisione resta.</p>
+   <div class="azione fissa"><button class="b p g" id="go">Adotta un oggetto</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(OGGETTI[sv.sc.ogg].n.toLowerCase())}, ${sv.fase==='previsione'?'il bilancio':'capitolo '+(sv.k+1)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ol class="regole">
     <li><b>Sette capitoli, una busta ciascuno:</b> progetto, materie prime, lavorazione, produzione, logistica, uso, fine vita. Ogni busta dice chi decide in quella fase.</li>
     <li><b>Le decisioni sono definitive</b> e cambiano i capitoli dopo: un oggetto incollato non si ripara, una fabbrica lontana decide il viaggio.</li>
     <li><b>Il prezzo dell’oggetto</b> non può superare ${CFG.prezzoMax} crediti: spendili dove l’impatto è più grande.</li>
     <li><b>Il contatore d’impatto</b> somma energia, materie prime e rifiuti di tutta la vita. L’oggetto deve servire per ${CFG.anni} anni: se si rompe, lo ripari o lo ricompri.</li>
     <li><b>Tre stelle:</b> un solo oggetto per ${CFG.anni} anni; ciclo chiuso (nasce da materia prima seconda e torna in circolo); impronta leggera su tutta la vita.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Adotta un oggetto</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(OGGETTI[sv.sc.ogg].n.toLowerCase())}, ${sv.fase==='previsione'?'il bilancio':'capitolo '+(sv.k+1)}</button>`:''}</div>
-   <div class="muted">La partita si salva dopo ogni capitolo: puoi fermarti e riprendere quando vuoi. È un modello a punteggio: i numeri servono a confrontare le scelte. Con mouse, tocco o tastiera (Tab e Invio).</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>La partita si salva dopo ogni capitolo. È un modello a punteggio: i numeri servono a confrontare le scelte.</li>
+   </ol></details>
+  </div>`,'alto');
+  scenaStrada({insegna:true,k:0,fatti:[],scelte:[],esito:''});
   app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='scegli';started=true;render();window.scrollTo(0,0);};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
 function renderScegli(){
-  app.innerHTML=`<div class="panel"><div class="kick">Prima di cominciare</div><h2 style="font-size:30px">Quale oggetto adotta la classe?</h2>
+  app.innerHTML=palco(descStrada())+`<div class="sotto"><div class="panel"><div class="kick">Prima di cominciare</div><h2 style="font-size:30px">Quale oggetto adotta la classe?</h2>
    <p>Deve accompagnare un ragazzo per ${CFG.anni} anni, dalla prima media al diploma. Ogni oggetto ha materiali diversi.</p>
-   <div class="objs">${Object.entries(OGGETTI).map(([k,o])=>`<button class="objc" data-o="${k}" aria-label="Adotta ${esc(o.n.toLowerCase())}: ${esc(o.d)}"><svg viewBox="-80 -100 160 190" aria-hidden="true">${oggettoSvg(k,0,0,1)}</svg><h3 style="font-size:24px">${esc(o.n)}</h3><span class="muted">${esc(o.d)}</span><span style="font-size:13px">Materiali: ${o.materiali.map(m=>esc(m.n.replace(/\s*\(.*\)/,'').toLowerCase())).join(' · ')}</span></button>`).join('')}</div></div>`;
+   <div class="objs">${Object.entries(OGGETTI).map(([k,o])=>`<button class="objc" data-o="${k}" aria-label="Adotta ${esc(o.n.toLowerCase())}: ${esc(o.d)}"><svg viewBox="-80 -100 160 190" aria-hidden="true">${oggettoSvg(k,0,0,1)}</svg><h3 style="font-size:24px">${esc(o.n)}</h3><span class="muted">${esc(o.d)}</span><span style="font-size:13px">Materiali: ${o.materiali.map(m=>esc(m.n.replace(/\s*\(.*\)/,'').toLowerCase())).join(' · ')}</span></button>`).join('')}</div></div></div>`;
+  scenaStrada({k:0});
   app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.sc={ogg:b.dataset.o};S.fase='capitolo';S.k=0;render();window.scrollTo(0,0);});
   app.querySelector('[data-o]').focus({preventScroll:true});
 }
@@ -727,9 +979,11 @@ function renderCapitolo(){
   const c=CAP();const dec=DECISIONI[c.id];
   const aiuto=aiutoHtml(c.id);
   const guida=S.k===0&&S.guida<3?`<div class="hint" role="note"><b>Primo minuto, passo ${S.guida+1} di 3.</b> ${['Leggi la busta: chi decide, che cosa succede in questa fase. Poi scegli un’opzione: guarda il costo e che cosa cambia.','Ora firma: la decisione è definitiva e resta sulla mappa.','Leggi il perché e guarda il contatore: è salito? Poi apri il capitolo successivo.'][S.guida]}</div>`:'';
-  app.innerHTML=`<div class="play">
-   <div style="display:grid;gap:12px"><div class="mapbox" id="mappa">${mappaSvg()}</div><div id="cont">${contatore()}</div>${S.sc.uso?`<div class="panel years"><div class="kick">Gli ${CFG.anni} anni</div>${anniSvg()}</div>`:''}</div>
+  const film=FILM;FILM='';
+  app.innerHTML=palco(descStrada(),film?'<button class="b salta">Salta</button>':'')+`<div class="play sotto">
+   <div class="lato" style="display:grid;gap:12px"><div id="cont">${contatore()}</div>${S.sc.uso?`<div class="panel years"><div class="kick">Gli ${CFG.anni} anni</div>${anniSvg()}</div>`:''}</div>
    <div style="display:grid;gap:12px">
+    ${S.k>0?`<div class="row" role="group" aria-label="Rileggi un capitolo già deciso"><span class="muted">Rileggi:</span>${CAPITOLI.slice(0,S.k).map((q,i)=>`<button class="b" data-rl="${i}" style="padding:4px 10px;font-size:14px">${i+1}. ${esc(q.fase.split(' ')[0])}</button>`).join('')}</div>`:''}
     <div id="rilegge"></div>
     ${guida}
     <div class="panel" id="busta"><div class="kick">Capitolo ${S.k+1} di 7 · ${esc(c.fase)} · busta di ${esc(c.mese)}</div>
@@ -748,6 +1002,7 @@ function renderCapitolo(){
      <div id="fb" aria-live="polite"></div>
      <div class="row"><button class="b p" id="firma">Firma la decisione</button><span class="muted" id="nota" aria-live="polite"></span></div>
     </div></div></div>`;
+  scenaStrada({film,delta:S.log[c.id]&&S.log[c.id].delta,tocca:true});
   bind();drawFb();
 }
 function bind(){
@@ -756,6 +1011,7 @@ function bind(){
     S.sel[b.dataset.cap]=b.dataset.id;if(S.k===0&&S.guida<1)S.guida=1;
     const cap=b.dataset.cap,id=b.dataset.id;renderCapitolo();const nb=app.querySelector(`.ch[data-cap="${cap}"][data-id="${id}"]`);if(nb)nb.focus({preventScroll:true});});
   app.querySelectorAll('.node.done').forEach(g=>{const f=()=>rileggi(+g.dataset.k);g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}});});
+  app.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>rileggi(+b.dataset.rl));
   const fb=app.querySelector('#firma');const dec=DECISIONI[CAP().id];
   if(S.firmato){fb.textContent=S.k<6?`Avanti: capitolo ${S.k+2}, ${CAPITOLI[S.k+1].fase}`:'Vai al bilancio';fb.onclick=avanti;}
   else{fb.disabled=!dec.every(d=>S.sel[d]);fb.onclick=firma;nota(fb.disabled?(dec.length>1?'Scegli il viaggio e la confezione.':'Scegli un’opzione.'):'');}
@@ -770,7 +1026,8 @@ function firma(){
   S.aiuto.n=pes?(S.aiuto.n||0)+1:0;
   S.log[c.id]={ids:dec.map(d=>S.sc[d]),delta,pesante:pes};
   S.firmato=true;if(S.k===0)S.guida=2;
-  stats();salva();renderCapitolo();const b=app.querySelector('#fb');if(b&&!window.__VDO_VELOCE)b.scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'nearest'});
+  FILM=c.id==='fine'?'fine':'firma';if(!window.__VDO_VELOCE)window.scrollTo(0,0);
+  stats();salva();renderCapitolo();const b=null;if(b&&!window.__VDO_VELOCE)b.scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'nearest'});
   const f=app.querySelector('#firma');if(f)f.focus({preventScroll:true});
 }
 function spiegazione(cap){ // [perché, da provare] per il capitolo appena firmato
@@ -803,17 +1060,18 @@ function rileggi(k){
 }
 function avanti(){
   S.firmato=false;S.sel={};
-  if(S.k<6){S.k++;render();}else{S.fase='previsione';render();}
+  if(S.k<6){S.k++;FILM='avanti';render();}else{S.fase='previsione';render();}
   window.scrollTo(0,0);
 }
 
 /* ===================== previsione e bilancio ===================== */
 function renderPrevisione(){
-  app.innerHTML=`<div class="play"><div class="mapbox">${mappaSvg({statico:true})}</div>
+  app.innerHTML=palco(descStrada())+`<div class="sotto">
    <div class="panel"><div class="kick">Il bilancio · prima di guardarlo</div><h2 style="font-size:30px">Quale fase ha pesato di più?</h2>
    <p>Hai firmato tutti e sette i capitoli. Prima di vedere il grafico, fai la tua ipotesi: in quale fase della vita ${esc(O().n.toLowerCase())} ha consumato più energia e materie prime e prodotto più rifiuti?</p>
    <div class="pv">${FASI_GRAFICO.map(f=>`<button data-f="${f}">${esc(NOMEFASE[f].replace(' (riparazioni e oggetti ricomprati)',''))}</button>`).join('')}</div>
    <div class="muted">Non dà stelle: serve a capire se sai leggere il ciclo di vita.</div></div></div>`;
+  scenaStrada({});
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.prev=b.dataset.f;S.fase='fine';render();window.scrollTo(0,0);});
   app.querySelector('[data-f]').focus({preventScroll:true});
 }
@@ -859,7 +1117,7 @@ function renderFine(){
   const dec=momenti();
   const righe=CAPITOLI.map(c=>{const ids=DECISIONI[c.id].map(d=>nomeScelta(d,S.sc[d])).join(' + ');const f=c.id==='progetto'?null:c.id;
     return `<tr><td><b>${esc(c.fase)}</b></td><td>${esc(c.attore)}</td><td>${esc(ids)}</td><td>${f?fmt(tot(v.fasi[f])):'0 (ma decide le altre)'}</td></tr>`;}).join('');
-  app.innerHTML=`<div class="panel"><div class="kick">Fine della vita ${o.art==='lo'?'dello':'della'} ${esc(o.breve)}</div><h2 style="font-size:34px">Il passaporto ${o.art==='lo'?'dello':'della'} ${esc(o.breve)}</h2>
+  app.innerHTML=palco(descStrada(),`<div class="verdettone" style="--c:${st.n>=2?'var(--ok)':st.n?'#a86a12':'var(--bad)'}">${'★'.repeat(st.n)||'Nessuna stella'}<small>${st.n===1?'1 stella':st.n+' stelle'} su 3</small></div>`,'esito')+`<div class="sotto"><div class="panel"><div class="kick">Fine della vita ${o.art==='lo'?'dello':'della'} ${esc(o.breve)}</div><h2 style="font-size:34px">Il passaporto ${o.art==='lo'?'dello':'della'} ${esc(o.breve)}</h2>
    <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
    <div style="display:grid;gap:6px">${ob.map(x=>`<div class="obj"><b class="${x[0]?'si':'no'}" aria-label="${x[0]?'stella presa':'stella mancata'}">★</b><span>${x[1]}</span></div>`).join('')}</div>
    <div class="fb" style="--c:${giusta?'var(--ok)':'var(--sun)'}"><b>La tua ipotesi: ${esc(NOMEFASE[S.prev])}.</b> ${giusta?'Giusta: è la fase che ha pesato di più.':`La fase più pesante è stata ${pes.map(f=>esc(NOMEFASE[f])).join(' e ')}.`} Guarda il grafico: ${commentoFase(v,pes)}</div>
@@ -871,7 +1129,8 @@ function renderFine(){
      <div><b>Per riflettere.</b> Pensa a un oggetto che hai nello zaino oggi. In quale fase della sua vita puoi intervenire tu, come consumatore? E chi decide nelle altre fasi?</div>
      <div class="muted">Il gioco usa un modello a punteggio, non un’analisi del ciclo di vita vera. Le idee però sono vere: il progetto decide gran parte della vita di un oggetto, la materia prima seconda pesa meno di quella nuova, riparare e riusare vengono prima di riciclare.</div>
      <div class="row"><button class="b p" id="again">Adotta un altro oggetto</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole del ciclo</a></div></div></div>
-   <div class="scroll"><table class="pass"><caption class="kick" style="text-align:left">Passaporto: chi ha deciso, che cosa, con quale impatto</caption><thead><tr><th>Fase</th><th>Chi decide</th><th>Scelta</th><th>Punti</th></tr></thead><tbody>${righe}</tbody></table></div></div>`;
+   <div class="scroll"><table class="pass"><caption class="kick" style="text-align:left">Passaporto: chi ha deciso, che cosa, con quale impatto</caption><thead><tr><th>Fase</th><th>Chi decide</th><th>Scelta</th><th>Punti</th></tr></thead><tbody>${righe}</tbody></table></div></div></div>`;
+  scenaStrada({});
   app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='scegli';started=true;try{localStorage.removeItem(SAVE)}catch(e){};render();window.scrollTo(0,0);};
   app.querySelector('#again').focus({preventScroll:true});
 }

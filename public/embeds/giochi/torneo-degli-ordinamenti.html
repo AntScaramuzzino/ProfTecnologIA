@@ -145,6 +145,151 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .pbreak{break-before:page}
  .panel{border-color:#ddd5ef}
 }
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Torneo degli ordinamenti · la palestra del torneo: corsie sul parquet, un cronometro dei passi per squadra, il podio alla fine. */
+body.scena-on{--navx:360px}
+body.scena-on main{padding:14px 16px 40px;max-width:1500px;margin:auto}
+body.scena-on .intro{min-height:calc(100vh - 150px)}
+.intro .panel p{margin:0;font-size:17px}
+details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+details.reg .regole{margin:8px 0;padding-left:20px;font-size:15px}
+/* il parquet */
+.corsie{position:relative;padding:12px 12px 14px;border-radius:16px;background:#c98f52;background-image:repeating-linear-gradient(90deg,rgba(90,48,12,.16) 0 2px,transparent 2px 86px),repeating-linear-gradient(0deg,rgba(255,236,200,.13) 0 22px,transparent 22px 44px);box-shadow:inset 0 0 0 3px #8a5524,0 6px 0 rgba(60,32,10,.22)}
+:root[data-theme=dark] .corsie{background-color:#5a3c1f}
+@media(prefers-color-scheme:dark){.corsie{background-color:#5a3c1f}}
+.corsia{position:relative;box-shadow:0 3px 0 rgba(60,32,10,.22)}
+.corsia.tu{box-shadow:0 0 0 3px var(--sun),0 3px 0 rgba(60,32,10,.22)}
+.corsia svg:not(.crono){max-height:min(104px,calc((100vh - 330px)/4))}
+.ch .esito:empty{display:none}
+.corsia svg.crono{width:30px;height:34px;max-height:none;flex:none;order:9}
+.crono .lanc{transform-origin:15px 19px;transition:transform .18s}
+.crono.fermo{animation:to-clac .35s cubic-bezier(.3,1.7,.5,1)}
+.crono.fermo circle:first-of-type{fill:color-mix(in srgb,var(--c) 22%,var(--card))}
+@keyframes to-clac{0%{transform:scale(1.5)}100%{transform:none}}
+/* il podio */
+.podio{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:6px;height:210px;margin:12px 0 10px;padding:0 10px;border-radius:16px;background:linear-gradient(#2c2350,#463a7c);overflow:hidden}
+.podio::before{content:"";position:absolute;left:50%;top:-40px;width:320px;height:260px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,236,170,.34),transparent);pointer-events:none}
+.podio .gr{position:relative;display:grid;justify-items:center;width:min(120px,23%);animation:to-sale .7s cubic-bezier(.2,.9,.3,1.15) var(--d) both}
+@keyframes to-sale{from{transform:translateY(190px)}}
+.podio .badge{width:42px;height:42px;font-size:24px;margin-bottom:4px;box-shadow:0 0 0 3px #fff}
+.podio .gr.tu .badge{box-shadow:0 0 0 3px #fff,0 0 0 7px var(--sun)}
+.podio .blocco{width:100%;height:var(--h);min-height:46px;display:grid;align-content:start;justify-items:center;padding-top:4px;border-radius:8px 8px 0 0;background:#f6f1ff;color:#1d1534;border-top:6px solid var(--c);line-height:1.05}
+.podio .blocco b{font:800 24px/1 "Baloo 2",sans-serif}
+.podio .blocco small{font-weight:800;font-size:13px}
+.podio .coppa{width:40px;height:40px;animation:to-coppa .6s cubic-bezier(.3,1.6,.5,1) 1.25s both}
+@keyframes to-coppa{from{transform:translateY(-120px) rotate(-30deg);opacity:0}}
+.podio .cori{position:absolute;inset:0;pointer-events:none}
+.podio .cori i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:to-cori var(--t) linear var(--r) 2 both}
+@keyframes to-cori{to{transform:translateY(240px) rotate(540deg)}}
+.muted,.kick,.ch .st{font-size:13px}
+@media(max-width:900px){
+ body.scena-on main{padding:10px 10px 40px}
+ body.scena-on .intro{min-height:0}
+ .intro .hero{order:-1}
+ .corsie{padding:8px}
+ .corsia svg:not(.crono){max-height:90px}
+ .podio{height:190px}
+}
+@media print{.podio .cori{display:none}}
+
 </style>
 </head>
 <body>
@@ -155,10 +300,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Da stampare</a>
-    <a href="#parole" id="t-parole">Le parole degli algoritmi</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -604,7 +749,9 @@ function renderIntro(){
   app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
    <div class="kick">MC-INF-1-02 · classe prima</div>
    <h2>Quattro squadre, la stessa fila, un solo vincitore</h2>
-   <p>Nel torneo ogni squadra mette in ordine la stessa fila di carte, o ci cerca un numero. Vince l’algoritmo che finisce giusto con meno passi. Tu guidi la squadra <b>Blu</b>: non sposti le carte a mano, scrivi l’algoritmo; poi tutti gli algoritmi partono insieme.</p>
+   <p>Ogni squadra mette in ordine la stessa fila di carte, o ci cerca un numero. Tu guidi la squadra <b>Blu</b>: non sposti le carte, scrivi l’algoritmo. Poi tutti partono insieme e vince chi finisce giusto con meno passi.</p>
+   <div class="row"><button class="b p" id="go">Comincia il torneo</button>${sv?`<button class="b" id="resume">Riprendi dalla gara ${sv.l+1}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary>
    <ol class="regole">
     <li>Scegli una <b>strategia</b> (scambi tra vicini, scelta del minimo, inserimento; per cercare: una per una o dimezzando) e completa il suo <b>pseudocodice</b>: la condizione del «se», quando fermare il ciclo.</li>
     <li>Premi <b>Via!</b>: le quattro squadre partono insieme. Ogni <b>passo</b> (un confronto o uno scambio, oppure una carta girata) dura lo stesso tempo.</li>
@@ -612,7 +759,7 @@ function renderIntro(){
     <li>Le file cambiano: quasi in ordine, al contrario, mescolate. Il migliore dipende dai dati: guarda la fila prima di scegliere.</li>
     <li>Sei gare, ${CFG.prove} prove ciascuna. Alla fine una stella per ogni capacità: algoritmo che vince; scegli in base ai dati (${CFG.primaProva} gare alla prima prova); istruzioni precise (al massimo ${CFG.sbagliMax} prova con il risultato sbagliato).</li>
    </ol>
-   <div class="row"><button class="b p" id="go">Comincia il torneo</button>${sv?`<button class="b" id="resume">Riprendi dalla gara ${sv.l+1}</button>`:''}</div>
+   </details>
   </div><div class="hero">${heroSvg()}</div></div>`;
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;entraGara();};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;S.aiuti=S.aiuti||{};started=true;S.fase='prog';CFGT=S.cfg[S.l]||M.base(G().strategie[0]);render();};
@@ -684,7 +831,7 @@ function renderRun(){
     <div class="kick">Gara ${S.l+1} · prova ${S.prova} di ${CFG.prove} · tutti gli algoritmi partono insieme</div>
     <h2 style="font-size:30px">${esc(g.titolo)}</h2>
     ${cer?`<div class="row"><span class="cerca">Numero da trovare: <b>${R.x}</b></span></div>`:''}
-    <div class="corsie" id="corsie">${R.corsie.map((c,k)=>`<div class="corsia${k===0?' tu':''}" style="--c:${TC[c.sq]}" data-k="${k}"><div class="ch"><span class="badge" aria-hidden="true">${c.sq}</span><span class="nome">${SQUADRE[c.sq].nome}${k===0?' (tu)':''}</span><span class="st">${esc(STRATEGIE[c.cfg.s].nome)}</span><span class="cnt"></span><span class="esito"></span></div>${filaSvg(R.fila,{cerca:cer,col:TC[c.sq]})}</div>`).join('')}</div>
+    <div class="corsie" id="corsie">${R.corsie.map((c,k)=>`<div class="corsia${k===0?' tu':''}" style="--c:${TC[c.sq]}" data-k="${k}"><div class="ch"><span class="badge" aria-hidden="true">${c.sq}</span><span class="nome">${SQUADRE[c.sq].nome}${k===0?' (tu)':''}</span><span class="st">${esc(STRATEGIE[c.cfg.s].nome)}</span><span class="cnt"></span><span class="esito"></span><svg class="crono" viewBox="0 0 30 34" aria-hidden="true"><rect x="12" y="0" width="6" height="5" rx="1.5" fill="var(--c)"/><circle cx="15" cy="19" r="13" fill="var(--card)" stroke="var(--c)" stroke-width="3"/><path d="M15 8v3M26 19h-3M15 30v-3M4 19h3" stroke="var(--soft)" stroke-width="1.6"/><line class="lanc" x1="15" y1="19" x2="15" y2="9" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="19" r="2" fill="var(--ink)"/></svg></div>${filaSvg(R.fila,{cerca:cer,col:TC[c.sq]})}</div>`).join('')}</div>
     <div id="esito" aria-live="polite"></div>
   </div>
   <div class="side"><div class="panel"><div class="kick">Il tempo della gara</div>
@@ -715,7 +862,7 @@ function posto(c){const R=E.R;if(!c.ris.ok)return 0;return R.corsie.filter(o=>o.
 function frame(){
   const R=E.R,i=E.i,cer=R.x!=null,box=app.querySelector('#corsie');if(!box)return;
   R.corsie.forEach((c,k)=>{
-    const el=box.querySelector(`.corsia[data-k="${k}"]`),svg=el.querySelector('svg'),t=Math.min(i,c.ris.n),a=c.snap[t],P=c.ris.passi,p=i<=c.ris.n&&t>0?P[t-1]:null,cw=cer?CWc:CWs;
+    const el=box.querySelector(`.corsia[data-k="${k}"]`),svg=el.querySelector(':scope>svg'),t=Math.min(i,c.ris.n),a=c.snap[t],P=c.ris.passi,p=i<=c.ris.n&&t>0?P[t-1]:null,cw=cer?CWc:CWs;
     if(!cer){a.forEach((v,pos)=>{const g=svg.querySelector(`.carta[data-v="${v}"]`);g.style.transform=`translate(${pos*cw}px,0px)`;});}
     else{const vis=new Set(P.slice(0,t).map(q=>q.i));let lo=0,hi=a.length-1;
       if(c.cfg.s==='D'&&t>0){if(t<c.ris.n){lo=P[t].lo;hi=P[t].hi;}else{lo=1;hi=0;}}
@@ -733,6 +880,7 @@ function frame(){
     const pc=P.slice(0,t),nc=pc.filter(q=>q.op!=='s').length,ns=pc.filter(q=>q.op==='s').length;
     el.querySelector('.cnt').textContent=cer?`${t} ${t===1?'carta girata':'carte girate'}`:`${t} ${t===1?'passo':'passi'} · ${nc} ${nc===1?'confronto':'confronti'} · ${ns} ${ns===1?'scambio':'scambi'}`;
     const es=el.querySelector('.esito'),fin=i>=c.ris.n;
+    const cr=el.querySelector('.crono');cr.querySelector('.lanc').style.transform=`rotate(${t*360/Math.max(12,E.max)}deg)`;cr.classList.toggle('fermo',fin);el.classList.toggle('finita',fin);
     if(fin){const ps=posto(c);es.className='esito '+(!c.ris.ok?'sbagliato':ps===1?'primo':'giusto');
       es.textContent=!c.ris.ok?(cer?'✗ risposta sbagliata':'✗ fila in disordine'):(cer&&c.ris.trovato>=0?'✓ trovata, ':'✓ in ordine, ')+ps+'°';}
     else{es.className='esito';es.textContent='';}
@@ -745,10 +893,17 @@ function frame(){
   const cur=app.querySelector('#trace button[aria-current=true]');if(cur){const bx=app.querySelector('#trace');bx.scrollTop=cur.offsetTop-bx.offsetTop-bx.clientHeight/2;}
   if(i>=E.max&&!E.mostrato){E.mostrato=true;mostraEsito();}
 }
+/* Il podio: le squadre salgono in ordine di passi; chi ha finito sbagliato resta a terra. */
+function podioHtml(){const R=E.R;
+  const cs=R.corsie.map(c=>({c,p:posto(c)})).sort((a,b)=>(a.p||9)-(b.p||9)||a.c.ris.n-b.c.ris.n);
+  const ord=[cs[1],cs[0],cs[2],cs[3]].filter(Boolean);
+  return `<div class="podio${R.vinta?' vinto':''}" role="img" aria-label="Podio: ${cs.map(x=>`${SQUADRE[x.c.sq].nome} ${x.p?x.p+'°, '+x.c.ris.n+' passi':'fuori gara, risultato sbagliato'}`).join('; ')}">${R.vinta&&!RIDOTTO?'<div class="cori" aria-hidden="true">'+Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;--t:${(1.6+(i%5)*.35).toFixed(2)}s;--r:${(i%7)*.18}s;background:${['var(--tB)','var(--tR)','var(--tV)','var(--tG)','var(--sun)'][i%5]}"></i>`).join('')+'</div>':''}
+   ${ord.map(x=>{const h=x.p?[0,112,78,52,34][x.p]:14;const k=cs.indexOf(x);
+    return `<div class="gr${x.c.sq==='B'?' tu':''}" style="--c:${TC[x.c.sq]};--h:${h}px;--d:${(.15+(3-k)*.28).toFixed(2)}s">${x.p===1?'<svg class="coppa" viewBox="0 0 44 44" aria-hidden="true"><path d="M10 4h24v10a12 12 0 0 1-24 0Z" fill="var(--sun)" stroke="#8a5b00" stroke-width="2"/><path d="M10 8H4a6 8 0 0 0 8 12M34 8h6a6 8 0 0 1-8 12" fill="none" stroke="var(--sun)" stroke-width="3"/><rect x="19" y="26" width="6" height="8" fill="var(--sun)"/><rect x="12" y="34" width="20" height="6" rx="2" fill="var(--sun)" stroke="#8a5b00" stroke-width="2"/></svg>':''}<span class="badge">${x.c.sq}</span><div class="blocco"><b>${x.p?x.p+'°':'✗'}</b><small>${x.p?x.c.ris.n+' passi':'sbagliato'}</small></div></div>`;}).join('')}</div>`;}
 function mostraEsito(){
   const g=G(),R=E.R,an=E.an,ok=R.vinta,ultima=S.prova>=CFG.prove;
   const box=app.querySelector('#esito');
-  box.innerHTML=`<div class="fb" style="--c:${ok?'var(--ok)':'var(--bad)'}"><h3 style="font-size:24px">${ok?'Gara vinta':'Gara persa'}: squadra Blu ${R.corsie[0].ris.ok?posto(R.corsie[0])+'ª':'squalificata'}</h3>
+  box.innerHTML=`${podioHtml()}<div class="fb" style="--c:${ok?'var(--ok)':'var(--bad)'}"><h3 style="font-size:24px">${ok?'Gara vinta':'Gara persa'}: squadra Blu ${R.corsie[0].ris.ok?posto(R.corsie[0])+'ª':'squalificata'}</h3>
    <div><b>Che cosa è successo.</b> ${esc(an.cosa)}</div>
    <div><b>Perché.</b> ${esc(an.perche)}</div>
    ${an.prova?`<div><b>${ok?'Il record.':'Da provare.'}</b> ${esc(an.prova)}</div>`:''}
@@ -826,7 +981,7 @@ function buildPrint(){
 function buildGloss(){document.getElementById('gloss').innerHTML=PAROLE.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
 
 const TABS=['gioca','classe','carte','parole'];
-function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';document.body.classList.toggle('scena-on',t==='gioca');TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
 addEventListener('hashchange',route);
 document.getElementById('tema').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('torneo-tema',r.dataset.theme)}catch(e){}};
 try{const t=localStorage.getItem('torneo-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}

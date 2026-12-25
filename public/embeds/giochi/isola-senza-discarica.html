@@ -113,6 +113,136 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+/* ripasso: disegni che si toccano */
+#scena [data-tocca]{cursor:pointer}
+.piu{animation:piu-vivo 1.8s ease-in-out infinite alternate}
+@keyframes piu-vivo{to{opacity:.72}}
+@media(prefers-reduced-motion:reduce){.piu{animation:none}}
+/* ripasso: nuvole che passano */
+.nuv{animation:nuv-passa 80s linear infinite alternate}
+@keyframes nuv-passa{from{transform:translateX(-36px)}to{transform:translateX(84px)}}
+@media(prefers-reduced-motion:reduce){.nuv{animation:none}}
+
+/* L'isola senza discarica · parti proprie della veste */
+body.scena-on{--navx:312px}
+.palco{background:#9edcf0}
+.cartello p{margin:0;font-size:15px;line-height:1.35}
+.week div{font-size:13px}.scala>div>i{font-size:13px}
+.misura .tk{width:16px;height:16px}
+.opt{transition:transform .15s,border-color .15s;box-shadow:0 3px 0 var(--line)}
+.opt:hover:not([aria-disabled=true]){transform:translateY(-2px)}
+.opt .rb{font-size:15px;padding:6px 14px}.opt.scelta{box-shadow:0 3px 0 var(--c)}
+.un{width:12px;height:15px}
+@media(max-width:760px){.opt{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}.opt>span:nth-child(2){grid-column:1/-1;grid-row:2}}
+@media(min-width:761px){.palco.esito .verdettone{max-width:26%;padding:10px 18px;font-size:clamp(22px,2.6vw,34px)}}
+
+/* Ripasso (dicembre 2026): testata compatta sul telefono, tre righe corte */
+@media(max-width:760px){
+ body.scena-on header{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 12px}
+ body.scena-on header .top{display:contents}
+ body.scena-on h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.scena-on nav{margin:0;min-width:0;position:static;flex-wrap:nowrap;overflow-x:auto}
+ body.scena-on .stats{flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ body.scena-on .stats div{font-size:13px;padding:2px 7px;gap:4px}body.scena-on .stats b{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -434,7 +564,143 @@ function settimana(){
   return `<div class="week" aria-label="Settimana">${GIORNI.map((d,i)=>`<div class="${i===6?'nave':i<S.g?'done':i===S.g?'cur':''}">${d}</div>`).join('')}</div>`;
 }
 
-function render(){stats();salva();
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => `<g class="nuv" style="animation-duration:${60 + Math.abs(Math.round(x * 7)) % 50}s">` + posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`) + '</g>';
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+/** Etichette «+ azione» sui disegni che si toccano, a scena ferma. puo = {chiave: testo}: i disegni portano data-tocca="chiave";
+    con testo vuoto il disegno non si tocca. fai(chiave) al tocco. dove = {chiave: 'sotto' | 'sopra' | quota da 0 (cima) a 1 (piede)}. */
+function piuAzioni(puo, fai, dove = {}) {
+  const io = giroPalco, svg = document.getElementById('scena'), m = svg && svg.querySelector('#mosso'); if (!m) return;
+  const metti = () => { if (io !== giroPalco || !svg.isConnected || !svg.clientWidth) return; m.querySelectorAll('.piu').forEach(e => e.remove());
+    const inv = svg.getScreenCTM().inverse(), pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(inv); }, k = Math.max(1, 13 * svg.viewBox.baseVal.width / svg.clientWidth / 15); let s = '';
+    for (const c in puo) { const el = [...m.querySelectorAll(`[data-tocca="${c}"]`)];
+      if (!puo[c] || !el.length) { el.forEach(e => e.removeAttribute('data-tocca')); continue; }
+      const b = el.map(e => e.getBoundingClientRect()), a = pt(Math.min(...b.map(z => z.left)), Math.min(...b.map(z => z.top))), z = pt(Math.max(...b.map(z => z.right)), Math.max(...b.map(z => z.bottom)));
+      const d = dove[c] === undefined ? 'sopra' : dove[c], w = (puo[c].length * 8.6 + 24) * k, x = (a.x + z.x) / 2, y = d === 'sotto' ? z.y + 20 * k : d === 'sopra' ? a.y - 18 * k : a.y + (z.y - a.y) * d;
+      s += `<g data-tocca="${c}" class="piu"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}" fill="#fff" stroke="#22343f" stroke-width="2" stroke-dasharray="5 4"/><text x="${x}" y="${y + 5.5 * k}" text-anchor="middle" font-size="${15 * k}" font-weight="800" fill="#22343f">${puo[c]}</text></g>`; }
+    m.insertAdjacentHTML('beforeend', s); };
+  metti(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } requestAnimationFrame(metti); }).observe(svg);
+  svg.onclick = e => { const g = e.target.closest('[data-tocca]'); if (g && puo[g.dataset.tocca]) fai(g.dataset.tocca); };
+}
+
+/* L'isola senza discarica · scene: Scoglio Lungo con la casa, il bidone che si riempie a strati e la nave che si avvicina giorno dopo giorno.
+   Solo disegno: legge lo stato della partita e non decide niente. Matite in ../comune/palco.js. */
+const stretto = () => innerWidth <= 760;
+/* ore = 0 mattina, 1 mezzogiorno, 2 pomeriggio, 3 sera */
+const CIELI = [['#9edcf0', '#fff1cf'], ['#7ccdf0', '#d9f3fa'], ['#8fcdf0', '#ffe3b0'], ['#27365f', '#e88a6a']];
+const mare = (ore, ev) => (x0, x1, y0) => {
+  const w = x1 - x0, [a, b] = ev === 'mareggiata' && ore < 3 ? ['#7f98a6', '#c5d3d8'] : CIELI[ore], sera = ore === 3;
+  let s = `<defs><linearGradient id="cieloisola" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${rett(x0, y0, w, 306 - y0, 'url(#cieloisola)')}`;
+  if (sera) { for (let i = 0; i < 26; i++) s += tond(x0 + (i * 317) % w, y0 + 10 + (i * 71) % 190, i % 4 ? 1.6 : 2.6, '#fff', 'opacity=".8"'); s += tond(760, 86, 26, '#fff3cf') + tond(772, 79, 22, '#35426d'); }
+  else if (ev !== 'mareggiata') s += tond([560, 720, 880][ore], [150, 74, 120][ore], 34, '#ffc23d');
+  s += rett(x0, 304, w, 600, sera ? '#1f4f6b' : '#3fa9bd') + rett(x0, 304, w, 5, sera ? '#3d7391' : '#7fd0dc');
+  // la collina con il faro e il paese
+  s += forma('M20 420Q90 246 260 236Q420 246 470 420Z', sera ? '#2f5a4c' : '#78bd86') + forma('M120 420Q200 300 330 330Q420 350 450 420Z', sera ? '#28503f' : '#64ac74');
+  s += rett(236, 118, 36, 124, '#fff') + rett(236, 146, 36, 22, '#d8664a') + rett(236, 194, 36, 22, '#d8664a') + rett(230, 92, 48, 28, '#ffc23d', 3) + forma('M226 93L254 68L282 93Z', '#22434a') + (sera ? forma('M276 98L1500 -40V300L276 116Z', '#ffe9a0', 'opacity=".16"') : '');
+  for (const [x, y, k] of [[96, 372, .7], [160, 344, .75], [352, 340, .75], [410, 378, .8]]) s += posto(x, y, rett(-28, -40, 56, 44, sera ? '#c9c2d6' : '#fff7ea') + forma('M-34 -38L0 -66L34 -38Z', '#d8664a') + rett(-8, -22, 16, 26, '#8a5a3a') + rett(12, -28, 12, 12, sera ? '#ffd45e' : '#7fb8c9'), k);
+  // la spiaggia dove si gioca
+  return s + forma(`M${x0} 424Q520 396 1040 412L1064 432H${x0}Z`, sera ? '#a08a6c' : '#f4deaa') + rett(x0, 428, 1064 - x0, 500, sera ? '#93805f' : '#ecd196') + forma('M1064 430Q1100 460 1090 520V900H1064Z', sera ? '#93805f' : '#ecd196');
+};
+const onde = (t, forte) => [0, 1, 2].map(r => { const y = 330 + r * 30, a = forte ? 13 : 5; let d = `M480 ${y}`; for (let x = 480; x < 1700; x += 80) d += `q20 ${-a} 40 0t40 0`; return `<g transform="translate(${-40 - ((t * (forte ? 40 : 14) + r * 30) % 80)} 0)">${tratto(d, '#fff', forte ? 5 : 3, 'opacity=".5"')}</g>`; }).join('');
+/** La nave dei rifiuti: ogni giorno è più vicina. g = 0…6 */
+const nave = (g, t) => posto(1062 + g * 9, 322 + g * 9 + Math.sin(t * 1.4) * 2, forma('M-120 -30H120L96 26H-92Z', '#fff') + forma('M-100 6H106L96 26H-92Z', '#d8664a') + rett(-76, -72, 62, 44, '#ffc23d', 4) + rett(-66, -62, 14, 14, '#22434a', 2) + rett(-42, -62, 14, 14, '#22434a', 2) + rett(-52, -104, 20, 34, '#22434a') + [0, 1, 2].map(i => rett(6 + i * 34, -58, 30, 30, ['#7b3fc4', '#12937f', '#2a6fdb'][i], 3)).join(''), .26 + g * .115);
+const casa = sera => rett(420, 262, 170, 160, sera ? '#d9cfdf' : '#fffaf0') + forma('M398 266L505 186L612 266Z', '#d8664a') + rett(548, 196, 22, 40, '#b4523a') + rett(484, 340, 46, 82, '#0d7f8c', 4) + tond(520, 384, 4, '#ffc23d') + [438, 542].map(x => rett(x, 292, 34, 36, sera ? '#ffd45e' : '#9fd6e2', 3, 'stroke="#22434a" stroke-width="4"')).join('');
+const FAM = [[652, 1.55, '#2a6fdb', 0], [716, 1.75, '#7b3fc4', 1], [776, 1.2, '#e36414', 2]];
+const famiglia = (viso, t, gesto) => FAM.map(([x, k, veste, i]) => persona(x, 446 + (i === 2 ? 6 : 0), {i, veste, k, viso, capelli: ['#3a2a20', '#1d1d1d', '#a5693f'][i], braccia: gesto ? [[-24, -92 + Math.sin(t * 5 + i) * 6], [24, -92 + Math.cos(t * 5 + i) * 6]] : [[-20, -40], [20, -40 + Math.sin(t * 1.5 + i) * 2]]})).join('');
+const sacco = (x, y, k, c = '#4a5a60') => posto(x, y, forma('M-20 0Q-30 -30 -8 -40L-4 -50H6L8 -40Q30 -30 20 0Z', c) + tratto('M-8 -40H8', '#f2f5f3', 4) + tratto('M-12 -12Q-16 -24 -8 -32', '#fff', 3, 'opacity=".4"'), k);
+/** Il bidone grande: uno strato per ogni scelta, con il colore del gradino. cade = strato che sta entrando (0-1). */
+const BX = 912, BS = 238, BB = 440;
+function bidoneGrande(log, cade, t) {
+  const cap = CFG.capienza, u = (BB - BS) / cap; let y = BB, s = '', tot = 0;
+  log.forEach((L, i) => { if (!L.b) return; const ult = i === log.length - 1, h = L.b * u * (ult ? cade : 1); tot += L.b; s += rett(BX - 80, y - h, 160, h + .5, R[L.r].col) + (h > 9 ? tratto(`M${BX - 70} ${y - h + 4}H${BX + 70}`, '#fff', 2, 'opacity=".45"') : ''); y -= h; });
+  const pieno = tot > cap, y3 = BB - CFG.stelle3Max * u, L = log[log.length - 1];
+  let volo = ''; if (L && L.b && cade < 1) volo = Array.from({length: L.b}, (_, i) => { const q = Math.max(0, Math.min(1, cade * 1.5 - i * .12)); return q < 1 ? sacco(tra(740, BX, q) + i * 3, tra(400, BS + 10, q) - Math.sin(q * Math.PI) * 150, .62, R[L.r].col) : ''; }).join('');
+  const orlo = pieno ? [[-70, 4], [-24, -8], [28, -4], [72, 6], [0, -34]].map(([a, b], i) => sacco(BX + a, BS + b + 6, .8, ['#4a5a60', '#6b7280', '#3d6b76'][i % 3])).join('') + [[-128, 446], [126, 448], [-176, 452], [168, 454]].map(([a, b]) => sacco(BX + a, b, .85)).join('') : '';
+  return ovale(BX, BB + 6, 104, 13, '#000', 'opacity=".18"') + `<clipPath id="bidoneclip"><path d="M${BX - 80} ${BS}H${BX + 80}L${BX + 68} ${BB}H${BX - 68}Z"/></clipPath><g clip-path="url(#bidoneclip)">${rett(BX - 80, BS - 40, 160, 260, '#e6f3f2')}${s}</g>` + forma(`M${BX - 80} ${BS}H${BX + 80}L${BX + 68} ${BB}H${BX - 68}Z`, 'none', 'stroke="#22434a" stroke-width="7" stroke-linejoin="round"') +
+    tratto(`M${BX - 88} ${y3}H${BX + 88}`, '#b57900', 4, 'stroke-dasharray="9 7"') + targa(BX, y3, '★ ' + CFG.stelle3Max, '#ffc23d', '#3a2a00', 16) + orlo + `<g transform="rotate(${pieno ? -24 : cade < 1 && L && L.b ? -34 : 0} ${BX - 86} ${BS - 6})">${rett(BX - 92, BS - 18, 184, 17, '#22434a', 7)}${rett(BX - 18, BS - 30, 36, 13, '#22434a', 5)}</g>` + volo;
+}
+const decoro = (ev, t) => ({
+  mercatino: rett(1010, 372, 96, 56, '#c48a4a', 4) + [0, 1, 2, 3].map(i => forma(`M${1000 + i * 29} 330H${1029 + i * 29}V352Q${1014 + i * 29} 368 ${1000 + i * 29} 352Z`, i % 2 ? '#fff' : '#12937f')).join('') + rett(1004, 330, 5, 96, '#8a5a3a') + rett(1108, 330, 5, 96, '#8a5a3a') + tond(1040, 362, 10, '#2a6fdb') + rett(1064, 350, 20, 22, '#e36414', 3),
+  festa: tratto('M420 250Q620 330 860 210', '#22434a', 3) + [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const q = (i + .5) / 8, x = 420 + 440 * q, y = 250 * (1 - q) ** 2 + 660 * q * (1 - q) + 210 * q * q; return forma(`M${x - 12} ${y}H${x + 12}L${x} ${y + 26 + Math.sin(t * 3 + i) * 2}Z`, ['#d8664a', '#ffc23d', '#2a6fdb', '#12937f'][i % 4]); }).join(''),
+  scuola: rett(596, 214, 226, 38, '#1a8a57', 8) + scritta(709, 240, 'Giornata ecologica', 20, '#fff') + tratto('M604 252V420M814 252V420', '#8a5a3a', 5),
+  cena: rett(600, 402, 210, 10, '#c48a4a', 4) + [630, 705, 780].map(x => ovale(x, 400, 19, 5, '#fff')).join('')
+}[ev] || '');
+/** Il fumetto con la situazione da risolvere. */
+const pensiero = (ic, t) => posto(716, 176 + Math.sin(t * 1.5) * 4, tond(-22, 74, 7, '#fff') + tond(-10, 60, 11, '#fff') + ovale(0, 0, 74, 56, '#fff', 'stroke="#22434a" stroke-width="4"') + IC[ic].replace('<svg ', '<svg x="-38" y="-38" width="76" height="76" color="#0d4f5a" '));
+/** o = {g, ore, ev, ic, log, cade, viso, festa} */
+function isola(o, t) {
+  const n = o.log.reduce((a, L) => a + L.b, 0), sera = o.ore === 3;
+  let s = onde(t, o.ev === 'mareggiata' && !sera) + nave(o.g, t) + casa(sera);
+  if (o.ev === 'mareggiata' && !sera) s += nuvola(560, 80, 1.5, '#5f7480', .9) + nuvola(850, 60, 1.8, '#5f7480', .9);
+  s += o.ev === 'cena' ? '' : decoro(o.ev, t);
+  const mucchi = Math.max(0, Math.floor((n - 9) / 4)); s += Array.from({length: mucchi}, (_, i) => sacco(1010 + (i % 2) * 34 + i * 4, 446 + (i % 2) * 10, .7)).join('');
+  if (n < 10) s += [0, 1, 2, 3].map(i => posto(596 - i * 178 + (i ? 0 : 230), 452 + (i % 2) * 14, tratto('M0 0V-16', '#2f7d32', 3) + tond(0, -20, 7, ['#d8664a', '#ffc23d', '#7b3fc4', '#fff'][i]) + tond(0, -20, 3, '#22434a'))).join('');
+  s += famiglia(o.viso || 0, t, o.festa) + (o.ev === 'cena' ? decoro('cena', t) : '') + bidoneGrande(o.log, o.cade === undefined ? 1 : o.cade, t);
+  return s + (o.ic ? pensiero(o.ic, t) : '');
+}
+
+
+const inScena=()=>!started||S.fase!=='fine';
+function render(){stats();salva();vestiPalco(inScena());
   if(!started||S.fase==='intro')return renderIntro();
   if(S.fase==='giorno')return renderGiorno();
   if(S.fase==='sera')return renderSera();
@@ -444,45 +710,33 @@ function render(){stats();salva();
 
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-MAT-1-04 · classe prima</div>
-   <h2>Sull’isola la nave dei rifiuti passa solo la domenica</h2>
-   <p>A Scoglio Lungo non c’è una discarica. Tutto quello che butti resta nel bidone di casa fino a domenica, quando arriva la nave. Da lunedì a sabato decidi come la tua famiglia affronta tre situazioni al giorno. Se il bidone trabocca prima di domenica, la settimana è persa.</p>
-   <ol class="regole">
-    <li>Per ogni situazione scegli una risposta. Ognuna sta su un gradino della scala delle <b>5R</b>: Rifiuta, Riduci, Riusa, Ricicla, Recupera.</li>
-    <li>Più il gradino è alto, meno rifiuti finiscono nel bidone, ma più <b>gettoni d’impegno</b> costa.</li>
-    <li>Ogni mattina ricevi ${CFG.gettoniGiorno} gettoni; puoi tenerne da parte fino a ${CFG.riportoMax} per il giorno dopo.</li>
+  app.innerHTML=palco('L’isola di Scoglio Lungo: il faro sulla collina, una casa con la famiglia, il grande bidone sulla spiaggia e la nave dei rifiuti che arriva dal mare.',`<div class="insegna"><h2>La nave dei rifiuti passa solo la domenica</h2>
+   <p>A Scoglio Lungo non c’è una discarica: quello che butti resta nel bidone di casa. Farlo arrivare a domenica tocca a te.</p>
+   <ul class="passi">
+    <li>${IC.spesa}<span><b>Scegli</b> una delle 5R in ogni situazione.</span></li>
+    <li>${IC.gioco}<span><b>Spendi</b> bene i ${CFG.gettoniGiorno} gettoni del giorno.</span></li>
+    <li>${IC.nave}<span><b>Non far traboccare</b> il bidone prima della nave.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Comincia lunedì</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI_L[sv.g]}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Tre situazioni al giorno, da lunedì a sabato. Le risposte stanno sui gradini delle <b>5R</b>: Rifiuta, Riduci, Riusa, Ricicla, Recupera.</li>
+    <li>Più il gradino è alto, meno rifiuti finiscono nel bidone, ma più gettoni d’impegno costa.</li>
+    <li>Puoi tenere da parte fino a ${CFG.riportoMax} gettoni per il giorno dopo.</li>
     <li>La sera vedi che cosa succede domani: una festa, la mareggiata, il mercatino del riuso.</li>
-    <li>Domenica una stella per ogni obiettivo: bidone non traboccato, almeno ${CFG.stelle2Prevenzione} situazioni risolte prima di riciclare, bidone a ${CFG.stelle3Max} o meno.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Comincia lunedì</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI_L[sv.g]}</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Una stella per ogni obiettivo: bidone non traboccato, almeno ${CFG.stelle2Prevenzione} situazioni risolte prima di riciclare, bidone a ${CFG.stelle3Max} o meno.</li></ul></details>
+  </div>`,'alto');
+  anima({sfondo:mare(1),mosso:(p,t)=>isola({g:4,ore:1,log:[{r:'butta',b:4},{r:'ric',b:3},{r:'rid',b:2}],viso:1,festa:1},t),centro:stretto()?740:720,minimo:stretto()?760:1330,sposta:.19,ciclo:true});
   app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='giorno';started=true;render();};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;S.aiuti=S.aiuti||{};started=true;render();};
 }
-function heroSvg(){
-  return `<svg viewBox="0 0 480 320" role="img" aria-label="Un’isola con un faro, le case e una nave che arriva">
-  <rect width="480" height="320" fill="var(--sea)"/><circle cx="390" cy="70" r="34" fill="var(--sun)" opacity=".9"/>
-  <path d="M60 250 Q120 150 230 160 Q330 150 400 250 Z" fill="light-dark(#7bbf8e,#2f6b47)"/>
-  <path d="M40 252 Q240 236 430 252 L430 262 Q240 248 40 262 Z" fill="light-dark(#f2deb0,#6d5a32)"/>
-  <g fill="light-dark(#fff,#d7ebe9)" stroke="var(--ink)" stroke-width="3"><rect x="150" y="190" width="40" height="34"/><rect x="200" y="182" width="46" height="42"/><rect x="256" y="194" width="36" height="30"/></g>
-  <g fill="light-dark(#d8664a,#b4523a)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><path d="M146 190 L170 172 L194 190Z"/><path d="M196 182 L223 160 L250 182Z"/><path d="M252 194 L274 178 L296 194Z"/></g>
-  <g stroke="var(--ink)" stroke-width="3"><rect x="320" y="150" width="20" height="80" fill="#fff"/><rect x="320" y="172" width="20" height="12" fill="light-dark(#d8664a,#b4523a)"/><rect x="316" y="136" width="28" height="16" fill="var(--sun)"/></g>
-  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><path d="M112 200 h28 l-3 28 h-22z" fill="light-dark(#8a9aa0,#55666c)"/><rect x="108" y="194" width="36" height="7" rx="3" fill="var(--ink)"/></g>
-  <g transform="translate(36 268)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><path d="M0 0 h100 l-14 22 h-72z" fill="light-dark(#fff,#cfe4e2)"/><path d="M24 0 v-22 h40 v22" fill="var(--sun)"/><path d="M40 -22 v-14 h10 v14" fill="#fff"/></g>
-  <path d="M0 300 Q30 290 60 300 T120 300 T180 300 T240 300 T300 300 T360 300 T420 300 T480 300" fill="none" stroke="light-dark(#fff,#7fbfc5)" stroke-width="3"/>
-  </svg>`;
-}
-
+/** Il riquadro delle misure: gettoni e bidone. */
+const misura=()=>`<div class="misura" style="--c:${S.bin>CFG.capienza?'var(--bad)':S.bin>CFG.stelle3Max?'var(--sun)':'var(--ok)'}"><div class="riga"><span>Gettoni</span><span>${S.tok?tks(S.tok):'finiti'}</span></div><div class="riga"><span>Bidone</span><span>${S.bin} su ${CFG.capienza}</span></div><div class="barra"><i style="width:${Math.min(100,100*S.bin/CFG.capienza)}%"></i></div></div>`;
+const VEDUTA=()=>({centro:stretto()?740:640,minimo:stretto()?700:1180,sposta:.09});
 function renderGiorno(){
   const sits=sitOggi(),s=sits[S.i],e=evOggi(),pend=S.pending;
   const primo=S.g===0&&S.i===0&&!pend;
   const best=s.o.reduce((a,o)=>R[o.r].rank>R[a.r].rank?o:a);
-  app.innerHTML=`<div class="play"><div class="panel">
-    ${settimana()}
-    <div class="kick">${GIORNI_L[S.g]} · situazione ${S.i+1} di ${sits.length}</div>
+  app.innerHTML=palco(`${GIORNI_L[S.g]} sull’isola. ${s.t}: ${s.d} Nel bidone ci sono ${S.bin} unità su ${CFG.capienza}.`,`<div class="cartello">${settimana()}<div class="kick">${GIORNI_L[S.g]} · situazione ${S.i+1} di ${sits.length}</div><h2>${esc(s.t)}</h2><p>${esc(s.d)}</p></div>${misura()}`)+`<div class="banco"><div class="col">
     ${e&&(e.sconto||e.rincaro||e.bonus||e.extra)?`<div class="event">${evIcon(e.k)}<div><b>Oggi:</b> ${esc(e.d.replace(/^Domani\s*/,'').replace(/domani /,''))}</div></div>`:''}
-    <div class="sit">${IC[s.ic]}<div><h2>${esc(s.t)}</h2><div>${esc(s.d)}</div></div></div>
     ${primo?`<div class="hint"><b>Come si sceglie.</b> A destra di ogni risposta vedi quanti gettoni costa (cerchi gialli) e quante unità mette nel bidone (rettangoli). Hai ${S.tok} gettoni per oggi: non bastano per scegliere sempre il gradino più alto.</div>`:''}
     ${aiutoHtml()}
     <div class="opts" role="group" aria-label="Risposte">${s.o.map((o,k)=>{const c=costo(o),no=!pend&&c>S.tok;const sel=pend&&pend.k===k;
@@ -490,9 +744,11 @@ function renderGiorno(){
         ${badge(o.r)}<span>${esc(o.t)}</span><span class="cost"><span>${c?tks(c):'<span class="muted">gratis</span>'}</span><span>${uns(o.b)}</span></span></button>`}).join('')}</div>
     ${pend?feedback(s,pend):''}
   </div>
-  <div class="side"><div class="panel"><div class="kick">Il bidone di casa</div><div class="bin">${bidone()}<div><div style="font-size:28px;font-weight:800;font-family:'Baloo 2'">${S.bin} / ${CFG.capienza}</div><div class="muted">unità fino a domenica</div><div style="margin-top:8px"><b>Gettoni oggi:</b><br>${tks(S.tok)}${S.tok?'':'<span class="muted">finiti</span>'}</div></div></div></div>
-  <div class="panel"><div class="kick">La scala delle 5R</div>${scala()}</div></div></div>`;
-  if(pend){app.querySelector('#avanti').onclick=avanti;app.querySelector('#avanti').focus();}
+  <div class="col"><div class="panel"><div class="kick">La scala delle 5R</div>${scala()}</div></div></div>`;
+  const cade=pend&&!pend.vista;if(pend)pend.vista=true;
+  const o={g:S.g,ore:Math.min(2,S.i),ev:e&&e.k,ic:pend?null:s.ic,log:S.log,viso:pend?(R[s.o[pend.k].r].rank>=3?1:s.o[pend.k].r==='butta'?-1:0):0};
+  anima({sfondo:mare(o.ore,o.ev),mosso:(p,t)=>isola({...o,cade:cade&&!calmo()?Math.min(1,t/1.3):1},t),...VEDUTA(),ciclo:true});
+  if(pend){app.querySelector('#avanti').onclick=avanti;app.querySelector('#avanti').focus({preventScroll:true});}
   else app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;scegli(s,+b.dataset.k);});
 }
 function feedback(s,p){
@@ -503,7 +759,7 @@ function feedback(s,p){
   return `<div class="fb" style="--c:${R[o.r].col}" role="status"><div>${badge(o.r)} <b>${o.b?`+${o.b} nel bidone.`:'Niente nel bidone.'}</b> ${esc(o.w)}</div>
    ${alt?`<div><b>Prova la prossima volta:</b> con i gettoni che avevi potevi pagare anche ${badge(alt.r)} (${costo(alt)} gettoni): ${o.b-alt.b} unità in meno nel bidone.</div>`:''}
    ${meglio?`<div class="muted">Il gradino più alto qui era ${badge(best.r)} (${costo(best)} gettoni, ${best.b} unità): ${esc(best.t.charAt(0).toLowerCase()+best.t.slice(1))}.</div>`:o.r!=='butta'?'<div class="muted">Era il gradino più alto possibile per questa situazione.</div>':''}
-   <div class="row"><button class="b p" id="avanti">${over?'Il bidone trabocca…':S.i+1<sitOggi().length?'Situazione successiva':'Arriva la sera'}</button></div></div>`;
+   <div class="azione fissa"><button class="b p g" id="avanti">${over?'Il bidone trabocca…':S.i+1<sitOggi().length?'Situazione successiva':'Arriva la sera'}</button></div></div>`;
 }
 function scegli(s,k){
   const o=s.o[k],c=costo(o);
@@ -528,18 +784,18 @@ function renderSera(){
   const ultimo=S.g===CFG.giorni-1;
   const dom=ultimo?null:EV[S.evs[S.g+1]];
   const tiene=Math.min(S.tok,CFG.riportoMax);
-  app.innerHTML=`<div class="play"><div class="panel">${settimana()}
-   <div class="kick">${GIORNI_L[S.g]} sera</div><h2 style="font-size:30px">${ultimo?'Sabato sera: domani arriva la nave':'Com’è andata oggi'}</h2>
+  app.innerHTML=palco(`Sera sull’isola: la nave è più vicina, nel bidone ci sono ${S.bin} unità su ${CFG.capienza}.`,`<div class="cartello">${settimana()}<h2>${ultimo?'Sabato sera: domani arriva la nave':`${GIORNI_L[S.g][0].toUpperCase()+GIORNI_L[S.g].slice(1)} sera`}</h2><p>${ultimo?'Il bidone ha retto fino a qui.':`Nel bidone restano ${CFG.capienza-S.bin} unità libere.`}</p></div>${misura()}`)+`<div class="banco"><div class="col">
+   <h2 style="font-size:26px">Com’è andata oggi</h2>
    <div>Oggi ${oggi.length} situazioni: ${prev} risolte prima di riciclare, ${oggi.reduce((a,L)=>a+L.b,0)} unità nel bidone.</div>
    ${ultimo?`<div class="event">${IC.nave}<div><b>Il bidone ha retto fino a sabato.</b> Domattina la nave porta via tutto: vediamo com’è andata la settimana.</div></div>`:
    `<div class="event">${evIcon(dom.k)}<div><b>${esc(dom.t)}.</b> ${esc(dom.d)}</div></div>
     <div>Ti restano ${S.tok} gettoni: ${S.tok?`domattina ne porti con te ${tiene}${S.tok>tiene?` (gli altri ${S.tok-tiene} si perdono)`:''}, più i ${CFG.gettoniGiorno} nuovi${dom.bonus?` e ${dom.bonus} della giornata ecologica`:''}.`:`domattina ricevi i ${CFG.gettoniGiorno} nuovi${dom.bonus?` più ${dom.bonus} della giornata ecologica`:''}.`}</div>`}
-   <div class="row"><button class="b p" id="next">${ultimo?'Arriva domenica':'Buongiorno, '+GIORNI_L[S.g+1]}</button></div></div>
-   <div class="side"><div class="panel"><div class="kick">Il bidone di casa</div><div class="bin">${bidone()}<div><div style="font-size:28px;font-weight:800;font-family:'Baloo 2'">${S.bin} / ${CFG.capienza}</div><div class="muted">restano ${CFG.capienza-S.bin} unità</div></div></div></div></div></div>`;
+   </div><div class="col"><div class="azione fissa"><button class="b p g" id="next">${ultimo?'Arriva domenica':'Buongiorno, '+GIORNI_L[S.g+1]}</button></div></div></div>`;
+  anima({sfondo:mare(3),mosso:(p,t)=>isola({g:S.g+.6,ore:3,log:S.log,viso:S.bin>CFG.stelle3Max?0:1},t),...VEDUTA(),ciclo:true});
   app.querySelector('#next').onclick=()=>{
     if(ultimo){S.fase='fine';S.g=6;render();window.scrollTo(0,0);return;}
     S.g++;S.i=0;const e=evOggi();S.tok=Math.min(S.tok,CFG.riportoMax)+CFG.gettoniGiorno+(e&&e.bonus||0);S.fase='giorno';render();window.scrollTo(0,0);};
-  app.querySelector('#next').focus();
+  app.querySelector('#next').focus({preventScroll:true});
 }
 function peggiori(n){return S.log.filter(L=>L.spreco>0).sort((a,b)=>b.spreco-a.spreco||a.g-b.g).slice(0,n);}
 function decisiva(L){
@@ -548,13 +804,13 @@ function decisiva(L){
 }
 function renderPersa(){
   const giorno=GIORNI_L[S.g];
-  app.innerHTML=`<div class="play"><div class="panel">${settimana()}
-   <div class="kick">Sconfitta</div><h2 style="font-size:32px">Il bidone trabocca ${giorno}</h2>
+  const corre=!S.vista;S.vista=true;
+  app.innerHTML=palco(`Il bidone trabocca: i sacchetti cadono sulla spiaggia e la nave è ancora lontana.`,`<div class="verdettone" role="status" style="--c:#b3322a">Il bidone trabocca<small>${giorno}, ${S.bin} unità su ${CFG.capienza}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="banco dopo"><div class="col">
    <div>Mancano ancora ${6-S.g} giorni alla nave e il bidone ha ${S.bin} unità su ${CFG.capienza}. I sacchetti in più finirebbero in strada o in mare.</div>
    <div class="kick">Le scelte che l’hanno riempito</div>${peggiori(3).map(decisiva).join('')||'<div class="muted">Nessuna scelta poteva fare meglio: è stata la sfortuna delle situazioni.</div>'}
    <div><b>Prova così:</b> i gettoni non bastano per tutto. Usali dove il gradino alto toglie più unità dal bidone, e ricicla dove la differenza è piccola.</div>
-   <div class="row"><button class="b p" id="again">Ricomincia la settimana</button></div></div>
-   <div class="side"><div class="panel"><div class="kick">Il bidone di casa</div><div class="bin">${bidone()}<div><div style="font-size:28px;font-weight:800;font-family:'Baloo 2';color:var(--bad)">${S.bin} / ${CFG.capienza}</div></div></div></div></div></div>`;
+   </div><div class="col"><div class="azione fissa"><button class="b p g" id="again">Ricomincia la settimana</button></div>${settimana()}</div></div>`;
+  anima({sfondo:mare(2),mosso:(p,t)=>isola({g:S.g,ore:2,log:S.log,cade:fra(p,.1,.7),viso:-1},t),...VEDUTA(),dura:corre?3:0});
   app.querySelector('#again').onclick=()=>{const a={...(S.aiuti||{})};a.trabocca=(a.trabocca||0)+1;S=nuovo();S.aiuti=a;S.fase='giorno';render();window.scrollTo(0,0);};
 }
 function grafico(){

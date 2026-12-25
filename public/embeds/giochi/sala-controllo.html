@@ -153,6 +153,146 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .gloss .panel{padding:10px;gap:6px;break-inside:avoid}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+/* ripasso: disegni che si toccano */
+#scena [data-tocca]{cursor:pointer}
+.piu{animation:piu-vivo 1.8s ease-in-out infinite alternate}
+@keyframes piu-vivo{to{opacity:.72}}
+@media(prefers-reduced-motion:reduce){.piu{animation:none}}
+/* ripasso: nuvole che passano */
+.nuv{animation:nuv-passa 80s linear infinite alternate}
+@keyframes nuv-passa{from{transform:translateX(-36px)}to{transform:translateX(84px)}}
+@media(prefers-reduced-motion:reduce){.nuv{animation:none}}
+
+/* Sala controllo · parti proprie della veste */
+body.scena-on{--navx:236px}
+.palco{background:#f3ead8}
+.cartello p{margin:0;font-size:15px;line-height:1.35}
+.cartello .casi div{padding:2px}
+.palco.monitor{background:#1b2b40;height:auto;min-height:clamp(330px,56vh,600px);padding:18px 16px;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center}
+.schermo{position:relative;z-index:1;width:min(860px,calc(100% - 340px));background:var(--scr);border:10px solid #0a1220;border-radius:18px;box-shadow:0 0 0 3px #3e5a7a,0 14px 0 rgba(0,0,0,.3);overflow:hidden}
+.schermo .graf{border:0;border-radius:0}
+.schermo .tito{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:8px 14px;background:#0a1220;color:#fff;font-size:14px}
+.schermo .tito h2{font-size:24px}
+.schermo .tito span{opacity:.9}
+.serie{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.serie .sch{grid-column:1/-1}.sb small{font-size:13px}
+.ipo .dov{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:800;color:var(--c)}
+.ipo .dov svg{width:34px;height:34px;flex:none;border-radius:10px;background:var(--c);color:var(--card);padding:5px}
+.tag{font-size:13px;text-transform:none;letter-spacing:0}
+@media(max-width:760px){
+ .palco.monitor{display:block;padding:0;min-height:0}.palco.monitor>svg{display:none}.schermo{width:auto;border-width:6px;border-radius:0;box-shadow:none}
+ .banco .chiedi{order:-1}
+}
+@media(min-width:761px){.palco.esito .verdettone{max-width:25%;padding:10px 18px;font-size:clamp(22px,2.6vw,34px)}}
+
+/* Ripasso (dicembre 2026): testata di due righe sul telefono */
+@media(max-width:760px){
+ body.scena-on header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;padding:6px 12px}
+ body.scena-on header .top{display:contents}
+ body.scena-on header .top>div:first-child{grid-area:1/1}
+ body.scena-on h1{font-size:23px}
+ body.scena-on nav{grid-area:1/2;margin:0;min-width:0;position:static;flex-wrap:nowrap;overflow-x:auto}
+ body.scena-on .stats{grid-area:2/1/3/3;flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ body.scena-on .stats div{font-size:13px;padding:2px 7px;gap:4px}body.scena-on .stats b{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -629,6 +769,193 @@ const SIC={
 };
 const sic=id=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIC[id]}</svg>`;
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => `<g class="nuv" style="animation-duration:${60 + Math.abs(Math.round(x * 7)) % 50}s">` + posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`) + '</g>';
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+/** Etichette «+ azione» sui disegni che si toccano, a scena ferma. puo = {chiave: testo}: i disegni portano data-tocca="chiave";
+    con testo vuoto il disegno non si tocca. fai(chiave) al tocco. dove = {chiave: 'sotto' | 'sopra' | quota da 0 (cima) a 1 (piede)}. */
+function piuAzioni(puo, fai, dove = {}) {
+  const io = giroPalco, svg = document.getElementById('scena'), m = svg && svg.querySelector('#mosso'); if (!m) return;
+  const metti = () => { if (io !== giroPalco || !svg.isConnected || !svg.clientWidth) return; m.querySelectorAll('.piu').forEach(e => e.remove());
+    const inv = svg.getScreenCTM().inverse(), pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(inv); }, k = Math.max(1, 13 * svg.viewBox.baseVal.width / svg.clientWidth / 15); let s = '';
+    for (const c in puo) { const el = [...m.querySelectorAll(`[data-tocca="${c}"]`)];
+      if (!puo[c] || !el.length) { el.forEach(e => e.removeAttribute('data-tocca')); continue; }
+      const b = el.map(e => e.getBoundingClientRect()), a = pt(Math.min(...b.map(z => z.left)), Math.min(...b.map(z => z.top))), z = pt(Math.max(...b.map(z => z.right)), Math.max(...b.map(z => z.bottom)));
+      const d = dove[c] === undefined ? 'sopra' : dove[c], w = (puo[c].length * 8.6 + 24) * k, x = (a.x + z.x) / 2, y = d === 'sotto' ? z.y + 20 * k : d === 'sopra' ? a.y - 18 * k : a.y + (z.y - a.y) * d;
+      s += `<g data-tocca="${c}" class="piu"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}" fill="#fff" stroke="#22343f" stroke-width="2" stroke-dasharray="5 4"/><text x="${x}" y="${y + 5.5 * k}" text-anchor="middle" font-size="${15 * k}" font-weight="800" fill="#22343f">${puo[c]}</text></g>`; }
+    m.insertAdjacentHTML('beforeend', s); };
+  metti(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } requestAnimationFrame(metti); }).observe(svg);
+  svg.onclick = e => { const g = e.target.closest('[data-tocca]'); if (g && puo[g.dataset.tocca]) fai(g.dataset.tocca); };
+}
+
+/* Sala controllo · scene: l'aula-serra in sezione con i nove sensori, la sala controllo con il grande schermo, che cosa era successo davvero.
+   Solo disegno. Durante il caso la stanza mostra soltanto quello che dice l'avviso: la causa si vede solo dopo la dichiarazione. */
+const stretto = () => innerWidth <= 760;
+const COL = {temp: '#d6455a', umid: '#13808f', co2: '#5a4bc0', pir: '#c05a08', suono: '#9a3a8c', luce: '#a87500', terreno: '#4d7a12', acqua: '#1f5fb0', pompa: '#4a5563'};
+const DOVES = {temp: [392, 118], umid: [392, 232], pir: [505, 82], co2: [612, 118], suono: [612, 232], luce: [800, 92], terreno: [850, 268], acqua: [1052, 250], pompa: [1000, 414]};
+const CORTI = {temp: 'Temperatura', umid: 'Umidità', co2: 'CO₂', pir: 'Movimento', suono: 'Suono', luce: 'Luce', terreno: 'Terreno', acqua: 'Serbatoio', pompa: 'Pompa'};
+const picto = (id, w, c = '#fff') => `<svg x="${-w / 2}" y="${-w / 2}" width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${SIC[id]}</svg>`;
+const onda = (x, y, t, c = '#0b7a55', n = 3) => Array.from({length: n}, (_, i) => tratto(`M${x - 9 - i * 9} ${y - 6 - i * 8}Q${x} ${y - 16 - i * 13} ${x + 9 + i * 9} ${y - 6 - i * 8}`, c, 4, `opacity="${(t * 1.6 + 3 - i) % 3 < 1.6 ? 1 : .25}"`)).join('');
+
+/* ——— la stanza ——— */
+/** o = {notte, sole, pioggia, tenda: chiusa davanti alla finestra (nessuno sa se è aperta), fin: 0 chiusa | .3 a ribalta | 1 aperta, liv: 0-1 acqua nel serbatoio, secche, rosso: termosifone acceso, tubo: staccato, sonda: fuori terra} */
+const finestra = o => {
+  const cielo = o.notte ? '#1c2c52' : o.sole ? '#8fd4f5' : o.pioggia ? '#9fb2bf' : '#cfe3ea'; let s = rett(128, 86, 204, 176, '#8a6a45', 6) + rett(138, 96, 184, 156, cielo);
+  if (o.notte) s += tond(286, 126, 14, '#fff3cf') + tond(292, 122, 12, cielo) + tond(170, 124, 2, '#fff') + tond(210, 150, 2, '#fff') + tond(246, 112, 2, '#fff');
+  if (o.sole) s += tond(286, 132, 20, '#ffc83d');
+  if (o.pioggia) s += [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => tratto(`M${152 + i * 20} ${110 + (i * 37) % 90}l-5 16`, '#fff', 3)).join('');
+  s += forma('M138 252V226Q180 206 224 226T322 220V252Z', o.notte ? '#16331f' : '#7fb072');
+  if (o.fin === 1) s += forma('M138 96L104 84V268L138 252Z', '#d8eef6', 'opacity=".8" stroke="#8a6a45" stroke-width="7"') + forma('M322 96L356 84V268L322 252Z', '#d8eef6', 'opacity=".8" stroke="#8a6a45" stroke-width="7"');
+  else if (o.fin) s += forma('M146 78H314L322 252H138Z', '#d8eef6', 'opacity=".45" stroke="#8a6a45" stroke-width="7"') + rett(227, 80, 6, 172, '#8a6a45');
+  else s += rett(226, 96, 8, 156, '#8a6a45') + tratto('M152 118l22 -12M152 134l40 -22', '#fff', 4, 'opacity=".5"') + rett(236, 168, 5, 20, '#4b3a28', 2);
+  if (o.tenda) s += [0, 1, 2, 3, 4, 5, 6].map(i => rett(122 + i * 31, 82, 32, 182, i % 2 ? '#e9a13b' : '#f3b557', 8)).join('') + rett(108, 74, 244, 10, '#8a6a45', 5);
+  return s + rett(116, 258, 228, 12, '#a98556', 4);
+};
+const termosifone = r => [0, 1, 2, 3, 4, 5, 6].map(i => rett(162 + i * 20, 292, 15, 92, r ? '#e0654a' : '#e9eef0', 6, 'stroke="#9fb0b8" stroke-width="2"')).join('');
+const pianta = (x, y, k, secca) => posto(x, y, secca ? tratto('M0 0Q2 -26 -12 -34M0 -8Q8 -30 20 -26', '#8a8a3a', 5) + forma('M-12 -34Q-30 -32 -30 -10Q-14 -14 -12 -34Z', '#a9a04a') + forma('M20 -26Q36 -20 32 0Q18 -8 20 -26Z', '#b5a54e')
+  : tratto('M0 0V-40', '#2f7d32', 5) + forma('M0 -18C-24 -20 -32 -36 -28 -52C-10 -50 0 -36 0 -18Z', '#5db653') + forma('M0 -26C2 -50 18 -60 34 -56C34 -38 20 -26 0 -26Z', '#7acb63') + forma('M0 -38C-10 -50 -8 -66 2 -74C12 -64 12 -50 0 -38Z', '#93d977'), k);
+function stanza(o) {
+  let s = finestra(o) + termosifone(o.rosso);
+  // banchi e sedie dell'aula
+  s += [430, 580].map(x => rett(x - 58, 346, 116, 10, '#d9a86a', 4) + rett(x - 50, 356, 7, 66, '#6b7a83') + rett(x + 43, 356, 7, 66, '#6b7a83')).join('');
+  // serra: vetrata, bancale, piante, serbatoio, pompa e tubo
+  s += forma('M690 74L890 34L1130 74V420H690Z', o.notte ? '#263a5a' : '#dff3ec', 'opacity=".75"') + tratto('M690 420V74L890 34L1130 74V420M690 170H1130M800 52V300M1000 52V200', '#7aa394', 6);
+  s += rett(716, 322, 232, 42, '#9a6d3f', 6) + ovale(832, 324, 108, 11, o.secche ? '#a98b5f' : '#4f3420') + rett(728, 364, 12, 58, '#6d4b2b') + rett(924, 364, 12, 58, '#6d4b2b');
+  s += [758, 806, 900].map((x, i) => pianta(x, 322, [1, 1.2, 1.05][i], o.secche)).join('');
+  s += rett(990, 244, 116, 128, '#e4f1fa', 10, 'stroke="#7f98a8" stroke-width="5"'); if (o.liv !== null) s += rett(995, 366 - 112 * o.liv, 106, 112 * o.liv, '#4b95d6', 6) + rett(995, 366 - 112 * o.liv, 106, 6, '#8cc4ee', 3);
+  s += tratto('M1046 372V398', '#5b6b76', 9) + rett(978, 392, 74, 30, '#5b6b76', 8) + tratto(o.tubo ? 'M978 404H962Q950 404 946 416' : 'M978 404H962V306H736', o.liv === null ? '#9fb3ad' : '#2f7d6a', 8, o.liv === null ? 'stroke-dasharray="3 14"' : '');
+  if (!o.tubo) s += [758, 806, 900].map(x => rett(x + 10, 304, 6, 12, '#2f7d6a', 2)).join('');
+  return s;
+}
+function muro(notte) {
+  return (x0, x1, y0) => {
+    const w = x1 - x0; let s = rett(x0, y0, w, 422 - y0, notte ? '#43506e' : '#f3ead8') + rett(x0, 330, w, 92, notte ? '#384462' : '#e3d3b4') + rett(x0, 326, w, 6, notte ? '#2d3853' : '#c9b48c') + rett(x0, 420, w, 400, notte ? '#2c3450' : '#b98d5c');
+    for (let x = Math.floor(x0 / 120) * 120; x < x1; x += 120) s += tratto(`M${x} 422L${x - 60} 620`, notte ? '#232a42' : '#a37a4c', 3);
+    if (x0 < 60) s += rett(-150, 150, 190, 130, notte ? '#24463c' : '#2f5a4d', 6, 'stroke="#a9743f" stroke-width="8"') + tratto('M-124 190h90M-124 214h120M-124 238h64', '#e8f2ea', 4, 'opacity=".55"');
+    return s;
+  };
+}
+/** Un sensore sulla parete. st = {visto: true affidabile | false sospetto | undefined, allarme, spento} */
+function sensore(id, st, t, nomi) {
+  const [x, y] = DOVES[id], k = nomi ? 1 : 1.35, su = st.allarme ? 1 + Math.sin(t * 5) * .06 : 1;
+  return `<g data-sensore="${id}" style="cursor:${st.visto === undefined && !st.spento ? 'pointer' : 'default'}">${posto(x, y, (st.allarme ? tond(0, 0, 36 + Math.sin(t * 5) * 4, 'none', 'stroke="#d6392b" stroke-width="5" opacity=".75"') : '') + tond(0, 3, 28, '#000', 'opacity=".2"') + tond(0, 0, 28, '#fff') + tond(0, 0, 24, COL[id]) + picto(id, 31) +
+    (st.visto !== undefined ? tond(21, -19, 12, st.visto ? '#16804e' : '#b06f00', 'stroke="#fff" stroke-width="3"') + scritta(21, -13.5, st.visto ? '✓' : '?', 16, '#fff') : st.allarme ? tond(21, -19, 12, '#d6392b', 'stroke="#fff" stroke-width="3"') + scritta(21, -13, '!', 17, '#fff') : '') + (nomi ? targa(0, 44, CORTI[id], '#fff', '#22343f', 14) : ''), k * su, st.spento && st.visto === undefined ? 'opacity=".55"' : '')}</g>`;
+}
+const schede = t => tratto('M392 146V204M612 146V204M505 110V290M392 260Q392 300 462 306M612 260Q612 300 548 306M420 118H590', '#8b9aa3', 3, 'opacity=".8"') + tratto('M800 120V200M850 296V318M722 232Q800 230 850 240M722 250H990', '#8b9aa3', 3, 'opacity=".8"') +
+  [[505, 304, 'Scheda Aula'], [716, 246, 'Scheda Serra']].map(([x, y], i) => onda(x, y - 20, t + i) + rett(x - 40, y - 18, 80, 44, '#0b7a55', 7) + rett(x - 13, y - 6, 26, 20, '#10362a', 3) + tond(x + 28, y - 8, 4, (t * 2 + i) % 2 < 1 ? '#ffd45e' : '#37604f') + tratto(`M${x - 32} ${y + 20}h12M${x + 20} ${y + 20}h12`, '#ffd45e', 4)).join('');
+/** Come si presenta la stanza in ogni caso, sapendo solo quello che dice l'avviso. */
+const VISTA = {appassite: {secche: 1, liv: null}, co2: {tenda: 1, liv: .7}, notte: {notte: 1, tenda: 1, liv: .6}, caldo: {tenda: 1, liv: .5}, buco: {liv: .65}, ricreazione: {tenda: 1, liv: .5}};
+const aula = (c, stati, t) => { const n = !stretto(); return stanza({...VISTA[c.id], liv: VISTA[c.id].liv}) + (c.id === 'appassite' ? scritta(1078, 354, '?', 40, '#7f98a8') : '') + schede(t) + SID.map(id => sensore(id, stati[id] || {}, t, n)).join(''); };
+
+/* ——— che cosa era successo davvero: un disegno per ogni carta ——— */
+const TUTTI = (n, viso, da = 380, passo = 62) => Array.from({length: n}, (_, i) => persona(da + i * passo, 440 + (i % 2) * 16, {i, veste: ['#e0574a', '#3f8fc4', '#f0b03c', '#7a57c7', '#2f9a6b'][i % 5], k: 1.15, viso, capelli: ['#3a2a20', '#1d1d1d', '#a5693f'][i % 3]})).join('');
+const caldo = (x, y, t, c = '#e0654a') => [0, 1, 2].map(i => tratto(`M${x + i * 26} ${y - (t * 26 + i * 9) % 30}q8 -10 0 -20t0 -20`, c, 5, 'opacity=".7"')).join('');
+const croce = (x, y, r = 24) => tond(x, y, r, '#c2362b', 'stroke="#fff" stroke-width="4"') + tratto(`M${x - r * .4} ${y - r * .4}L${x + r * .4} ${y + r * .4}M${x + r * .4} ${y - r * .4}L${x - r * .4} ${y + r * .4}`, '#fff', 5);
+const fumo = (x, y, t) => [0, 1, 2].map(i => { const q = (t * .5 + i / 3) % 1; return tond(x + Math.sin(q * 6 + i) * 10, y - q * 90, 10 + q * 16, '#6f7780', `opacity="${.7 * (1 - q)}"`); }).join('');
+const goccia = (x, y) => forma(`M${x} ${y - 11}q9 12 0 18q-9 -6 0 -18`, '#4b95d6');
+const CO2N = (n, t) => Array.from({length: n}, (_, i) => targa(330 + (i * 97) % 330 + Math.sin(t + i) * 8, 190 + (i * 53) % 130, 'CO₂', '#5a4bc0', '#fff', 15)).join('');
+/** [stanza, dove guardare, disegno sopra] */
+const CAUSE = {
+  'appassite/pompa': [{secche: 1, liv: .78}, [1014, 404], t => fumo(1000, 390, t) + croce(1014, 407)],
+  'appassite/vuoto': [{secche: 1, liv: .04}, [1048, 310], t => targa(1048, 300, 'vuoto', '#c2362b', '#fff', 20)],
+  'appassite/tubo': [{secche: 1, liv: .46, tubo: 1}, [930, 424], t => ovale(910, 446, 92, 16, '#4b95d6', 'opacity=".85"') + ovale(900, 443, 50, 7, '#a9d6f5') + [0, 1, 2].map(i => goccia(942, 424 + ((t * 30 + i * 9) % 20))).join('')],
+  'appassite/programma': [{secche: 1, liv: .78}, [716, 250], t => targa(716, 180, 'pompa: nessun comando', '#10362a', '#ffd45e', 17) + croce(756, 226, 17)],
+  'co2/chiusa': [{fin: 0, liv: .7}, [232, 178], t => TUTTI(5, -1) + CO2N(9, t)],
+  'co2/starato': [{fin: 1, liv: .7}, DOVES.co2, t => targa(612, 186, 'segna 1030, il vero è 430', '#5a4bc0', '#fff', 16)],
+  'co2/picco': [{fin: 1, liv: .7}, DOVES.co2, t => rett(520, 156, 190, 74, '#10362a', 8) + tratto('M534 214L570 208L596 212L612 168L626 210L660 206L696 212', '#ffd45e', 4) + tond(612, 168, 6, '#ff7f73')],
+  'co2/doppia': [{fin: 1, liv: .7}, [500, 400], t => TUTTI(10, 1, 330, 42) + CO2N(4, t)],
+  'notte/ladro': [{notte: 1, liv: .6}, [470, 380], t => forma(`M508 372L700 ${300 + Math.sin(t * 2) * 30}V${440 + Math.sin(t * 2) * 20}Z`, '#ffe9a0', 'opacity=".55"') + persona(462, 452, {i: 0, veste: '#23262e', sotto: '#15171c', casco: '#23262e', k: 1.6, viso: 0, braccia: [[-20, -40], [30, -50]]}) + rett(504, 366, 22, 10, '#ffd45e', 3)],
+  'notte/gatto': [{notte: 1, fin: .3, liv: .6}, [230, 246], t => posto(238, 258, ovale(0, -20, 30, 18, '#e28a3c') + tond(28, -40, 15, '#e28a3c') + forma('M17 -50L18 -68L29 -54ZM30 -54L42 -66L41 -46Z', '#e28a3c') + tond(24, -42, 2.4, '#22201e') + tond(34, -42, 2.4, '#22201e') + tratto(`M-28 -22Q-52 -30 -46 ${-52 + Math.sin(t * 3) * 8}`, '#e28a3c', 9) + tratto('M-16 -8V0M16 -8V0', '#c9742c', 8), 1.25)],
+  'notte/cavo': [{notte: 1, liv: .6}, DOVES.pir, t => [0, 1, 2, 3].map(i => (t * 5 + i) % 4 < 2 ? tratto(`M${505 + (i % 2 ? 16 : -16)} ${126 + i * 12}l${i % 2 ? 18 : -18} -8l${i % 2 ? 2 : -2} 12l${i % 2 ? 14 : -14} -4`, '#ffd45e', 5) : '').join('') + croce(505, 150, 16)],
+  'notte/pulizie': [{fin: 0, liv: .6}, [470, 380], t => persona(476, 456, {i: 1, veste: '#2f9a8b', k: 1.6, viso: 1, braccia: [[-26, -52], [28, -44]]}) + tratto(`M${436 + Math.sin(t * 3) * 6} 350L${536 + Math.sin(t * 3) * 14} 452`, '#a9743f', 7) + rett(508 + Math.sin(t * 3) * 14, 448, 56, 12, '#f0b03c', 4)],
+  'caldo/fahr': [{sole: 0, liv: .5}, [716, 250], t => targa(716, 176, '68 °F = 20 °C', '#10362a', '#ffd45e', 20)],
+  'caldo/sole': [{sole: 1, liv: .5}, [290, 236], t => forma('M286 132L250 262H330Z', '#ffe08a', 'opacity=".6"') + posto(290, 238, tond(0, 0, 25, '#fff') + tond(0, 0, 21, COL.temp) + picto('temp', 28)) + caldo(262, 210, t)],
+  'caldo/serra': [{sole: 1, fin: 0, liv: .5}, [232, 178], t => caldo(420, 330, t) + caldo(560, 300, t) + caldo(780, 240, t) + targa(900, 210, '33 °C', '#d6455a', '#fff', 24)],
+  'caldo/risc': [{rosso: 1, liv: .5}, [230, 338], t => caldo(190, 284, t) + caldo(420, 330, t) + targa(232, 408, 'acceso di domenica', '#d6455a', '#fff', 17)],
+  'buco/wifi': [{liv: .65}, [505, 300], t => croce(505, 258, 18) + croce(716, 200, 18) + targa(610, 376, 'Wi-Fi caduto', '#c2362b', '#fff', 20)],
+  'buco/staccato': [{liv: .65}, [800, 236], t => tratto('M722 250Q770 262 776 300', '#c2362b', 5) + tratto('M824 236Q850 236 850 250', '#c2362b', 5) + rett(768, 298, 16, 12, '#22343f', 2) + croce(800, 226, 16)],
+  'buco/batt': [{liv: .65}, [716, 250], t => rett(664, 160, 96, 44, '#fff', 8, 'stroke="#22343f" stroke-width="5"') + rett(762, 172, 8, 20, '#22343f', 2) + rett(670, 166, (t * 2) % 2 < 1 ? 14 : 3, 32, '#c2362b', 3)],
+  'buco/rinvaso': [{liv: .65}, [850, 300], t => persona(858, 456, {i: 3, veste: '#5b7a3a', k: 1.45, viso: 1, braccia: [[-26, -58], [26, -58]]}) + tratto('M936 300V286', '#8b9aa3', 4) + rett(940, 286, 5, 30, '#22343f') + rett(950, 286, 5, 30, '#22343f') + rett(934, 272, 28, 16, COL.terreno, 3)],
+  'ricreazione/raro': [{fin: 1, liv: .5}, DOVES.temp, t => TUTTI(3, 1, 440, 80) + tond(300, 48, 34, '#fff', 'stroke="#22343f" stroke-width="6"') + forma('M300 48V18A30 30 0 0 1 300 78Z', '#ffd45e') + tratto('M300 48V22M300 48V68', '#22343f', 4) + targa(400, 48, '1 dato ogni 30 min', '#22343f', '#fff', 16)],
+  'ricreazione/chiuse': [{fin: 0, pioggia: 1, liv: .5}, [232, 178], t => TUTTI(4, 0, 420, 70)],
+  'ricreazione/ribalta': [{fin: .3, liv: .5}, [232, 100], t => TUTTI(4, 0, 420, 70) + tratto(`M150 72q${18 + Math.sin(t * 3) * 4} -14 34 0t34 0`, '#5aa9cf', 5)],
+  'ricreazione/termo': [{fin: 1, rosso: 1, liv: .5}, [340, 330], t => caldo(290, 320, t) + posto(344, 326, tond(0, 0, 25, '#fff') + tond(0, 0, 21, COL.temp) + picto('temp', 28)) + TUTTI(3, 0, 440, 80)]
+};
+/** La scena dopo la dichiarazione: la luce si stringe sul punto in cui stava la causa. */
+function svelata(c, h, p, t) {
+  const [o, [x, y], sopra] = CAUSE[c.id + '/' + h.id], q = fra(p, .25, .6), via = {sole: 'temp', termo: 'temp', rinvaso: 'terreno'}[h.id], r = tra(90, 74, q) + Math.sin(t * 4) * 4;
+  return stanza({...VISTA[c.id], notte: 0, tenda: 0, ...o}) + schede(t) + SID.filter(id => id !== via).map(id => sensore(id, {}, 0, false)).join('') + 
+    (q > .05 ? tond(x, y, r, 'none', 'stroke="#ffc83d" stroke-width="8" stroke-dasharray="26 14"') : '') + `<g opacity="${q}">${sopra(t)}</g>` + (p < .25 ? scritta(600, 330, '?', 150 * fra(p, 0, .15), '#0b7a55') : '');
+}
+
+/* ——— la sala controllo: il muro degli schermi, chi analizza ——— */
+function sala(x0, x1, y0) {
+  const w = x1 - x0; let s = rett(x0, y0, w, 700, '#1b2b40') + rett(x0, 400, w, 300, '#131f30');
+  for (let x = Math.floor(x0 / 150) * 150; x < x1; x += 150) s += tratto(`M${x} ${y0}V400`, '#24374f', 3) + tond(x + 75, 26, 9, '#ffe9a0') + forma(`M${x + 66} 28L${x + 30} 120H${x + 120}L${x + 84} 28Z`, '#ffe9a0', 'opacity=".06"');
+  return s;
+}
+const chiAnalizza = (x, t, viso) => persona(x, 512, {i: 1, veste: '#0b9a6c', capelli: '#1d1d1d', k: 2, viso, braccia: [[-26, -56], [32, -70 + Math.sin(t * 2) * 3]]});
+
+
 /* ---------- orari ---------- */
 function orario(c,t,conGiorno){const ass=c.h0+t,g=Math.floor(ass/24),h=ass-g*24,hh=Math.floor(h+1e-6),mm=Math.round((h-hh)*60);
   const s=`${hh}:${String(mm).padStart(2,'0')}`;return conGiorno?`${GIORNI[(c.g+g)%7].slice(0,3)} ${s}`:s;}
@@ -699,7 +1026,8 @@ function stats(){const el=document.getElementById('stats');
 function tks(n,v){return '<span aria-hidden="true">'+'<i class="tk"></i>'.repeat(n)+'<i class="tk vuoto"></i>'.repeat(v)+'</span>';}
 function barraCasi(){return `<div class="casi" aria-label="Casi">${CASI.map((c,i)=>{const s=S.storia[i];const st=i===S.n&&S.fase!=='fine'?'cur':s?(s.giusto&&s.azOk?'ok':'ko'):'',lab={cur:'in corso',ok:'chiuso bene',ko:'da rivedere','':'da fare'}[st];return `<div class="${st}" title="Caso ${i+1}: ${lab}"><span aria-hidden="true">${i+1}${st==='ok'?' ✓':st==='ko'?' ✗':''}</span><span class="sr">Caso ${i+1}: ${lab}</span></div>`}).join('')}</div>`;}
 
-function render(){stats();salva();
+const inScena=()=>!started||S.fase!=='fine';
+function render(){stats();salva();vestiPalco(inScena());
   if(!started||S.fase==='intro')return renderIntro();
   if(S.fase==='caso')return renderCaso();
   if(S.fase==='analista')return renderAnalista();
@@ -707,59 +1035,22 @@ function render(){stats();salva();
   if(S.fase==='fine')return renderFine();}
 
 /* ---------- intro ---------- */
-function heroSvg(){
-  const linea=(y,col,pts)=>`<polyline points="${pts.map((v,i)=>`${226+i*14},${y-v}`).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
-  return `<svg viewBox="0 0 480 320" role="img" aria-label="Una sala controllo: su un grande schermo scorrono i grafici dei sensori; l’analista li guarda, il decisore tiene in mano le carte ipotesi. Nella finestra in alto a sinistra l’aula-serra con le piante, i sensori e la scheda che manda i dati via Wi-Fi.">
-  <rect width="480" height="320" fill="light-dark(#dfe8ec,#111c22)"/>
-  <path d="M0 262H480V320H0z" fill="light-dark(#c9d5da,#0b1418)"/>
-  <!-- aula-serra -->
-  <rect x="18" y="20" width="176" height="130" rx="10" fill="light-dark(#eaf5e6,#14261a)" stroke="light-dark(#3a4a52,#9fb3bc)" stroke-width="4"/>
-  <path d="M18 112h176" stroke="light-dark(#8a6a45,#6b5236)" stroke-width="10"/>
-  <g stroke="var(--serra)" stroke-width="3" fill="light-dark(#9bd38f,#2f6b34)" stroke-linejoin="round">
-   <path d="M44 106c-12-2-16-12-14-22 10 2 15 10 14 22zM44 106c2-12 10-18 20-16-1 10-9 16-20 16z"/><path d="M88 106c-10-4-12-16-8-24 9 4 12 13 8 24zM88 106c3-12 12-16 20-12-2 9-10 13-20 12z"/><path d="M132 106c-12-3-15-13-12-21 10 3 14 11 12 21zM132 106c2-10 10-16 19-13-2 9-9 13-19 13z"/>
-  </g>
-  <rect x="150" y="70" width="26" height="40" rx="3" fill="light-dark(#9fc4e8,#28507a)" stroke="var(--s-acqua)" stroke-width="3"/>
-  <rect x="150" y="88" width="26" height="22" fill="var(--s-acqua)" opacity=".6"/>
-  <path d="M62 112v14M108 112v14" stroke="var(--s-terreno)" stroke-width="3"/>
-  <rect x="34" y="34" width="44" height="28" rx="5" fill="var(--acc)"/><path d="M42 42h8M42 50h14M60 40v14" stroke="#fff" stroke-width="2.5"/>
-  <circle cx="102" cy="40" r="7" fill="var(--s-pir)"/><circle cx="124" cy="40" r="7" fill="var(--s-temp)"/><circle cx="146" cy="40" r="7" fill="var(--s-co2)"/>
-  <path d="M82 30a14 14 0 0 1 18-8M86 36a8 8 0 0 1 10-5" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
-  <path d="M196 60c40-10 60 0 76 18" fill="none" stroke="var(--acc)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
-  <!-- schermo -->
-  <rect x="204" y="24" width="256" height="170" rx="14" fill="light-dark(#16263a,#060d14)" stroke="light-dark(#3a4a52,#9fb3bc)" stroke-width="4"/>
-  <g stroke="rgba(255,255,255,.12)"><path d="M220 70h224M220 120h224M220 170h224"/></g>
-  ${linea(72,'#ff8595',[4,6,12,22,30,34,32,26,18,12,8,6,6,8,10,12])}
-  ${linea(124,'#82b4ff',[30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30])}
-  <rect x="338" y="84" width="40" height="44" fill="rgba(255,255,255,.12)"/>
-  ${linea(174,'#ab9fff',[2,6,14,22,30,36,40,14,10,18,26,32,36,38,40,40])}
-  <path d="M220 146h224" stroke="#ff7f73" stroke-width="2" stroke-dasharray="6 5"/>
-  <circle cx="436" cy="40" r="8" fill="var(--sun)"/><text x="436" y="45" text-anchor="middle" font-size="13" font-weight="800" fill="#1b2550" font-family="Baloo 2">!</text>
-  <rect x="300" y="194" width="64" height="16" fill="light-dark(#3a4a52,#5a6a72)"/><rect x="190" y="208" width="290" height="14" rx="4" fill="light-dark(#8a6a45,#4b3a28)"/>
-  <!-- analista -->
-  <g transform="translate(270 262)"><circle cy="-62" r="17" fill="#e7b48f" stroke="#14212a" stroke-width="2.5"/><path d="M-17 -66a17 17 0 0 1 34 0c-6-8-28-8-34 0z" fill="#3a2a20"/>
-   <path d="M-26 0v-32a26 26 0 0 1 52 0v32z" fill="var(--acc)" stroke="#14212a" stroke-width="2.5"/><path d="M14 -30l22-18" stroke="#14212a" stroke-width="6" stroke-linecap="round"/></g>
-  <!-- decisore con le carte -->
-  <g transform="translate(118 262)"><circle cy="-66" r="17" fill="#b9805a" stroke="#14212a" stroke-width="2.5"/><path d="M-18 -70c0-14 36-14 36 0 0-4-8-10-18-10s-18 6-18 10z" fill="#1d1d1d"/>
-   <path d="M-26 0v-36a26 26 0 0 1 52 0v36z" fill="var(--sis)" stroke="#14212a" stroke-width="2.5"/>
-   <g transform="translate(18 -60) rotate(-14)"><rect width="30" height="40" rx="4" fill="#fff" stroke="#14212a" stroke-width="2"/><path d="M5 9h20M5 16h16" stroke="var(--serra)" stroke-width="3"/></g>
-   <g transform="translate(34 -58) rotate(8)"><rect width="30" height="40" rx="4" fill="#fff" stroke="#14212a" stroke-width="2"/><path d="M5 9h20M5 16h14" stroke="var(--sis)" stroke-width="3"/></g></g>
-  </svg>`;
-}
 function renderIntro(){const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-DIG-3-03 · classe terza</div>
-   <h2>Nove grafici, quattro ipotesi, sei casi.</h2>
-   <p>Lavori nella sala controllo della scuola. Nell’aula-serra due schede con microcontrollore leggono i sensori ogni 10 minuti e mandano i dati via Wi-Fi. Arriva un avviso: piante secche, CO₂ alta, movimento di notte… È successo davvero, o è il sensore che sbaglia?</p>
-   <ol class="regole">
-    <li>Sei a turno <b>decisore</b> e <b>analista</b>. Il decisore legge l’avviso e le 4 <b>carte ipotesi</b>, poi chiede un grafico: costa 1, ne hai <b>3 per caso</b>.</li>
-    <li>L’analista vede il grafico grezzo (orari, unità, campioni) e dice se il dato è <b>affidabile</b> o <b>sospetto</b>.</li>
-    <li>Scarta le carte che i grafici smentiscono. Quando ne resta una, <b>dichiarala</b>.</li>
-    <li>Poi scegli <b>che cosa fare</b>: riparare, tarare, spostare un sensore, cambiare il programma o aprire le finestre.</li>
+  app.innerHTML=palco('L’aula-serra della scuola in sezione: finestra, banchi, bancale con le piante, serbatoio e pompa. Nove sensori sono collegati a due schede che mandano i dati via Wi-Fi.',`<div class="insegna"><h2>Nove sensori, quattro ipotesi, sei casi</h2>
+   <p>Nell’aula-serra scatta un avviso. È successo davvero o sbaglia il sensore?</p>
+   <ul class="passi">
+    <li>${sic('co2')}<span><b>Chiedi un grafico</b> all’analista: 3 per caso.</span></li>
+    <li>${sic('pir')}<span><b>Giudica il dato</b>: affidabile o sospetto?</span></li>
+    <li>${sic('pompa')}<span><b>Dichiara</b> la spiegazione rimasta e scegli che cosa riparare.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">${sv?'Nuova partita':'Accendi la sala'}</button>${sv?`<button class="b" id="resume">Riprendi dal caso ${sv.n+1}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Sei a turno <b>decisore</b>, con le 4 carte ipotesi, e <b>analista</b>, che vede il grafico grezzo con orari, unità e campioni.</li>
+    <li>I sensori mandano un dato ogni 10 minuti. Ogni grafico costa 1.</li>
+    <li>Scarta le carte smentite dai grafici. Quando ne resta una, dichiarala.</li>
     <li>Tre stelle: casi chiusi bene, spiegazioni dimostrate senza sprecare grafici, letture dell’analista giuste.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">${sv?'Nuova partita':'Accendi la sala controllo'}</button>${sv?`<button class="b" id="resume">Riprendi dal caso ${sv.n+1}</button>`:''}</div>
-   <div class="muted">10-15 minuti. Il primo caso è guidato. In classe: un compagno fa l’analista con i fogli dati, gli altri hanno le carte ipotesi.</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>10-15 minuti; il primo caso è guidato. In classe un compagno fa l’analista con i fogli dati, gli altri hanno le carte ipotesi.</li></ul></details>
+  </div>`,'alto');
+  anima({sfondo:muro(0),mosso:(p,t)=>stanza({fin:0,liv:.6})+schede(t)+SID.map((id,i)=>sensore(id,Math.floor(t/1.6)%9===i?{allarme:1}:{},t,!stretto())).join('')+persona(420,478,{i:0,veste:'#0b7a55',k:1.5,viso:1,braccia:[[-22,-46],[30,-96+Math.sin(t*3)*4]]})+persona(560,482,{i:3,veste:'#6a3fb0',capelli:'#1d1d1d',k:1.5,viso:0,braccia:[[-26,-62],[22,-44]]}),centro:stretto()?620:610,minimo:stretto()?1060:1060,sposta:.19,ciclo:true});
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;iniziaCaso();render();window.scrollTo(0,0);};
   const rs=app.querySelector('#resume');if(rs)rs.onclick=()=>{S=sv;started=true;render();};
 }
@@ -802,32 +1093,33 @@ function rapporto(fatti,c){
   return `<div class="rapp">${fatti.map((x,i)=>{const f=M.forma(x.k);return `<div class="rv" style="--c:${colS(x.s)}">${graficoSvg(c,x.k,x.s,{W:200,H:84,mini:true,uid:'r'+i,label:`${SE[x.s].n}: ${f.d}`})}
      <div><b>${esc(SE[x.s].n)}</b> <span class="tag" style="--c:${x.lab?'var(--ok)':'var(--warn)'}">${x.lab?'affidabile':'sospetto'}</span><br>${esc(f.d)}</div></div>`}).join('')}</div>`;
 }
+const cartello=()=>`<div class="cartello">${barraCasi()}<h2>${esc(caso().t)}</h2><p>${esc(caso().d)}</p></div>`;
+const stati=()=>Object.fromEntries(SID.map(id=>{const x=S.fatti.find(y=>y.s===id);return [id,{visto:x?x.lab:undefined,allarme:id===caso().allarme,spento:S.fatti.length>=CFG.richiesteMax}];}));
 function renderCaso(){
   const c=caso(),rest=CFG.richiesteMax-S.fatti.length,visti=S.fatti.map(x=>x.s);
   const carte=`<div class="carte">${c.ip.map((h,i)=>{const[dn,dc]=DOVE[h.dove];
-    return `<div class="ipo${S.scart[i]?' scartata':''}" style="--c:${dc}"><div><span class="tag" style="--c:${dc}">${LETT[i]} · ${dn}</span><div class="ipt" style="font-weight:700;margin-top:4px">${esc(h.n)}</div></div>
+    return `<div class="ipo${S.scart[i]?' scartata':''}" style="--c:${dc}"><div><div class="dov">${h.dove==='serra'?IC.pianta:IC.pir}<span>${LETT[i]} · ${dn}</span></div><div class="ipt" style="font-weight:700;margin-top:4px">${esc(h.n)}</div></div>
      <div class="row"><button class="b small" data-sc="${i}" aria-pressed="${S.scart[i]}">${S.scart[i]?'Riprendi':'Scarta'}</button><button class="b small p" data-di="${i}">Dichiara</button></div></div>`}).join('')}</div>`;
   const conf=S.conf!==null?`<div class="conf" role="alertdialog" aria-label="Conferma la spiegazione"><div>Dichiari la carta <b>${LETT[S.conf]}</b>: «${esc(c.ip[S.conf].n)}» Dopo non potrai più chiedere grafici.</div><div class="row"><button class="b p" id="si">Sì, dichiaro</button><button class="b" id="no">Torna indietro</button></div></div>`:'';
   const elenco=Object.keys(SCHEDE).map(k=>`<div class="sch">${SCHEDE[k].n} <span style="font-weight:700">· ${SCHEDE[k].d}</span></div>`+SERIE.filter(s=>s.sch===k).map(s=>{const v=visti.includes(s.id),dis=v||rest<=0;
      return `<button class="sb${v?' visto':''}" data-s="${s.id}" style="--c:${colS(s.id)}" aria-disabled="${dis}" aria-label="${esc(s.n)}, ${s.tipo}, in ${s.u}${v?', già nel rapporto':''}"><span class="ico">${sic(s.id)}</span><span>${esc(s.n)}<small>${s.att?'attuatore · ':''}${s.tipo} · ${esc(s.u)}</small></span><span aria-hidden="true">${v?'✓':'1'}</span></button>`}).join('')).join('');
-  app.innerHTML=`<div class="play"><div class="panel">${barraCasi()}
-    <div class="caso">${IC[c.ic]}<div><div class="kick">Caso ${S.n+1} di ${CASI.length} · turno del decisore</div><h2>${esc(c.t)}</h2></div></div>
-    <div class="avviso"><b>Avviso.</b> ${esc(c.d)}</div>
-    ${suggerimento()}
-    ${aiutoBox(['dichiara'])}
+  app.innerHTML=palco(`L’aula-serra. Avviso: ${c.d} Sensori già letti: ${visti.length?visti.map(v=>SE[v].n).join(', '):'nessuno'}.`,cartello())+`<div class="banco"><div class="col">
+    ${suggerimento()}${aiutoBox(['dichiara'])}
     <div class="kick">Le carte ipotesi</div>${carte}${conf}
     <div class="kick">Il rapporto dell’analista</div>${rapporto(S.fatti,c)}
-  </div><div class="side">
-   <div class="panel"><div class="kick">Chiedi all’analista</div>
-    <div style="font-weight:800;font-size:14px">Grafici rimasti: ${tks(rest,S.fatti.length)} ${rest}</div>
+  </div><div class="col chiedi">
+    <div class="kick">Tocca un sensore per chiedere il suo grafico</div>
+    <div style="font-weight:800;font-size:15px">Grafici rimasti: ${tks(rest,S.fatti.length)} ${rest}</div>
     ${rest<=0?'<div class="hint">Grafici finiti: scegli una carta e dichiarala.</div>':''}
     <div class="serie">${elenco}</div>
-    <div class="muted">Dati ${esc(periodo(c))}.</div></div>
+    <div class="muted">Dati ${esc(periodo(c))}.</div>
    ${regole()}</div></div>`;
+  const st=stati();anima({sfondo:muro(VISTA[c.id].notte),mosso:(p,t)=>aula(c,st,t),centro:stretto()?620:605,minimo:stretto()?1040:1150,sposta:.12,ciclo:true});
+  tocca('data-sensore',id=>{if(rest>0&&!visti.includes(id))chiedi(id);});
   bindCaso();
 }
 function attiva(el,fn){el.addEventListener('click',fn);}
-function rifocus(sel){const el=app.querySelector(sel);if(el)el.focus();}
+function rifocus(sel){const el=app.querySelector(sel);if(el)el.focus({preventScroll:sel==='#lab-si'||sel==='#manda'});}
 function bindCaso(){
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;chiedi(b.dataset.s);});
   app.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sc;S.scart[i]=!S.scart[i];render();rifocus(`[data-sc="${i}"]`);});
@@ -843,20 +1135,20 @@ function chiedi(s){
 function renderAnalista(){
   const c=caso(),x=S.pend,se=SE[x.s],f=M.forma(x.k),fatto=S.lab!==null,giusto=fatto&&S.lab===f.ok;
   const w=f.w||(f.ok?'Valori credibili per questa grandezza, campioni regolari e senza buchi: il grafico si può usare, anche se racconta un problema.':'');
-  app.innerHTML=`<div class="panel">${barraCasi()}
-   <div class="kick">Caso ${S.n+1} · turno dell’analista · il decisore non vede questo schermo</div>
-   <div class="row" style="gap:12px"><span class="sb" style="--c:${colS(x.s)};border:0;padding:0;grid-template-columns:30px"><span class="ico">${sic(x.s)}</span></span><h2 style="font-size:28px">${esc(se.n)}</h2></div>
-   <div class="meta"><span><b>${SCHEDE[se.sch].n}</b></span><span>Come funziona: ${esc(se.sens)}</span></div>
-   <div class="meta"><span>Dato <b>${se.tipo}</b></span><span>Unità: <b>${esc(se.u)}</b></span><span>Campionamento: <b>1 dato ogni ${M.passo(x.k,x.s)} minuti</b></span>${se.leg?`<span><b>${esc(se.leg)}</b></span>`:''}<span>${esc(periodo(c))}</span></div>
-   <div class="graf">${graficoSvg(c,x.k,x.s,{W:largo(),uid:'a',label:fatto?`${se.n}: ${f.d}`:riassunto(c,x.k,x.s)})}</div>
+  const Wg=innerWidth>760?Math.min(840,innerWidth-392):innerWidth-14;
+  app.innerHTML=palco('La sala controllo: chi analizza guarda il grafico sul grande schermo.',`<div class="schermo"><div class="tito"><h2>${esc(se.n)}</h2><span>${esc(periodo(c))}</span></div>
+   <div class="graf">${graficoSvg(c,x.k,x.s,{W:Wg,H:innerWidth>760?Math.min(330,Math.max(240,Math.round(innerHeight*.36))):240,uid:'a',label:fatto?`${se.n}: ${f.d}`:riassunto(c,x.k,x.s)})}</div></div>`,'monitor')+`<div class="banco"><div class="col">
    ${S.n===0&&S.fatti.length===0?'<div class="hint"><b>Sei l’analista.</b> Guarda orari, unità e campioni. Un dato è <b>sospetto</b> se non può essere vero (buchi, valori impossibili, un solo valore strano, zero piatto improvviso, campioni troppo radi). Un livello fermo o che scende piano è credibile: <b>affidabile</b>, anche se racconta un guaio.</div>':''}
    ${!fatto?aiutoBox(['sospetto','affidabile']):''}
-   ${!fatto?`<div class="kick">Questo grafico racconta bene quello che è successo?</div>
-   <div class="giudizio"><button class="b" id="lab-si">Affidabile: mi fido del dato</button><button class="b" id="lab-no">Sospetto: c’è un problema nei dati</button></div>`
+   ${!fatto?`<h2 style="font-size:24px">Questo grafico racconta bene quello che è successo?</h2>
+   <div class="giudizio azione fissa"><button class="b g" id="lab-si">Affidabile</button><button class="b g" id="lab-no">Sospetto</button></div>`
    :`<div class="fb" style="--c:${giusto?'var(--ok)':'var(--bad)'}" role="status"><div><b>${giusto?'Lettura giusta':'Lettura sbagliata'}:</b> il dato è ${f.ok?'affidabile':'sospetto'}. ${esc(w)}</div><div><b>Che cosa si vede:</b> ${esc(f.d)}</div></div>
    ${ritirato(S.ritLab)}
-   <div class="row"><button class="b p" id="manda">Manda il rapporto al decisore</button></div>`}
-   ${regole()}</div>`;
+   <div class="azione fissa"><button class="b p g" id="manda">Manda il rapporto</button></div>`}</div>
+   <div class="col"><div class="muted">Turno dell’analista: chi decide non vede questo schermo.</div>
+   <div class="meta"><span>Dato <b>${se.tipo}</b></span><span>Unità: <b>${esc(se.u)}</b></span><span>Campionamento: <b>1 dato ogni ${M.passo(x.k,x.s)} minuti</b></span>${se.leg?`<span><b>${esc(se.leg)}</b></span>`:''}</div>
+   <div class="meta"><span><b>${SCHEDE[se.sch].n}</b> · ${esc(se.sens)}</span></div>${regole()}</div></div>`;
+  anima({sfondo:sala,mosso:(p,t)=>chiAnalizza(stretto()?-400:70,t,fatto?(giusto?1:-1):0),centro:600,minimo:1200,ciclo:true});
   const a=app.querySelector('#lab-si'),b=app.querySelector('#lab-no');
   const giudica=v=>{S.lab=v;const k=f.ok?'affidabile':'sospetto';S.ritLab=segnaAiuto(k,v===f.ok)?`Hai riconosciuto un grafico ${f.ok?'affidabile':'sospetto'}.`:null;render();rifocus('#manda');};
   if(a){a.onclick=()=>giudica(true);b.onclick=()=>giudica(false);}
@@ -890,9 +1182,8 @@ function renderEsito(){
   const col=R.giusto?(R.dimostrato?'var(--ok)':'var(--warn)'):'var(--bad)';
   const sc=R.scelta!==null?az[R.scelta]:null,okA=az.find(x=>x.k==='ok');
   const gk=!R.dimostrato?graficoChiave(c,S.fatti,R.d):null;
-  app.innerHTML=`<div class="play"><div class="panel">${barraCasi()}
-   <div class="kick">Caso ${S.n+1} · ${esc(c.t)}</div>
-   <h2 style="font-size:30px">${R.giusto?'Spiegazione trovata':'Non era questa la spiegazione'}</h2>
+  const corre=!R.vista;R.vista=true;
+  app.innerHTML=palco(`Che cosa era successo davvero: ${h.n}`,`<div class="verdettone" role="status" style="--c:${R.giusto?(R.dimostrato?'#16804e':'#8a5a00'):'#b3322a'}">${R.giusto?(R.dimostrato?'Caso dimostrato':'Giusta, ma a caso'):'Non era questa'}<small>${esc(h.n)}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="banco dopo"><div class="col">
    <div class="fb" style="--c:${col}" role="status">
     <div>Hai dichiarato: <b>${esc(c.ip[R.d].n)}</b>${R.giusto?'':` La spiegazione vera: <b>${esc(h.n)}</b>`}</div>
     ${R.giusto?(R.dimostrato?'<div><b>Spiegazione dimostrata:</b> i grafici del rapporto escludevano tutte le altre carte.</div>'
@@ -907,11 +1198,12 @@ function renderEsito(){
    ${sc?`<div class="fb" style="--c:${TIPOAZ[sc.k][1]}" role="status"><div><b>${sc.k==='ok'?'Ottima decisione.':sc.k==='danno'?'Attenzione: questa scelta fa danni.':'Non serve.'}</b> ${esc(sc.p)}</div>
      ${R.ritA?'<div><b>Aiuto ritirato.</b> Hai scelto l’intervento che agisce sulla causa.</div>':''}
      ${sc.k!=='ok'?`<div><b>Meglio:</b> ${esc(okA.t)} ${esc(okA.p)}</div>`:''}
-     <div class="row"><button class="b p" id="next">${S.n+1<CASI.length?'Caso successivo':'Chiudi il turno'}</button></div></div>`:''}
-  </div><div class="side">
+     <div class="row"><button class="b p g" id="next">${S.n+1<CASI.length?'Caso successivo':'Chiudi il turno'}</button></div></div>`:''}
+  </div><div class="col">
    ${gk?`<div class="panel"><div class="kick">Il grafico che decideva</div><div class="graf">${graficoSvg(c,M.lettura(c,h0(),gk),gk,{W:Math.min(largo(),440),H:200,uid:'k',label:`${SE[gk].n}: ${M.forma(M.lettura(c,h0(),gk)).d}`})}</div>
      <div style="--c:${colS(gk)}"><span class="tag">${esc(SE[gk].n)}</span>${esc(M.forma(M.lettura(c,h0(),gk)).d)}</div></div>`:''}
    <div class="panel"><div class="kick">Il rapporto dell’analista</div>${rapporto(S.fatti,c)}</div></div></div>`;
+  anima({sfondo:muro((CAUSE[c.id+'/'+h.id][0]).notte),mosso:(p,t)=>svelata(c,h,p,t),centro:stretto()?600:605,minimo:stretto()?1040:1150,sposta:.17,dura:corre?3.6:0});
   app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(R.scelta!==null)return;R.scelta=+b.dataset.a;R.ritA=segnaAiuto('intervento',az[R.scelta].k==='ok');render();rifocus('#next');});
   const nx=app.querySelector('#next');if(nx)nx.onclick=avanti;
 }

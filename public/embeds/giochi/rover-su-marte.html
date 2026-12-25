@@ -154,6 +154,121 @@ body.stampa #gioca{display:none!important}
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Rover su Marte · ritocco: il segnale viaggia verso Marte prima che i rover si muovano; le ruote lasciano le tracce. */
+body.scena-on{--navx:255px}
+body.scena-on main{padding:14px 16px 40px;max-width:1500px;margin:auto}
+.intro details.reg{border:1px solid var(--line,#ddd);border-radius:14px;padding:8px 12px;margin-top:12px}
+.intro details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+.intro details.reg ol{margin:8px 0;padding-left:20px;font-size:15px}
+.segnale{pointer-events:none;animation:rv-vel 1.25s ease-in-out both}
+@keyframes rv-vel{0%,100%{opacity:0}15%,80%{opacity:1}}
+.segnale .onda{transform-box:fill-box;transform-origin:50% 0;animation:rv-onda 1s ease-out both}
+@keyframes rv-onda{from{transform:scale(.05);opacity:1}to{transform:scale(1.15);opacity:0}}
+.traccia{animation:rv-traccia .4s ease-out both}
+@keyframes rv-traccia{from{opacity:0}}
+.brilla{transform-box:fill-box;transform-origin:center;animation:rv-brilla .65s ease-out both}
+@keyframes rv-brilla{from{transform:scale(.2) rotate(-40deg)}60%{transform:scale(1.3)}to{transform:scale(1);opacity:0}}
+@media(max-width:900px){body.scena-on main{padding:10px 10px 40px}}
+@media print{#tracce{display:none}}
+
 </style>
 </head>
 <body>
@@ -166,10 +281,10 @@ body.stampa #gioca{display:none!important}
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Carte da stampare</a>
-    <a href="#parole" id="t-parole">Parole del robot</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -597,6 +712,7 @@ function mapSvg(m,opts={}){
     s+=`<g transform="${a}">${roverSvg('','#2f6fe4','#163a85','#9fc0ff').replace('class="rov"','')}</g>`;
     if(P.B)s+=`<g transform="translate(${P.B.x*CS+32} ${P.B.y*CS+32}) rotate(${m.dirB*90})">${roverSvg('','#ef8420','#9a4a07','#ffd3a6').replace('class="rov"','')}</g>`;
   }else{
+    s+=`<g id="tracce"></g>`;
     s+=roverSvg('rvA','#2f6fe4','#163a85','#9fc0ff');
     if(P.B)s+=roverSvg('rvB','#ef8420','#9a4a07','#ffd3a6');
     s+=`<g id="fx"></g><rect id="dust" width="${P.w*CS}" height="${P.h*CS}" fill="#d9a07a" opacity="0" style="transition:opacity .6s"/>`;
@@ -661,12 +777,14 @@ function renderIntro(){
   const best=leggiRecord();
   app.innerHTML=`<div class="panel"><div class="intro">
   <div><div class="kick">Sei il centro di controllo</div><h2>Guida il rover, ma senza telecomando</h2>
-  <p>I comandi impiegano minuti per arrivare su Marte: non puoi guidare il rover in diretta. Scrivi tutto il programma, lo invii e guardi che cosa succede. Sulla stessa pianura c’è il rover arancione di un’altra squadra, con il suo programma.</p>
+  <p>I comandi impiegano minuti per arrivare su Marte: non puoi guidare il rover in diretta. Scrivi tutto il programma, lo invii e guardi che cosa succede. Sulla stessa pianura c’è il rover arancione di un’altra squadra.</p>
+  <div class="row" style="margin-top:8px"><button class="b p" id="go">Inizia la missione 1</button><span class="muted">6 missioni su 3 livelli e un’esplorazione libera · circa 25 minuti${best?` · tuo record: ${best} punti`:''}</span></div>
+  <details class="reg"><summary>Obiettivi e regole</summary>
   <ol><li>Leggi la missione e il programma del rover arancione.</li>
   <li>Scrivi il programma con le carte, dentro la memoria del rover.</li>
   <li>Invia: i due rover eseguono un passo alla volta, nello stesso momento.</li>
   <li>Se fallisci fai il <b>debug</b>: puoi cambiare una sola istruzione e riprovare. Al primo invio 3 punti, poi 2, poi 1.</li></ol>
-  <div class="row" style="margin-top:8px"><button class="b p" id="go">Inizia la missione 1</button><span class="muted">6 missioni su 3 livelli e un’esplorazione libera · circa 25 minuti${best?` · tuo record: ${best} punti`:''}</span></div>
+  </details>
   </div><div class="hero">${heroSvg()}</div></div></div>`;
   app.querySelector('#go').onclick=()=>startMission(0);
 }
@@ -834,6 +952,15 @@ function send(){
   S.result=simulate(m,S.prog,S.fn);
   play(S.result);
 }
+const FERMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function traccia(a,b,col){const t=document.getElementById('tracce');if(!t||!a||!b||(a.x===b.x&&a.y===b.y))return;
+  const dx=b.x-a.x,dy=b.y-a.y,px=dy?9:0,py=dx?9:0;let h='';
+  for(const k of[-1,1])h+=`<line class="traccia" x1="${a.x*CS+32+k*px}" y1="${a.y*CS+32+k*py}" x2="${b.x*CS+32+k*px}" y2="${b.y*CS+32+k*py}" stroke="${col}" stroke-width="4" stroke-dasharray="3 3" opacity=".45"/>`;
+  t.insertAdjacentHTML('beforeend',h);}
+function segnale(){const fx=document.getElementById('fx'),svg=fx&&fx.ownerSVGElement;if(!svg)return;const vb=svg.viewBox.baseVal,cx=vb.width/2;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','segnale');
+  g.innerHTML=`<rect width="${vb.width}" height="${vb.height}" fill="#1a1030" opacity=".55"/>${[0,1,2].map(k=>`<circle class="onda" style="animation-delay:${k*.25}s" cx="${cx}" cy="-20" r="${vb.height*.9}" fill="none" stroke="#9fc0ff" stroke-width="5"/>`).join('')}<text x="${cx}" y="${vb.height/2}" text-anchor="middle" font-size="${Math.max(16,vb.width/18)}" font-weight="800" fill="#fff">Segnale in viaggio verso Marte…</text>`;
+  fx.appendChild(g);setTimeout(()=>g.remove(),1250);}
 function play(res,replay){
   const m=mission();S.playing=true;S.frame=0;
   app.querySelector('#out').hidden=true;app.querySelector('#log').innerHTML='';
@@ -841,12 +968,14 @@ function play(res,replay){
   drawProg();
   const mapA=cardIndexMap(S.showSol?m.soluzione:S.prog,S.showSol?m.soluzioneF:S.fn),mapB=cardIndexMap(m.bot,m.botF);
   const fr=res.frames;placeRovers(fr[0],true);
+  {const t=document.getElementById('tracce');if(t)t.innerHTML='';}
+  const viaggio=!replay&&!FERMO&&!S.showSol;if(viaggio)segnale();
   const log=app.querySelector('#log');
   let i=0;
   const step=()=>{
     i++;
     if(i>=fr.length){finish(replay);return;}
-    const f=fr[i];S.frame=f.t;placeRovers(f);
+    const f=fr[i];S.frame=f.t;placeRovers(f);traccia(fr[i-1].A,f.A,'#163a85');traccia(fr[i-1].B,f.B,'#9a4a07');
     document.querySelectorAll('.card.run').forEach(c=>c.classList.remove('run'));
     const a=mapA[f.t-1];if(a){const box=a.f!=null?app.querySelector('#cfn'):app.querySelector('#cmain');const el=box&&box.querySelector(`[data-i="${a.f!=null?a.f:a.i}"]`);if(el)el.classList.add('run');
       if(a.f!=null){const call=app.querySelector(`#cmain [data-i="${a.i}"]`);if(call)call.classList.add('run');}}
@@ -855,13 +984,14 @@ function play(res,replay){
     f.ev.forEach(e=>{const t=EVT[e.k](e.id,e);if(t)msgs.push(t);
       const who=e.id==='B'?f.B:f.A;
       if(e.k==='blocco'){const bang=IC.bang.replace(/<\/?svg[^>]*>/g,'');if(e.id!=='B')fxAt(f.A,bang);if(f.B&&e.id!=='A')fxAt(f.B,bang);}
+      if(e.k==='preso')fxAt(who,'<path class="brilla" d="M16 2l3.5 10.5L30 16l-10.5 3.5L16 30l-3.5-10.5L2 16l10.5-3.5Z" fill="#ffe680" stroke="#fff" stroke-width="1.5"/>');
       if(e.k==='urto')fxAt(who,IC.bang.replace(/<\/?svg[^>]*>/g,''));
     });
     msgs.forEach(t=>{const d=document.createElement('div');d.textContent=`Passo ${f.t}: ${t}`;log.prepend(d);});
     drawTimeline();
     S.timer=setTimeout(step,S.fast?220:520);
   };
-  S.timer=setTimeout(step,350);
+  S.timer=setTimeout(step,viaggio?1300:350);
 }
 function finish(replay){
   const m=mission(),r=S.result;S.playing=false;
@@ -965,6 +1095,7 @@ function buildGloss(){
 const TABS=['gioca','classe','carte','parole'];
 function route(){
   const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';
+  document.body.classList.toggle('scena-on',t==='gioca');
   TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
 }
 addEventListener('hashchange',route);

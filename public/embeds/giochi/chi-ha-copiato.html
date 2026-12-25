@@ -171,6 +171,150 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .gloss{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.gloss .panel{padding:8px;gap:4px;font-size:11px}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Chi ha copiato · il concorso: l'opera sta sulla ribalta, la lente cerca l'originale, la sentenza arriva a colpi di timbro. */
+body.scena-on{--navx:215px}
+body.scena-on main{padding:14px 16px 40px;max-width:1500px;margin:auto}
+body.scena-on .intro{min-height:calc(100vh - 150px)}
+.intro .panel p{margin:0;font-size:17px}
+.intro details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.intro details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+details.reg .regole{margin:8px 0;padding-left:20px;font-size:15px}
+/* la ribalta: l'opera che stai montando, sempre in vista */
+body.scena-on .play{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr)}
+.ribalta{position:relative;padding:26px 14px 14px;border-radius:14px;background:radial-gradient(120% 90% at 50% 0,rgba(255,207,63,.42),transparent 60%),linear-gradient(#3a2d72,#221a47);box-shadow:inset 0 -16px 0 #7a4b25}
+.ribalta::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;border-radius:14px 14px 0 0;background:radial-gradient(circle at 20px 0,#b0216b 19px,transparent 20px) 0 0/40px 20px repeat-x}
+.ribalta svg{max-height:min(34vh,300px);border-radius:8px}
+/* la lente */
+.elem .th{position:relative}
+.elem .lente{position:absolute;left:0;top:0;width:54px;height:54px;opacity:0;pointer-events:none}
+.elem.trovato .lente{animation:cc-lente 1.1s ease-in-out both}
+@keyframes cc-lente{0%{opacity:0;transform:translate(-10px,40px) scale(.6)}20%{opacity:1}55%{transform:translate(58px,4px) scale(1.15)}100%{opacity:0;transform:translate(20px,18px) scale(1)}}
+.elem.trovato .confronto{animation:cc-esce .5s cubic-bezier(.2,.9,.3,1.2) .75s both}
+@keyframes cc-esce{from{opacity:0;transform:translateX(-26px) rotate(-2deg)}}
+/* i timbri */
+.fb.sent{position:relative;padding-right:150px}
+.timbro{position:absolute;right:12px;top:10px;font:800 15px/1 "Baloo 2",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t);border:3px double var(--t);border-radius:10px;padding:7px 9px;transform:rotate(7deg);background:color-mix(in srgb,var(--card) 80%,transparent);animation:cc-timbro .45s cubic-bezier(.3,1.6,.5,1) var(--d,.2s) both}
+@keyframes cc-timbro{0%{transform:rotate(-10deg) scale(2.8);opacity:0}100%{transform:rotate(7deg) scale(1);opacity:1}}
+.giud{position:relative;padding-right:190px}
+.timbro.grande{font-size:22px;padding:9px 13px;top:-4px}
+.muted,.kick{font-size:13px}
+@media(min-width:901px){body.scena-on .side .prev{position:sticky;top:10px}}
+@media(max-width:900px){
+ body.scena-on main{padding:10px 10px 40px}
+ body.scena-on .intro{min-height:0}
+ .intro .hero{order:-1}
+ body.scena-on .play{grid-template-columns:minmax(0,1fr)}
+ body.scena-on .play:has(.prev) .side{display:contents}
+ body.scena-on .play .prev{order:-1;position:sticky;top:0;z-index:3;padding:8px;gap:4px;box-shadow:0 6px 12px rgba(0,0,0,.25)}
+ .prev .coda,.prev>.kick{display:none}
+ .prev .voto{font-size:13px}
+ .ribalta{padding:22px 8px 12px}
+ .ribalta svg{max-height:22vh;margin:auto;width:auto;max-width:100%}
+ .fb.sent{padding-right:14px;padding-top:44px}
+ .fb.sent .timbro{right:auto;left:12px;top:8px;font-size:13px;padding:5px 8px}
+ .giud{padding-right:0;padding-top:52px}
+ .timbro.grande{right:auto;left:0;top:0;font-size:18px}
+}
+@media print{.timbro,.lente{display:none}}
+
 </style>
 </head>
 <body>
@@ -181,10 +325,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Carte da stampare</a>
-    <a href="#parole" id="t-parole">Le licenze</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#parole" id="t-parole">Licenze</a>
   </nav>
 </header>
 <main>
@@ -680,14 +824,16 @@ function renderIntro(){
   app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
    <div class="kick">MC-COM-3-02 · classe terza · da soli, 12-15 minuti</div>
    <h2>Al concorso «Scuola Aperta» qualcuno ha copiato</h2>
-   <p>Il concorso premia podcast, video e poster fatti dalle classi. Prima <b>crei</b> due opere tue con foto, musica, testi e clip di altri autori. Poi entri in <b>giuria</b> e controlli le opere dei concorrenti. Le licenze dicono che cosa si può fare: chi non le rispetta viene squalificato.</p>
+   <p>Prima <b>crei</b> due opere con foto, musica, testi e clip di altri autori. Poi entri in <b>giuria</b> e controlli le opere dei concorrenti. Le licenze dicono che cosa si può fare: chi non le rispetta è squalificato.</p>
+   <div class="row"><button class="b p" id="go">Entra nel concorso</button>${sv?`<button class="b" id="resume">Riprendi la partita salvata</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary>
    <ol class="regole">
     <li><b>Crea.</b> Per ogni parte dell’opera scegli un materiale. I più belli spesso hanno le licenze più strette: leggi la pastiglia (© , CC0, BY, BY-SA, BY-NC, BY-ND).</li>
     <li>Decidi se usarlo così com’è o modificarlo, che credito scrivere nei titoli di coda e con quale licenza pubblichi la tua opera.</li>
     <li><b>In giuria.</b> Per ogni elemento dai un verdetto: regolare, plagio, credito mancante, licenza violata, senza consenso. Un remix dichiarato e permesso è regolare.</li>
     <li>Hai <b>${CFG.controlli} controlli</b> «Cerca l’originale» per ogni opera. Per accusare di plagio o di una licenza nascosta serve la prova. I concorrenti nascondono i trucchi dove controlli meno.</li>
    </ol>
-   <div class="row"><button class="b p" id="go">Entra nel concorso</button>${sv?`<button class="b" id="resume">Riprendi la partita salvata</button>`:''}</div>
+   </details>
   </div><div class="hero">${heroSvg()}</div></div>`;
   app.querySelector('#go').onclick=()=>avvia();
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
@@ -775,7 +921,7 @@ function renderCrea(){
     <div class="lics">${LIC_OPERA.map(k=>`<label style="--c:${LICENZE[k].col}"><span><input type="radio" name="lic" value="${k}" ${O.lic===k?'checked':''}><b>${LICENZE[k].s}</b></span><span>${esc(LICENZE[k].d.split('.')[1]||'')}</span></label>`).join('')}</div></fieldset>
    <div class="row"><button class="b p" id="consegna" ${R.prontoCrea(S)?'':'disabled'}>Consegna alla giuria</button><span class="muted" id="manca"></span></div>
   </div>
-  <div class="side"><div class="panel prev"><div class="kick">La tua opera</div>${anteprima(B,O)}<div class="voto">Effetto sulla giuria: <span>${stelline(voto)||'–'}</span> ${voto} (servono ${CFG.stelle.votoMin} in tutto con le due opere, senza violazioni)</div>${titoliCoda(B,O)}</div>${regoleBreve(false)}</div></div>`;
+  <div class="side"><div class="panel prev"><div class="kick">La tua opera</div><div class="ribalta">${anteprima(B,O)}</div><div class="voto">Effetto sulla giuria: <span>${stelline(voto)||'–'}</span> ${voto} (servono ${CFG.stelle.votoMin} in tutto con le due opere, senza violazioni)</div>${titoliCoda(B,O)}</div>${regoleBreve(false)}</div></div>`;
   const manca=()=>{const n=O.sc.filter(s=>!s.mid||!s.uso||!s.cred).length+(O.lic?0:1);app.querySelector('#manca').textContent=n?`Mancano ${n} ${n===1?'scelta':'scelte'}.`:'Pronto: la giuria controllerà ogni credito.';};
   manca();
   app.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{const n=inp.name,i=+n.slice(1);
@@ -803,7 +949,7 @@ function renderGiudizio(){
   app.innerHTML=`<div class="panel" style="max-width:900px;margin:auto">
    ${strip()}
    <div class="kick">La giuria controlla la tua opera · ${esc(B.n)}</div>
-   <h2 style="font-size:30px">${e.nViol?`${e.nViol} ${e.nViol===1?'problema':'problemi'}: l’opera è squalificata`:'Opera in regola!'}</h2>
+   <div class="giud"><h2 style="font-size:30px">${e.nViol?`${e.nViol} ${e.nViol===1?'problema':'problemi'}: l’opera è squalificata`:'Opera in regola!'}</h2><span class="timbro grande" style="--t:${e.nViol?'var(--bad)':'var(--ok)'}" aria-hidden="true">${e.nViol?'Squalificata':'In regola'}</span></div>
    <div class="row" style="font-weight:800;gap:6px 18px"><span>Effetto: <span style="color:var(--warn)">${stelline(e.voto)}</span> ${e.voto}</span><span>Il massimo in regola per questo bando: ${best.e.voto}</span></div>
    ${e.righe.map(r=>{const m=R.MAT[r.mid],x=spiegaMat(m,r,B);return `<div class="fb" style="--c:${x.col}"><b>${esc(B.slot[r.slot].n)}: «${esc(m.tit)}» ${LIC(m.lic)} · ${r.uso==='mod'?esc(m.mod):'così com’è'} · ${esc(CREDITI[r.cred].n.toLowerCase())}</b><span><b>${esc(x.h)}.</b> ${esc(x.t)}</span></div>`;}).join('')}
    <div class="fb" style="--c:${e.vl.length?'var(--bad)':'var(--ok)'}"><b>Licenza della tua opera: ${esc(LICENZE[O.lic].s)}</b><span>${e.vl.length?`<b>${VIOL.reg.n}.</b> ${esc(B.reg)}`:'Rispetta il regolamento del bando.'}</span></div>
@@ -836,7 +982,7 @@ function renderVerifica(){
     <div class="row" style="justify-content:space-between"><span class="kick">${esc(op.tipo)} · ${esc(op.cl)}</span><span>${LIC(op.lic,true)}</span></div>
     <h2>«${esc(op.n)}»</h2>
     <div style="font-weight:800">Dove andrà: ${esc(op.uso)}${op.comm?' · <span style="color:var(--bad)">si vende</span>':' · non si vende'}</div>
-    ${c.el.map((d,i)=>{const x=R.el(d.id);return `<div class="elem"><div class="th">${thumb(x.mo,x.h,TIPO[x.t])}</div><div>
+    ${c.el.map((d,i)=>{const x=R.el(d.id);return `<div class="elem"><div class="th">${thumb(x.mo,x.h,TIPO[x.t])}<svg class="lente" viewBox="0 0 60 60" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="rgba(255,255,255,.35)" stroke="#211c33" stroke-width="5"/><path d="M37 37l17 17" stroke="#211c33" stroke-width="9" stroke-linecap="round"/><path d="M37 37l17 17" stroke="#ffcf3f" stroke-width="4" stroke-linecap="round"/></svg></div><div>
       <div class="kick">${i+1} · ${esc(TIPO[x.t])}</div><div class="vis">${esc(x.vis)}</div><div class="credito">${esc(x.cred)}</div>
       ${d.chk?`<div class="confronto" id="ori-${i}" tabindex="-1"><b>🔍 Originale trovato · confrontalo con il credito</b>${esc(x.orig)}</div>`
        :`<button class="cerca" data-i="${i}" ${S.ctrl<1?'disabled':''} aria-label="Cerca l’originale dell’elemento ${i+1}, costa un controllo${S.ctrl<1?'. Controlli finiti':''}">🔍 Cerca l’originale</button>`}
@@ -848,13 +994,14 @@ function renderVerifica(){
   <div class="side">${abitudini()}${regoleBreve(true)}</div></div>`;
   const manca=()=>{const n=S.cur.el.filter(d=>!d.ver).length;app.querySelector('#manca').textContent=n?`Manca il verdetto su ${n} ${n===1?'elemento':'elementi'}.`:'Pronto: i controlli non usati non si recuperano.';app.querySelector('#consegna').disabled=!!n;};
   manca();
-  app.querySelectorAll('.cerca').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const r=R.controlla(S,i);if(r){live('Originale trovato: '+r);const sy=window.scrollY;render();window.scrollTo(0,sy);const el=app.querySelector('#ori-'+i);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}}});
+  app.querySelectorAll('.cerca').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;const r=R.controlla(S,i);if(r){live('Originale trovato: '+r);const sy=window.scrollY;render();window.scrollTo(0,sy);const el=app.querySelector('#ori-'+i);if(el){el.closest('.elem').classList.add('trovato');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}}});
   app.querySelectorAll('.vopts input').forEach(inp=>inp.onchange=()=>{R.verdetto(S,+inp.name.slice(1),inp.value);salva();manca();});
   app.querySelector('#consegna').onclick=()=>{if(R.consegnaVer(S)){render();window.scrollTo(0,0);}};
 }
 
 /* ===================== sentenza ===================== */
-function rigaSent(L){
+const TIMBRI={ok:['Regolare','var(--ok)'],fermata:['Fermato','var(--ok)'],ingiusta:['Accusa ingiusta','var(--bad)'],sfuggita:['Sfuggito','var(--bad)']};
+function rigaSent(L,n){
   const x=R.el(L.id),cat=NOMEV(L.cat),tu=NOMEV(L.ver);
   let col,h,t=esc(x.sp);
   if(L.e==='ok'){col='var(--ok)';h='Regolare, e l’hai riconosciuto';}
@@ -863,7 +1010,8 @@ function rigaSent(L){
   else if(L.e==='ingiusta'){col='var(--bad)';h='Era regolare: hai accusato un concorrente onesto';t+=(L.chk?' L’originale lo mostrava.':'')+' Prima di accusare, controlla se il credito è completo e se la licenza permette quell’uso.';}
   else if(L.perche==='senzaProva'){col='var(--bad)';h=`Era «${cat}», ma senza prova il concorrente ha vinto il ricorso`;t+=' Serviva «Cerca l’originale».';}
   else {col='var(--bad)';h=`È sfuggito: era «${cat}»`;t+=x.prova==='lettura'?' Si poteva vedere leggendo il credito.':' Lo avrebbe mostrato «Cerca l’originale».';}
-  return `<div class="fb" style="--c:${col}"><b>${esc(TIPO[x.t])}: ${esc(x.vis)} · il tuo verdetto: ${tu}</b><span><b>${h}.</b> ${t}</span><span class="muted">Originale: ${esc(x.orig)}</span></div>`;
+  const tb=TIMBRI[L.e]||TIMBRI.sfuggita;
+  return `<div class="fb sent" style="--c:${col};--d:${(.25+(n||0)*.55).toFixed(2)}s"><span class="timbro" style="--t:${tb[1]}" aria-hidden="true">${tb[0]}</span><b>${esc(TIPO[x.t])}: ${esc(x.vis)} · il tuo verdetto: ${tu}</b><span><b>${h}.</b> ${t}</span><span class="muted">Originale: ${esc(x.orig)}</span></div>`;
 }
 function renderSentenza(){
   const log=S.log.filter(L=>L.p===S.p),ultimo=S.p===S.ordine.length-1,op=R.opera(S),st=S.storia[S.p];
@@ -984,7 +1132,7 @@ function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d
   `<div class="panel"><h3>I cinque verdetti della giuria</h3><div>${ORDINE_VERDETTI.map(v=>`<b>${VERDETTI[v].n}</b>: ${esc(VERDETTI[v].d)}`).join('<br>')}</div></div>`;}
 
 const TABS=['gioca','classe','carte','parole'];
-function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';document.body.classList.toggle('scena-on',t==='gioca');TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
 addEventListener('hashchange',route);
 buildRegole();buildPrint();buildGloss();route();render();
 if(location.search.includes('stampa'))document.body.classList.add('stampa');

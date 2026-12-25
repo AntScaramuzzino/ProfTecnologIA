@@ -67,6 +67,14 @@ footer{border-top:1px solid var(--riga);padding:16px 0;font-size:.9rem;color:var
 @media print{@page{size:A4 landscape;margin:9mm}body{background:#fff}body>*:not(#stampa){display:none!important}#stampa{display:block;font-size:10.5pt}
 .fg{break-after:page}.fg:last-child{break-after:auto}.carte{display:grid;grid-template-columns:repeat(4,1fr);gap:0}.ct{border:1px dashed #555;padding:4mm;height:47mm;font-size:9pt;line-height:1.3;break-inside:avoid;display:flex;flex-direction:column;gap:1.5mm}.ct .p{margin-top:auto;font-size:8.5pt}
 .pl2{display:grid;grid-template-columns:3fr 2fr;gap:8mm}.cr{display:flex;flex-wrap:wrap;gap:1.5mm;margin-top:4mm}.cr i{width:8mm;height:8mm;border:1px solid #333;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:8pt}#stampa th,#stampa td{border:1px solid #555;padding:2mm}}
+
+/* Veste grafica (dicembre 2026): fuori nevica, il calore esce dalle frecce */
+.esce{animation:cs-esce 1.6s ease-in-out infinite alternate}
+@keyframes cs-esce{from{transform:translateX(-2px)}to{transform:translateX(7px)}}
+.fiocco{opacity:.85;animation:cs-neve 7s linear infinite}
+@keyframes cs-neve{to{transform:translate(-28px,340px)}}
+@media(prefers-reduced-motion:reduce){.esce{animation:none}.fiocco{display:none}}
+@media print{.fiocco{display:none}.esce{animation:none}}
 </style></head>
 <body><header class="top"><div class="w"><button class="logo" data-a="vista" data-v="home">La casa che non spreca</button><nav aria-label="Principale"><button data-a="vista" data-v="home">Le case</button><button data-a="vista" data-v="plancia">Cantiere</button><button data-a="vista" data-v="dopo">Dopo il gioco</button></nav></div></header>
 <main class="w" id="main"></main><footer><div class="w riga tra"><span>Tecnologia, classe seconda</span><button data-a="vista" data-v="docente">Per il docente</button></div></footer>
@@ -168,7 +176,8 @@ const obiettivo=c=>c.obF?`fabbisogno di calore fino a ${c.obF}`:`consumo fino a 
 
 // ——— Disegno della casa: colori e frecce seguono le dispersioni ———
 function liv(v,v0){const r=v/v0;return r>.7?{c:"#D9480F",f:"#FBD9C8",s:"▲",t:"disperde molto"}:r>.32?{c:"#B7791F",f:"#FBE9B7",s:"◆",t:"disperde in parte"}:{c:"#0B7A5B",f:"#BFE8D8",s:"●",t:"ben isolata"}}
-function freccia(x,y,a,v){const l=16+v*.75,w=5+v*.22,h=w*1.9;return `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 ${-w/2}H${l}V${-h/2}L${l+h*.75} 0L${l} ${h/2}V${w/2}H0Z" fill="#D9480F" opacity=".88"/>`}
+function freccia(x,y,a,v){const l=16+v*.75,w=5+v*.22,h=w*1.9;return `<g transform="translate(${x} ${y}) rotate(${a})"><path class="esce" style="animation-duration:${Math.max(.7,2.4-v/22).toFixed(2)}s" d="M0 ${-w/2}H${l}V${-h/2}L${l+h*.75} 0L${l} ${h/2}V${w/2}H0Z" fill="#D9480F" opacity=".88"/></g>`}
+function neve(){let o='';for(let i=0;i<16;i++){const x=(i*47+23)%720,d=5+(i*37%40)/10,r=2+(i%3);o+=`<circle class="fiocco" cx="${x}" cy="-8" r="${r}" fill="#fff" style="animation-duration:${d}s;animation-delay:-${(i*1.3)%d}s"/>`}return `<g aria-hidden="true">${o}</g>`}
 function eti(x,y,z,v,l,a="middle"){return `<g class="e"><text x="${x}" y="${y}" text-anchor="${a}" font-size="21" font-weight="700" fill="${l.c}">${l.s} ${ZONE[z]==="Ricambio d’aria"?"Aria":ZONE[z]} ${v}</text></g>`}
 function disegno(c,s,mini){
   const z=s.z,L=k=>liv(z[k],c.perdite[k]),g=(k,int)=>mini?`<g>${int}</g>`:`<g class="zona" data-z="${k}" tabindex="0" role="button" aria-label="${ZONE[k]}: ${z[k]} kWh al metro quadro, ${L(k).t}. Mostra gli interventi">${int}</g>`;
@@ -179,7 +188,7 @@ function disegno(c,s,mini){
   const aria=(x,y)=>g("aria",`<circle class="bordo" cx="${x}" cy="${y}" r="17" fill="${L("aria").f}" stroke="${L("aria").c}" stroke-width="3"/><path d="M${x-9} ${y-4}q5-5 9 0t9 0M${x-9} ${y+5}q5-5 9 0t9 0" fill="none" stroke="${L("aria").c}" stroke-width="2.5"/>`);
   const muro=(x,y,w,h)=>`<rect class="bordo" x="${x}" y="${y}" width="${w}" height="${h}" fill="${L("pareti").f}" stroke="${L("pareti").c}" stroke-width="2.5"/>`;
   const terra=y=>`<rect x="0" y="${y}" width="720" height="${430-y}" fill="#C9BFAE"/>`,cielo=`<rect width="720" height="430" fill="#DCE8EE"/>`;
-  let o=cielo;
+  let o=cielo+(mini?'':neve());
   if(c.tipo==="villetta"){
     o+=terra(340)+`<rect x="200" y="340" width="320" height="62" fill="#E9E4DA" stroke="#7B7263" stroke-width="2"/><text x="360" y="379" text-anchor="middle" font-size="14" fill="#5C5446">cantina fredda</text>`
     +`<rect x="200" y="150" width="320" height="180" fill="#FFF8EC"/><path d="M200 238H520M340 150V238M390 238V330" stroke="#A79E8D" stroke-width="3"/><path d="M225 312h54v-22h12v40h-78v-40h12zM440 312h50M446 312v18M484 312v18" fill="#D9CDB8" stroke="#8D8370" stroke-width="2"/>`

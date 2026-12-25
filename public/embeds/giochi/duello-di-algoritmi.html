@@ -145,6 +145,144 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .panel{border-color:#cfe1de}
  .prog{font-size:12px}
 }
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Duello di algoritmi · il palazzetto dei robot: l'arena sotto i riflettori, il pubblico, il tabellone. */
+body.scena-on{--navx:290px}
+body.scena-on nav a{padding:8px 9px}
+body.scena-on .stats>#stats{background:none;padding:0;border-radius:0;display:flex;gap:8px}
+.palco.ring{background:radial-gradient(ellipse at 50% -10%,#3b8a8f 0,#17474b 45%,#0b2529 100%);height:clamp(330px,52vh,560px)}
+.tribuna{position:absolute;inset:0;width:100%;height:100%}
+.palco.ring #arena{position:absolute;inset:16px 16px 16px 16px;display:grid;place-items:center}
+.palco.ring #arena{--soft:#d5ebe8}
+.palco.ring #arena svg{width:100%;height:100%;max-height:100%;filter:drop-shadow(0 14px 0 rgba(0,0,0,.28))}
+@media(min-width:761px){.palco.ring #arena{left:min(350px,30%);right:min(250px,21%)}}
+.palco.ring .cartello{width:min(320px,28%);max-height:calc(100% - 28px);overflow:auto;gap:6px}
+.palco.ring .cartello h2{font-size:22px}.palco.ring .cartello .livelli div{font-size:12px;padding:3px 1px}
+.tabellone{position:absolute;right:16px;top:14px;width:min(220px,19%);background:#0c1b1d;border:3px solid #2e5458;border-radius:14px;padding:10px 12px;display:grid;gap:6px;color:#e9fffb;font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.tabellone .riga{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.tabellone .riga b{font:800 30px/1 "Baloo 2",sans-serif;color:var(--c,#ffd45e);font-variant-numeric:tabular-nums}
+.tabellone .riga small{font-size:13px;opacity:.75}
+.tabellone .tit{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.tabellone .esito{font:800 20px "Baloo 2",sans-serif;text-align:center;border-radius:8px;padding:2px 6px;background:var(--c);color:#fff}
+.fx{pointer-events:none}
+.fx.piu{animation:fxsu .9s ease-out forwards}.fx.botto{animation:fxbotto .6s ease-out forwards;transform-box:fill-box;transform-origin:center}
+@keyframes fxsu{from{transform:translateY(0);opacity:1}to{transform:translateY(-30px);opacity:0}}
+@keyframes fxbotto{from{transform:scale(.3);opacity:1}to{transform:scale(1.5);opacity:0}}
+.coriandoli{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.coriandoli i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:cade 2.6s linear forwards}
+@keyframes cade{to{transform:translateY(640px) rotate(540deg);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.fx.piu,.fx.botto{animation:none}.coriandoli{display:none}}
+body.scena-on #app>.sotto{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+.insegna h2{font-size:clamp(24px,2.6vw,32px)}
+@media(max-width:760px){
+ .palco.ring,.palco.ring.alto{height:auto;display:flex;flex-direction:column}
+ .palco.ring .scenaR{position:relative;height:270px;order:-1}.palco.ring.alto .scenaR{height:210px}
+ .palco.ring #arena{inset:10px}
+ .tabellone{position:static;width:auto;border-radius:0;border-width:0 0 3px;grid-template-columns:repeat(3,auto);align-items:center;padding:6px 12px}
+ .tabellone .tit{display:none}.tabellone .riga b{font-size:22px}
+ .palco.ring .cartello{width:auto;max-height:none;padding:10px 12px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:23px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.sotto{margin:10px auto;width:calc(100% - 20px)}
+}
+@media(min-width:761px){.palco.ring .scenaR{position:absolute;inset:0}}
+
 </style>
 </head>
 <body>
@@ -155,10 +293,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Da stampare</a>
-    <a href="#parole" id="t-parole">Le parole del coding</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -558,7 +696,7 @@ function aiutoHtml(){const a=S.aiuti||{};const k=Object.keys(AIUTI).filter(x=>(a
 
 /* ===================== disegni ===================== */
 const CS=52,MG=24;
-function botSvg(col,lett,d,extra=''){return `<g class="dirg" transform="rotate(${d*90})"><rect x="-19" y="-19" width="38" height="38" rx="11" fill="${col}" stroke="var(--card)" stroke-width="3"/><path d="M-9 -12 L0 -24 L9 -12Z" fill="${col}" stroke="var(--card)" stroke-width="2.5" stroke-linejoin="round"/></g><text y="7" text-anchor="middle" font-size="20" font-weight="800" fill="var(--card)" font-family="Baloo 2, sans-serif">${lett}</text>${extra}`;}
+function botSvg(col,lett,d,extra=''){return `<g class="dirg" transform="rotate(${d*90})"><rect x="-19" y="-19" width="38" height="38" rx="11" fill="${col}" stroke="var(--card)" stroke-width="3"/><path d="M-9 -12 L0 -24 L9 -12Z" fill="${col}" stroke="var(--card)" stroke-width="2.5" stroke-linejoin="round"/><rect x="-25" y="-13" width="7" height="26" rx="3.5" fill="#1d2b2e"/><rect x="18" y="-13" width="7" height="26" rx="3.5" fill="#1d2b2e"/><rect x="-11" y="-16" width="22" height="7" rx="3.5" fill="#fff" opacity=".92"/><circle cx="-5" cy="-12.5" r="2" fill="#1d2b2e"/><circle cx="5" cy="-12.5" r="2" fill="#1d2b2e"/></g><text y="11" text-anchor="middle" font-size="20" font-weight="800" fill="var(--card)" font-family="Baloo 2, sans-serif">${lett}</text>${extra}`;}
 function gemSvg(x,y,k){return `<g data-g="${k}" transform="translate(${x} ${y})"><path d="M0 -14 L12 -3 L0 14 L-12 -3Z" fill="var(--gem)" stroke="light-dark(#055e58,#0b2529)" stroke-width="2.5" stroke-linejoin="round"/><path d="M-12 -3 H12 M-5 -3 L0 14 L5 -3" fill="none" stroke="light-dark(#055e58,#0b2529)" stroke-width="1.5"/></g>`;}
 /** arena: pavimento, muri, trappole, gemme, coordinate e i due bot */
 function arenaSvg(V,opt={}){
@@ -627,25 +765,38 @@ function progHtml(lista,modo,opt={}){
 }
 
 /* ===================== flusso ===================== */
-function render(){stats();salva();
+/* ===== la scena: il palazzetto, l'arena al centro, il tabellone ===== */
+function tribuna(){
+  let s='';const col=['#f3c33c','#ef7d57','#7ad3c8','#c9d6ff','#f2a7c3','#e9fffb'];
+  for(let r=0;r<4;r++)for(let i=0;i<46;i++){const x=i*31+(r%2)*15,y=18+r*24;s+=`<circle cx="${x}" cy="${y}" r="9" fill="${col[(i*7+r*3)%6]}" opacity="${.5-r*.07}"/>`;}
+  s+=`<rect y="112" width="1400" height="10" fill="#0c1b1d" opacity=".6"/><path d="M250 -20L120 520H420Z" fill="#fff" opacity=".06"/><path d="M1150 -20L980 520H1280Z" fill="#fff" opacity=".06"/><path d="M700 -20L560 520H840Z" fill="#fff" opacity=".05"/>`;
+  return `<svg class="tribuna" viewBox="0 0 1400 520" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${s}</svg>`;
+}
+const ring=(arena,tab,dentro,classe='')=>`<div class="palco ring ${classe}" id="ring"><div class="scenaR">${tribuna()}<div class="arena" id="arena">${arena}</div></div>${tab?`<div class="tabellone" id="vars">${tab}</div>`:''}${dentro}</div>`;
+function coriandoli(){
+  const p=document.getElementById('ring');if(!p||RIDOTTO||p.querySelector('.coriandoli'))return;const c=document.createElement('div');c.className='coriandoli';
+  const col=['#f3c33c','#ef7d57','#7ad3c8','#78aaff','#f2a7c3'];for(let i=0;i<46;i++){const e=document.createElement('i');e.style.left=(i*2.2+Math.random()*2)+'%';e.style.background=col[i%5];e.style.animationDelay=(Math.random()*.9).toFixed(2)+'s';c.appendChild(e);}
+  p.appendChild(c);setTimeout(()=>c.remove(),3800);
+}
+function render(){stats();salva();document.body.classList.toggle('scena-on',started&&(S.fase==='prog'||S.fase==='run')&&!document.body.classList.contains('stampa'));
   if(!started||S.fase==='intro')return renderIntro();
   if(S.fase==='prog')return renderProg();
   if(S.fase==='fine')return renderFine();}
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+  app.innerHTML=ring(heroSvg(),'',`<div class="insegna">
    <div class="kick">MC-DIG-2-01 · classe seconda</div>
    <h2>Il tuo programma contro il suo, nello stesso momento</h2>
-   <p>Bit è un bot che raccoglie gemme in un’arena a griglia. Non lo guidi tu: gli scrivi un programma a blocchi, poi premi Esegui. Il suo programma e quello del bot avversario girano insieme, un turno alla volta, per un numero fisso di turni.</p>
-   <ol class="regole">
+   <p>Bit è un bot che raccoglie gemme in un’arena a griglia. Non lo guidi tu: gli scrivi un programma a blocchi, poi premi Esegui. Il suo programma e quello dell’avversario girano insieme, un turno alla volta.</p>
+   <div class="azione fissa"><button class="b p g" id="go">Comincia il primo duello</button>${sv?`<button class="b" id="resume">Riprendi dal duello ${sv.l+1}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ol class="regole">
     <li>Incastra i blocchi sotto <b>quando inizia</b>: azioni (avanti, gira, raccogli), cicli (<b>ripeti</b>, <b>per sempre</b>) e scelte (<b>se… allora… altrimenti</b>) con i sensori del bot.</li>
     <li>Ogni azione dura un turno. I cicli e le domande ai sensori no: il bot si chiede «c’è un muro davanti?» e decide all’istante.</li>
     <li>Raccogli le gemme richieste ed evita trappole e scontri: chi va addosso all’altro bot resta stordito e perde una gemma.</li>
     <li>Se perdi, la <b>traccia di esecuzione</b> mostra turno per turno quale blocco ha lavorato e che cosa hanno risposto i sensori: è lì che trovi il bug.</li>
-    <li>Cinque duelli, ${CFG.prove} prove ciascuno, avversari diversi. Alla fine una stella per ogni capacità: algoritmo che vince; pensato prima di eseguire (${CFG.stellePrimo} duelli alla prima prova); prevedi pericoli e avversari.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Comincia il primo duello</button>${sv?`<button class="b" id="resume">Riprendi dal duello ${sv.l+1}</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Cinque duelli, ${CFG.prove} prove ciascuno, avversari diversi. Alla fine una stella per ogni capacità.</li>
+   </ol></details>
+  </div>`,'alto');
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;entraDuello();};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;S.aiuti=S.aiuti||{};started=true;S.fase='prog';TREE=M.leggi(S.prog[S.l]||'');SLOT={p:'root',r:'a',i:TREE.length};render();};
 }
@@ -668,13 +819,9 @@ function regoleHtml(){const d=D();return `<details class="regole-g"><summary>Le 
 /* ---------- programmazione ---------- */
 function renderProg(){
   const d=D(),V=VV();
-  app.innerHTML=`<div class="play"><div class="panel">
-    ${livelliBar()}
-    <div class="kick">Duello ${S.l+1} di ${DUELLI.length} · prova ${S.prova} di ${CFG.prove} · novità: ${esc(d.novita)}</div>
-    <h2 style="font-size:30px">${esc(d.titolo)}</h2>
+  app.innerHTML=ring(arenaSvg(V),`<div class="tit">Obiettivo</div><div class="riga"><span>gemme</span><b>${d.obiettivo}</b></div><div class="riga"><span>turni</span><b>${d.turni}</b></div><div class="riga"><span>blocchi<small> al massimo</small></span><b>${d.max}</b></div>`,`<div class="cartello">${livelliBar()}<div class="kick">Duello ${S.l+1} di ${DUELLI.length} · prova ${S.prova} di ${CFG.prove}</div><h2>${esc(d.titolo)}</h2><div style="font-size:14px;font-weight:700">Novità: ${esc(d.novita)}</div></div>`)+`<div class="play sotto"><div class="panel">
     <div>${esc(d.brief)}</div>
     <div class="row" style="font-weight:800"><span>Obiettivo: almeno ${d.obiettivo} gemme in ${d.turni} turni</span><span class="muted">· al massimo ${d.max} blocchi${V.specchio?' · arena ribaltata: occhio a destra e sinistra':''}</span></div>
-    <div class="arena" id="arena">${arenaSvg(V)}</div>
     <div class="legenda" aria-hidden="true"><span style="color:var(--bit)">■ B = Bit (tu)</span><span style="color:var(--avv)">■ ${avvNome()[0]} = ${avvNome()}</span><span>▲ dove guarda</span><span style="color:var(--gem)">◆ gemma</span>${V.mappa.join('').includes('^')?'<span style="color:var(--bad)">◎ trappola</span>':''}</div>
     ${avvHtml()}
   </div>
@@ -720,13 +867,8 @@ function esegui(){
 }
 function renderRun(){
   const d=D(),V=E.V;
-  app.innerHTML=`<div class="play"><div class="panel">
-    ${livelliBar()}
-    <div class="kick">Duello ${S.l+1} · prova ${S.prova} di ${CFG.prove} · i due programmi girano insieme</div>
-    <h2 style="font-size:30px">${esc(d.titolo)}</h2>
-    <div class="arena" id="arena">${arenaSvg(V,{stato:E.res.inizio})}</div>
-    <div class="vars" id="vars"></div>
-    <div id="esito" aria-live="polite"></div>
+  app.innerHTML=ring(arenaSvg(V,{stato:E.res.inizio}),' ',`<div class="cartello">${livelliBar()}<div class="kick">Duello ${S.l+1} · prova ${S.prova} di ${CFG.prove}</div><h2>${esc(d.titolo)}</h2><div style="font-size:14px;font-weight:700">I due programmi girano insieme, un turno alla volta.</div></div>`)+`<div class="play sotto"><div class="panel">
+    <div id="esito" aria-live="polite"><div class="muted">Guarda l’arena: a destra la traccia dice, turno per turno, quale blocco ha lavorato.</div></div>
   </div>
   <div class="side"><div class="panel"><div class="kick">Orologio del duello</div>
     <div class="orologio" id="clock">turno 0</div>
@@ -756,7 +898,13 @@ function frame(){
   svg.querySelector('.gems').innerHTML=st.gem.map(k=>{const [x,y]=k.split(',').map(Number);return gemSvg(MG+x*CS+CS/2,MG+y*CS+CS/2,k)}).join('');
   svg.setAttribute('aria-label',`Turno ${i}. Bit in ${M.cella(st.b[0].x,st.b[0].y)} guarda ${M.DIR[st.b[0].d]}, ${st.b[0].g} gemme. ${avvNome()} in ${M.cella(st.b[1].x,st.b[1].y)}, ${st.b[1].g} gemme.`);
   app.querySelector('#clock').innerHTML=`turno ${i}<span class="muted" style="font-family:inherit;font-size:14px;font-weight:800"> / ${E.V.turni}</span>`;
-  app.querySelector('#vars').innerHTML=`<span class="var" style="--c:var(--bit)">Bit · gemme = ${st.b[0].g} / ${E.V.obiettivo}</span>${st.b[0].e!=null?`<span class="var" style="--c:var(--bit)">Bit · energia = ${st.b[0].e}</span>`:''}<span class="var" style="--c:var(--avv)">${avvNome()} · gemme = ${st.b[1].g}</span>${st.b[1].e!=null?`<span class="var" style="--c:var(--avv)">${avvNome()} · energia = ${st.b[1].e}</span>`:''}`;
+  app.querySelector('#vars').innerHTML=`<div class="tit">Turno ${i} di ${E.V.turni}</div><div class="riga" style="--c:#8fb8ff"><span>Bit<small> · gemme</small></span><b>${st.b[0].g}<small> / ${E.V.obiettivo}</small></b></div>${st.b[0].e!=null?`<div class="riga" style="--c:#8fb8ff"><span>Bit<small> · energia</small></span><b>${st.b[0].e}</b></div>`:''}<div class="riga" style="--c:#ffa877"><span>${avvNome()}<small> · gemme</small></span><b>${st.b[1].g}</b></div>${st.b[1].e!=null?`<div class="riga" style="--c:#ffa877"><span>${avvNome()}<small> · energia</small></span><b>${st.b[1].e}</b></div>`:''}${i>=res.turni.length?`<div class="esito" style="--c:${res.ok?'#1a8a57':'#c0392b'}">${res.ok?'Duello vinto':'Duello perso'}</div>`:''}`;
+  svg.querySelectorAll('.fx').forEach(x=>x.remove());
+  if(T)T.rec.forEach((r,k)=>{const q=st.b[k],x=MG+q.x*CS+CS/2,y=MG+q.y*CS+CS/2,col=k?'var(--avv)':'var(--bit)';let h='';
+    if(r.es==='gemma')h=`<g class="fx piu"><text x="${x}" y="${y-26}" text-anchor="middle" font-size="24" font-weight="800" fill="var(--gem)" stroke="var(--card)" stroke-width="4" paint-order="stroke" font-family="Baloo 2,sans-serif">+1</text></g><g class="fx botto"><circle cx="${x}" cy="${y}" r="22" fill="none" stroke="var(--gem)" stroke-width="4"/></g>`;
+    else if(r.es==='scontro'||r.es==='urto')h=`<g class="fx botto"><path d="M${x} ${y-26}l6 14 15 -4 -9 13 13 9 -16 2 2 16 -11 -11 -11 11 2 -16 -16 -2 13 -9 -9 -13 15 4z" fill="#ffd45e" stroke="${col}" stroke-width="3" stroke-linejoin="round"/></g>`;
+    else if(r.es==='trappola')h=`<g class="fx botto"><circle cx="${x}" cy="${y}" r="24" fill="none" stroke="var(--bad)" stroke-width="5" stroke-dasharray="6 5"/></g>`;
+    if(h)svg.insertAdjacentHTML('beforeend',h);});
   app.querySelectorAll('#trace button').forEach(b=>b.setAttribute('aria-current',+b.dataset.t===i?'true':'false'));
   const cur=app.querySelector('#trace button[aria-current=true]');if(cur){const box=app.querySelector('#trace');box.scrollTop=cur.offsetTop-box.offsetTop-box.clientHeight/2;}
   app.querySelector('#progrun').innerHTML=progHtml(E.prog,'vedi',{now:T&&T.rec[0].id,cond:T?T.rec[0].cond:[]});
@@ -772,6 +920,7 @@ function mostraEsito(){
    ${!ok&&an.t?`<div class="muted">Nella traccia tocca il turno ${an.t}: vedi quale blocco stava lavorando e che cosa hanno risposto i sensori.</div>`:''}
    ${!ok&&ultima?`<details><summary><b>Vedi una soluzione</b> (non conta per le stelle)</summary>${progHtml(soluzioneV(),'vedi')}</details>`:''}
    <div class="row">${ok||ultima?`<button class="b p" id="next">${S.l+1<DUELLI.length?'Prossimo duello':'Vai al risultato'}</button>`:`<button class="b p" id="corr">Correggi il programma (prova ${S.prova+1} di ${CFG.prove})</button>`}</div></div>`;
+  if(ok)coriandoli();
   if(!ok&&an.t){E.i=an.t;E.play=false;const p=app.querySelector('#pausa');if(p)p.textContent='Riprendi';frame();}
   const nx=box.querySelector('#next');if(nx)nx.onclick=()=>{S.prog[S.l]=M.scrivi(E.prog);E=null;if(S.l+1<DUELLI.length){S.l++;entraDuello();}else{S.fase='fine';render();window.scrollTo(0,0);}};
   const co=box.querySelector('#corr');if(co)co.onclick=()=>{S.prova++;S.fase='prog';TREE=E.prog;E=null;SLOT={p:'root',r:'a',i:TREE.length};render();window.scrollTo(0,0);};

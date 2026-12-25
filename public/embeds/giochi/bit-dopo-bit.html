@@ -129,6 +129,120 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Bit dopo bit · parti proprie della veste */
+:root{--accink:#fff}
+body.scena-on{--navx:250px}
+body.scena-on nav a{padding:8px 10px}
+.palco{background:#101a4a;height:clamp(300px,44vh,480px)}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca=""]{cursor:default}
+.palco [data-tocca]:not([data-tocca=""]):hover{filter:brightness(1.15) drop-shadow(0 0 8px rgba(255,255,255,.9))}
+body.scena-on #app>.sotto{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+.insegna h2{font-size:clamp(26px,3vw,36px)}
+@media(min-width:761px){.sulpalco{position:absolute;left:16px;bottom:16px}}
+@media(max-width:760px){
+ .palco,.palco.alto{height:auto}.palco>svg{position:relative;height:190px}.palco.alto>svg{height:150px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:25px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.sotto{margin:10px auto;width:calc(100% - 20px)}
+}
+
 </style>
 </head>
 <body>
@@ -139,10 +253,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats" id="stats"></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Carte da stampare</a>
-    <a href="#parole" id="t-parole">Parole dei bit</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -286,9 +400,134 @@ const ICL=[
 ];
 
 // ===================== stato =====================
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* Bit dopo bit · la scena: la collina del radiotelescopio, di notte.
+   La sonda Lince manda una scia di 0 e 1 verso la parabola; sullo schermo della scuola compare il messaggio,
+   un pezzo per ogni tappa superata. Le nove tappe sono le stelle di una costellazione. */
+const SUOLO = 440, SONDA = {x: 1190, y: 96}, FUOCO = {x: 392, y: 300};
+const piccolo = () => innerWidth <= 760;
+const COSTELLA = [[500, 150], [570, 92], [650, 134], [735, 70], [815, 128], [890, 62], [965, 118], [1040, 66], [1100, 150]];
+const TINTE = ['#8fb8ff', '#ff9cc0', '#7fe3c4'];
+const lungoScia = q => ({x: (1 - q) * (1 - q) * SONDA.x + 2 * (1 - q) * q * 760 + q * q * FUOCO.x, y: (1 - q) * (1 - q) * SONDA.y + 2 * (1 - q) * q * 150 + q * q * FUOCO.y});
+function notte(o, x0, x1, y0) {
+  const w = x1 - x0; let h = rett(x0, y0, w, 560 - y0, '#101a4a') + rett(x0, 250, w, 320, '#16235c');
+  for (let i = 0; i < 90; i++) { const x = x0 + ((i * 7919) % 1000) / 1000 * w, y = y0 + ((i * 3571) % 1000) / 1000 * (400 - y0); h += tond(x, y, 1 + (i % 3) * .7, '#fff', `opacity="${.35 + (i % 5) * .12}"`); }
+  h += ovale(330, 560, 620, 170, '#0b1338') + ovale(1120, 590, 560, 170, '#0d1640') + rett(x0, 500, w, 80, '#0b1338');
+  // la scuola con le finestre accese
+  h += rett(60, 362, 150, 78, '#1d2a6b') + forma('M50 362L135 322L220 362Z', '#26357f') + [0, 1, 2].map(i => rett(78 + i * 44, 382, 26, 26, '#ffd978', 3)).join('');
+  // lo schermo
+  h += tratto('M870 420V468M1090 420V468', '#33407f', 10) + rett(742, 206, 476, 222, '#33407f', 16) + rett(754, 218, 452, 198, '#0a1030', 8);
+  if (!piccolo()) h += targa(980, 188, 'messaggio della sonda Lince', '#ffc928', '#14205a', 14);
+  return h;
+}
+function parabola(t) {
+  let h = forma('M296 452L318 360H354L376 452Z', '#c9d2f0') + rett(286, 448, 100, 12, '#8f9ac8', 4);
+  h += `<g transform="rotate(-38 336 350)">${forma('M236 350A100 100 0 0 0 436 350Z', '#e9edfb') + forma('M252 350A84 84 0 0 0 420 350Z', '#c9d2f0') + tratto('M336 350V262', '#8f9ac8', 5) + tond(336, 258, 9, '#ffc928')}</g>`;
+  h += tond(FUOCO.x, FUOCO.y, 10 + Math.sin(t * 6) * 3, '#ffc928', 'opacity=".45"');
+  return h;
+}
+function sonda(t) {
+  const y = SONDA.y + Math.sin(t * 1.2) * 5;
+  return posto(SONDA.x, y, rett(-64, -8, 40, 16, '#5f7be0', 3) + rett(24, -8, 40, 16, '#5f7be0', 3) + tratto('M-44 -8V8M44 -8V8', '#14205a', 2) + rett(-24, -17, 48, 34, '#e9edfb', 9) + tond(-8, -3, 5, '#14205a') + tond(8, -3, 5, '#14205a') + tratto('M-7 8q7 5 14 0', '#14205a', 2.5) + forma('M-9 -17L-15 -31h7ZM9 -17L15 -31h-7Z', '#e9edfb') + tond(0, 26 + Math.sin(t * 9) * 2, 4, '#ffc928'));
+}
+/** La parte viva. o: {modo:'mappa'|'tappa'|'fine', tappe:[{id,stelle,aperta}], pezzi:[bool x9], righe:[testi], liv (0-2), res (prove della tappa), nuovo (indice del pezzo appena decifrato), cuore} */
+function notteViva(o, t, p) {
+  let h = '';
+  const film = o.film && p < 1, tinta = TINTE[o.liv || 0];
+  for (let i = 0; i < 16; i++) { const q = ((t * (film ? .5 : .16) + i / 16) % 1), a = lungoScia(q); h += `<text x="${a.x}" y="${a.y}" text-anchor="middle" font-size="${piccolo() ? 26 : 19}" font-weight="800" font-family="JetBrains Mono,monospace" fill="${tinta}" opacity="${Math.min(1, q * 6, (1 - q) * 6)}">${(i * 5 + Math.floor(i / 3)) % 2}</text>`; }
+  h += parabola(t) + sonda(t);
+  if (o.modo === 'mappa') {
+    h += tratto('M' + COSTELLA.map(c => c.join(' ')).join('L'), '#5a67a8', 2.5, 'stroke-dasharray="3 9"');
+    o.tappe.forEach((T, i) => { const [x, y] = COSTELLA[i], prossima = T.aperta && !T.stelle, r = T.stelle ? 15 : prossima ? 14 + Math.sin(t * 4) * 2.5 : 10;
+      h += `<g data-tocca="${T.aperta ? i : ''}"${T.aperta ? '' : ' opacity=".5"'}><title>Tappa ${T.id}</title>${tond(x, y, 30, 'transparent')}${tond(x, y, r + 8, TINTE[Math.floor(i / 3)], `opacity="${T.stelle ? .35 : prossima ? .3 : 0}"`)}${tond(x, y, r, T.stelle ? '#ffc928' : prossima ? '#fff' : '#5a67a8')}${piccolo() ? '' : scritta(x, y + 34, T.id, 13, '#dfe6ff')}${T.stelle ? scritta(x, y + 5, T.stelle, 15, '#14205a') : ''}</g>`; });
+  }
+  // lo schermo: il messaggio, un pezzo per tappa
+  o.pezzi.forEach((si, k) => { const c = k < 5 ? 0 : 1, x = 772 + c * 214, y = 246 + (k - c * 5) * 33;
+    const nuovo = o.nuovo === k, mostra = si && (!nuovo || !o.film || p > .45), testo = o.righe[k];
+    if (piccolo()) { h += rett(x, y - 14, 190, 20, mostra ? TINTE[Math.floor(k / 3)] : '#26357f', 5); return; }
+    if (mostra) { const n = nuovo && film ? Math.ceil(fra(p, .45, .95) * testo.length) : testo.length; h += `<text x="${x}" y="${y}" font-size="16" font-weight="800" fill="${nuovo ? '#ffc928' : '#e9edfb'}">${esc(testo.slice(0, n))}${nuovo && film ? '▌' : ''}</text>`; }
+    else h += rett(x, y - 13, Math.max(60, testo.length * 7), 16, '#26357f', 4); });
+  if (o.cuore) { const rows = Math.round(o.cuore * 8 / 3); o.img.slice(0, rows).forEach((r, y) => [...r].forEach((b, x) => { h += rett(1100 + x * 11, 316 + y * 11, 10, 10, b === '1' ? '#ff5c8a' : '#26357f'); })); }
+  if (o.modo === 'tappa' && o.res) { const n = o.tot; for (let k = 0; k < n; k++) { const r = o.res[k], x = 300 + k * 26 - (n - 1) * 13 + 36; h += rett(x - 9, 470, 18, 18, r === true ? '#5fd38d' : r === false ? '#ff7f73' : '#33407f', 5) + (r === true ? scritta(x, 484, '✓', 13, '#0b1338') : r === false ? scritta(x, 484, '✗', 13, '#0b1338') : ''); } }
+  if (film && p < .5) for (let i = 0; i < 10; i++) { const q = Math.min(1, p * 2.4 + i * .03), a = lungoScia(q); h += tond(a.x, a.y, 5, '#ffc928', `opacity="${1 - q}"`); }
+  return h;
+}
+
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=document.getElementById('app');
 let G={fase:'mappa'};
 function stats(){document.getElementById('stats').innerHTML=`<div>Stelle<b>${totStelle()}/${TAPPE.length*3}</b></div>`;}
+function scenaFase(modo,x={}){
+  if(location.search.includes('stampa'))return;
+  const tel=innerWidth<=760,pezzi=TAPPE.map(t=>stelle(t.id)>0);
+  const o={modo,tappe:TAPPE.map((t,i)=>({id:t.id.replace('-','.'),stelle:stelle(t.id),aperta:sbloccata(i)})),pezzi,righe:MESSAGGIO,liv:G.T?G.T.l-1:0,res:G.res,tot:G.order?G.order.length:0,nuovo:x.nuovo,film:!!x.film,cuore:pezzi.slice(6).filter(Boolean).length,img:IMGS.cuore};
+  anima({sfondo:(x0,x1,y0)=>notte(o,x0,x1,y0),mosso:(p,t)=>notteViva(o,t,p),centro:x.insegna&&!tel?560:660,minimo:1320,dura:x.film?4:0,ciclo:true,sposta:x.insegna&&!tel?.16:0,scendi:20});
+  vestiPalco(true);
+  if(modo==='mappa')tocca('data-tocca',i=>{if(i!=='')startStage(+i);});
+}
 function render(){stats();if(G.fase==='mappa')renderMap();else renderStage();}
 
 function heroSvg(){
@@ -301,15 +540,28 @@ function heroSvg(){
 }
 function renderMap(){
   const tot=totStelle();
-  app.innerHTML=`<div class="panel"><div class="intro"><div><div class="kick">Tre livelli, nove tappe</div><h2>Il computer conosce solo 0 e 1</h2>
-  <p>Il radiotelescopio della scuola riceve segnali da una sonda lontana, la <b>Lince</b>. Parla solo in 0 e 1, eppure manda numeri, messaggi e una foto. Ogni tappa superata decifra un pezzo del suo messaggio.</p>
-  <p>Ogni tappa vale fino a 3 stelle: senza errori 3, con qualche errore meno. <b>Il primo aiuto di ogni tappa è gratis</b>: dal secondo in poi toglie la terza stella. Con almeno una stella si sblocca la tappa dopo; gli errori tornano come ripasso la volta successiva.</p>
-  <div class="row muted">${tot?`Hai ${tot} stelle su ${TAPPE.length*3}. I progressi restano su questo dispositivo.`:'Parti dalla prima tappa: circa 3-5 minuti l’una.'}</div></div><div class="hero">${heroSvg()}</div></div>${messaggioHTML()}<div class="row muted" style="margin-top:8px">Tappe padroneggiate (3 stelle): <b style="margin-left:4px">${TAPPE.filter(t=>stelle(t.id)===3).length} su ${TAPPE.length}</b></div></div>
+  const pross=TAPPE.findIndex((t,i)=>sbloccata(i)&&!stelle(t.id)),pi=pross<0?0:pross;
+  app.innerHTML=(tot?palco(`La collina del radiotelescopio di notte: la sonda Lince manda una scia di 0 e 1, sullo schermo ${TAPPE.filter(t=>stelle(t.id)>0).length} pezzi del messaggio su ${TAPPE.length}.`,`<div class="azione fissa sulpalco"><button class="b p g" id="go">${pross<0?'Rigioca dalla prima tappa':'Continua: tappa '+TAPPE[pi].id.replace('-','.')}</button></div>`)
+   :palco('La collina del radiotelescopio di notte: la sonda Lince manda una scia di 0 e 1 verso la parabola della scuola. Lo schermo del messaggio è ancora vuoto.',`<div class="insegna">
+   <div class="kick">MC-INF-1-01 · tre livelli, nove tappe</div>
+   <h2>Il computer conosce solo 0 e 1</h2>
+   <p>Il radiotelescopio della scuola riceve i segnali di una sonda lontana, la <b>Lince</b>. Parla solo in 0 e 1, eppure manda numeri, messaggi e una foto. Ogni tappa superata decifra un pezzo del suo messaggio.</p>
+   <div class="azione fissa"><button class="b p g" id="go">Comincia: ${TAPPE[0].nome}</button></div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Nove tappe in tre livelli: numeri, testo, immagini. Circa 3-5 minuti l’una.</li>
+    <li>Ogni tappa vale fino a 3 stelle: senza errori 3, con qualche errore meno.</li>
+    <li><b>Il primo aiuto di ogni tappa è gratis</b>: dal secondo in poi toglie la terza stella.</li>
+    <li>Con almeno una stella si sblocca la tappa dopo; gli errori tornano come ripasso la volta successiva.</li>
+    <li>I progressi restano su questo dispositivo.</li>
+   </ul></details>
+  </div>`,'alto'))+`<div class="sotto">${tot?`<div class="panel">${messaggioHTML()}<div class="row muted">Hai ${tot} stelle su ${TAPPE.length*3}. Tappe padroneggiate (3 stelle): <b style="margin-left:4px">${TAPPE.filter(t=>stelle(t.id)===3).length} su ${TAPPE.length}</b></div></div>`:''}
   <div class="lvls" style="margin-top:16px">${LIV.map((L,li)=>{const ts=TAPPE.map((t,i)=>({t,i})).filter(x=>x.t.l===L.n);const st=ts.reduce((a,x)=>a+stelle(x.t.id),0);
    return `<div class="lv" style="--c:var(${L.c})"><h3>${ICL[li]}<span>Livello ${L.n} · ${L.nome}<br><small class="muted" style="font-family:Nunito Sans;font-size:14px">${L.desc}. ${L.missione}</small></span></h3>
    <div class="mast"><div class="row" style="justify-content:space-between;font-size:13px;font-weight:800"><span>Maestria</span><span>${st}/9</span></div><div class="mbar"><i style="width:${st/9*100}%"></i></div></div>
    ${ts.map(({t,i})=>{const lock=!sbloccata(i);const rip=(SV.ripasso[t.id]||[]).length;return `<button class="tap" data-i="${i}" aria-disabled="${lock}" ${lock?'tabindex="-1"':''}><span class="n">${t.id.replace('-','.')}</span><span><b>${t.nome}</b><small>${lock?'si sblocca con una stella nella tappa prima':rip?`${rip} ${rip===1?'prova':'prove'} da ripassare`:t.items.length+' prove'}</small></span><span class="stars" aria-label="${stelle(t.id)} stelle">${'★'.repeat(stelle(t.id))}<i>${'★'.repeat(3-stelle(t.id))}</i></span></button>`}).join('')}</div>`}).join('')}</div>
-  <div class="row" style="margin-top:12px"><button class="b" id="reset">Ricomincia da zero</button><span class="muted" id="rmsg"></span></div>`;
+  <div class="row" style="margin-top:12px"><button class="b" id="reset">Ricomincia da zero</button><span class="muted" id="rmsg"></span></div></div>`;
+  app.querySelector('#go').onclick=()=>startStage(pi);
+  scenaFase('mappa',{insegna:!tot});
   app.querySelectorAll('.tap').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;startStage(+b.dataset.i);});
   const r=app.querySelector('#reset');r.onclick=()=>{if(r.dataset.ok){SV={stelle:{},ripasso:{}};save();renderMap();stats();}else{r.dataset.ok=1;r.textContent='Sicuro? Tocca di nuovo';app.querySelector('#rmsg').textContent='Cancella stelle e ripassi su questo dispositivo.';}};
 }
@@ -317,15 +569,20 @@ function startStage(i){
   const T=TAPPE[i];
   // ripasso: le prove sbagliate l'ultima volta vengono prima
   const rip=SV.ripasso[T.id]||[];const order=[...rip,...T.items.map((_,k)=>k).filter(k=>!rip.includes(k))];
-  G={fase:'tappa',i,T,order,pos:0,err:0,aiuti:0,res:[],wrong:[],state:null};render();
+  G={fase:'tappa',i,T,order,pos:0,err:0,aiuti:0,res:[],wrong:[],state:null};window.scrollTo(0,0);render();
 }
 function cur(){return G.T.items[G.order[G.pos]];}
 function renderStage(){
   const T=G.T,L=LIV[T.l-1],it=cur();
   const done=G.pos>=G.order.length;
-  app.innerHTML=`<div class="panel" style="--c:var(${L.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Livello ${L.n} · ${L.nome} · tappa ${T.id.replace('-','.')}</div><h2 style="font-size:30px">${T.nome}</h2></div><button class="b" id="map">Mappa dei livelli</button></div>
+  const stessa=G.scenaDi===T.id&&document.getElementById('palco');
+  if(stessa){const v=app.querySelector('.sotto');if(v)v.remove();}
+  app.insertAdjacentHTML(stessa?'beforeend':'afterbegin','');
+  if(!stessa)app.innerHTML=palco(`Tappa ${T.id.replace('-','.')}, ${T.nome}: la sonda Lince manda la sua scia di 0 e 1 verso la parabola.`,'<button class="b salta">Salta</button>');
+  app.insertAdjacentHTML('beforeend',`<div class="sotto"><div class="panel" style="--c:var(${L.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Livello ${L.n} · ${L.nome} · tappa ${T.id.replace('-','.')}</div><h2 style="font-size:30px">${T.nome}</h2></div><button class="b" id="map">Mappa dei livelli</button></div>
   <div class="prog" role="img" aria-label="Prove: ${G.res.filter(Boolean).length} giuste, ${G.res.filter(x=>x===false).length} sbagliate, ${G.order.length-G.pos} da fare">${G.order.map((_,k)=>`<i class="${k<G.pos?(G.res[k]?'ok':'ko'):k===G.pos?'cur':''}"></i>`).join('')}</div>
-  <div id="body"></div></div>`;
+  <div id="body"></div></div></div>`);
+  if(!stessa){G.scenaDi=T.id;scenaFase('tappa');}
   app.querySelector('#map').onclick=()=>{G={fase:'mappa'};render();};
   if(done)return renderStageEnd();
   const body=app.querySelector('#body');
@@ -421,6 +678,7 @@ function renderStageEnd(){
   const prima=stelle(T.id);if(st>prima)SV.stelle[T.id]=st;
   SV.ripasso[T.id]=[...new Set(G.wrong)];save();stats();
   const i=G.i,next=TAPPE[i+1];
+  scenaFase('fine',{nuovo:st&&prima===0?i:undefined,film:!!(st&&prima===0)});if(st&&prima===0)window.scrollTo(0,0);
   document.getElementById('body').innerHTML=`<div style="display:grid;gap:10px;justify-items:start"><div class="stars" style="font-size:48px">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
   <h3 style="font-size:26px">${st===3?`Sai ${T.cap}: tutte le prove giuste`:st?`Tappa superata: sai ${T.cap}, con qualche errore`:`Ancora un giro per ${T.cap}`}</h3>
   <div>${n-G.err} ${n-G.err===1?'prova giusta':'prove giuste'} su ${n}${G.aiuti?`, ${G.aiuti} ${G.aiuti===1?'aiuto':'aiuti'}`:''}. ${G.wrong.length?(G.wrong.length===1?'La prova sbagliata tornerà per prima la prossima volta.':`Le ${G.wrong.length} prove sbagliate torneranno per prime la prossima volta.`):'Nessuna prova da ripassare.'} ${st===0?'Serve almeno una stella per sbloccare la tappa dopo.':''}</div>

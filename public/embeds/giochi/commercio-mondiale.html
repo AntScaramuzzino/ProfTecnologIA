@@ -102,6 +102,138 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 .aiuto{border:2px dashed var(--acc);border-radius:16px;padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));display:grid;gap:4px}
 .aiuto .kick{color:var(--ink)}
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Commercio mondiale · parti proprie della veste */
+:root{--sun:#ffb35c;--accink:#fff;--steel:#5d7480}
+body.scena-on{--navx:268px}
+.palco{background:#2a86a0}
+@media(min-width:761px){.cartello{width:min(356px,40%)}}
+.cartello p{margin:0;font-size:14.5px;line-height:1.35}
+.cartello h2{font-size:21px}
+.evento{border-radius:14px;padding:8px 10px;border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;line-height:1.35}
+.evento svg{width:40px;height:40px}
+.cartello .bil{gap:6px}.cartello .bil>div{padding:5px 8px;border-radius:12px}.cartello .bil b{font-size:22px}.cartello .bil small{font-size:13px}
+.passi svg{background:none;padding:0}
+.settori{display:grid;gap:8px}
+.need,.pt .muted{font-size:13px}
+.stock.tre{grid-template-columns:repeat(3,minmax(0,1fr))}
+.partners{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pt{padding:8px 10px}.pt h4{font-size:18px}.pt .g{flex-wrap:wrap;font-size:13.5px}
+.finale{padding:16px;max-width:1500px;margin:auto}
+.solo-tel{display:none}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca]:hover{filter:brightness(1.08) drop-shadow(0 0 5px rgba(255,255,255,.75))}
+@media(min-width:761px){.palco.esito .verdettone{max-width:30%;font-size:clamp(22px,2.4vw,32px);padding:10px 22px}}
+@media(max-width:1100px){.partners{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .palco>svg{height:240px}.palco.alto>svg{height:250px}.palco.esito>svg{height:300px}
+ .solo-tel{display:inline-flex}.solo-pc{display:none}
+ .azione.fissa button{font-size:15px;padding:8px 10px}.azione.fissa button.g{font-size:20px}
+ .cartello{gap:6px;padding:8px 12px}.cartello p{font-size:14px}
+ body.scena-on .stats{gap:5px}
+}
+body.scena-on{--navx:300px}
+@media(min-width:761px){.deal{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr)}.deal .solo-pc{display:grid;align-content:start}}
+.deal>div{padding:8px 10px;gap:6px}.seg button{min-height:40px;padding:4px 10px}
+@media(max-width:760px){.deal .solo-pc{display:none}.insegna .passi{display:none}.palco.alto>svg{height:200px}.insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:25px}.insegna p{font-size:15.5px}}
+.palco #mosso{pointer-events:none}
+
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -114,9 +246,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
   </div>
   <nav aria-label="Sezioni">
     <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Schede da stampare</a>
-    <a href="#parole" id="t-parole">Parole dell’economia</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -290,102 +422,440 @@ const EVIC={dazio:'<svg viewBox="0 0 56 56"><rect width="56" height="56" rx="12"
  clausola:'<svg viewBox="0 0 56 56"><rect width="56" height="56" rx="12" fill="#d0447c"/><rect x="14" y="10" width="28" height="36" rx="3" fill="#fff"/><path d="M19 20h18M19 26h18M19 32h10" stroke="#d0447c" stroke-width="2.5"/><path d="M30 40l4 4 8-9" stroke="#1a8a57" stroke-width="3.5" fill="none"/></svg>',
  energia:'<svg viewBox="0 0 56 56"><rect width="56" height="56" rx="12" fill="#d1495b"/><path d="M31 8 17 30h10l-4 18 16-24H29z" fill="#fff"/><path d="M42 18v-8M38 14l4-4 4 4" stroke="#fff" stroke-width="3" fill="none"/></svg>'};
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* PROTOTYPE - NOT FOR PRODUCTION */
+/* Commercio mondiale · scena. Due vedute nello stesso mondo:
+   la carta del mare con i cinque paesi (mercato, inizio, fine) e il paesaggio di Valdoria (produzione e consumo).
+   Solo disegno: nessuna regola del gioco. Usa BENI, ICON e PARTNER del gioco. */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const piccolo = () => innerWidth <= 760;
+const POS = {valdoria: [500, 262], agraria: [165, 128], solgas: [835, 128], minera: [165, 385], tecnopoli: [835, 385]};
+const RAG = {valdoria: [98, 60], agraria: [112, 72], solgas: [112, 72], minera: [112, 72], tecnopoli: [112, 72]};
+const SUOLO = {valdoria: '#8fc463', agraria: '#e6cf6a', solgas: '#ecc296', minera: '#b9a697', tecnopoli: '#c3cfee'};
+const TINTA = {valdoria: '#e36414', agraria: '#c8961e', solgas: '#d1495b', minera: '#7a5c4f', tecnopoli: '#3d5ae0'};
+const NOMI = {valdoria: 'Valdoria', agraria: 'Agraria', solgas: 'Solgas', minera: 'Minera', tecnopoli: 'Tecnopoli'};
+const ALTRI = ['agraria', 'solgas', 'minera', 'tecnopoli'];
+/** Scritta con il bordo, leggibile sopra il mare e i campi: cresce sugli schermi stretti come i cartellini. */
+const scr = (x, y, t, corpo = 16, c = '#fff', bordo = '#0d4654', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo * KT}" font-weight="800" fill="${c}" stroke="${bordo}" stroke-width="${corpo * KT * .3}" paint-order="stroke" stroke-linejoin="round" ${ex}>${t}</text>`;
+const ico = (k, x, y, s) => ICON[k].replace('<svg ', `<svg x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" `);
+const colore = k => k === 'monete' ? '#f2c94c' : BENI[k].c;
+const cassa = (k, x, y, s = 16) => rett(x - s / 2, y - s, s, s, colore(k), 3, 'stroke="rgba(0,0,0,.28)" stroke-width="1.2"') + rett(x - s / 2 + 2, y - s + 2, s - 4, 3, '#fff', 1, 'opacity=".45"');
+/** Catasta di n casse, tre per fila, appoggiata in (x, y). */
+const pila = (k, n, x, y, s = 16) => { let h = ''; for (let i = 0; i < Math.min(n, 9); i++) h += cassa(k, x + (i % 3 - 1) * (s + 1), y - Math.floor(i / 3) * (s + 1), s); return h; };
+const macchia = (x, y, rx, ry, seme) => { let d = ''; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, rr = .9 + .07 * Math.sin(a * 3 + seme) + .045 * Math.cos(a * 5 + seme * 2.3); d += (i ? 'L' : 'M') + (x + Math.cos(a) * rx * rr).toFixed(1) + ' ' + (y + Math.sin(a) * ry * rr).toFixed(1); } return d + 'Z'; };
+const versore = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
+const riva = (k, u, extra = 0) => { const [x, y] = POS[k], [rx, ry] = RAG[k], r = .92 / Math.hypot(u[0] / rx, u[1] / ry) + extra; return [x + u[0] * r, y + u[1] * r]; };
+/** La rotta tra Valdoria e un paese: partenza, arrivo, curva. */
+function rotta(k) {
+  const u = versore(POS.valdoria, POS[k]), A = riva('valdoria', u, 34), B = riva(k, [-u[0], -u[1]], 44), n = [-u[1], u[0]], s = (k === 'agraria' || k === 'tecnopoli') ? -1 : 1;
+  const C = [(A[0] + B[0]) / 2 + n[0] * 24 * s, (A[1] + B[1]) / 2 + n[1] * 24 * s];
+  return {A, B, C, u, d: `M${A[0].toFixed(1)} ${A[1].toFixed(1)}Q${C[0].toFixed(1)} ${C[1].toFixed(1)} ${B[0].toFixed(1)} ${B[1].toFixed(1)}`};
+}
+const sulla = (r, u) => [(1 - u) * (1 - u) * r.A[0] + 2 * u * (1 - u) * r.C[0] + u * u * r.B[0], (1 - u) * (1 - u) * r.A[1] + 2 * u * (1 - u) * r.C[1] + u * u * r.B[1]];
+/** Nave da carico vista di fianco: carico = colori delle casse sul ponte. */
+function nave(x, y, dir, carico = [], k = 1, t = 0, scafo = '#e36414') {
+  let c = ''; carico.slice(0, 8).forEach((q, i) => { c += rett(-30 + (i % 4) * 11, -20 - (i >> 2) * 10, 10, 9, q, 1.5, 'stroke="rgba(0,0,0,.3)" stroke-width="1"'); });
+  return posto(x, y + Math.sin(t * 2.2 + x * .02) * 1.6, `${tratto('M-48 9q8 -4 16 0t16 0t16 0t16 0t16 0t16 0', '#fff', 2.5, 'opacity=".75"')}<g transform="scale(${dir < 0 ? -1 : 1} 1)">${forma('M-42 -9H42L31 8H-34Z', scafo)}${rett(-42, -11, 84, 4, '#fff', 1)}${rett(20, -26, 15, 15, '#fff', 2)}${rett(23, -23, 9, 5, '#5aa9c9')}${rett(25, -34, 5, 8, '#2b3f4d')}${c}</g>`, k);
+}
+const carico = (k, q) => Array(Math.max(0, Math.min(q, 8))).fill(colore(k));
+const fumetto = (x, y, t, c = '#14262c') => { const corpo = 17 * KT, w = t.length * corpo * .56 + 26, h = corpo * 1.8; return forma(`M${x - 9} ${y + h / 2 - 2}L${x} ${y + h / 2 + 13 * KT}L${x + 9} ${y + h / 2 - 2}Z`, '#fff') + rett(x - w / 2, y - h / 2, w, h, '#fff', h / 2, `stroke="${c}" stroke-width="2.5"`) + scritta(x, y + corpo * .35, t, corpo, c); };
+const albero = (x, y, k = 1) => posto(x, y, tratto('M0 0V-12', '#7a5230', 4) + tond(0, -20, 11, '#4f9a45') + tond(-6, -15, 7, '#5fae52') + tond(6, -15, 7, '#458a3c'), k);
+
+/* ---------- quello che c'è sopra ogni isola (origine al centro dell'isola) ---------- */
+const SOPRA = {
+  valdoria: () => [[-46, -6, '#fff'], [-18, -22, '#fdf3e2'], [12, -4, '#fff'], [-30, 16, '#fdf3e2']].map(([x, y, f]) => rett(x, y, 22, 16, f, 2) + forma(`M${x - 3} ${y + 1}L${x + 11} ${y - 12}L${x + 25} ${y + 1}Z`, '#e36414') + rett(x + 8, y + 7, 6, 9, '#8a5a2b')).join('')
+    + albero(46, 10, .8) + albero(-62, 12, .7) + albero(34, -26, .7)
+    + rett(58, -36, 10, 34, '#fff', 2) + rett(58, -26, 10, 6, '#e36414') + rett(58, -14, 10, 6, '#e36414') + forma('M55 -36L63 -48L71 -36Z', '#2b3f4d') + tond(63, -39, 3, '#ffe08a'),
+  agraria: o => { const s = o.ev === 'siccita'; return forma('M-84 -14L-22 -34L8 -6L-56 14Z', s ? '#cdb078' : '#dfa92c') + [0, 1, 2, 3, 4].map(i => tratto(`M${-74 + i * 13} ${-11 - i * 4.4}L${-46 + i * 13} ${11 - i * 4.4}`, s ? '#a98a52' : '#f6e08a', 2.5)).join('')
+    + forma('M-6 14L52 -2L78 22L18 40Z', s ? '#b9a06a' : '#8fbf4f') + [0, 1, 2, 3].map(i => tratto(`M${4 + i * 14} ${12 - i * 3.8}L${28 + i * 14} ${34 - i * 3.8}`, s ? '#97824f' : '#c9e394', 2.5)).join('')
+    + rett(22, -44, 32, 22, '#b5523a') + forma('M17 -43L38 -60L59 -43Z', '#7d3628') + rett(33, -34, 10, 12, '#5a2a1f') + rett(62, -52, 12, 30, '#e7e1d2', 5) + forma('M62 -50Q68 -60 74 -50Z', '#b9b2a2')
+    + (s ? tratto('M-50 -6l8 4l-3 6l9 3M20 22l7 -2l2 6l8 -1', '#7a5f30', 2) : albero(-70, 30, .7)); },
+  solgas: () => ovale(-10, 22, 70, 14, '#f5d5b0') + ovale(46, -20, 44, 10, '#f5d5b0')
+    + tratto('M-56 4L-42 -52L-28 4M-52 -14H-32M-48 -32H-36', '#5b4a44', 3.5) + rett(-46, -58, 8, 8, '#5b4a44', 1)
+    + rett(-12, -24, 34, 26, '#d1495b', 8) + rett(-12, -12, 34, 4, '#fff', 0, 'opacity=".5"') + tratto('M-28 0H-12M22 -8H40', '#8a8f94', 4)
+    + [0, 1, 2].map(i => forma(`M${34 + i * 20} 18l7 -16h16l-7 16Z`, '#2f5fa8', 'stroke="#dfe9f7" stroke-width="1.5"')).join(''),
+  minera: () => forma('M-86 16L-42 -62L-18 -24L8 -72L66 16Z', '#8d7a6e') + forma('M8 -72L66 16H24L-4 -44Z', '#786459') + forma('M-42 -62L-54 -40L-42 -45L-32 -38L-29 -42Z', '#fff') + forma('M8 -72L-4 -50L8 -55L20 -46L21 -52Z', '#fff')
+    + forma('M-16 18V2Q-2 -12 12 2V18Z', '#2a2320') + tratto('M-16 18V2Q-2 -12 12 2V18', '#a36a33', 4) + forma('M30 22L48 -4L68 22Z', '#5d4037') + forma('M52 24L64 8L78 24Z', '#6d4c41')
+    + tratto('M-70 26H-28', '#6b5a4e', 3, 'stroke-dasharray="3 4"') + rett(-64, 14, 18, 10, '#c2362b', 2) + tond(-60, 26, 3, '#2a2320') + tond(-50, 26, 3, '#2a2320'),
+  tecnopoli: () => rett(-58, -42, 22, 58, '#4b63c9', 3) + rett(-30, -70, 28, 86, '#3d5ae0', 3) + rett(4, -34, 26, 50, '#6f86e6', 3) + rett(36, -54, 22, 70, '#3147b8', 3)
+    + [[-54, -36], [-54, -22], [-54, -8], [-24, -62], [-24, -46], [-24, -30], [-24, -14], [10, -26], [10, -10], [40, -46], [40, -30], [40, -14]].map(([x, y]) => rett(x, y, 5, 7, '#ffe9a8') + rett(x + 9, y, 5, 7, '#ffe9a8')).join('')
+    + tratto('M-16 -70V-92', '#2b3f4d', 3) + ovale(-70, 14, 16, 9, '#dfe6f8') + forma('M-86 14Q-70 -12 -54 14Z', '#9fb2ea'),
+};
+
+/* ---------- la carta del mare ---------- */
+/** Parte ferma della carta. o = {sel, ev, stock, paz, chiuso, mag, monete, dai, intro, fine} */
+function carta(o) {
+  return (x0, x1, y0) => {
+    let h = `<defs><radialGradient id="mare" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#3a9cb7"/><stop offset="1" stop-color="#17647c"/></radialGradient></defs>` + rett(x0, y0, x1 - x0, ALTO - y0 + 20, 'url(#mare)');
+    for (let i = 0; i < 7; i++) h += tratto(`M${x0} ${y0 + 40 + i * 92}q${(x1 - x0) / 4} -22 ${(x1 - x0) / 2} 0t${(x1 - x0) / 2} 0`, '#fff', 1.5, 'opacity=".1"');
+    // il canale in alto, tra due lingue di terra
+    h += forma(macchia(432, 34, 56, 26, 1.3), '#0f5468', 'transform="translate(0 6)"') + forma(macchia(432, 34, 56, 26, 1.3), '#e8d9a6') + forma(macchia(430, 32, 44, 17, 1.3), '#a9cf7c')
+      + forma(macchia(568, 34, 56, 26, 4.1), '#0f5468', 'transform="translate(0 6)"') + forma(macchia(568, 34, 56, 26, 4.1), '#e8d9a6') + forma(macchia(570, 32, 44, 17, 4.1), '#a9cf7c') + albero(420, 36, .6) + albero(584, 38, .6);
+    if (o.ev === 'trasporti') h += posto(500, 40, `<g transform="rotate(62)">${nave(0, 0, 1, ['#8d6e63', '#e6a623', '#3d7be0', '#e36414'], .62, 0, '#5d6d78')}</g>`) + tratto('M486 22l28 28M514 22l-28 28', '#ff7f73', 5) + targa(500, 84, 'canale bloccato', '#c2362b', '#fff', 15);
+    // rosa dei venti
+    h += posto(500, 486, tond(0, 0, 22, '#fff', 'opacity=".14"') + forma('M0 -24L6 0L0 24L-6 0Z', '#fff', 'opacity=".8"') + forma('M-24 0L0 -6L24 0L0 6Z', '#fff', 'opacity=".5"'));
+    // moli di Valdoria verso ogni paese
+    ALTRI.forEach(k => { const u = versore(POS.valdoria, POS[k]), a = riva('valdoria', u, -8), b = riva('valdoria', u, 22); h += tratto(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`, '#8a5a2b', 9) + tratto(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`, '#c79a62', 4, 'stroke-dasharray="2 5"'); });
+    const isola = (k, i) => { const [x, y] = POS[k], [rx, ry] = RAG[k];
+      return forma(macchia(x, y + 9, rx + 7, ry + 7, 2 + i * .7), '#0f5468', 'opacity=".55"') + forma(macchia(x, y, rx + 7, ry + 7, 2 + i * .7), '#f0e2b2') + forma(macchia(x, y, rx, ry, 2 + i * .7), k === 'agraria' && o.ev === 'siccita' ? '#dcc98f' : SUOLO[k]) + posto(x, y, SOPRA[k](o)); };
+    h += isola('valdoria', 0) + tratto(`M${POS.valdoria[0] - 4} ${POS.valdoria[1] - 30}V${POS.valdoria[1] - 60}`, '#2b3f4d', 3);
+    ALTRI.forEach((k, i) => { const P = PARTNER.find(p => p.k === k), [x, y] = POS[k], [, ry] = RAG[k], u = versore(POS[k], POS.valdoria), a = riva(k, u, -8), b = riva(k, u, 32), c = riva(k, u, -34), ch = o.chiuso && o.chiuso[k];
+      h += `<g data-tocca="${k}">` + isola(k, i + 1) + tratto(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`, '#8a5a2b', 9) + tratto(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`, '#c79a62', 4, 'stroke-dasharray="2 5"');
+      if (o.stock) h += pila(P.vende, o.stock[k], c[0], c[1] + 10, 13);
+      if (ch) h += posto(b[0], b[1], `<g transform="rotate(${Math.atan2(u[1], u[0]) * 57.3 + 90})">${rett(-24, -4, 48, 8, '#fff', 3)}${[0, 1, 2].map(j => rett(-22 + j * 16, -4, 8, 8, '#c2362b')).join('')}</g>`);
+      else if (o.ev === 'dazio' && k === 'tecnopoli') h += posto(b[0], b[1], tond(0, 0, 15, '#3d5ae0', 'stroke="#fff" stroke-width="3"') + scritta(0, 6, '%', 17, '#fff'));
+      const sotto = y + ry + (piccolo() ? 4 : 22);
+      h += targa(x, sotto, NOMI[k], TINTA[k], '#fff', 17);
+      if (!piccolo() && o.stock) h += scr(x, sotto + 27, ch ? 'non tratta: salari bassi' : `vende ${BENI[P.vende].n}: ${o.stock[k]} · ${o.paz[k] === 1 ? '1 proposta' : o.paz[k] + ' proposte'}`, 15);
+      const nota = o.ev === 'dazio' && k === 'tecnopoli' ? 'dazio' : o.ev === 'siccita' && k === 'agraria' ? 'siccità' : o.ev === 'energia' && k === 'solgas' ? 'energia più cara' : o.ev === 'clausola' && (k === 'agraria' || k === 'tecnopoli') ? 'clausola sociale' : '';
+      if (nota && !(o.reply && o.sel === k)) h += targa(x + (k === 'solgas' ? 24 : 0), y - ry - 12 * KT, nota, '#fff', '#8a2a1f', 14);
+      if (o.fine && o.fine[k] && !piccolo()) h += scr(x, sotto + 27, o.fine[k], 15);
+      h += '</g>'; });
+    h += targa(POS.valdoria[0], POS.valdoria[1] - RAG.valdoria[1] - 16 * KT, o.intro || o.fine ? 'Valdoria' : 'Valdoria, il tuo paese', TINTA.valdoria, '#fff', 17);
+    // il deposito sul molo di Valdoria: si tocca per scegliere che cosa dare
+    if (o.mag && !piccolo()) { const voci = [...Object.keys(BENI), 'monete']; voci.forEach((k, i) => { const x = POS.valdoria[0] + (i - 2) * 58, y = POS.valdoria[1] + RAG.valdoria[1] + 44, n = k === 'monete' ? o.monete : o.mag[k], on = o.dai === k;
+      h += `<g data-tocca="g-${k}">` + rett(x - 26, y - 25, 52, 52, '#fff', 12, on ? 'stroke="#e36414" stroke-width="4"' : 'stroke="rgba(13,70,84,.35)" stroke-width="2"') + ico(k, x, y - 8, 26) + scritta(x, y + 21, n, 16.5 * KT, n < 0 ? '#c2362b' : '#14262c') + '</g>'; }); }
+    return h;
+  };
+}
+/** Parte viva della carta: rotte, navi, fiamme, fumetti. o come sopra, più conti, ultimi, get, reply, viaggio, fineRotte. */
+function rotte(o, t) {
+  let h = '';
+  for (let i = 0; i < 9; i++) { const x = ((i * 211 + t * 9) % 1500) - 250, y = (i * 137) % 500 + 14; h += tratto(`M${x} ${y}q7 -5 14 0t14 0`, '#fff', 2, 'opacity=".28"'); }
+  for (let i = 0; i < 2; i++) h += ovale(((t * 7 + i * 700) % 1700) - 350, 150 + i * 210, 120, 34, '#06303c', 'opacity=".09"');
+  if (o.ev !== 'trasporti') { const u = (t * .03) % 1; h += nave(380 + u * 240, 36, 1, ['#8d6e63', '#3d7be0'], .42, t, '#5d6d78'); }
+  ALTRI.forEach(k => { const r = rotta(k), sel = o.sel === k, n = o.conti ? (o.conti[k] || 0) : 1, ch = o.chiuso && o.chiuso[k];
+    const w = o.fineRotte ? 2 + Math.min(11, (o.fineRotte[k] || []).reduce((a, b) => a + b[1], 0) * .8) : 2.5 + Math.min(6, n * 1.4);
+    h += tratto(r.d, sel ? '#ffe08a' : '#fff', w + (sel ? 1.5 : 0), `stroke-dasharray="${ch ? '2 12' : '9 9'}" stroke-dashoffset="${ch ? 0 : (-t * 16).toFixed(1)}" opacity="${sel ? 1 : ch ? .35 : .62}"`);
+    if (o.ev === 'trasporti' && !o.intro) { const m = sulla(r, .5); h += tond(m[0], m[1], 12 * KT, '#c2362b', 'stroke="#fff" stroke-width="2"') + scritta(m[0], m[1] + 5 * KT, '+1', 13 * KT, '#fff'); }
+    if (o.fineRotte) { const v = o.fineRotte[k] || []; v.forEach(([b], i) => { const u = 1 - ((t * .11 + i / v.length) % 1), p = sulla(r, u); h += tond(p[0], p[1], 13, '#fff') + ico(b, p[0], p[1], 22); }); }
+    else if (o.intro || (n && o.ultimi && o.ultimi[k] && !(o.viaggio && o.viaggio.p === k))) { const f = (t * (o.intro ? .07 : .09) + ALTRI.indexOf(k) * .27) % 2, va = f < 1, u = va ? f : 2 - f, p = sulla(r, .08 + u * .84), P = PARTNER.find(q => q.k === k), ul = o.ultimi && o.ultimi[k];
+      h += nave(p[0], p[1], (r.B[0] > r.A[0]) === va ? 1 : -1, va ? (ul ? carico(ul.give.k, ul.give.q) : carico('monete', 2)) : (ul ? carico(ul.get.k, ul.get.q) : carico(P.vende, 3)), .6, t, va ? '#e36414' : TINTA[k]); }
+    if (sel) { const [x, y] = POS[k], [rx, ry] = RAG[k]; h += forma(macchia(x, y, rx + 16, ry + 16, 2 + (ALTRI.indexOf(k) + 1) * .7), 'none', `stroke="#ffe08a" stroke-width="4" stroke-dasharray="10 8" stroke-dashoffset="${(-t * 12).toFixed(1)}" stroke-linecap="round"`); }
+  });
+  // fiamma di Solgas, luce di Tecnopoli, bandiera di Valdoria
+  { const [x, y] = POS.solgas, g = o.ev === 'energia' ? 1.7 : 1, a = Math.sin(t * 9) * 2; h += forma(`M${x - 48} ${y - 58}q${-6 * g + a} ${-14 * g} ${6 + a * .5} ${-26 * g}q${10 * g} ${12 * g} ${6 - a} ${26 * g}Z`, '#ff9a3c') + forma(`M${x - 45} ${y - 58}q${-3 * g} ${-8 * g} 3 ${-14 * g}q${5 * g} ${7 * g} 3 ${14 * g}Z`, '#ffe08a'); }
+  { const [x, y] = POS.tecnopoli; h += tond(x - 16, y - 94, 4, '#ff5a4d', `opacity="${Math.sin(t * 4) > 0 ? 1 : .25}"`); }
+  { const [x, y] = POS.valdoria, a = Math.sin(t * 4) * 3; h += forma(`M${x - 4} ${y - 60}q9 ${-4 + a} 18 0t16 0v13q-8 ${4 - a} -16 0t-18 0Z`, '#e36414'); }
+  // la nave al molo con quello che dai, e sul molo del paese quello che chiedi
+  const v = o.viaggio, e = v ? (performance.now() - v.t0) / 1000 : 9;
+  if (o.sel && o.dai && !(v && e < 3.7)) { const r = rotta(o.sel), P = PARTNER.find(q => q.k === o.sel), dir = r.B[0] > r.A[0] ? 1 : -1;
+    h += nave(r.A[0], r.A[1], dir, carico(o.dai, o.daiQ), .8, t);
+    const b = sulla(r, .9); h += pila(o.get.k, Math.min(o.get.q, 6), b[0], b[1] + 8, 13);
+    if (!piccolo()) h += scr(500, 432, `Sulla nave: dai ${o.daiQ} ${o.daiN}, chiedi ${o.get.q} ${o.getN}`, 15.5, '#fff', '#0d4654'); }
+  // il viaggio di uno scambio riuscito
+  if (v && e < 3.7) { const r = rotta(v.p), out = fra(e, 0, 1.3), back = fra(e, 1.9, 3.2), va = e < 1.6, u = va ? out : 1 - back, p = sulla(r, .04 + u * .9), dir = (r.B[0] > r.A[0]) === va ? 1 : -1;
+    h += nave(p[0], p[1], dir, va ? carico(v.give.k, v.give.q) : carico(v.get.k, v.get.q), .8, t, '#e36414');
+    if (e > 3.1) { const y = POS.valdoria[1] - 4 - (e - 3.1) * 40; h += targa(POS.valdoria[0], y, `+${v.get.q} ${v.getN}`, '#1a8a57', '#fff', 17); }
+    if (e > 1.2 && e < 2.2) h += targa(POS[v.p][0], POS[v.p][1] - 6 - (e - 1.2) * 30, `+${v.give.q} ${v.giveN}`, '#fff', '#14262c', 15); }
+  if (o.reply && o.sel) { const [x, y] = POS[o.sel], [, ry] = RAG[o.sel]; h += fumetto(x, y - ry - 20 * KT, o.reply, o.replyOk ? '#1a6b45' : '#8a2a1f'); }
+  return h;
+}
+
+/* ---------- il paesaggio di Valdoria ---------- */
+const SITI = {campi: [2210, 498, 'Agricoltura', -26], rinn: [2645, 318, 'Rinnovabili', 29], miniera: [2176, 214, 'Estrazione', 29], fabbrica: [2700, 500, 'Fabbrica', -52]};
+const TURBINE = [[2545, 230], [2640, 216], [2735, 232]];
+const CASE = [[3078, 372, 50, 40, '#e36414'], [3140, 364, 46, 46, '#b5523a'], [3306, 370, 50, 42, '#e36414'], [3366, 376, 44, 36, '#c8961e'], [3086, 474, 58, 46, '#b5523a'], [3338, 474, 60, 48, '#e36414']];
+const BAIE = {cibo: 2894, energia: 2932, materie: 2970, tec: 3008};
+/** Parte ferma del paesaggio. o = {squadre, salari, ev, fase} */
+function terra(o) {
+  return (x0, x1, y0) => {
+    const sq = o.squadre, secco = o.ev === 'siccita';
+    let h = `<defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#79c2ea"/><stop offset="1" stop-color="#e6f6f3"/></linearGradient></defs>` + rett(x0, y0, x1 - x0, 270 - y0, 'url(#cielo)');
+    h += tond(3250, 64, 32, '#ffe08a') + tond(3250, 64, 46, '#ffe08a', 'opacity=".35"') + (secco ? tond(3250, 64, 64, '#ffb35c', 'opacity=".3"') : '');
+    h += rett(x0, 200, x1 - x0, 80, '#3f9cb8') + rett(x0, 200, x1 - x0, 3, '#c5e8ef');
+    h += forma(`M${x0} 262Q1900 226 2040 246T2420 240T2800 232T3140 244T3430 252V300H${x0}Z`, '#b2d989');
+    h += rett(x0, 262, 3436 - x0, ALTO - 242, secco ? '#a9c873' : '#97cb66') + rett(3430, 252, Math.max(0, x1 - 3430), ALTO - 232, '#3f9cb8') + forma('M3424 250C3476 300 3428 384 3496 540H3400V250Z', '#eedfa9');
+    for (let i = 0; i < 5; i++) h += tratto(`M${3500 + i * 70} ${300 + i * 44}q10 -6 20 0t20 0`, '#fff', 2.5, 'opacity=".5"');
+    // strade di terra battuta
+    h += tratto('M2216 306Q2330 324 2440 338M2640 304Q2540 318 2440 338M2236 348Q2340 346 2440 338M2440 338Q2480 374 2534 398M2440 338Q2660 344 2880 430M3030 440Q3080 432 3150 432', '#e6d6a4', 13);
+    // montagna con la miniera
+    h += `<g data-tocca="miniera">` + forma('M2030 302L2150 98L2196 152L2262 64L2400 302Z', '#9d9089') + forma('M2262 64L2400 302H2296L2238 176Z', '#857870') + forma('M2150 98L2131 131L2151 124L2165 135L2172 124Z', '#fff') + forma('M2262 64L2238 108L2262 99L2281 113L2287 99Z', '#fff')
+      + Array.from({length: sq.miniera}, (_, i) => forma(`M${2052 + i * 78} 302l22 -40h46l20 40Z`, '#7a5c4f') + tratto(`M${2064 + i * 78} 282h62M${2072 + i * 78} 268h48`, '#5d4037', 2.5)).join('')
+      + forma('M2186 304V270Q2216 242 2246 270V304Z', '#2a2320') + tratto('M2186 304V270Q2216 242 2246 270V304', '#a36a33', 6) + tratto('M2216 306Q2300 320 2420 334', '#6b5a4e', 3, 'stroke-dasharray="3 6"') + '</g>';
+    // collina delle rinnovabili
+    h += `<g data-tocca="rinn">` + ovale(2640, 316, 218, 94, '#7fb85a') + ovale(2640, 304, 214, 90, '#a3d576')
+      + [2572, 2644, 2716].map(x => forma(`M${x - 28} 278l11 -24h42l-11 24Z`, '#2f5fa8', 'stroke="#dfe9f7" stroke-width="2"') + tratto(`M${x - 6} 266h30M${x + 2} 254l-10 24`, '#dfe9f7', 1.2) + tratto(`M${x} 278v9`, '#6c7a86', 3)).join('')
+      + TURBINE.map(([x, y]) => forma(`M${x - 4} ${y}L${x - 2} ${y - 88}H${x + 2}L${x + 4} ${y}Z`, '#f4f6f7') + tond(x, y - 88, 5, '#c9d2d8')).join('') + '</g>';
+    // campi
+    const campo = sq.campi ? (secco ? '#d6bd80' : '#ecc94f') : '#b99a6b', riga = sq.campi ? (secco ? '#b3925a' : '#c79f22') : '#a08257';
+    h += `<g data-tocca="campi">` + forma('M2052 348H2376L2408 512H2012Z', campo) + Array.from({length: 9}, (_, i) => tratto(`M${2052 + i * 40.5} 348L${2012 + i * 49.5} 512`, riga, 3)).join('')
+      + (sq.campi && !secco ? Array.from({length: 8}, (_, i) => tratto(`M${2070 + i * 40.5} 352L${2036 + i * 49} 508`, '#f8e596', 5, 'stroke-dasharray="2 9" opacity=".8"')).join('') : '')
+      + tratto('M2052 348H2376', '#5f9a3e', 7) + rett(2300, 300, 64, 48, '#b5523a') + forma('M2290 302L2332 270L2374 302Z', '#7d3628') + rett(2322, 322, 20, 26, '#5a2a1f') + rett(2372, 296, 16, 52, '#e7e1d2', 7)
+      + (secco ? tratto('M2100 400l14 8l-6 12l16 6M2250 440l12 -4l4 12l14 -2M2180 470l10 6l-4 10', '#8a6b3a', 2.5) : '') + '</g>';
+    // fabbrica
+    h += `<g data-tocca="fabbrica">` + rett(2742, 330, 20, 70, '#a65a4a') + rett(2768, 344, 20, 56, '#a65a4a') + rett(2738, 326, 28, 8, '#7d3f33') + rett(2764, 340, 28, 8, '#7d3f33')
+      + forma('M2520 474V392l50 -26v26l50 -26v26l50 -26v26l50 -26v26h60v82Z', '#cfd8de') + forma('M2570 366v26M2620 366v26M2670 366v26M2720 366v26', 'none', 'stroke="#9aa7b0" stroke-width="3"') + rett(2520, 456, 260, 18, '#9aa7b0')
+      + [0, 1, 2, 3].map(i => rett(2536 + i * 48, 414, 30, 22, sq.fabbrica ? '#ffd978' : '#7e8c96', 3)).join('') + rett(2732, 424, 34, 50, '#5d6d78', 3) + '</g>';
+    // cassa delle paghe al crocevia
+    h += `<g data-tocca="salari">` + rett(2412, 300, 56, 40, '#fff', 4) + forma('M2402 302L2440 278L2478 302Z', o.salari === 'dignitosi' ? '#1a8a57' : '#8a5200') + rett(2424, 312, 32, 18, '#dfe9ee', 3) + ico('monete', 2440, 321, 18) + '</g>';
+    // magazzino
+    h += rett(2866, 362, 170, 92, '#efe7d2') + rett(2878, 374, 146, 76, '#cbbd9c') + forma('M2850 366L2951 326L3052 366Z', '#b0563c') + rett(2860, 448, 182, 8, '#8d7b62') + [2866, 2951, 3028].map(x => rett(x, 362, 8, 90, '#8d7b62')).join('');
+    // paese: scuola con ambulatorio, case, piazza
+    h += rett(3176, 372, 118, 72, '#fdf3e2') + forma('M3166 374L3235 338L3304 374Z', '#3d5ae0') + rett(3222, 404, 26, 40, '#8a5a2b', 3) + rett(3224, 350, 22, 16, '#fff', 3) + rett(3232, 352, 6, 12, '#c2362b') + rett(3228, 355, 14, 6, '#c2362b');
+    CASE.forEach(([x, y, w, a, f]) => { h += rett(x, y - a, w, a, '#fffaf0') + forma(`M${x - 5} ${y - a + 2}L${x + w / 2} ${y - a - 20}L${x + w + 5} ${y - a + 2}Z`, f) + rett(x + w / 2 - 6, y - 18, 12, 18, '#8a5a2b', 2); });
+    h += ovale(3235, 470, 86, 20, '#e6d6a4') + albero(3050, 400, 1.1) + albero(3416, 430, 1) + albero(2462, 420, 1.1) + albero(2826, 330, 1) + albero(2040, 330, .9) + albero(2800, 470, 1.2) + albero(2440, 480, 1.1);
+    h += rett(3440, 446, 150, 10, '#8a5a2b') + [3460, 3520, 3580].map(x => rett(x, 446, 6, 30, '#6b4423')).join('');
+    return h;
+  };
+}
+const fumo = (x, y, t, c = '#8f989e', n = 4) => Array.from({length: n}, (_, i) => { const u = ((t * .35 + i / n) % 1); return tond(x + Math.sin(u * 5 + i) * 7 + u * 16, y - u * 64, 7 + u * 12, c, `opacity="${(.55 * (1 - u)).toFixed(2)}"`); }).join('');
+const volo = (a, b, u, alto = 60) => [tra(a[0], b[0], u), tra(a[1], b[1], u) - Math.sin(u * Math.PI) * alto];
+/** Parte viva del paesaggio. o = {squadre, salari, ev, mag, etichette, effetti, prod: {out, prima, ferme}, cons: {r, manca, debito}, anno}, p = avanzamento del filmato. */
+function vita(o, t, p = 1) {
+  const sq = o.squadre, tot = sq.campi + sq.rinn + sq.miniera + sq.fabbrica, tel = piccolo();
+  let h = nuvola(2200 + (t * 6) % 600, 60, .9) + nuvola(2900 + (t * 4) % 500, 110, .7) + nuvola(3350 - (t * 3) % 300, 40, .6);
+  TURBINE.forEach(([x, y], i) => { const a = (sq.rinn ? t * 150 : 14) + i * 40; h += `<g transform="translate(${x} ${y - 88}) rotate(${a.toFixed(1)})">${[0, 120, 240].map(r => forma('M-3 -4L0 -44L3 -4Z', '#fff', `transform="rotate(${r})" stroke="#c9d2d8" stroke-width="1"`)).join('')}</g>` + tond(x, y - 88, 4, '#8a949b'); });
+  if (sq.miniera) { const u = (Math.sin(t * .9) + 1) / 2, x = tra(2240, 2400, u), y = tra(310, 332, u); h += rett(x - 12, y - 16, 24, 12, '#c2362b', 2) + forma(`M${x - 9} ${y - 16}l9 -8l9 8Z`, '#5d4037') + tond(x - 7, y - 2, 4, '#2a2320') + tond(x + 7, y - 2, 4, '#2a2320') + fumo(2120, 262, t, '#a89a8e', 3); }
+  if (sq.fabbrica && !(o.prod && o.prod.out.tec === 0)) h += fumo(2752, 324, t) + fumo(2778, 338, t + 1.3);
+  if (sq.campi) { const x = 2070 + ((t * 26) % 290); h += rett(x - 16, 432, 26, 14, '#c2362b', 3) + rett(x - 2, 420, 14, 14, '#e36414', 2) + tond(x - 9, 448, 8, '#2a2320') + tond(x + 8, 450, 6, '#2a2320') + tond(x - 9, 448, 3, '#d8d2c4'); }
+  h += nave(3660, 462, -1, ['#e6a623', '#e36414', '#3d7be0'], .9, t);
+  // le squadre: una persona per squadra, al lavoro nel suo settore o libera al crocevia
+  const viso = o.salari === 'dignitosi' ? 1 : -1, veste = o.salari === 'dignitosi' ? '#e36414' : '#8f8a80', lav = (x, y, i) => { const b = Math.sin(t * 5 + i * 1.7) * 9; return persona(x, y, {i, k: .52, veste, casco: '#ffd84d', viso, braccia: [[-22, -44 + b], [22, -44 - b]]}); };
+  const posti = {campi: i => [2110 + i * 66, 402 - (i % 2) * 22], rinn: i => [2566 + i * 52, 306 - (i % 2) * 8], miniera: i => [2262 + i * 32, 312 + (i % 2) * 8], fabbrica: i => [2536 + i * 28, 496 - (i % 2) * 10]};
+  let n = 0; Object.keys(posti).forEach(k => { for (let i = 0; i < sq[k]; i++) { const [x, y] = posti[k](i); h += lav(x, y, n++); } });
+  for (let i = 0; i < 4 - tot; i++) h += persona(2386 + i * 26 - (i > 1 ? 4 : 0), 362 + (i % 2) * 14, {i: n++, k: .52, veste, casco: '#ffd84d', viso});
+  // casse in magazzino
+  const mag = o.prod && p < .7 ? o.prod.prima : o.mag;
+  Object.keys(BAIE).forEach(k => { h += pila(k, mag[k], BAIE[k], 448, 11) + scr(BAIE[k], 476, mag[k], 15, '#fff', '#5d4a2f'); });
+  // finestre e gente del paese
+  const c = o.cons, en = c ? (p > .55 ? (c.r.energia.serve ? c.r.energia.ok / c.r.energia.serve : 1) : 1) : 1, luce = i => (i + .5) / CASE.length <= en ? '#ffd978' : '#4b5a66';
+  CASE.forEach(([x, y, w, a], i) => { h += rett(x + 6, y - a + 8, 11, 11, luce(i), 2) + rett(x + w - 17, y - a + 8, 11, 11, luce(i), 2); });
+  const tec = c && c.r.tec.serve ? (p > .8 ? c.r.tec.ok >= c.r.tec.serve : true) : (o.anno >= 3 || !c), acceso = tec && en > 0;
+  h += [3186, 3206, 3258, 3278].map(x => rett(x, 384, 12, 14, acceso ? '#bfe3ff' : '#4b5a66', 2)).join('') + tratto('M3284 340V318', '#2b3f4d', 3) + (o.anno >= 3 ? (acceso ? [8, 15, 22].map((r, i) => tratto(`M${3284 - r} ${318 - r * .5}A${r} ${r} 0 0 1 ${3284 + r} ${318 - r * .5}`, '#3d5ae0', 2.5, `opacity="${(.9 - ((t * 1.4 + i * .3) % 1) * .8).toFixed(2)}"`)).join('') : tratto('M3276 310l16 16M3292 310l-16 16', '#c2362b', 3.5)) : '');
+  const felici = c ? (p > .85 ? (c.manca || c.debito ? -1 : 1) : 0) : 0;
+  [[3190, 482], [3222, 490], [3256, 484], [3288, 492]].forEach(([x, y], i) => { h += persona(x, y, {i: i + 1, k: .46, veste: ['#3f6787', '#d0447c', '#2f9a5a', '#7a5c4f'][i], viso: felici, braccia: felici > 0 ? [[-22, -100 + Math.sin(t * 6 + i) * 6], [22, -100 - Math.sin(t * 6 + i) * 6]] : undefined}); });
+  // cartellini dei settori
+  if (!c) Object.keys(SITI).forEach(k => { const [x, y, nome] = SITI[k]; h += targa(x, y, `${nome} · ${sq[k]}`, sq[k] ? '#fff' : '#dfe6e9', '#14262c', 16); });
+  if (!c) h += targa(2440, 262 - (KT - 1) * 16, o.salari === 'dignitosi' ? 'Salari dignitosi' : 'Salari bassi', o.salari === 'dignitosi' ? '#1a8a57' : '#8a5200', '#fff', 15) + (tel ? '' : targa(2951, 308, 'Magazzino', '#fff', '#14262c', 15));
+  if (o.etichette && !tel) { const e = o.effetti; Object.keys(SITI).forEach(k => { const [x, y] = SITI[k]; if (sq[k]) h += scr(k === 'fabbrica' ? 2650 : x, y + SITI[k][3], e[k], 15, '#fff', '#2b4a1e'); }); if (tot < 4) h += scr(2410, 400, tot === 3 ? '1 squadra libera' : `${4 - tot} squadre libere`, 15, '#fff', '#8a3d0a'); }
+  // filmato della produzione: le merci escono dai settori e vanno in magazzino
+  if (o.prod) { const pr = o.prod, da = {cibo: [2210, 420], energia: [2640, 250], materie: [2216, 290], tec: [2650, 400]}, sett = {cibo: 'campi', energia: 'rinn', materie: 'miniera', tec: 'fabbrica'};
+    if (pr.out.tec && p < .4) { const u = fra(p, .02, .36); [['materie', pr.out.tec], ['energia', pr.out.tec / 2]].forEach(([k, q], j) => { for (let i = 0; i < q; i++) { const [x, y] = volo([BAIE[k], 430], [2650, 430], fra(u, i * .12, .7 + i * .12), 70 + j * 20); if (u < 1) h += cassa(k, x, y, 15); } }); }
+    Object.keys(da).forEach((k, j) => { const q = pr.out[k]; if (!q) return; const a = k === 'tec' ? .45 : .08 + j * .06;
+      for (let i = 0; i < Math.min(q, 6); i++) { const u = fra(p, a + i * .04, a + .38 + i * .04); if (u > 0 && u < 1) { const [x, y] = volo(da[k], [BAIE[k], 430], u, 90); h += cassa(k, x, y, 16) + ico(k, x, y - 8, 12); } }
+      if (p > a) { const [x, y] = SITI[sett[k]]; h += targa(x, y - 62 - (1 - fra(p, a, a + .15)) * -14, `+${q} ${BENI[k].n}`, '#1a8a57', '#fff', 16); } });
+    if (pr.ferme && p > .3) h += targa(2650, 438, 'ferma: mancano scorte', '#c2362b', '#fff', 15);
+    if (sq.campi && o.ev === 'siccita' && p > .2 && !tel) h += scr(2210, 396, 'siccità: 1 cibo per squadra', 15, '#fff', '#8a3d0a'); }
+  // filmato del consumo: dal magazzino al paese
+  if (c) { const meta = {cibo: [3116, 452], energia: [3330, 400], tec: [3235, 400]}, quando = {cibo: 0, energia: .28, tec: .56};
+    Object.keys(meta).forEach(k => { const r = c.r[k]; if (!r.serve) return; const a = quando[k];
+      for (let i = 0; i < r.ok; i++) { const u = fra(p, a + i * .05, a + .24 + i * .05); if (u > 0 && u < 1) { const [x, y] = volo([BAIE[k], 430], meta[k], u, 80); h += cassa(k, x, y, 16); } }
+      if (p > a + .22) { const ok = r.ok >= r.serve, [x, y] = meta[k], ty = k === 'cibo' ? 506 : k === 'energia' ? 316 : 300; h += targa(k === 'cibo' ? 3150 : k === 'energia' ? 3350 : 3212, ty, ok ? `${BENI[k].n}: bastava` : `${BENI[k].n}: mancava ${r.serve - r.ok}`, ok ? '#1a8a57' : '#c2362b', '#fff', 15); } });
+    if (c.debito && p > .85) h += targa(3235, 250, 'Valdoria è in debito', '#c2362b', '#fff', 15); }
+  return h;
+}
+
+
 // ===================== interfaccia =====================
 const app=document.getElementById('app');
 function stats(){document.getElementById('stats').innerHTML=started?`<div>Anno<b>${Math.min(S.anno,ANNI)}/${ANNI}</b></div><div>Monete<b>${S.monete}</b></div>`:'';}
 function bilanci(){return `<div class="bil"><div style="--c:var(--eco)"><small>Economico</small><b>${ecoScore()}</b><div class="bar"><i style="width:${ecoScore()}%"></i></div></div><div style="--c:var(--soc)"><small>Sociale</small><b>${S.soc}</b><div class="bar"><i style="width:${S.soc}%"></i></div></div><div style="--c:var(--amb)"><small>Ambientale</small><b>${S.amb}</b><div class="bar"><i style="width:${S.amb}%"></i></div></div></div>`;}
 function magazzino(){const fab=k=>(k==='tec'&&S.anno<3)?0:(FABB[k]||0);
   return `<div class="stock">${BK.map(k=>{const f=fab(k);return `<div>${ICON[k]}<b>${S.mag[k]}</b><span class="muted" style="font-size:12px;font-weight:800">${BENI[k].n}</span>${f?`<span class="need ${S.mag[k]>=f?'ok':'no'}">ne servono ${f}: ${S.mag[k]>=f?'bastano':'ne mancano '+(f-S.mag[k])}</span>`:'<span class="need">—</span>'}</div>`}).join('')}</div><div class="row" style="font-weight:800">${ICON.monete.replace('<svg ','<svg width="28" height="28" ')} ${S.monete} monete</div>`;}
-function render(){stats();salva();if(!started)return renderIntro();if(S.anno>ANNI)return renderFine();if(S.fase==='prod')return renderProd();if(S.fase==='mercato')return renderMercato();renderConsumo();}
+/* stato dell'interfaccia che non si salva: filmati da mostrare una volta sola */
+const U={film:null,prod:null,viaggio:null};
+const giudizi=()=>{const tre=[ecoScore(),S.soc,S.amb],min=Math.min(...tre);return {tre,min,testo:min>=55?'Sviluppo sostenibile: nessuno dei tre bilanci è stato sacrificato agli altri.':tre[0]>=60&&min<45?'Crescita, ma a spese di qualcuno: un bilancio è rimasto molto indietro.':min>=40?'Equilibrio fragile: tre bilanci nella media, nessuno brillante.':'Anni difficili: almeno un bilancio è crollato.'};};
+function evento(){const e=ev();return e?`<div class="evento">${EVIC[e.k]}<div><b>${e.t}.</b> ${e.d}</div></div>`:'';}
+function effetti(){const e=ev(),c=e&&e.campi?e.campi:2;return {campi:`+${c*S.squadre.campi} cibo, ambiente +${S.squadre.campi}`,rinn:`+${2*S.squadre.rinn} energia, ambiente +${S.squadre.rinn}`,miniera:`+${3*S.squadre.miniera} materie prime, ambiente −${3*S.squadre.miniera}`,fabbrica:`usa 2 materie e 1 energia, dà 2 tecnologia`};}
+const quadroTerra=x=>({squadre:S.squadre,salari:S.salari,ev:ev()&&ev().k,mag:S.mag,anno:S.anno,...x});
+const VEDUTA_T=()=>piccolo()?{centro:2420,minimo:826}:{centro:2640,minimo:1560,sposta:.19};
+const VEDUTA_P=()=>piccolo()?{centro:3136,minimo:826}:{centro:3090,minimo:1500,sposta:.1};
+const VEDUTA_M=()=>piccolo()?{centro:500,minimo:1010}:{centro:500,minimo:1150,sposta:.13};
+function quadroMare(x){const P=S.sel?PARTNER.find(p=>p.k===S.sel):null,conti={},ultimi={},chiuso={};
+  S.scambi.filter(s=>s.anno===S.anno).forEach(s=>{conti[s.p]=(conti[s.p]||0)+1;ultimi[s.p]=s;});PARTNER.forEach(p=>{if(rifiuta(p))chiuso[p.k]=1;});
+  return {ev:ev()&&ev().k,stock:S.stock,paz:S.pazienza,chiuso,mag:S.mag,monete:S.monete,conti,ultimi,sel:S.sel,dai:P?S.give.k:null,daiQ:S.give.q,daiN:nomeQ(S.give.k,S.give.q),get:S.get,getN:nomeQ(S.get.k,S.get.q),
+   reply:S.reply&&P?(S.reply.esito==='si'?'Affare fatto!':S.reply.esito==='no'?'Così no':'Troppo poco'):null,replyOk:S.reply&&S.reply.esito==='si',viaggio:U.viaggio,...x};}
+function render(){stats();salva();vestiPalco(true);if(!started)return renderIntro();if(S.anno>ANNI)return renderFine();if(S.fase==='prod')return renderProd();if(S.fase==='mercato')return U.film==='prod'?renderProdotto():renderMercato();renderConsumo();}
 function renderIntro(){
-  app.innerHTML=`<div class="panel"><div class="intro"><div><div class="kick">Sei anni, cinque paesi</div><h2>Nessun paese ha tutto quello che gli serve</h2>
-  <p>Sei a capo di <b>Valdoria</b>. Ogni anno la tua gente ha bisogno di cibo ed energia (e dal terzo anno di tecnologia per scuole e ospedali). Puoi produrre un po’ di tutto, ma per il resto devi commerciare con quattro paesi che trattano sui prezzi: nessuno ti dice quanto vale davvero una cosa.</p>
-  <p>Alla fine conteranno <b>tre bilanci</b>: quanto si è arricchita Valdoria, come vive la sua gente, come sta il suo ambiente. E scoprirai da chi dipendi.</p>
-  <p class="muted">Paesi, prezzi ed effetti sono inventati e semplificati: servono a far vedere i meccanismi del commercio, non a descrivere paesi reali.</p>
-  ${salvata()?`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="b p" id="resume">Riprendi dall’anno ${salvata().anno}</button><button class="b" id="go">Nuova partita</button></div>`:'<button class="b p" id="go">Comincia il primo anno</button>'}</div><div class="world">${mondo()}</div></div></div>`;
+  const sv=salvata();
+  app.innerHTML=palco('La carta del mare: Valdoria al centro e intorno Agraria, Solgas, Minera e Tecnopoli. Le navi portano le merci da un porto all’altro.',`<div class="insegna"><div class="kick">MC-SIS-3-02 · classe terza</div>
+   <h2>Nessun paese ha tutto quello che gli serve</h2>
+   <p>Sei a capo di <b>Valdoria</b>. Per sei anni produci, paghi i salari e commerci con quattro paesi che non dicono mai quanto vale davvero una cosa.</p>
+   <ul class="passi"><li>${SETT[3].ic}<span>Ogni anno metti <b>4 squadre</b> al lavoro.</span></li><li>${EVIC.trasporti}<span>Carichi la nave e <b>tratti il prezzo</b>.</span></li><li>${EVIC.clausola}<span>Contano <b>tre bilanci</b>: economico, sociale, ambientale.</span></li></ul>
+   <div class="row">${sv?`<button class="b p g" id="resume">Riprendi dall’anno ${sv.anno}</button><button class="b" id="go">Nuova partita</button>`:'<button class="b p g" id="go">Comincia il primo anno</button>'}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Ogni anno alla tua gente servono <b>2 cibo e 2 energia</b>; dal terzo anno anche <b>1 tecnologia</b> per scuole e ospedali. Ogni unità che manca toglie 5 al bilancio sociale.</li>
+    <li>Settori: agricoltura +2 cibo, rinnovabili +2 energia, estrazione +3 materie prime (ambiente −3), fabbrica 2 materie prime e 1 energia per 2 tecnologia (ambiente −1).</li>
+    <li>Salari dignitosi: 3 monete, sociale +4. Salari bassi: gratis, sociale −6.</li>
+    <li>Ogni paese vende un bene e ne compra due. Hai 3 proposte all’anno per paese. Ogni anno un evento cambia i rapporti di forza.</li>
+    <li>Il giudizio finale guarda il bilancio <b>più basso</b> dei tre, e ti mostra da chi dipendi.</li>
+    <li>Paesi, prezzi ed effetti sono inventati e semplificati: servono a far vedere i meccanismi del commercio, non a descrivere paesi reali.</li></ul></details></div>`,'alto');
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;render();};
   const rs=app.querySelector('#resume');if(rs)rs.onclick=()=>{S=salvata();S.aiuti=S.aiuti||{};started=true;render();};
+  const q={intro:true};
+  anima({sfondo:carta(q),mosso:(p,t)=>rotte(q,t),centro:piccolo()?500:560,minimo:piccolo()?1010:1500,sposta:.2,ciclo:true});
 }
-function head(t){const e=ev();return `<div class="row" style="justify-content:space-between"><div><div class="kick">Anno ${S.anno} di ${ANNI}</div><h2 style="font-size:30px">${t}</h2></div></div>${e?`<div class="event">${EVIC[e.k]}<div><b>Evento: ${e.t}.</b> ${e.d}</div></div>`:''}`;}
-function renderProd(){
+function renderProd(focusId){
   const tot=Object.values(S.squadre).reduce((a,b)=>a+b,0);
-  app.innerHTML=`<div class="grid2"><div class="panel">${head('Produzione')}
-   <div>Hai <b>4 squadre di lavoro</b>. Decidi dove metterle. <span class="muted">Squadre assegnate: ${tot}/4</span></div>
-   ${SETT.map(s=>`<div class="sett">${s.ic}<div><b>${s.n}</b><small>${s.d}</small></div><div class="step"><button data-s="${s.k}" data-d="-1" aria-label="Togli una squadra da ${s.n}">−</button><b>${S.squadre[s.k]}</b><button data-s="${s.k}" data-d="1" aria-label="Aggiungi una squadra a ${s.n}" ${tot>=4?'disabled':''}>+</button></div></div>`).join('')}
-   <div class="kick">Salari</div><div class="seg"><button data-w="dignitosi" aria-pressed="${S.salari==='dignitosi'}">Dignitosi: costano 3 monete, sociale +4</button><button data-w="bassi" aria-pressed="${S.salari==='bassi'}">Bassi: gratis, sociale −6</button></div>
-   ${aiutoHtml(['fabbisogno'])}<button class="b p" id="prod" ${tot===4?'':'disabled'}>Produci e apri il mercato</button></div>
-   <div style="display:grid;gap:16px"><div class="panel"><div class="kick">Magazzino di Valdoria</div>${magazzino()}</div><div class="panel"><div class="kick">I tre bilanci</div>${bilanci()}</div></div></div>`;
-  app.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{const k=b.dataset.s,d=+b.dataset.d;if(d<0&&S.squadre[k]===0)return;if(d>0&&tot>=4)return;S.squadre[k]+=d;render();});
-  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.salari=b.dataset.w;render();});
-  app.querySelector('#prod').onclick=()=>{S.ultimaProd=produci();apriMercato();S.fase='mercato';S.sel=null;S.reply=null;render();};
+  app.innerHTML=palco(`Valdoria nell’anno ${S.anno}: ${SETT.map(s=>s.n+' '+S.squadre[s.k]+' squadre').join(', ')}. Salari ${S.salari}. I settori si scelgono anche dai pulsanti sotto la scena.`,`<div class="cartello"><div class="kick">Anno ${S.anno} di ${ANNI} · Produzione</div>${evento()}
+    <p><b>Tocca un settore</b> per mandarci una squadra libera. Se sono tutte al lavoro, ne richiami una. La cassa al crocevia cambia i salari.</p>${bilanci()}</div>`)+`<div class="banco"><div class="col">
+   <fieldset><legend>Squadre al lavoro: <b>${tot} su 4</b></legend><div class="settori">${SETT.map(s=>`<div class="sett">${s.ic}<div><b>${s.n}</b><small>${s.d}</small></div><div class="step"><button data-s="${s.k}" data-d="-1" id="m-${s.k}" aria-label="Togli una squadra da ${s.n}" ${S.squadre[s.k]?'':'disabled'}>−</button><b>${S.squadre[s.k]}</b><button data-s="${s.k}" data-d="1" id="p-${s.k}" aria-label="Aggiungi una squadra a ${s.n}" ${tot>=4?'disabled':''}>+</button></div></div>`).join('')}</div></fieldset>
+  </div><div class="col">
+   <fieldset><legend>Salari</legend><div class="seg"><button data-w="dignitosi" id="w-dignitosi" aria-pressed="${S.salari==='dignitosi'}">Dignitosi: 3 monete, sociale +4</button><button data-w="bassi" id="w-bassi" aria-pressed="${S.salari==='bassi'}">Bassi: gratis, sociale −6</button></div></fieldset>
+   <div><div class="kick">Magazzino di Valdoria</div>${magazzino()}</div>
+   ${aiutoHtml(['fabbisogno'])}
+   <div class="azione fissa"><button class="b p g" id="prod" ${tot===4?'':'disabled'}>Produci</button><span class="muted">${tot===4?'Poi si apre il mercato.':'Metti al lavoro tutte e 4 le squadre.'}</span></div>
+  </div></div>`;
+  const muovi=(k,d)=>{const t=Object.values(S.squadre).reduce((a,b)=>a+b,0);if(d<0&&S.squadre[k]===0)return;if(d>0&&t>=4)return;S.squadre[k]+=d;};
+  app.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{muovi(b.dataset.s,+b.dataset.d);renderProd(b.id);});
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.salari=b.dataset.w;renderProd(b.id);});
+  app.querySelector('#prod').onclick=()=>{const prima={...S.mag};S.ultimaProd=produci();U.prod={out:S.ultimaProd.out,prima,ferme:S.squadre.fabbrica-S.ultimaProd.out.tec/2};U.film='prod';apriMercato();S.fase='mercato';S.sel=null;S.reply=null;render();window.scrollTo(0,0);};
+  if(focusId){const f=document.getElementById(focusId);if(f)(f.disabled?document.getElementById('prod'):f).focus({preventScroll:true});}
+  const q=quadroTerra({etichette:true,effetti:effetti()});
+  anima({sfondo:terra(q),mosso:(p,t)=>vita(q,t),...VEDUTA_T(),ciclo:true});
+  tocca('data-tocca',k=>{if(k==='salari')S.salari=S.salari==='dignitosi'?'bassi':'dignitosi';else if(S.squadre[k]!==undefined){const t=Object.values(S.squadre).reduce((a,b)=>a+b,0);if(t<4)S.squadre[k]++;else if(S.squadre[k]>0)S.squadre[k]--;}stats();salva();renderProd();});
 }
-function renderMercato(){
+function renderProdotto(){
+  const pr=S.ultimaProd,film=!!U.prod,fatto=BK.filter(k=>pr.out[k]).map(k=>`${pr.out[k]} ${BENI[k].n}`).join(', ')||'niente';
+  const q=quadroTerra({prod:U.prod||{out:pr.out,prima:S.mag,ferme:0}});
+  app.innerHTML=palco(`Valdoria ha prodotto: ${fatto}. Ambiente ${pr.amb>=0?'+':''}${pr.amb}.`,`<div class="cartello"><div class="kick">Anno ${S.anno} di ${ANNI} · Produzione</div><h2>Prodotto: ${fatto}</h2>
+    <p>Ambiente ${pr.amb>=0?'+':''}${pr.amb}. ${S.salari==='dignitosi'?'Salari dignitosi: 3 monete, sociale +4.':'Salari bassi: sociale −6.'}${q.prod.ferme>0?' <b>Una squadra della fabbrica è rimasta ferma:</b> la fabbrica usa le scorte già in magazzino, 2 materie prime e 1 energia a squadra.':''}</p>${bilanci()}</div><button class="b salta">Salta</button>`)+`<div class="banco dopo"><div class="col"><div><div class="kick">Magazzino di Valdoria</div>${magazzino()}</div></div>
+   <div class="col">${aiutoHtml(['fabbisogno'])}<div class="azione fissa"><button class="b p g" id="apri">Apri il mercato</button><span class="muted">Quello che manca si compra dagli altri paesi.</span></div></div></div>`;
+  app.querySelector('#apri').onclick=()=>{U.film=null;U.prod=null;render();window.scrollTo(0,0);};
+  anima({sfondo:terra(q),mosso:(p,t)=>vita(q,t,p),...VEDUTA_T(),dura:film?4.6:0,fine:()=>{const b=document.getElementById('apri');if(b)b.focus({preventScroll:true});}});
+}
+function renderMercato(focusId){
   const P=S.sel?PARTNER.find(p=>p.k===S.sel):null;
   const gopts=['monete',...BK],ropts=P?[P.vende,'monete']:[];
   if(P&&!ropts.includes(S.get.k))S.get.k=P.vende;
-  const qbtn=(w)=>{const v=w==='give'?'che dai':'che ricevi';return `<div class="step"><button data-q="${w}" data-d="-1" aria-label="Uno in meno ${v}">−</button><b aria-live="polite">${S[w].q}</b><button data-q="${w}" data-d="1" aria-label="Uno in più ${v}">+</button></div>`;};
-  const pr=S.ultimaProd;
-  app.innerHTML=`<div class="grid2"><div style="display:grid;gap:16px"><div class="panel">${head('Mercato')}
+  const qbtn=(w)=>{const v=w==='give'?'che dai':'che ricevi';return `<div class="step"><button data-q="${w}" data-d="-1" id="q-${w}-m" aria-label="Uno in meno ${v}">−</button><b aria-live="polite">${S[w].q}</b><button data-q="${w}" data-d="1" id="q-${w}-p" aria-label="Uno in più ${v}">+</button></div>`;};
+  const pr=S.ultimaProd,anno=S.scambi.filter(s=>s.anno===S.anno),puo=P&&S.pazienza[P.k]>0&&!rifiuta(P);
+  app.innerHTML=palco(`La carta del mare nell’anno ${S.anno}. ${PARTNER.map(p=>`${p.n} vende ${BENI[p.vende].n}, ne ha ${S.stock[p.k]}`).join('; ')}. ${P?'Stai trattando con '+P.n+'.':'Nessun paese scelto.'} I paesi si scelgono anche dai pulsanti sotto la scena.`,`<div class="cartello"><div class="kick">Anno ${S.anno} di ${ANNI} · Mercato</div>${evento()}
+    <p>${P?`<b>${P.n}.</b> ${P.carattere}`:'<b>Tocca un paese</b> sulla carta per trattare. Poi carica la nave: tocca nel deposito quello che vuoi dare.'}</p>${bilanci()}</div>`)+`<div class="banco"><div class="col">
+   <div class="partners">${PARTNER.map(p=>`<button class="pt" data-p="${p.k}" id="pt-${p.k}" aria-pressed="${S.sel===p.k}" style="--c:${p.c}"><h4><i></i>${p.n}</h4><div class="g">Vende ${BENI[p.vende].n} (${S.stock[p.k]})</div><div class="g">Compra ${p.vuole.map(k=>BENI[k].n).join(', ')}</div><span class="muted">${rifiuta(p)?'Non tratta: salari bassi.':(S.pazienza[p.k]===1?'1 proposta rimasta':S.pazienza[p.k]+' proposte rimaste')}</span></button>`).join('')}</div>
+   ${P?`<div class="deal"><div><b>Tu dai</b><div class="seg">${gopts.map(k=>`<button data-g="${k}" id="g-${k}" aria-pressed="${S.give.k===k}">${nomeQ(k,2)}</button>`).join('')}</div><div class="row">${qbtn('give')}<span class="muted">Ne hai ${k2(S.give.k)}.</span></div></div>
+    <div><b>Tu ricevi</b><div class="seg">${ropts.map(k=>`<button data-r="${k}" id="r-${k}" aria-pressed="${S.get.k===k}">${nomeQ(k,2)}</button>`).join('')}</div><div class="row">${qbtn('get')}${S.get.k===P.vende?`<span class="muted">Ne vende ${S.stock[P.k]}.</span>`:''}</div></div><div class="solo-pc"><b>La nave parte</b><button class="b p prop" id="prop" ${puo?'':'disabled'}>Proponi lo scambio</button><span class="muted">${ev()&&ev().dazio?'Ogni scambio costa 1 moneta di trasporto.':puo?'Se accetta, lo scambio è fatto.':'Con questo paese quest’anno non puoi più trattare.'}</span></div></div>
+    ${S.reply?`<div class="reply" role="status" style="--c:${P.c}">${faccia(P.c,S.reply.esito==='si'?1:P.faccia)}<div>${S.reply.msg}${S.reply.esito==='contro'||S.reply.esito==='contro2'?`<div class="row" style="margin-top:6px"><button class="b p" id="acc">Accetto</button><button class="b" id="rif">No grazie</button></div>`:''}</div></div>`:''}
+    ${aiutoHtml(SCAMBIO)}`:'<div class="muted">Scegli un paese: vedrai che cosa vende e che cosa compra.</div>'}
+  </div><div class="col">
    ${pr?`<div class="muted">Prodotto quest’anno: ${BK.filter(k=>pr.out[k]).map(k=>`${pr.out[k]} ${BENI[k].n}`).join(', ')||'niente'}. Ambiente ${pr.amb>=0?'+':''}${pr.amb}.</div>`:''}
-   <div class="kick">Magazzino</div>${magazzino()}${aiutoHtml(['fabbisogno'])}<button class="b p" id="chiudi">Chiudi il mercato e consuma</button></div>
-   <div class="panel"><div class="kick">I tre bilanci</div>${bilanci()}</div></div>
-   <div class="panel"><div class="kick">Con chi vuoi trattare?</div><div class="partners">${PARTNER.map(p=>`<button class="pt" data-p="${p.k}" aria-pressed="${S.sel===p.k}" style="--c:${p.c}"><h4><i></i>${p.n}</h4><div class="g">Vende ${ICON[p.vende]} ${BENI[p.vende].n} (${S.stock[p.k]})</div><div class="g">Compra ${p.vuole.map(k=>ICON[k]+' '+BENI[k].n).join(' ')}</div><span class="muted">${rifiuta(p)?'Non tratta con te: salari bassi.':(S.pazienza[p.k]===1?'1 proposta rimasta':S.pazienza[p.k]+' proposte rimaste')}</span></button>`).join('')}</div>
-   ${P?`<div class="reply" style="--c:${P.c}">${faccia(P.c,P.faccia)}<div><b>${P.n}.</b> ${P.carattere}</div></div>
-    <div class="deal"><div><b>Tu dai</b><div class="seg">${gopts.map(k=>`<button data-g="${k}" aria-pressed="${S.give.k===k}">${nomeQ(k,2)}</button>`).join('')}</div>${qbtn('give')}<span class="muted">Ne hai ${k2(S.give.k)}.</span></div>
-    <div><b>Tu ricevi</b><div class="seg">${ropts.map(k=>`<button data-r="${k}" aria-pressed="${S.get.k===k}">${nomeQ(k,2)}</button>`).join('')}</div>${qbtn('get')}</div></div>
-    ${aiutoHtml(SCAMBIO)}<div class="row"><button class="b p" id="prop" ${S.pazienza[P.k]>0&&!rifiuta(P)?'':'disabled'}>Proponi lo scambio</button>${ev()&&ev().dazio?'<span class="muted">Ogni scambio costa 1 moneta di trasporto.</span>':''}</div>
-    ${S.reply?`<div class="reply" style="--c:${P.c}">${faccia(P.c,S.reply.esito==='si'?1:P.faccia)}<div>${S.reply.msg}${S.reply.esito==='contro'||S.reply.esito==='contro2'?`<div class="row" style="margin-top:6px"><button class="b p" id="acc">Accetto</button><button class="b" id="rif">No grazie</button></div>`:''}</div></div>`:''}`:'<div class="muted">Scegli un paese: vedrai che cosa vende e che cosa compra.</div>'}
-   ${S.scambi.filter(s=>s.anno===S.anno).length?`<div class="kick">Scambi di quest’anno</div><div class="log">${S.scambi.filter(s=>s.anno===S.anno).map(s=>`<div>Con ${PARTNER.find(p=>p.k===s.p).n}: dai ${s.give.q} ${nomeQ(s.give.k,s.give.q)}, ricevi ${s.get.q} ${nomeQ(s.get.k,s.get.q)}${s.dazio?' (+1 moneta di trasporto)':''}</div>`).join('')}</div>`:''}
-   </div></div>`;
-  app.querySelectorAll('.pt').forEach(b=>b.onclick=()=>{S.sel=b.dataset.p;S.reply=null;const p=PARTNER.find(x=>x.k===S.sel);S.get={k:p.vende,q:1};if(!p.vuole.includes(S.give.k)&&S.give.k!=='monete')S.give={k:'monete',q:3};render();});
-  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.give.k=b.dataset.g;S.reply=null;render();});
-  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.get.k=b.dataset.r;S.reply=null;render();});
-  app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const w=b.dataset.q;S[w].q=Math.max(1,Math.min(20,S[w].q+ +b.dataset.d));S.reply=null;render();});
-  const pp=app.querySelector('#prop');if(pp)pp.onclick=()=>{
-    if(!ha(S.give.k,S.give.q)){sbaglia('quantita');S.reply={esito:'no',msg:`Non hai ${S.give.q} ${nomeQ(S.give.k,S.give.q)} da dare: ne hai ${k2(S.give.k)}. Abbassa la quantità o scegli un altro bene.`};return render();}
+   <div><div class="kick">Magazzino di Valdoria</div>${magazzino()}</div>${aiutoHtml(['fabbisogno'])}
+   ${anno.length?`<div><div class="kick">Scambi di quest’anno</div><div class="log">${anno.map(s=>`<div>Con ${PARTNER.find(p=>p.k===s.p).n}: dai ${s.give.q} ${nomeQ(s.give.k,s.give.q)}, ricevi ${s.get.q} ${nomeQ(s.get.k,s.get.q)}${s.dazio?' (+1 moneta di trasporto)':''}</div>`).join('')}</div></div>`:''}
+   <div class="azione fissa">${P?`<button class="b p prop solo-tel" ${puo?'':'disabled'}>Proponi</button>`:''}<button class="b${P?'':' p'}" id="chiudi">Chiudi il mercato e consuma</button></div>
+  </div></div>`;
+  const scegli=k=>{S.sel=k;S.reply=null;const p=PARTNER.find(x=>x.k===S.sel);S.get={k:p.vende,q:1};if(!p.vuole.includes(S.give.k)&&S.give.k!=='monete')S.give={k:'monete',q:3};};
+  app.querySelectorAll('.pt').forEach(b=>b.onclick=()=>{scegli(b.dataset.p);renderMercato(b.id);});
+  app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.give.k=b.dataset.g;S.reply=null;renderMercato(b.id);});
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.get.k=b.dataset.r;S.reply=null;renderMercato(b.id);});
+  app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const w=b.dataset.q;S[w].q=Math.max(1,Math.min(20,S[w].q+ +b.dataset.d));S.reply=null;renderMercato(b.id);});
+  const parti=(give,get,dazio)=>{U.viaggio={p:P.k,give,get,giveN:nomeQ(give.k,give.q),getN:nomeQ(get.k,get.q),dazio,t0:performance.now()};};
+  app.querySelectorAll('.prop').forEach(pp=>pp.onclick=()=>{
+    if(!ha(S.give.k,S.give.q)){sbaglia('quantita');S.reply={esito:'no',msg:`Non hai ${S.give.q} ${nomeQ(S.give.k,S.give.q)} da dare: ne hai ${k2(S.give.k)}. Abbassa la quantità o scegli un altro bene.`};stats();salva();return renderMercato('prop');}
     const r=valuta(P,S.give,S.get);if(r.esito!=='no')S.pazienza[P.k]--;
     if(r.esito==='si')riesce(SCAMBIO);else if(r.tipo)sbaglia(r.tipo);
-    if(r.esito==='si'){if(!esegui(P,{...S.give},{...S.get},r.dazio))r.msg='Non hai abbastanza da dare.';}
-    S.reply={...r,P:P.k,give:{...S.give},get:{...S.get}};render();};
+    if(r.esito==='si'){if(!esegui(P,{...S.give},{...S.get},r.dazio))r.msg='Non hai abbastanza da dare.';else parti({...S.give},{...S.get},r.dazio);}
+    S.reply={...r,P:P.k,give:{...S.give},get:{...S.get}};stats();salva();renderMercato(r.esito==='contro'||r.esito==='contro2'?'acc':'prop');});
   const acc=app.querySelector('#acc');if(acc)acc.onclick=()=>{const r=S.reply;let give={...r.give},get={...r.get};if(r.esito==='contro')get.q=r.q;else give.q=r.need;
-    if(!ha(give.k,give.q)){sbaglia('quantita');S.reply={esito:'no',msg:`Non hai ${give.q} ${nomeQ(give.k,give.q)}: ne hai ${k2(give.k)}. Prova a chiedere meno in cambio.`};return render();}
-    esegui(P,give,get,r.dazio);riesce(SCAMBIO);S.reply={esito:'si',msg:'Affare fatto.'};render();};
-  const rf=app.querySelector('#rif');if(rf)rf.onclick=()=>{S.reply=null;render();};
-  app.querySelector('#chiudi').onclick=()=>{S.cons=consuma();if(S.cons.manca)sbaglia('fabbisogno');else riesce(['fabbisogno']);S.fase='consumo';render();};
+    if(!ha(give.k,give.q)){sbaglia('quantita');S.reply={esito:'no',msg:`Non hai ${give.q} ${nomeQ(give.k,give.q)}: ne hai ${k2(give.k)}. Prova a chiedere meno in cambio.`};stats();salva();return renderMercato('prop');}
+    esegui(P,give,get,r.dazio);parti(give,get,r.dazio);riesce(SCAMBIO);S.reply={esito:'si',msg:'Affare fatto.'};stats();salva();renderMercato('prop');};
+  const rf=app.querySelector('#rif');if(rf)rf.onclick=()=>{S.reply=null;renderMercato('prop');};
+  app.querySelector('#chiudi').onclick=()=>{S.cons=consuma();if(S.cons.manca)sbaglia('fabbisogno');else riesce(['fabbisogno']);S.fase='consumo';U.film='consumo';U.viaggio=null;render();window.scrollTo(0,0);};
+  if(focusId){const f=document.getElementById(focusId);if(f&&!f.disabled)f.focus({preventScroll:true});}
+  const q=quadroMare();
+  anima({sfondo:carta(q),mosso:(p,t)=>rotte(q,t),...VEDUTA_M(),ciclo:true});
+  tocca('data-tocca',k=>{if(k.startsWith('g-')){if(!S.sel)return;const b=k.slice(2);if(S.give.k===b)S.give.q=Math.min(20,S.give.q+1);else S.give={k:b,q:1};S.reply=null;}else scegli(k);renderMercato();});
 }
 function k2(k){return k==='monete'?S.monete:S.mag[k];}
 function renderConsumo(){
-  const c=S.cons;
+  const c=S.cons,film=U.film==='consumo';U.film=null;
   S.storia[S.anno-1]={eco:ecoScore(),soc:S.soc,amb:S.amb,manca:c.manca,salari:S.salari,debito:S.monete<0,scambi:S.scambi.filter(x=>x.anno===S.anno).length};
-  app.innerHTML=`<div class="panel">${head('Fine dell’anno')}
-   <div class="stock">${Object.entries(c.r).map(([k,v])=>`<div>${ICON[k]}<b>${v.ok}/${v.serve}</b><span class="muted" style="font-size:12px;font-weight:800">${BENI[k].n} consumato</span>${v.serve?`<span class="need ${v.ok>=v.serve?'ok':'no'}">${v.ok>=v.serve?'bastava':'mancava '+(v.serve-v.ok)}</span>`:'<span class="need">non serve ancora</span>'}</div>`).join('')}</div>
-   ${c.manca?`<div class="event" style="border-color:var(--bad)">${EVIC.siccita.replace('#e6a623','#c2362b')}<div><b>Mancano ${c.manca} ${c.manca===1?'unità':'unità'} di beni essenziali.</b> Il bilancio sociale scende di ${5*c.manca}.</div></div>`:'<div class="muted">Tutta la popolazione ha avuto quello che le serviva.</div>'}
-   ${S.monete<0?'<div class="event" style="border-color:var(--bad)">'+EVIC.trasporti+'<div><b>Valdoria è in debito.</b> Senza soldi i servizi peggiorano: sociale −5.</div></div>':''}
-   ${bilanci()}
-   <button class="b p" id="next">${S.anno<ANNI?`Comincia l’anno ${S.anno+1}`:'Vedi i tre bilanci finali'}</button></div>`;
+  const titolo=c.manca?`Mancano ${c.manca} beni essenziali`:'Tutti hanno avuto il necessario';
+  const q=quadroTerra({cons:{r:c.r,manca:c.manca,debito:S.monete<0}});
+  app.innerHTML=palco(`Il paese di Valdoria alla fine dell’anno ${S.anno}: ${titolo}.`,`<div class="verdettone" style="--c:${c.manca||S.monete<0?'#b3261e':'#1f7a3a'}">${titolo}<small>Fine dell’anno ${S.anno}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="banco dopo"><div class="col">
+   <div class="stock tre">${Object.entries(c.r).map(([k,v])=>`<div>${ICON[k]}<b>${v.ok}/${v.serve}</b><span class="muted" style="font-size:13px;font-weight:800">${BENI[k].n} consumato</span>${v.serve?`<span class="need ${v.ok>=v.serve?'ok':'no'}">${v.ok>=v.serve?'bastava':'mancava '+(v.serve-v.ok)}</span>`:'<span class="need">non serve ancora</span>'}</div>`).join('')}</div>
+   ${c.manca?`<div class="evento" style="border-color:var(--bad)">${EVIC.siccita.replace('#e6a623','#c2362b')}<div><b>Mancano ${c.manca} unità di beni essenziali.</b> Il bilancio sociale scende di ${5*c.manca}.</div></div>`:'<div class="muted">Tutta la popolazione ha avuto quello che le serviva.</div>'}
+   ${S.monete<0?'<div class="evento" style="border-color:var(--bad)">'+EVIC.trasporti+'<div><b>Valdoria è in debito.</b> Senza soldi i servizi peggiorano: sociale −5.</div></div>':''}
+  </div><div class="col">${bilanci()}
+   <div class="azione fissa"><button class="b p g" id="next">${S.anno<ANNI?`Comincia l’anno ${S.anno+1}`:'Vedi i tre bilanci finali'}</button></div></div></div>`;
   app.querySelector('#next').onclick=()=>{S.anno++;S.fase='prod';S.ultimaProd=null;render();window.scrollTo(0,0);};
+  anima({sfondo:terra(q),mosso:(p,t)=>vita(q,t,p),...VEDUTA_P(),dura:film?5:0,fine:()=>{const b=document.getElementById('next');if(b)b.focus({preventScroll:true});}});
 }
 function renderFine(){
   const tot={};BK.forEach(k=>tot[k]=(S.prod[k]||0)+Object.values(S.imp[k]||{}).reduce((a,b)=>a+b,0));
   const dep=BK.filter(k=>tot[k]).map(k=>{const im=S.imp[k]||{};const parts=[['Valdoria',S.prod[k]||0,'#e36414'],...PARTNER.map(p=>[p.n,im[p.k]||0,p.c])].filter(x=>x[1]);return {k,parts,t:tot[k]};});
   let big=null;for(const d of dep){for(const [n,q] of d.parts){if(n!=='Valdoria'&&q/d.t>=.5&&(!big||q/d.t>big.f))big={n,k:d.k,f:q/d.t};}}
-  const tre=[ecoScore(),S.soc,S.amb],min=Math.min(...tre);
-  const giudizio=min>=55?'Sviluppo sostenibile: nessuno dei tre bilanci è stato sacrificato agli altri.':tre[0]>=60&&min<45?'Crescita, ma a spese di qualcuno: un bilancio è rimasto molto indietro.':min>=40?'Equilibrio fragile: tre bilanci nella media, nessuno brillante.':'Anni difficili: almeno un bilancio è crollato.';
+  const {min,testo:giudizio}=giudizi(),due=giudizio.split(': ');
   const prezzi=BK.map(k=>`${BENI[k].n} ${BENI[k].p}`).join(', ');
-  app.innerHTML=`<div class="panel"><div class="kick">Fine dei sei anni</div><h2 style="font-size:34px">Il bilancio di Valdoria</h2>${bilanci()}
-  <div class="event" style="border-color:var(--ink)">${faccia('#e36414',min>=55?1:0)}<div><b>${giudizio}</b> Lo sviluppo sostenibile si misura sul bilancio più basso dei tre, non sulla media: qui è ${min}.</div></div>
+  const fineRotte={},fine={};PARTNER.forEach(p=>{const v=BK.map(k=>[k,(S.imp[k]||{})[p.k]||0]).filter(x=>x[1]);fineRotte[p.k]=v;fine[p.k]=v.length?'ti ha venduto '+v.map(([k,n])=>n+' '+BENI[k].n).join(', '):'nessun acquisto';});
+  const q={fine,fineRotte};
+  app.innerHTML=palco(`La carta delle dipendenze dopo sei anni: ${PARTNER.map(p=>p.n+' '+fine[p.k]).join('; ')}.`,`<div class="verdettone" style="--c:${min>=55?'#1f7a3a':min>=40?'#8a5200':'#b3261e'}">${due[0]}<small>Il bilancio più basso è ${min}</small></div>`,'esito')+`<div class="finale"><div class="panel"><div class="kick">Fine dei sei anni</div><h2 style="font-size:34px">Il bilancio di Valdoria</h2>${bilanci()}
+  <div class="evento" style="border-color:var(--ink)">${faccia('#e36414',min>=55?1:0)}<div><b>${giudizio}</b> Lo sviluppo sostenibile si misura sul bilancio più basso dei tre, non sulla media: qui è ${min}.</div></div>
   <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Da chi dipendi</div>${dep.map(d=>`<div class="dep"><span>${ICON[d.k].replace('<svg ','<svg width="22" height="22" style="vertical-align:middle" ')} ${BENI[d.k].n}</span><div class="st" role="img" aria-label="${d.parts.map(p=>p[0]+' '+p[1]).join(', ')}">${d.parts.map(([n,q,c])=>`<i style="width:${q/d.t*100}%;background:${c}" title="${n}: ${q}"></i>`).join('')}</div><span></span><small class="muted">${d.parts.map(p=>p[0]+' '+p[1]).join(' · ')}</small></div>`).join('')}
    <div class="legend muted" style="display:flex;flex-wrap:wrap;gap:4px 12px;font-weight:800"><span style="color:#e36414">■ prodotto da Valdoria</span>${PARTNER.map(p=>`<span style="color:${p.c}">■ ${p.n}</span>`).join('')}</div>
-   ${big?`<div class="event">${EVIC.trasporti}<div><b>Dipendenza.</b> Il ${Math.round(big.f*100)}% del tuo ${BENI[big.k].n} veniva da ${big.n}. Che cosa sarebbe successo se ${big.n} avesse smesso di vendere?</div></div>`:'<div class="muted">Nessun bene veniva per più di metà da un solo paese: dipendenze ben distribuite.</div>'}</div>
+   ${big?`<div class="evento">${EVIC.trasporti}<div><b>Dipendenza.</b> Il ${Math.round(big.f*100)}% del tuo ${BENI[big.k].n} veniva da ${big.n}. Che cosa sarebbe successo se ${big.n} avesse smesso di vendere?</div></div>`:'<div class="muted">Nessun bene veniva per più di metà da un solo paese: dipendenze ben distribuite.</div>'}</div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Dietro le quinte</div>
    <div>I prezzi «veri» di riferimento erano: ${prezzi} monete. Ogni paese pagava di più quello che gli serviva e chiedeva di più quando un evento lo rendeva forte.</div>
    <div>Hai fatto ${S.scambi.length} scambi. Anni con salari bassi: ${S.salariBassi}. Beni essenziali mancati: ${S.mancanze}.</div>
    <div class="kick">I tre bilanci anno per anno</div>${grafico()}
    ${decisive()}
    <div><b>Per discutere.</b> Quale bilancio hai sacrificato e perché? Chi ha pagato i salari bassi? Quali beni conviene produrre in casa anche se costa di più?</div>
-   <button class="b p" id="again">Gioca di nuovo</button></div></div></div>`;
+   <button class="b p" id="again">Gioca di nuovo</button></div></div></div></div>`;
   app.querySelector('#again').onclick=()=>{S=nuovo();started=true;render();window.scrollTo(0,0);};
   try{localStorage.removeItem(SAVE);}catch(e){}
+  anima({sfondo:carta(q),mosso:(p,t)=>rotte(q,t),...VEDUTA_M(),sposta:.08,ciclo:true});
 }
 
 /* grafico a linee dei tre bilanci (anno 0 = partenza 50) */
@@ -425,10 +895,10 @@ function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d
 
 const TABS=['gioca','classe','carte','parole'];
 function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();render();});
 buildPrint();buildGloss();route();render();
 if(location.search.includes('stampa'))document.body.classList.add('stampa');
-window.__CM={S:()=>S,setS:x=>{S=x},PARTNER,valuta,esegui,produci,consuma,apriMercato,render,start:()=>{started=true;render();}};
+window.__CM={U,S:()=>S,setS:x=>{S=x},PARTNER,valuta,esegui,produci,consuma,apriMercato,render,start:()=>{started=true;render();}};
 }
 </script>
 <!--FIRMA-PROFTECNOLOGIA-->

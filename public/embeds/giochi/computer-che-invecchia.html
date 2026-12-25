@@ -156,6 +156,121 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .gloss{grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}.gloss .panel{padding:6px 8px;border-radius:8px;font-size:11px;gap:2px}.gloss h3{font-size:14px}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Il computer che invecchia · parti proprie della veste */
+body.scena-on{--navx:345px}
+.capo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.palco{background:#e9e5f7}
+.palco>svg{--ink:#1d1b2e}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca]:hover{filter:brightness(1.06) drop-shadow(0 0 5px rgba(255,201,60,.9))}
+@media(min-width:761px){.cartello{width:min(352px,40%)}}
+.cartello p{margin:0;font-size:14.5px;line-height:1.35}
+.cartello .steps{gap:4px}.cartello .steps span{font-size:13px}
+.banco #step{gap:12px}
+details.giro summary{font-weight:800;cursor:pointer;min-height:32px}details.giro .laptop{margin:10px 14px 18px}
+.insegna .passi svg{background:#5b37c4}
+@media(min-width:761px){.palco.esito .verdettone{max-width:25%;padding:10px 20px;font-size:clamp(22px,2.4vw,32px)}}
+@media(max-width:760px){.palco>svg{height:250px}.palco.alto>svg{height:250px}.palco.esito>svg{height:310px}
+ body.scena-on .tema{position:absolute;top:7px;right:12px;min-height:32px}body.scena-on .stats{gap:5px}body.scena-on .stats div{padding:2px 7px}}
+@media(max-width:760px){body.scena-on h1{font-size:21px;padding-right:78px}.palco>svg,.palco.alto>svg{height:218px}}
+
 </style>
 </head>
 <body>
@@ -163,13 +278,13 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
   <div class="top">
     <div><h1>Il computer <span>che invecchia</span></h1>
     <div class="sub">MC-DIG-2-03 · File, backup e privacy · un anno di scuola in sei capitoli</div></div>
-    <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
+    <div class="capo"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
   </div>
   <nav aria-label="Sezioni">
     <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#fogli" id="t-fogli">Fogli da stampare</a>
-    <a href="#parole" id="t-parole">Le parole dei file</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#fogli" id="t-fogli">Da stampare</a>
+    <a href="#parole" id="t-parole">Le parole</a>
   </nav>
 </header>
 <main>
@@ -788,6 +903,175 @@ function ordineNomi(f){const r=rng(S.seed*31+FILE.indexOf(f)*7+3);const a=f.nomi
 const strutt=()=>STRUTTURE.find(x=>x.id===S.struttura);
 const meseCap=c=>CAPITOLI[Math.min(c,CAPITOLI.length-1)];
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* Il computer che invecchia · scene: la stanza di Luca, con il portatile, i supporti delle copie e la stagione fuori dalla finestra.
+   Solo disegno: legge lo stato della partita e non decide niente. Matite in ../comune/palco.js. */
+const piccolo = () => innerWidth <= 760;
+const INK = '#1d1b2e';
+const VEDUTA = () => piccolo() ? {centro: 540, minimo: 1040, sposta: 0} : {centro: 540, minimo: 1090, sposta: .13};
+/* cielo in alto, cielo in basso, chioma dell'albero: un colore per capitolo */
+const STAG = [['#9fdcf2', '#eaf7d8', '#58a55c'], ['#f2c98f', '#fbe9c9', '#d9822b'], ['#8fa3b3', '#c9d5dc', '#8a6f55'], ['#27325c', '#56608f', '#e9eef5'], ['#b9c7d0', '#e3e9ec', '#8a7f70'], ['#a8e0f4', '#f7e9f1', '#f2a7c3']];
+const MESI = ['SET', 'OTT', 'NOV', 'DIC', 'FEB', 'APR'];
+const TINTA = {documento: '#5b37c4', foto: '#b0457a', video: '#0b7c8f', spazzatura: '#8c89a3'};
+const foglio = (x, y, k, tipo, ex = '') => { const c = TINTA[tipo] || TINTA.documento; return posto(x, y, forma('M-20 -27H8L20 -15V27H-20Z', '#fff', `stroke="${c}" stroke-width="4" stroke-linejoin="round"`) + forma('M8 -27V-15H20', 'none', `stroke="${c}" stroke-width="4" stroke-linejoin="round"`) + (tipo === 'foto' ? forma('M-13 16L-4 2L3 10L8 5L14 16Z', c) + tond(8, -4, 3.5, c) : tipo === 'video' ? forma('M-6 -6L10 4L-6 14Z', c) : tipo === 'spazzatura' ? tratto('M-8 -4L8 12M8 -4L-8 12', c, 4) : tratto('M-12 -6H6M-12 3H12M-12 12H12', c, 3.5)), k, ex); };
+const disco = (x, y, k = 1, led = false, rosso = false) => posto(x, y, rett(-40, -28, 80, 44, '#3a3850', 9, `stroke="${INK}" stroke-width="3"`) + tond(-8, -6, 13, 'none', 'stroke="#8c89a3" stroke-width="3"') + tond(-8, -6, 3, '#8c89a3') + tond(26, 6, 4.5, rosso ? '#ff5a6a' : led ? '#5fd29a' : '#6d6a84'), k);
+const chiavetta = (x, y, rot = 0, rosso = false) => `<g transform="translate(${x} ${y}) rotate(${rot})">${rett(-26, -9, 40, 18, rosso ? '#bf2f3f' : '#7a55e0', 5, `stroke="${INK}" stroke-width="2.5"`)}${rett(14, -6, 13, 12, '#a8a6b8', 1, `stroke="${INK}" stroke-width="2"`)}</g>`;
+const POSTI = {tipo: [[472, 222, 1.3], [580, 222, 1.3], [688, 222, 1.3]], attivita: [[474, 192, .9], [580, 192, .9], [686, 192, .9], [527, 284, .9], [633, 284, .9]]};
+/** Dove sta sullo schermo (o nella stanza) la cartella numero i. */
+const dove = (st, i) => st.cartelle[i] === 'Cestino' ? [985, 420] : st.id === 'desktop' ? [580, 250] : POSTI[st.id][i];
+/** La stanza ferma: muro, finestra con la stagione, calendario, mensola, scrivania, zaino. */
+const stanzaFerma = cap => (x0, x1, y0) => {
+  const w = x1 - x0, [a, b, c] = STAG[cap], notte = cap === 3, spoglio = cap === 2 || cap === 4;
+  let s = rett(x0, y0, w, 486 - y0, '#e9e5f7') + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => tond(x0 + 90 + i * 190, 300 - (i % 3) * 90, 5, '#ddd7f0')).join('') + rett(x0, 470, w, 16, '#cfc9e6') + rett(x0, 486, w, 400, '#c2ad90') + Array.from({length: 14}, (_, i) => tratto(`M${x0 + i * 150 - 30} 486l-70 140`, '#ab967b', 2)).join('');
+  s += `<defs><linearGradient id="fuori" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><clipPath id="vetro"><rect x="60" y="52" width="230" height="200"/></clipPath></defs>`;
+  s += '<g transform="translate(66 0)">' + rett(48, 40, 254, 224, '#fff', 8, 'stroke="#8f8ca6" stroke-width="4"') + rett(60, 52, 230, 200, 'url(#fuori)');
+  s += '<g clip-path="url(#vetro)">' + (notte ? tond(250, 84, 16, '#fff3cf') + [0, 1, 2, 3, 4, 5].map(i => tond(74 + i * 37, 66 + (i * 29) % 50, 1.8, '#fff')).join('') : spoglio ? nuvola(210, 90, .8, '#fff', .9) + nuvola(110, 76, .7, '#fff', .8) : tond(250, 88, 20, '#ffc93c'))
+    + forma('M60 252V214Q120 186 190 206T290 196V252Z', notte ? '#dfe6f2' : cap === 1 ? '#c9a35a' : spoglio ? '#9aa98a' : '#8fc77c') + rett(113, 160, 10, 60, '#6f5a3a')
+    + (spoglio ? tratto('M118 162L100 132M118 162L138 128M118 176L96 158M118 172L142 152', '#6f5a3a', 4) : tond(118, 140, 34, c) + tond(96, 156, 22, c) + tond(142, 154, 24, c) + (cap === 5 ? [[104, 132], [128, 124], [140, 150], [92, 158], [118, 152]].map(([x, y]) => tond(x, y, 4, '#fff')).join('') : '')) + '</g>';
+  s += tratto('M175 52V252M60 150H290', '#fff', 6) + rett(40, 262, 270, 12, '#fff', 4, 'stroke="#8f8ca6" stroke-width="3"') + '</g>';
+  s += rett(14, 58, 84, 96, '#fff', 8, `stroke="${INK}" stroke-width="3"`) + rett(14, 58, 84, 28, '#5b37c4', 8) + scritta(56, 78, 'mese', 14, '#fff') + scritta(56, 130, MESI[cap], 29, INK) + tond(34, 56, 4, INK) + tond(78, 56, 4, INK);
+  s += rett(820, 168, 200, 10, '#b08e62', 3) + rett(836, 112, 16, 56, '#d8664a') + rett(854, 104, 14, 64, '#3f6787') + rett(870, 120, 18, 48, '#e9a23b') + forma('M960 168h36l-5 -26h-26z', '#c9785a') + tratto('M978 142q-16 -24 -24 -34M978 142q4 -28 14 -38M978 142q-2 -20 -4 -40', '#3f8a4a', 5);
+  s += rett(110, 372, 810, 20, '#d9b47c', 5, 'stroke="#8a6a3f" stroke-width="3"') + rett(130, 392, 770, 18, '#b9935e') + rett(136, 410, 18, 76, '#a07d4d') + rett(876, 410, 18, 76, '#a07d4d');
+  return s + forma('M34 486V430Q34 396 72 396Q110 396 110 430V486Z', '#3f6787', `stroke="${INK}" stroke-width="3"`) + rett(46, 446, 52, 32, '#34577a', 8, `stroke="${INK}" stroke-width="2.5"`) + tratto('M56 398Q72 372 88 398', INK, 4);
+};
+function cartellaDisegno(x, y, k, nome, files, o, i) {
+  const sel = o.sel === i, fb = o.fb && o.fb.i === i ? o.fb : null, n = files.length;
+  let s = sel ? rett(-46, -40, 92, 98, '#ffc93c', 12, 'opacity=".3"') + rett(-46, -40, 92, 98, 'none', 12, 'stroke="#e08a1e" stroke-width="3" stroke-dasharray="7 5"') : rett(-46, -40, 92, 98, '#fff', 12, 'opacity="0"');
+  s += forma('M-32 -24H-10L-4 -17H32V-6H-32Z', '#e0a81e') + files.slice(-3).map((f, j) => foglio(-16 + j * 16, -14 - (j % 2) * 3, .42, f.tipo, f.stato === 'perso' ? 'opacity=".3"' : '')).join('') + rett(-32, -8, 64, 34, '#ffc93c', 5, 'stroke="#b9820a" stroke-width="2"');
+  if (n) s += tond(30, -24, 11, '#5b37c4') + scritta(30, -19, n, 14, '#fff');
+  if (files.some(f => f.stato === 'perso')) s += tond(-30, -24, 10, '#bf2f3f') + tratto('M-34 -28l8 8m0 -8l-8 8', '#fff', 2.5);
+  if (fb && o.q >= .75) s += tond(0, 9, 15, fb.ok ? '#1f7a3a' : '#c26a00') + tratto(fb.ok ? 'M-7 9l5 6l9 -11' : 'M-6 3l12 12m0 -12l-12 12', '#fff', 3.5);
+  if (!piccolo()) s += scritta(0, 46, nome, 16.5 / k, INK);
+  return `<g data-tocca="c${i}">${posto(x, y, s, k)}</g>`;
+}
+/** o = {cap, st, per: {cartella: [{tipo, stato}]}, sel, arr: {tipo}, fb: {i, ok}, q, piano, ha, pieno, dl, esp, nomi, ev: {tipo, q, titolo, testo, male, salvi, rotti}} */
+function stanza(o, t) {
+  const E = o.ev, tipo = E && E.tipo, q = E ? E.q : 0, st = o.st, P = o.piano || {}, pic = piccolo(), per = o.per || {};
+  const via = tipo === 'furto' ? fra(q, .15, .5) : 0, acqua = tipo === 'allagamento' ? fra(q, .05, .6) : 0, rotti = E && q > .3 ? E.rotti || [] : [];
+  let s = '';
+  const P0 = {chiavetta: P.chiavetta === 'zaino' ? [72, 398] : P.chiavetta === 'pc' ? [352, 366] : [196, 362], disco: P.disco === 'nonni' ? [304, 206] : [262, 350], cloud: [930, 78]};
+  s += '<g transform="translate(66 0)">';
+  if (o.cap === 2) s += `<g clip-path="url(#vetro)">${tratto(Array.from({length: 14}, (_, i) => `M${70 + (i * 53) % 215} ${60 + (i * 37 + t * 160) % 190}l-4 12`).join(''), '#e8f1f6', 2.5)}</g>`;
+  if (o.cap === 3) s += `<g clip-path="url(#vetro)">${Array.from({length: 14}, (_, i) => tond(70 + (i * 53) % 215 + Math.sin(t + i) * 5, 56 + (i * 37 + t * 28) % 194, 3, '#fff')).join('')}</g>`;
+  if (tipo === 'furto' && q > .1) s += tratto('M120 80l34 44l-22 30l44 52M154 124l40 -18', '#fff', 3) + tratto('M120 80l34 44l-22 30l44 52M154 124l40 -18', '#8f8ca6', 1);
+  if (P.disco === 'nonni') s += posto(238, 216, rett(-22, -16, 44, 28, '#fff7ea', 0, `stroke="${INK}" stroke-width="2"`) + forma('M-27 -15L0 -38L27 -15Z', '#d8664a', `stroke="${INK}" stroke-width="2"`) + disco(0, 2, .36)) + (pic ? '' : targa(238, 244, 'dai nonni', '#fff', INK, 13));
+  s += '</g>';
+  if (P.cloud) { const big = P.cloud === 'plus'; s += tratto('M770 130Q840 60 884 80', '#0b7c8f', 3.5, `stroke-dasharray="7 7" stroke-dashoffset="${-t * 26}"`) + posto(930, 78, forma('M-46 24a24 24 0 0 1 4 -46a32 32 0 0 1 60 6a22 22 0 0 1 6 40z', rotti.includes('cloud') ? '#f7c9cf' : '#fff', 'stroke="#0b7c8f" stroke-width="4"') + scritta(-8, 10, big ? '200 GB' : '15 GB', 17, '#0b7c8f'), big ? 1.15 : .95) + (o.nomi && !pic ? targa(930, 22, big ? 'cloud: copia di tutto' : 'cloud: solo i compiti', '#0b7c8f', '#fff', 14) : ''); }
+  // supporti sulla scrivania
+  let D = '';
+  if (P.disco && P.disco !== 'nonni' || !P.disco && o.ha.disco) { const sempre = P.disco === 'sempre'; D += (sempre ? tratto('M302 352Q336 372 372 366', INK, 5) + tratto('M302 352Q336 372 372 366', '#5fd29a', 2, `stroke-dasharray="5 9" stroke-dashoffset="${-t * 22}"`) : tratto('M302 352q16 14 6 16t-14 -8', INK, 4)) + disco(262, 350, 1, sempre && Math.sin(t * 5) > -.3, rotti.includes('disco')) + (o.nomi && !pic ? targa(262, 304, P.disco ? (sempre ? 'sempre collegato' : 'staccato dopo la copia') : 'disco non usato', '#3a3850', '#fff', 14) : ''); }
+  if (P.chiavetta === 'pc') D += chiavetta(340, 368, 0, rotti.includes('chiavetta'));
+  else if (!P.chiavetta && o.ha.chiavetta) D += chiavetta(196, 362, 14);
+  // telefono
+  D += posto(846, 372, `<g transform="rotate(8)">${rett(-19, -66, 38, 66, '#2b2a3a', 7)}${rett(-15, -60, 30, 52, '#eef6fb', 3)}${rett(-11, -55, 9, 9, '#b49cff', 2)}${rett(2, -55, 9, 9, '#5fd29a', 2)}${rett(-11, -42, 9, 9, '#ffc93c', 2)}${rett(2, -42, 9, 9, '#ff8593', 2)}</g>`) + (o.esp ? (pic ? tond(868, 300, 9, '#bf2f3f') : targa(860, 290, `dati esposti: ${o.esp}`, '#bf2f3f', '#fff', 14)) : '');
+  // il portatile
+  const buio = tipo === 'guasto' && q > .25 || acqua > .7, rosso = tipo === 'ransomware' && q > .2;
+  let L = rett(390, 112, 380, 248, '#2b2a3a', 14) + rett(402, 124, 356, 224, buio ? '#10121a' : rosso ? '#bf2f3f' : '#eef6fb', 5);
+  if (!buio && !rosso) {
+    L += rett(402, 124, 356, 18, '#d9e6ef', 5) + tond(414, 133, 3.5, '#ff8593') + tond(425, 133, 3.5, '#ffc93c') + tond(436, 133, 3.5, '#5fd29a');
+    if (st) {
+      if (st.id === 'desktop') { const f = per.Desktop || []; L += `<g data-tocca="c0">${rett(408, 146, 344, 184, o.sel === 0 ? '#ffc93c' : '#fff', 8, `opacity="${o.sel === 0 ? .25 : 0}"`)}${o.sel === 0 ? rett(408, 146, 344, 184, 'none', 8, 'stroke="#e08a1e" stroke-width="3" stroke-dasharray="7 5"') : ''}${f.map((x, j) => `<g transform="rotate(${(j * 37) % 30 - 15} ${436 + (j * 83) % 290} ${178 + ((j * 47) % 4) * 40})">${foglio(436 + (j * 83) % 290, 178 + ((j * 47) % 4) * 40, .52, x.tipo, x.stato === 'perso' ? 'opacity=".3"' : '')}</g>`).join('')}${o.fb && o.fb.i === 0 && o.q >= .75 ? tond(580, 240, 20, '#c26a00') + tratto('M572 232l16 16m0 -16l-16 16', '#fff', 4) : ''}</g>`; }
+      else { if (st.id === 'attivita') L += rett(416, 148, 328, 92, '#dfe9f2', 10) + (pic ? '' : `<text x="424" y="164" font-size="14" font-weight="800" fill="#4b6072">Scuola</text>`);
+        POSTI[st.id].forEach(([x, y, k], i) => { const c = st.cartelle[i]; L += cartellaDisegno(x, y, k, c.includes('›') ? c.split(' › ')[1] : c, per[c] || [], o, i); }); }
+    } else L += scritta(580, 236, 'disco nuovo', 22, '#8c89a3');
+    const pf = Math.min(1, o.pieno - o.dl), pd = Math.min(1 - pf, o.dl), quasi = o.pieno > .88;
+    L += rett(414, 336, 332, 8, '#d8d5e8', 4) + rett(414, 336, 332 * pf, 8, quasi ? '#bf2f3f' : '#5b37c4', 4) + rett(414 + 332 * pf, 336, 332 * pd, 8, '#e08a1e') + (quasi && Math.sin(t * 6) > 0 ? tond(752, 340, 5, '#bf2f3f') : '');
+  }
+  if (rosso) L += posto(580, 226, rett(-30, -8, 60, 48, '#fff', 8) + tratto('M-17 -8V-24a17 17 0 0 1 34 0V-8', '#fff', 8) + tond(0, 14, 7, '#bf2f3f') + rett(-3, 14, 6, 14, '#bf2f3f')) + scritta(580, 306, 'file cifrati', 22, '#fff');
+  if (tipo === 'guastoEvitato' || tipo === 'ransomBloccato') L += tond(580, 236, 50, '#1f7a3a', 'stroke="#fff" stroke-width="5"') + (tipo === 'ransomBloccato' ? forma('M580 204l26 9v20q0 22 -26 34q-26 -12 -26 -34v-20z', '#fff') + tratto('M568 236l9 10l16 -19', '#1f7a3a', 6) : tratto('M562 254l28 -28M586 212a13 13 0 1 0 14 14l-9 3l-7 -7z', '#fff', 8));
+  if (tipo === 'sovrascrittura') L += foglio(580, 232, 2.1, 'documento') + (q > .25 ? tratto('M548 214q16 -18 30 4t30 -6q-10 30 -32 22t-26 22q26 14 60 -6', '#bf2f3f', 6) : '');
+  if (tipo === 'spazio') L += rett(430, 204, 300, 60, '#bf2f3f', 12) + scritta(580, 243, 'disco pieno', 26, '#fff');
+  L += forma('M366 360H794L814 380H346Z', '#9a97b0', `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`) + rett(540, 365, 80, 8, '#7d7a94', 4);
+  if (o.cap >= 2) L += forma('M742 348l5 -11l5 11l-10 -7h10z', '#ffc93c') + tond(416, 354, 5, '#ff8593');
+  if (o.cap >= 3) L += `<g transform="rotate(-18 398 300)">${rett(384, 292, 30, 13, '#f0e3bd', 2, 'stroke="#b9a56f" stroke-width="1.5"')}</g>` + tratto('M640 372l22 4M470 370l14 5', '#7d7a94', 2);
+  if (o.cap >= 4) L += tratto('M758 124l-26 22l8 12l-14 16', '#aab7c2', 2) + [0, 1, 2, 3, 4].map(i => tond(300 + i * 130 + (i % 2) * 20, 369, 2, '#b9935e')).join('');
+  if (tipo === 'guasto' && q > .2) L += [0, 1, 2, 3].map(i => { const f = (t * .5 + i * .25) % 1; return tond(560 + i * 14 + Math.sin(t * 2 + i) * 10, 110 - f * 90, 12 + f * 16, '#6d6a84', `opacity="${.5 * (1 - f)}"`); }).join('') + (Math.sin(t * 20) > .4 ? tratto('M520 356l8 -14l6 9l8 -15', '#ffc93c', 4) : '');
+  s += `<g opacity="${1 - via}">${D}${L}</g>`;
+  if (via > .6) s += [0, 1, 2, 3].map(i => `<g transform="rotate(${i % 2 ? 12 : -12} ${420 + i * 110} 500)">${ovale(420 + i * 110, 500, 16, 7, '#6f5a3a', 'opacity=".55"')}</g>`).join('');
+  // zaino e chiavetta nello zaino
+  if (P.chiavetta === 'zaino') { const vola = tipo === 'persa' ? fra(q, .2, .7) : 0; s += `<g opacity="${1 - vola}">${chiavetta(72 - vola * 60, 398 - vola * 120, -90 + vola * 200, rotti.includes('chiavetta'))}</g>` + (o.nomi && !pic ? targa(84, 366, 'nello zaino', '#3f6787', '#fff', 14) : ''); }
+  if (tipo === 'persa' || tipo === 'persaNo') s += tond(72, 440, 62, 'none', `stroke="${tipo === 'persa' ? '#bf2f3f' : '#1f7a3a'}" stroke-width="5" stroke-dasharray="10 8" stroke-dashoffset="${t * 20}"`);
+  // cestino
+  if (st) { const i = st.cartelle.indexOf('Cestino'), f = per.Cestino || [], fb = o.fb && o.fb.i === i ? o.fb : null;
+    s += `<g data-tocca="c${i}">${rett(938, 382, 96, 136, o.sel === i ? '#ffc93c' : '#fff', 12, `opacity="${o.sel === i ? .3 : 0}"`)}${f.slice(-4).map((x, j) => tond(966 + j * 12, 410 - (j % 2) * 7, 9, '#eceaf5', 'stroke="#8c89a3" stroke-width="2"')).join('')}${forma('M952 414H1018L1010 486H960Z', '#8c89a3', `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`)}${tratto('M972 426L975 476M985 426V476M998 426L995 476', '#6d6a84', 3)}${fb && o.q >= .75 ? tond(985, 450, 15, fb.ok ? '#1f7a3a' : '#c26a00') + tratto(fb.ok ? 'M978 450l5 6l9 -11' : 'M979 444l12 12m0 -12l-12 12', '#fff', 3.5) : ''}${pic ? '' : scritta(985, 508, 'Cestino', 16, INK)}</g>`; }
+  // il file che arriva
+  if (o.arr && st) {
+    if (o.fb) { const [fx, fy] = dove(st, o.fb.i), f = fra(o.q, 0, .7); if (o.q < .75) s += foglio(fx, tra(fy - 78, fy - 6, f), tra(.95, .3, f), o.arr.tipo); }
+    else if (o.sel !== null && o.sel !== undefined) { const [fx, fy] = dove(st, o.sel); s += foglio(fx, fy - 70 + Math.sin(t * 3) * 4, .85, o.arr.tipo) + tratto(`M${fx} ${fy - 40}v9m-6 -5l6 7l6 -7`, '#e08a1e', 4); }
+    else s += foglio(255, 196 + Math.sin(t * 2) * 6, 1.75, o.arr.tipo) + tratto('M312 198H374m-13 -9l14 9l-14 9', '#5b37c4', 5) + (pic ? '' : targa(255, 276, 'dove lo metti?', '#5b37c4', '#fff', 15));
+  }
+  if (acqua) { const yw = tra(530, 322, acqua); let d = `M-2000 ${yw}`; for (let x = -2000; x < 3000; x += 80) d += `q20 ${-8 * Math.sin(t * 2)} 40 0t40 0`; s += forma(d + 'V900H-2000Z', '#3f8fd0', 'opacity=".6"') + tratto(d, '#cfe8f8', 4, 'opacity=".8"'); }
+  if (E) {
+    if (q > .55) { for (const k of E.salvi || []) if (P0[k]) s += tond(P0[k][0], P0[k][1], 52, 'none', 'stroke="#1f7a3a" stroke-width="6"') + tond(P0[k][0] + 40, P0[k][1] - 36, 13, '#1f7a3a') + tratto(`M${P0[k][0] + 34} ${P0[k][1] - 36}l5 5l8 -10`, '#fff', 3);
+      for (const k of E.rotti || []) if (P[k]) s += tratto(`M${P0[k][0] - 26} ${P0[k][1] - 26}l52 52m0 -52l-52 52`, '#bf2f3f', 8); }
+    s += targa(580, 62, E.titolo, '#fff', INK, pic ? 14 : 19) + (q > .55 ? targa(580, 96, E.testo, E.male ? '#bf2f3f' : '#1f7a3a', '#fff', pic ? 13 : 18) : '');
+  }
+  return s;
+}
+
+
 /* passi del capitolo */
 function passi(cap){
   const C=CAPITOLI[cap];const p=[];
@@ -804,9 +1088,18 @@ function stats(){
   const el=document.getElementById('stats');
   if(!S||!started||S.fase==='intro'){el.innerHTML='';return;}
   const c=Math.min(S.cap+1,CAPITOLI.length);
-  el.innerHTML=`<div>Capitolo<b>${c} / ${CAPITOLI.length}</b></div><div>Soldi<b>${S.soldi} €</b></div><div>Spazio libero<b>${gbf(Math.max(0,libero(S)))}</b></div><div title="Punti di esposizione dei dati personali">Dati esposti<b>${S.esp}</b></div>`;
+  el.innerHTML=`<div>${piccolo()?'Cap.':'Capitolo'}<b>${c}/${CAPITOLI.length}</b></div><div>Soldi<b>${S.soldi} €</b></div><div>Liberi<b>${gbf(Math.max(0,libero(S)))}</b></div><div title="Punti di esposizione dei dati personali">Esposti<b>${S.esp}</b></div>`;
 }
-function render(){stats();salva();
+const inScena=()=>!started||!S||S.fase!=='fine';
+let volo=false,filmMese=false; // movimenti da mostrare una volta sola
+/** Lo stato da disegnare nella stanza. */
+function statoScena(ex={}){
+  const st=strutt(),per={};
+  for(const id in S.archivio){const a=S.archivio[id];(per[a.cartella]=per[a.cartella]||[]).push({tipo:trovaF(id).tipo,stato:statoFile(id)});}
+  const tot=CFG.spazioLibero;
+  return {cap:Math.min(S.cap,CAPITOLI.length-1),st,per,piano:S.bozza&&S.bozza.piano||S.piano,ha:S.ha,pieno:Math.max(0,usato(S))/tot,dl:S.download/tot,esp:S.esp,sel:null,q:1,...ex};
+}
+function render(){stats();salva();vestiPalco(inScena());
   if(!started||!S)return renderIntro();
   if(S.fase==='cap')return renderCap();
   if(S.fase==='rapporto')return renderRapporto();
@@ -860,15 +1153,16 @@ function heroSvg(){
   </svg>`;
 }
 function renderIntro(){
-  const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-DIG-2-03 · classe seconda · campagna in sei capitoli</div>
+  const sv=salvata(),F=(...a)=>a.map(tipo=>({tipo,stato:'ok'}));
+  const finta={cap:0,st:STRUTTURE[2],per:{'Scuola › Italiano':F('documento','documento'),'Scuola › Scienze':F('documento'),'Scuola › Tecnologia':F('documento','documento','documento'),Foto:F('foto','foto'),Video:F('video')},piano:{chiavetta:'zaino',disco:'sempre',cloud:'plus'},ha:{chiavetta:true,disco:true},pieno:.42,dl:.08,esp:0,sel:null,q:1};
+  app.innerHTML=palco('La stanza di Luca: un portatile sulla scrivania con le cartelle sullo schermo, un disco esterno, una chiavetta nello zaino, il telefono e il cloud.',`<div class="insegna"><div class="kick">MC-DIG-2-03 · classe seconda</div>
    <h2>Un anno nella vita di un computer</h2>
-   <p>Luca comincia la seconda media con un portatile nuovo e un telefono. Da settembre a giugno arrivano compiti, foto, video, file inutili. Tu decidi dove metterli, come chiamarli, come farne una copia e con chi condividerli. Il computer invecchia, e le tue scelte restano.</p>
-   <ol class="regole">${REGOLE.map(r=>`<li>${esc(r)}</li>`).join('')}</ol>
-   <div class="row"><button class="b p" id="go">Comincia da settembre</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(meseCap(sv.cap).mese)}</button>`:''}</div>
-   <div class="muted">Circa 12 minuti. La partita si salva da sola su questo dispositivo dopo ogni mossa. Funziona con mouse, tocco o tastiera (Tab per spostarti, Invio per scegliere). È un modello a punteggio: GB e prezzi sono indicativi.</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+   <p>Da settembre a giugno Luca riceve compiti, foto, video e file inutili. Il computer invecchia, le tue scelte restano.</p>
+   <ul class="passi"><li>${iconaFile('documento')}<span>Metti ogni file nella cartella giusta, con un nome chiaro.</span></li><li>${iconaFile('video')}<span>Prepara le copie: <b>3 copie, 2 supporti, 1 fuori casa</b>.</span></li><li>${iconaFile('foto')}<span>Proteggi i dati personali, tuoi e degli altri.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Comincia da settembre</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(meseCap(sv.cap).mese)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>${REGOLE.map(r=>`<li>${esc(r)}</li>`).join('')}
+    <li>Circa 12 minuti. La partita si salva da sola su questo dispositivo. È un modello a punteggio: GB e prezzi sono indicativi.</li></ul></details></div>`,'alto');
+  anima({sfondo:stanzaFerma(0),mosso:(p,t)=>stanza(finta,t),centro:540,minimo:piccolo()?1040:1620,sposta:.17,ciclo:true});
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;render();window.scrollTo(0,0);};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
@@ -952,11 +1246,17 @@ function renderCap(){stats();salva();
   else if(p.t==='piano')body=htmlPiano(p.d);
   else if(p.t==='file')body=htmlFile(p.f);
   else body=htmlMese();
-  app.innerHTML=`<div class="play"><div class="side pc">${computer()}${cap>=1?mappa():''}</div>
-   <div class="side"><div class="panel"><div class="kick">Capitolo ${cap+1} di ${CAPITOLI.length} · ${esc(C.mese)}</div><h2 style="font-size:30px">${esc(C.titolo)}</h2>
-    ${S.passo===0?`<div class="story">${esc(C.storia)}</div>`:''}${steps}</div>
-    <div class="panel appear" id="step">${body}</div>${regoleBox(false)}</div></div>`;
+  const st0=strutt(),inFile=p.t==='file',fbOra=inFile&&S.fbFile===p.f.id,boz=inFile?S.bozza['f_'+p.f.id]||{}:{};
+  const esploratore=`<div class="panel"><details class="giro"${piccolo()?'':' open'}><summary>Tutti i file, nome per nome</summary>${computer()}</details></div>`;
+  app.innerHTML=palco(`La stanza di Luca a ${C.mese.toLowerCase()}. ${st0?'Cartelle: '+st0.cartelle.join(', ')+'.':'Il disco è nuovo.'} Copie: ${dovePiano().replace(/<[^>]+>/g,'')} Le scelte si fanno anche dai pulsanti sotto la scena.`,`<div class="cartello"><div class="kick">Capitolo ${cap+1} di ${CAPITOLI.length} · ${esc(C.mese)}</div><h2>${esc(C.titolo)}</h2>
+    ${S.passo===0?`<p>${esc(C.storia)}</p>`:''}${steps}</div>`)+`<div class="banco"><div class="col"><div class="panel appear" id="step">${body}</div></div>
+   <div class="col">${cap>=1?mappa():''}${esploratore}${regoleBox(false)}</div></div>`;
   bindStep(p);
+  const film=volo;volo=false;
+  const o=statoScena({arr:inFile?{tipo:p.f.tipo}:null,sel:inFile&&!fbOra&&boz.c&&st0?st0.cartelle.indexOf(boz.c):null,nomi:p.t==='piano'});
+  if(fbOra){const a=S.archivio[p.f.id];o.fb={i:st0.cartelle.indexOf(a.cartella),ok:fbCartella(p.f,a)[0]&&(!p.f.nomi||a.cartella==='Cestino'||a.nome==='buono')};}
+  anima({sfondo:stanzaFerma(o.cap),mosso:(q,t)=>stanza({...o,q},t),...VEDUTA(),ciclo:true,dura:film?.9:0});
+  if(inFile&&!fbOra)tocca('data-tocca',k=>{const c=st0.cartelle[+k.slice(1)];if(!c)return;S.bozza['f_'+p.f.id]=S.bozza['f_'+p.f.id]||{};S.bozza['f_'+p.f.id].c=c;renderCap();const b=app.querySelector(`#step .fbtn[data-c="${CSS.escape(c)}"]`);if(b)b.focus({preventScroll:true});});
 }
 function radios(sel,items){ // items: [{id,html,dis,title}]
   return `<div class="choice" role="radiogroup">${items.map(o=>`<button class="ch${o.mono?' mono':''}" role="radio" aria-checked="${sel===o.id}" data-v="${esc(o.id)}"${o.dis?' aria-disabled="true"':''}>${o.html}</button>`).join('')}</div>`;
@@ -966,7 +1266,7 @@ function htmlDec(d){
   const guida=d.key==='struttura'&&S.cap===0?`<div class="hint">${esc(GUIDA.struttura)}</div>`:'';
   return `<h3 style="font-size:22px">${esc(d.titolo)}</h3>${guida}${PRIV.includes(d.key)?aiutoHtml('privacy'):''}
    ${radios(sel,opzs.map(o=>{const bl=bloccoOpz(S,d.key,o.id);return {id:o.id,dis:!!bl,html:`<b>${esc(o.n)}</b><span class="d">${esc(o.d)}${bl?` <b style="color:var(--bad)">${esc(bl)}</b>`:''}</span>`};}))}
-   <div class="row"><button class="b p" id="ok" ${sel?'':'disabled'}>Decido così</button><span class="muted">Le conseguenze le vedrai a fine mese.</span></div>`;
+   <div class="azione fissa"><button class="b p g" id="ok" ${sel?'':'disabled'}>Decido così</button><span class="muted">Le conseguenze le vedrai a fine mese.</span></div>`;
 }
 function pianoBozza(){if(!S.bozza.piano)S.bozza.piano=Object.assign({},S.piano);return S.bozza.piano;}
 function prev321(p){ // anteprima per un compito nella cartella sincronizzata
@@ -993,7 +1293,7 @@ function htmlPiano(d){
    <div class="chk321">${chk.map(c=>`<div class="${c[0]?'si':''}"><b>${c[1]}</b>${c[2]}<br>${c[0]?'✓ ok':'✗ manca'}</div>`).join('')}</div>
    <div class="row"><b>Costo in questo capitolo: ${costo} €</b><span class="muted">(ti restano ${S.soldi} €)</span></div>
    ${bl?`<div class="warn">${esc(bl)}</div>`:''}
-   <div class="row"><button class="b p" id="ok" ${bl?'disabled':''}>Confermo il piano</button></div>`;
+   <div class="azione fissa"><button class="b p g" id="ok" ${bl?'disabled':''}>Confermo il piano</button></div>`;
 }
 function htmlFile(f){
   const st=strutt();
@@ -1007,7 +1307,7 @@ function htmlFile(f){
    <div><div class="kick" style="margin-bottom:4px">In quale cartella?</div>${aiutoHtml('cartella')}
     <div class="folders" role="radiogroup" aria-label="Cartella">${st.cartelle.map(c=>`<button class="fbtn" role="radio" data-c="${esc(c)}" aria-checked="${b.c===c}">${esc(c)}</button>`).join('')}</div></div>
    ${nomi?`<div><div class="kick" style="margin-bottom:4px">Con quale nome?</div>${aiutoHtml('nome')}${radios(b.n||null,nomi.map(n=>({id:n[0],mono:true,html:`<b>${esc(n[1])}</b>`})))}</div>`:''}
-   <div class="row"><button class="b p" id="salvaF" ${b.c&&(b.n||!nomi||b.c==='Cestino')?'':'disabled'}>Salva</button></div>`;
+   <div class="azione fissa"><button class="b p g" id="salvaF" ${b.c&&(b.n||!nomi||b.c==='Cestino')?'':'disabled'}>Salva</button></div>`;
 }
 function fbCartella(f,a){
   const dest=f.dest[S.struttura]||[];
@@ -1025,7 +1325,7 @@ function htmlFbFile(f){
   const cart=`<div class="fb" style="--c:${fc[0]?'var(--ok)':'var(--warn)'}"><h4>${fc[0]?'✓':'✗'} Cartella: ${esc(a.cartella)}</h4><p>${esc(fc[1])}</p>${fc[2]?`<p><b>Da provare:</b> ${esc(fc[2])}</p>`:''}</div>`;
   return `<div class="kick">Salvato · settimana ${f.arr}</div><h3 style="font-size:21px">${esc(f.n)}</h3>${cart}${nome}
    <div class="muted">Il file resta così per tutto l’anno: lo vedi nel computer qui accanto.</div>
-   <div class="row"><button class="b p" id="avanti">Avanti</button></div>`;
+   <div class="azione fissa"><button class="b p g" id="avanti">Avanti</button></div>`;
 }
 function htmlMese(){
   const C=CAPITOLI[S.cap];
@@ -1034,28 +1334,28 @@ function htmlMese(){
    ${S.cap===0?`<div class="hint">${esc(GUIDA.mese)}</div>`:''}
    <ul style="margin:0;padding-left:20px">${scelte}${S.cap>=1?`<li>Copie: ${dovePiano()}</li>`:''}<li>${FILE.filter(f=>f.cap===S.cap).length} file salvati.</li></ul>
    <div class="muted">Durante il mese possono arrivare imprevisti a sorpresa. Si salva solo quello che ha una copia nel posto giusto.</div>
-   <div class="row"><button class="b p" id="vivi">Vivi il mese</button></div>`;
+   <div class="azione fissa"><button class="b p g" id="vivi">Vivi il mese</button></div>`;
 }
 function bindStep(p){
   const st=app.querySelector('#step');
   const focusStep=()=>{const h=st.querySelector('h3,.kick');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}};
   if(p.t==='dec'){
-    st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;S.bozza[p.d.key]=b.dataset.v;renderCap();app.querySelector(`#step .ch[data-v="${b.dataset.v}"]`).focus();});
+    st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;S.bozza[p.d.key]=b.dataset.v;renderCap();app.querySelector(`#step .ch[data-v="${b.dataset.v}"]`).focus({preventScroll:true});});
     const ok=st.querySelector('#ok');ok.onclick=()=>{const v=S.bozza[p.d.key];if(!v)return;
       if(p.d.key==='struttura')S.struttura=v;else S.scelte[p.d.key]=v;
       if(PRIV.includes(p.d.key)){const o=opz(p.d.key,v);if(o&&o.esp===0)S.aiuto.privacy=0;}
       avanti();};
   }
   if(p.t==='piano'){
-    st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const pb=pianoBozza();pb[b.dataset.s]=b.dataset.v||null;renderCap();app.querySelector(`#step .ch[data-s="${b.dataset.s}"][data-v="${b.dataset.v}"]`).focus();});
+    st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const pb=pianoBozza();pb[b.dataset.s]=b.dataset.v||null;renderCap();app.querySelector(`#step .ch[data-s="${b.dataset.s}"][data-v="${b.dataset.v}"]`).focus({preventScroll:true});});
     st.querySelector('#ok').onclick=()=>{const pb=pianoBozza();if(bloccoPiano(S,pb,S.cap))return;S.piano=Object.assign({},pb);delete S.bozza.piano;avanti();};
   }
   if(p.t==='file'){
     const f=p.f;
     if(S.fbFile===f.id){st.querySelector('#avanti').onclick=()=>{S.fbFile=null;avanti();};st.querySelector('#avanti').focus({preventScroll:true});return;}
     const k='f_'+f.id;S.bozza[k]=S.bozza[k]||{};
-    st.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{S.bozza[k].c=b.dataset.c;renderCap();app.querySelector(`#step .fbtn[data-c="${CSS.escape(b.dataset.c)}"]`).focus();});
-    st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{S.bozza[k].n=b.dataset.v;renderCap();app.querySelector(`#step .ch[data-v="${b.dataset.v}"]`).focus();});
+    st.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{S.bozza[k].c=b.dataset.c;renderCap();app.querySelector(`#step .fbtn[data-c="${CSS.escape(b.dataset.c)}"]`).focus({preventScroll:true});});
+    st.querySelectorAll('.ch').forEach(b=>b.onclick=()=>{S.bozza[k].n=b.dataset.v;renderCap();app.querySelector(`#step .ch[data-v="${b.dataset.v}"]`).focus({preventScroll:true});});
     st.querySelector('#salvaF').onclick=()=>salvaFile(f,S.bozza[k].c,S.bozza[k].n);
   }
   if(p.t==='mese')st.querySelector('#vivi').onclick=viviMese;
@@ -1065,7 +1365,7 @@ function salvaFile(f,c,n){
   const a=S.archivio[f.id];const fc=fbCartella(f,a);
   S.aiuto.cartella=fc[0]?0:S.aiuto.cartella+1;
   if(f.nomi&&c!=='Cestino')S.aiuto.nome=a.nome==='buono'?0:S.aiuto.nome+1;
-  delete S.bozza['f_'+f.id];S.fbFile=f.id;renderCap();
+  delete S.bozza['f_'+f.id];S.fbFile=f.id;volo=true;renderCap();
   const h=app.querySelector('#step .kick');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}
 }
 function avanti(){S.passo++;S.bozza=S.bozza||{};renderCap();const h=app.querySelector('#step h3,#step .kick');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}
@@ -1078,7 +1378,7 @@ function viviMese(){
   if(persiUtili)S.aiuto.perdita++;else if(salvatiQui)S.aiuto.perdita=0;
   const espQui=rep.priv.filter(x=>x.esp>0).length+rep.eventi.filter(e=>e.esp>0).length;
   if(espQui)S.aiuto.privacy+=espQui;else if(rep.priv.length)S.aiuto.privacy=0;
-  S.rapporto=rep.cap;S.passo=0;S.fase='rapporto';render();window.scrollTo(0,0);
+  S.rapporto=rep.cap;S.passo=0;S.fase='rapporto';filmMese=true;render();window.scrollTo(0,0);
 }
 
 /* ===== rapporto di fine mese ===== */
@@ -1115,16 +1415,22 @@ function renderRapporto(){
     const pr=rep.priv.find(x=>x.key===d.key);const e=pr?pr.esp:null;const bad=e>0||(d.key==='struttura'&&id==='desktop')||(d.key==='programma'&&o.rischio)||(d.key==='avviso'&&id==='ignora')||(d.key==='spazio'&&id!=='pulizia');
     return `<div class="fb" style="--c:${bad?'var(--warn)':'var(--ok)'}"><h4>${bad?'✗':'✓'} ${esc(d.titolo)}</h4><p><b>${esc(o.n)}</b>${e!=null?` <span class="badge" style="color:${e?'var(--bad)':'var(--ok)'}">dati esposti +${e}</span>`:''}</p><p>${esc(o.perche)}</p>${bad?`<p><b>Da provare:</b> ${esc(o.prova)}</p>`:''}</div>`;}).join('');
   const ultimo=S.cap>=CAPITOLI.length;
-  app.innerHTML=`<div class="play"><div class="side pc">${computer()}${mappa()}</div>
-   <div class="side"><div class="panel appear"><div class="kick">Fine del capitolo ${cap+1} · ${esc(C.mese)}</div><h2 style="font-size:30px" tabindex="-1" id="rt">Com’è andato il mese</h2>
+  const utili=e=>e.persi.filter(id=>trovaF(id).val>0).length,persiTot=rep.eventi.reduce((n,e)=>n+utili(e),0)+rep.spazio.filter(id=>trovaF(id).val>0).length;
+  const scene=rep.eventi.map(e=>{const k=e.tipo==='persa'&&e.nessuno?'persaNo':e.tipo,n=utili(e),male=n>0||e.esp>0;
+    return {tipo:k,titolo:EVENTI[k][0],male,salvi:[...new Set(e.salvati.flatMap(x=>x[1]))],rotti:e.supPersi,testo:n?`${n} file ${n===1?'perso':'persi'}`:e.esp?'dati esposti':e.salvati.length?`${e.salvati.length} file salvati dalle copie`:'nessun danno'};});
+  if(rep.spazio.length)scene.push({tipo:'spazio',titolo:EVENTI.spazio[0],male:true,salvi:[],rotti:[],testo:`${rep.spazio.length} file non ${rep.spazio.length===1?'salvato':'salvati'}`});
+  const film=filmMese;filmMese=false;
+  app.innerHTML=palco(`La stanza di Luca alla fine di ${C.mese.toLowerCase()}. ${scene.map(x=>x.titolo+': '+x.testo).join('. ')||'Nessun imprevisto'}.`,`<div class="verdettone" style="--c:${persiTot?'#b3261e':scene.some(x=>x.male)?'#8a5200':'#1f7a3a'}">${persiTot?`${persiTot} file ${persiTot===1?'perso':'persi'}`:scene.length?'Nessun file perso':'Un mese tranquillo'}<small>Fine del capitolo ${cap+1} · ${esc(C.mese)}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="banco dopo"><div class="col"><div class="panel appear"><div class="kick">Fine del capitolo ${cap+1} · ${esc(C.mese)}</div><h2 style="font-size:30px" tabindex="-1" id="rt">Com’è andato il mese</h2>
     <div class="weeks">${weeks}</div>
     ${rep.costo?`<div class="muted">Hai pagato ${rep.costo} € per le copie: restano ${S.soldi} €.</div>`:''}
     ${avv}${evs||'<div class="muted">Nessun imprevisto questo mese.</div>'}${spazio}
     ${rep.eventi.some(e=>e.persi.some(id=>trovaF(id).val>0))||rep.spazio.length?aiutoHtml('perdita'):''}
     ${dec?`<div class="kick">Le conseguenze delle tue scelte</div>${dec}`:''}
     ${rep.priv.some(x=>x.esp>0)?aiutoHtml('privacy'):''}
-    <div class="row"><button class="b p" id="next">${ultimo?'Vedi come è finito l’anno':'Vai a '+esc(CAPITOLI[S.cap].mese.toLowerCase())}</button></div></div>${regoleBox(false)}</div></div>`;
+    <div class="azione fissa"><button class="b p g" id="next">${ultimo?'Vedi come è finito l’anno':'Vai a '+esc(CAPITOLI[S.cap].mese.toLowerCase())}</button></div></div></div><div class="col">${mappa()}<div class="panel"><details class="giro"><summary>Tutti i file, nome per nome</summary>${computer()}</details></div>${regoleBox(false)}</div></div>`;
   app.querySelector('#rt').focus({preventScroll:true});
+  const o=statoScena({cap}),N=scene.length;
+  anima({sfondo:stanzaFerma(cap),mosso:(q,t)=>{if(q>=1||!N)return stanza(o,t);const i=Math.min(N-1,Math.floor(q*N));return stanza({...o,ev:{...scene[i],q:q*N-i}},t);},...VEDUTA(),ciclo:true,dura:film&&N?N*2.8:0});
   app.querySelector('#next').onclick=()=>{S.fase=ultimo?'fine':'cap';S.passo=0;S.bozza={};render();window.scrollTo(0,0);};
 }
 

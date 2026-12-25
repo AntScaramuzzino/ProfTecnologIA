@@ -150,6 +150,135 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+/* ripasso: disegni che si toccano */
+#scena [data-tocca]{cursor:pointer}
+.piu{animation:piu-vivo 1.8s ease-in-out infinite alternate}
+@keyframes piu-vivo{to{opacity:.72}}
+@media(prefers-reduced-motion:reduce){.piu{animation:none}}
+/* ripasso: nuvole che passano */
+.nuv{animation:nuv-passa 80s linear infinite alternate}
+@keyframes nuv-passa{from{transform:translateX(-36px)}to{transform:translateX(84px)}}
+@media(prefers-reduced-motion:reduce){.nuv{animation:none}}
+
+/* Caccia al greenwashing · parti proprie della veste */
+.palco{background:#f1ead9}
+.cartello p{margin:0;font-size:15px;line-height:1.35}
+.strip div{font-size:13px}
+.verdetti{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.tools .tool{min-height:0}.tool small,.res b{font-size:13px}
+@media(max-width:760px){.verdetti{grid-template-columns:minmax(0,1fr)}.palco>svg{height:270px}}
+@media(min-width:761px){.palco.esito .verdettone{max-width:26%;padding:10px 18px;font-size:clamp(22px,2.6vw,34px)}}
+body.scena-on{--navx:332px}
+.cartello .strip{grid-template-columns:repeat(3,minmax(0,1fr))}.cartello .strip div{padding:2px}
+.vopts{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* Ripasso (dicembre 2026): testata compatta sul telefono, tre righe corte */
+@media(max-width:760px){
+ body.scena-on header{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 12px}
+ body.scena-on header .top{display:contents}
+ body.scena-on h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.scena-on nav{margin:0;min-width:0;position:static;flex-wrap:nowrap;overflow-x:auto}
+ body.scena-on .stats{flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ body.scena-on .stats div{font-size:13px;padding:2px 7px;gap:4px}body.scena-on .stats b{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -163,7 +292,7 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <a href="#gioca" id="t-gioca">Gioca da solo</a>
     <a href="#classe" id="t-classe">In classe: regole</a>
     <a href="#carte" id="t-carte">Carte da stampare</a>
-    <a href="#parole" id="t-parole">Le parole dei materiali</a>
+    <a href="#parole" id="t-parole">Le parole</a>
   </nav>
 </header>
 <main>
@@ -526,6 +655,149 @@ const FIG={
 };
 const coins=(n,v=0)=>`<span class="coins" aria-hidden="true">${'<i></i>'.repeat(n)}${'<i class="v"></i>'.repeat(v)}</span>`;
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => `<g class="nuv" style="animation-duration:${60 + Math.abs(Math.round(x * 7)) % 50}s">` + posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`) + '</g>';
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+/** Etichette «+ azione» sui disegni che si toccano, a scena ferma. puo = {chiave: testo}: i disegni portano data-tocca="chiave";
+    con testo vuoto il disegno non si tocca. fai(chiave) al tocco. dove = {chiave: 'sotto' | 'sopra' | quota da 0 (cima) a 1 (piede)}. */
+function piuAzioni(puo, fai, dove = {}) {
+  const io = giroPalco, svg = document.getElementById('scena'), m = svg && svg.querySelector('#mosso'); if (!m) return;
+  const metti = () => { if (io !== giroPalco || !svg.isConnected || !svg.clientWidth) return; m.querySelectorAll('.piu').forEach(e => e.remove());
+    const inv = svg.getScreenCTM().inverse(), pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(inv); }, k = Math.max(1, 13 * svg.viewBox.baseVal.width / svg.clientWidth / 15); let s = '';
+    for (const c in puo) { const el = [...m.querySelectorAll(`[data-tocca="${c}"]`)];
+      if (!puo[c] || !el.length) { el.forEach(e => e.removeAttribute('data-tocca')); continue; }
+      const b = el.map(e => e.getBoundingClientRect()), a = pt(Math.min(...b.map(z => z.left)), Math.min(...b.map(z => z.top))), z = pt(Math.max(...b.map(z => z.right)), Math.max(...b.map(z => z.bottom)));
+      const d = dove[c] === undefined ? 'sopra' : dove[c], w = (puo[c].length * 8.6 + 24) * k, x = (a.x + z.x) / 2, y = d === 'sotto' ? z.y + 20 * k : d === 'sopra' ? a.y - 18 * k : a.y + (z.y - a.y) * d;
+      s += `<g data-tocca="${c}" class="piu"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}" fill="#fff" stroke="#22343f" stroke-width="2" stroke-dasharray="5 4"/><text x="${x}" y="${y + 5.5 * k}" text-anchor="middle" font-size="${15 * k}" font-weight="800" fill="#22343f">${puo[c]}</text></g>`; }
+    m.insertAdjacentHTML('beforeend', s); };
+  metti(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } requestAnimationFrame(metti); }).observe(svg);
+  svg.onclick = e => { const g = e.target.closest('[data-tocca]'); if (g && puo[g.dataset.tocca]) fai(g.dataset.tocca); };
+}
+
+/* Caccia al greenwashing · scene: la corsia del supermercato, il banco con gli strumenti dell'ispettrice, i cartellini delle frasi.
+   Solo disegno: riceve dal gioco le frasi, i verdetti dati e, dopo la consegna, che cosa ne è stato. */
+const stretto = () => innerWidth <= 760;
+const dis = (f, x, y, k) => posto(x - 120 * k, y - 172 * k, FIG[f]().replace('<svg ', '<svg width="240" height="180" '), k);
+const MERCI = ['#d9534f', '#e9b23d', '#4f8fc0', '#8a62b8', '#e07b39', '#4aa08a', '#c85a86'];
+/** La corsia: scaffali pieni, luci, pavimento a piastrelle. */
+function corsia(x0, x1, y0) {
+  const w = x1 - x0; let s = rett(x0, y0, w, 440 - y0, '#f1ead9') + rett(x0, 424, w, 420, '#d8cdb8');
+  for (let x = Math.floor(x0 / 110) * 110, i = 0; x < x1; x += 110, i++) s += rett(x, 424, 108, 60, i % 2 ? '#e3d9c6' : '#d2c6ae');
+  for (const [y, n] of [[-60, 0], [30, 1], [282, 2], [392, 3]]) if (y > y0 - 70) {
+    for (let x = Math.floor(x0 / 34) * 34, i = n * 5; x < x1; x += 34, i++) { const h = 44 + (i * 29 + n * 13) % 34, c = MERCI[Math.floor(i / 3 + n) % 7]; s += (i % 9 < 4 ? rett(x + 3, y - h, 27, h, c, 3) + rett(x + 7, y - h * .62, 19, h * .3, '#fff', 2, 'opacity=".7"') : rett(x + 7, y - h * .8, 19, h * .8, c, 6) + rett(x + 11, y - h * .8 - 8, 11, 9, '#5a5348', 2)); }
+    s += rett(x0, y, w, 12, '#8c9a94') + rett(x0, y + 12, w, 5, '#6d7a75');
+  }
+  return s + rett(x0, 154, w, 12, '#8c9a94') + rett(x0, 166, w, 5, '#6d7a75') + rett(x0, 171, w, 250, '#f1ead9', 0, 'opacity=".55"');
+}
+/** I prodotti già ispezionati, sullo scaffale in alto. fatti = [{fig, pass}] */
+const scaffale = fatti => fatti.map((f, i) => { const x = 210 + i * 158; return dis(f.fig, x, 154, .56) + tond(x + 48, 82, 15, f.pass ? '#b3322a' : '#17804f', 'stroke="#fff" stroke-width="3"') + scritta(x + 48, 88, f.pass ? '!' : '✓', 18, '#fff'); }).join('');
+const lente = (x, y, r, t = 0) => posto(x, y, tratto(`M${r * .7} ${r * .7}L${r * 1.7} ${r * 1.7}`, '#1e2622', 15) + tratto(`M${r * .7} ${r * .7}L${r * 1.7} ${r * 1.7}`, '#c2410c', 9) + tond(0, 0, r, '#fff', 'opacity=".35"') + tond(0, 0, r, 'none', 'stroke="#1e2622" stroke-width="7"') + tratto(`M${-r * .5} ${-r * .2}Q${-r * .4} ${-r * .6} 0 ${-r * .65}`, '#fff', 5));
+
+/* ——— gli strumenti sul banco: origine alla base ——— */
+const STRUM = {
+  eti: () => rett(-24, -66, 48, 62, '#fffef8', 4, ST) + tratto('M-15 -52H15M-15 -40H15M-15 -28H6', '#2f6fae', 4) + tond(0, -61, 3, '#1e2622'),
+  cod: () => forma('M0 -70L38 -6H-38Z', '#fffef8', ST) + tratto('M-10 -34L0 -51L10 -34M18 -20L10 -13H-10', '#7a4bb0', 5) + scritta(0, -18, '1-7', 17, '#7a4bb0'),
+  cert: () => rett(-32, -52, 64, 48, '#b5651d', 5, ST) + rett(-26, -56, 54, 46, '#fffef8', 3, ST) + tond(1, -33, 13, '#f2b705', ST) + tratto('M-5 -33l4 5l8 -9', '#1e2622', 4),
+  lab: t => forma('M-34 -52H-4V-10Q-4 -4 -10 -4H-28Q-34 -4 -34 -10Z', '#e3f3f8', ST) + forma('M-32 -34H-6V-10Q-6 -6 -11 -6H-27Q-32 -6 -32 -10Z', '#63b3d6') + rett(12, -26, 18, 22, '#5a6d66', 3, ST) + forma(`M21 -${64 + Math.sin(t * 9) * 4}Q38 -40 21 -28Q4 -40 21 -${64 + Math.sin(t * 9) * 4}Z`, '#e8742c') + forma('M21 -48Q29 -36 21 -30Q13 -36 21 -48Z', '#ffd45e'),
+  smo: () => tratto('M-22 -64L10 -22M22 -64L-10 -22', '#c9d2ce', 8) + tratto('M-22 -64L10 -22M22 -64L-10 -22', '#1e2622', 2) + tond(-15, -13, 11, 'none', 'stroke="#2e7d5b" stroke-width="7"') + tond(15, -13, 11, 'none', 'stroke="#2e7d5b" stroke-width="7"')
+};
+const NOMIS = {eti: 'Composizione', cod: 'Codice', cert: 'Registro', lab: 'Laboratorio', smo: 'Smontaggio'};
+/** o = {k: {usata, no (crediti insufficienti)}}, ultima = l'analisi appena fatta */
+function banco(o, ultima, t) {
+  const p = stretto() ? 118 : 138, x0 = 420 - p * 2 + (stretto() ? 0 : 230);
+  let s = rett(-600, 440, 2600, 46, '#a9743f', 4) + rett(-600, 484, 2600, 300, '#8a5a2e');
+  for (let x = -600; x < 2000; x += 160) s += rett(x + 4, 526, 150, 60, '#7b4f27', 5);
+  return s + ORDINE_ANALISI.map((k, i) => { const a = o[k] || {}, x = x0 + i * p; return `<g data-an="${k}" style="cursor:${a.usata || a.no ? 'default' : 'pointer'}" ${a.no ? 'opacity=".45"' : ''}>${rett(x - 50, 400, 100, 120, '#fff', 0, 'opacity="0"')}${ovale(x, stretto() ? 464 : 476, 44, 8, '#000', 'opacity=".2"')}${posto(x, stretto() ? 465 : 477, STRUM[k](t), k === ultima ? 1.18 + Math.sin(t * 5) * .03 : 1)}${stretto() ? posto(x, 496, rett(-34, -20, 68, 40, a.usata ? '#17804f' : '#fff', 18) + scritta(0, 9, a.usata ? '✓' : ANALISI[k].c + ' cr', 25, a.usata ? '#fff' : '#22343f')) : targa(x, 500, a.usata ? '✓ ' + NOMIS[k] : NOMIS[k] + ' ' + ANALISI[k].c, a.usata ? '#17804f' : '#fff', a.usata ? '#fff' : '#22343f', 15)}</g>`; }).join('');
+}
+/* ——— il prodotto e i suoi cartellini ——— */
+const PX = 420, TX = 640, TY = i => 174 + i * 80;
+/** Un cartellino con la frase. c = colore del bordo, nota = parola in basso a destra. */
+const cartellino = (i, testo, c, nota, k = 1, ex = '') => stretto()
+  ? posto([240, 600, 612][i], [226, 222, 330][i], tond(0, 0, 31, '#fffef8', `stroke="${c}" stroke-width="7"`) + scritta(0, 11, i + 1, 31, '#1e2622') + (nota ? rett(-58, 30, 116, 32, c, 16) + scritta(0, 53, nota, 21, '#fff') : ''), k, ex)
+  : posto(TX + 230, TY(i) + 36, forma('M-230 0L-206 -37H222Q230 -37 230 -29V29Q230 37 222 37H-206Z', '#fffef8', `stroke="${c}" stroke-width="4"`) + tond(-206, 0, 13, c) + scritta(-206, 6, i + 1, 17, '#fff') + brano(-180, nota ? -8 : 0, testo, 47, 16.5, '#1e2622') + (nota ? rett(222 - nota.length * 9.4 - 24, 20, nota.length * 9.4 + 18, 25, c, 12) + scritta(222 - (nota.length * 9.4 + 30) / 2, 38, nota, 16, '#fff') : ''), k, ex);
+const spago = i => stretto() ? tratto([`M268 238L330 270`, `M572 236L500 262`, `M584 334L510 330`][i], '#8a7a58', 4) : tratto(`M${TX} ${TY(i) + 36}Q${TX - 50} ${TY(i) + 50} ${PX + 80} ${290 + i * 22}`, '#8a7a58', 3);
+const pedana = () => ovale(PX, 420, 170, 20, '#000', 'opacity=".14"') + rett(PX - 150, 402, 300, 22, '#e9b872', 8) + rett(PX - 150, 414, 300, 10, '#c48a4a', 5);
+const ispettrice = (x, t, viso = 0) => persona(x, 446, {i: 3, veste: '#22412f', capelli: '#1d1d1d', casco: '#7ba428', k: 1.9, viso, braccia: [[-24, -46], [34, -72 + Math.sin(t * 1.6) * 4]]}) + lente(x + 72, 446 - 1.9 * 80 + Math.sin(t * 1.6) * 8, 25);
+/** Il prodotto sotto ispezione. frasi = [{t, ver}] */
+function ispezione(o, t) {
+  const scossa = o.ultima === 'smo' ? Math.sin(t * 9) * 2 : 0;
+  return scaffale(o.fatti) + pedana() + dis(o.fig, PX + scossa, 408, 1.22) + [0, 1, 2].map(spago).join('') + o.frasi.map((f, i) => cartellino(i, f.t, f.ver ? VERDETTI[f.ver].col : '#8a7a58', f.ver ? VERDETTI[f.ver].n : '')).join('') + (stretto() || o.sola ? '' : ispettrice(196, t)) + banco(o.an, o.ultima, t);
+}
+/** La sentenza: i cartellini ingannevoli scoperti si staccano, quelli sfuggiti restano. voci = [{t, e}] */
+const SORTE = {ok: ['Vera, resta', '#17804f'], fermata: ['Tolta', '#5b6b6f'], passata: ['Resta e inganna', '#b3322a'], ingiusta: ['Accusata a torto', '#9a6200']};
+function sentenza(o, p, t) {
+  let s = scaffale(o.fatti) + pedana() + dis(o.fig, PX, 408, 1.22), fin = p > .9;
+  o.voci.forEach((v, i) => { const q = fra(p, .12 + i * .24, .3 + i * .24), [nota, c] = SORTE[v.e], giu = v.e === 'fermata' ? q : 0;
+    s += giu ? '' : spago(i); s += `<g transform="translate(${-26 * giu} ${(stretto() ? 40 : 26) * giu}) rotate(${(stretto() ? 14 : 5) * giu} ${stretto() ? 420 : TX + 230} ${TY(i)})" opacity="${1 - .3 * giu}">${cartellino(i, v.t, q > .1 ? c : '#8a7a58', q > .1 ? nota : '', 1 + .08 * Math.sin(Math.PI * q))}${giu && !stretto() ? tratto(`M${TX + 24} ${TY(i) + 62}L${TX + 440} ${TY(i) + 10}`, '#b3322a', 5 * giu, 'opacity=".75"') : ''}</g>`; });
+  const male = o.voci.some(v => v.e === 'passata' || v.e === 'ingiusta');
+  return s + (stretto() ? '' : ispettrice(196, t, fin ? (male ? -1 : 1) : 0)) + rett(-600, 440, 2600, 16, '#a9743f', 4) + rett(-600, 456, 2600, 300, '#8a5a2e');
+}
+/** La difesa: il giocatore scrive l'etichetta, il marketing e l'ispettrice aspettano. */
+function difesa(o, t) {
+  return pedana() + dis(o.fig, PX, 408, 1.22) + [0, 1, 2].map(i => (o.frasi[i] ? spago(i) + cartellino(i, o.frasi[i], '#c2410c', '') : cartellino(i, 'frase ' + (i + 1) + ' da scegliere', '#b9b09a', '', 1, 'opacity=".75"'))).join('') +
+    (stretto() ? '' : persona(196, 446, {i: 0, veste: '#c2410c', capelli: '#5a3a20', k: 1.9, viso: o.frasi.length > 2 ? 1 : 0, braccia: [[-24, -46], [30, -64 + Math.sin(t * 2) * 5]]})) + rett(-600, 440, 2600, 16, '#a9743f', 4) + rett(-600, 456, 2600, 300, '#8a5a2e');
+}
+
+
 /* ===================== stato ===================== */
 const app=document.getElementById('app');
 let S=null,started=false,scelte=[];
@@ -537,9 +809,10 @@ function stats(){
   const el=document.getElementById('stats');
   if(!started||!S){el.innerHTML='';return;}
   const p=Math.min(S.p+1,6);
-  el.innerHTML=`<div><b>${S.fase==='fine'?'fine':S.fase==='difesa'?'difesa':p+'/6'}</b>prodotto</div><div><b>${S.fase==='prod'?S.cred:'–'}</b>crediti</div><div><b>${contaE('fermata')}</b>trucchi fermati</div><div><b>${contaE('passata')}</b>sugli scaffali</div>`;
+  el.innerHTML=`<div><b>${S.fase==='fine'?'fine':S.fase==='difesa'?'difesa':p+'/6'}</b>prodotto</div><div><b>${S.fase==='prod'?S.cred:'–'}</b>crediti</div><div><b>${contaE('fermata')}</b>fermati</div><div><b>${contaE('passata')}</b>passati</div>`;
 }
-function render(){stats();salva();
+const inScena=()=>!started||!S||S.fase!=='fine';
+function render(){stats();salva();vestiPalco(inScena());
   if(!started||!S)return renderIntro();
   if(S.fase==='prod')return renderProd();
   if(S.fase==='sentenza')return renderSentenza();
@@ -551,47 +824,35 @@ function avvia(seed){S=R.nuova(seed??nuovoSeme());started=true;scelte=[];render(
 /* ===================== intro ===================== */
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-MAT-1-06 · classe prima · da soli, 12-15 minuti</div>
-   <h2>Le etichette dicono «eco». Sarà vero?</h2>
-   <p>Lavori all’Ufficio Etichette Oneste. Sei aziende hanno messo sugli scaffali una maglietta, uno zaino, una borraccia, delle scarpe, un giocattolo e una scatola di biscotti, con grandi frasi «verdi» sull’etichetta. Alcune sono vere. Altre sono <b>greenwashing</b>: far sembrare verde quello che non lo è.</p>
-   <ol class="regole">
-    <li>Ogni prodotto ha 3 dichiarazioni. Le giudichi: <b>vera</b>, <b>vaga</b> (parole generiche senza un dato), <b>fuorviante</b> (vera alla lettera, ma fa credere altro) o <b>falsa</b> (un’analisi la smentisce).</li>
-    <li>Hai <b>${CFG.crediti} crediti</b> per prodotto. Etichetta di composizione, codice di riciclo e registro dei bollini costano 1; prova in laboratorio e smontaggio costano 2. Non bastano per tutto.</li>
-    <li>Per accusare una frase di essere fuorviante o falsa serve un’analisi che lo mostri, se no l’azienda fa ricorso e vince. Accusare una frase vera è un’ingiustizia.</li>
+  app.innerHTML=palco('La corsia di un supermercato. Un’ispettrice con la lente osserva una borraccia piena di cartellini verdi; sul banco ci sono cinque strumenti di analisi.',`<div class="insegna"><h2>Le etichette dicono «eco». Sarà vero?</h2>
+   <p>Lavori all’Ufficio Etichette Oneste. Alcune promesse sono vere, altre sono <b>greenwashing</b>: verde solo in apparenza.</p>
+   <ul class="passi">
+    <li>${ico(STRUM.eti())}<span><b>Leggi</b> tre frasi per prodotto.</span></li>
+    <li>${ico(STRUM.lab(0))}<span><b>Analizza</b>: hai ${CFG.crediti} crediti, non bastano per tutto.</span></li>
+    <li>${ico(STRUM.smo())}<span><b>Togli</b> dallo scaffale le frasi che ingannano.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Inizia l’ispezione</button>${sv?`<button class="b" id="resume">Riprendi ${sv.fase==='difesa'?'dalla difesa':'dal prodotto '+(Math.min(sv.p,5)+1)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Ogni frase può essere <b>vera</b>, <b>vaga</b> (parole generiche senza un dato), <b>fuorviante</b> (vera alla lettera, ma fa credere altro) o <b>falsa</b> (un’analisi la smentisce).</li>
+    <li>Composizione, codice di riciclo e registro dei bollini costano 1 credito; laboratorio e smontaggio 2.</li>
+    <li>Per fermare una frase fuorviante o falsa serve un’analisi che lo mostri, se no l’azienda vince il ricorso. Accusare una frase vera è un’ingiustizia.</li>
     <li>Le aziende si parlano: nascondono il trucco dove analizzi meno, e te lo fanno sapere.</li>
-    <li>Alla fine cambi ruolo: scrivi tu un’etichetta onesta che piaccia anche al marketing.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Inizia l’ispezione</button>${sv?`<button class="b" id="resume">Riprendi ${sv.fase==='difesa'?'dalla difesa':'dal prodotto '+(Math.min(sv.p,5)+1)}</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Alla fine cambi ruolo: scrivi tu un’etichetta onesta che piaccia anche al marketing. 12-15 minuti.</li></ul></details>
+  </div>`,'alto');
+  {const an={eti:{},cod:{},cert:{},lab:{},smo:{}};anima({sfondo:corsia,mosso:(p,t)=>ispezione({sola:1,fig:'borraccia',fatti:[],an,ultima:['eti','cod','cert','lab','smo'][Math.floor(t/1.5)%5],frasi:[{t:'Senza plastica: è fatta di mais'},{t:'Bio, naturalmente buona per il pianeta'},{t:'Tappo e guarnizione si staccano a mano'}]},t),centro:stretto()?420:700,minimo:stretto()?660:1500,sposta:stretto()?0:.2,ciclo:true});}
   app.querySelector('#go').onclick=()=>avvia();
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
-function heroSvg(){
-  return `<svg viewBox="0 0 480 320" role="img" aria-label="Uno scaffale con una maglietta e una borraccia. Un rullo dipinge di verde una scatola grigia, e una lente d’ingrandimento scopre sotto la vernice la scritta poliestere">
-  <rect width="480" height="320" fill="light-dark(#e6efd8,#1f2a23)"/>
-  <rect x="0" y="250" width="480" height="70" fill="light-dark(#b98b5a,#4a3a2c)"/><path d="M0 250 h480" stroke="#1e2622" stroke-width="4"/>
-  <g stroke="#1e2622" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-   <path d="M44 150 l-30 14 l9 22 l12 -5 v69 h74 v-69 l12 5 l9 -22 l-30 -14 c-4 9 -14 13 -28 13 s-24 -4 -28 -13z" fill="#7fb8d8"/>
-   <path d="M150 140 h32 l6 14 v86 a8 8 0 0 1 -8 8 h-28 a8 8 0 0 1 -8 -8 v-86z" fill="#e9f1df"/><rect x="154" y="122" width="24" height="18" rx="4" fill="#3b4a42"/>
-   <path d="M230 120 h150 v130 h-150z" fill="#9aa39c"/>
-   <path d="M230 120 h96 v130 h-96z" fill="#9ccc3c"/>
-   <rect x="322" y="60" width="26" height="62" rx="8" fill="#fffef8"/><path d="M335 60 v-26 h70" fill="none"/>
-   <rect x="300" y="116" width="70" height="14" rx="6" fill="#9ccc3c"/>
-  </g>
-  <path d="M244 160 c10 -34 50 -40 60 -32 c-6 30 -32 44 -60 32z" fill="#fffef8" stroke="#3d5a12" stroke-width="3"/>
-  <text x="238" y="226" font-size="26" font-weight="800" fill="#1e2622" font-family="Baloo 2,sans-serif">ECO!</text>
-  <path d="M312 140 q4 14 0 26 M300 132 q-2 12 2 22" stroke="#9ccc3c" stroke-width="6" stroke-linecap="round" fill="none"/>
-  <g transform="translate(350 200)"><circle r="54" fill="light-dark(rgba(255,255,255,.88),rgba(255,255,255,.82))" stroke="#1e2622" stroke-width="5"/>
-   <text x="0" y="-6" text-anchor="middle" font-size="19" font-weight="800" fill="#b8321f" font-family="Nunito Sans,sans-serif">100%</text>
-   <text x="0" y="18" text-anchor="middle" font-size="17" font-weight="800" fill="#1e2622" font-family="Nunito Sans,sans-serif">poliestere</text>
-   <path d="M38 38 l44 44" stroke="#1e2622" stroke-width="14" stroke-linecap="round"/><path d="M38 38 l44 44" stroke="#c2410c" stroke-width="8" stroke-linecap="round"/></g>
-  <g fill="#f2b705" stroke="#1e2622" stroke-width="3"><path d="M60 40 l8 16 l18 2 l-13 12 l4 18 l-17 -9 l-17 9 l4 -18 l-13 -12 l18 -2z"/></g>
-  <text x="94" y="70" font-size="18" font-weight="800" fill="light-dark(#22412f,#cfe89a)" font-family="Baloo 2,sans-serif">Ufficio Etichette Oneste</text>
-  </svg>`;
-}
-
 /* ===================== prodotto ===================== */
+const ico=d=>`<svg viewBox="-42 -78 84 84" aria-hidden="true" style="background:#e9efdc">${d}</svg>`;
+const giaFatti=()=>S.ordine.slice(0,S.p).map((id,i)=>({fig:R.PROD[id].fig,pass:S.storia[i]?S.storia[i].pass:0}));
+const cartello=(t,n,sotto)=>`<div class="cartello">${strip()}<h2>${t}</h2>${n?`<p>${n}</p>`:''}${sotto||''}</div>`;
+let ultima=null;
+/** Disegna la corsia con il prodotto in esame: si aggiorna anche quando cambia un verdetto. */
+function mostra(){
+  const P=R.prodotto(S);
+  anima({sfondo:corsia,mosso:(p,t)=>{const c=S.cur;return ispezione({fig:P.fig,fatti:giaFatti(),ultima,an:Object.fromEntries(ORDINE_ANALISI.map(k=>[k,{usata:!!c.an[k],no:!c.an[k]&&ANALISI[k].c>S.cred}])),frasi:c.dich.map(d=>({t:R.dich(d.id).t,ver:d.ver}))},t);},...VEDUTA(),ciclo:true});
+}
+const VEDUTA=()=>({centro:stretto()?420:600,minimo:stretto()?660:1240,sposta:.06});
 function strip(){return `<div class="strip" aria-label="Prodotti da ispezionare">${S.ordine.map((id,i)=>{const cur=i===S.p&&S.fase!=='difesa'&&S.fase!=='fine';return `<div class="${i<S.p?'done':cur?'cur':''}"${cur?' aria-current="step"':''}>${i<S.p?'<span aria-label="ispezionato">✓</span> ':''}${CORTO[id]}</div>`}).join('')}</div>`;}
 function abitudini(){
   const max=Math.max(1,...ORDINE_ANALISI.map(k=>S.uso[k]));const deb=R.puntoDebole(S);
@@ -613,30 +874,26 @@ function regoleBreve(){
 function renderProd(){
   const P=R.prodotto(S),primo=S.p===0,c=S.cur;
   const fatte=ORDINE_ANALISI.filter(k=>c.an[k]);
-  app.innerHTML=`<div class="play"><div class="panel">
-   ${strip()}
-   <div class="kick">Prodotto ${S.p+1} di 6 · ${coins(S.cred,CFG.crediti-S.cred)} ${S.cred} ${S.cred===1?'credito':'crediti'} di analisi</div>
+  if(!fatte.length)ultima=null;
+  app.innerHTML=palco(`${P.n} di ${P.az} sul banco dell’ispettrice. Sui cartellini: ${c.dich.map((d,i)=>`${i+1}, «${R.dich(d.id).t}»`).join('; ')}.`,cartello(esc(P.n),`di ${esc(P.az)} (azienda inventata)`,`<div style="font-weight:800">${coins(S.cred,CFG.crediti-S.cred)} ${S.cred} ${S.cred===1?'credito':'crediti'} di analisi</div>`))+`<div class="banco"><div class="col">
    ${aiutoHtml()}
-   ${primo?`<div class="hint"><b>Come si comincia.</b> Leggi le tre frasi. Le parole generiche (eco, green, amico del pianeta) sono <b>vaghe</b>: si riconoscono leggendo, senza spendere. Per una frase con un materiale, un numero o un bollino scegli l’analisi che la può controllare. Le frasi più pubblicitarie sono quelle da guardare per prime.</div>`:''}
-   <article class="prod" aria-label="Prodotto sotto ispezione">
-    <div class="pfig">${FIG[P.fig]()}</div>
-    <div><span class="tag">Sullo scaffale</span><h2 style="margin-top:6px">${esc(P.n)}</h2><div class="muted">di ${esc(P.az)} (azienda inventata)</div>
-     <ol class="claims" aria-label="Dichiarazioni sull’etichetta">${c.dich.map((d,i)=>`<li><i aria-hidden="true">${i+1}</i><span>«${esc(R.dich(d.id).t)}»</span></li>`).join('')}</ol></div>
-   </article>
+   ${primo?`<div class="hint"><b>Come si comincia.</b> Leggi le tre frasi. Le parole generiche (eco, green, amico del pianeta) sono <b>vaghe</b>: si riconoscono senza spendere. Per una frase con un materiale, un numero o un bollino tocca lo strumento che la può controllare. Le frasi più pubblicitarie si guardano per prime.</div>`:''}
    <div class="kick">Analisi</div>
    <div class="tools" role="group" aria-label="Analisi disponibili">${ORDINE_ANALISI.map(k=>{const A=ANALISI[k],u=!!c.an[k],no=!u&&A.c>S.cred;
      return `<button class="tool${u?' used':''}" style="--c:${A.col}" data-k="${k}" ${u||no?'disabled':''} aria-label="${esc(A.n+', costa '+A.c+(A.c>1?' crediti. ':' credito. ')+A.d+(u?' Già fatta.':no?' Crediti insufficienti.':''))}"><b>${A.n}</b><small>${coins(A.c)} ${A.c} ${A.c>1?'crediti':'credito'} · ${esc(A.d)}</small></button>`}).join('')}</div>
    ${fatte.length?`<div class="kick">Referti</div>`:''}
    ${fatte.map(k=>`<div class="res" style="--c:${ANALISI[k].col}" tabindex="-1" id="ref-${k}"><b>${ANALISI[k].n}</b>${esc(P.an[k])}</div>`).join('')}
    <div class="kick">Il tuo verdetto</div>
-   ${c.dich.map((d,i)=>`<fieldset class="vf"><legend>${i+1}. «${esc(R.dich(d.id).t)}»</legend><div class="vopts">${ORDINE_VERDETTI.map(v=>`<label class="vo" style="--c:${VERDETTI[v].col}" title="${esc(VERDETTI[v].d)}"><input type="radio" name="v${i}" value="${v}" ${d.ver===v?'checked':''}><span>${VERDETTI[v].n}</span></label>`).join('')}</div></fieldset>`).join('')}
-   <div class="row"><button class="b p" id="consegna" ${R.pronto(S)?'':'disabled'}>Consegna il verbale</button><span class="muted" id="manca"></span></div>
+   <div class="verdetti">${c.dich.map((d,i)=>`<fieldset class="vf"><legend>${i+1}. «${esc(R.dich(d.id).t)}»</legend><div class="vopts">${ORDINE_VERDETTI.map(v=>`<label class="vo" style="--c:${VERDETTI[v].col}" title="${esc(VERDETTI[v].d)}"><input type="radio" name="v${i}" value="${v}" ${d.ver===v?'checked':''}><span>${VERDETTI[v].n}</span></label>`).join('')}</div></fieldset>`).join('')}</div>
+   <div class="azione fissa"><button class="b p g" id="consegna" ${R.pronto(S)?'':'disabled'}>Consegna il verbale</button><span class="muted" id="manca"></span></div>
   </div>
-  <div class="side">${abitudini()}${regoleBreve()}</div></div>`;
+  <div class="col">${abitudini()}${regoleBreve()}</div></div>`;
+  mostra();
+  tocca('data-an',k=>{const b=app.querySelector(`.tool[data-k="${k}"]`);if(b&&!b.disabled)b.click();});
   const manca=()=>{const n=S.cur.dich.filter(d=>!d.ver).length;app.querySelector('#manca').textContent=n?`Manca il verdetto su ${n} ${n===1?'frase':'frasi'}.`:'Pronto: le analisi non usate non si recuperano.';app.querySelector('#consegna').disabled=!!n;};
   manca();
-  app.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const r=R.analizza(S,k);if(r){live(ANALISI[k].n+': '+r);render();const el=app.querySelector('#ref-'+k);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}}});
-  app.querySelectorAll('.vf input').forEach(inp=>inp.onchange=()=>{R.verdetto(S,+inp.name.slice(1),inp.value);salva();manca();});
+  app.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const r=R.analizza(S,k);if(r){ultima=k;live(ANALISI[k].n+': '+r);render();const el=app.querySelector('#ref-'+k);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'});}}});
+  app.querySelectorAll('.vf input').forEach(inp=>inp.onchange=()=>{R.verdetto(S,+inp.name.slice(1),inp.value);salva();manca();if(calmo())mostra();});
   app.querySelector('#consegna').onclick=()=>{if(R.consegna(S)){aggiornaAiuto();render();window.scrollTo(0,0);}};
 }
 
@@ -675,17 +932,18 @@ function renderSentenza(){
   const st=S.storia[S.p];
   const dk=R.puntoDebole(S),dn=dk.map(k=>AN(k));const deb=dk.length===ORDINE_ANALISI.length?null:dn.length>1?dn.slice(0,-1).join(', ')+' e '+dn[dn.length-1]:dn[0];
   const prossimo=ultimo?null:R.PROD[S.ordine[S.p+1]];
-  app.innerHTML=`<div class="panel" style="max-width:880px;margin:auto">
-   ${strip()}
-   <div class="kick">Sentenza · ${esc(P.n)}</div>
-   <h2 style="font-size:30px">Che cosa c’era dietro l’etichetta</h2>
+  const corre=!st.vista;st.vista=true;
+  const male=st.pass+st.ing,tit=st.pass?(st.pass===1?'Un trucco è passato':st.pass+' trucchi sono passati'):st.ing?'Un’accusa ingiusta':st.ferm?(st.ferm===1?'Trucco fermato':st.ferm+' trucchi fermati'):'Tutto in regola';
+  app.innerHTML=palco(`Sentenza su ${P.n}: ${tit}. ${log.map(L=>`«${R.dich(L.id).t}»: ${SORTE[L.e][0]}`).join('; ')}.`,`<div class="verdettone" role="status" style="--c:${st.pass?'#b3322a':st.ing?'#8a5a00':'#17804f'}">${tit}<small>${esc(P.n)}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="banco dopo"><div class="col">
+   <h2 style="font-size:26px">Che cosa c’era dietro l’etichetta</h2>
    <div class="row" style="font-weight:800;gap:6px 18px"><span>Trucchi fermati: ${st.ferm}</span><span>Rimasti sullo scaffale: ${st.pass}</span><span>Accuse ingiuste: ${st.ing}</span><span>Vere riconosciute: ${st.ok}</span></div>
-   ${log.map(rigaSent).join('')}
+   ${log.map(rigaSent).join('')}</div><div class="col">
    ${aiutoHtml()}
    ${ultimo?`<div class="hint"><b>Ispezioni finite.</b> Ora cambi ruolo: un’azienda ti chiede di scrivere la sua etichetta. Deve essere onesta, ma anche convincere chi compra.</div>`
    :`<div class="hint"><b>Le aziende si parlano.</b> Il prossimo è ${esc(prossimo.n)} di ${esc(prossimo.az)}. ${deb?`Sanno che usi poco ${deb}: se possono, nasconderanno lì il loro trucco.`:'Usi tutte le analisi allo stesso modo: non sanno dove nascondersi e sceglieranno un trucco a caso.'}</div>`}
-   <div class="row"><button class="b p" id="next">${ultimo?'Passa alla difesa':'Ispeziona '+esc(prossimo.n)}</button></div>
-  </div>`;
+   <div class="azione fissa"><button class="b p g" id="next">${ultimo?'Passa alla difesa':'Prossimo prodotto'}</button></div>
+  ${strip()}</div></div>`;
+  anima({sfondo:corsia,mosso:(p,t)=>sentenza({fig:P.fig,fatti:giaFatti(),voci:log.map(L=>({t:R.dich(L.id).t,e:L.e}))},p,t),...VEDUTA(),dura:corre?4.2:0});
   const nx=app.querySelector('#next');nx.onclick=()=>{R.avanti(S);render();window.scrollTo(0,0);};nx.focus({preventScroll:true});
 }
 
@@ -694,22 +952,18 @@ function renderDifesa(){
   const P=R.PROD[S.difPid],fr=R.frasiDifesa(S);
   scelte=scelte.filter(id=>fr.includes(id));
   const ric=scelte.reduce((a,id)=>a+R.dich(id).r,0),pieno=scelte.length>=CFG.frasiDifesa;
-  app.innerHTML=`<div class="play"><div class="panel">
-   <div class="kick">Cambio di ruolo · la difesa</div>
-   <h2 style="font-size:30px">Scrivi l’etichetta onesta di ${esc(P.n)}</h2>
+  app.innerHTML=palco(`${P.n} con tre cartellini da scrivere: ${scelte.length?scelte.map(id=>R.dich(id).t).join('; '):'ancora vuoti'}.`,`<div class="cartello"><h2>Cambio di ruolo: scrivi tu l’etichetta</h2><p>Tre frasi per ${esc(P.n)}: tutte vere, e capaci di convincere.</p><div style="font-weight:800">Richiamo: ${ric} (serve ${CFG.richiamoMin})</div><div class="meter" aria-hidden="true"><i style="width:${Math.min(100,100*ric/12)}%"></i></div></div>`)+`<div class="banco"><div class="col">
    <p>Ora lavori per ${esc(P.az)}. Il marketing vuole ${CFG.frasiDifesa} frasi sul fronte della confezione con un richiamo totale di almeno <b>${CFG.richiamoMin}</b>. Poi l’ispettrice controllerà ogni frase con tutte le analisi: devono essere <b>tutte vere</b>. Hai già la scheda tecnica completa.</p>
    <fieldset style="border:0;padding:0;margin:0"><legend class="kick" style="margin-bottom:6px">Scegli ${CFG.frasiDifesa} frasi</legend><div class="pick">
     ${fr.map(id=>{const x=R.dich(id),on=scelte.includes(id);return `<label><input type="checkbox" name="fr" value="${id}" ${on?'checked':''} ${!on&&pieno?'disabled':''}><span>«${esc(x.t)}»</span><span class="rich" aria-label="richiamo ${x.r} su 4">richiamo ${'★'.repeat(x.r)}</span></label>`}).join('')}
    </div></fieldset>
-   <div class="row" style="font-weight:800"><span>Frasi: ${scelte.length}/${CFG.frasiDifesa}</span><span>Richiamo: ${ric} (serve ${CFG.richiamoMin})</span></div>
-   <div class="meter" aria-hidden="true"><i style="width:${Math.min(100,100*ric/12)}%"></i></div>
-   <div class="row"><button class="b p" id="stampa" ${scelte.length===CFG.frasiDifesa?'':'disabled'}>Manda in stampa l’etichetta</button></div>
+   <div class="azione fissa"><button class="b p g" id="stampa" ${scelte.length===CFG.frasiDifesa?'':'disabled'}>Manda in stampa (${scelte.length}/${CFG.frasiDifesa})</button></div>
   </div>
-  <div class="side">
-   <div class="panel"><div class="kick">Anteprima dell’etichetta</div><div class="etich"><h3>${esc(P.n)}</h3><div style="font-size:13px">${esc(P.az)}</div>${[0,1,2].map(i=>scelte[i]?`<div class="ph">${esc(R.dich(scelte[i]).t)}</div>`:`<div class="ph e">frase ${i+1}</div>`).join('')}</div></div>
+  <div class="col">
    <div class="panel"><div class="kick">Scheda tecnica (tutte le analisi)</div><div class="scheda">${ORDINE_ANALISI.map(k=>`<div class="res" style="--c:${ANALISI[k].col}"><b>${ANALISI[k].n}</b>${esc(P.an[k])}</div>`).join('')}</div></div>
    ${regoleBreve()}
   </div></div>`;
+  anima({sfondo:corsia,mosso:(p,t)=>difesa({fig:P.fig,frasi:scelte.map(id=>R.dich(id).t)},t),...VEDUTA(),ciclo:true});
   app.querySelectorAll('input[name=fr]').forEach(inp=>inp.onchange=()=>{const id=inp.value;if(inp.checked){if(!scelte.includes(id)&&scelte.length<CFG.frasiDifesa)scelte.push(id);}else scelte=scelte.filter(x=>x!==id);renderDifesa();const el=app.querySelector(`input[value="${id}"]`);el&&el.focus({preventScroll:true});});
   app.querySelector('#stampa').onclick=()=>{R.difendi(S,scelte.slice());render();window.scrollTo(0,0);};
 }

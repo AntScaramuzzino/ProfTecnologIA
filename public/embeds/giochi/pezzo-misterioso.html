@@ -114,6 +114,28 @@ th:first-child,td:first-child{text-align:start;font-weight:700}
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Veste grafica (dicembre 2026): testata di una riga in partita, il pezzo si proietta sulle tre viste */
+@media(min-width:1000px){
+ body.scena-on header{padding:8px 16px;position:relative}
+ body.scena-on .top{max-width:none;flex-wrap:nowrap;align-items:center}
+ body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+ body.scena-on nav{position:absolute;left:285px;top:7px;margin:0;gap:0}
+ body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+ body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+ body.scena-on main{max-width:1500px;padding:14px 16px 40px}
+ body.scena-on .sheetview svg{max-height:calc(100vh - 300px)}
+}
+.sheetview.proietta{position:relative;overflow:hidden}
+.sheetview.proietta::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 0 35%,light-dark(rgba(255,214,90,.55),rgba(255,214,90,.3)) 50%,transparent 65% 100%);transform:translateX(-100%);animation:pm-fascio 1.1s ease-out both;pointer-events:none}
+@keyframes pm-fascio{to{transform:translateX(100%)}}
+.sheetview.proietta svg{animation:pm-viste .9s ease-out both}
+@keyframes pm-viste{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.cand.good{animation:pm-giusto .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pm-giusto{from{transform:scale(.86)}60%{transform:scale(1.08)}}
+.cand.good svg{animation:pm-dondola 2.4s ease-in-out infinite alternate}
+@keyframes pm-dondola{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+.iso.posa svg{animation:pm-giusto .5s cubic-bezier(.3,1.6,.5,1) both}
 </style>
 </head>
 <body>
@@ -126,10 +148,10 @@ th:first-child,td:first-child{text-align:start;font-weight:700}
     <div class="stats" id="stats"></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#squadra" id="t-squadra">Squadra su un dispositivo</a>
-    <a href="#carte" id="t-carte">Carte per la classe</a>
-    <a href="#regole" id="t-regole">Regole e soluzioni</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#squadra" id="t-squadra">Squadra</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#regole" id="t-regole">Regole</a>
   </nav>
 </header>
 <main>
@@ -395,7 +417,7 @@ function disegna(){
   }
   const L=G.livelli[S.li];let left='',right='';
   if(S.tipo==='ric'){
-    left=`<div class="panel"><div class="kick">Round ${S.r+1} · ${L.nome} · Riconosci</div><h3>Quale pezzo è disegnato in queste viste?</h3><div class="sheetview">${tavola(S.target,S.fase==='esito'?KINDS:S.viste)}</div>
+    left=`<div class="panel"><div class="kick">Round ${S.r+1} · ${L.nome} · Riconosci</div><h3>Quale pezzo è disegnato in queste viste?</h3><div class="sheetview${S.fase==='esito'&&S.viste.length<3?' proietta':''}">${tavola(S.target,S.fase==='esito'?KINDS:S.viste)}</div>
       ${S.fase==='gioca'?`<div class="muted">Viste usate: ${S.viste.length} di 3. Se scegli adesso e indovini prendi ${G.puntiRic[S.viste.length-1]} punti.</div><div class="vbtns">${KINDS.filter(k=>!S.viste.includes(k)).map(k=>`<button class="vb" data-v="${k}" style="color:${G.ruoli[k].col}">Mostra ${k==='pia'?'la':'il'} ${nomeV(k)} (−1 punto)</button>`).join('')}</div>`:''}</div>`;
     const cands=S.cand.map((c,i)=>`<button class="cand ${S.out.includes(i)?'out':''} ${S.fase==='esito'&&i===S.giusto?'good':''}" data-i="${i}" aria-pressed="${S.sel===i}" aria-label="Candidato ${i+1}${S.out.includes(i)?', escluso':''}${S.fase==='esito'&&i===S.giusto?', il pezzo giusto':''}">${iso(c,i===S.sel?0:1)}<span class="n">${i+1}</span></button>`).join('');
     if(S.fase==='gioca'){
@@ -515,7 +537,7 @@ const TABS=['gioca','squadra','carte','regole'];
 function vistaTab(){
   const v=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'gioca';
   for(const k of TABS){$(k).hidden=k!==v;const a=$('t-'+k);a.removeAttribute('aria-current');if(k===v)a.setAttribute('aria-current','page')}
-  $('stats').style.visibility=v==='gioca'?'visible':'hidden';
+  $('stats').style.visibility=v==='gioca'?'visible':'hidden';document.body.classList.toggle('scena-on',v==='gioca'||v==='squadra');
 }
 addEventListener('hashchange',vistaTab);
 function start(d){

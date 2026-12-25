@@ -140,6 +140,146 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .prose{max-width:none}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+/* ripasso: disegni che si toccano */
+#scena [data-tocca]{cursor:pointer}
+.piu{animation:piu-vivo 1.8s ease-in-out infinite alternate}
+@keyframes piu-vivo{to{opacity:.72}}
+@media(prefers-reduced-motion:reduce){.piu{animation:none}}
+/* ripasso: nuvole che passano */
+.nuv{animation:nuv-passa 80s linear infinite alternate}
+@keyframes nuv-passa{from{transform:translateX(-36px)}to{transform:translateX(84px)}}
+@media(prefers-reduced-motion:reduce){.nuv{animation:none}}
+
+/* Il mercato dei dati · parti proprie della veste */
+body.scena-on{--navx:256px}
+.palco{background:#5b4690}
+.palco.telefono{height:clamp(380px,56vh,600px)}
+.cartello{width:min(300px,30%)}.cartello .week div{font-size:13px;padding:3px 0}
+.cartello .clock{gap:4px}.cartello .mn{width:13px;height:13px}
+.verdettone{max-width:29%;font-size:clamp(22px,2.7vw,34px);padding:10px 22px}
+.insegna .passi svg{background:#6a35d9}
+.pill,.chip{font-size:13px}
+.richieste{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.req{border-radius:18px;grid-template-columns:52px minmax(0,1fr)}
+.req .di{width:52px;height:52px;border-radius:50%;background:var(--cd);color:#fff}.req .di svg{width:32px;height:32px}
+.req.dec-si{box-shadow:0 4px 0 var(--acc)}.req.dec-no .di{background:#8d86a8}
+.req .tog{flex:1}
+.serali{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:10px}
+.appl{background:var(--card);border-radius:18px;align-content:start;border-top:7px solid var(--c)}
+.rights button{flex:1;justify-content:center;text-align:center}
+@media(max-width:760px){
+ .palco.telefono{height:auto}.palco.telefono>svg{height:330px}
+ .cartello{width:auto}
+ .azione.fissa button{padding:8px 10px;font-size:15px}.azione.fissa button.g{font-size:18px}
+}
+
+/* Ripasso (dicembre 2026): testata compatta sul telefono, tre righe corte */
+@media(max-width:760px){
+ body.scena-on header{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 12px}
+ body.scena-on header .top{display:contents}
+ body.scena-on h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.scena-on nav{margin:0;min-width:0;position:static;flex-wrap:nowrap;overflow-x:auto}
+ body.scena-on .stats{flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ body.scena-on .stats div{font-size:13px;padding:2px 7px;gap:4px}body.scena-on .stats b{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -564,6 +704,162 @@ const ART={pos:'La posizione',cont:'La rubrica dei contatti',foto:'L’accesso a
 const ico=(set,k,lab)=>P(set[k],lab);
 const dI=(d,lab)=>ico(ID,d,lab);
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => `<g class="nuv" style="animation-duration:${60 + Math.abs(Math.round(x * 7)) % 50}s">` + posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`) + '</g>';
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+/** Etichette «+ azione» sui disegni che si toccano, a scena ferma. puo = {chiave: testo}: i disegni portano data-tocca="chiave";
+    con testo vuoto il disegno non si tocca. fai(chiave) al tocco. dove = {chiave: 'sotto' | 'sopra' | quota da 0 (cima) a 1 (piede)}. */
+function piuAzioni(puo, fai, dove = {}) {
+  const io = giroPalco, svg = document.getElementById('scena'), m = svg && svg.querySelector('#mosso'); if (!m) return;
+  const metti = () => { if (io !== giroPalco || !svg.isConnected || !svg.clientWidth) return; m.querySelectorAll('.piu').forEach(e => e.remove());
+    const inv = svg.getScreenCTM().inverse(), pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(inv); }, k = Math.max(1, 13 * svg.viewBox.baseVal.width / svg.clientWidth / 15); let s = '';
+    for (const c in puo) { const el = [...m.querySelectorAll(`[data-tocca="${c}"]`)];
+      if (!puo[c] || !el.length) { el.forEach(e => e.removeAttribute('data-tocca')); continue; }
+      const b = el.map(e => e.getBoundingClientRect()), a = pt(Math.min(...b.map(z => z.left)), Math.min(...b.map(z => z.top))), z = pt(Math.max(...b.map(z => z.right)), Math.max(...b.map(z => z.bottom)));
+      const d = dove[c] === undefined ? 'sopra' : dove[c], w = (puo[c].length * 8.6 + 24) * k, x = (a.x + z.x) / 2, y = d === 'sotto' ? z.y + 20 * k : d === 'sopra' ? a.y - 18 * k : a.y + (z.y - a.y) * d;
+      s += `<g data-tocca="${c}" class="piu"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}" fill="#fff" stroke="#22343f" stroke-width="2" stroke-dasharray="5 4"/><text x="${x}" y="${y + 5.5 * k}" text-anchor="middle" font-size="${15 * k}" font-weight="800" fill="#22343f">${puo[c]}</text></g>`; }
+    m.insertAdjacentHTML('beforeend', s); };
+  metti(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } requestAnimationFrame(metti); }).observe(svg);
+  svg.onclick = e => { const g = e.target.closest('[data-tocca]'); if (g && puo[g.dataset.tocca]) fai(g.dataset.tocca); };
+}
+
+/* Il mercato dei dati · scene: il mercato di sera, il telefono di Nico con le richieste dell'app, la bancarella che compra i dati.
+   Solo disegno: riceve gettoni già scelti da index.src.html, che mostrano soltanto quello che il giocatore sa. Matite in ../comune/palco.js. */
+const stretto = () => innerWidth <= 760;
+const COLD = {pos: '#e0574a', cont: '#1c7ed6', foto: '#c2255c', micro: '#8b3fd1', cron: '#0c8599', sens: '#d9480f'};
+const segno = (set, x, y, w, c = '#fff', s = 3.4) => `<svg x="${x - w / 2}" y="${y - w / 2}" width="${w}" height="${w}" viewBox="0 0 48 48" fill="none" stroke="${c}" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round">${set}</svg>`;
+/** Gettone di un dato: cerchio colorato con il suo pittogramma. nota = segno piccolo in basso (✓, ?, €). */
+const gettone = (x, y, d, k = 1, nota = '', cn = '#fff') => posto(x, y, tond(0, 3, 25, '#000', 'opacity=".25"') + tond(0, 0, 25, '#fff') + tond(0, 0, 21.5, COLD[d]) + segno(ID[d], 0, 0, 28) + (nota ? tond(18, 16, 11, cn, 'stroke="#fff" stroke-width="2.5"') + scritta(18, 21, nota, 14, '#fff') : ''), k);
+const spunta = (x, y, si) => si === null ? tond(x, y, 11, 'none', 'stroke="#b9b2d6" stroke-width="3" stroke-dasharray="4 4"') : tond(x, y, 12, si ? '#6a35d9' : '#5b5380') + (si ? tratto(`M${x - 6} ${y}l4 5l8 -9`, '#fff', 3.4) : tratto(`M${x - 5} ${y - 5}l10 10M${x + 5} ${y - 5}l-10 10`, '#fff', 3.4));
+
+/* ——— il mercato: file di lampadine, tende, case ——— */
+function mercato(x0, x1, y0) {
+  const w = x1 - x0; let s = `<defs><linearGradient id="cielosera" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1b66"/><stop offset=".62" stop-color="#7c4bc4"/><stop offset="1" stop-color="#f08a76"/></linearGradient></defs>${rett(x0, y0, w, 420 - y0, 'url(#cielosera)')}`;
+  for (let i = 0; i < 40; i++) s += tond(x0 + (i * 263) % w, y0 + 8 + (i * 97) % (230 - y0), i % 4 ? 1.6 : 2.6, '#fff', 'opacity=".7"');
+  s += tond(672, 84, 26, '#fff3cf') + tond(683, 77, 23, '#452b86');
+  for (let x = Math.floor(x0 / 96) * 96, i = 0; x < x1; x += 96, i++) { const h = 120 + (i * 53 + 700) % 90; s += rett(x, 400 - h, 90, h, i % 2 ? '#35246f' : '#402c80') + forma(`M${x - 5} ${401 - h}l50 -30l50 30z`, '#291a5a') + [0, 1, 2, 3].map(j => rett(x + 16 + (j % 2) * 34, 418 - h + (j > 1 ? 40 : 0), 20, 24, (i + j) % 3 ? '#ffd45e' : '#5a43a3', 2)).join(''); }
+  s += rett(x0, 392, w, 260, '#5b4690');
+  for (let r = 0; r < 7; r++) for (let x = Math.floor(x0 / 90) * 90 - (r % 2) * 45; x < x1; x += 90) s += rett(x + 2, 396 + r * 24, 86, 20, (x / 45 + r) % 3 ? '#664f9f' : '#6f58aa', 5);
+  let d = `M${x0} 40`; for (let x = x0; x < x1; x += 200) d += `q100 52 200 0`; s += tratto(d, '#1f1348', 3);
+  for (let x = x0, i = 0; x < x1; x += 40, i++) { const q = ((x - x0) % 200) / 200; s += tond(x, 46 + 104 * q * (1 - q), 6, ['#ffd45e', '#ff8f6b', '#8ce0ff'][i % 3]); }
+  return s;
+}
+const tenda = (c, w, y) => Array.from({length: 7}, (_, i) => forma(`M${-w / 2 + i * w / 7} ${y}H${-w / 2 + (i + 1) * w / 7}V${y + 34}Q${-w / 2 + (i + .5) * w / 7} ${y + 54} ${-w / 2 + i * w / 7} ${y + 34}Z`, i % 2 ? '#fff6e0' : c)).join('');
+/** La bancarella: sul cartellone la sagoma di Nico, intorno i sei posti dei dati. sa = {tipo: 'tuo' | 'uscito'} */
+const POSTI = {pos: [-88, 170], cont: [-104, 236], foto: [-88, 302], micro: [44, 170], cron: [60, 236], sens: [44, 302]};
+function bancarella(sa, t, q = 1) {
+  const n = Object.keys(sa).length, vivo = Math.min(1, n / 6);
+  return posto(925, 0, rett(-170, 118, 12, 330, '#3a2350') + rett(178, 118, 12, 330, '#3a2350') + rett(-162, 128, 340, 250, '#2f1d58') +
+    rett(-148, 138, 252, 214, '#fff6e0', 10) + tond(-22, 214, 30, n ? PELLI[0] : '#d9d0f0') + forma('M-72 334C-72 268 -50 254 -22 254C6 254 28 268 28 334Z', n ? '#6a35d9' : '#d9d0f0') + (n ? forma('M-53 212C-56 172 12 172 9 212C0 198 -34 196 -53 212Z', '#3a2a20') + tond(-32, 216, 3, '#22201e') + tond(-12, 216, 3, '#22201e') + tratto(n > 2 ? 'M-32 230Q-22 224 -12 230' : 'M-32 228H-12', '#22201e', 3) : scritta(-22, 226, '?', 34, '#8d7fb8')) +
+    Object.entries(POSTI).map(([d, [x, y]]) => sa[d] ? gettone(x, y, d, .92 * q, sa[d] === 'uscito' ? '!' : '', '#b3322a') : tond(x, y, 21, '#efe6d2', 'stroke="#c9bb9a" stroke-width="2.5" stroke-dasharray="5 5"') + segno(ID[d], x, y, 24, '#c9bb9a')).join('') +
+    persona(142, 398, {i: 2, veste: '#e0574a', capelli: '#2b1b14', k: 1.9, viso: vivo > .3 ? 1 : 0, braccia: [[-26, -52 + Math.sin(t * 2) * 3], [22, -50]]}) +
+    rett(-186, 372, 392, 26, '#e9b872', 4) + rett(-178, 398, 376, 70, '#c48a4a') + [0, 1, 2, 3, 4, 5].map(i => rett(-176 + i * 63, 402, 57, 62, '#b67c3e', 3)).join('') +
+    Array.from({length: 2 + n * 2}, (_, i) => ovale(-150 + Math.floor(i / 4) * 34, 368 - (i % 4) * 7, 15, 5, i % 2 ? '#f7c948' : '#dba51f')).join('') +
+    tenda('#e0574a', 412, 74) + rett(-138, 44, 296, 42, '#1f1348', 10) + scritta(10, 74, 'COMPRO DATI', 28, '#ffd45e'));
+}
+/* ——— il telefono ——— */
+const NX = 470;
+const cornice = (c, dentro) => posto(NX, 0, rett(-128, 24, 256, 470, '#000', 30, 'opacity=".28" transform="translate(9 8)"') + rett(-128, 20, 256, 470, '#17102f', 32) + rett(-116, 34, 232, 442, '#fbf9ff', 22) + dentro + rett(-34, 26, 68, 14, '#17102f', 7));
+const testaApp = (a, c) => forma('M-116 116V56Q-116 34 -94 34H94Q116 34 116 56V116Z', c) + rett(-102, 50, 54, 54, '#fff', 15) + segno(IA[a.ic], -75, 77, 40, c, 3.2) + scritta(30, 84, a.nome, a.nome.length > 12 ? 18 : 21, '#fff');
+/** Le richieste sullo schermo. righe = [{d, si}] */
+const schermo = (o, t) => testaApp(o.a, o.c) + scritta(0, 140, 'vuole usare', 15, '#5b5380') + o.righe.map((r, i) => { const y = 158 + i * 62;
+  return `<g data-riga="${r.i}" style="cursor:pointer">${rett(-104, y, 208, 54, r.si === true ? '#efe7ff' : r.si === false ? '#eeedf3' : '#fff', 13, `stroke="${r.si === true ? '#6a35d9' : '#d6cfea'}" stroke-width="2.5"`)}${tond(-78, y + 27, 18, r.si === false ? '#a49dbd' : COLD[r.d])}${segno(ID[r.d], -78, y + 27, 23)}${scritta(6, y + 33, DATI[r.d].n, 15, '#1d1636')}${spunta(84, y + 27, r.si)}</g>`; }).join('');
+/** Quattro o cinque dati concessi volano dal telefono: restano in fila accanto, in mano all'app. */
+const nico = (umore, t, k = 2.5) => persona(255, 500, {i: 0, veste: '#6a35d9', sotto: '#23304d', capelli: '#3a2a20', k, viso: umore, braccia: [[-20, -40], [34, -62 + Math.sin(t * 2) * 1.5]]}) + `<g transform="translate(${255 + 34 * k} ${500 - 66 * k}) rotate(8)">${rett(-9, -17, 18, 34, '#17102f', 4)}${rett(-7, -14, 14, 28, '#8ce0ff', 2)}</g>`;
+function scenaApp(o, t) {
+  const dati = o.righe.filter(r => r.si);
+  return bancarella(o.sa, t) + nico(0, t) + cornice(o.c, schermo(o, t)) + dati.map((r, i) => gettone(638 + (i % 2) * 40, 176 + i * 58 + Math.sin(t * 2.4 + i) * 5, r.d, 1.05, r.nota || '', r.cn)).join('');
+}
+/** Dopo l'installazione: ogni dato va dove è andato davvero, per quello che si sa. voli = [{d, dove: 'app' | 'mercato' | 'casa' | 'boh'}] */
+function scenaEsito(o, p, t) {
+  const v = o.voli, n = Math.max(1, v.length), prima = {...o.sa}; v.forEach((x, i) => { if (x.dove === 'mercato' && p < .25 + .65 * (i + 1) / n) delete prima[x.d]; });
+  let s = bancarella(prima, t) + nico(p < .9 ? 0 : o.umore, t) + cornice(o.c, testaApp(o.a, o.c) + (o.rotta ? tratto('M-52 190L52 300M52 190L-52 300', '#b3322a', 15) + scritta(0, 354, 'non funziona', 21, '#b3322a') : tond(0, 236, 62, '#efe7ff') + segno(IA[o.a.ic], 0, 236, 84, o.c, 3) + scritta(0, 342, '+' + o.punti, 40, '#1d1636') + scritta(0, 368, 'punti servizio', 16, '#5b5380')));
+  const casa = v.filter(x => x.dove === 'casa'), fermi = v.filter(x => x.dove === 'app' || x.dove === 'boh');
+  v.forEach((x, i) => { const q = fra(p, .25 + .65 * i / n, .25 + .65 * (i + 1) / n), da = [NX, 236];
+    if (x.dove === 'mercato') { if (q > 0 && q < 1) { const [a, b] = POSTI[x.d], X = 925 + a; s += gettone(tra(da[0], X, q), tra(da[1], b, q) - Math.sin(q * Math.PI) * 110, x.d, 1.15); } }
+    else if (x.dove === 'casa') { const j = casa.indexOf(x); s += gettone(tra(da[0], 150 + (j % 2) * 210, q), tra(da[1], 300 + Math.floor(j / 2) * 62, q), x.d, q, '✓', '#227a46'); }
+    else { const j = fermi.indexOf(x); s += gettone(tra(da[0], 640, q), tra(da[1], 170 + j * 62, q), x.d, q * 1.05, x.dove === 'boh' ? '?' : '✓', x.dove === 'boh' ? '#a35d00' : '#227a46'); } });
+  return s;
+}
+/** Quanti anni hai? */
+const scenaEta = (o, t) => bancarella(o.sa, t) + persona(170, 500, {i: 0, veste: '#2b8a6a', capelli: '#6b4226', k: 2.75, viso: 1, braccia: [[-22, -42], [30, -60]]}) + nico(0, t, 2.3) + cornice(o.c, testaApp(o.a, o.c) + scritta(0, 164, 'Quanti anni hai?', 21, '#1d1636') + rett(-70, 262, 140, 60, '#f3c9d8', 10) + rett(-70, 262, 140, 20, '#fff', 8) + [-44, -15, 15, 44].map(x => rett(x - 3, 236, 6, 28, '#6a35d9', 2) + ovale(x, 229 + Math.sin(t * 9 + x) * 1.5, 4, 8, '#f7a531')).join('') + rett(-84, 320, 168, 10, '#b9b2d6', 5) + rett(-54, 360, 108, 62, '#efe7ff', 14, 'stroke="#6a35d9" stroke-width="3"') + scritta(0, 404, '13', 38, '#6a35d9'));
+/** La sera: le app installate sullo schermo, con i dati che hanno in mano, e l'avviso per domani. */
+function scenaSera(o, t) {
+  const s = o.app.map((a, i) => { const x = i % 2 ? 54 : -54, y = 112 + Math.floor(i / 2) * 116; const mira = a.id === o.mira;
+    return `<g data-app="${a.id}" style="cursor:pointer">${mira ? rett(x - 47, y - 47, 94, 94, '#ffe1d6', 24, `stroke="#e0574a" stroke-width="${4 + Math.sin(t * 5)}"`) : ''}${rett(x - 34, y - 38, 68, 68, a.c, 18)}${segno(IA[a.ic], x, y - 4, 46)}${a.n ? tond(x + 32, y - 34, 15, a.male ? '#b3322a' : '#227a46', 'stroke="#fff" stroke-width="3"') + scritta(x + 32, y - 28, a.n, 17, '#fff') : ''}${scritta(x, y + 46, a.nome.length > 15 ? a.nome.slice(0, 14) + '…' : a.nome, 13, '#1d1636')}</g>`; }).join('');
+  return bancarella(o.sa, t) + nico(0, t) + cornice('#6a35d9', scritta(0, 58, o.ora, 15, '#5b5380') + s) + (o.ev ? segnale(o.ev, t) : '');
+}
+/** Il personaggio dell'evento di domani, tra il telefono e la bancarella. */
+function segnale(k, t) {
+  const y = 480;
+  if (k === 'furto') return persona(676, y, {i: 1, veste: '#22201e', sotto: '#22201e', casco: '#22201e', k: 1.85, viso: -1, braccia: [[-34, -62 + Math.sin(t * 4) * 5], [24, -46]]}) + rett(651, y - 185, 50, 13, '#22201e', 4) + tond(667, y - 178, 3.4, '#fff') + tond(685, y - 178, 3.4, '#fff') + forma(`M700 ${y - 84}q34 -10 38 22q0 30 -26 30q-24 -2 -22 -28z`, '#8a6a3a');
+  if (k === 'asta') return persona(676, y, {i: 3, veste: '#7a4a1c', k: 1.85, viso: 1, braccia: [[-20, -44], [30, -84]]}) + `<g transform="translate(732 ${y - 158}) rotate(${-24 + Math.sin(t * 5) * 14})">${rett(-4, 0, 8, 52, '#7a4a1c', 3)}${rett(-24, -16, 48, 24, '#c48a4a', 5)}</g>`;
+  if (k === 'termini') return posto(676, y - 40, rett(-40, -120 , 80, 150, '#fff', 6) + Array.from({length: 7}, (_, i) => rett(-28, -104 + i * 15, i % 3 ? 56 : 40, 5, '#b9b2d6', 2)).join('') + rett(-34, 6, 68, 18, '#e0574a', 5) + scritta(0, 20, 'NUOVE', 14, '#fff'));
+  if (k === 'lab') return persona(676, y, {i: 2, veste: '#227a46', capelli: '#7a5a3a', k: 1.85, viso: 1, braccia: [[-30, -76], [20, -40]]});
+  if (k === 'eta') return posto(676, y - 60, tond(0, 0, 44, '#fff', 'stroke="#6a35d9" stroke-width="8"') + scritta(0, 13, '14', 36, '#6a35d9'));
+  return '';
+}
+
+
 let S=null,started=false;
 const app=document.getElementById('app');
 function nuovo(seed){const s=R.nuova(seed??((Date.now()%1e9)|0));s.bozza=null;s.msg=null;s.err={troppo:0,poco:0,diritto:0};return s;}
@@ -592,7 +888,8 @@ function minuti(n,spesa=0){return `<span class="clock" aria-label="${n} minuti p
 function settimana(){return `<div class="week" aria-label="Settimana: oggi ${GIORNI_L[S.g]}">${GIORNI.map((d,i)=>`<div class="${i<S.g?'done':i===S.g?'cur':''}">${d}${i<S.g?'<span aria-hidden="true"> ✓</span>':i===S.g?'<span aria-hidden="true"> ▸</span>':''}</div>`).join('')}</div>`}
 
 /* ===================== intro ===================== */
-function render(){stats();salva();
+const inScena=()=>!started||!S||S.fase!=='fine';
+function render(){stats();salva();vestiPalco(inScena());
   if(!started)return renderIntro();
   if(S.fase==='app')return renderApp();
   if(S.fase==='esito')return renderEsito();
@@ -601,57 +898,30 @@ function render(){stats();salva();
 }
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-DIG-2-02 · classe seconda</div>
-   <h2>Gratis, ma in cambio di che cosa?</h2>
-   <p>Sei Nico, 13 anni, e hai un telefono nuovo. In sei giorni installi sei app: un gioco, una chat, le mappe, i quiz, il fotoritocco, il contapassi. Sono tutte gratis, ma ognuna ti chiede permessi e dati. Alcuni servono davvero; altri finiscono nel <b>mercato dei dati</b>, venduti agli inserzionisti.</p>
-   <ol class="regole">
-    <li>Per ogni permesso scegli <b>Concedi</b> o <b>Rifiuta</b>. Chiediti: serve a quello che voglio fare con l’app?</li>
-    <li>Hai ${CFG.tempo} <b>minuti per la privacy</b> in tutta la settimana. Leggere l’informativa ne costa ${CFG.costi.informativa}: dice a che cosa servono davvero i dati e se l’app ne raccoglie altri di nascosto.</li>
-    <li>Se un’app ti chiede troppo, puoi scegliere un’<b>alternativa</b>: meno funzioni, meno dati.</li>
-    <li>La sera usi i tuoi <b>diritti</b> (accesso, opposizione, cancellazione) e scopri che cosa succede domani: violazioni di dati, aste della pubblicità, nuove regole.</li>
-    <li>Sabato una stella per obiettivo: almeno ${CFG.stelle.servizio} punti servizio; al massimo ${CFG.stelle.nonNecMax} dati non necessari finiti alle app; almeno ${CFG.stelle.dirittiMin} diritti usati a segno, senza mentire sull’età.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Accendi il telefono</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI_L[sv.g]}</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.innerHTML=palco('Un mercato di sera. Nico, 13 anni, ha un telefono grande accanto; da qui i suoi dati volano verso una bancarella con la scritta «Compro dati».',`<div class="insegna"><h2>Gratis, ma in cambio di che cosa?</h2>
+   <p>Sei Nico, 13 anni. In sei giorni installi sei app: tutte gratis, tutte con qualcosa da chiederti.</p>
+   <ul class="passi">
+    <li>${ico(IE,'lente')}<span><b>Concedi o rifiuta</b> ogni permesso: serve davvero?</span></li>
+    <li>${ico(IE,'termini')}<span><b>Leggi l’informativa</b> quando hai un dubbio: costa minuti.</span></li>
+    <li>${ico(IE,'scudo')}<span><b>La sera usa i tuoi diritti</b> per riprenderti i dati.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Accendi il telefono</button>${sv?`<button class="b" id="resume">Riprendi da ${GIORNI_L[sv.g]}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Hai ${CFG.tempo} <b>minuti per la privacy</b> in tutta la settimana. L’informativa ne costa ${CFG.costi.informativa}: dice a che cosa servono i dati e se l’app ne raccoglie altri di nascosto.</li>
+    <li>Se un’app chiede troppo puoi scegliere un’<b>alternativa</b>: meno funzioni, meno dati.</li>
+    <li>I diritti sono accesso, opposizione e cancellazione. La sera scopri anche che cosa succede domani.</li>
+    <li>Una stella per obiettivo: almeno ${CFG.stelle.servizio} punti servizio; al massimo ${CFG.stelle.nonNecMax} dati non necessari finiti alle app; almeno ${CFG.stelle.dirittiMin} diritti usati a segno, senza mentire sull’età.</li>
+    <li>App, aziende e persone sono inventate.</li></ul></details>
+  </div>`,'alto');
+  {const a=R.A.chat,righe=a.req.map((x,i)=>({i,d:x.d,si:[true,true,false,null][i]}));
+  anima({sfondo:mercato,mosso:(p,t)=>{const q=(t/3.2)%1,d=['cron','pos','micro'][Math.floor(t/3.2)%3];return scenaApp({a,c:COL.chat,righe,sa:{cont:'tuo',cron:'tuo',pos:'tuo'}},t)+(t?gettone(560+280*q,250-Math.sin(q*Math.PI)*130,d,1.1):'');},centro:640,minimo:stretto()?1000:1420,sposta:.17,ciclo:true});}
   app.querySelector('#go').onclick=()=>avvia();
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
 function avvia(seed){S=nuovo(seed);started=true;render();window.scrollTo(0,0);}
-function heroSvg(){
-  const tok=(x,y,d,c)=>`<g><circle cx="${x}" cy="${y}" r="22" fill="${c}" stroke="var(--ink)" stroke-width="3"/><svg x="${x-14}" y="${y-14}" width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${ID[d]}</svg></g>`;
-  return `<svg viewBox="0 0 480 330" role="img" aria-label="Un ragazzo con il telefono davanti a una bancarella che compra dati: dal telefono volano via posizione, contatti, foto, microfono e cuore della salute">
-  <rect width="480" height="330" fill="var(--sky)"/>
-  <circle cx="420" cy="58" r="30" fill="var(--sun)" opacity=".9"/>
-  <path d="M0 270 H480 V330 H0z" fill="light-dark(#cbbdf0,#2f2558)"/>
-  <!-- bancarella -->
-  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
-   <path d="M270 120 h190 v26 h-190z" fill="light-dark(#fff,#d9d0f5)"/>
-   <path d="M270 120 l20 -34 h150 l20 34z" fill="var(--dato)"/>
-   <path d="M290 86 l12 34 M330 86 l4 34 M370 86 l-4 34 M410 86 l-12 34" fill="none"/>
-   <path d="M282 146 v124 M448 146 v124" fill="none"/>
-   <path d="M270 200 h190 v22 h-190z" fill="light-dark(#e9b872,#7a5a2a)"/>
-  </g>
-  <text x="365" y="139" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="19" fill="#1d1636">COMPRO DATI</text>
-  <!-- cassetto delle monete -->
-  <g stroke="var(--ink)" stroke-width="3"><rect x="330" y="176" width="70" height="24" rx="4" fill="var(--sun)"/><circle cx="350" cy="188" r="4" fill="var(--ink)"/><circle cx="380" cy="188" r="4" fill="var(--ink)"/></g>
-  <!-- ragazzo -->
-  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-   <path d="M70 270 v-60 q0-22 30-22 q30 0 30 22 v60" fill="var(--acc)"/>
-   <circle cx="100" cy="150" r="30" fill="light-dark(#f3c9a0,#c99870)"/>
-   <path d="M70 146 q4-30 30-30 q28 0 32 28 q-16 -10 -40 -8z" fill="var(--ink)"/>
-   <circle cx="91" cy="152" r="3" fill="var(--ink)"/><circle cx="111" cy="152" r="3" fill="var(--ink)"/>
-   <path d="M93 166 q7 5 14 0" fill="none"/>
-   <path d="M128 218 l26 -24" fill="none"/>
-   <rect x="148" y="166" width="26" height="42" rx="5" fill="light-dark(#fff,#d9d0f5)" transform="rotate(14 161 187)"/>
-  </g>
-  <!-- dati che volano -->
-  <path d="M176 170 C220 110 250 120 300 100" fill="none" stroke="var(--dato)" stroke-width="3" stroke-dasharray="6 6"/>
-  ${tok(206,128,'pos','#e0574a')}${tok(248,90,'cont','#1c7ed6')}${tok(212,212,'foto','#c2255c')}${tok(258,168,'micro','#ae3ec9')}${tok(160,70,'sens','#d9480f')}
-  <text x="100" y="310" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="18" fill="var(--ink)">Nico, 13 anni</text>
-  <text x="365" y="250" text-anchor="middle" font-family="Nunito Sans,sans-serif" font-weight="800" font-size="16" fill="var(--ink)">inserzionisti</text>
-  </svg>`;
-}
+/** Il riquadro sopra la scena: giorno, titolo e minuti rimasti. */
+const cartello=(t,sotto='')=>`<div class="cartello">${settimana()}<h2>${esc(t)}</h2>${sotto?`<div class="muted">${sotto}</div>`:''}<div>${minuti(S.tempo)}<div class="muted">${S.tempo} minuti per la privacy</div></div></div>`;
+/** Che cosa la bancarella sa di Nico, per quello che il giocatore può sapere (stessa regola del pannello «Il tuo profilo»). */
+function profiloNoto(){const sa={};profiloVisto(false).forEach(x=>{if(x.uscito||!sa[x.d])sa[x.d]=x.uscito?'uscito':'tuo';});return sa;}
 
 /* ===================== il giorno: l’offerta dell’app ===================== */
 function notizia(){
@@ -677,41 +947,40 @@ function renderApp(){
   const prom=a.base+rq.reduce((s,x,i)=>s+(b.sc[i]?(x.dub&&!letta?1:x.f)+x.premio:0),0);
   const rotta=rq.some((x,i)=>x.ind&&b.sc[i]===false);
   const dati=b.sc.filter(v=>v).length;
-  app.innerHTML=`<div class="play"><div class="panel">
-    ${settimana()}${notizia()}
-    <div class="kick">${GIORNI_L[S.g]} · app ${S.g+1} di ${CFG.giorni}</div>
-    <div class="apphead"><div class="ico" style="--c:${col}">${ico(IA,a.ic)}</div><div><h2>${esc(a.nome)}</h2><div><b>${esc(a.tipo)}.</b> ${esc(a.cosa)} <span class="muted">Gratis · ${a.base} punti servizio${rq.some(x=>x.f>0||x.dub)?' più le funzioni extra':''}</span></div></div></div>
-    ${primo&&!tutte?`<div class="hint"><b>Come si gioca.</b> Leggi il motivo che scrive l’app accanto a ogni permesso e chiediti: <i>serve davvero a quello che voglio fare?</i> Un permesso indispensabile fa funzionare l’app; uno che non serve finisce nel tuo profilo. I regali (gemme, adesivi) sono il prezzo con cui l’app compra il dato.</div>`:''}
+  const veri=letta&&S.nasc[a.id]?[{i:'n',d:a.nasc.d,si:!b.spegni,nota:'€',cn:'#b3322a'}]:[];
+  const righe=rq.map((x,i)=>({i,d:x.d,si:b.sc[i],nota:letta?(R.serveA(x)&&!x.v?'✓':'€'):'',cn:letta&&R.serveA(x)&&!x.v?'#227a46':'#b3322a'})).concat(veri);
+  app.innerHTML=palco(`Il telefono di Nico con ${a.nome}, che chiede: ${rq.map(x=>DATI[x.d].n.toLowerCase()).join(', ')}. A destra la bancarella che compra dati.`,cartello(a.nome,esc(a.cosa)),'telefono')+`<div class="banco"><div class="col">
+    ${notizia()}
+    ${primo&&!tutte?`<div class="hint"><b>Come si gioca.</b> Per ogni permesso chiediti: <i>serve davvero a quello che voglio fare?</i> Ciò che non serve finisce sulla bancarella. I regali sono il prezzo con cui l’app compra il dato.</div>`:''}
     ${boxAiuto(errori().troppo>=2&&errori().troppo>=errori().poco?'troppo':'poco')}
     <div class="kick">${esc(a.nome)} ti chiede</div>
-    <div style="display:grid;gap:10px" role="list">${rq.map((x,i)=>{const sc=b.sc[i];return `<div class="req ${sc===true?'dec-si':sc===false?'dec-no':''}" role="listitem">
+    <div class="richieste" role="list">${rq.map((x,i)=>{const sc=b.sc[i];return `<div class="req ${sc===true?'dec-si':sc===false?'dec-no':''}" role="listitem" style="--cd:${COLD[x.d]}">
       <div class="di">${dI(x.d)}</div><div><div><b>${DATI[x.d].n}</b> ${x.ind?`<span class="pill" style="--c:${col};color:#fff">indispensabile per l’app</span>`:''} ${x.premio?`<span class="pill" style="--c:var(--warn)">regalo: ${esc(x.pt)}</span>`:''}</div>
       <div class="q">«${esc(x.m)}»</div>
       ${letta?`<div class="truth" style="--c:${veritaCol(x)}"><b>Informativa:</b> ${esc(x.u)} <span class="pill l" style="--c:${veritaCol(x)}">${veritaTag(x)}</span></div>`:''}
       <div class="tg" role="group" aria-label="${DATI[x.d].n}"><button class="tog si" data-i="${i}" data-v="1" aria-pressed="${sc===true}">Concedi</button><button class="tog no" data-i="${i}" data-v="0" aria-pressed="${sc===false}">Rifiuta</button></div></div></div>`}).join('')}
-      ${letta&&S.nasc[a.id]?`<div class="req ${b.spegni?'dec-no':'dec-si'}" role="listitem"><div class="di">${dI(a.nasc.d)}</div><div><div><b>${DATI[a.nasc.d].n}</b> <span class="pill" style="--c:var(--bad)">raccolta automatica</span></div>
+      ${letta&&S.nasc[a.id]?`<div class="req ${b.spegni?'dec-no':'dec-si'}" role="listitem" style="--cd:${COLD[a.nasc.d]}"><div class="di">${dI(a.nasc.d)}</div><div><div><b>${DATI[a.nasc.d].n}</b> <span class="pill" style="--c:var(--bad)">raccolta automatica</span></div>
        <div class="truth" style="--c:var(--bad)"><b>Nascosto nell’informativa:</b> ${esc(a.nasc.u)} È attiva se non la spegni.</div>
        <div class="tg"><button class="tog no" id="spegni" aria-pressed="${b.spegni}">Spegni la raccolta</button><button class="tog si" id="accendi" aria-pressed="${!b.spegni}">Lasciala accesa</button></div></div></div>`:''}
       ${letta&&!S.nasc[a.id]?`<div class="muted">L’informativa non parla di altre raccolte: ${esc(a.nome)} non prende altro di nascosto.</div>`:''}
-    </div>
+    </div></div><div class="col">
     <div class="fb" style="--c:${rotta?'var(--bad)':'var(--acc)'}" aria-live="polite"><div><b>Accordo:</b> ${rotta?`senza il permesso indispensabile ${esc(a.nome)} non funziona: 0 punti servizio.`:`${prom} punti servizio${!letta&&rq.some((x,i)=>x.dub&&b.sc[i])?' promessi':''} in cambio di ${dati} ${dati===1?'dato':'dati'}.`} ${tutte?'':'<span class="muted">Decidi per ogni permesso.</span>'}</div>
-     <div class="row"><button class="b p" id="inst" ${tutte?'':'disabled'}>Installa con queste scelte</button>
-      ${letta?'':`<button class="b" id="leggi" ${S.tempo<CFG.costi.informativa?'disabled':''}>Leggi l’informativa (${CFG.costi.informativa} min)</button>`}
-      <button class="b" id="alt">Scegli l’alternativa</button></div>
-     <div class="muted"><b>Alternativa: ${esc(a.alt.nome)}</b> · ${esc(a.alt.cosa)} ${a.alt.base} punti servizio${a.alt.req.length?`, chiede solo ${a.alt.req.map(r=>DATI[r.d].n.toLowerCase()).join(', ')} (${low(a.alt.req[0].u).replace(/\.$/,'')})`:', nessun dato'}.</div></div>
-  </div>
-  <div class="side">${pannelloTempo()}${pannelloProfilo()}${regoleBreve()}</div></div>`;
-  app.querySelectorAll('.tog[data-i]').forEach(t=>t.onclick=()=>{b.sc[+t.dataset.i]=t.dataset.v==='1';render();const n=app.querySelector(`.tog[data-i="${t.dataset.i}"][data-v="${t.dataset.v}"]`);if(n)n.focus();});
+     <div class="azione fissa"><button class="b p g" id="inst" ${tutte?'':'disabled'}>Installa</button>
+      ${letta?'':`<button class="b" id="leggi" ${S.tempo<CFG.costi.informativa?'disabled':''}>Leggi l’informativa (${CFG.costi.informativa} min)</button>`}</div>
+     <div class="muted"><b>Alternativa: ${esc(a.alt.nome)}</b> · ${esc(a.alt.cosa)} ${a.alt.base} punti servizio${a.alt.req.length?`, chiede solo ${a.alt.req.map(r=>DATI[r.d].n.toLowerCase()).join(', ')} (${low(a.alt.req[0].u).replace(/\.$/,'')})`:', nessun dato'}.</div><div class="row"><button class="b" id="alt">Scegli l’alternativa</button></div></div>
+  ${pannelloProfilo()}${pannelloTempo()}${regoleBreve()}</div></div>`;
+  const sa=profiloNoto();
+  anima({sfondo:mercato,mosso:(p,t)=>scenaApp({a,c:col,righe,sa},t),centro:stretto()?600:560,minimo:stretto()?860:1240,ciclo:true});
+  tocca('data-riga',v=>{const y=v==='n',q=y?b.spegni:b.sc[+v]!==true;const e=app.querySelector(y?(q?'#accendi':'#spegni'):`.tog[data-i="${v}"][data-v="${q?1:0}"]`);if(e)e.click();});
+  app.querySelectorAll('.tog[data-i]').forEach(t=>t.onclick=()=>{b.sc[+t.dataset.i]=t.dataset.v==='1';render();const n=app.querySelector(`.tog[data-i="${t.dataset.i}"][data-v="${t.dataset.v}"]`);if(n)n.focus({preventScroll:true});});
   const sp=app.querySelector('#spegni'),ac=app.querySelector('#accendi');
-  if(sp){sp.onclick=()=>{b.spegni=true;render();app.querySelector('#spegni').focus();};ac.onclick=()=>{b.spegni=false;render();app.querySelector('#accendi').focus();};}
+  if(sp){sp.onclick=()=>{b.spegni=true;render();app.querySelector('#spegni').focus({preventScroll:true});};ac.onclick=()=>{b.spegni=false;render();app.querySelector('#accendi').focus({preventScroll:true});};}
   const le=app.querySelector('#leggi');if(le)le.onclick=()=>{R.leggi(S);render();};
   app.querySelector('#inst').onclick=()=>{if(!tutte)return;contaInstallazione(R.installa(S,b.sc,b.spegni));S.bozza=null;render();window.scrollTo(0,0);};
   app.querySelector('#alt').onclick=()=>{R.alternativa(S);S.bozza=null;render();window.scrollTo(0,0);};
 }
 function renderEta(a){
-  app.innerHTML=`<div class="play"><div class="panel">${settimana()}${S.notizie[S.g]&&S.notizie[S.g].k!=='eta'?notizia():''}
-   <div class="kick">${GIORNI_L[S.g]} · app ${S.g+1} di ${CFG.giorni}</div>
-   <div class="apphead"><div class="ico" style="--c:${COL[a.id]}">${ico(IA,a.ic)}</div><div><h2>${esc(a.nome)}</h2><div><b>${esc(a.tipo)}.</b> ${esc(a.cosa)}</div></div></div>
+  app.innerHTML=palco(`${a.nome} chiede a Nico quanti anni ha. Accanto a Nico c’è un genitore.`,cartello('Quanti anni hai?',esc(a.nome+': '+low(a.cosa))),'telefono')+`<div class="banco"><div class="col">${S.notizie[S.g]&&S.notizie[S.g].k!=='eta'?notizia():''}
    <div class="event">${ico(IE,'eta')}<div><b>${esc(a.nome)} chiede: «Quanti anni hai?»</b> Nico ne ha 13. ${esc(EVENTI.eta.d.replace(/^Domani le app ti chiederanno l’età\. /,''))}</div></div>
    <div style="display:grid;gap:10px">
     <button class="b p" id="e-vera" ${S.tempo<CFG.costi.genitori?'disabled':''}>Scrivo 13 anni e chiedo ai genitori di dare il consenso con me (${CFG.costi.genitori} min)</button>
@@ -719,7 +988,9 @@ function renderEta(a){
     <button class="b" id="e-rin">Lascio stare e uso ${esc(a.alt.nome)}</button>
    </div>
    ${S.tempo<CFG.costi.genitori?'<div class="hint">Non ti restano abbastanza minuti per chiedere ai genitori.</div>':''}
-  </div><div class="side">${pannelloTempo()}${pannelloProfilo()}${regoleBreve()}</div></div>`;
+  </div><div class="col">${pannelloProfilo()}${pannelloTempo()}${regoleBreve()}</div></div>`;
+  const sa=profiloNoto();
+  anima({sfondo:mercato,mosso:(p,t)=>scenaEta({a,c:COL[a.id],sa},t),centro:560,minimo:stretto()?860:1240,ciclo:true});
   app.querySelector('#e-vera').onclick=()=>{if(R.dichiaraEta(S,'vera')){S.msg={k:'eta',v:'vera'};render();}};
   app.querySelector('#e-falsa').onclick=()=>{R.dichiaraEta(S,'falsa');S.msg={k:'eta',v:'falsa'};render();};
   app.querySelector('#e-rin').onclick=()=>{R.dichiaraEta(S,'rinuncia');R.alternativa(S);render();};
@@ -729,10 +1000,13 @@ function pannelloTempo(){
    <div class="meter"><div><b>Servizio ${promesso()}</b> <span class="muted">obiettivo ${CFG.stelle.servizio}</span></div><div class="bar"><i style="width:${Math.min(100,100*promesso()/CFG.stelle.servizio)}%;--c:var(--acc)"></i></div></div></div>`;
 }
 /* il profilo come lo conosci tu */
-function pannelloProfilo(fineGioco){
+function profiloVisto(fineGioco){
   const its=R.tuttiItems(S).filter(x=>x.stato==='si'||x.uscito);
   const vis=its.filter(x=>fineGioco||noto(S.app[x.app],x)||(!x.nasc&&!x.dub&&!R.serveA(x)));
-  const vend=vis.filter(x=>R.nonNec(x)||(x.v&&!x.opp)||x.uscito);
+  return vis.filter(x=>R.nonNec(x)||(x.v&&!x.opp)||x.uscito);
+}
+function pannelloProfilo(fineGioco){
+  const vend=profiloVisto(fineGioco);
   const tipi=[...new Set(vend.map(x=>x.d))];
   const combo=COMBO.filter(c=>c.d.every(d=>tipi.includes(d)));
   const dubbi=Object.values(S.app).some(st=>st.scelta==='app'&&!st.noto);
@@ -781,14 +1055,17 @@ function righeEsito(st){
 function renderEsito(){
   const st=S.app[R.appOggi(S).id],a=R.A[st.id];
   const msg=S.msg&&S.msg.k==='eta'?(S.msg.v==='vera'?'<div class="hint">Hai detto la verità sull’età: i genitori hanno dato il consenso insieme a te. È la regola per chi ha meno di 14 anni.</div>':'<div class="fb" style="--c:var(--bad)"><div><b>Hai dichiarato 14 anni.</b> È un dato falso: per l’app ora sei abbastanza grande da decidere da solo, e la protezione pensata per chi ha meno di 14 anni salta. La terza stella non si può più prendere.</div></div>'):'';
-  app.innerHTML=`<div class="play"><div class="panel">${settimana()}
-   <div class="kick">${GIORNI_L[S.g]} · com’è andato l’accordo</div>
-   <div class="apphead"><div class="ico" style="--c:${COL[a.id]}">${ico(IA,a.ic)}</div><div><h2>${esc(nomeApp(a.id))}</h2><div class="muted">${st.scelta==='alt'?'Alternativa':'Installata'} · ${st.scelta==='alt'?st.servizio:promessoApp(st)} punti servizio</div></div></div>
+  const alt=st.scelta==='alt',punti=alt?st.servizio:promessoApp(st),dopo=profiloNoto();
+  const voli=st.items.map(x=>{const sai=noto(st,x),d=x.d;if(x.stato!=='si')return x.nasc&&!st.noto?null:{d,dove:'casa'};
+    if(x.nasc&&!sai)return null;if(x.dub&&!sai)return {d,dove:'boh'};return {d,dove:R.nonNec(x)||(sai&&x.v)?'mercato':'app'};}).filter(Boolean);
+  const male=voli.filter(x=>x.dove==='mercato').length,boh=voli.some(x=>x.dove==='boh'),corre=!st.vista;st.vista=true;
+  const titolo=alt?'Hai scelto l’alternativa':!st.funziona?'L’app non funziona':male?`${male} ${male>1?'dati vanno':'dato va'} al mercato`:boh?'Resta un dubbio':'Solo dati che servono';
+  app.innerHTML=palco(`${nomeApp(a.id)}: ${titolo}.`,`<div class="verdettone" role="status" style="--c:${!st.funziona||male?'#b3322a':boh?'#a35d00':'#227a46'}">${titolo}<small>${esc(nomeApp(a.id))} · ${punti} punti servizio</small></div><button class="b salta">Salta</button>`,'esito telefono')+`<div class="banco dopo"><div class="col">
    ${msg}${S.ritirato?`<div class="hint"><b>${esc(AIUTI.ritirato)}</b></div>`:''}
    <div class="fb" style="--c:var(--acc)" role="status">${righeEsito(st).map(([m,c,t])=>`<div class="fl"><b class="m" style="color:${c}" aria-hidden="true">${m}</b><span>${esc(t)}</span></div>`).join('')}</div>
-   <div class="row"><button class="b p" id="sera">Arriva la sera</button></div>
-  </div><div class="side">${pannelloTempo()}${pannelloProfilo()}</div></div>`;
-  const b=app.querySelector('#sera');b.focus();b.onclick=()=>{S.msg=null;S.ritirato=false;R.sera(S);S.ultimo=null;render();window.scrollTo(0,0);};
+  </div><div class="col"><div class="azione fissa"><button class="b p g" id="sera">Arriva la sera</button></div>${pannelloProfilo()}${pannelloTempo()}</div></div>`;
+  anima({sfondo:mercato,mosso:(p,t)=>scenaEsito({a:alt?{...a,nome:a.alt.nome}:a,c:COL[a.id],voli,sa:dopo,punti,rotta:!st.funziona,umore:!st.funziona||male?-1:1},p,t),centro:stretto()?600:560,minimo:stretto()?860:1240,dura:corre?3:0});
+  const b=app.querySelector('#sera');b.focus({preventScroll:true});b.onclick=()=>{S.msg=null;S.ritirato=false;R.sera(S);S.ultimo=null;render();window.scrollTo(0,0);};
 }
 function promessoApp(st){const a=R.A[st.id];if(!st.funziona)return 0;return a.base+st.items.reduce((t,x)=>t+(x.stato!=='si'||x.nasc||x.termini?0:((x.dub&&!st.noto)?1:x.f)+x.premio),0);}
 
@@ -808,20 +1085,21 @@ function renderSera(){
   const ids=R.usate(S);
   const domani=ev?EVENTI[ev.k].d.replace(/\{app\}/g,ev.app?nomeApp(ev.app):'').replace('{dato}',ev.dato?DATI[ev.dato].n.toLowerCase():'').replace('{bonus}',CFG.bonusLab):'';
   const u=S.ultimo;
-  app.innerHTML=`<div class="play"><div class="panel">${settimana()}
-   <div class="kick">${GIORNI_L[S.g]} sera</div><h2 style="font-size:30px">${ultimo?'Sabato sera: ultima occasione per i diritti':'La sera: i tuoi diritti'}</h2>
+  app.innerHTML=palco(`Sera: sul telefono ci sono ${ids.map(nomeApp).join(', ')}.${ev?' Domani: '+EVENTI[ev.k].t+'.':''}`,cartello(ultimo?'Ultima occasione per i diritti':'La sera: i tuoi diritti'),'telefono')+`<div class="banco sera"><div class="col">
    ${ultimo?`<div class="event">${ico(IE,'scudo')}<div><b>Domani si tirano le somme.</b> Prima di chiudere puoi ancora chiedere l’accesso alle app che non conosci bene, opporti alla vendita o cancellare.</div></div>`:
      `<div class="event">${ico(IE,ev.k)}<div><b>Domani · ${esc(EVENTI[ev.k].t)}.</b> ${esc(domani)}</div></div>`}
    ${u?`<div class="fb" style="--c:${u.eff?'var(--ok)':'var(--soft)'}" role="status"><div>${esc(testoDiritto(u))}</div>${u.ritirato?`<div><b>${esc(AIUTI.ritirato)}</b></div>`:''}</div>`:''}
    ${boxAiuto('diritto')}
    <div class="kick">Le tue app</div>
-   <div style="display:grid;gap:10px">${ids.map(id=>{const st=S.app[id];const vis=st.items.filter(x=>x.stato!=='no'&&(noto(st,x)||!x.nasc));
-     return `<div class="appl"><div class="row"><b style="font-family:'Baloo 2';font-size:20px;color:${COL[id]}">${esc(nomeApp(id))}</b><span class="muted">${st.scelta==='alt'?'alternativa':st.noto?'informativa letta':'informativa non letta'}</span></div>
+   <div class="serali">${ids.map(id=>{const st=S.app[id];const vis=st.items.filter(x=>x.stato!=='no'&&(noto(st,x)||!x.nasc));
+     return `<div class="appl" id="app-${id}" style="--c:${COL[id]}"><div class="row"><b style="font-family:'Baloo 2';font-size:20px;color:${COL[id]}">${esc(nomeApp(id))}</b><span class="muted">${st.scelta==='alt'?'alternativa':st.noto?'informativa letta':'informativa non letta'}</span></div>
       <div class="chips">${vis.map(x=>chipItem(st,x)).join('')||'<span class="muted">Nessun dato.</span>'}</div>
       ${st.scelta==='app'?`<div class="rights" role="group" aria-label="Diritti verso ${esc(nomeApp(id))}">${Object.keys(DIRITTI).map(k=>`<button class="b" data-app="${id}" data-k="${k}" ${R.puoDiritto(S,id,k)?'':'disabled'} aria-label="${DIRITTI[k].n} verso ${esc(nomeApp(id))}, ${CFG.costi[k]} minuti${st.diritti.includes(k)?', già fatto':''}">${DIRITTI[k].n} · ${CFG.costi[k]} min${st.diritti.includes(k)?' ✓':''}</button>`).join('')}</div>`:''}</div>`}).join('')}</div>
-   <div class="row"><button class="b p" id="next">${ultimo?'Vai al riepilogo della settimana':'Buongiorno, '+GIORNI_L[S.g+1]}</button></div></div>
-   <div class="side">${pannelloTempo()}${pannelloProfilo()}${regoleBreve()}</div></div>`;
-  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const r=R.diritto(S,b.dataset.app,b.dataset.k);if(r){contaDiritto(r);S.ultimo=Object.assign({},r);render();const f=app.querySelector('.fb');if(f)f.scrollIntoView({block:'nearest'});app.querySelector('#next').focus({preventScroll:true});}});
+   </div><div class="col"><div class="azione fissa"><button class="b p g" id="next">${ultimo?'Vai al riepilogo':'Buongiorno, '+GIORNI_L[S.g+1]}</button></div>${pannelloProfilo()}${pannelloTempo()}${regoleBreve()}</div></div>`;
+  const tel=ids.map(id=>{const st=S.app[id],vis=st.items.filter(x=>x.stato==='si'&&(noto(st,x)||!x.nasc));return {id,ic:R.A[id].ic,c:COL[id],nome:nomeApp(id),n:vis.length,male:vis.some(x=>noto(st,x)?R.nonNec(x)||R.inVendita(x):!x.dub&&R.nonNec(x))};}),sa=profiloNoto();
+  anima({sfondo:mercato,mosso:(p,t)=>scenaSera({app:tel,mira:ev&&ev.app,ev:ultimo?'':ev.k,ora:GIORNI_L[S.g]+', ore 21',sa},t),centro:stretto()?600:560,minimo:stretto()?860:1240,ciclo:true});
+  tocca('data-app',v=>document.getElementById('app-'+v).scrollIntoView({block:'center',behavior:calmo()?'auto':'smooth'}));
+  app.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const r=R.diritto(S,b.dataset.app,b.dataset.k);if(r){contaDiritto(r);S.ultimo=Object.assign({},r);render();const f=app.querySelector('.fb');if(f)f.scrollIntoView({block:'nearest'});app.querySelector('#next').focus({preventScroll:true});}});
   app.querySelector('#next').onclick=()=>{S.ultimo=null;if(ultimo){R.fine(S);}else R.mattina(S);render();window.scrollTo(0,0);};
 }
 function testoDiritto(r){
