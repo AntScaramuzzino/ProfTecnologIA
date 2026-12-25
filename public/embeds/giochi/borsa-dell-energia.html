@@ -1055,7 +1055,12 @@ function renderAnno(){
     <details class="panel chain"><summary>Dalla miniera alla presa: ${FUEL[S.vista].n.toLowerCase()}</summary><div class="chainsvg">${chainSvg(S.vista)}</div><div class="muted">${esc(FUEL[S.vista].origine)}</div></details>
     ${regoleBreve()}</div></div>`;
   anima({sfondo:(a,b,y)=>valdora(k,a,b,y,S.a>=S.eventi.indexOf('giacimento')),mosso:(p,t)=>paese({c,S,ev:k,arrivo:1,fuoco:1,luce:luceDi(c),buio:true,sel:S.vista,scegli:true,piu:Object.fromEntries(ORDINE.map(f=>[f,S.m.brucia[f]+(f==='uranio'?2:1)<=R.maxBrucia(S,f)?(f==='uranio'?'+ 2 carichi':'+ carico'):''])),scritte:Object.fromEntries(ORDINE.map(f=>[f,c.f[f].el?`${c.f[f].el} unità`:'spenta']))},t),centro:600,minimo:960,scendi:60,ciclo:true});
-  document.getElementById('scena').onclick=ev=>{const q=ev.target.closest('[data-piu]');if(q){const f=q.dataset.piu,d=f==='uranio'?2:1;S.vista=f;S.aperto=null;S.m.brucia[f]=Math.min(R.maxBrucia(S,f),S.m.brucia[f]+d);S.m.scorta[f]=Math.min(S.m.scorta[f],R.maxScorta(S,f,S.m.brucia[f]));rerender();return;}const g=ev.target.closest('[data-centrale]');if(g){S.vista=g.dataset.centrale;S.aperto=null;rerender(null,`[data-vista="${S.vista}"]`);}};
+  {const sc=document.getElementById('scena');let giu=null;
+  // la scena si ridisegna di continuo: il disegno premuto sparisce prima del rilascio e il browser non manda il clic.
+  // Si ricorda dove è cominciato il tocco e si agisce al rilascio, se il dito non si è spostato (uno scorrimento annulla).
+  sc.onpointerdown=ev=>{const q=ev.target.closest('[data-piu]'),g=ev.target.closest('[data-centrale]');giu=q?['piu',q.dataset.piu,ev.clientX,ev.clientY]:g?['centrale',g.dataset.centrale,ev.clientX,ev.clientY]:null;};
+  sc.onpointercancel=()=>{giu=null;};sc.onclick=null;
+  sc.onpointerup=ev=>{const v=giu;giu=null;if(!v||Math.hypot(ev.clientX-v[2],ev.clientY-v[3])>12)return;if(v[0]==='piu'){const f=v[1],d=f==='uranio'?2:1;S.vista=f;S.aperto=null;S.m.brucia[f]=Math.min(R.maxBrucia(S,f),S.m.brucia[f]+d);S.m.scorta[f]=Math.min(S.m.scorta[f],R.maxScorta(S,f,S.m.brucia[f]));rerender();return;}S.vista=v[1];S.aperto=null;rerender(null,`[data-vista="${S.vista}"]`);}};
   wire();
 }
 function wire(){
