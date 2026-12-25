@@ -167,6 +167,16 @@ function togliLinea(g, linee, quale) {
   return resto;
 }
 
+/** L'edificio in cui finisce davvero una linea, seguendo gli innesti; null se si ferma a metà o gira in tondo. */
+function arrivoDi(g, linee, l) {
+  const visti = new Set();
+  while (l && !visti.has(l)) {
+    visti.add(l); const f = l.path[l.path.length - 1];
+    if (g.edifici[f]) return f;
+    l = linee.find(m => m !== l && m.tipo === l.tipo && m.path[m.path.length - 1] !== f && m.path.includes(f));
+  }
+  return null;
+}
 /** Apre l'acqua: quando si riempie ogni tubo, che cosa arriva a ogni edificio, che cosa non va. */
 function apri(g, linee, riparati = new Set()) {
   const PAUSA = 5; // tempo passato dentro un edificio, in tratti
@@ -205,6 +215,9 @@ function apri(g, linee, riparati = new Set()) {
   const problemi = [], stato = new Map(); // stato: 'ok' | 'male' | 'spento'
   const guaio = (i, codice, t) => { problemi.push({ i, codice, t }); stato.set(i, 'male'); };
 
+  /** Sorgente e piazza sono solo punti di partenza: nessun tubo può finirci. */
+  const soloPartenza = (x, tipo) => { if (!['sorgente', 'piazza'].includes(g.edifici[x.i].id)) return false; guaio(x.i, tipo === 'usata' && g.edifici[x.i].id === 'sorgente' ? 'sorgente-sporca' : 'solo-partenza', x.t); return true; };
+
   // 1. acqua grezza
   uno('sorgente').forEach(e => parti(e.i, 0));
   const grezzi = rete('grezza'); segna(grezzi);
@@ -216,6 +229,7 @@ function apri(g, linee, riparati = new Set()) {
   const irriga = (x, tipo) => { if (stato.get(x.i) === 'ok') return; if (tipo === 'depurata') return stato.set(x.i, 'ok'); if (resta >= 4) { resta -= 4; stato.set(x.i, 'ok'); } else guaio(x.i, 'campo-poca', x.t); };
   let potaT = null;
   for (const x of grezzi) {
+    if (soloPartenza(x, 'grezza')) continue;
     const e = g.edifici[x.i];
     if (e.id === 'pota') potaT ??= x.t;
     else if (e.beve) guaio(x.i, 'grezza-in-casa', x.t);
@@ -230,18 +244,21 @@ function apri(g, linee, riparati = new Set()) {
     stato.set(pota.i, 'ok'); parti(pota.i, potaT + PAUSA);
     const pot = rete('potabile'); segna(pot); perdi(vecchieIn('potabile'));
     for (const x of pot) {
+      if (soloPartenza(x, 'potabile')) continue;
       const e = g.edifici[x.i];
       if (e.beve) { if (bevute.some(b => b.i === x.i)) continue; if (resta >= e.beve) { resta -= e.beve; gocce.servite += e.beve; bevute.push(x); if (stato.get(x.i) !== 'male') stato.set(x.i, 'ok'); } else if (stato.get(x.i) !== 'male') guaio(x.i, 'poca-acqua', x.t); }
       else if (e.id === 'campo') irriga(x, 'potabile');
-      else if (e.id === 'depuratore' || e.id === 'vasca') guaio(x.i, e.id === 'vasca' ? 'vasca-altra' : 'potabile-sprecata', x.t);
+      else if (e.id === 'depuratore' || e.id === 'vasca' || e.id === 'fiume') guaio(x.i, e.id === 'vasca' ? 'vasca-altra' : 'potabile-sprecata', x.t);
     }
   } else if (pota) stato.set(pota.i, 'spento');
   // 3. acqua usata
   bevute.forEach(b => parti(b.i, b.t + PAUSA));
   const usi = rete('usata'); segna(usi);
   let depT = null;
-  for (const b of bevute) if (!(da.get(b.i) || []).some(n => linee[n].tipo === 'usata')) guaio(b.i, 'niente-fogna', b.t + PAUSA);
+  // ogni scarico va seguito fino in fondo: un tubo che si ferma a metà non è una fognatura
+  for (const b of bevute) { const sue = (da.get(b.i) || []).filter(n => linee[n].tipo === 'usata'); if (!sue.length || sue.some(n => arrivoDi(g, linee, linee[n]) === null)) guaio(b.i, 'niente-fogna', b.t + PAUSA); }
   for (const x of usi) {
+    if (soloPartenza(x, 'usata')) continue;
     const e = g.edifici[x.i];
     if (e.id === 'depuratore') depT = Math.max(depT ?? 0, x.t);
     else if (e.id === 'fiume') guaio(x.i, 'fiume-sporco', x.t);
@@ -258,6 +275,7 @@ function apri(g, linee, riparati = new Set()) {
     const pio = rete('piovana'); segna(pio);
     if (!pio.length) guaio(piazza.i, 'piazza-allagata', 3); else stato.set(piazza.i, 'ok');
     for (const x of pio) {
+      if (soloPartenza(x, 'piovana')) continue;
       const e = g.edifici[x.i];
       if (e.id === 'depuratore') { trabocca = true; guaio(x.i, 'depuratore-trabocca', x.t); }
       else if (e.id === 'vasca' || e.id === 'fiume') stato.set(x.i, stato.get(x.i) === 'male' ? 'male' : 'ok');
@@ -270,8 +288,9 @@ function apri(g, linee, riparati = new Set()) {
     if (!trabocca) stato.set(dep.i, stato.get(dep.i) === 'male' ? 'male' : 'ok');
     parti(dep.i, depT + PAUSA);
     const fine = rete('depurata'); segna(fine);
-    if (!fine.length) guaio(dep.i, 'depurata-ferma', depT + PAUSA);
+    if (!fine.some(x => g.edifici[x.i].id !== 'depuratore')) guaio(dep.i, 'depurata-ferma', depT + PAUSA);
     for (const x of fine) {
+      if (soloPartenza(x, 'depurata')) continue;
       const e = g.edifici[x.i];
       if (e.id === 'campo') irriga(x, 'depurata');
       else if (e.id === 'fiume') { if (stato.get(x.i) !== 'male') stato.set(x.i, 'ok'); }
@@ -280,6 +299,8 @@ function apri(g, linee, riparati = new Set()) {
       else if (e.id === 'vasca') guaio(x.i, 'vasca-altra', x.t);
     }
   }
+  // nessun giro è completo se l'acqua usata non è passata dal depuratore
+  if (bevute.length && depT === null && !problemi.length) guaio(bevute[0].i, 'niente-fogna', bevute[0].t + PAUSA);
   // chi è rimasto senza
   const durata = Math.max(6, ...tempoLinea.map((t, n) => t === null ? 0 : t + linee[n].path.length), ...innesti.map(x => x.t + linee[x.linea].path.length));
   for (const e of tutti) if (!stato.has(e.i)) { if (e.beve) guaio(e.i, 'a-secco', durata); else if (e.id === 'campo') guaio(e.i, 'campo-secco', durata); else stato.set(e.i, 'spento'); }
@@ -391,6 +412,8 @@ const GUAI = {
   'a-secco': ["A secco", "Qui non arriva acqua potabile. Segui il giro all'indietro e trova la tappa che manca."],
   'niente-fogna': ["L'acqua usata non sparisce", "Dopo lo scarico deve andare da qualche parte: manca la fognatura, un tubo che la porti al depuratore."],
   'fiume-sporco': ["Il fiume si è sporcato", "L'acqua usata è finita nel fiume. Prima passa dal depuratore: griglie, sabbia che si deposita, batteri che mangiano lo sporco."],
+  'sorgente-sporca': ["Sorgente sporcata", "L'acqua usata è finita dove si prende quella da bere. Deve andare al depuratore."],
+  'solo-partenza': ["Da qui l'acqua parte", "Questo è un punto di partenza: nessun tubo può finire qui."],
   'usata-al-pota': ["Impianto sbagliato", "Il potabilizzatore tratta l'acqua presa in natura. Quella usata va al depuratore."],
   'usata-in-casa': ["Acqua sporca in casa", "Qui è arrivata l'acqua usata da un altro edificio. La fognatura va al depuratore."],
   'campo-sporco': ["Acqua sporca sul campo", "Per irrigare va bene l'acqua depurata, non quella appena usata."],
@@ -659,7 +682,7 @@ function prossimaTappa() {
   const E = G.edifici.filter(Boolean), trova = id => E.find(e => e.id === id), linee = S.linee, prova = apri(G, linee, S.riparati), p = prova.problemi;
   const servita = i => prova.stato.get(i) === 'ok' || prova.esce.has(i);
   const S0 = trova('sorgente'), P = trova('pota'), D = trova('depuratore'), R = trova('piazza'), C = trova('campo');
-  const sbagliata = p.find(x => ['grezza-in-casa', 'fiume-sporco', 'usata-al-pota', 'usata-in-casa', 'campo-sporco', 'depuratore-trabocca', 'depurata-in-casa', 'vasca-altra', 'campo-poca', 'grezza-al-depuratore', 'potabile-sprecata', 'depurata-al-pota', 'piovana-in-casa'].includes(x.codice));
+  const sbagliata = p.find(x => ['grezza-in-casa', 'fiume-sporco', 'usata-al-pota', 'usata-in-casa', 'campo-sporco', 'depuratore-trabocca', 'depurata-in-casa', 'vasca-altra', 'campo-poca', 'grezza-al-depuratore', 'potabile-sprecata', 'depurata-al-pota', 'piovana-in-casa', 'sorgente-sporca', 'solo-partenza'].includes(x.codice));
   if (sbagliata) return { t: `C'è un tubo che porta l'acqua sbagliata: ${GUAI[sbagliata.codice][1]}` };
   if (!servita(P.i)) return { t: 'L\'acqua della sorgente non si beve così com\'è. Quale edificio la rende potabile?', tipo: 'grezza', da: S0.i, a: P.i };
   const secche = E.filter(e => e.beve && !(prova.arrivi.get(e.i) || []).some(x => x.tipo === 'potabile')), secca = secche.find(e => giaPronta('potabile', undefined, e.i)) || secche[0]; if (secca) return { t: `${secca.nome}: manca l'acqua potabile. Può partire anche da un tubo blu già posato.`, tipo: 'potabile', a: secca.i };
