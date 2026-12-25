@@ -1159,6 +1159,57 @@ export const GIOCHI: Gioco[] = [
     comandi: "Mouse, tocco o tastiera (Tab tra le azioni, Spazio per sceglierle, Invio sui pulsanti); i tratti di rete si scelgono anche toccando la mappa. La partita si salva da sola e si riprende dalla schermata iniziale.",
   },
   {
+    slug: "acqua-in-arrivo",
+    titolo: "Acqua in arrivo",
+    mcId: "MC-AMB-2-05",
+    mcTitolo: "Il ciclo artificiale dell'acqua: acquedotto, depurazione e risorsa idrica",
+    classe: 2,
+    area: "AMB",
+    meccanica: "Costruzione di reti",
+    pitch:
+      "Cinque città sono a secco. Disegni i tubi, apri la sorgente e guardi dove va l'acqua: chi beve, chi resta senza, che cosa finisce nel fiume. Se salti una tappa, lo vedi subito.",
+    file: "acqua-in-arrivo.html",
+    pdf: "acqua-in-arrivo-scheda.pdf",
+    copertina: "acqua-in-arrivo.webp",
+    modalita: [
+      { nome: "Da soli", chi: "1 studente", durata: "15 minuti", descrizione: "Cinque città, con più tubi del necessario oppure con i tubi contati. I progressi restano salvati sul dispositivo." },
+      { nome: "Alla LIM", chi: "tutta la classe", durata: "20-30 minuti", descrizione: "A turno una squadra disegna una parte della rete. Prima di aprire l'acqua le altre dicono che cosa succederà. «Alla LIM: apri tutte le città» fa partire da quella che serve." },
+    ],
+    impari: [
+      "mettere in ordine le tappe dell'acqua in città: sorgente, potabilizzatore, case, fognatura, depuratore, fiume",
+      "spiegare che cosa succede se una tappa manca",
+      "riconoscere che un tubo che perde spreca acqua già presa, pulita e pompata",
+      "spiegare perché l'asfalto si allaga e a che cosa serve una vasca per la pioggia",
+      "distinguere acqua potabile e acqua depurata, che può irrigare un campo",
+    ],
+    comeSiGioca: [
+      "Trascina il dito o il mouse da un edificio all'altro: ogni tratto costa un tubo.",
+      "Puoi partire anche da un tubo già posato: con le diramazioni ne servono meno.",
+      "L'acqua cambia nome quando passa da un edificio: grezza, potabile, usata, depurata. Acque diverse non si incrociano.",
+      "Apri l'acqua e guarda. Dove qualcosa non va compare un numero, con la spiegazione accanto.",
+      "Correggi e riprova: la rete resta lì. A ogni città si vincono gocce d'oro per il giro completo, i tubi avanzati e, dove ci sono tubi vecchi, l'acqua non persa.",
+    ],
+    materiali: [
+      "Un computer, un tablet, un telefono o la LIM, con il browser e senza account.",
+    ],
+    inClasse: [
+      { fase: "Prima", testo: "Si può usare all'inizio, per scoprire le tappe sbagliando, oppure dopo la scheda ESPLORA della MC. Fate insieme la prima città." },
+      { fase: "Durante", testo: "Prima di aprire l'acqua chiedete una previsione: chi resterà a secco? Dove finirà l'acqua usata? Fermatevi sulla terza città per i tubi che perdono e sulla quarta per il temporale." },
+      { fase: "Dopo", testo: "Quale tappa avevate saltato la prima volta? Che cosa è successo, e a chi? Poi cercate sulla bolletta il nome del gestore dell'acqua del vostro Comune." },
+    ],
+    osservare: [
+      "Collega il potabilizzatore prima delle case senza che l'aiuto lo ricordi.",
+      "Porta l'acqua usata al depuratore e sa dire che cosa succede al fiume se non lo fa.",
+      "Usa le diramazioni per risparmiare tubi invece di tirarne uno per ogni casa.",
+    ],
+    consigli: [
+      "Lasciate aprire l'acqua anche con la rete sbagliata: l'errore si vede e non costa nulla.",
+      "Tubi e gocce sono valori di gioco. Il 42% di acqua persa nelle reti è invece il dato medio italiano della MC.",
+      "Si abbina a «Il bacino», che lavora sulla stessa competenza con la gestione di un'estate di siccità.",
+    ],
+    comandi: "Mouse, tocco o tastiera: frecce per muoversi, Invio per cominciare e posare un tubo, Canc per toglierlo, R per riparare. Non c'è un limite di tempo.",
+  },
+  {
     slug: "motore-che-mente",
     titolo: "Il motore che mente",
     mcId: "MC-DIG-1-02",
