@@ -530,9 +530,11 @@ function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sp
 const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
 /** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
 function tocca(attr, fai) {
-  const m = document.getElementById('scena'); let v = null;
-  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
-  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+  // Si agisce al rilascio e non al clic: il disegno premuto viene sostituito prima del rilascio e il browser, in quel caso, il clic non lo manda.
+  const m = document.getElementById('scena'); let v = null, x = 0, y = 0;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; x = e.clientX; y = e.clientY; };
+  m.onpointercancel = () => { v = null; }; m.onclick = null;
+  m.onpointerup = e => { const q = v; v = null; if (q !== null && Math.hypot(e.clientX - x, e.clientY - y) < 12) fai(q); };
 }
 
 /* PROTOTYPE - NOT FOR PRODUCTION
