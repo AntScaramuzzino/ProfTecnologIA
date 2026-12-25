@@ -880,6 +880,30 @@ function computer(o, t) {
   return g;
 }
 
+/** Il replay di fine sessione. Prima un turno alla volta, con la striscia del tempo che si riempie;
+    poi gli stessi turni alla velocità vera: i programmi sembrano girare tutti insieme (multitasking).
+    q = 0..1 avanzamento del film, t = secondi, blocchi = numeri dei tempi in cui lo schermo si è bloccato. */
+function replay(s, q, t, blocchi) {
+  const G = s.gantt, n = G.length, P = s.procs, lento = fra(q, .04, .6), veloce = q > .64 && q < .93;
+  const i = Math.min(n - 1, Math.floor(lento * n)), fatti = q >= .6 ? n : i + 1, corto = stretto();
+  let g = computer({s, q: 1, scatto: !veloce && q < .6 && blocchi.includes(i + 1), cartelli: false}, t);
+  // il processore: il programma del turno, poi tutti insieme
+  g += rett(702, 96, 116, 116, '#120c33', 10);
+  if (veloce) { const chi = [...new Set(G.filter(x => x !== null && x !== undefined))]; chi.forEach((id, k) => { const a = t * 9 + k * 2 * Math.PI / chi.length;
+      g += `<g opacity="${(.55 + .45 * Math.sin(t * 40 + k * 2)).toFixed(2)}">${blocco(P[id], 0, {x: 739 + 24 * Math.cos(a), y: 133 + 24 * Math.sin(a), k: .62}, {}, t)}</g>`; });
+    g += Array.from({length: 10}, (_, k) => { const a = t * 14 + k * Math.PI / 5; return tond(760 + 62 * Math.cos(a), 154 + 62 * Math.sin(a), 4, k % 2 ? '#ffc83d' : '#ff8796'); }).join(''); }
+  else if (q < .6) { const id = G[i]; g += id === null || id === undefined ? [0, 1].map(k => tratto(`M${742 + k * 36} 134V174`, '#8f86c4', 13)).join('') : blocco(P[id], 0, {x: 725, y: 118 + Math.sin(t * 8) * 2, k: 1}, {}, t); }
+  // la striscia del tempo
+  const x0 = corto ? 50 : 300, larga = corto ? 860 : 820, w = larga / s.dur, y = 462;
+  g += rett(x0 - 10, y - 10, larga + 20, 54, '#120c33', 14, 'opacity=".86"');
+  for (let k = 0; k < s.dur; k++) { const id = k < fatti ? G[k] : undefined, x = x0 + k * w, ora = (q < .6 && k === i) || (veloce && k === Math.floor(t * 26) % n);
+    g += id === undefined || id === null ? rett(x + 2, y, w - 4, 34, 'none', 6, `stroke="#6f66a8" stroke-width="2" stroke-dasharray="${id === null ? '2 5' : '6 5'}"`) : rett(x + 2, y, w - 4, 34, P[id].col, 6) + icAt(PROG[P[id].p].ic, x + w / 2 - 11, y + 6, 22, '#fff');
+    if (blocchi.includes(k + 1) && k < fatti) g += tond(x + w / 2, y - 4, 7, '#ff6b5e') + scritta(x + w / 2, y + 1, '!', 12, '#fff');
+    if (ora) g += rett(x, y - 3, w, 40, 'none', 8, 'stroke="#fff" stroke-width="4"'); }
+  g += targa(x0 + larga / 2, y - 34, q < .6 ? `Tempo ${i + 1} di ${n}: ${corto ? 'uno' : 'un programma'} alla volta` : veloce ? (corto ? 'Veloci: sembrano tutti insieme' : 'Alla velocità vera sembrano tutti insieme') : 'È il multitasking', '#ffc83d', '#2a1a00', 16);
+  return g;
+}
+
 
 /* stato */
 let S=null,started=false,nota='',prima=null,primaK=-1;
@@ -1094,7 +1118,7 @@ function renderPausa(){
   const e=s.err.slice().sort((a,b)=>b.peso-a.peso||a.t-b.t);
   const tipi=[...new Set(e.map(x=>x.tipo))];
   const perfetta=!e.length,grave=st.scatti||st.ritardi;
-  app.innerHTML=palco(`Fine della sessione: ${pl(st.scatti,'scatto','scatti')}, ${st.ritardi} richieste in ritardo.`,`<div class="verdettone" style="--c:${perfetta?'#1d7f4e':grave?'#b3322a':'#a35d00'}">${perfetta?'Sessione perfetta':st.ritardi?'Qualcuno ha aspettato troppo':st.scatti?'L’utente ha visto il blocco':'Finito, con qualche spreco'}<small>Sessione ${S.k+1} di ${SESSIONI.length}</small></div>`,'esito')+
+  app.innerHTML=palco(`Fine della sessione: ${pl(st.scatti,'scatto','scatti')}, ${st.ritardi} richieste in ritardo.`,`<div class="verdettone" style="--c:${perfetta?'#1d7f4e':grave?'#b3322a':'#a35d00'}">${perfetta?'Sessione perfetta':st.ritardi?'Qualcuno ha aspettato troppo':st.scatti?'L’utente ha visto il blocco':'Finito, con qualche spreco'}<small>Sessione ${S.k+1} di ${SESSIONI.length}</small></div><button class="b salta">Salta</button>`,'esito')+
   `<div class="banco"><div class="col">
    <div class="row"><span class="tag ${st.ritardi?'bad':'ok'}">${st.ritardi} in ritardo</span><span class="tag ${st.scatti?'bad':'ok'}">${pl(st.scatti,'scatto','scatti')}</span><span class="tag ${st.idle?'warn':'ok'}">CPU ferma ${pl(st.idle,'volta','volte')}</span><span class="tag ${st.lasciati?'warn':'ok'}">memoria non liberata: ${st.lasciati}</span><span class="tag ${st.conflitti?'warn':'ok'}">${pl(st.conflitti,'stampa mescolata','stampe mescolate')}</span></div>
    ${e.length?`<div class="kick">Che cosa è andato storto</div>${e.slice(0,3).map(x=>`<div class="dec" style="--c:var(--bad)"><b>Tempo ${x.t}:</b> ${esc(x.testo)}</div>`).join('')}${tipi.slice(0,2).map(t=>`<div class="muted">${esc(SPIEGA[t])}</div>`).join('')}`:'<div class="dec" style="--c:var(--ok)">Tutto in tempo, primo piano sempre reattivo, nessuna risorsa sprecata.</div>'}
@@ -1102,7 +1126,10 @@ function renderPausa(){
    <div class="col"><div class="azione fissa"><button class="b p g" id="next">${ul?'Com’è andata la giornata':'Inizia la sessione '+(S.k+2)}</button></div>
    ${!ul?`<div class="hint"><b>Prossima sessione:</b> ${esc(SESSIONI[S.k+1].t)}. ${esc(SESSIONI[S.k+1].d)} RAM: ${SESSIONI[S.k+1].ram} blocchi.</div>`:''}
    ${richieste()}</div></div>`;
-  anima({sfondo:(a,b,y)=>piastra(a,b,y),mosso:(p,t)=>computer({s,q:1,scatto:st.scatti>0},t),centro:stretto()?625:575,minimo:stretto()?1190:1290,scendi:20,ciclo:true});
+  const fermo=()=>anima({sfondo:(a,b,y)=>piastra(a,b,y),mosso:(p,t)=>computer({s,q:1,scatto:st.scatti>0},t),centro:stretto()?625:575,minimo:stretto()?1190:1290,scendi:20,ciclo:true});
+  // il replay si vede una volta sola per sessione: tornando sulla pagina la scena è già ferma
+  const blocchi=s.err.filter(x=>x.tipo.startsWith('scatto')).map(x=>x.t);
+  if(s.gantt.length&&S.visto!==S.k&&!calmo()){S.visto=S.k;anima({sfondo:(a,b,y)=>piastra(a,b,y),mosso:(p,t)=>replay(s,p,t,blocchi),centro:stretto()?625:575,minimo:stretto()?1190:1290,scendi:20,dura:3.2+s.gantt.length*.32,fine:fermo});}else fermo();
   app.querySelector('#next').onclick=()=>{
     if(ul){S.fase='fine';render();window.scrollTo(0,0);return;}
     S.k++;S.s=M.sessione(S.k,S.rich[S.k]);S.fase='gioco';S.ultimi=[];S.errT=[];S.vista='ram';render();window.scrollTo(0,0);};
