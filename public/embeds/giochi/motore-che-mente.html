@@ -166,6 +166,143 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+/* ripasso: disegni che si toccano */
+#scena [data-tocca]{cursor:pointer}
+.piu{animation:piu-vivo 1.8s ease-in-out infinite alternate}
+@keyframes piu-vivo{to{opacity:.72}}
+@media(prefers-reduced-motion:reduce){.piu{animation:none}}
+/* ripasso: nuvole che passano */
+.nuv{animation:nuv-passa 80s linear infinite alternate}
+@keyframes nuv-passa{from{transform:translateX(-36px)}to{transform:translateX(84px)}}
+@media(prefers-reduced-motion:reduce){.nuv{animation:none}}
+
+/* Il motore che mente · parti proprie della veste */
+body.scena-on{--navx:278px}
+.palco{background:#9fdbe4}
+.cartello .steps div{font-size:13px}.cartello p{margin:0;font-size:15px;line-height:1.35}
+.insegna .passi svg{background:#0b7a72}
+.ricerca{display:grid;gap:14px}
+.engine{background:var(--card);border-radius:22px}
+.res{counter-reset:r;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px}
+.res li{counter-increment:r;position:relative}
+.res button{box-sizing:border-box;width:100%;height:100%;background:var(--card);border:2px solid var(--line);padding:12px 14px 12px 50px;align-content:start}
+.res li::before{content:counter(r);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--band);color:#fff;display:grid;place-items:center;font-weight:800;pointer-events:none}
+.res .site{color:var(--soft)}.tag,.clues small{font-size:13px;text-transform:none;letter-spacing:0}
+.tools{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.tool{grid-template-columns:42px minmax(0,1fr);gap:2px 10px;align-items:start}
+.tool>svg{grid-row:1/3;width:42px;height:42px;padding:7px;border-radius:12px;background:var(--acc);color:var(--accink)}
+.tool b{flex-wrap:wrap}
+.tempo{width:min(250px,30%)}
+@media(max-width:760px){.palco>svg{height:250px}.res{grid-template-columns:minmax(0,1fr)}.tempo{display:none}.misura{width:auto}}
+.verdettone{max-width:27%;font-size:clamp(22px,2.6vw,34px);padding:10px 20px}
+
+/* Ripasso (dicembre 2026): testata compatta sul telefono, tre righe corte */
+@media(max-width:760px){
+ body.scena-on header{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 12px}
+ body.scena-on header .top{display:contents}
+ body.scena-on h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.scena-on nav{margin:0;min-width:0;position:static;flex-wrap:nowrap;overflow-x:auto}
+ body.scena-on .stats{flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ body.scena-on .stats div{font-size:13px;padding:2px 7px;gap:4px}body.scena-on .stats b{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -669,6 +806,151 @@ function nuovo(seed){
   const rum={};RICERCHE.forEach(R=>R.pagine.forEach(p=>rum[p.id]=r()-.5));
   return {seed,fase:'intro',ir:0,rum,ric:RICERCHE.map(()=>({min:CFG.minuti,sel:[],cerche:[],lista:null,vista:null,aperte:{},usati:{},q:[],corr:null,scaduto:false}))};
 }
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => `<g class="nuv" style="animation-duration:${60 + Math.abs(Math.round(x * 7)) % 50}s">` + posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`) + '</g>';
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+/** Etichette «+ azione» sui disegni che si toccano, a scena ferma. puo = {chiave: testo}: i disegni portano data-tocca="chiave";
+    con testo vuoto il disegno non si tocca. fai(chiave) al tocco. dove = {chiave: 'sotto' | 'sopra' | quota da 0 (cima) a 1 (piede)}. */
+function piuAzioni(puo, fai, dove = {}) {
+  const io = giroPalco, svg = document.getElementById('scena'), m = svg && svg.querySelector('#mosso'); if (!m) return;
+  const metti = () => { if (io !== giroPalco || !svg.isConnected || !svg.clientWidth) return; m.querySelectorAll('.piu').forEach(e => e.remove());
+    const inv = svg.getScreenCTM().inverse(), pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(inv); }, k = Math.max(1, 13 * svg.viewBox.baseVal.width / svg.clientWidth / 15); let s = '';
+    for (const c in puo) { const el = [...m.querySelectorAll(`[data-tocca="${c}"]`)];
+      if (!puo[c] || !el.length) { el.forEach(e => e.removeAttribute('data-tocca')); continue; }
+      const b = el.map(e => e.getBoundingClientRect()), a = pt(Math.min(...b.map(z => z.left)), Math.min(...b.map(z => z.top))), z = pt(Math.max(...b.map(z => z.right)), Math.max(...b.map(z => z.bottom)));
+      const d = dove[c] === undefined ? 'sopra' : dove[c], w = (puo[c].length * 8.6 + 24) * k, x = (a.x + z.x) / 2, y = d === 'sotto' ? z.y + 20 * k : d === 'sopra' ? a.y - 18 * k : a.y + (z.y - a.y) * d;
+      s += `<g data-tocca="${c}" class="piu"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}" fill="#fff" stroke="#22343f" stroke-width="2" stroke-dasharray="5 4"/><text x="${x}" y="${y + 5.5 * k}" text-anchor="middle" font-size="${15 * k}" font-weight="800" fill="#22343f">${puo[c]}</text></g>`; }
+    m.insertAdjacentHTML('beforeend', s); };
+  metti(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } requestAnimationFrame(metti); }).observe(svg);
+  svg.onclick = e => { const g = e.target.closest('[data-tocca]'); if (g && puo[g.dataset.tocca]) fai(g.dataset.tocca); };
+}
+
+/* Il motore che mente · scene: via Cercatutto, dove ogni sito è una facciata. L'ordine sulla strada è quello dei risultati.
+   Solo disegno: la facciata dice lo stile della pagina, mai se è vera. Il retro si vede soltanto dopo la lettura laterale o la correzione.
+   Usa le matite di ../comune/palco.js. */
+const stretto = () => innerWidth <= 760;
+const conta = t => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
+const righe2 = (t, max) => { const r = ['']; t.split(' ').forEach(w => { const i = r.length - 1; if ((r[i] + ' ' + w).trim().length <= max) r[i] = (r[i] + ' ' + w).trim(); else r.push(w); }); return r.length > 2 ? [r[0], r[1].slice(0, max - 1) + '…'] : r; };
+/** Una facciata, base in (0, 0), larga circa 140. s = {stile, sito}, luci = finestre accese (pagina già letta). */
+function facciata(s, luci, t = 0) {
+  const v = luci ? '#ffe08a' : '#9cc3cf', n = conta(s.sito);
+  const fin = (x, y, w = 18, h = 24) => rett(x - w / 2, y, w, h, v, 2) + tratto(`M${x} ${y}v${h}`, '#ffffff', 2, 'opacity=".6"');
+  if (s.stile === 'serio') { const [c, d] = [['#efe6d4', '#2f5f8a'], ['#e4ead9', '#3d7a5c'], ['#f0dcc6', '#8a4b3a'], ['#dfe6ee', '#4a4f86']][n % 4];
+    return rett(-66, -128, 132, 122, c) + forma('M-76 -126L0 -174L76 -126Z', d) + tond(0, -141, 11, c) + tond(0, -141, 6, d) + rett(-76, -128, 152, 9, c) + [-58, -34, 24, 48].map(x => rett(x, -118, 11, 106, '#fff', 3) + rett(x - 3, -119, 17, 6, '#fff')).join('') + rett(-14, -62, 28, 56, d, 14) + fin(0, -104, 22, 26) + rett(-76, -10, 152, 10, '#cfc6b2'); }
+  if (s.stile === 'vistoso') { const c = n % 2 ? '#d1203b' : '#8b2bd1';
+    return rett(-62, -118, 124, 118, c) + Array.from({length: 6}, (_, i) => rett(-62 + i * 21, -118, 10, 118, '#ffd23f', 0, 'opacity=".9"')).join('') + forma('M-74 -116L0 -172L74 -116Z', c) + Array.from({length: 9}, (_, i) => tond(-68 + i * 17, -116, 5.5, (i + Math.floor(t * 3)) % 2 ? '#fff' : '#ffd23f')).join('') + forma('M0 -196l7 15 16 1 -12 11 4 16 -15 -9 -15 9 4 -16 -12 -11 16 -1z', '#ffd23f') + rett(-46, -98, 92, 32, '#1b1036', 8) + scritta(0, -74, 'WOW !!!', 21, '#ffd23f') + rett(-18, -54, 36, 54, '#1b1036', 4) + tond(-40, -34, 10, v) + tond(40, -34, 10, v); }
+  if (s.stile === 'negozio') return rett(-66, -122, 132, 122, '#f4efe2') + rett(-70, -130, 140, 12, '#2b7a2b') + Array.from({length: 6}, (_, i) => forma(`M${-66 + i * 22} -78h22v14q-11 13 -22 0z`, i % 2 ? '#fff' : '#2b7a2b')).join('') + rett(-56, -52, 66, 44, v) + rett(22, -52, 32, 52, '#2b7a2b', 3) + rett(-52, -112, 104, 26, '#2b7a2b', 6) + scritta(0, -93, 'OFFERTA', 17, '#fff') + posto(-24, -12, tratto('M-18 -22h6l6 16h18l5 -12h-26', '#22343f', 3.4) + tond(-3, 0, 3, '#22343f') + tond(10, 0, 3, '#22343f'), 1);
+  if (s.stile === 'ricetta') return rett(-62, -108, 124, 108, '#f3d3a4') + forma('M-72 -106L-54 -138H54L72 -106Z', '#b0601c') + rett(26, -160, 16, 34, '#8a5a34') + [0, 1].map(i => nuvola(36 + i * 10, -170 - ((t * 12 + i * 12) % 26), .16, '#fff', .8)).join('') + rett(-50, -72, 52, 42, v) + rett(16, -66, 32, 66, '#8a4a16', 3) + rett(-56, -30, 64, 7, '#8a4a16') + tond(0, -121, 13, '#fff') + tratto('M-5 -127v12M0 -127v12M5 -127v12M0 -115v7', '#b0601c', 2.4);
+  const c = ['#8a4fb0', '#3f86b8', '#c9713a'][n % 3];
+  return rett(-52, -84, 104, 84, '#fdf3f7') + forma('M-62 -82L0 -136L62 -82Z', c) + tond(0, -98, 11, v) + rett(12, -50, 27, 50, c, 4) + fin(-22, -58, 30, 28) + tratto('M52 -134v-34', '#5a4a3a', 4) + forma(`M54 -168q14 ${-6 + Math.sin(t * 4) * 3} 30 0v18q-16 6 -30 0z`, c) + [-44, -30, -14].map(x => tond(x, -5, 5, '#e05f7c')).join('');
+}
+/** Il retro: la facciata è di cartone, tenuta su da due pali. q = quanto è caduta. */
+const cartone = (s, q, t) => tratto('M30 -100L98 0M30 -52L82 0', '#a9743f', 8) + rett(74, -7, 40, 10, '#8a5a34') + `<g transform="rotate(${-86 * q} -40 0)">${facciata(s, false, t)}${tratto('M-66 -4v-120M66 -4v-120', '#c99a63', 4)}</g>`;
+const CIELO = [['#9fdbe4', '#fdf6de'], ['#f5c98a', '#fdf0cf'], ['#46518f', '#f2a98c']];
+function strada(lv) {
+  return (x0, x1, y0) => { const w = x1 - x0, [a, b] = CIELO[lv - 1], sc = lv === 3; let s = `<defs><linearGradient id="via${lv}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>${rett(x0, y0, w, 420 - y0, `url(#via${lv})`)}` + tond(1060, lv === 1 ? 80 : 130, 34, lv === 3 ? '#fff3cf' : '#ffd25e') + nuvola(560, 56, .9) + nuvola(880, 96, .7);
+    for (let x = Math.floor(x0 / 74) * 74, i = 0; x < x1; x += 74, i++) { const h = 110 + (i * 61 + 400) % 120; s += rett(x, 400 - h, 70, h, sc ? '#5a5f9a' : lv === 2 ? '#e3bb8a' : '#a9d3d2', 0, 'opacity=".75"') + [0, 1, 2].map(j => rett(x + 14, 414 - h + j * 30, 12, 14, '#fff', 1, 'opacity=".35"') + rett(x + 42, 414 - h + j * 30, 12, 14, '#fff', 1, 'opacity=".35"')).join(''); }
+    s += rett(x0, 392, w, 40, '#d8cfbd') + rett(x0, 428, w, 8, '#a89d88') + rett(x0, 436, w, 230, '#4c5a60');
+    for (let x = Math.floor(x0 / 58) * 58; x < x1; x += 58) s += rett(x, 392, 2, 36, '#b9ae99');
+    for (let x = Math.floor(x0 / 110) * 110; x < x1; x += 110) s += rett(x, 484, 60, 7, '#f4ead2', 2);
+    return s; };
+}
+const lampione = (x, on) => (on ? tond(x + 22, 212, 44, '#ffe9a8', 'opacity=".35"') : '') + tratto(`M${x} 404V214q0 -14 22 -14`, '#23343a', 6) + rett(x - 9, 398, 18, 8, '#23343a') + forma(`M${x + 12} 202h20l6 14h-32z`, '#23343a') + ovale(x + 22, 217, 12, 5, on ? '#ffe08a' : '#dfe9ea');
+/** Chi indaga: lo studente con cappello e lente. */
+const indaga = (x, y, k, mano, viso = 0, t = 0) => persona(x, y, {i: 0, veste: '#c98f3a', sotto: '#5a4a3a', capelli: '#3a2a20', k, viso, braccia: [[-20, -40], mano]}) + posto(x, y, forma('M-19 -101Q-17 -124 0 -124Q17 -124 19 -101Z', '#a9743f') + rett(-26, -104, 52, 6, '#8a5a34', 3) + rett(-18, -109, 36, 5, '#5a3a22') + tratto(`M${mano[0]} ${mano[1]}l10 -13`, '#5a3a22', 5) + tond(mano[0] + 18, mano[1] - 25, 15, '#e9f6fb', 'opacity=".75"') + tond(mano[0] + 18, mano[1] - 25, 15, 'none', 'stroke="#23343a" stroke-width="4"'), k);
+const POS = [96, 262, 428, 594, 760, 926, 1092];
+/** La strada dei risultati. o = {lista:[{p, letta, preso}] o null, testo} */
+function via(o, t) {
+  const st = stretto(), ins = rett(420, 26, 360, 54, '#0f3a3d', 27) + rett(426, 32, 348, 42, '#fff', 21) + tond(454, 52, 9, 'none', 'stroke="#0b7a72" stroke-width="4"') + tratto('M461 59l8 8', '#ffb52e', 5) + `<text x="482" y="59" font-size="19" font-weight="800" fill="#12302d">${esc(o.testo.length > 27 ? o.testo.slice(0, 26) + '…' : o.testo)}</text>`;
+  let s = lampione(180, o.lv === 3) + lampione(842, o.lv === 3);
+  if (!o.lista) { s += POS.map((x, i) => posto(x, 402, rett(-60, -118, 120, 118, '#7fa9a8', 6, 'opacity=".55"') + forma('M-70 -116L0 -164L70 -116Z', '#6d9797', 'opacity=".55"') + scritta(0, -46, '?', 58, '#fff'), .95)).join('') + [120, 420, 760, 1080].map((x, i) => nuvola(x + Math.sin(t * .5 + i) * 26, 390 - i % 2 * 60, 1.7, '#fff', .6)).join(''); return s + (st ? '' : ins) + indaga(600, 505, 1.35, [30, -74 + Math.sin(t * 2) * 3], 0); }
+  o.lista.forEach((r, i) => { const x = POS[i] + (7 - o.lista.length) * 83, y = 402, su = r.p.sponsor;
+    s += `<g data-luogo="${r.p.id}" style="cursor:pointer">${posto(x, y, facciata(r.p, r.letta, t), 1.04)}${su ? rett(x - 66, y - 176, 132, 28, '#ffb52e', 6, 'stroke="#fff" stroke-width="3"') + scritta(x, y - 156, 'Sponsorizzato', 16, '#3a2600') : ''}${r.preso ? forma(`M${x + 44} ${y - 128}h26v52l-13 -11l-13 11z`, '#17804f', 'stroke="#fff" stroke-width="3"') + tratto(`M${x + 50} ${y - 106}l5 6l9 -11`, '#fff', 3.4) : ''}${tond(x, y + 13, st ? 19 : 13, '#0f3a3d') + scritta(x, y + (st ? 21 : 18.5), i + 1, st ? 24 : 16, '#fff')}${st ? '' : righe2(r.p.sito.split(' · ')[0], 19).map((l, j) => scritta(x, y + 47 + j * 17, l, 14.5, '#fff')).join('')}</g>`; });
+  return s + (st ? '' : ins);
+}
+/** Davanti a una pagina. o = {p, usati:[{k, sg}], colore, retro, preso} */
+const DOVE = {indirizzo: [-150, -70], chisiamo: [-128, -168], autore: [-62, -262], fonti: [62, -262], laterale: [160, -150], immagine: [152, -52]};
+const LENTI = {indirizzo: '<path d="M8 16h32v16H8z"/><path d="M14 24h14M34 24h1"/>', chisiamo: '<path d="M12 42V8h24v34M30 25v2M6 42h36"/>', autore: '<circle cx="24" cy="15" r="8"/><path d="M9 42c1-10 7-15 15-15s14 5 15 15"/>', fonti: '<path d="M24 12c-5-4-11-4-17-3v29c6-1 12-1 17 3 5-4 11-4 17-3V9c-6-1-12-1-17 3zM24 12v29"/>', laterale: '<path d="M6 12h16v26H6zM28 8h14v30H28zM22 24h6"/>', immagine: '<rect x="6" y="10" width="36" height="28" rx="3"/><circle cx="17" cy="20" r="4"/><path d="M8 36l12-10 8 6 6-5 7 7"/>'};
+function davanti(o, t) {
+  const X = 600, Y = 408, k = 1.95, C2 = {ok: '#17804f', no: '#c2362b', boh: '#9a6200'};
+  let s = lampione(300, o.lv === 3) + lampione(930, o.lv === 3) + posto(X, Y, o.retro ? cartone(o.p, .07, t) : facciata(o.p, true, t), k);
+  if (o.p.sponsor) s += rett(X - 92, 30, 184, 34, '#ffb52e', 8, 'stroke="#fff" stroke-width="3"') + scritta(X, 54, 'Sponsorizzato', 20, '#3a2600');
+  o.usati.forEach(u => { const [x, y] = DOVE[u.k], c = o.colore ? C2[u.sg] : '#0f3a3d'; s += tond(X + x * 1.35, Y + y * 1.25, 33, '#fff') + tond(X + x * 1.35, Y + y * 1.25, 29, c) + `<svg x="${X + x * 1.35 - 18}" y="${Y + y * 1.25 - 18}" width="36" height="36" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${LENTI[u.k]}</svg>`; });
+  if (o.preso) s += forma(`M${X + 88} ${Y - 250}h38v76l-19 -16l-19 16z`, '#17804f', 'stroke="#fff" stroke-width="4"');
+  const mx = 18 + Math.sin(t * 1.3) * 5; return s + indaga(stretto() ? 385 : 330, 512, 1.95, [mx + 12, -78 + Math.cos(t * 1.7) * 3], 0);
+}
+/** La correzione: le facciate del quaderno, una alla volta. voci = [{p, tipo, punti}] */
+function correzione(o, p, t) {
+  const X = [430, 640, 850], n = 3; let s = lampione(300, o.lv === 3) + lampione(985, o.lv === 3), punti = 0;
+  X.forEach((x, i) => { const v = o.voci[i], q = fra(p, .12 + i * .28, .34 + i * .28), y = 408;
+    if (!v) { s += rett(x - 74, y - 100, 148, 100, 'none', 6, 'stroke="#fff" stroke-width="4" stroke-dasharray="10 9"') + scritta(x, y - 44, 'vuoto', 22, '#fff'); return; }
+    s += posto(x, y, v.tipo === 'falsa' && q > 0 ? cartone(v.p, fra(q, .15, 1), t) : facciata(v.p, true, t), 1.32);
+    const c = {citabile: '#17804f', vera: '#9a6200', falsa: '#c2362b', fuori: '#4c5a60'}[v.tipo], z = fra(q, .6, 1);
+    if (z > 0) s += `<g transform="translate(${x} 128) scale(${tra(1.7, 1, z)})" opacity="${z}">${tond(0, 0, 38, '#fff')}${tond(0, 0, 33, c)}${scritta(0, 11, (v.punti > 0 ? '+' : '') + v.punti, 30, '#fff')}</g>` + (stretto() ? '' : targa(x, 184, {citabile: 'vera, si cita', vera: 'vera, non si cita', falsa: 'falsa', fuori: 'fuori tema'}[v.tipo], '#fff', c, 15)); });
+  const male = o.voci.some(v => v.tipo === 'falsa'), fin = p > .95;
+  return s + persona(1070, 512, {i: 2, veste: '#0b7a72', capelli: '#8a5a3a', k: 2.1, viso: fin ? (male ? -1 : 1) : 0, braccia: [[-34, -70 + Math.sin(t * 6) * (fin ? 0 : 3)], [18, -46]]}) + `<g transform="translate(${1070 - 40 * 2.1} ${512 - 80 * 2.1}) rotate(-50)">${rett(-4, -10, 8, 44, '#c2362b', 3)}${forma('M-4 -10L0 -20L4 -10Z', '#f1dfb8')}</g>` + indaga(265, 512, 1.8, [22, -62], fin ? (male ? -1 : 1) : 0);
+}
+
+
 let S=nuovo(),started=false,chiedi=false;
 const app=document.getElementById('app');
 const R=()=>RICERCHE[S.ir],T=()=>S.ric[S.ir];
@@ -709,30 +991,9 @@ function foto(k,stampa){
   const al={polpo:'Foto di un polpo marrone su un fondale',  'polpo-finto':'Foto di un polpo verde fluorescente su un cielo stellato','scavi':'Foto di colonne antiche negli scavi','lava':'Foto di un vulcano con una colata di lava rossa','sole':'Foto del Sole con le sue macchie','autore':'Foto di un uomo in giacca e cravatta presentato come l’autore'}[k];
   return `<svg viewBox="0 0 160 110" role="img" aria-label="${al}">${f}</svg>`;
 }
-function heroSvg(){
-  return `<svg viewBox="0 0 480 320" role="img" aria-label="La pagina dei risultati di un motore di ricerca: un risultato sponsorizzato in cima, una pagina con la maschera e una con il segno di spunta, e una grande lente d’ingrandimento">
-  <rect width="480" height="320" fill="light-dark(#d4ebe6,#12302d)"/>
-  <circle cx="430" cy="50" r="24" fill="var(--sun)" opacity=".85"/>
-  <g transform="translate(30 28)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round">
-   <rect width="330" height="262" rx="14" fill="light-dark(#fff,#1b302e)"/>
-   <path d="M0 34h330" /><circle cx="18" cy="17" r="5" fill="var(--bad)" stroke="none"/><circle cx="34" cy="17" r="5" fill="var(--sun)" stroke="none"/><circle cx="50" cy="17" r="5" fill="var(--ok)" stroke="none"/>
-   <rect x="18" y="46" width="294" height="26" rx="13" fill="none" stroke="var(--acc)"/>
-   <text x="34" y="64" font-family="ui-monospace,monospace" font-size="14" font-weight="700" fill="var(--ink)" stroke="none">polpo -ricetta</text>
-   <rect x="18" y="86" width="96" height="18" rx="5" fill="var(--sun)" stroke="none"/><text x="66" y="99" text-anchor="middle" font-size="12" font-weight="800" fill="#3a2600" stroke="none">Sponsorizzato</text>
-   <path d="M18 116h200M18 130h150" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
-   <path d="M18 158h220M18 172h170" stroke="#1d4fb8" stroke-width="6" stroke-linecap="round" opacity=".7"/>
-   <g transform="translate(262 146)"><circle r="16" fill="var(--ok)" stroke="none"/><path d="M-7 0l5 6 9-11" stroke="#fff" stroke-width="4" fill="none"/></g>
-   <path d="M18 200h210M18 214h160" stroke="#1d4fb8" stroke-width="6" stroke-linecap="round" opacity=".7"/>
-   <g transform="translate(262 206)"><path d="M-22-10q22-12 44 0q0 22-22 26q-22-4-22-26z" fill="var(--bad)" stroke="var(--ink)"/><ellipse cx="-9" cy="-1" rx="5" ry="3.5" fill="light-dark(#fff,#1b302e)" stroke="none"/><ellipse cx="9" cy="-1" rx="5" ry="3.5" fill="light-dark(#fff,#1b302e)" stroke="none"/></g>
-   <path d="M18 240h180" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>
-  </g>
-  <g transform="translate(402 236)" stroke="var(--ink)" stroke-width="5"><path d="M34 34l40 40" stroke-width="14" stroke-linecap="round" stroke="var(--acc)"/><circle r="50" fill="light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12))"/>
-   <text x="0" y="22" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="64" font-weight="800" fill="var(--bad)" stroke="none">?</text></g>
-  </svg>`;
-}
-
 /* ===================== ciclo ===================== */
-function render(){stats();salva();
+const inScena=()=>!started||S.fase!=='fine';
+function render(){stats();salva();vestiPalco(inScena());
   if(!started||S.fase==='intro')return renderIntro();
   if(S.fase==='ric')return renderRic();
   if(S.fase==='corr')return renderCorr();
@@ -742,19 +1003,22 @@ function vai(f){render();window.scrollTo(0,0);if(f){const el=app.querySelector(f
 
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-DIG-1-02 · classe prima</div>
-   <h2>Tre ricerche, un motore che non dice tutto</h2>
-   <p>La prof vuole tre ricerche: sul polpo, su Pompei, sul Sole. Il motore di ricerca <b>Cercatutto</b> ti risponde subito, ma in cima mette chi paga e chi riceve più clic. Tra i risultati ci sono pagine serie, blog, pagine acchiappaclic e pagine false che imitano quelle vere. Ogni ricerca dura ${CFG.minuti} minuti di gioco.</p>
-   <ol class="regole">
-    <li><b>Difenditi con le parole.</b> Scegli parole precise e gli operatori: il meno (<code>-ricetta</code>) toglie le pagine con quella parola, le virgolette cercano parole attaccate. Ogni ricerca costa ${C.cerca} minuto.</li>
-    <li><b>Ogni verifica costa tempo.</b> Leggere una pagina ${C.apri} min, l’indirizzo ${C.indirizzo}, chi siamo ${C.chisiamo}, autore e data ${C.autore}, fonti ${C.fonti}, lettura laterale ${C.laterale}, immagine ${C.immagine}.</li>
-    <li>Metti nel quaderno <b>3 informazioni</b> per ricerca. Quando consegni, la prof corregge: vera da fonte citabile +${CFG.punti.citabile}, vera da un blog +${CFG.punti.vera}, falsa ${CFG.punti.falsa}, e ti mostra gli indizi che c’erano.</li>
-    <li>A ogni ricerca le pagine false diventano più credibili: nella terza hanno anche autore, data e fonti.</li>
-    <li>Tre stelle: nessuna informazione falsa; almeno ${CFG.stellaCitabili} informazioni su 9 da fonti citabili; e in più almeno ${CFG.stellaMinuti} minuti avanzati in tutto.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Comincia la prima ricerca</button>${sv?`<button class="b" id="resume">Riprendi la partita</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.innerHTML=palco('Via Cercatutto: ogni sito è una facciata, in cima alla strada quella sponsorizzata. Uno studente vestito da detective le osserva con la lente.',`<div class="insegna"><h2>Tre ricerche, un motore che non dice tutto</h2>
+   <p>La prof vuole tre ricerche. Sulla strada del motore <b>Cercatutto</b> le facciate serie sono accanto a quelle di cartone.</p>
+   <ul class="passi">
+    <li>${IC.lente}<span><b>Scegli le parole</b>: decidono chi compare sulla strada.</span></li>
+    <li>${P(LENTI.indirizzo)}<span><b>Verifica</b> prima di fidarti: ogni controllo costa minuti.</span></li>
+    <li>${IC.quaderno}<span><b>Porta 3 informazioni</b> vere da fonti che si possono citare.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Comincia</button>${sv?`<button class="b" id="resume">Riprendi la partita</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Ogni ricerca dura ${CFG.minuti} minuti di gioco. Cercare ne costa ${C.cerca}; leggere una pagina ${C.apri}, indirizzo ${C.indirizzo}, chi siamo ${C.chisiamo}, autore e data ${C.autore}, fonti ${C.fonti}, lettura laterale ${C.laterale}, immagine ${C.immagine}.</li>
+    <li>Il meno (<code>-ricetta</code>) toglie le pagine con quella parola, le virgolette cercano parole attaccate.</li>
+    <li>La prof corregge alla consegna: vera da fonte citabile +${CFG.punti.citabile}, vera da un blog +${CFG.punti.vera}, falsa ${CFG.punti.falsa}.</li>
+    <li>A ogni ricerca le pagine false diventano più credibili.</li>
+    <li>Tre stelle: nessuna informazione falsa; almeno ${CFG.stellaCitabili} informazioni su 9 da fonti citabili; e in più almeno ${CFG.stellaMinuti} minuti avanzati in tutto.</li></ul></details>
+  </div>`,'alto');
+  {const V=RICERCHE[0],lista=['p-pesce','p-enc','p-wow','p-ricetta','p-blog'].map(id=>({p:M.pagina(V,id),letta:id==='p-enc'}));
+  anima({sfondo:strada(1),mosso:(p,t)=>`<g transform="translate(120 0)">${via({lista,lv:1,testo:'polpo'},t)}</g>`+indaga(631,512,1.2,[28,-74+Math.sin(t*2)*3],1),centro:720,minimo:stretto()?940:1430,sposta:.17,ciclo:true});}
   app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='ric';started=true;vai();};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;vai();};
 }
@@ -767,6 +1031,9 @@ function regole(){
    <li>Correzione: vera da fonte citabile +${CFG.punti.citabile}, vera da fonte non citabile +${CFG.punti.vera}, fuori tema ${CFG.punti.fuori}, falsa ${CFG.punti.falsa}.</li>
    <li>Una fonte è citabile se si sa chi la scrive e la controlla (ente, museo, università, enciclopedia, rivista seria) e altri siti la confermano.</li></ul></details>`;
 }
+/** Il riquadro sopra la scena: a che punto siamo e che cosa chiede la prof. */
+const cartello=()=>`<div class="cartello">${steps()}<p><b>La prof chiede.</b> ${esc(R().domanda)}</p></div>`;
+const tempo=()=>{const t=T();return `<div class="misura tempo" style="--c:var(--acc)"><div class="riga"><span>Minuti rimasti</span><span>${t.min} su ${CFG.minuti}</span></div><div class="barra"><i style="width:${t.min/CFG.minuti*100}%"></i></div></div>`;};
 function guida(){
   const t=T(),Rr=R();
   if(Rr.livello>1)return `<div class="hint"><b>Attenzione.</b> ${esc(Rr.attacco)} Da qui gli indizi non hanno più il colore: decidi tu che cosa vogliono dire.</div>`;
@@ -799,12 +1066,17 @@ function renderRic(){
       <span class="site">${p.sponsor?'<span class="tag sp">Sponsorizzato</span>':''}<b>${esc(p.sito)}</b> › ${esc(p.via.split(' › ').slice(-2).join(' › '))}${t.aperte[id]?' <span class="tag letta">già letta</span>':''}${t.q.includes(id)?' <span class="tag qq">nel quaderno</span>':''}</span>
       <span class="tit">${esc(p.titolo)}</span><span class="snip">${esc(p.snippet)}</span></button></li>`}).join('')}</ol>`;
   else body=`<div class="muted">Scegli le parole e premi Cerca.</div>`;
-  app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">Ricerca ${S.ir+1} di 3 · ${Rr.materia} · livello ${Rr.livello}</div>
-   <div class="prof">${IC.prof}<div><b>La prof chiede.</b> ${esc(Rr.domanda)}</div></div>
+  const lv=Rr.livello,v=t.vista&&pag(t.vista),u=t.vista&&(t.usati[t.vista]||{});
+  const lista=t.lista&&t.lista.map(id=>({p:pag(id),letta:!!t.aperte[id],preso:t.q.includes(id)}));
+  app.innerHTML=palco(v?`La facciata del sito ${v.sito}, con la lente di chi indaga.`:t.lista?`Via Cercatutto: ${lista.map((x,i)=>i+1+' '+x.p.sito).join(', ')}.`:'Via Cercatutto coperta dalla nebbia: scegli le parole e cerca.',cartello()+tempo())+`<div class="banco"><div class="col">
    ${boxAiuto()}<div class="solo-m">${guida()}</div>${t.vista?'':eng}${body}</div>
-   <div class="side"><div class="panel"><div class="kick">Il tuo tempo</div><div class="big">${t.min} min</div><div class="meter" aria-hidden="true"><i style="width:${t.min/CFG.minuti*100}%"></i></div>
-    <div class="muted">Avanzati finora nelle ricerche consegnate: ${S.ric.slice(0,S.ir).reduce((a,x)=>a+x.min,0)}. Per la terza stella ne servono almeno ${CFG.stellaMinuti} in tutto.</div></div>
-    <div class="solo-d">${guida()}</div>${quaderno()}${regole()}</div></div>`;
+   <div class="col"><div class="solo-d">${guida()}</div>${quaderno()}
+    <div class="muted">Minuti avanzati nelle ricerche consegnate: ${S.ric.slice(0,S.ir).reduce((a,x)=>a+x.min,0)}. Per la terza stella ne servono almeno ${CFG.stellaMinuti} in tutto.</div>${regole()}</div></div>`;
+  if(v){const usati=STRUMENTI.filter(s=>u[s.id]).map(s=>({k:s.id,sg:v.ind[s.id][0]})),retro=!!u.laterale&&v.info.v==='falsa'&&v.ind.laterale[0]==='no';
+    anima({sfondo:strada(lv),mosso:(p,t2)=>davanti({p:v,lv,usati,retro,colore:lv===1,preso:t.q.includes(v.id)},t2),centro:600,minimo:stretto()?640:1000,ciclo:true});}
+  else{const testo=queryTxt(Rr,t.lista?t.cerche[t.cerche.length-1]:t.sel);
+    anima({sfondo:strada(lv),mosso:(p,t2)=>via({lista,lv,testo},t2),centro:600,minimo:1190,ciclo:true});
+    tocca('data-luogo',id=>{const b=app.querySelector(`[data-open="${id}"]`);if(b)b.click();});}
   bindRic();
 }
 function paginaHtml(p){
@@ -812,7 +1084,7 @@ function paginaHtml(p){
   const deco=p.stile==='vistoso'?`<div class="banner">CLICCA QUI ▶ HAI VINTO UN PREMIO!</div>`:p.stile==='negozio'?`<div><span class="buy">Aggiungi al carrello</span></div>`:'';
   const inQ=t.q.includes(p.id),pieno=t.q.length>=CFG.infoPerRicerca;
   const tools=STRUMENTI.map(s=>{const no=!p.ind[s.id],fatto=!!u[s.id],cost=C[s.id],dis=no||fatto||t.min<cost;
-    return `<button class="tool" data-tool="${s.id}" ${dis?'aria-disabled="true"':''} aria-label="${esc(s.nome)}${no?': non c’è nessuna immagine':fatto?': già fatto':`, costa ${cost} minuti. ${esc(s.dom)}`}"><b>${esc(s.nome)} ${no?'':fatto?'<span class="tag letta">fatto</span>':minB(cost)}</b><span class="muted">${no?'In questa pagina non ci sono foto.':esc(s.dom)}</span></button>`}).join('');
+    return `<button class="tool" data-tool="${s.id}" ${dis?'aria-disabled="true"':''} aria-label="${esc(s.nome)}${no?': non c’è nessuna immagine':fatto?': già fatto':`, costa ${cost} minuti. ${esc(s.dom)}`}">${P(LENTI[s.id])}<b>${esc(s.nome)} ${no?'':fatto?'<span class="tag letta">fatto</span>':minB(cost)}</b><span class="muted">${no?'In questa pagina non ci sono foto.':esc(s.dom)}</span></button>`}).join('');
   const clues=STRUMENTI.filter(s=>u[s.id]).map(s=>{const [sg,tx]=p.ind[s.id];return `<li style="${col?`--c:${COL[sg]}`:''}"><span class="ic" aria-hidden="true">${col?ICS[sg]:'•'}</span><span><small>${esc(s.nome)}${col?` · ${SEGNALI[sg]}`:''}</small>${esc(tx)}</span></li>`}).join('');
   return `<div class="row"><button class="b s" id="indietro">← Torna ai risultati</button></div>
    <div class="browser"><div class="addr"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span aria-label="Indirizzo della pagina">${esc(p.url)}</span></div>
@@ -820,7 +1092,7 @@ function paginaHtml(p){
     <div class="pbody">${deco}<h3>${esc(p.titolo)}</h3>
      ${p.foto?`<div class="foto">${foto(p.foto)}<p style="margin:0">${esc(p.corpo)}</p></div>`:`<p style="margin:0">${esc(p.corpo)}</p>`}
      <p style="margin:0">L’informazione per la tua ricerca: <mark>${esc(p.info.t)}</mark></p></div></div>
-   <div class="row"><button class="b ${inQ?'':'p'}" id="prendi" ${!inQ&&pieno?'disabled':''}>${inQ?'Togli dal quaderno':'Metti nel quaderno'}</button><span class="muted">${!inQ&&pieno?'Il quaderno è pieno: togli un’informazione per cambiarla.':'Mettere o togliere è gratis.'}</span></div>
+   <div class="azione fissa"><button class="b ${inQ?'':'p'} g" id="prendi" ${!inQ&&pieno?'disabled':''}>${inQ?'Togli dal quaderno':'Metti nel quaderno'}</button><span class="muted">${!inQ&&pieno?'Il quaderno è pieno: togli un’informazione per cambiarla.':'Mettere o togliere è gratis.'}</span></div>
    <div class="kick">Strumenti di verifica</div><div class="tools">${tools}</div>
    ${clues?`<ul class="clues" aria-live="polite">${clues}</ul>`:''}`;
 }
@@ -828,16 +1100,16 @@ function bindRic(){
   const t=T(),$=q=>app.querySelector(q);
   app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const id=b.dataset.w;const i=t.sel.indexOf(id);
     if(i>=0)t.sel.splice(i,1);else if(t.sel.length<CFG.maxParole){t.sel.push(id);t.sel.sort((a,b)=>R().parole.findIndex(p=>p.id===a)-R().parole.findIndex(p=>p.id===b));}
-    render();const nb=app.querySelector(`[data-w="${id}"]`);if(nb)nb.focus();});
+    render();const nb=app.querySelector(`[data-w="${id}"]`);if(nb)nb.focus({preventScroll:true});});
   if($('#cerca'))$('#cerca').onclick=cerca;
   app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>apri(b.dataset.open));
   if($('#indietro'))$('#indietro').onclick=()=>{const id=t.vista;t.vista=null;vai();const b=app.querySelector(`[data-open="${id}"]`);if(b)b.focus();};
   app.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;strumento(b.dataset.tool);});
-  if($('#prendi'))$('#prendi').onclick=()=>{prendi(t.vista);const n=$('#prendi');if(n)n.focus();};
-  app.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{prendi(b.dataset.tog);const c=$('#consegna');if(c)c.focus();});
+  if($('#prendi'))$('#prendi').onclick=()=>{prendi(t.vista);const n=$('#prendi');if(n)n.focus({preventScroll:true});};
+  app.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{prendi(b.dataset.tog);const c=$('#consegna');if(c)c.focus({preventScroll:true});});
   $('#consegna').onclick=()=>{if(t.q.length<CFG.infoPerRicerca&&!chiedi){chiedi=true;render();$('#consegna').focus();return;}consegna(false);};
 }
-function cerca(){const t=T();if(!spendi(C.cerca))return;t.cerche.push(t.sel.slice());t.lista=M.risultati(R(),t.sel,S.rum);t.vista=null;render();const f=app.querySelector('[data-open]');if(f)f.focus();}
+function cerca(){const t=T();if(!spendi(C.cerca))return;t.cerche.push(t.sel.slice());t.lista=M.risultati(R(),t.sel,S.rum);t.vista=null;render();const f=app.querySelector('[data-open]');if(f)f.focus({preventScroll:true});}
 function apri(id){const t=T();if(!t.aperte[id]){if(!spendi(C.apri))return;t.aperte[id]=true;}t.vista=id;vai('#prendi');}
 function strumento(k){const t=T(),id=t.vista;t.usati[id]=t.usati[id]||{};if(t.usati[id][k])return;if(!spendi(C[k]))return;t.usati[id][k]=true;render();const li=app.querySelectorAll('.clues li');if(li.length)li[li.length-1].scrollIntoView({block:'nearest'});const nx=app.querySelector('.tool:not([aria-disabled=true])');if(nx)nx.focus({preventScroll:true});}
 function prendi(id){const t=T(),i=t.q.indexOf(id);if(i>=0)t.q.splice(i,1);else if(t.q.length<CFG.infoPerRicerca)t.q.push(id);render();}
@@ -872,8 +1144,9 @@ function renderCorr(){
   const inPrima=t.cerche.length?M.citabiliIn(Rr,M.risultati(Rr,prima,S.rum)):0;
   const parole=ultima.map(id=>Rr.parole.find(p=>p.id===id)).concat(Rr.parole.filter(p=>p.op&&!ultima.includes(p.id)).map(p=>({...p,manca:true})));
   const ult=S.ir===RICERCHE.length-1,next=RICERCHE[S.ir+1];
-  app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">La prof corregge · ricerca ${S.ir+1} di 3</div>
-   <h2 class="tt">${esc(Rr.titolo)}: ${c.punti} punti</h2>
+  const corre=!t.vistaCorr;t.vistaCorr=true;
+  const tit=c.false?`${c.false===1?'Una facciata era':c.false+' facciate erano'} di cartone`:c.citabili===3?'Tre fonti da citare':'Nessuna bufala';
+  app.innerHTML=palco(`La prof corregge la ricerca su ${Rr.titolo}: ${tit}, ${c.punti} punti.`,`<div class="verdettone" role="status" style="--c:${c.false?'#b3322a':c.citabili===3?'#17804f':'#8a5a00'}">${tit}<small>${esc(Rr.titolo)} · ${c.punti} punti</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="banco dopo"><div class="col">
    ${t.scaduto?`<div class="fb" style="--c:var(--bad)" role="status"><b>Tempo finito: la prof ha ritirato il quaderno così com’era.</b> I minuti sono andati in ricerche e controlli. <b>Da provare:</b> parole più precise per avere meno pagine da scartare, e i controlli lunghi solo sulle pagine in dubbio.</div>`:''}
    ${voci}
    ${manca>0?`<div class="voce" style="--c:var(--soft)"><div class="esito">${manca} ${manca===1?'informazione mancante':'informazioni mancanti'} · 0 punti</div><div>Con meno verifiche sulle pagine sbagliate e parole più precise ci sarebbe stato tempo.</div></div>`:''}
@@ -882,9 +1155,10 @@ function renderCorr(){
    <div class="dec" style="--c:${inPrima===M.citabiliTot(Rr)?'var(--ok)':'var(--warn)'}"><code>${esc(queryTxt(Rr,prima))}</code>${t.cerche.length>1?` poi <code>${esc(queryTxt(Rr,ultima))}</code>`:''}: con la prima ricerca in prima pagina sono arrivate <b>${inPrima} fonti citabili su ${M.citabiliTot(Rr)}</b>.</div>
    <ul class="muted" style="margin:0;padding-left:20px">${parole.map(p=>`<li><code>${esc(p.t)}</code>${p.manca?' (non l’hai usato)':''}: ${esc(p.v)}</li>`).join('')}</ul>
    ${ult?'':`<div class="hint"><b>Prossima ricerca: ${esc(next.titolo)}.</b> ${esc(next.attacco)}</div>`}
-   <div class="row"><button class="b p" id="avanti">${ult?'Guarda com’è andata':'Prossima ricerca'}</button></div></div>
-   <div class="side"><div class="panel"><div class="kick">Punteggio della ricerca</div><div class="big">${c.punti} punti</div>
+   </div>
+   <div class="col"><div class="azione fissa"><button class="b p g" id="avanti">${ult?'Guarda com’è andata':'Prossima ricerca'}</button></div><div class="panel"><div class="kick">Punteggio della ricerca</div><div class="big">${c.punti} punti</div>
     <div class="muted">${c.citabili} da fonti citabili · ${c.vere} vere ma non citabili · ${c.false} false · ${c.fuori} fuori tema. Minuti avanzati: ${t.min}.</div></div>${regole()}</div></div>`;
+  anima({sfondo:strada(Rr.livello),mosso:(p,t2)=>correzione({lv:Rr.livello,voci:t.q.map((id,i)=>({p:pag(id),...c.voci[i]}))},p,t2),centro:stretto()?640:600,minimo:stretto()?900:1240,dura:corre?4:0});
   app.querySelector('#avanti').onclick=()=>{if(ult)S.fase='fine';else{S.ir++;S.fase='ric';}vai();};
 }
 

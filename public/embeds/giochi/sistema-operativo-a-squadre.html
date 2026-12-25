@@ -235,6 +235,15 @@ body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
 .insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
 .insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
 @media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+/* ripasso: disegni che si toccano */
+#scena [data-tocca]{cursor:pointer}
+.piu{animation:piu-vivo 1.8s ease-in-out infinite alternate}
+@keyframes piu-vivo{to{opacity:.72}}
+@media(prefers-reduced-motion:reduce){.piu{animation:none}}
+/* ripasso: nuvole che passano */
+.nuv{animation:nuv-passa 80s linear infinite alternate}
+@keyframes nuv-passa{from{transform:translateX(-36px)}to{transform:translateX(84px)}}
+@media(prefers-reduced-motion:reduce){.nuv{animation:none}}
 
 /* Il sistema operativo a squadre · parti proprie della veste */
 body.scena-on{--navx:374px}
@@ -267,6 +276,16 @@ body.scena-on .tema{font-size:0;padding:4px 9px}body.scena-on .tema::before{cont
 @media(max-width:760px){.palco>svg,.palco.alto>svg{height:228px}.tab{min-height:60px;font-size:13px}.gcells i{font-size:11px}.cartello .clock div{font-size:12px}.cartello .muted{display:none} .palco:not(.alto):not(.esito){height:auto}.ram div span{display:none}.ram div{height:46px}
  .azione.fissa button.g{font-size:19px;padding:8px 14px}.azione.fissa #rg{flex:0 0 auto}
  .li button.b{grid-column:2/-1;justify-self:start}
+}
+
+/* Ripasso (dicembre 2026): testata compatta sul telefono, tre righe corte */
+@media(max-width:760px){
+ body.scena-on header{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 12px}
+ body.scena-on header .top{display:contents}
+ body.scena-on h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.scena-on nav{margin:0;min-width:0;position:static;flex-wrap:nowrap;overflow-x:auto}
+ body.scena-on .stats{flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ body.scena-on .stats div{font-size:13px;padding:2px 7px;gap:4px}body.scena-on .stats b{font-size:14px}
 }
 
 </style>
@@ -718,6 +737,10 @@ const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}"
 let KT = 1;
 /** Cartellino arrotondato con testo, centrato in (x, y). */
 const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
 const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
 const tra = (a, b, q) => a + (b - a) * q;
 const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
@@ -729,7 +752,7 @@ function persona(x, y, o = {}) {
   ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
   ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
 }
-const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => `<g class="nuv" style="animation-duration:${60 + Math.abs(Math.round(x * 7)) % 50}s">` + posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`) + '</g>';
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let giroPalco = 0;
 /** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
@@ -756,6 +779,27 @@ function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sp
 }
 /** Accende la veste a tutta larghezza solo durante la partita. */
 const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+/** Etichette «+ azione» sui disegni che si toccano, a scena ferma. puo = {chiave: testo}: i disegni portano data-tocca="chiave";
+    con testo vuoto il disegno non si tocca. fai(chiave) al tocco. dove = {chiave: 'sotto' | 'sopra' | quota da 0 (cima) a 1 (piede)}. */
+function piuAzioni(puo, fai, dove = {}) {
+  const io = giroPalco, svg = document.getElementById('scena'), m = svg && svg.querySelector('#mosso'); if (!m) return;
+  const metti = () => { if (io !== giroPalco || !svg.isConnected || !svg.clientWidth) return; m.querySelectorAll('.piu').forEach(e => e.remove());
+    const inv = svg.getScreenCTM().inverse(), pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(inv); }, k = Math.max(1, 13 * svg.viewBox.baseVal.width / svg.clientWidth / 15); let s = '';
+    for (const c in puo) { const el = [...m.querySelectorAll(`[data-tocca="${c}"]`)];
+      if (!puo[c] || !el.length) { el.forEach(e => e.removeAttribute('data-tocca')); continue; }
+      const b = el.map(e => e.getBoundingClientRect()), a = pt(Math.min(...b.map(z => z.left)), Math.min(...b.map(z => z.top))), z = pt(Math.max(...b.map(z => z.right)), Math.max(...b.map(z => z.bottom)));
+      const d = dove[c] === undefined ? 'sopra' : dove[c], w = (puo[c].length * 8.6 + 24) * k, x = (a.x + z.x) / 2, y = d === 'sotto' ? z.y + 20 * k : d === 'sopra' ? a.y - 18 * k : a.y + (z.y - a.y) * d;
+      s += `<g data-tocca="${c}" class="piu"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}" fill="#fff" stroke="#22343f" stroke-width="2" stroke-dasharray="5 4"/><text x="${x}" y="${y + 5.5 * k}" text-anchor="middle" font-size="${15 * k}" font-weight="800" fill="#22343f">${puo[c]}</text></g>`; }
+    m.insertAdjacentHTML('beforeend', s); };
+  metti(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } requestAnimationFrame(metti); }).observe(svg);
+  svg.onclick = e => { const g = e.target.closest('[data-tocca]'); if (g && puo[g.dataset.tocca]) fai(g.dataset.tocca); };
+}
 
 /* Il sistema operativo a squadre · scena: dentro il computer. I programmi sono blocchi che entrano nella RAM,
    il processore ne fa lavorare uno, il disco carica e salva, la stampante stampa, sul monitor si vede l'effetto per l'utente.

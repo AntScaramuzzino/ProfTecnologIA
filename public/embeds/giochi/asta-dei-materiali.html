@@ -167,6 +167,159 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .prose{max-width:none}
  .gloss .panel{break-inside:avoid}
 }
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+/* ripasso: disegni che si toccano */
+#scena [data-tocca]{cursor:pointer}
+.piu{animation:piu-vivo 1.8s ease-in-out infinite alternate}
+@keyframes piu-vivo{to{opacity:.72}}
+@media(prefers-reduced-motion:reduce){.piu{animation:none}}
+/* ripasso: nuvole che passano */
+.nuv{animation:nuv-passa 80s linear infinite alternate}
+@keyframes nuv-passa{from{transform:translateX(-36px)}to{transform:translateX(84px)}}
+@media(prefers-reduced-motion:reduce){.nuv{animation:none}}
+
+/* L'asta dei materiali · parti proprie della veste */
+body.scena-on{--navx:300px}
+.palco{background:#5b2440}.palco.asta{height:clamp(380px,56vh,600px)}
+.passi svg{background:#f3e4ee;color:#5b2440}
+.cartello .steps{margin-top:2px}.cartello .steps div{font-size:13px;padding:5px 2px}.cartello .steps div span{display:none}.cartello .steps div svg{width:26px;height:26px}
+.cartello .chips{gap:5px}
+.misura .bidnow{align-items:center}.misura .bidnow>b{font-size:46px;color:var(--acc)}
+/* il lotto: scheda con disegno, etichetta come cartellino di cartone */
+.lot{border:2px solid var(--line);border-radius:16px;padding:14px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 18px;align-items:start}
+.lot .chiaro{display:grid;gap:9px}
+.lot h3{font-size:25px}
+.eti{border:0;border-radius:6px 22px 22px 6px;background:#d9b17c;color:#2b1a0c;padding:13px 18px 13px 46px;box-shadow:0 4px 0 #b58449;transform:rotate(-.8deg)}
+.eti:before{left:16px;top:50%;width:14px;height:14px;margin-top:-9px;border:3px solid #8a5a2b;background:var(--bg)}
+.eti .kick{color:#5a3a18}.eti .big,.eti .seal svg{color:#1d5f2c!important}
+.pc .eti{transform:none;box-shadow:none;border:2px dashed #5f5570;border-radius:12px}
+.chip.si{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}.chip.si:after{content:"✔";color:var(--ok)}
+.azione .b.g{flex:1 1 190px}.passa{justify-content:center;min-height:56px!important;font-size:18px!important;border-radius:16px!important}
+.blog{font-size:14px;max-height:none}
+.panel .kick,.mag .kick{font-size:15px;color:var(--ink)}
+.mini{grid-template-columns:62px minmax(0,1fr);gap:2px 9px;align-items:center;border-left-width:1.5px}.mini>svg{width:62px;height:46px;grid-row:1/4}
+.chip{font-size:13.5px}.steps div,.pad{font-size:13px}
+/* consegna */
+.opts{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.opt{grid-template-columns:92px minmax(0,1fr);gap:4px 12px;align-items:center;border-left-width:2px;transition:transform .15s}
+.opt>svg{width:92px;height:68px;grid-row:1/4}.opt>span,.opt>b{grid-column:2}
+.opt[aria-pressed=true]{border-left-color:var(--acc);box-shadow:0 4px 0 var(--acc)}.opt:hover:not(:disabled){transform:translateY(-2px)}
+.dopo .crit div{font-size:15px}
+@media(max-width:760px){
+ .palco.asta{height:auto}.palco.asta>svg{height:286px}
+ .cartello .muted{display:none}
+ .misura .bidnow>b{font-size:34px}
+ .lot{grid-template-columns:minmax(0,1fr)}
+ .azione.fissa .b.g{font-size:19px;padding:8px 10px;flex:2 1 0}.azione.fissa .passa{justify-content:center;flex:1 1 0}
+ .opts{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Ripasso (dicembre 2026): testata compatta sul telefono, tre righe corte */
+@media(max-width:760px){
+ body.scena-on header{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 12px}
+ body.scena-on header .top{display:contents}
+ body.scena-on h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.scena-on nav{margin:0;min-width:0;position:static;flex-wrap:nowrap;overflow-x:auto}
+ body.scena-on .stats{flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ body.scena-on .stats div{font-size:13px;padding:2px 7px;gap:4px}body.scena-on .stats b{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -703,7 +856,201 @@ const IC={
 const ico=(k,lab)=>P(IC[k]||IC.pacco,lab);
 const chip=(p,cls='')=>`<span class="chip ${cls}">${ico(PROP[p].ic)}${esc(PROP[p].n)}</span>`;
 
-let S=null,started=false;
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => `<g class="nuv" style="animation-duration:${60 + Math.abs(Math.round(x * 7)) % 50}s">` + posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`) + '</g>';
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+/** Etichette «+ azione» sui disegni che si toccano, a scena ferma. puo = {chiave: testo}: i disegni portano data-tocca="chiave";
+    con testo vuoto il disegno non si tocca. fai(chiave) al tocco. dove = {chiave: 'sotto' | 'sopra' | quota da 0 (cima) a 1 (piede)}. */
+function piuAzioni(puo, fai, dove = {}) {
+  const io = giroPalco, svg = document.getElementById('scena'), m = svg && svg.querySelector('#mosso'); if (!m) return;
+  const metti = () => { if (io !== giroPalco || !svg.isConnected || !svg.clientWidth) return; m.querySelectorAll('.piu').forEach(e => e.remove());
+    const inv = svg.getScreenCTM().inverse(), pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(inv); }, k = Math.max(1, 13 * svg.viewBox.baseVal.width / svg.clientWidth / 15); let s = '';
+    for (const c in puo) { const el = [...m.querySelectorAll(`[data-tocca="${c}"]`)];
+      if (!puo[c] || !el.length) { el.forEach(e => e.removeAttribute('data-tocca')); continue; }
+      const b = el.map(e => e.getBoundingClientRect()), a = pt(Math.min(...b.map(z => z.left)), Math.min(...b.map(z => z.top))), z = pt(Math.max(...b.map(z => z.right)), Math.max(...b.map(z => z.bottom)));
+      const d = dove[c] === undefined ? 'sopra' : dove[c], w = (puo[c].length * 8.6 + 24) * k, x = (a.x + z.x) / 2, y = d === 'sotto' ? z.y + 20 * k : d === 'sopra' ? a.y - 18 * k : a.y + (z.y - a.y) * d;
+      s += `<g data-tocca="${c}" class="piu"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}" fill="#fff" stroke="#22343f" stroke-width="2" stroke-dasharray="5 4"/><text x="${x}" y="${y + 5.5 * k}" text-anchor="middle" font-size="${15 * k}" font-weight="800" fill="#22343f">${puo[c]}</text></g>`; }
+    m.insertAdjacentHTML('beforeend', s); };
+  metti(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } requestAnimationFrame(metti); }).observe(svg);
+  svg.onclick = e => { const g = e.target.closest('[data-tocca]'); if (g && puo[g.dataset.tocca]) fai(g.dataset.tocca); };
+}
+
+/* L'asta dei materiali · scene: la sala d'aste, il laboratorio della consegna, la prova del cliente.
+   Solo disegno: legge lo stato della partita e non lo cambia. Usa le matite di ../comune/palco.js. */
+const stretto = () => innerWidth <= 760;
+const CAPELLI = ['#3a2a20', '#7a3f1f', '#1f1b22', '#c08a4a'];
+const punti = (n, w, h, r, c, seme = 7) => Array.from({length: n}, (_, i) => tond(-w / 2 + (i * seme * 13) % w, -h + (i * seme * 7 + i * i * 3) % h, r, c)).join('');
+/** Rotolo di tessuto in piedi di fianco, con un lembo steso. */
+const rotolo = (c, sc, segno = '') => rett(-62, -58, 116, 50, c, 6) + ovale(54, -33, 13, 25, sc) + ovale(54, -33, 6, 12, '#f3e9da') + forma(`M-62 -30L-62 -8L-86 0L-20 0L-10 -8Z`, sc) + rett(-62, -58, 104, 9, '#fff', 4, 'opacity=".25"') + segno;
+const pila = (c, sc, segno = '') => [0, 1, 2].map(i => rett(-60 + i * 3, -26 - i * 25, 120 - i * 6, 23, i % 2 ? sc : c, 9) + tratto(`M${44 - i * 3} ${-18 - i * 25}h8`, '#fff', 2.5, 'opacity=".5"')).join('') + segno;
+const lastra = (c, sc, segno) => forma('M-62 0V-92L50 -92V0Z', c) + forma('M50 -92L66 -100V-10L50 0Z', sc) + forma('M-62 -92L-46 -100H66L50 -92Z', sc) + segno;
+/** I materiali all'asta e quelli del grossista: origine al centro della base, circa 130 × 100. */
+const LOTTI = {
+  micelio: () => forma('M-62 0L-58 -52Q-50 -62 0 -62T58 -52L62 0Z', '#efe3cc') + punti(26, 104, 50, 3, '#c9ab7c') + tratto('M-48 -14q14 -12 26 0t26 -2 28 0', '#fffaf0', 4) + [[-24, 1], [14, 1.35], [42, .8]].map(([x, k]) => posto(x, -58, rett(-5, -20, 10, 24, '#fff8ea', 4) + forma('M-22 -16C-20 -42 20 -42 22 -16Z', '#b5764a') + tond(-7, -26, 3, '#f0d9bb') + tond(8, -23, 2.4, '#f0d9bb'), k)).join(''),
+  pla: () => forma('M-60 -78H-8L-15 0H-53Z', '#dff1f2', 'stroke="#8fc3c9" stroke-width="3"') + rett(-64, -84, 60, 9, '#c4e4e8', 4) + tratto('M-48 -66L-44 -14', '#fff', 5) + forma('M34 0C14 -14 12 -66 34 -92C56 -66 54 -14 34 0Z', '#f4c430') + [0, 1, 2, 3, 4].map(r => [0, 1, 2].map(i => tond(24 + i * 10, -18 - r * 14, 4, '#dda415')).join('')).join('') + forma('M34 0C8 -6 4 -36 8 -56C22 -44 32 -24 34 0ZM34 0C60 -6 64 -36 60 -56C46 -44 36 -24 34 0Z', '#6fa544'),
+  inox: () => rotolo('#b9c6d0', '#8b9aa6', tratto('M-54 -40H34M-54 -26H34', '#e9f0f4', 4)) + posto(-10, -58, rett(-11, -54, 22, 12, '#5d6c77', 3) + forma('M-14 0V-34Q-14 -44 0 -44T14 -34V0Z', '#dfe7ec') + rett(-9, -34, 5, 30, '#fff', 2)),
+  pile: () => pila('#d56c90', '#eb93b0', punti(20, 100, 66, 3, '#fbd3e0')),
+  cotone: () => pila('#5a9ccb', '#82b8dd', posto(0, -76, [[-14, 0], [14, 0], [0, -12], [0, 4]].map(([a, b]) => tond(a, b - 10, 13, '#fffdf8')).join('') + forma('M-16 0L0 -6L16 0L6 8H-6Z', '#8a6a42'))),
+  cerata: () => rotolo('#7f9b45', '#5f7a30', posto(-6, -56, [-60, -30, 0, 30, 60].map(a => `<g transform="rotate(${a})">${forma('M0 0C-7 -16 -4 -32 0 -42C4 -32 7 -16 0 0Z', '#4d8a36')}</g>`).join('')) + tond(-40, -36, 5, '#cfe6f2') + tond(-22, -24, 4, '#cfe6f2')),
+  tecnico: () => rotolo('#2f93b5', '#1f6f8d', [0, 1, 2, 3, 4, 5].map(i => tratto(`M${-54 + i * 16} -54l12 42`, '#58b3d1', 2)).join('') + [[-44, -44], [-14, -30], [16, -46]].map(([x, y]) => posto(x, y, forma('M0 -10C6 -2 8 2 8 6A8 8 0 0 1 -8 6C-8 2 -6 -2 0 -10Z', '#e4f6fc'))).join('')),
+  tela: () => rotolo('#d9c08c', '#b99c62', [0, 1, 2, 3, 4, 5, 6].map(i => tratto(`M${-56 + i * 15} -56V-10`, '#c7ab73', 1.6)).join('') + [0, 1, 2, 3].map(i => tratto(`M-60 ${-50 + i * 12}H40`, '#c7ab73', 1.6)).join('')),
+  composito: () => lastra('#33333d', '#1e1e26', Array.from({length: 24}, (_, i) => rett(-60 + (i % 6) * 18.5, -90 + Math.floor(i / 6) * 22.5, 9, 22, (i + Math.floor(i / 6)) % 2 ? '#4a4a57' : '#5d5d6d')).join('') + forma('M-62 -92L-20 -92L-62 -40Z', '#fff', 'opacity=".13"')),
+  memoria: () => ovale(0, -4, 58, 9, '#5d4a7a') + rett(-58, -14, 116, 11, '#7a62a0', 4) + Array.from({length: 6}, (_, i) => ovale(0, -24 - i * 12, 30, 9, 'none', 'stroke="#b9a6d6" stroke-width="6"')).join('') + tratto('M30 -84q24 -6 16 -22', '#b9a6d6', 6) + forma('M-46 -50C-54 -42 -56 -34 -48 -28C-38 -34 -40 -42 -46 -50Z', '#f28a2e'),
+  feltro: () => [0, 1, 2, 3].map(i => forma(`M-62 ${-4 - i * 21}L46 ${-4 - i * 21}L64 ${-14 - i * 21}V${-28 - i * 21}L-44 ${-28 - i * 21}L-62 ${-20 - i * 21}Z`, ['#dc7a4b', '#c4602f'][i % 2])).join('') + punti(18, 96, 78, 2, '#f7c3a4', 11),
+  sughero: () => lastra('#b87a45', '#94592c', punti(34, 100, 84, 3.4, '#8b5227', 11) + punti(18, 100, 84, 2.4, '#dba36c', 5)),
+  legno: () => lastra('#d9ac66', '#b3843f', Array.from({length: 22}, (_, i) => tratto(`M${-58 + (i * 29) % 90} ${-8 - (i * 17) % 78}q8 -9 16 0`, i % 2 ? '#f1d29a' : '#ad7d3b', 3)).join('')),
+  imballaggio: () => lastra('#f6f8fa', '#d5dde3', punti(36, 100, 84, 4, '#e3e9ee', 11)),
+  borraccia: () => forma('M-58 0L-50 -48H22L30 0Z', '#e7edf2') + punti(30, 66, 44, 5, '#7fb2e0', 9) + posto(44, 0, rett(-9, -82, 18, 12, '#3b6ea8', 3) + forma('M-14 0V-56Q-14 -70 0 -70T14 -56V0Z', '#9cc4ea')),
+  felpa: () => [[-34, 0, '#d64f7a'], [32, 0, '#e8b52e'], [0, -46, '#4f8fd0']].map(([x, y, c]) => tond(x, y - 28, 30, c) + [0, 1, 2].map(i => tratto(`M${x - 24} ${y - 34 + i * 9}q24 -16 48 0`, '#fff', 2, 'opacity=".45"')).join('')).join(''),
+  zaino: () => rotolo('#4c6076', '#35475a', ''),
+  pannello: () => lastra('#e3dcae', '#bdb37f', Array.from({length: 20}, (_, i) => tond(-48 + (i % 5) * 23, -14 - Math.floor(i / 5) * 21, 7, '#cbc18d')).join(''))
+};
+const lottoSvg = k => `<svg viewBox="-84 -112 168 124" aria-hidden="true">${LOTTI[k]()}</svg>`;
+
+/* ——— la sala ——— */
+function sala(x0, x1, y0) {
+  const w = x1 - x0; let s = rett(x0, y0, w, 700, '#5b2440');
+  for (let x = Math.floor(x0 / 150) * 150; x < x1; x += 150) s += rett(x + 14, 70, 122, 210, '#6c2d4c', 8) + rett(x + 24, 80, 102, 190, '#632747', 6);
+  s += rett(x0, 292, w, 12, '#d9a441') + rett(x0, 304, w, 70, '#3f1830');
+  // sipario e palchetto del banditore
+  s += forma('M330 -200H870V300H330Z', '#0f6f62') + Array.from({length: 13}, (_, i) => rett(330 + i * 42, -200, 20, 500, i % 2 ? '#0c5d52' : '#128071')).join('') + [330, 442, 554, 666, 778].map(x => forma(`M${x - 8} -10H${x + 120}Q${x + 56} 60 ${x - 8} -10Z`, '#d9a441') + forma(`M${x + 4} -10H${x + 108}Q${x + 56} 44 ${x + 4} -10Z`, '#e9bd62')).join('') + rett(314, -200, 18, 510, '#d9a441', 3) + rett(868, -200, 18, 510, '#d9a441', 3);
+  for (const x of [140, 1060]) s += ovale(x, 118, 62, 76, '#ffdf8f', 'opacity=".16"') + rett(x - 5, 128, 10, 30, '#d9a441', 3) + forma(`M${x - 24} 128L${x - 15} 92H${x + 15}L${x + 24} 128Z`, '#ffe9ad');
+  s += rett(x0, 330, w, 400, '#8a4f34') + rett(x0, 330, w, 8, '#b06d47'); for (let x = Math.floor(x0 / 110) * 110; x < x1; x += 110) s += tratto(`M${x} 338L${x + (x - 600) * .35} 640`, '#7a4329', 2.5);
+  return s + forma('M440 340H760L850 640H350Z', '#a52c4a') + forma('M452 340H462L378 640H366ZM738 340H748L834 640H822Z', '#e9bd62');
+}
+/** Il pezzo in vendita sul piedistallo, sotto il faro. */
+const piedistallo = (x, m, t, n) => forma(`M${x - 24} -200H${x + 24}L${x + 118} 300H${x - 118}Z`, '#fff3c4', 'opacity=".2"') + ovale(x, 336, 100, 12, '#2a0f20', 'opacity=".35"') + rett(x - 66, 268, 132, 66, '#f1e4cf') + rett(x - 66, 268, 132, 9, '#fff') + rett(x - 82, 254, 164, 16, '#e9bd62', 4) + rett(x - 82, 326, 164, 12, '#d9a441', 3)
+  + (m ? posto(x, 255 + Math.sin(t * 1.3) * 1.5, LOTTI[m](), 1.22) : '') + (n ? targa(x, 303, n, '#5b2440', '#fff', 15) : '');
+/** Il banditore: colpo = 0…1 per il martelletto, o fermo in attesa. */
+function banditore(x, colpo, t) {
+  const a = colpo === null ? -34 + Math.sin(t * 2.4) * 5 : tra(-80, 12, fra(colpo, .2, .5));
+  return persona(x, 322, {i: 1, veste: '#23202e', sotto: '#23202e', capelli: '#d8d3cc', k: 1.65, viso: 1, braccia: [[-34, -56]]}) + forma(`M${x - 9} 214L${x} 222L${x + 9} 214V230L${x} 222L${x - 9} 230Z`, '#d9a441')
+    + forma(`M${x - 62} 246H${x + 62}L${x + 50} 340H${x - 50}Z`, '#7a4329') + rett(x - 74, 238, 148, 13, '#9c5b38', 4) + rett(x - 40, 262, 80, 56, '#8a4f34', 4) + tond(x, 290, 17, '#e9bd62') + posto(x, 290, `<g transform="rotate(-35)">${rett(-3, -4, 6, 18, '#7a4329', 2)}${rett(-9, -11, 18, 9, '#7a4329', 2)}</g>`)
+    + ovale(x + 48, 236, 15, 4, '#5f3220') + `<g transform="translate(${x + 24} 224) rotate(${a})">${tratto('M-14 4L30 0', '#c58a55', 6)}${rett(22, -15, 19, 30, '#7a4329', 4)}${rett(22, -9, 19, 4, '#e9bd62')}${tond(-12, 4, 7, PELLI[1])}</g>`
+    + (colpo !== null && colpo > .48 && colpo < .95 ? [-40, 0, 40].map(g => `<g transform="translate(${x + 60} 232) rotate(${g})">${tratto('M0 -14V-28', '#ffe9ad', 5)}</g>`).join('') : '');
+}
+/* Le palette salgono e scendono con continuità anche quando la pagina si ridisegna. */
+const ALZATA = {tu: 0, lampo: 0, futuro: 0, sobrio: 0}, POSTI = {tu: 345, lampo: 515, futuro: 685, sobrio: 855};
+/** Un offerente visto di spalle. o = {su, num, col, cap, nome, dice, guida, via} */
+function dispalle(k, i, o, t) {
+  ALZATA[k] = calmo() ? o.su : ALZATA[k] + (o.su - ALZATA[k]) * .2; const q = ALZATA[k], x = POSTI[k], y = 540, dy = o.via ? 8 : Math.sin(t * 1.5 + i * 1.7) * 1.2;
+  const mano = [x + tra(52, 46, q), tra(520, 424, q) + dy];
+  return `${o.guida ? ovale(x, 450, 86, 100, '#fff3bf', 'opacity=".34"') : ''}<g ${o.via ? 'opacity=".62"' : ''}><g transform="rotate(${tra(26, 4, q)} ${mano[0]} ${mano[1]})">${rett(mano[0] - 5, mano[1] - 46, 10, 54, '#c99a63', 4)}${tond(mano[0], mano[1] - 70, 36, o.col)}${tond(mano[0], mano[1] - 70, 29, '#fff')}${scritta(mano[0], mano[1] - 58, o.num, 34, '#211a2b')}</g>
+  ${tratto(`M${x + 38} ${506 + dy}Q${x + 66} ${tra(530, 460, q)} ${mano[0]} ${mano[1]}`, o.col, 21)}${tond(mano[0], mano[1], 11, PELLI[i])}
+  ${forma(`M${x - 58} 580C${x - 60} ${500 + dy} ${x - 44} ${484 + dy} ${x} ${482 + dy}C${x + 44} ${484 + dy} ${x + 60} ${500 + dy} ${x + 58} 580Z`, o.col)}${rett(x - 11, 462 + dy, 22, 26, PELLI[i])}${tond(x, 440 + dy, 30, PELLI[i])}${forma(`M${x - 32} ${446 + dy}C${x - 38} ${398 + dy} ${x + 38} ${398 + dy} ${x + 32} ${446 + dy}C${x + 24} ${468 + dy} ${x - 24} ${468 + dy} ${x - 32} ${446 + dy}Z`, CAPELLI[i])}</g>`;
+}
+/** I cartellini stanno davanti a tutto: nome e offerta. */
+const nomi = o => Object.keys(POSTI).map((k, i) => { const b = o[k], y = 506 + (stretto() && i % 2 ? -27 * KT : 0); return targa(POSTI[k], y, stretto() ? b.corto : b.nome, k === 'tu' ? '#f5b82e' : '#fff', '#211a2b', 14) + (b.dice ? targa(POSTI[k] - 26, 396 - (stretto() && i % 2 ? 24 * KT : 0), b.dice, b.guida ? '#f5b82e' : '#3f1830', b.guida ? '#211a2b' : '#fff', 14) : ''); }).join('');
+/** o = {m, n, colpo, gente:{tu,lampo,futuro,sobrio}} */
+const inSala = (o, t) => piedistallo(600, o.m, t, o.n) + banditore(812, o.venduto ? Math.min(1, t / .9) : null, t) + (o.venduto && t > .45 ? targa(600, 92, o.venduto, '#f5b82e', '#211a2b', 23) : '') + Object.keys(POSTI).map((k, i) => dispalle(k, i, o.gente[k], t)).join('') + nomi(o.gente) + (o.alza ? `<g data-tocca="alza" style="cursor:pointer">${rett(POSTI.tu - 80, 350, 160, 175, 'transparent')}${targa(POSTI.tu, 372 + Math.sin(t * 3) * 3, o.alza, '#fff', '#211a2b', 15)}</g>` : '');
+
+/* ——— l'oggetto finito, nel colore del materiale ——— */
+const OGGETTI = {
+  imballaggio: c => rett(-60, -76, 120, 76, '#c99a63', 4) + rett(-60, -76, 120, 18, '#b58449') + rett(-12, -76, 24, 76, '#e6c592') + rett(-46, -52, 26, 20, '#fff', 3) + [-34, 34].map(x => tond(x, -82, 13, c)).join('') + posto(0, -78, rett(-15, -30, 28, 30, '#fff', 5) + tratto('M13 -24q14 8 0 16', '#fff', 5) + tratto('M-13 -16h24', '#4f8fd0', 5)),
+  borraccia: c => rett(-15, -128, 30, 18, '#23202e', 5) + forma('M-29 0V-86Q-29 -110 0 -110T29 -86V0Z', c) + rett(-20, -86, 9, 74, '#fff', 4, 'opacity=".35"') + rett(-29, -54, 58, 9, '#fff', 0, 'opacity=".45"'),
+  felpa: c => forma('M-34 0V-70L-62 -34L-82 -50L-46 -112L-20 -122Q0 -106 20 -122L46 -112L82 -50L62 -34L34 -70V0Z', c) + tratto('M-20 -120Q0 -98 20 -120', '#fff', 6, 'opacity=".5"') + scritta(0, -46, '7', 38, '#fff') + rett(-34, -10, 68, 10, '#000', 0, 'opacity=".18"'),
+  zaino: c => tratto('M-20 -108C-20 -132 20 -132 20 -108', '#23202e', 7) + rett(-45, -112, 90, 112, c, 24) + rett(-34, -52, 68, 44, '#000', 10, 'opacity=".2"') + tratto('M-26 -40H26', '#fff', 4) + rett(-45, -78, 90, 8, '#fff', 0, 'opacity=".4"'),
+  pannello: c => rett(-92, -124, 184, 96, '#5f3220', 4) + [0, 1, 2].map(i => rett(-85 + i * 58, -117, 54, 82, c, 3) + punti(0, 1, 1, 1, c)).join('') + [0, 1, 2].map(i => rett(-85 + i * 58, -117, 54, 10, '#fff', 3, 'opacity=".28"')).join('') + tratto('M-60 -28V0M60 -28V0', '#5f3220', 9)
+};
+/** Il laboratorio: mensole coi lotti comprati, banco con quello scelto e il disegno dell'oggetto. */
+function laboratorio(x0, x1, y0) {
+  const w = x1 - x0; let s = rett(x0, y0, w, 700, '#cfe3dc') + rett(x0, 404, w, 300, '#8fb3a6');
+  for (let x = Math.floor(x0 / 60) * 60; x < x1; x += 60) for (let y = 270; y < 404; y += 34) s += rett(x + 2, y, 56, 30, '#ddebe6', 3);
+  s += rett(60, 60, 170, 150, '#fff7e6', 5) + rett(70, 70, 150, 130, '#8fcbe6') + forma('M70 200V166L110 140L150 170L180 150L220 176V200Z', '#6fa58a') + rett(141, 70, 8, 130, '#fff7e6');
+  for (const y of [120, 236]) s += rett(660, y, 520, 12, '#a9743f', 3) + [690, 920, 1150].map(x => forma(`M${x - 6} ${y + 12}h12v16z`, '#7a4f28')).join('');
+  // barattoli e campioni di sempre, perché le mensole non restino vuote
+  for (const [x, y, c] of [[1010, 120, '#f28a2e'], [1050, 120, '#4f8fd0'], [1090, 120, '#e9bd62'], [1140, 236, '#6fa544'], [1100, 236, '#d56c90']]) s += rett(x - 14, y - 40, 28, 40, '#fff', 6, 'opacity=".75"') + rett(x - 14, y - 26, 28, 26, c, 5) + rett(x - 16, y - 46, 32, 9, '#5f3220', 3);
+  s += [0, 1, 2, 3, 4].map(i => rett(680 + i * 13, 74 + (i % 3) * 5, 11, 46 - (i % 3) * 5, ['#c0392b', '#23538a', '#e9bd62', '#0d7a68', '#6741d9'][i])).join('');
+  return s + rett(x0, 396, w, 10, '#6f978a');
+}
+function inLaboratorio(o, t) {
+  return posto(470, 40, rett(-86, 0, 172, 196, '#23538a', 5) + [1, 2, 3, 4, 5, 6].map(i => tratto(`M-86 ${i * 28}H86M${-86 + i * 25} 0V196`, '#3a6ea8', 1)).join('') + `<g opacity=".92">${posto(0, 168, OGGETTI[o.c]('#dcebfa'), .95)}</g>`)
+    + o.mag.map((m, i) => posto(725 + (i % 4) * 118, 236 - Math.floor(i / 4) * 116, LOTTI[m](), .72)).join('')
+    + rett(230, 392, 560, 20, '#c58a55', 4) + rett(230, 410, 560, 9, '#8f5c30') + rett(262, 418, 26, 200, '#a9743f') + rett(732, 418, 26, 200, '#a9743f') + rett(290, 470, 440, 12, '#a9743f')
+    + persona(650, 540, {i: 0, veste: '#0d7a68', k: 1.75, viso: 1, braccia: [[-46, -78], [34, -78]]}) + rett(560, 392, 230, 20, '#c58a55', 4) + rett(560, 410, 230, 9, '#8f5c30')
+    + (o.scelto ? posto(430, 392, LOTTI[o.scelto](), 1.2) + targa(430, 440, o.nome, '#fff', '#211a2b', 16) : ovale(430, 390, 78, 8, '#7a4f28', 'opacity=".4"') + targa(430, 440, 'quale materiale?', '#fff', '#211a2b', 16));
+}
+/** La prova del cliente: ogni oggetto è messo alla prova per quello che deve fare. o = {c, col, ok, persa, sost} */
+function prova(o, p, t) {
+  const X = 600, F = 400, fine = p > .66, rotto = fine && !o.ok; let s = '', q = fra(p, .08, .36), dy = 0;
+  if (o.persa) return persona(500, 470, {i: 2, veste: '#4f8fd0', k: 1.7, viso: -1}) + persona(760, 470, {i: 0, veste: '#0d7a68', k: 1.7, viso: -1, braccia: [[-26, -56], [26, -56]]}) + rett(560, 392, 130, 12, '#c58a55') + targa(625, 362, 'banco vuoto', '#fff', '#211a2b', 16);
+  s += ovale(X, F + 6, 170, 13, '#000', 'opacity=".14"') + rett(X - 130, F, 260, 18, '#c58a55', 5) + rett(X - 112, F + 18, 20, 92, '#a9743f') + rett(X + 92, F + 18, 20, 92, '#a9743f');
+  if (o.c === 'imballaggio') { const g = p < .36 ? 0 : Math.min(1, (p - .36) / .14); dy = -170 * (1 - g * g) + (g >= 1 && p < .64 ? -Math.abs(Math.sin((p - .5) * 24)) * 14 : 0); if (p < .4) s += tratto(`M${X} ${F + dy - 84}V-200`, '#5d6c77', 5); }
+  if (rotto && o.c === 'imballaggio') s += [[-80, -8], [-96, -2], [84, -6], [100, -14], [70, 0]].map(([a, b], i) => posto(X + a, F + b, forma('M-9 0L0 -13L10 2Z', i % 2 ? '#fff' : '#4f8fd0'))).join('');
+  const deforma = rotto ? ({borraccia: 'skewX(14) scale(1.1 .66)', zaino: 'scale(1.06 .82) skewX(-6)', felpa: 'scale(.86 .84)', pannello: 'rotate(-9)', imballaggio: 'scale(1.08 .72)'}[o.c]) : '';
+  s += posto(X, F + dy, `<g transform="${deforma}">${OGGETTI[o.c](o.col)}</g>`, 1.35);
+  const corso = p > .3 && p < .82, sotto = (n, f) => Array.from({length: n}, (_, i) => f(i, (t * 1.1 + i / n) % 1)).join('');
+  if (corso && o.c === 'borraccia') s += rett(X - 60, 60, 120, 16, '#7a8a99', 6) + rett(X - 6, -200, 12, 262, '#7a8a99') + sotto(12, (i, r) => tratto(`M${X - 48 + i * 8.6} ${84 + r * 130}v14`, '#ff8d5c', 4)) + sotto(5, (i, r) => tond(X - 100 + i * 50, 200 - r * 110, 15 + r * 16, '#fff', `opacity="${(.5 * (1 - r)).toFixed(2)}"`));
+  if (corso && o.c === 'zaino') s += nuvola(X, 60, 2.2, '#7d8fa0', 1) + sotto(18, (i, r) => tratto(`M${X - 105 + i * 12.4} ${90 + r * 190}l-4 16`, '#4f9fd8', 4));
+  if (corso && o.c === 'felpa') s += sotto(16, (i, r) => tond(X - 190 + (i * 47) % 380 + Math.sin(t * 3 + i) * 8, 60 + r * 320, 5, '#fff')) + targa(X, 96, '4 °C', '#3a6ea8', '#fff', 18);
+  if (corso && o.c === 'pannello') s += posto(X - 250, F, rett(-20, -70, 40, 70, '#23202e', 5) + tond(0, -48, 13, '#5d6c77') + tond(0, -18, 15, '#5d6c77')) + sotto(4, (i, r) => tratto(`M${X - 220 + r * 95} ${F - 110 + 20 * (1 - r)}q26 ${50 - r * 8} 0 ${100 - r * 20}`, '#f28a2e', 6, `opacity="${(1 - r * .6).toFixed(2)}"`)) + (rotto || !o.ok && p > .5 ? sotto(3, (i, r) => tratto(`M${X - 135 - r * 90} ${F - 120}q-22 40 0 80`, '#c0392b', 5, `opacity="${(1 - r).toFixed(2)}"`)) : '');
+  if (rotto && o.c === 'zaino') s += ovale(X, F + 2, 120, 9, '#6fb4e2', 'opacity=".9"');
+  s += persona(X + 262, 500, {i: 3, veste: '#4f8fd0', k: 1.75, capelli: '#7a3f1f', viso: fine ? (o.ok ? 1 : -1) : 0, braccia: fine ? (o.ok ? [[-32, -108], [32, -108]] : [[-30, -34], [30, -34]]) : [[-24, -56], [24, -56]]});
+  if (o.ok && p > .72) s += [0, 1, 2].map(i => { const k = fra(p, .74 + i * .07, .8 + i * .07), si = i < o.sost; return k ? posto(X - 84 + i * 84, 128, tond(0, 0, 34, si ? '#1f8a4c' : '#fff', si ? '' : 'stroke="#8fa9a0" stroke-width="4" stroke-dasharray="7 6"') + forma('M-15 14C-18 -8 -2 -18 17 -17C18 4 6 18 -15 14Z', si ? '#e7f7d2' : '#c5d4ce') + tratto('M-17 17L6 -6', si ? '#1f8a4c' : '#fff', 3), k) : ''; }).join('');
+  return s;
+}
+
+
+let S=null,started=false,visto=-1;
 const app=document.getElementById('app');
 function nuovo(seed){const s=R.nuova(seed??((Date.now()%1e9)|0));s.ui={sel:null,dich:false,ref:{},aiuto:{n:{},mostra:[]}};return s;}
 function salva(){if(!started||!S)return;try{if(S.fase==='fine')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
@@ -718,7 +1065,8 @@ function stats(){
 function steps(){return `<div class="steps" aria-label="Asta ${S.a+1} di ${CFG.aste}">${PROGRAMMA.map((P,i)=>{const v=S.consegne[i];const C=COMMESSE[P.c];return `<div class="${i<S.a||(i===S.a&&S.fase==='esito')?'done':i===S.a?'cur':''} ${v&&!v.ok?'ko':''}">${ico(C.ic)}<span>${esc(C.n.replace(' per l’aula','').replace('Imballaggio','Imballo'))}</span></div>`}).join('')}</div>`}
 
 /* ===================== intro ===================== */
-function render(){stats();salva();
+const inScena=()=>!started||!S||S.fase!=='fine';
+function render(){stats();salva();vestiPalco(inScena());
   if(!started)return renderIntro();
   if(S.fase==='asta'||S.fase==='lotto')return renderAsta();
   if(S.fase==='consegna')return renderConsegna();
@@ -727,62 +1075,29 @@ function render(){stats();salva();
 }
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-MAT-1-03 · classe prima</div>
-   <h2>Cinque commesse, quindici lotti all’asta</h2>
-   <p>Il tuo laboratorio deve realizzare cinque oggetti su commessa: un <b>imballaggio</b>, delle <b>borracce</b>, delle <b>felpe</b>, degli <b>zaini</b> e dei <b>pannelli</b> per l’aula di musica. I materiali li compri all’<b>asta</b>, contro tre laboratori rivali: bioplastiche, fibre riciclate, micelio, sughero, compositi, tessuti tecnici, materiali intelligenti.</p>
-   <ol class="regole">
-    <li>Ogni commessa chiede alcune <b>proprietà</b> (impermeabile, resiste al calore, assorbe il suono…). Se al materiale ne manca anche una, il cliente rende l’oggetto e non paga.</li>
-    <li>All’asta alzi la <b>paletta</b> per rilanciare di 1 credito, oppure passi. I <b>prezzi cambiano</b>: salgono se molti laboratori vogliono lo stesso lotto (domanda) o se quel materiale è già stato venduto (scarsità). Le notizie sul mercato arrivano un’asta prima.</li>
-    <li>Molti lotti hanno un’<b>etichetta ambientale</b>: può essere un certificato vero, una parola vaga come «eco» o un falso. Un certificato con ente e codice si <b>verifica</b> nel registro per ${cr(CFG.verifica)}.</li>
-    <li>Il cliente paga ${CFG.compenso} crediti più ${CFG.perPunto} per ogni punto di <b>sostenibilità reale</b> (da dove viene il materiale, dove finisce, quanto dura). Un certificato vero allegato vale ${CFG.premioCert} in più; un’etichetta falsa o vaga allegata costa una multa di ${CFG.multaFalsa}. Il <b>grossista</b> vende sempre un materiale tradizionale adatto a ${CFG.grossista} crediti.</li>
-    <li>Alla fine una stella per capacità: <b>proprietà giuste per l’uso</b> (5 commesse accettate), <b>sostenibilità reale</b> (almeno ${CFG.stelle.sostMin} punti su 15, nessuna etichetta falsa o vaga allegata), <b>budget in ordine</b> (almeno ${CFG.stelle.cassaMin} crediti in cassa; si parte da ${CFG.cassa0}).</li>
-   </ol>
-   <p class="muted">Laboratori, enti di certificazione, bollini e crediti sono inventati: è un modello a punteggio. Le proprietà dei materiali sono quelle vere.</p>
-   <div class="row"><button class="b p" id="go">Entra nella sala d’aste</button>${sv?`<button class="b" id="resume">Riprendi dall’asta ${sv.a+1}</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+  app.innerHTML=palco('La sala d’aste: sul piedistallo un blocco di micelio, il banditore con il martelletto e quattro laboratori con le palette alzate.',`<div class="insegna"><h2>Cinque commesse, quindici lotti all’asta</h2>
+   <p>Il tuo laboratorio realizza oggetti su commessa. I materiali li compri all’<b>asta</b>, contro tre rivali.</p>
+   <ul class="passi">
+    <li>${ico('squadra')}<span><b>Confronta</b> le proprietà del lotto con quelle richieste.</span></li>
+    <li>${ico('lente')}<span><b>Verifica</b> l’etichetta: può essere vera, vaga o falsa.</span></li>
+    <li>${ico('martello')}<span><b>Alza la paletta</b> o lascia ai rivali.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Entra in sala</button>${sv?`<button class="b" id="resume">Riprendi dall’asta ${sv.a+1}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Se al materiale manca anche una sola proprietà richiesta, il cliente rende l’oggetto e non paga.</li>
+    <li>I prezzi salgono se molti laboratori vogliono lo stesso lotto (domanda) o se quel materiale è già stato venduto (scarsità). Le notizie sul mercato arrivano un’asta prima.</li>
+    <li>Un certificato con ente e codice si verifica nel registro per ${cr(CFG.verifica)}.</li>
+    <li>Il cliente paga ${CFG.compenso} crediti più ${CFG.perPunto} per ogni punto di sostenibilità reale (da dove viene il materiale, dove finisce, quanto dura). Un certificato vero allegato vale ${CFG.premioCert} in più; un’etichetta falsa o vaga allegata costa una multa di ${CFG.multaFalsa}. Il grossista vende sempre un materiale tradizionale adatto a ${CFG.grossista} crediti.</li>
+    <li>Una stella per capacità: proprietà giuste per l’uso (5 commesse accettate), sostenibilità reale (almeno ${CFG.stelle.sostMin} punti su 15, nessuna etichetta falsa o vaga allegata), budget in ordine (almeno ${CFG.stelle.cassaMin} crediti in cassa; si parte da ${CFG.cassa0}).</li>
+    <li>Laboratori, enti di certificazione, bollini e crediti sono inventati: è un modello a punteggio. Le proprietà dei materiali sono quelle vere.</li></ul></details>
+  </div>`,'alto');
+  const g={tu:1,lampo:1,futuro:0,sobrio:1},gente=Object.fromEntries(Object.keys(POSTI).map(k=>[k,{...chi(k),su:g[k],dice:'',guida:k==='tu'}]));
+  anima({sfondo:sala,mosso:(p,t)=>inSala({m:'micelio',n:'Lotto 1',gente},t),centro:600,minimo:stretto()?690:1130,sposta:.16,ciclo:true});
   app.querySelector('#go').onclick=()=>avvia();
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
-function avvia(seed){S=nuovo(seed);started=true;render();window.scrollTo(0,0);}
-function heroSvg(){
-  const pad=(x,y,n,c,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0 v46" stroke="var(--wood)" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-16" r="21" fill="#fff" stroke="${c}" stroke-width="5"/><text x="0" y="-8" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#211a2b">${n}</text></g>`;
-  return `<svg viewBox="0 0 480 340" role="img" aria-label="La sala d’aste: il banditore con il martelletto dietro il banco; sul tavolo un rotolo di tessuto, un blocco di sughero, una borraccia d’acciaio e un blocco di micelio con un cartellino «ECO?» sotto una lente d’ingrandimento. In primo piano quattro palette numerate alzate.">
-  <rect width="480" height="340" fill="var(--sky)"/>
-  <path d="M0 0h480v26H0z" fill="var(--band)"/>
-  <g fill="#f5b82e">${[40,110,180,250,320,390,460].map(x=>`<path d="M${x-22} 26 h44 l-22 18z" opacity=".9"/>`).join('')}</g>
-  <!-- banditore -->
-  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-   <circle cx="360" cy="88" r="22" fill="light-dark(#f2c9a5,#c99a7a)"/>
-   <path d="M338 82c2-16 40-16 44 0" fill="#3b2f54"/>
-   <path d="M326 150c0-26 14-36 34-36s34 10 34 36" fill="var(--acc)"/>
-   <path d="M392 128l26-22" /><path d="M406 96l18 18 8-8-18-18z" fill="var(--wood)"/>
-   <rect x="296" y="150" width="140" height="62" rx="6" fill="var(--wood)"/>
-  </g>
-  <text x="366" y="188" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#fff">LOTTO 7</text>
-  <!-- tavolo dei campioni -->
-  <g stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-   <path d="M30 196h250v14H30z" fill="light-dark(#d9c7ef,#3b3150)"/>
-   <path d="M44 210v44M266 210v44"/>
-   <ellipse cx="72" cy="176" rx="12" ry="18" fill="#2a7f9e"/><path d="M72 158h44v36H72" fill="#2a7f9e"/><ellipse cx="72" cy="176" rx="4" ry="7" fill="#fff"/>
-   <rect x="126" y="166" width="42" height="30" fill="#9c5b2e"/>
-   <path d="M184 140h14v8h-14z" fill="#7a8a99"/><path d="M182 148h18c4 6 4 10 4 14v30h-26v-30c0-4 0-8 4-14z" fill="#b8c4cf"/>
-   <path d="M216 170c0-10 10-16 22-16s22 6 22 16v26h-44z" fill="light-dark(#f3e6cf,#d9c5a3)"/>
-  </g>
-  <g fill="#9c5b2e" opacity=".6"><circle cx="136" cy="176" r="2"/><circle cx="152" cy="184" r="2"/><circle cx="160" cy="172" r="2"/></g>
-  <!-- cartellino ECO? e lente -->
-  <g stroke="var(--ink)" stroke-width="2.5">
-   <path d="M236 124h48l10 12-10 12h-48z" fill="#fff"/><circle cx="244" cy="136" r="3" fill="var(--sky)"/>
-   <path d="M238 154l-2-6" />
-  </g>
-  <text x="266" y="142" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16" fill="#2b8a3e">ECO?</text>
-  <g stroke="var(--ink)" stroke-width="4" fill="none"><circle cx="286" cy="118" r="20" fill="rgba(255,255,255,.35)"/><path d="M300 132l18 18" stroke-width="7"/></g>
-  <!-- palette -->
-  ${pad(70,290,7,'#d9480f',-8)}${pad(160,280,3,'#0d7a68',4)}${pad(260,292,8,'#6741d9',-4)}${pad(360,284,9,'#2b8a3e',8)}
-  <path d="M0 326h480v14H0z" fill="var(--band)"/>
-  </svg>`;
-}
-
+/** Nome, numero di paletta e colore di chi sta in sala. */
+const chi=k=>k==='tu'?{nome:'Tu',corto:'Tu',num:3,col:'#0d7a68'}:{nome:RIVALI[k].n,corto:RIVALI[k].n.split(' ')[1],num:RIVALI[k].palette,col:RIVALI[k].col};
+function avvia(seed){S=nuovo(seed);visto=-1;started=true;render();window.scrollTo(0,0);}
 /* ===================== pezzi comuni ===================== */
 function commessaHtml(c,dett=true){
   const C=COMMESSE[c];
@@ -815,52 +1130,54 @@ function perchePrezzo(l){
   return `Prezzo di riferimento <b>${l.p}</b> (${parti.join(' · ')}). L’asta parte da ${l.start}.`;
 }
 function lottoHtml(l){
-  const M=MAT[l.m],i=R.lottiAsta(S).indexOf(l);
-  return `<div class="lot" style="--c:${M.col}">
-   <div class="lh"><div class="ic">${ico(M.ic)}</div><div><div class="kick">Lotto ${i+1} di 3 · ${M.inn?'<span class="tagline inn">innovativo</span>':'<span class="tagline dur">tradizionale</span>'}</div><h3>${esc(M.n)}</h3></div><div class="lotn">N. ${l.id.slice(1)}</div></div>
+  const M=MAT[l.m],req=COMMESSE[comm()].req;
+  return `<div class="lot"><div class="chiaro">
+   <div><h3>${esc(M.n)}</h3><span class="tagline ${M.inn?'inn':'dur'}">${M.inn?'innovativo':'tradizionale'}</span></div>
    <div>${esc(M.d)}</div>
-   <div class="chips" aria-label="Proprietà del materiale">${M.props.map(p=>chip(p)).join('')}</div>
-   ${etichettaHtml(l)}
+   <div class="chips" aria-label="Proprietà del materiale">${M.props.map(p=>chip(p,req.includes(p)?'si':'')).join('')}</div></div>
+   <div class="chiaro">${etichettaHtml(l)}
    ${refertoHtml(l)}
-   ${R.haEtichetta(l)&&!S.ver[l.id]?`<div class="row"><button class="b" id="verifica" ${R.puoVerificare(S,l)?'':'disabled'}>${ico('lente')}Verifica nel registro (${R.costoVerifica(S)?cr(R.costoVerifica(S)):'gratis oggi'})</button></div>`:''}
-   <div class="price">${perchePrezzo(l)}</div>
+   ${R.haEtichetta(l)&&!S.ver[l.id]?`<div class="row"><button class="b" id="verifica" ${R.puoVerificare(S,l)?'':'disabled'}>${ico('lente')}Verifica nel registro (${R.costoVerifica(S)?cr(R.costoVerifica(S)):'gratis oggi'})</button></div>`:''}</div>
   </div>`;
 }
 const RIV=['lampo','futuro','sobrio'];
-function paddleSvg(n,col,lab){return `<svg viewBox="0 0 46 62" aria-hidden="true"><path d="M23 30v30" stroke="var(--wood)" stroke-width="5" stroke-linecap="round"/><circle cx="23" cy="19" r="17" fill="#fff" stroke="${col}" stroke-width="4"/><text x="23" y="26" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="19" fill="#211a2b">${n}</text></svg>`}
-function astaHtml(l){
-  const b=S.bid,dentro=R.ancoraDentro(S),int=Object.keys(l.rmax);
-  const prezzo=b.c===null?l.start:b.c;
-  const leader=b.leader==='tu'?'tu':b.leader?RIVALI[b.leader].n:null;
-  const pads=[['tu','Il tuo laboratorio',3,'var(--acc)']].concat(RIV.map(r=>[r,RIVALI[r].n,RIVALI[r].palette,RIVALI[r].col])).map(([k,n,num,col])=>{
-    let st,cls='';
-    if(k==='tu'){st=S.fase==='lotto'?(l.esito.chi==='tu'?'ha vinto':'fuori'):b.leader==='tu'?'offre '+b.c:'decide';if(S.fase==='lotto'&&l.esito.chi!=='tu')cls='down';}
-    else if(!int.includes(k)){st='non interessato';cls='down out';}
-    else if(S.fase==='lotto'){st=l.esito.chi===k?'ha vinto':'si è ritirato';if(l.esito.chi!==k)cls='down';}
-    else if(b.leader===k){st='offre '+b.c;}
-    else if(dentro.includes(k)){st='paletta alzata';}
-    else {st='si è ritirato';cls='down';}
-    return `<div class="pad ${cls}">${paddleSvg(num,col)}<span>${esc(n)}</span><small>${esc(st)}</small></div>`;}).join('');
-  let ctrl='';
+/** Che cosa fa ogni laboratorio in questo momento, per la scena e per chi usa un lettore di schermo. */
+function inGara(l){
+  const b=S.bid,dentro=R.ancoraDentro(S),int=Object.keys(l.rmax),chiuso=S.fase==='lotto';
+  return Object.fromEntries(['tu',...RIV].map(k=>{
+    let dice='',su=0,via=false,guida=false;
+    if(chiuso){guida=l.esito.chi===k;su=guida?1:0;via=!guida;dice=guida?'preso!':'';}
+    else if(b.leader===k){dice='offre '+b.c;su=1;guida=true;}
+    else if(k==='tu')dice='';
+    else if(!int.includes(k)){via=true;dice='non gli serve';}
+    else if(dentro.includes(k)){su=.55;dice='in gara';}
+    else {via=true;dice='si ritira';}
+    return [k,{...chi(k),dice,su,via,guida}];}));
+}
+function prezzoHtml(l){
+  const b=S.bid,leader=b.leader==='tu'?'tu':b.leader?RIVALI[b.leader].n:null,e=l.esito;
+  if(S.fase==='lotto')return `<div class="bidnow"><span>${e.chi?'Venduto a':'Invenduto'}</span>${e.chi?`<b>${e.prezzo}</b><span>crediti</span>`:''}</div>`;
+  return `<div class="bidnow"><span>${b.c===null?'Si parte da':'Ultima offerta'}</span><b>${b.c===null?l.start:b.c}</b><span>crediti</span></div>${leader?`<div>Offre <b>${esc(leader)}</b></div>`:''}`;
+}
+function comandiAsta(l){
+  const b=S.bid;let ctrl='';
   if(S.fase==='asta'){
     const np=R.prossimoPrezzo(S);
-    ctrl=`<div class="row"><button class="b p" id="alza" ${R.puoAlzare(S)?'':'disabled'} aria-label="Alzo la paletta: offro ${np} crediti">${b.leader==='tu'?`Stai offrendo ${b.c}`:`Alzo la paletta: ${np}`}</button><button class="b" id="passa">${b.leader==='tu'?'—':'Passo'}</button></div>${np>S.cassa&&b.leader!=='tu'?`<div class="warnc" style="font-weight:800">In cassa hai solo ${cr(S.cassa)}: non puoi offrire ${np}.</div>`:''}`;
+    ctrl=`<div class="azione fissa"><button class="b p g" id="alza" ${R.puoAlzare(S)?'':'disabled'} aria-label="Alzo la paletta: offro ${np} crediti">${b.leader==='tu'?`Stai offrendo ${b.c}`:`Alzo a ${np}`}</button><button class="b passa" id="passa">Passo</button></div>${np>S.cassa&&b.leader!=='tu'?`<div class="warnc" style="font-weight:800">In cassa hai solo ${cr(S.cassa)}: non puoi offrire ${np}.</div>`:''}`;
   }else{
     const e=l.esito;
     const t=e.chi==='tu'?`Aggiudicato a te per ${cr(e.prezzo)}! Il lotto va nel tuo magazzino.`:e.chi?`Aggiudicato a ${RIVALI[e.chi].n} per ${cr(e.prezzo)}.`:'Nessuno ha offerto: il lotto resta invenduto.';
-    ctrl=`<div class="big ${e.chi==='tu'?'okc':''}" role="status">${esc(t)}</div><div class="row"><button class="b p" id="avanti">${S.i<2?'Lotto successivo':'Vai alla consegna'}</button></div>`;
+    ctrl=`<div class="big ${e.chi==='tu'?'okc':''}" role="status">${esc(t)}</div><div class="azione fissa"><button class="b p g" id="avanti">${S.i<2?'Lotto successivo':'Vai alla consegna'}</button></div>`;
   }
   const log=b.storia.map(([w,c])=>`${w==='tu'?'Tu':RIVALI[w].n}: ${c}`).join(' → ');
-  return `<div class="auction"><div class="kick">${ico('martello')} L’asta</div>
-   <div class="bidnow"><span>${b.c===null?'Si parte da':'Ultima offerta'}</span><b>${prezzo}</b><span>crediti${leader?` · offre <b>${esc(leader)}</b>`:''}</span></div>
-   <div class="paddles">${pads}</div>
-   ${log?`<div class="blog" aria-label="Rilanci">${esc(log)}</div>`:''}
-   ${ctrl}</div>`;
+  return `${ctrl}${log?`<div class="blog" aria-label="Rilanci">${esc(log)}</div>`:''}<div class="price">${perchePrezzo(l)}</div>`;
 }
+/** La commessa del momento, nel riquadro sopra la scena. */
+function cartelloHtml(){const C=COMMESSE[comm()];return `<div class="cartello">${steps()}<h2>${esc(C.t)}</h2><div class="chips" aria-label="Proprietà richieste">${C.req.map(p=>chip(p,'req')).join('')}</div><div class="muted">${esc(C.nota)}</div></div>`;}
 function guidaHtml(){
   if(S.a!==0)return '';
-  const now=S.fase==='lotto'?3:S.bid.storia.length?3:S.ver[R.corrente(S)?.id]?3:S.i>0?1:0;
-  return `<div class="hint"><b>Primo minuto</b><ol>${GUIDA.map((g,i)=>`<li class="${i===now?'now':''}">${esc(g)}</li>`).join('')}</ol></div>`;
+  const now=S.fase==='lotto'?4:S.bid.storia.length?3:S.ver[R.corrente(S)?.id]?3:S.i>0?1:0;
+  return `<div class="hint"><b>Passo ${now+1} di ${GUIDA.length}.</b> ${esc(GUIDA[now])}</div>`;
 }
 function bachecaHtml(){
   const n=R.notizia(S),p=R.prossima(S);
@@ -868,11 +1185,11 @@ function bachecaHtml(){
   return `<div class="panel"><div class="kick">Bacheca del mercato</div>
    ${n?`<div class="news" style="--c:var(--warn)">${ico(n.ic)}<div><b>Oggi: ${esc(n.t)}.</b> ${esc(n.d)}</div></div>`:''}
    ${p?`<div class="news prev" style="--c:var(--acc)">${ico(p.ic)}<div><b>Prossima asta:</b> ${esc(p.prev)}</div></div>`:''}
-   ${RIV.map(r=>`<div class="riv" style="--c:${RIVALI[r].col}"><i></i><div><b>${esc(RIVALI[r].n)}</b> (paletta ${RIVALI[r].palette}). ${esc(RIVALI[r].t)}${r==='sobrio'?` Oggi cerca: ${esc(sob)}.`:''}</div></div>`).join('')}
+   <details><summary>Chi sono i rivali</summary>${RIV.map(r=>`<div class="riv" style="--c:${RIVALI[r].col}"><i></i><div><b>${esc(RIVALI[r].n)}</b> (paletta ${RIVALI[r].palette}). ${esc(RIVALI[r].t)}${r==='sobrio'?` Oggi cerca: ${esc(sob)}.`:''}</div></div>`).join('')}</details>
   </div>`;
 }
 function magHtml(){
-  return `<div class="panel"><div class="kick">Il tuo magazzino</div>${S.mag.length?`<div class="mag">${S.mag.map(id=>{const l=R.lotto(S,id),M=MAT[l.m];return `<div class="mini" style="--c:${M.col}"><b>${esc(M.breve)}</b> <span class="muted">pagato ${l.esito.prezzo} · ${etiCorta(l)}</span><div class="chips">${M.props.map(p=>chip(p)).join('')}</div></div>`}).join('')}</div>`:'<div class="muted">Vuoto. Puoi comprare anche per le commesse che arrivano dopo.</div>'}</div>`;
+  return `<div class="panel"><div class="kick">Il tuo magazzino</div>${S.mag.length?`<div class="mag">${S.mag.map(id=>{const l=R.lotto(S,id),M=MAT[l.m];return `<div class="mini" style="--c:${M.col}">${lottoSvg(l.m)}<b>${esc(M.breve)}</b> <span class="muted">pagato ${l.esito.prezzo} · ${etiCorta(l)}</span><div class="chips">${M.props.map(p=>chip(p)).join('')}</div></div>`}).join('')}</div>`:'<div class="muted">Vuoto. Puoi comprare anche per le commesse che arrivano dopo.</div>'}</div>`;
 }
 function etiCorta(l){const e=l.et;if(e.k==='nessuna')return 'senza etichetta';const t=e.k==='vera'||e.k==='codice'?`certificato ${e.codice}`:e.k==='simbolo'?e.bollino:`«${e.testo}»`;return t+(S.ver[l.id]?(R.referto(l).ok?' (verificato: vero)':' (verificato: non vale)'):'');}
 function prossimeHtml(){
@@ -898,15 +1215,18 @@ function aiutoHtml(){
 /* ===================== asta ===================== */
 function renderAsta(){
   const l=R.corrente(S);
-  app.innerHTML=`<div class="play"><div class="panel">
-    ${steps()}
-    ${commessaHtml(comm())}
+  const gente=inGara(l),M=MAT[l.m],e=l.esito,v=S.fase==='lotto'?(e.chi==='tu'?`Tuo per ${e.prezzo}!`:e.chi?`Venduto a ${e.prezzo}`:'Invenduto'):'';
+  app.innerHTML=palco(`Sala d’aste, lotto ${S.i+1} di 3: ${M.n}. ${Object.values(gente).map(g=>g.nome+': '+(g.dice||'decide')).join('; ')}.`,`${cartelloHtml()}<div class="misura">${prezzoHtml(l)}</div>`,'asta')+
+  `<div class="banco"><div class="col">
     ${guidaHtml()}
     ${S.a>0&&S.i===0&&S.fase==='asta'?aiutoHtml():''}
     ${lottoHtml(l)}
-    ${astaHtml(l)}
+    ${magHtml()}
    </div>
-   <div class="side">${magHtml()}${bachecaHtml()}${prossimeHtml()}${regoleHtml()}</div></div>`;
+   <div class="col">${comandiAsta(l)}${bachecaHtml()}${prossimeHtml()}${regoleHtml()}</div></div>`;
+  const alza=S.fase==='asta'&&R.puoAlzare(S)&&S.bid.leader!=='tu'?'+ alzo a '+R.prossimoPrezzo(S):'';
+  anima({sfondo:sala,mosso:(p,t)=>inSala({m:l.m,n:`Lotto ${S.i+1} di 3`,venduto:v,gente,alza},t),centro:600,minimo:stretto()?690:1250,ciclo:true});
+  tocca('data-tocca',()=>{const b=app.querySelector('#alza');if(b&&!b.disabled)b.click();});
   const q=s=>app.querySelector(s);
   if(q('#verifica'))q('#verifica').onclick=()=>{R.verifica(S,l.id);render();q2('#alza')||q2('#passa');};
   if(q('#alza'))q('#alza').onclick=()=>{R.alza(S);render();q2('#alza:not([disabled])')||q2('#avanti')||q2('#passa');};
@@ -919,21 +1239,19 @@ function q2(s){const e=app.querySelector(s);if(e){e.focus({preventScroll:true});
 /* ===================== consegna ===================== */
 function renderConsegna(){
   const c=comm(),C=COMMESSE[c],G=GROSSISTA[c];
-  const opts=S.mag.map(id=>{const l=R.lotto(S,id),M=MAT[l.m];return `<button class="opt" data-sel="${id}" aria-pressed="${S.ui.sel===id}" style="--c:${M.col}"><b>${esc(M.n)}</b><span class="muted">Pagato ${cr(l.esito.prezzo)} · ${esc(etiCorta(l))}</span><span class="chips">${M.props.map(p=>chip(p)).join('')}</span></button>`}).join('');
+  const opts=S.mag.map(id=>{const l=R.lotto(S,id),M=MAT[l.m];return `<button class="opt" data-sel="${id}" aria-pressed="${S.ui.sel===id}" style="--c:${M.col}">${lottoSvg(l.m)}<b>${esc(M.n)}</b><span class="muted">Pagato ${cr(l.esito.prezzo)} · ${esc(etiCorta(l))}</span><span class="chips">${M.props.map(p=>chip(p,C.req.includes(p)?'si':'')).join('')}</span></button>`}).join('');
   const gOk=R.puoGrossista(S);
   const sel=S.ui.sel&&S.ui.sel!=='grossista'?R.lotto(S,S.ui.sel):null;
-  app.innerHTML=`<div class="play"><div class="panel">
-    ${steps()}
-    <div class="kick">Asta ${S.a+1} · la consegna</div>
-    ${commessaHtml(c)}
+  const mk=sel?sel.m:S.ui.sel==='grossista'?c:null;
+  app.innerHTML=palco(`Il laboratorio. Sul banco: ${mk?(sel?MAT[sel.m].n:G.n):'ancora nessun materiale'}. Alla parete il disegno: ${C.t}.`,cartelloHtml())+`<div class="banco"><div class="col">
     ${S.a===0?`<div class="hint">${esc(GUIDA[4])} Il cliente controlla le proprietà e la sostenibilità del materiale.</div>`:''}
     <div class="kick">Scegli il materiale per la commessa</div>
     <div class="opts">${opts}
-     <button class="opt" data-sel="grossista" aria-pressed="${S.ui.sel==='grossista'}" style="--c:var(--soft)" ${gOk?'':'disabled'}><b>Dal grossista: ${esc(G.n)}</b><span class="muted">${cr(CFG.grossista)} · materiale tradizionale adatto, senza certificati${gOk?'':` · in cassa hai solo ${cr(S.cassa)}`}</span></button></div>
+     <button class="opt" data-sel="grossista" aria-pressed="${S.ui.sel==='grossista'}" style="--c:var(--soft)" ${gOk?'':'disabled'}>${lottoSvg(c)}<b>Dal grossista: ${esc(G.n)}</b><span class="muted">${cr(CFG.grossista)} · materiale tradizionale adatto, senza certificati${gOk?'':` · in cassa hai solo ${cr(S.cassa)}`}</span></button></div>
     ${sel&&R.haEtichetta(sel)?`<label class="dich"><input type="checkbox" id="dich" ${S.ui.dich?'checked':''}><span>Allego al prodotto l’etichetta del venditore: ${esc(etiCorta(sel))}<br><span class="muted">Certificato vero: +${CFG.premioCert}. Etichetta falsa o vaga: multa di ${CFG.multaFalsa}.</span></span></label>`:''}
-    <div class="row"><button class="b p" id="consegna" ${S.ui.sel||(!S.mag.length&&!gOk)?'':'disabled'}>${!S.mag.length&&!gOk?'Non hai materiale: rinuncia alla commessa':'Consegna al cliente'}</button></div>
    </div>
-   <div class="side">${magHtml()}${prossimeHtml()}${regoleHtml()}</div></div>`;
+   <div class="col"><div class="azione fissa"><button class="b p g" id="consegna" ${S.ui.sel||(!S.mag.length&&!gOk)?'':'disabled'}>${!S.mag.length&&!gOk?'Non hai materiale: rinuncia alla commessa':'Consegna al cliente'}</button></div>${prossimeHtml()}${regoleHtml()}</div></div>`;
+  anima({sfondo:laboratorio,mosso:(p,t)=>inLaboratorio({c,mag:S.mag.filter(id=>id!==S.ui.sel).map(id=>R.lotto(S,id).m),scelto:mk,nome:mk?(sel?MAT[sel.m].breve:G.n):''},t),centro:600,minimo:stretto()?620:1100});
   app.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>{S.ui.sel=b.dataset.sel;S.ui.dich=false;render();q2(`[data-sel="${b.dataset.sel}"]`);});
   const d=app.querySelector('#dich');if(d)d.onchange=()=>{S.ui.dich=d.checked;salva();};
   app.querySelector('#consegna').onclick=()=>{const v=R.consegna(S,S.ui.sel,S.ui.dich);aggiornaAiuto(v);render();window.scrollTo(0,0);app.querySelector('#next')?.focus({preventScroll:true});};
@@ -971,15 +1289,14 @@ function renderEsito(){
    ${v.premio?`<tr><td>Certificato vero allegato</td><td>+${v.premio}</td></tr>`:''}
    ${v.multa?`<tr><td>Multa per l’etichetta contestata</td><td>−${v.multa}</td></tr>`:''}
    <tr class="tot"><td><b>Cassa</b></td><td>${v.cassa}</td></tr></table>`;
-  app.innerHTML=`<div class="play"><div class="panel">
-    ${steps()}
-    <div class="kick">Asta ${S.a+1} · il cliente ha controllato</div>
-    <h2 style="font-size:30px">${v.persa?'Commessa persa':v.ok?`${esc(C.n)}: consegna accettata`:`${esc(C.n)}: commessa resa dal cliente`}</h2>
+  const corre=visto!==S.a;visto=S.a;const gros=v.scelta==='grossista',col=gros?'#9aa7b5':v.scelta?MAT[R.lotto(S,v.scelta).m].col:'#999';
+  app.innerHTML=palco(`Il cliente mette alla prova: ${C.n}. ${v.persa?'Non c’è niente da consegnare.':v.ok?`Prova superata, sostenibilità ${v.sost} su 3.`:'Prova non superata.'}`,`<div class="verdettone" role="status" style="--c:${v.ok&&!v.persa?'#1d7f4e':'#b3322a'}">${v.persa?'Commessa persa':v.ok?'Accettata!':'Reso dal cliente'}<small>${v.ok&&!v.persa?`+${v.compenso+v.premio-v.multa} crediti`:'nessun pagamento'}</small></div><button class="b salta">Salta</button>`,'esito')+
+  `<div class="banco dopo"><div class="col">
     ${feedback(v).map(x=>`<div class="fb" style="--c:${x.c}"><div class="w">${esc(x.w)}</div><div class="tr"><span>Che cosa</span><span>${esc(x.cosa)}</span></div><div class="tr"><span>Perché</span><span>${esc(x.perche)}</span></div><div class="tr"><span>Da provare</span><span>${esc(x.prova)}</span></div></div>`).join('')}
     ${aiutoHtml()}
-    <div class="row"><button class="b p" id="next">${S.a<CFG.aste-1?`Vai all’asta ${S.a+2}`:'Il bilancio del laboratorio'}</button></div>
    </div>
-   <div class="side"><div class="panel">${crit}${conto}</div>${magHtml()}${prossimeHtml()}</div></div>`;
+   <div class="col"><div class="azione fissa"><button class="b p g" id="next">${S.a<CFG.aste-1?`Vai all’asta ${S.a+2}`:'Il bilancio del laboratorio'}</button></div><div class="panel">${crit}${conto}</div>${magHtml()}${prossimeHtml()}</div></div>`;
+  anima({sfondo:laboratorio,mosso:(p,t)=>prova({c:v.c,col,ok:v.ok,persa:v.persa,sost:v.sost},p,t),centro:640,minimo:stretto()?660:1000,dura:corre&&!v.persa?3.6:0});
   app.querySelector('#next').onclick=()=>{R.avanti(S);render();window.scrollTo(0,0);app.querySelector('button.p')?.focus({preventScroll:true});};
 }
 

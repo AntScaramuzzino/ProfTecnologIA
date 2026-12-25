@@ -233,6 +233,138 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @keyframes squillo{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}}
 .squilla{animation:squillo 1.2s ease-in-out 2;transform-origin:50% 60%}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Help desk · ritocco: il tecnico ha davanti un monitor appannato; a chiamata chiusa la nebbia si alza e lo schermo si vede. */
+body.scena-on{--navx:215px}
+body.scena-on main{padding:14px 16px 40px;max-width:1500px;margin:auto}
+body.scena-on .intro{min-height:calc(100vh - 150px)}
+.intro .panel p{margin:0;font-size:17px}
+.intro details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.intro details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+details.reg .regole{margin:8px 0;padding-left:20px;font-size:15px}
+/* monitor appannato */
+.buio{position:relative;overflow:hidden;min-height:128px;border-radius:18px;border:8px solid #25213a;box-shadow:0 6px 0 #17142a;background:linear-gradient(135deg,#5b567a,#8f8aa8 45%,#6a6588);align-items:center}
+.buio>svg,.buio>span{position:relative;z-index:1}
+.buio>span{font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.vetro{position:absolute;inset:0;filter:blur(14px);opacity:.75}
+.buio::after{content:"";position:absolute;inset:0;background:rgba(24,20,44,.5)}
+.vetro i{position:absolute;border-radius:12px;animation:hd-nebbia 9s ease-in-out infinite alternate}
+.vetro i:nth-child(1){left:6%;top:14%;width:34%;height:60%;background:#f4c36a}
+.vetro i:nth-child(2){left:44%;top:8%;width:40%;height:54%;background:#eef0ff;animation-delay:-3s}
+.vetro i:nth-child(3){left:10%;bottom:-6%;width:80%;height:22%;background:#2c2747;animation-delay:-6s}
+@keyframes hd-nebbia{from{transform:translateX(-10px)}to{transform:translateX(12px)}}
+/* la nebbia si alza */
+.panel.svela .monitor{animation:hd-svela 1.5s ease-out both}
+@keyframes hd-svela{0%{filter:blur(16px) grayscale(.8) brightness(.8)}60%{filter:blur(3px) grayscale(.2)}100%{filter:none}}
+.panel.svela.ok .monitor{outline:4px solid var(--ok);outline-offset:3px}
+.panel.svela.ko .monitor{outline:4px dashed var(--bad);outline-offset:3px}
+.muted,.kick{font-size:13px}
+@media(min-width:901px){body.scena-on .play>.side{position:sticky;top:34px;max-height:calc(100vh - 44px);overflow:auto}}
+@media(max-width:900px){
+ body.scena-on main{padding:10px 10px 40px}
+ body.scena-on .intro{min-height:0}
+ .intro .hero{order:-1}
+ .buio{min-height:96px}
+}
+@media print{.buio{border:1px solid #000;box-shadow:none;background:none}.vetro{display:none}}
+
 </style>
 </head>
 <body>
@@ -243,10 +375,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="row"><div class="stats" id="stats"></div><button class="tema noprint" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Carte da stampare</a>
-    <a href="#parole" id="t-parole">Le parole dell’interfaccia</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -989,6 +1121,8 @@ function renderIntro(){const sv=salvata();
    <div class="kick">MC-DIG-1-01 · classe prima</div>
    <h2>Pronto, help desk?</h2>
    <p>Sette compagni chiamano perché il computer «non va». Chi chiama vede lo schermo ma non sa le parole giuste; chi risponde sa le parole ma non vede lo schermo. Tu fai tutti e due, a turno.</p>
+   <div class="row"><button class="b p" id="go">${sv?'Nuova partita':'Rispondi alla prima chiamata'}</button>${sv?`<button class="b" id="resume">Riprendi dalla chiamata ${sv.i+1}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary>
    <ol class="regole">
     <li>Da <b>utente</b> guardi lo schermo del sistema Girasole e <b>descrivi fino a 2 cose</b> al tecnico, toccandole.</li>
     <li>Da <b>tecnico</b> non vedi lo schermo: confronti le frasi con i <b>segni</b> del manuale, fai <b>domande</b> e scegli la causa.</li>
@@ -996,7 +1130,7 @@ function renderIntro(){const sv=salvata();
     <li>L’utente ha <b>5 battute di pazienza</b>: una domanda costa 1, un’istruzione vaga o sbagliata 1, una causa sbagliata 2.</li>
     <li>Tre stelle: <b>descrivi lo schermo</b>, <b>domande mirate</b>, <b>istruzioni precise</b>.</li>
    </ol>
-   <div class="row"><button class="b p" id="go">${sv?'Nuova partita':'Rispondi alla prima chiamata'}</button>${sv?`<button class="b" id="resume">Riprendi dalla chiamata ${sv.i+1}</button>`:''}</div>
+   </details>
    <div class="muted">10-15 minuti, nessun tempo limite. La prima chiamata è guidata. In classe: coppie schiena contro schiena con le carte stampate.</div>
   </div><div class="hero">${heroSvg()}</div></div>`;
   app.querySelector('#go').onclick=()=>{avvia();};
@@ -1042,7 +1176,7 @@ function renderGioco(){
     azioni=`<div class="row"><b>Descrizioni: ${c.descr.length} / ${CFG.maxDescrizioni}</b></div><button class="b p" id="passa">Passa la chiamata al tecnico</button>${aiutoHtml(['descr'])}`;
   } else if(f==='diagnosi'){
     const cs=causeDi(ch());
-    main=`<div class="panel manuale"><div class="buio">${BIG.occhio}<span>Non vedi lo schermo. Hai solo quello che l’utente ti dice e il manuale.</span></div>
+    main=`<div class="panel manuale"><div class="buio"><div class="vetro" aria-hidden="true"><i></i><i></i><i></i></div>${BIG.occhio}<span>Non vedi lo schermo. Hai solo quello che l’utente ti dice e il manuale.</span></div>
      <div class="solo-stretto hint" style="border-color:var(--ute)"><b>L’utente ti ha detto:</b> ${c.chat.filter(m=>m.w==='u').map(m=>esc(m.t)).join(' · ')}</div>
      <div class="kick">Manuale del tecnico · ${esc(ch().t)} · le cause possibili</div>
      <div class="cause">${cs.map(k=>{const x=ch().cause[k],pr=c.provate.includes(k);
@@ -1053,7 +1187,7 @@ function renderGioco(){
     azioni=aiutoHtml(['causa']);
   } else if(f==='istruisci'){
     const pass=ch().passi[c.causa],p=pass[c.passo],ord=ordine(c.passo);
-    main=`<div class="panel manuale"><div class="buio">${BIG.occhio}<span>Non vedi lo schermo. L’utente farà esattamente quello che dici.</span></div>
+    main=`<div class="panel manuale"><div class="buio"><div class="vetro" aria-hidden="true"><i></i><i></i><i></i></div>${BIG.occhio}<span>Non vedi lo schermo. L’utente farà esattamente quello che dici.</span></div>
      <div class="kick">Manuale del tecnico · procedura per «${esc(ch().cause[c.causa].n)}»</div>
      <div class="passi">${pass.map((_,k)=>`<span class="${k<c.passo?'fatto':k===c.passo?'cur':''}">Passo ${k+1}${k<c.passo?' ✓':''}</span>`).join('')}</div>
      <h3 style="font-size:20px">Passo ${c.passo+1}: quale istruzione detti?</h3>
@@ -1065,7 +1199,7 @@ function renderGioco(){
     const p=ch().passi[c.causa][c.passo];
     azioni=`<div class="hint solo-largo" style="border-color:var(--tec)"><b>Istruzione:</b> ${esc(p.ok.t)}</div>${aiutoHtml(['clic'])}`;
   } else if(f==='esito'){
-    main=`<div class="panel"><div class="kick">Lo schermo di ${esc(ch().chi.split(',')[0])}, alla fine</div>${osHtml(schermoOra(),'vedi',{risolto:S.ris[S.i].risolta?ch().fatto:null})}</div>`;
+    main=`<div class="panel svela ${S.ris[S.i].risolta?'ok':'ko'}"><div class="kick">Lo schermo di ${esc(ch().chi.split(',')[0])}, alla fine: ora lo vede anche il tecnico</div>${osHtml(schermoOra(),'vedi',{risolto:S.ris[S.i].risolta?ch().fatto:null})}</div>`;
     azioni=esitoHtml();
   }
   app.innerHTML=`<div class="play"><div style="display:grid;gap:12px">${barraChiamate()}${main}</div>
@@ -1239,7 +1373,7 @@ try{applicaTema(localStorage.getItem(TK));}catch(e){}
 document.getElementById('tema').onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const nx=cur==='dark'?'light':'dark';applicaTema(nx);try{localStorage.setItem(TK,nx)}catch(e){}};
 
 const TABS=['gioca','classe','carte','parole'];
-function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';document.body.classList.toggle('scena-on',t==='gioca');TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
 addEventListener('hashchange',()=>{route();if(location.hash==='#gioca'||!location.hash)render();});
 buildPrint();buildGloss();route();render();
 if(location.search.includes('stampa'))document.body.classList.add('stampa');

@@ -196,6 +196,135 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .gloss{grid-template-columns:repeat(3,minmax(0,1fr));gap:3mm}.gloss .panel{padding:6px 8px;border-radius:8px;font-size:11px;gap:2px}.gloss h3{font-size:14px}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Progetta per tutti · parti proprie della veste */
+:root{--accink:#fff;--steel:#3c4f63}
+body.scena-on{--navx:262px}
+body.scena-on nav a{padding:8px 10px}
+body.scena-on header::after{display:none}
+body.scena-on .stats>#stats{background:none;padding:0;border-radius:0}
+body.scena-on .hb{min-height:36px;font-size:13px;white-space:nowrap}
+.palco{background:#efe3cf;height:clamp(280px,40vh,440px)}
+.palco>svg{transition:filter .35s}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca]:hover{filter:brightness(1.08) drop-shadow(0 0 6px rgba(255,255,255,.95))}
+.palco .cartello{width:min(360px,34%);font-size:14.5px;gap:4px}.palco .cartello h2{font-size:22px}
+.sguardo{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#23255e;color:#fff;font-weight:800;font-size:15px;padding:6px 16px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.palco button.b.salta{left:auto;top:auto;right:16px;bottom:14px;color:var(--ink);text-decoration:none;z-index:2}
+.sotto,body.scena-on #app>.panel.finale{max-width:1500px;width:calc(100% - 32px);margin:12px auto;display:grid;gap:12px}
+.sotto #testnote:empty{display:none}
+.sotto details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card)}
+.sotto details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+.tc .k,.lanes th{font-size:.82rem}
+.insegna h2{font-size:clamp(26px,3vw,36px)}
+@media(min-width:761px){.sulpalco{position:absolute;right:16px;top:14px}.palco.esito .verdettone{max-width:34%;font-size:clamp(22px,2.4vw,32px);padding:8px 22px}}
+@media(max-width:760px){
+ .palco,.palco.alto{height:auto}.palco>svg{position:relative;height:138px}.palco.alto>svg{height:138px}.palco.esito>svg{height:170px}
+ a.salta{bottom:auto}
+ body.scena-on #stats div:first-child{display:none}body.scena-on .stats div{padding:2px 9px;font-size:12.5px;gap:5px}body.scena-on .stats b{font-size:16px}body.scena-on .top>.stats{flex-wrap:nowrap}
+ .palco .cartello{width:auto;padding:10px 14px}
+ .sguardo{position:static;transform:none;border-radius:0;white-space:normal;text-align:center}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:25px}.insegna p{font-size:15.5px}
+ .sotto,body.scena-on #app>.panel.finale{width:calc(100% - 20px);margin:10px auto}
+ body.scena-on .stats{gap:5px}body.scena-on .hb{padding:4px 7px}
+}
+
 </style>
 </head>
 <body>
@@ -205,13 +334,13 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
   <div class="top">
     <div><h1>Progetta <span>per tutti</span></h1>
     <div class="sub">MC-DIG-3-04 · Accessibilità, usabilità e inclusione digitale · un’interfaccia è finita quando la usano tutti</div></div>
-    <div class="stats"><div class="stats" id="stats" aria-live="polite"></div><button class="hb" id="testo" aria-pressed="false">A+ testo più grande</button><button class="hb" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
+    <div class="stats"><div class="stats" id="stats" aria-live="polite"></div><button class="hb" id="testo" aria-pressed="false" aria-label="A+ testo più grande">A+ testo</button><button class="hb" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#fogli" id="t-fogli">Fogli da stampare</a>
-    <a href="#parole" id="t-parole">Le parole dell’accessibilità</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#fogli" id="t-fogli">Da stampare</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -527,6 +656,200 @@ function esito(i,k){const u=S.com[i],c=u.coll[k];if(!c)return null;return collau
 function salva(){try{if(S.fase==='fine')localStorage.removeItem(SAVE);else if(started&&S.fase!=='intro')localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){}}
 function salvata(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');return d&&d.com&&d.fase==='commessa'?d:null;}catch(e){return null;}}
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* Progetta per tutti · la scena: la via del collaudo.
+   I collaudatori aspettano a sinistra, le tappe del compito sono schermi in fila, a destra c'è il traguardo.
+   La scena mostra solo ciò che il collaudo ha già detto: chi è passato e dove qualcuno si è fermato. */
+const TAPPE = [620, 760, 900, 1040], META = 1180, SUOLO = 432;
+/** Ingrandisce la scena attorno al suolo: su computer le figure sono più grandi. */
+const zoom = (z, s) => `<g transform="translate(0 ${SUOLO}) scale(${z}) translate(0 ${-SUOLO})">${s}</g>`;
+const piccolo = () => innerWidth <= 760;
+/** Aspetto di ogni carta limitazione: abito, capelli e un oggetto che la fa riconoscere senza leggere. */
+const ASPETTO = {
+  vista: {i: 2, veste: '#6b4fb3', capelli: '#5a3a22'}, dalton: {i: 0, veste: '#d9822b', capelli: '#2b2019'},
+  tastiera: {i: 1, veste: '#0b6e66', capelli: '#1d1512'}, lettore: {i: 3, veste: '#2f5f96', capelli: '#15100d'},
+  sordo: {i: 2, veste: '#b8456b', capelli: '#7a4a2a'}, mano: {i: 0, veste: '#3c4f63', capelli: '#3a2a20'},
+  poca: {i: 2, veste: '#8a6fb0', capelli: '#d9d9de', k: .92}, lingua: {i: 0, veste: '#c0392b', capelli: '#15100d'},
+  occhiali: {i: 1, veste: '#f4f4f0', capelli: '#3a2a20', casco: '#ffffff'}, sole: {i: 3, veste: '#2fae5d', capelli: '#15100d', casco: '#f2b300'},
+  rumore: {i: 0, veste: '#7a4fa3', capelli: '#a5522b'}, valigia: {i: 1, veste: '#f2994a', capelli: '#15100d'}
+};
+function oggetto(l) {
+  if (l === 'vista') return tond(-5, -94, 5.5, 'none', 'stroke="#22201e" stroke-width="2.4"') + tond(5, -94, 5.5, 'none', 'stroke="#22201e" stroke-width="2.4"');
+  if (l === 'tastiera') return rett(-22, -52, 44, 14, '#22343f', 3) + tratto('M-16 -47h32M-16 -43h32', '#cfd8e6', 2);
+  if (l === 'lettore' || l === 'rumore') return tratto('M-15 -98C-15 -118 15 -118 15 -98', '#22201e', 4) + rett(-19, -100, 7, 13, '#22201e', 3) + rett(12, -100, 7, 13, '#22201e', 3);
+  if (l === 'mano') return forma('M14 -40h18l3 26h-24Z', '#c98b5e') + tratto('M17 -40q6 -12 12 0', '#8a5a3c', 2.5);
+  if (l === 'poca') return rett(14, -34, 16, 14, '#7a3b52', 3) + tratto('M17 -34q5 -10 10 0', '#7a3b52', 2.5);
+  if (l === 'lingua') return rett(-12, -56, 24, 17, '#fff', 2, 'stroke="#22343f" stroke-width="2"') + tratto('M0 -56v17', '#22343f', 2);
+  if (l === 'valigia') return rett(18, -40, 26, 38, '#2f5f96', 5) + tratto('M24 -40v-16h14v16', '#22343f', 3) + tond(24, 0, 3.5, '#22201e') + tond(38, 0, 3.5, '#22201e');
+  if (l === 'sordo') return tratto('M-20 -110L20 -80', '#c0392b', 0);
+  return '';
+}
+/** Un collaudatore con il suo distintivo. stato: 0 aspetta o cammina, 1 arrivato, -1 fermo davanti a una barriera. */
+function collaudatore(l, x, y, stato, nome, t = 0, giu = 0) {
+  const A = ASPETTO[l] || {}, K = A.k || 1;
+  const braccia = stato > 0 ? [[-26, -104], [26, -104]] : l === 'tastiera' ? [[-16, -46], [16, -46]] : l === 'mano' || l === 'valigia' || l === 'poca' ? [[-20, -38], [22, -40]] : l === 'lingua' ? [[-9, -44], [9, -44]] : undefined;
+  let h = persona(0, 0, {...A, viso: stato, braccia, k: K}) + posto(0, 0, oggetto(l), K);
+  const by = -136 * K + Math.sin(t * 2 + x * .01) * 1.5;
+  h += tond(0, by, 17, stato < 0 ? '#c0392b' : stato > 0 ? '#1f7a45' : '#fff', 'stroke="#22343f" stroke-width="2.5"');
+  h += stato < 0 ? scritta(0, by + 7, '✋', 19, '#fff') : stato > 0 ? scritta(0, by + 7, '★', 20, '#fff') : icona(LIM[l].ico, '#22343f').replace('<svg ', `<svg x="-12" y="${by - 12}" width="24" height="24" `);
+  if (nome && !piccolo()) h += targa(0, 19 + giu, nome, '#fff', '#22343f', 13);
+  return `<g data-tocca="${l}" transform="translate(${x} ${y})"><title>${nome || ''}</title>${rett(-30, -156, 60, 190, 'transparent')}${h}</g>`;
+}
+/** Lo schermo di una tappa: computer, telefono o totem. esito: null non ancora provata, 1 passano tutti, -1 qualcuno si ferma. */
+function schermo(j, x, device, nome, esito, t = 0) {
+  const c = esito > 0 ? '#1f7a45' : esito < 0 ? '#c0392b' : '#dfe6f5'; let h = ovale(x, SUOLO + 2, 46, 6, '#000', 'opacity=".12"');
+  if (device === 'pc') h += rett(x - 50, 372, 100, 10, '#8a5a3c', 3) + tratto(`M${x - 42} 382V${SUOLO}M${x + 42} 382V${SUOLO}`, '#6e452b', 7) + rett(x - 6, 356, 12, 18, '#3c4f63') + rett(x - 38, 300, 76, 58, '#22343f', 6) + rett(x - 32, 306, 64, 46, c, 3);
+  else if (device === 'phone') h += tratto(`M${x} 372V${SUOLO}`, '#3c4f63', 9) + rett(x - 26, SUOLO - 6, 52, 8, '#3c4f63', 4) + rett(x - 27, 286, 54, 92, '#22343f', 10) + rett(x - 21, 296, 42, 68, c, 4) + tond(x, 371, 3, '#8fa0b3');
+  else h += rett(x - 32, 276, 64, SUOLO - 276, '#3c4f63', 9) + rett(x - 25, 286, 50, 64, c, 4) + rett(x - 16, 362, 32, 7, '#22343f', 3) + rett(x - 16, 378, 32, 20, '#2b3a4a', 3);
+  const cy = device === 'pc' ? 329 : device === 'phone' ? 330 : 318;
+  if (esito) h += scritta(x, cy + 9, esito > 0 ? '✓' : '✋', 26, '#fff');
+  else h += tratto(`M${x - 14} ${cy - 8}h28M${x - 14} ${cy}h${18 + Math.round(Math.sin(t * 2 + j) * 4)}M${x - 14} ${cy + 8}h22`, '#8fa0c8', 3);
+  h += tond(x, 244, 17, '#23255e') + scritta(x, 251, j + 1, 20, '#fff');
+  if (nome && !piccolo()) { const n = righe(nome, 15).length; h += rett(x - 64, 196 - n * 9 - 5, 128, n * 18 + 12, '#fff', 9, 'opacity=".93"') + brano(x - 56, 196, nome, 15, 14, '#22343f'); }
+  return h;
+}
+/** Lo sfondo: la biblioteca della scuola, la mensa, la stazione. */
+function luogo(o, x0, x1, y0) {
+  const z = o.z || 1; x0 /= z; x1 /= z; y0 = SUOLO + (y0 - SUOLO) / z;
+  const w = x1 - x0; let h = '';
+  if (o.luogo === 'biblio') {
+    h += rett(x0, y0, w, SUOLO - y0, '#efe3cf') + rett(x0, SUOLO, w, 200, '#b98a5a') + rett(x0, SUOLO, w, 7, '#9a6f44');
+    for (let x = Math.floor(x0 / 330) * 330; x < x1; x += 330) { h += rett(x + 30, 96, 210, 220, '#8a5a3c', 6);
+      for (let r = 0; r < 4; r++) { h += rett(x + 40, 106 + r * 52, 190, 42, '#5d3a22', 2); for (let b = 0; b < 9; b++) h += rett(x + 46 + b * 20, 112 + r * 52 + (b * 7 + r * 3) % 9, 14, 36 - (b * 7 + r * 3) % 9, ['#c0392b', '#2f5f96', '#f2b300', '#1f7a45', '#6b4fb3', '#d9822b'][(b + r * 2) % 6], 2); } }
+    h += rett(META - 10, 330, 250, SUOLO - 330, '#8a5a3c', 6) + rett(META - 20, 322, 270, 14, '#6e452b', 5) + posto(META + 150, 322, rett(-30, -74, 60, 74, '#23255e', 5) + forma('M-9 -12L-5 -50H5L9 -12Z', '#fff') + rett(-7, -60, 14, 10, '#f2b300', 2) + forma('M-22 -12Q0 -22 22 -12V-6H-22Z', '#2f8fb3'));
+    if (!piccolo()) h += targa(META + 150, 390, 'prestito libri', '#23255e', '#fff', 15);
+  } else if (o.luogo === 'mensa') {
+    h += rett(x0, y0, w, SUOLO - y0, '#dff0ea') + rett(x0, 250, w, SUOLO - 250, '#c4e3d8');
+    for (let x = Math.floor(x0 / 60) * 60; x < x1; x += 60) h += tratto(`M${x} 250V${SUOLO}`, '#b0d5c8', 2);
+    h += rett(x0, SUOLO, w, 200, '#d9c7a3') + rett(x0, SUOLO, w, 7, '#bfa97e');
+    for (let x = Math.floor(x0 / 420) * 420; x < x1; x += 420) h += rett(x + 60, 90, 150, 110, '#bfe3f5', 8, 'stroke="#fff" stroke-width="8"') + tratto(`M${x + 135} 90V200`, '#fff', 6);
+    h += rett(META - 10, 330, 260, SUOLO - 330, '#e8eef2', 6) + rett(META - 20, 320, 280, 14, '#9fb0bd', 5) + rett(META + 20, 250, 200, 8, '#9fb0bd', 4) + tratto(`M${META + 30} 258V320M${META + 210} 258V320`, '#9fb0bd', 5);
+    [0, 1, 2].forEach(k => { h += rett(META + 20 + k * 78, 306, 64, 14, '#d9822b', 4) + ovale(META + 52 + k * 78, 304, 22, 7, '#fff') + ovale(META + 52 + k * 78, 302, 14, 4, ['#c0392b', '#e0b34a', '#2fae5d'][k]); });
+    if (!piccolo()) h += targa(META + 130, 390, 'il pranzo di domani', '#0b6e66', '#fff', 15);
+  } else {
+    h += rett(x0, y0, w, SUOLO - y0, '#cfe6f5') + tond(x0 + w * .82, 96, 34, '#ffd978') + nuvola(x0 + w * .3, 110, 1.2) + nuvola(x0 + w * .62, 70, .9);
+    h += rett(x0, 150, w, 16, '#3c4f63') + rett(x0, 166, w, 6, '#2b3a4a');
+    for (let x = Math.floor(x0 / 360) * 360; x < x1; x += 360) h += rett(x + 20, 166, 12, SUOLO - 166, '#3c4f63');
+    h += rett(x0, SUOLO, w, 200, '#b9bcc9') + rett(x0, SUOLO, w, 9, '#f2b300') + rett(x0, SUOLO + 70, w, 130, '#6f7290');
+    h += rett(META + 10, 220, 520, 200, '#0b6e66', 22) + rett(META + 10, 380, 520, 26, '#084f49') + rett(META + 40, 250, 70, 130, '#fff', 8) + rett(META + 46, 256, 58, 118, '#bfe3f5', 5);
+    [0, 1, 2].forEach(k => h += rett(META + 140 + k * 120, 250, 96, 66, '#bfe3f5', 8));
+    h += tond(META + 110, 424, 20, '#22343f') + tond(META + 400, 424, 20, '#22343f');
+    if (!piccolo()) h += targa(META + 290, 350, 'treno per Pisa', '#fff', '#23255e', 15);
+  }
+  return zoom(z, h);
+}
+/** Dove sta il collaudatore i al punto q del percorso (0 attesa, k+1 la tappa k, n+1 il traguardo). */
+function puntoVia(i, n, q, tot) {
+  const P = [{x: 500 - i * 70, y: SUOLO + 10 + (i % 2) * 14}];
+  for (let k = 0; k < n; k++) P.push({x: TAPPE[k] - 50 - i * 24, y: SUOLO + 4 + i * 5});
+  P.push({x: META + 24 + i * 58, y: SUOLO + 6 + (i % 2) * 9});
+  const a = Math.min(P.length - 1, Math.floor(q)), b = Math.min(P.length - 1, a + 1), e = fra(q - a, 0, .68);
+  return {x: tra(P[a].x, P[b].x, e), y: tra(P[a].y, P[b].y, e) - (e > 0 && e < 1 ? Math.abs(Math.sin(e * 9)) * 5 : 0)};
+}
+/** La parte viva. o: {luogo, device, passi, chi (carte in attesa), sorpresa (c'è una carta coperta), res (ultimo collaudo), film} */
+function viaViva(o, t, p) {
+  const n = o.passi.length, T = o.res || o.chi.map(l => ({lim: l})), film = o.film && p < 1, tt = film ? p * (n + 2.3) : 99;
+  let h = '';
+  o.passi.forEach((s, j) => { let e = null;
+    if (o.res) { const fermi = o.res.some(x => x.blocco && x.blocco.passo === j), provata = o.res.some(x => x.passati > j || (x.blocco && x.blocco.passo === j));
+      if (provata && tt >= j + 1.6) e = fermi ? -1 : 1; }
+    h += schermo(j, TAPPE[j], o.device, o.senzaNomi ? '' : s.n, e, t); });
+  const pers = T.map((x, i) => { const W = o.res ? (x.blocco ? x.blocco.passo + 1 : n + 1) : 0, q = Math.max(0, Math.min(W, tt - i * .14)), a = puntoVia(i, n, q, T.length), fermo = q >= W - .3;
+    const stato = !o.res ? 0 : fermo && x.blocco ? -1 : fermo && !x.blocco && q >= W ? 1 : 0;
+    let g = collaudatore(x.lim, a.x, a.y, stato, o.nomi[x.lim], t, stato ? (i % 2) * 15 : 0);
+    if (stato < 0) g = posto(a.x + 34, a.y, rett(-9, -22, 18, 22, '#c0392b', 3) + tratto('M-9 -15l18 -6M-9 -6l18 -6', '#fff', 3)) + g;
+    return {y: a.y, g}; });
+  if (!o.res && o.sorpresa) pers.push({y: SUOLO + 6, g: posto(500 - T.length * 70, SUOLO + 14, persona(0, 0, {veste: '#8b93a8', sotto: '#6f7790', capelli: '#6f7790', i: 0}) + tond(0, -136, 17, '#23255e') + scritta(0, -129, '?', 21, '#fff') + (piccolo() ? '' : targa(0, 24, 'a sorpresa', '#23255e', '#fff', 13)), 1, 'opacity=".8"')});
+  return zoom(o.z || 1, h + pers.sort((a, b) => a.y - b.y).map(x => x.g).join(''));
+}
+/** La fine: tutte le persone del mazzo sul marciapiede della stazione. */
+function tuttiInsieme(o, t) {
+  const L = Object.keys(ASPETTO); let h = '';
+  L.forEach((l, i) => { const r = i % 2, x = 330 + i * 78, y = SUOLO + 8 + r * 22; h += collaudatore(l, x, y, o.stelle > 0 ? 1 : 0, '', t); });
+  return zoom(o.z || 1, h);
+}
+
+
+const FILTRI_SCENA={vista:'blur(3px)',occhiali:'blur(2px)',dalton:'url(#deut)',sole:'contrast(.42) brightness(1.45)',lettore:'brightness(.2)'};
+/* la scena vista con gli occhi (o le orecchie) del collaudatore scelto in «Mettiti nei panni di…» */
+function sguardo(){
+  const sv=document.getElementById('scena'),b=document.getElementById('sguardo');if(!sv)return;
+  const l=S.fase==='commessa'&&started?S.panni:null;sv.style.filter=l&&FILTRI_SCENA[l]?FILTRI_SCENA[l]:'';
+  if(!b)return;b.hidden=!l;if(!l)return;const L=LIM[l],chi=cap(L.chi);
+  b.textContent=l==='lettore'?`${chi} non guarda lo schermo: lo ascolta`:l==='sordo'||l==='rumore'?`${chi} non sente gli avvisi a voce`:FILTRI_SCENA[l]?`Più o meno come vede ${L.chi}: ${L.carta.toLowerCase()}`:`${chi}: ${L.carta.toLowerCase()}`;
+}
+function scenaFase(fase,x={}){
+  const c=fase==='fine'?COMMESSE[COMMESSE.length-1]:fase==='intro'?COMMESSE[0]:C(),u=fase==='commessa'?U():null;
+  const nomi={};Object.keys(LIM).forEach(l=>nomi[l]=cap(LIM[l].chi));
+  const r=u&&u.coll.length?esito(S.c,u.coll.length-1):null;
+  const tel=innerWidth<=760,z=tel?1:fase==='intro'?1.25:fase==='fine'?1.3:1.25;
+  const o={luogo:c.id,device:c.device,passi:fase==='fine'?[]:c.passi,chi:cast(c,null),sorpresa:!!c.sorpresa,res:r?r.tester:null,film:!!x.film,nomi,stelle:x.stelle||0,z,senzaNomi:fase==='intro'};
+  anima({sfondo:(x0,x1,y0)=>luogo(o,x0,x1,y0),mosso:(p,t)=>fase==='fine'?tuttiInsieme(o,t):viaViva(o,t,p),centro:fase==='intro'?(tel?640:375):fase==='fine'?(tel?760:830*z):tel?815:838*z,minimo:fase==='intro'?(tel?1000:1250):fase==='fine'?1000*z:1310*z,dura:x.film?7:0,ciclo:true,scendi:20,fine:x.fine||(()=>{})});
+  sguardo();vestiPalco(true);
+  if(fase==='commessa')tocca('data-tocca',l=>{const b=app.querySelector(`[data-panni="${l}"]`);if(b)b.click();});
+}
 function stats(){
   const el=document.getElementById('stats');
   if(!started||S.fase!=='commessa'){el.innerHTML='';return}
@@ -535,6 +858,7 @@ function stats(){
 }
 function render(){stats();salva();
   if(anim){clearInterval(anim.iv);anim=null;}
+  if(location.search.includes('stampa'))return;
   if(!started||S.fase==='intro')return renderIntro();
   if(S.fase==='commessa')return renderCommessa();
   if(S.fase==='fine')return renderFine();
@@ -560,57 +884,24 @@ function icona(ico,col){
 /* ===== intro ===== */
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-DIG-3-04 · classe terza · sandbox di progetto</div>
+  app.innerHTML=palco('La biblioteca della scuola: quattro collaudatori aspettano di provare la pagina delle prenotazioni su una fila di computer.',`<div class="insegna">
+   <div class="kick">MC-DIG-3-04 · classe terza</div>
    <h2>Progetta, poi fai provare a chi è diverso da te</h2>
-   <p>Il tuo studio riceve tre commesse: la pagina web della biblioteca, l’app della mensa, il totem dei biglietti in stazione. Le schermate di partenza hanno delle barriere. Tu scegli che cosa migliorare; poi arrivano i collaudatori, ognuno con una carta limitazione, e provano a fare il compito.</p>
-   <ol class="regole">
-    <li><b>Cerca le barriere</b> nella schermata, passo per passo: scritte chiare o piccole, colori, immagini, campi senza nome, comandi solo con il mouse, avvisi solo a voce, parole difficili, tempo che scade.</li>
-    <li><b>Scegli gli elementi di progetto</b> con le ore che hai. Ogni elemento toglie un tipo di barriera. Le ore non bastano per tutto: pensa a chi userà l’interfaccia.</li>
-    <li><b>Collaudo:</b> ogni collaudatore prova il compito e si ferma dove trova una barriera. Vedi dove e perché.</li>
-    <li><b>Revisione:</b> prima di correggere scrivi chi si è bloccato e quale principio mancava (percepibile, utilizzabile, comprensibile, robusto). Hai ${CFG.collaudi} collaudi per commessa.</li>
+   <p>Tre commesse: la pagina della biblioteca, l’app della mensa, il totem della stazione. Togli le barriere dalla schermata con le ore che hai. Poi i collaudatori, ognuno con la sua carta, provano il compito. Dove si fermano?</p>
+   <div class="azione fissa"><button class="b p g" id="go">Apri la prima commessa</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(COMMESSE[sv.c].nome)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li><b>Cerca le barriere</b> passo per passo: scritte chiare o piccole, colori, immagini, campi senza nome, comandi solo con il mouse, avvisi solo a voce, parole difficili, tempo che scade.</li>
+    <li><b>Scegli gli elementi di progetto.</b> Ognuno toglie un tipo di barriera. Le ore non bastano per tutto.</li>
+    <li><b>Collaudo:</b> ogni collaudatore si ferma dove trova una barriera. Vedi dove e perché.</li>
+    <li><b>Revisione:</b> prima di correggere scrivi chi si è bloccato e quale principio mancava. Hai ${CFG.collaudi} collaudi per commessa.</li>
     <li><b>Tre stelle:</b> nessuno resta fuori; almeno ${CFG.primoColpo} interfacce approvate al primo collaudo; pronte anche per i collaudatori a sorpresa.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Apri la prima commessa</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(COMMESSE[sv.c].nome)}</button>`:''}</div>
-   <div class="muted">Si gioca con mouse, tocco o tastiera (Tab e Invio). Nessun tempo limite. «A+» in alto ingrandisce il testo. Le carte sono un modello: le persone vere sono tutte diverse.</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Mouse, tocco o tastiera (Tab e Invio). Nessun tempo limite. «A+» ingrandisce il testo. Le carte sono un modello: le persone vere sono tutte diverse.</li>
+   </ul></details>
+  </div>`,'alto');
+  scenaFase('intro');
   app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='commessa';started=true;render();window.scrollTo(0,0);};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
-function heroSvg(){
-  // un marciapiede ribassato: carrozzina, passeggino, valigia e bici salgono dalla rampa; dietro un totem con i sottotitoli
-  return `<svg viewBox="0 0 480 400" role="img" aria-label="Un marciapiede con la rampa ribassata: la usano una persona in carrozzina, un genitore con il passeggino, un viaggiatore con la valigia e un ragazzo con la bici. Dietro, un totem con lo schermo che mostra i sottotitoli.">
-  <rect width="480" height="400" fill="light-dark(#e9e6f7,#1d1e3d)"/>
-  <circle cx="410" cy="62" r="28" fill="var(--sun)"/>
-  <rect x="0" y="300" width="480" height="100" fill="var(--road)"/>
-  ${[30,110,190,270,350,430].map(x=>`<rect x="${x}" y="356" width="44" height="8" rx="3" fill="light-dark(#fff,#c9ccd8)" opacity=".8"/>`).join('')}
-  <path d="M0 240 H150 L230 300 H0 Z" fill="var(--kerb)"/><path d="M300 300 L360 240 H480 V300 Z" fill="var(--kerb)"/>
-  <rect x="0" y="232" width="152" height="10" fill="light-dark(#a7aabb,#6f7290)"/><rect x="358" y="232" width="122" height="10" fill="light-dark(#a7aabb,#6f7290)"/>
-  <path d="M150 240 L230 300 H300 L360 240" fill="none" stroke="var(--sun)" stroke-width="6"/>
-  ${[0,1,2,3,4,5,6].map(i=>`<circle cx="${236+i*10}" cy="292" r="2.6" fill="var(--sun)"/>`).join('')}
-  <!-- totem -->
-  <rect x="60" y="78" width="74" height="156" rx="8" fill="#3c4f63"/><rect x="68" y="88" width="58" height="72" rx="4" fill="#fff"/>
-  <rect x="72" y="94" width="50" height="34" rx="3" fill="#1d2333"/><rect x="74" y="118" width="46" height="8" rx="2" fill="#000" opacity=".75"/>
-  <text x="97" y="124.5" text-anchor="middle" font-size="6.5" fill="#fff" font-weight="800">binario 4</text>
-  <rect x="72" y="134" width="22" height="10" rx="2" fill="#0b6e66"/><rect x="100" y="134" width="22" height="10" rx="2" fill="#0b6e66"/>
-  <rect x="80" y="172" width="34" height="6" rx="2" fill="#2fae5d"/>
-  <!-- carrozzina -->
-  <g transform="translate(182 226)"><circle cx="0" cy="56" r="20" fill="none" stroke="var(--ink)" stroke-width="5"/><circle cx="34" cy="70" r="6" fill="var(--ink)"/>
-   <path d="M-6 52 H30 L34 66" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M-4 52 V20" stroke="var(--ink)" stroke-width="5"/>
-   <circle cx="8" cy="0" r="10" fill="#c98b5e"/><path d="M0 14 h18 v26 h-18z" fill="var(--acc)"/><path d="M18 34 h16 v18" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round"/></g>
-  <!-- passeggino -->
-  <g transform="translate(260 220)"><circle cx="14" cy="0" r="10" fill="#8a5a3c"/><path d="M8 12 h12 l2 34 h-16z" fill="var(--viol)"/><path d="M10 46 l-4 32 M18 46 l6 32" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
-   <path d="M20 22 L40 38" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><path d="M40 38 h40 a20 20 0 0 1 -40 0z" fill="#e06c75"/><circle cx="48" cy="78" r="7" fill="none" stroke="var(--ink)" stroke-width="4"/><circle cx="74" cy="78" r="7" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M48 58 L48 72 M74 58 L74 72" stroke="var(--ink)" stroke-width="3"/></g>
-  <!-- valigia -->
-  <g transform="translate(372 166)"><circle cx="20" cy="0" r="10" fill="#e8c39e"/><path d="M12 12 h16 l2 36 h-20z" fill="#f2994a"/><path d="M14 48 l-2 26 M26 48 l3 26" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
-   <path d="M30 20 L50 34" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/><rect x="44" y="34" width="26" height="36" rx="4" fill="var(--steel,#2f5f96)"/><circle cx="50" cy="72" r="3.5" fill="var(--ink)"/><circle cx="64" cy="72" r="3.5" fill="var(--ink)"/></g>
-  <!-- bici -->
-  <g transform="translate(404 270)"><circle cx="0" cy="18" r="14" fill="none" stroke="var(--ink)" stroke-width="4"/><circle cx="46" cy="18" r="14" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M0 18 L16 -4 H38 L46 18 M16 -4 L26 18 L38 -4" fill="none" stroke="var(--acc)" stroke-width="4"/></g>
-  <text x="240" y="40" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="var(--ink)">Pensata per pochi,</text>
-  <text x="240" y="68" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="var(--acc)">serve a tutti</text>
-  </svg>`;
-}
-
 /* ===== la schermata di partenza e quella progettata ===== */
 function has(p,k){return !!(p&&p.el[k]);}
 function stepHtml(i,inner,blk){
@@ -673,30 +964,29 @@ const FILTRI={vista:'blur(1.8px)',occhiali:'blur(1.2px)',dalton:'url(#deut)',sol
 /* ===== commessa ===== */
 function renderCommessa(){
   const c=C(),u=U();
-  app.innerHTML=`<div class="steps" aria-label="Commesse">${COMMESSE.map((x,i)=>`<div class="${i<S.c?'done':i===S.c?'cur':''}">${i+1}. ${esc(x.breve)}${i<S.c?' ✓':''}</div>`).join('')}</div>
-  <div class="panel" style="margin-top:12px"><div class="kick">Commessa ${S.c+1} di ${COMMESSE.length}</div><h2 style="font-size:1.9rem">${esc(c.nome)}</h2><div>${esc(c.storia)}</div>
-   <div class="brief"><div>Il compito<b style="font-size:1rem;font-family:'Nunito Sans'">${esc(cap(c.compito))}</b></div><div>Budget<b>${c.budget} ore di lavoro</b></div><div>Collaudatori<b>${c.collaudatori.length}${c.sorpresa?' + 1 a sorpresa':''}</b></div><div>Collaudi<b>${CFG.collaudi} al massimo</b></div></div>
-   <details class="reg"><summary>Regole e principi</summary><ul style="margin:4px 0;font-size:.9rem">
+  app.innerHTML=palco(`${c.nome}: i collaudatori, le tappe del compito in fila e il traguardo.`,`<div class="cartello"><div class="kick">Commessa ${S.c+1} di ${COMMESSE.length} · ${c.collaudatori.length} collaudatori${c.sorpresa?' + 1 a sorpresa':''}</div><h2>${esc(c.nome)}</h2><div><b>Il compito:</b> ${esc(c.compito)}.</div></div>
+   <div class="sguardo" id="sguardo" aria-live="polite" hidden></div>
+   <div class="azione fissa sulpalco"><button class="b p g" id="test">Collaudo</button></div><button class="b salta">Salta</button>`)+`
+  <div class="sotto"><div class="muted" id="testnote" aria-live="polite"></div>
+  <div class="panel" id="res" hidden></div>
+  <div id="guida"></div>
+  <div class="play">
+   <div style="display:grid;gap:12px">
+    <div class="stage" id="stage"></div>
+    <details class="reg"><summary>La commessa, le regole e i principi</summary><p style="margin:6px 0">${esc(c.storia)} Budget: ${c.budget} ore di lavoro. Collaudi: ${CFG.collaudi} al massimo.</p><ul style="margin:4px 0">
     <li>Ogni elemento di progetto toglie un tipo di barriera dalla schermata. Le ore non si superano.</li>
     <li>Un collaudatore prova i passi in ordine e si ferma alla prima barriera che lo blocca. Le carte dicono come usa lo schermo.</li>
     <li>Approvata: tutti i collaudatori arrivano in fondo al compito${c.sorpresa?', anche quello a sorpresa':''}.</li>
     ${c.sorpresa?'<li>Collaudatore a sorpresa: uno delle tre carte coperte, pescato al primo collaudo. Per la terza stella il progetto finale deve far passare tutte e tre.</li>':''}
     <li>I quattro principi: ${Object.values(PRINCIPI).map(x=>`<b>${x.n}</b>: ${esc(x.d)}`).join('; ')}.</li></ul></details>
-  </div>
-  <div id="guida" style="margin-top:12px"></div>
-  <div class="play" style="margin-top:12px">
-   <div style="display:grid;gap:12px">
-    <div class="stage" id="stage"></div>
-    <div class="row"><button class="b p" id="test">Collaudo</button><span class="muted" id="testnote" aria-live="polite"></span></div>
-    <div class="panel" id="lanesbox"></div>
-    <div class="panel" id="res" hidden></div>
+    <details class="reg"><summary>Tabella del collaudo, passo per passo</summary><div id="lanesbox"></div></details>
     <div id="hist"></div>
    </div>
    <div class="side" id="side"></div>
-  </div>`;
+  </div></div>`;
   drawAll();
 }
-function drawAll(){drawStage();drawSide();drawTest();drawLanes();drawRes();drawHist();drawGuida();stats();salva();}
+function drawAll(){if(!anim)scenaFase('commessa');drawStage();drawSide();drawTest();drawLanes();drawRes();drawHist();drawGuida();stats();salva();}
 const bloccato=()=>U().locked||U().consegnato||!!anim;
 function bloccatiPerPasso(r){const b={};if(!r)return b;r.tester.forEach(t=>{if(t.blocco)(b[t.blocco.passo]=b[t.blocco.passo]||[]).push(t.lim);});return b;}
 
@@ -711,7 +1001,8 @@ function drawStage(){
    <div style="justify-self:stretch;display:grid;gap:6px"><div class="kick">Mettiti nei panni di…</div>
    <div class="panni" role="group" aria-label="Guarda la schermata come un collaudatore">${vis.map(l=>`<button class="chip" data-panni="${l}" aria-pressed="${pan===l}">${icona(LIM[l].ico)}${esc(LIM[l].carta)}</button>`).join('')}</div></div>
    <div id="panniBox" aria-live="polite" style="width:100%;display:grid;justify-items:center">${pan?panniHtml(c,u.p,pan):''}</div>`;
-  st.querySelectorAll('[data-panni]').forEach(b=>b.onclick=()=>{S.panni=S.panni===b.dataset.panni?null:b.dataset.panni;if(S.c===0&&S.guida<2)S.guida=2;drawStage();drawGuida();const n=app.querySelector(`[data-panni="${b.dataset.panni}"]`);if(n)n.focus();});
+  sguardo();
+  st.querySelectorAll('[data-panni]').forEach(b=>b.onclick=()=>{S.panni=S.panni===b.dataset.panni?null:b.dataset.panni;if(S.c===0&&S.guida<2)S.guida=2;drawStage();drawGuida();const n=app.querySelector(`[data-panni="${b.dataset.panni}"]`);if(n)n.focus({preventScroll:true});});
 }
 function panniHtml(c,p,l){
   const L=LIM[l];let extra='';
@@ -758,9 +1049,9 @@ function drawTest(){
   const same=u.coll.length&&JSON.stringify(u.coll[u.coll.length-1].p)===JSON.stringify(u.p);
   const v=vincoli(c,u.p);
   if(anim){b.disabled=true;return;}
-  if(u.consegnato||(last&&last.ok&&same)||left<=0){b.textContent=S.c<COMMESSE.length-1?'Consegna e apri la commessa successiva':'Consegna e guarda il risultato';b.disabled=false;b.onclick=consegna;nota(last&&!last.ok?'Collaudi finiti: consegni l’interfaccia così com’è.':last&&last.ok&&same?'Approvata! Puoi consegnare.':'');return;}
+  if(u.consegnato||(last&&last.ok&&same)||left<=0){b.textContent=S.c<COMMESSE.length-1?'Consegna: prossima commessa':'Consegna e guarda il risultato';b.disabled=false;b.onclick=consegna;nota(last&&!last.ok?'Collaudi finiti: consegni l’interfaccia così com’è.':last&&last.ok&&same?'Approvata! Puoi consegnare.':'');return;}
   b.onclick=()=>runTest();
-  b.textContent=`Collaudo con i collaudatori (${left} ${left===1?'rimasto':'rimasti'})`;
+  b.textContent=`Collaudo (${left} ${left===1?'rimasto':'rimasti'})`;
   b.disabled=!!u.locked||!!same||!!v;
   nota(u.locked?'Prima scrivi la revisione: chi si è bloccato e perché.':same?'Cambia qualcosa prima del prossimo collaudo.':v?v:'');
 }
@@ -771,12 +1062,11 @@ function runTest(veloce){
   if(S.c===0)S.guida=5;
   aggiornaAiuto(tipoErrore(c,u.p,r));
   const fine=()=>{if(anim){clearInterval(anim.iv);anim=null;}u.locked=!r.ok&&u.coll.length<CFG.collaudi;drawAll();
-    const box=app.querySelector('#lanesbox');if(box&&!window.__PPT_VELOCE)box.scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'start'});
+    if(!window.__PPT_VELOCE)window.scrollTo(0,0);
     const h=app.querySelector('#res h3');if(h&&!window.__PPT_VELOCE)h.focus({preventScroll:true});};
   if(veloce||RIDUCI||window.__PPT_VELOCE){fine();return;}
-  anim={t:0};drawTest();drawSide();drawStage();app.querySelector('#res').hidden=true;
-  drawLanes();app.querySelector('#lanesbox').scrollIntoView({behavior:'smooth',block:'center'});
-  anim.iv=setInterval(()=>{anim.t++;drawLanes();if(anim.t>c.passi.length){clearInterval(anim.iv);setTimeout(fine,CFG.passoMs);}},CFG.passoMs);
+  anim={t:0};drawTest();drawSide();drawStage();app.querySelector('#res').hidden=true;drawLanes();drawHist();
+  S.panni=null;window.scrollTo(0,0);scenaFase('commessa',{film:true,fine});
 }
 function drawLanes(){
   const box=app.querySelector('#lanesbox');if(!box)return;const u=U(),c=C();
@@ -853,8 +1143,8 @@ function drawLock(){
    <div class="opts" role="group" aria-label="Principio">${Object.entries(PRINCIPI).map(([k,x])=>`<button class="opt" data-rp="${k}" aria-pressed="${d.pr===k}">${x.n}<small>${esc(x.d)}</small></button>`).join('')}</div>
    <label><b>Che cosa cambierai?</b> <span class="muted">(una frase)</span><textarea id="revtxt" maxlength="240" placeholder="Per esempio: scrivo il nome sopra ogni campo, così il lettore di schermo lo legge">${esc(d.testo||'')}</textarea></label>
    <div class="row"><button class="b p" id="unlock" ${d.lim&&d.pr&&(d.testo||'').trim().length>=8?'':'disabled'}>Sblocca il progetto</button><span class="muted">Servono la persona, il principio e una frase.</span></div></div>`;
-  L.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{d.lim=b.dataset.rl;drawLock();L.querySelector(`[data-rl="${b.dataset.rl}"]`).focus();});
-  L.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{d.pr=b.dataset.rp;drawLock();L.querySelector(`[data-rp="${b.dataset.rp}"]`).focus();});
+  L.querySelectorAll('[data-rl]').forEach(b=>b.onclick=()=>{d.lim=b.dataset.rl;drawLock();L.querySelector(`[data-rl="${b.dataset.rl}"]`).focus({preventScroll:true});});
+  L.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{d.pr=b.dataset.rp;drawLock();L.querySelector(`[data-rp="${b.dataset.rp}"]`).focus({preventScroll:true});});
   const ta=L.querySelector('#revtxt');ta.oninput=()=>{d.testo=ta.value;L.querySelector('#unlock').disabled=!(d.lim&&d.pr&&d.testo.trim().length>=8);salva();};
   L.querySelector('#unlock').onclick=()=>{u.rev={lim:d.lim,pr:d.pr,testo:d.testo.trim()};u.revDraft=null;u.locked=false;
     drawAll();const s=app.querySelector('#side');s.scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'start'});const f=s.querySelector('.el');if(f)f.focus({preventScroll:true});};
@@ -929,7 +1219,7 @@ function renderFine(){
     [st.s2,`<b>Sai vedere le barriere prima del collaudo.</b> ${st.primo} ${st.primo===1?'interfaccia approvata':'interfacce approvate'} al primo collaudo (ne servivano ${CFG.primoColpo}).`],
     [st.s3,`<b>Sai progettare anche per chi non conosci.</b> Nella mensa e al totem il progetto finale fa passare anche tutte le carte a sorpresa (${st.sorpOk} su ${st.sorpTot}).`]];
   const dec=momenti();
-  app.innerHTML=`<div class="panel"><div class="kick">Fine delle commesse</div><h2 style="font-size:2.1rem" tabindex="-1" id="fineh">Il tuo studio di progettazione</h2>
+  app.innerHTML=palco(`La stazione: tutte le persone delle carte sul marciapiede davanti al treno. ${st.n} stelle su 3.`,`<div class="verdettone" style="--c:var(--acc)">${st.n} ${st.n===1?'stella':'stelle'} su 3<small>il tuo studio di progettazione</small></div>`,'esito')+`<div class="panel finale"><div class="kick">Fine delle commesse</div><h2 style="font-size:2.1rem" tabindex="-1" id="fineh">Il tuo studio di progettazione</h2>
    <div class="stars" role="img" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
    <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="vh">${o[0]?'Stella ottenuta: ':'Stella non ottenuta: '}</span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Collaudatori arrivati in fondo, collaudo per collaudo</div>${grafico()}
@@ -939,6 +1229,7 @@ function renderFine(){
      <div><b>Per riflettere.</b> Pensa a un’app o a un sito che usi ogni giorno. Chi, tra i collaudatori di oggi, si fermerebbe? In quale passo, e quale dei quattro principi manca lì?</div>
      <div class="muted">Le carte sono un modello a regole: le persone vere sono tutte diverse, e nella realtà le linee guida dell’accessibilità vanno rispettate tutte, non solo quelle che servono al collaudo di oggi.</div>
      <div class="row"><button class="b p" id="again">Ricomincia le commesse</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:14px;color:var(--ink)">Le parole dell’accessibilità</a></div></div></div></div>`;
+  scenaFase('fine',{stelle:st.n});
   app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='commessa';started=true;render();window.scrollTo(0,0);};
   app.querySelector('#fineh').focus({preventScroll:true});
 }

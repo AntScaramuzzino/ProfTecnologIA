@@ -146,6 +146,119 @@ body.stampa #gioca{display:none!important}
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Casa passiva · parti proprie della veste */
+body.scena-on{--navx:230px}
+body.scena-on header{background-image:none}
+.palco{background:#a9d6f5;height:clamp(330px,50vh,540px)}
+.palco #mosso{pointer-events:none}
+body.scena-on #app>.sotto{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+.insegna h2{font-size:clamp(24px,2.6vw,32px)}
+.solo-tel{display:none}
+@media(max-width:760px){
+ .palco,.palco.alto{height:auto}.palco>svg{position:relative;height:260px}.palco.alto>svg{height:200px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:23px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.sotto{margin:10px auto;width:calc(100% - 20px)}
+ .solo-tel{display:grid;grid-template-columns:minmax(0,1fr)}
+}
+
 </style>
 </head>
 <body>
@@ -156,8 +269,8 @@ body.stampa #gioca{display:none!important}
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
     <a href="#carte" id="t-carte">Schede da stampare</a>
     <a href="#parole" id="t-parole">Parole della casa</a>
   </nav>
@@ -472,6 +585,175 @@ if (typeof module !== 'undefined') module.exports = { verificaIpotesi, puntoDebo
 
 </script>
 <script>
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* Casa passiva · la scena: la casa tagliata a metà sul lato sud, nel paesaggio della città del committente.
+   Il sole sale e scende con i mesi: i raggi entrano dalla finestra a sud, oppure si fermano su aggetto, tende e frangisole,
+   con la geometria vera dell'altezza del sole a mezzogiorno. Nel collaudo l'anno scorre: la stanza si tinge
+   di freddo, di benessere o di caldo secondo la temperatura senza impianti calcolata dal modello. */
+const SUOLO = 440, SOFF = 180, XS = 520, XN = 1000, MURO = 18;
+const ISO = [0, 8, 14, 22], MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+const piccolo = () => innerWidth <= 760;
+const misto = (a, b, q) => '#' + [1, 3, 5].map(i => Math.round(tra(parseInt(a.slice(i, i + 2), 16), parseInt(b.slice(i, i + 2), 16), q)).toString(16).padStart(2, '0')).join('');
+/** Colore della stanza alla temperatura T: azzurro sotto i 20 gradi, chiaro tra 20 e 26, rosso sopra. */
+const tinta = T => T < 20 ? misto('#8fb8ea', '#fff6e4', Math.max(0, (T - 8) / 12)) : T <= 26 ? '#fff6e4' : misto('#fff6e4', '#ef8f6f', Math.min(1, (T - 26) / 8));
+const stato = T => T < 20 ? ['freddo', '#2f6fae', '▼'] : T > 26 ? ['caldo', '#c8452a', '▲'] : ['si sta bene', '#1a8a57', '●'];
+const nelMese = (v, M) => { const a = Math.floor(M) % 12, b = (a + 1) % 12; return tra(v[a], v[b], M - Math.floor(M)); };
+/** Altezza del sole a mezzogiorno, in gradi, alla latitudine lat nel mese M (0 = metà gennaio). */
+const altezzaSole = (lat, M) => 90 - lat - 23.44 * Math.cos(2 * Math.PI * (M + .8) / 12);
+const finestra = n => n ? [SUOLO - 40 - (44 + 24 * n), SUOLO - 40] : null;
+function paese(c, x0, x1, y0) {
+  const w = x1 - x0, id = c ? c.id : 'torino';
+  let h = `<defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${id === 'palermo' ? '#8fd0f4' : '#a9d6f5'}"/><stop offset="1" stop-color="#eef8ff"/></linearGradient>
+   <pattern id="matt" width="18" height="11" patternUnits="userSpaceOnUse"><rect width="18" height="11" fill="#b5583a"/><path d="M0 0h18M0 5.5h18M5 0v5.5M14 5.5v5.5" stroke="#8a3e27" stroke-width="1.2"/></pattern>
+   <pattern id="legg" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="#e8dcc8"/><path d="M0 9L9 0" stroke="#c9b89a" stroke-width="1.2"/></pattern>
+   <pattern id="lana" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#f4e27a"/><path d="M0 5q2.5-4 5 0t5 0" stroke="#c9a92c" fill="none" stroke-width="1.3"/></pattern></defs>`;
+  h += rett(x0, y0, w, SUOLO - y0, 'url(#cielo)');
+  if (id === 'torino') { for (let i = -1; i < 8; i++) { const x = x0 + i * 260 + (i % 2) * 60, a = 150 + (i * 37 % 60); h += forma(`M${x} ${SUOLO}L${x + 150} ${SUOLO - a}L${x + 320} ${SUOLO}Z`, '#9bb3c7') + forma(`M${x + 150} ${SUOLO - a}l-34 ${a * .25}l20 -8l14 12l16 -10l18 14Z`, '#fff'); } h += forma(`M${x0} ${SUOLO}q${w / 4} -70 ${w / 2} -30t${w / 2} -20V${SUOLO}Z`, '#8dbb7a'); }
+  else if (id === 'palermo') { h += rett(x0, SUOLO - 70, w, 70, '#4fa3d8') + tratto(`M${x0} ${SUOLO - 50}h${w}M${x0} ${SUOLO - 28}h${w}`, '#8fc8ec', 3, 'stroke-dasharray="40 30"') + forma(`M${x0 + w * .55} ${SUOLO - 70}q120 -90 300 -40l80 40Z`, '#b8a98d');
+    for (const x of [x0 + 90, 1120, 1330]) h += tratto(`M${x} ${SUOLO}q8 -70 -4 -120`, '#8a6a4a', 9) + [-70, -30, 10, 50, 90].map(a => tratto(`M${x - 4} ${SUOLO - 120}q${Math.cos(a / 57) * 40} ${-30 - Math.sin(a / 57) * 20} ${Math.cos(a / 57) * 76} ${-4}`, '#3f8c4a', 8)).join(''); }
+  else { h += forma(`M${x0} ${SUOLO}q${w / 3} -80 ${w * .6} -40t${w * .4} -30V${SUOLO}Z`, '#a9c98c'); for (const x of [x0 + 110, 250, 1180, 1390]) h += tratto(`M${x} ${SUOLO}v-120`, '#7a5a3e', 10) + ovale(x, SUOLO - 138, 62, 26, '#3d7d47') + ovale(x - 20, SUOLO - 150, 34, 16, '#4c9156'); h += forma(`M${x0 + w - 330} ${SUOLO - 30}h120v-36q-60 -46 -120 0Z`, '#d9c9a8') + rett(x0 + w - 276, SUOLO - 104, 12, 18, '#d9c9a8'); }
+  return h + rett(x0, SUOLO, w, 120, '#8cbf6e') + rett(x0, SUOLO + 10, w, 120, '#a77b52');
+}
+/** La casa in sezione con le scelte del progetto p; attiva = le parti si toccano. */
+function casaSezione(p, attiva) {
+  const ins = ISO[p.isolante], xe = XS - MURO - ins, xn = XN + MURO + ins, fs = finestra(p.fin.S), fn = finestra(p.fin.N), T = attiva ? k => `data-tocca="${k}" style="cursor:pointer"` : () => '';
+  const vetri = p.vetro === 'singolo' ? 1 : p.vetro === 'doppio' ? 2 : 3, muro = p.massa === 'pesante' ? 'url(#matt)' : 'url(#legg)';
+  let h = rett(XS, SOFF, XN - XS, SUOLO - SOFF, '#fff6e4', 0, 'id="stanza"') + rett(XS - MURO, SUOLO, XN - XS + MURO * 2, 14, '#8d8478');
+  // pareti interne: massicce o leggere
+  h += `<g ${T('massa')}>` + rett(760 - (p.massa === 'pesante' ? 11 : 5), SOFF, p.massa === 'pesante' ? 22 : 10, SUOLO - SOFF - 96, muro, 0, 'stroke="#5b3a2a" stroke-width="1.5"') + '</g>';
+  // arredo
+  h += rett(600, SUOLO - 34, 96, 34, '#6c8fb5', 8) + rett(592, SUOLO - 62, 20, 62, '#587aa0', 8) + rett(840, SUOLO - 50, 90, 8, '#9a6b43', 3) + tratto(`M850 ${SUOLO - 42}v42M920 ${SUOLO - 42}v42`, '#9a6b43', 6) + tratto(`M885 ${SOFF}v40`, '#555', 3) + forma(`M867 ${SOFF + 40}h36l-8 20h-20Z`, '#f2c230');
+  // muri esterni, cappotto, finestre
+  const lato = (x, est, f, k) => { let s = `<g ${T('isolante')}>` + rett(x, SOFF, MURO, SUOLO - SOFF, 'url(#matt)', 0, 'stroke="#5b3a2a" stroke-width="1.5"') + (ins ? rett(est ? x + MURO : x - ins, SOFF, ins, SUOLO - SOFF, 'url(#lana)', 0, 'stroke="#a8902a" stroke-width="1.2"') : '') + '</g>';
+    const xa = est ? x : x - ins, wl = MURO + ins;
+    s += `<g ${T(k)}>` + (f ? rett(xa, f[0], wl, f[1] - f[0], '#d7f0ff', 0, 'stroke="#1f5f99" stroke-width="2"') + Array.from({length: vetri}, (_, i) => tratto(`M${xa + wl * (i + 1) / (vetri + 1)} ${f[0]}V${f[1]}`, '#3f86c4', 2.4)).join('') : rett(xa - 4, SUOLO - 150, wl + 8, 70, '#fff', 4, 'opacity=".001"')) + '</g>'; return s; };
+  h += lato(XS - MURO, false, fs, 'finS') + lato(XN, true, fn, 'finN');
+  // tetto
+  const xa = xe - (p.schermo === 'aggetto' ? 64 : 14), xb = xn + 14;
+  h += `<g ${T('tetto')}>` + rett(xa, SOFF - 18, xb - xa, 18, '#8f5a3c') + (ins ? rett(XS - MURO, SOFF - 18 - Math.max(5, ins * .7), XN - XS + MURO * 2, Math.max(5, ins * .7), 'url(#lana)') : '');
+  const yt = SOFF - 18 - (ins ? Math.max(5, ins * .7) : 0);
+  if (p.tetto === 'verde') { h += rett(xa, yt - 12, xb - xa, 12, '#5e3d27'); for (let x = xa + 8; x < xb - 10; x += 16) h += tratto(`M${x} ${yt - 12}q3 -14 7 0M${x + 5} ${yt - 12}q4 -10 8 0`, '#3f8c33', 3.4); }
+  else for (let x = xa; x < xb - 6; x += 14) h += forma(`M${x} ${yt}q7 -9 14 0Z`, '#b5583a', 'stroke="#8a3e27"');
+  h += '</g>';
+  // schermature a sud
+  if (fs) { h += `<g ${T('schermo')}>`;
+    if (p.schermo === 'frangisole') for (let y = fs[0] + 4; y < fs[1]; y += 15) h += tratto(`M${xe - 8} ${y}l-26 9`, '#7d8a94', 5);
+    if (p.schermo === 'nessuna' || p.schermo === 'tende') h += rett(xe - 60, fs[0] - 16, 60, 60, '#fff', 0, 'opacity=".001"');
+    h += '</g>'; }
+  return h;
+}
+/** Quale tratto della finestra a sud riceve il sole alto e gradi: [da, a] oppure null; tende = tende abbassate. */
+function soleDentro(p, e, tende) {
+  const f = finestra(p.fin.S); if (!f) return null; const tg = Math.tan(e * Math.PI / 180); let ya = f[0];
+  if (p.schermo === 'aggetto') ya = Math.max(ya, SOFF + 64 * tg);
+  if (p.schermo === 'tende' && tende) ya = Math.max(ya, f[0] + 24 + 56 * tg);
+  if (p.schermo === 'frangisole' && e > 30) return null;
+  return ya < f[1] - 2 ? [ya, f[1]] : null;
+}
+/** o = {p, cli, res, film, nome}. Senza movimento mostra insieme il sole di dicembre e quello di giugno. */
+function casaViva(o, t, pp) {
+  const p = o.p, c = o.cli, lat = c ? c.lat : 45, ins = ISO[p.isolante], xe = XS - MURO - ins, f = finestra(p.fin.S), fermo = calmo(), film = o.film && pp < 1;
+  const M = film ? Math.min(11.99, pp * 12) : (t / 16 * 12 + 5.5) % 12;
+  let h = '';
+  const sole = (Mm, col, etichetta) => { const e = altezzaSole(lat, Mm), a = e * Math.PI / 180, cx = xe, cy = f ? (f[0] + f[1]) / 2 : 330, sx = cx - 330 * Math.cos(a), sy = cy - 330 * Math.sin(a), est = Math.cos(2 * Math.PI * (Mm + .8) / 12) < 0;
+    let s = '';
+    if (p.schermo === 'tende' && f && est) s += forma(`M${xe} ${f[0] - 12}L${xe - 56} ${f[0] + 20}L${xe - 54} ${f[0] + 27}L${xe} ${f[0] - 4}Z`, '#e9a23b', 'stroke="#b8791f" stroke-width="1.5"');
+    const lit = soleDentro(p, e, est), tg = Math.tan(a);
+    if (lit) { const xi = XS, x1 = xi + (SUOLO - lit[1]) / tg, x2 = xi + (SUOLO - lit[0]) / tg;
+      s += `<g clip-path="url(#dentro)">` + forma(`M${xi} ${lit[0]}L${xi} ${lit[1]}L${x1} ${SUOLO}L${x2} ${SUOLO}Z`, col, 'opacity=".3"') + tratto(`M${Math.max(xi, x1)} ${SUOLO - 3}H${x2}`, col, 7) + '</g>';
+      for (const y of [lit[0] + 3, (lit[0] + lit[1]) / 2, lit[1] - 3]) s += tratto(`M${xe - 300 * Math.cos(a)} ${y - 300 * Math.sin(a)}L${xe} ${y}`, col, 3, 'stroke-dasharray="9 7" opacity=".8"'); }
+    else if (f) { const y = (f[0] + f[1]) / 2, k = p.schermo === 'aggetto' ? 64 : p.schermo === 'tende' ? 50 : 26; s += tratto(`M${xe - 300 * Math.cos(a)} ${y - 300 * Math.sin(a) - k * tg * .2}L${xe - k * .5} ${y - k * .5 * tg}`, col, 3, 'stroke-dasharray="9 7" opacity=".8"') + tond(xe - k * .5, y - k * .5 * tg, 7, '#fff', `stroke="${col}" stroke-width="3"`); }
+    s += posto(sx, sy, tond(0, 0, 34, col, 'opacity=".25"') + tond(0, 0, 22, col) + [0, 45, 90, 135, 180, 225, 270, 315].map(q => tratto(`M${Math.cos(q / 57.3) * 27} ${Math.sin(q / 57.3) * 27}L${Math.cos(q / 57.3) * 36} ${Math.sin(q / 57.3) * 36}`, col, 4)).join(''));
+    if (etichetta) s += targa(sx, sy + 58, etichetta + ' · ' + Math.round(e) + '°', '#fff', '#22343f', 15);
+    return s; };
+  h += `<defs><clipPath id="dentro"><rect x="${XS}" y="${SOFF}" width="${XN - XS}" height="${SUOLO - SOFF}"/></clipPath></defs>`;
+  if (fermo && !o.res) return h + sole(11.2, '#3f8fd8', '21 dicembre') + sole(5.2, '#f08a3c', '21 giugno');
+  const Mv = fermo ? 6 : M, Te = c ? nelMese(c.T, Mv) : 15, caldo = Math.cos(2 * Math.PI * (Mv + .8) / 12) < 0;
+  if (Te < 5) h += rett(-400, SUOLO, 2400, 12, '#fff', 0, `opacity="${Math.min(.9, (5 - Te) / 3)}"`);
+  if (o.res) { const Ti = nelMese(o.res.mesi.map(m => m.Tlib), Mv), st = stato(Ti), mm = o.res.mesi[Math.floor(Mv) % 12];
+    h += rett(XS, SOFF, XN - XS, SUOLO - SOFF, tinta(Ti), 0, 'opacity=".78"');
+    h += posto(piccolo() ? 720 : 800, 262, rett(-96, -44, 192, 88, '#fff', 16, `stroke="${st[1]}" stroke-width="4"`) + `<text x="0" y="-12" text-anchor="middle" font-size="17" font-weight="800" fill="#4a5a66">dentro, senza impianti</text><text x="0" y="28" text-anchor="middle" font-size="38" font-weight="800" fill="${st[1]}" font-family="Baloo 2,sans-serif">${st[2]} ${Ti.toFixed(1).replace('.', ',')}°</text>`, piccolo() ? 1.5 : 1);
+    if (mm.Qh > 1) h += posto(950, SUOLO - 46, rett(-26, 0, 52, 40, '#c8452a', 5) + tratto('M-14 4v32M0 4v32M14 4v32', '#fff', 3) + [0, 1, 2].map(i => tratto(`M${-14 + i * 14} -6q6 -8 0 -16`, '#c8452a', 3, `opacity="${fermo ? .8 : .4 + .4 * Math.sin(t * 5 + i)}"`)).join(''));
+    if (mm.Qc > 1) h += posto(690, SOFF + 26, rett(-40, -12, 80, 26, '#e9eef2', 6, 'stroke="#2f6fae" stroke-width="2.5"') + [0, 1, 2].map(i => tratto(`M${-22 + i * 22} 20q-6 8 0 16`, '#2f6fae', 3, `opacity="${fermo ? .8 : .4 + .4 * Math.sin(t * 5 + i)}"`)).join(''));
+    // la striscia dei dodici mesi
+    const x0 = 430, w = 54; if (!piccolo()) h += rett(x0 - 12, SUOLO + 20, w * 12 + 24, 54, '#fff', 14, 'opacity=".94" stroke="#d7dee3" stroke-width="2"');
+    if (!piccolo()) o.res.mesi.forEach((m, i) => { const s = stato(m.Tlib), fatto = !film || i <= Mv; h += posto(x0 + w * i + w / 2, SUOLO + 47, (Math.floor(Mv) === i && !fermo ? rett(-25, -24, 50, 48, s[1], 10, 'opacity=".2"') : '') + `<text y="-6" text-anchor="middle" font-size="14" font-weight="800" fill="#4a5a66">${MESI[i]}</text><text y="15" text-anchor="middle" font-size="17" font-weight="800" fill="${fatto ? s[1] : '#b9c2c8'}">${fatto ? s[2] + ' ' + Math.round(m.Tlib) : '·'}</text>`); });
+  }
+  h += sole(Mv, caldo ? '#f08a3c' : '#3f8fd8', MESI[Math.floor(Mv) % 12] + (c ? ' · fuori ' + Math.round(Te) + '°' : ''));
+  return h;
+}
+/** Sfondo completo: paesaggio, casa, e su computer il cartello del committente con la pianta. */
+function casaSfondo(x0, x1, y0, o) {
+  let h = paese(o.cli, x0, x1, y0) + casaSezione(o.p, o.attiva);
+  if (o.attiva && !piccolo()) h += [['tetto', 760, SOFF - 62, 'tetto'], ['isolante', XS - 9, SUOLO - 212, 'cappotto'], ['finS', XS - 60, SUOLO - 20, 'finestre a sud'], ['finN', XN + 62, SUOLO - 20, 'finestre a nord'], ['massa', 760, SOFF + 28, 'pareti']].map(([k, x, y, n]) => `<g data-tocca="${k}" style="cursor:pointer">${targa(x, y, '+ ' + n, '#22343f', '#fff', 13)}</g>`).join('');
+  if (o.pianta && !piccolo()) h += rett(1126, 96, 316, 330, '#fff', 18, 'stroke="#d7dee3" stroke-width="2"') + o.pianta.replace('<svg ', '<svg x="1134" y="104" width="300" height="300" ') + `<text x="1284" y="${84}" text-anchor="middle" font-size="18" font-weight="800" fill="#22343f">${o.nome || ''}</text>`;
+  return h;
+}
+
+
 // ===================== icone =====================
 const IC={
 compass:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="16" cy="16" r="13"/><path d="M16 5l4 11h-8z" fill="currentColor" stroke="none"/><path d="M16 27l-4-11h8z" fill="currentColor" fill-opacity=".3" stroke="none"/></svg>',
@@ -506,7 +788,19 @@ function stats(){
   const c=cli();
   el.innerHTML=`<div>Committente<b>${c.citta}</b></div>${S.libero?'<div>Modalità<b>libera</b></div>':`<div>Collaudi<b>${S.tent.length}/${CASA.collaudi}</b></div>`}<div>Obiettivo<b>${c.obiettivo}</b></div>`;
 }
-function render(){stats();({intro:renderIntro,scelta:renderChoice,progetto:renderDesign,fine:renderEnd})[S.fase]();}
+let FILM=false;
+const CICLO={tetto:()=>CASA.tetto.map(o=>o.id),schermo:()=>CASA.schermature.map(o=>o.id),massa:()=>CASA.massa.map(o=>o.id),isolante:()=>CASA.isolante.map((o,i)=>i)};
+function scenaCasa(x={}){
+  if(/[?&]stampa/.test(location.search)||!document.getElementById('scena'))return;
+  const tel=innerWidth<=760,c=x.cli||null,p=x.p,film=!!x.film;
+  const o={p,cli:c,res:x.res||null,film,attiva:!!x.attiva,pianta:x.pianta?planSvg(p):null,nome:c?c.nome+' · '+c.citta:''};
+  anima({sfondo:(a,b,y)=>casaSfondo(a,b,y,o),mosso:(q,t)=>casaViva(o,t,q),centro:tel?560:x.insegna?700:740,minimo:tel?900:1420,dura:film?7:0,ciclo:true,sposta:x.insegna&&!tel?.22:0,scendi:0,fine:x.fine||(()=>{})});
+  if(o.attiva)tocca('data-tocca',k=>{if(S.locked)return;const q=S.p;
+    if(k==='finS'||k==='finN'){const l=k==='finS'?'S':'N',mx=maxFinestre(q.orient,l);q.fin[l]=q.fin[l]>=mx?0:q.fin[l]+1;}
+    else{const v=CICLO[k]();q[k]=v[(v.indexOf(q[k])+1)%v.length];}
+    changed();});
+}
+function render(){document.body.classList.toggle('scena-on',S.fase==='progetto'&&!/[?&]stampa/.test(location.search));stats();({intro:renderIntro,scelta:renderChoice,progetto:renderDesign,fine:renderEnd})[S.fase]();}
 
 // ===================== disegni =====================
 function sunPos(cx,cy,r,az){const a=az*Math.PI/180;return [cx+r*Math.sin(a),cy-r*Math.cos(a)];}
@@ -611,15 +905,17 @@ function heroSvg(){
 
 // ===================== schermate =====================
 function renderIntro(){
-  app.innerHTML=`<div class="panel"><div class="intro"><div>
+  const p0={orient:'S',fin:{N:1,E:0,S:3,O:0},isolante:2,vetro:'doppio',schermo:'aggetto',tetto:'verde',massa:'pesante'};
+  app.innerHTML=palco('Una casa tagliata a metà sul lato sud: il sole alto di giugno si ferma sull’aggetto del tetto, quello basso di dicembre entra dalla finestra fino in fondo alla stanza.',`<div class="insegna">
   <div class="kick">Sei lo studio di architettura</div><h2>Una casa che si scalda e si rinfresca da sola</h2>
-  <p>Un committente ti chiede una casa: città, clima, budget e che cosa gli importa di più. Tu decidi come orientarla, quante finestre mettere e dove, quanto isolarla, come proteggerla dal sole d’estate. Poi il collaudo simula i dodici mesi dell’anno.</p>
-  <ol><li>Leggi il brief del committente e i pesi dei criteri.</li>
+  <p>Un committente ti chiede una casa: città, clima, budget. Tu decidi orientamento, finestre, isolamento e protezione dal sole. Poi il collaudo fa scorrere i dodici mesi dell’anno.</p>
+  <div class="azione fissa"><button class="b p g" id="go">Scegli il committente</button><span class="muted">3 committenti · circa 25 minuti</span></div>
+  <details class="reg"><summary>Obiettivi e regole</summary><ol class="regole"><li>Leggi il brief del committente e i pesi dei criteri.</li>
   <li>Progetta: ogni scelta ha un costo, il budget non si supera.</li>
   <li>Collaudo: punteggio per inverno, estate, luce naturale e costo.</li>
-  <li>Prima di cambiare il progetto scegli che cosa vuoi migliorare e perché. Hai tre collaudi per committente: conta anche quanto migliori.</li></ol>
-  <div class="row" style="margin-top:8px"><button class="b p" id="go">Scegli il committente</button><span class="muted">3 committenti · circa 25 minuti</span></div>
-  </div><div class="hero view">${heroSvg()}</div></div></div>`;
+  <li>Prima di cambiare il progetto scegli che cosa vuoi migliorare e perché. Hai tre collaudi per committente: conta anche quanto migliori.</li></ol></details>
+  </div>`,'alto');
+  scenaCasa({p:p0,cli:CASA.committenti[0],insegna:true});
   app.querySelector('#go').onclick=()=>{S.fase='scelta';render();};
 }
 function renderChoice(){
@@ -648,10 +944,10 @@ const GRUPPI=[
 ];
 function renderDesign(){
   const c=cli();
-  app.innerHTML=`<div class="arena">
+  app.innerHTML=palco(`La casa di ${c.nome} a ${c.citta}, tagliata a metà sul lato sud: il sole di mezzogiorno sale e scende con i mesi e i raggi entrano dalla finestra o si fermano sulle schermature. Le scelte si fanno con i pulsanti qui sotto.`,'<button class="b salta">Salta</button>')+`<div class="arena sotto dopo">
   <div class="panel">
     <div><div class="kick">${c.citta} · ${c.clima}</div><h3 style="font-size:24px">${c.nome}</h3><p style="margin:4px 0 0">${c.brief}</p></div>
-    <div class="views"><div class="view"><div class="vt">Pianta e percorso del sole</div><div id="plan"></div></div><div class="view"><div class="vt">Sezione · sole a mezzogiorno</div><div id="sect"></div></div></div>
+    <div class="views solo-tel"><div class="view"><div class="vt">Pianta e percorso del sole</div><div id="plan"></div></div></div>
     <div class="res" id="res" hidden></div>
   </div>
   <div class="panel" id="ctrl">
@@ -668,7 +964,8 @@ function renderDesign(){
 }
 function drawViews(){
   app.querySelector('#plan').innerHTML=planSvg(S.p);
-  app.querySelector('#sect').innerHTML=sectionSvg(S.p,cli(),S.res&&S.resP===JSON.stringify(S.p)?S.res:null);
+  const film=FILM;FILM=false;
+  scenaCasa({p:S.p,cli:cli(),res:S.res&&S.resP===JSON.stringify(S.p)?S.res:null,attiva:!S.locked&&!film,pianta:true,film,fine:film?()=>{const q=app.querySelector('#res');if(q)q.scrollIntoView({behavior:calmo()?'auto':'smooth',block:'start'});drawViews();}:null});
 }
 function drawGroups(){
   const p=S.p,g=app.querySelector('#groups');
@@ -709,8 +1006,8 @@ function runTest(){
   S.res=r;S.resP=JSON.stringify(p);S.rev=null;
   S.locked=!S.libero&&S.tent.length<CASA.collaudi;
   contaAiuto(r,c);
+  window.scrollTo(0,0);FILM=true;
   stats();drawGroups();drawViews();drawResults();drawLock();drawHist();drawAiuto();
-  app.querySelector('#res').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function critCard(k,r){
   const v=r.pti[k];let det='';
@@ -772,7 +1069,7 @@ function drawLock(){
   <div class="row"><button class="b p" id="unlock" ${st.crit&&st.causa?'':'disabled'}>Sblocca il progetto</button></div>`;
   L.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{S.revDraft={crit:b.dataset.rc};drawLock();});
   L.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{S.revDraft.causa=b.dataset.ca;drawLock();});
-  L.querySelector('#unlock').onclick=()=>{const d=S.revDraft;S.rev={crit:d.crit,id:d.causa,causa:CAUSE[d.crit].find(x=>x.id===d.causa).t};S.revDraft=null;S.locked=false;drawLock();drawGroups();drawTestBtn();};
+  L.querySelector('#unlock').onclick=()=>{const d=S.revDraft;S.rev={crit:d.crit,id:d.causa,causa:CAUSE[d.crit].find(x=>x.id===d.causa).t};S.revDraft=null;S.locked=false;drawLock();drawGroups();drawTestBtn();drawViews();};
 }
 function drawHist(){
   const h=app.querySelector('#hist');

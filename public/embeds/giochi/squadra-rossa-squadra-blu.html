@@ -168,6 +168,133 @@ body.stampa #gioca{display:none!important}
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .aiuto{border:2px dashed var(--blu);border-radius:14px;padding:10px 14px;background:var(--bg)}.aiuto p{margin:4px 0 0}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Squadra rossa, squadra blu · parti proprie della veste */
+:root{--sun:#ffd978;--accink:#fff;--steel:#5d7480}
+body.scena-on{--navx:346px}
+body.scena-on header{padding-left:16px;padding-right:16px}
+.palco{background:#2b2f6b;height:clamp(280px,46vh,520px)}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca]:hover{filter:brightness(1.2) drop-shadow(0 0 6px rgba(255,255,255,.85))}
+.palco #mosso{pointer-events:none}
+body.scena-on #gioca>.arena,body.scena-on #gioca>.panel{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+body.scena-on .lives{background:rgba(255,255,255,.1);border-radius:999px;padding:5px 12px}
+.arena .panel{gap:8px;padding:12px 14px}
+.defs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.def{min-height:0;padding:8px;grid-template-columns:36px minmax(0,1fr);gap:3px 8px}.def>svg{width:36px;height:36px}.def h4{font-size:15.5px}.def .price,.def .tag{font-size:13px}
+.q{padding:6px 12px}.q .cost{font-size:13px}.intel{padding:10px;gap:8px}
+.phone .sb{font-size:13px}
+.insegna h2{font-size:clamp(26px,3vw,36px)}
+@media(min-width:761px){.palco.esito .verdettone{max-width:34%;font-size:clamp(22px,2.4vw,32px);padding:8px 22px}}
+@media(max-width:860px){.defs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .palco>svg{height:210px}.palco.alto>svg{height:190px}.palco.esito>svg{height:230px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:25px}.insegna p{font-size:15.5px}
+ body.scena-on #gioca>.arena,body.scena-on #gioca>.panel{margin:10px auto;width:calc(100% - 20px)}
+ body.scena-on .stats{gap:5px}
+}
+body.scena-on{--navx:372px}
+body.scena-on nav a{padding:8px 9px}
+@media(min-width:761px){.sulpalco{position:absolute;right:16px;bottom:14px}}
+@media(max-width:600px){.log div{grid-template-columns:auto minmax(0,1fr)}}
+@media(max-width:760px){.palco,.palco.alto{height:auto}}
+
 </style>
 </head>
 <body>
@@ -181,8 +308,8 @@ body.stampa #gioca{display:none!important}
   </div>
   <nav aria-label="Sezioni">
     <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
     <a href="#tabella" id="t-tabella">Chi ferma cosa</a>
     <a href="#glossario" id="t-glossario">Glossario</a>
   </nav>
@@ -345,6 +472,175 @@ const G={
 /* ===== MOTORE ===== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Squadra rossa, squadra blu · la scena: la fortezza della squadra blu al tramonto e il campo della squadra rossa.
+   Ogni difesa è un pezzo della fortezza che si costruisce toccandolo; all'attacco un incappucciato corre verso il portone. */
+const piccolo = () => innerWidth <= 760;
+const PIETRA = '#93a0c2', OMBRA = '#6d7aa0', BLU = '#2b5bc4', ROSSO = '#c9372c', ORO = '#f2c230', LEGNO = '#8a5a2b';
+/** Dove sta ogni difesa (punto del bagliore) e dove sta il suo cartellino. */
+const SITI = {dstore: [720, 386], dmit: [860, 268], d2fa: [1040, 384], dpwd: [1140, 322], dpriv: [1280, 196], dver: [1405, 220], dagg: [1480, 344], dwifi: [1655, 396], dbak: [1772, 268]};
+const CARTELLI = {dstore: [720, 330], dmit: [860, 204], d2fa: [1040, 506], dpwd: [1168, 450], dpriv: [1280, 252], dver: [1405, 168], dagg: [1480, 450], dwifi: [1668, 484], dbak: [1772, 206]};
+const CORTI = {d2fa: 'Due passaggi', dpwd: 'Gestore password', dagg: 'Aggiornamenti', dbak: 'Backup', dmit: 'Mittente e link', dver: 'Altra via', dstore: 'Solo store', dpriv: 'Profilo privato', dwifi: 'Rete sicura'};
+const BANDIERE = [[1332, 130], [970, 222], [1590, 222]];
+const PROP = {
+  email: rett(-13, -9, 26, 18, '#fff', 3, 'stroke="#1b1b24" stroke-width="2.5"') + tratto('M-13 -9L0 3L13 -9', '#1b1b24', 2.5),
+  sms: forma('M-13 -10H13V6H-2L-9 12V6H-13Z', '#fff', 'stroke="#1b1b24" stroke-width="2.5" stroke-linejoin="round"') + tratto('M-7 -3H7', '#1b1b24', 2.5),
+  chat: forma('M-13 -10H13V6H-2L-9 12V6H-13Z', '#fff', 'stroke="#1b1b24" stroke-width="2.5" stroke-linejoin="round"') + tond(-6, -2, 2, '#1b1b24') + tond(0, -2, 2, '#1b1b24') + tond(6, -2, 2, '#1b1b24'),
+  call: tond(0, 0, 14, '#fff', 'stroke="#1b1b24" stroke-width="2.5"') + tratto('M-6 -6Q-8 4 6 7', '#1b1b24', 5),
+  web: rett(-15, -11, 30, 22, '#fff', 3, 'stroke="#1b1b24" stroke-width="2.5"') + scritta(0, 4, 'GRATIS', 7.5, ROSSO),
+  wifi: tond(0, 0, 14, '#fff', 'stroke="#1b1b24" stroke-width="2.5"') + tratto('M-8 -2Q0 -10 8 -2M-4 3Q0 -1 4 3', '#1b1b24', 2.5) + tond(0, 7, 2, '#1b1b24'),
+  fatto: forma('M-10 -4C-14 12 14 12 10 -4L4 -10H-4Z', LEGNO) + tratto('M-5 -10H5', '#5c3a18', 3),
+  bottino: forma('M-12 -6C-18 16 18 16 12 -6L5 -13H-5Z', LEGNO) + tratto('M-6 -13H6', '#5c3a18', 3) + tond(0, 1, 4, 'none', `stroke="${ORO}" stroke-width="2.5"`) + tratto('M0 5V11', ORO, 2.5),
+  poco: forma('M-7 -3C-10 9 10 9 7 -3L3 -8H-3Z', LEGNO) + tratto('M-4 -8H4', '#5c3a18', 2.5)
+};
+/** L'incappucciato della squadra rossa. */
+const rosso = (x, y, o = {}) => { const {k = 1, prop = '', rot = 0, verso = 1} = o;
+  return posto(x, y, `<g transform="scale(${verso} 1) rotate(${rot} 0 -40)">${ovale(0, 2, 22, 4, '#000', 'opacity=".2"')}${forma('M0 -92C-20 -92 -26 -70 -26 -46V0H26V-46C26 -70 20 -92 0 -92Z', ROSSO)}${forma('M0 -92C-20 -92 -26 -70 -26 -46V0H-8V-60Z', '#a82a21')}${ovale(2, -58, 13, 15, '#1b1b24')}${ovale(-2, -60, 3, 2, '#ffd8d4')}${ovale(8, -60, 3, 2, '#ffd8d4')}</g>${prop ? posto(verso * 26, -40, PROP[prop], 1.25) : ''}`, k); };
+const merli = (x0, x1, y, f) => { let h = ''; for (let x = x0; x < x1 - 4; x += 24) h += rett(x, y - 12, 14, 14, f, 2); return h; };
+/** Il pezzo di fortezza di una difesa. */
+function pezzo(id) {
+  if (id === 'dstore') return rett(692, 380, 56, 46, '#e9eefc', 4) + forma('M682 382L720 354L758 382Z', BLU) + tond(720, 402, 12, '#1d7a4a') + tratto('M714 402l4 5 8-9', '#fff', 3.5) + rett(752, 398, 8, 28, OMBRA, 2) + rett(752, 404, 84, 9, '#fff', 4) + [0, 1, 2].map(i => rett(766 + i * 24, 404, 12, 9, ROSSO)).join('');
+  if (id === 'dmit') return tratto('M838 426L848 296M882 426L872 296M842 380L878 340M878 380L842 340', LEGNO, 7) + rett(828, 290, 64, 10, LEGNO, 3) + tratto('M832 290V268M888 290V268M832 270H888', LEGNO, 4) + forma('M822 250L860 222L898 250Z', BLU) + tratto('M834 250V268M886 250V268', LEGNO, 4) + persona(862, 291, {k: .5, veste: BLU, i: 2, braccia: [[-26, -92], [-14, -86]]}) + tratto('M846 245L820 241', ORO, 6) + tond(818, 241, 5, '#fff', 'opacity=".9"');
+  if (id === 'd2fa') return rett(988, 350, 20, 78, PIETRA, 3) + rett(1072, 350, 20, 78, PIETRA, 3) + rett(980, 334, 120, 20, OMBRA, 4) + merli(984, 1100, 334, OMBRA) + [0, 1, 2, 3, 4].map(i => tratto(`M${1016 + i * 12} 356V428`, '#2a3150', 4)).join('') + tratto('M1010 372H1070M1010 396H1070M1010 418H1070', '#2a3150', 4) + tond(1040, 344, 14, BLU, 'stroke="#fff" stroke-width="3"') + scritta(1040, 350, '2', 18, '#fff');
+  if (id === 'dpwd') return forma('M1112 286H1168V348L1140 362L1112 348Z', BLU, 'stroke="#fff" stroke-width="3"') + tond(1140, 306, 9, 'none', `stroke="${ORO}" stroke-width="5"`) + tratto('M1140 315V344M1140 332h9M1140 342h9', ORO, 5);
+  if (id === 'dpriv') return [1238, 1292].map(x => rett(x, 174, 30, 42, BLU, 4, 'stroke="#fff" stroke-width="2.5"') + tratto(`M${x + 5} 184h20M${x + 5} 194h20M${x + 5} 204h20`, '#9bb8ff', 2.5)).join('');
+  if (id === 'dver') return tratto('M1405 272V234', LEGNO, 6) + rett(1386, 204, 38, 32, '#e9eefc', 5) + forma('M1378 208L1405 186L1432 208Z', BLU) + tond(1405, 221, 7, '#2a3150') + tratto('M1392 236H1418', LEGNO, 4);
+  if (id === 'dagg') return rett(1460, 316, 40, 46, '#bcc8e4', 3) + tratto('M1460 331H1500M1460 346H1500M1480 316V331M1470 331V346M1490 346V362', OMBRA, 2) + tratto('M1446 426V298M1514 426V298M1446 330H1514', LEGNO, 6) + rett(1440, 378, 80, 8, '#c9a877', 2) + persona(1492, 378, {k: .48, veste: '#d9822b', casco: ORO, i: 1, braccia: [[-26, -70], [18, -40]]});
+  if (id === 'dwifi') return forma('M1618 426V394a37 37 0 0 1 74 0V426Z', OMBRA) + forma('M1630 426V396a25 25 0 0 1 50 0V426Z', '#1b2340') + tond(1655, 372, 8, '#9bb8ff', 'stroke="#fff" stroke-width="2.5"') + rett(1646, 400, 18, 14, BLU, 3) + tratto('M1650 400v-5a5 5 0 0 1 10 0v5', '#9bb8ff', 3);
+  return rett(1752, 252, 40, 84, PIETRA, 2) + merli(1750, 1796, 252, PIETRA) + rett(1764, 300, 16, 36, '#2a3150', 8) + rett(1761, 268, 22, 15, ORO, 3) + tratto('M1761 274h22', '#a37a08', 2.5) + tratto('M1772 240V214', '#fff', 3) + forma('M1772 214l22 7-22 7Z', BLU);
+}
+/** Parte ferma: cielo al tramonto, colline, strada, fortezza e difese (costruite o da costruire). */
+function fortezza(o, x0, x1, y0) {
+  const W = x1 - x0; let h = `<defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2356"/><stop offset=".55" stop-color="#5a4a8f"/><stop offset=".85" stop-color="#e58a6a"/><stop offset="1" stop-color="#f7c873"/></linearGradient></defs>`;
+  h += rett(x0, y0, W, 430 - y0, 'url(#cielo)') + tond(1500, Math.max(y0 + 70, 40), 30, '#fff3c9') + tond(1488, Math.max(y0 + 64, 34), 26, '#394083', 'opacity=".55"');
+  for (let x = Math.floor(x0 / 420) * 420; x < x1; x += 420) h += ovale(x + 180, 432, 300, 90, '#3b3f7a') + ovale(x + 400, 436, 230, 62, '#2f356b');
+  h += ovale(1772, 440, 150, 112, '#2f5a55') + rett(x0, 418, W, 110, '#3f7d5a') + rett(x0, 498, W, 30, '#356b4d');
+  /* bosco del campo rosso */
+  for (const [x, k] of [[300, 1.1], [372, .9], [640, .8], [236, .85]]) h += posto(x, 424, tratto('M0 0V-30', '#4a3320', 9) + forma('M-34 -24L0 -110L34 -24Z', '#27564a') + forma('M-26 -60L0 -130L26 -60Z', '#2f6657'), k);
+  h += forma(`M${x0} 444H1000Q1008 444 1010 428H1070Q1072 486 1040 486H${x0}Z`, '#cfae7c') + tratto(`M${x0} 465H990`, '#b8965f', 3, 'stroke-dasharray="18 22"');
+  /* tende e carro */
+  h += forma('M420 424L466 350L512 424Z', '#a82a21') + forma('M466 350L478 424H454Z', '#5c1712') + forma('M330 428L368 366L406 428Z', ROSSO) + forma('M368 366L378 428H358Z', '#5c1712') + tratto('M466 350V332', '#fff', 3) + forma('M466 332l20 6-20 6Z', ROSSO);
+  /* fortezza */
+  h += rett(1208, 130, 144, 300, OMBRA) + merli(1206, 1356, 130, OMBRA) + rett(1238, 174, 30, 42, '#ffd978', 4) + rett(1292, 174, 30, 42, '#ffd978', 4) + posto(1253, 214, persona(0, 0, {k: .3, veste: '#3f6787'})) + posto(1307, 214, persona(0, 0, {k: .3, veste: '#7a3fc0', i: 1}));
+  h += rett(960, 270, 640, 158, PIETRA) + merli(962, 1600, 270, PIETRA) + rett(960, 404, 640, 24, OMBRA, 0, 'opacity=".5"');
+  for (let i = 0; i < 9; i++) h += tratto(`M${1100 + i * 58} ${300 + (i % 3) * 34}h26`, OMBRA, 3, 'opacity=".7"');
+  h += rett(938, 222, 64, 206, OMBRA) + merli(936, 1006, 222, OMBRA) + rett(1558, 222, 64, 206, OMBRA) + merli(1556, 1626, 222, OMBRA) + rett(962, 262, 16, 30, '#2a3150', 8) + rett(1582, 262, 16, 30, '#2a3150', 8);
+  h += forma('M1004 428V366a36 36 0 0 1 72 0V428Z', '#2a3150') + forma('M1010 428V368a30 30 0 0 1 60 0V428Z', '#4a3320') + tratto('M1040 340V428', '#2a1d12', 3) + tratto('M1470 322l8 12-7 10 9 14', '#2a3150', 4);
+  /* difese */
+  for (const id in SITI) { const on = o.dif.has(id), [px, py] = SITI[id], [cx, cy] = CARTELLI[id], costo = o.costi[id], puo = o.fase === 'intel' && !on && o.gettoni >= costo;
+    let g = on ? pezzo(id) : posto(0, 0, pezzo(id), 1, `opacity="${puo ? .42 : .22}"`);
+    if (!on && o.fase !== 'fine') g += (puo ? tond(px, py, 30, 'none', 'stroke="#fff" stroke-width="3" stroke-dasharray="5 7"') : '') + tond(px, py, 15 * Math.min(KT, 1.5), puo ? ORO : '#8c8fa8', `stroke="${puo ? '#b07d05' : '#5e617a'}" stroke-width="3"`) + scritta(px, py + 6 * Math.min(KT, 1.5), costo, 17 * Math.min(KT, 1.5), '#2a1500');
+    if (!piccolo() && o.fase !== 'fine' && o.fase !== 'intro') g += targa(cx, cy, CORTI[id], on ? BLU : puo ? '#fff' : 'rgba(255,255,255,.55)', on ? '#fff' : '#22343f', 14);
+    h += puo ? `<g data-tocca="${id}" role="button" aria-label="Costruisci ${esc(CORTI[id])}, ${costo} gettoni">${rett(px - 46, py - 50, 92, 96, 'transparent')}${g}</g>` : g; }
+  return h;
+}
+/** Parte viva: stelle, fuoco, bandiere, campo rosso e il film dell'attacco. p da 0 a 1 durante il film, t in secondi. */
+function vivo(o, t, p) {
+  let h = '';
+  for (let i = 0; i < 26; i++) { const x = 300 + (i * 397) % 1560, y = -60 + (i * 131) % 210; h += tond(x, y, 1.6 + (i % 3) * .5, '#fff', `opacity="${(.45 + .4 * Math.sin(t * 1.7 + i * 2.1)).toFixed(2)}"`); }
+  /* fuoco del campo */
+  const f = Math.sin(t * 9) * 3; h += tond(440, 452, 30 + f, '#ffb35c', 'opacity=".18"') + tratto('M424 462L456 454M424 454L456 462', '#4a3320', 6) + forma(`M428 456Q426 ${434 - f} 440 ${420 + f}Q454 ${436 + f} 452 456Z`, '#ff8a3c') + forma(`M434 456Q434 ${442 + f} 440 ${434 - f}Q447 444 446 456Z`, ORO);
+  /* bandiere: una per vita */
+  const film = o.fase === 'reveal', e = o.e, perse = 3 - o.vite, cade = film && e === 'pas' ? o.vite : -1;
+  BANDIERE.forEach(([x, y], i) => { const blu = i < o.vite || (i === cade && p < .62), w = Math.sin(t * 3 + i) * 4;
+    h += tratto(`M${x} ${y}V${y - 58}`, '#fff', 3.5) + forma(`M${x} ${y - 58}Q${x + 16} ${y - 66 + w} ${x + 34} ${y - 52 + w}Q${x + 16} ${y - 44 + w} ${x} ${y - 36}Z`, blu ? BLU : ROSSO, 'stroke="#fff" stroke-width="2"') + (blu ? '' : tratto(`M${x + 8} ${y - 54}l14 10M${x + 22} ${y - 54}l-14 10`, '#fff', 3));
+    if (i === cade && p > .56 && p < .8) h += tond(x + 10, y - 50, 26 * fra(p, .56, .7), ROSSO, `opacity="${(.5 * (1 - fra(p, .62, .8))).toFixed(2)}"`); });
+  /* difese vive */
+  if (o.dif.has('dver')) { const a = t * 1.1; h += posto(1405 + Math.cos(a) * 60, 150 + Math.sin(a * 2) * 16, ovale(0, 0, 9, 5, '#fff') + tond(8 * Math.sign(-Math.sin(a)), -3, 4, '#fff') + tratto(`M-4 -2L0 ${-10 + Math.sin(t * 14) * 6}L5 -2`, '#e9eefc', 3)); }
+  if (o.dif.has('dmit')) h += forma(`M818 241L${700 + Math.sin(t * .9) * 60} 438H${610 + Math.sin(t * .9) * 60}Z`, '#fff3c9', 'opacity=".16"');
+  if (o.dif.has('dwifi')) h += tond(1655, 372, 12 + Math.sin(t * 3) * 3, '#9bb8ff', 'opacity=".3"');
+  if (o.nuova && SITI[o.nuova] && t < 1) { const [x, y] = SITI[o.nuova]; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = 20 + t * 60; h += tond(x + Math.cos(a) * r, y + Math.sin(a) * r, 5 * (1 - t), ORO); } h += tond(x, y, 30 + t * 40, 'none', `stroke="#fff" stroke-width="4" opacity="${(1 - t).toFixed(2)}"`); }
+  /* campo rosso */
+  const bob = i => Math.sin(t * 2.2 + i * 1.7) * 2;
+  if (o.fase === 'fine') { if (o.morto) { [1010, 1075, 940].forEach((x, i) => h += rosso(x, 470 - Math.abs(Math.sin(t * 5 + i)) * 16, {k: .9, prop: i ? '' : 'bottino'})); } else { h += rosso(396, 470 + bob(0), {k: .85, rot: -8}) + rosso(500, 474 + bob(1), {k: .85, verso: -1, rot: -8});
+      for (let i = 0; i < 3; i++) if (i < o.n) { const q = (t * .5 + i * .33) % 1, x = 1130 + i * 150, y = 60 - i % 2 * 40; for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5; h += tond(x + Math.cos(a) * q * 70, y + Math.sin(a) * q * 70, 5 * (1 - q), [ORO, '#9bb8ff', '#fff'][j % 3]); } } }
+    return h; }
+  h += rosso(396, 470 + bob(0), {k: .85}) + rosso(490, 480 + bob(1), {k: .85, verso: -1});
+  if (!film) { h += rosso(560, 470 + bob(2), {k: .9}); if (o.fase === 'intel') h += posto(610, 400 + Math.sin(t * 2.4) * 4, forma('M-22 -24H22V8H4L-6 20V8H-22Z', '#fff', 'stroke="#c9372c" stroke-width="3" stroke-linejoin="round"') + scritta(0, 0, '?', 24, ROSSO)); return h; }
+  /* film dell'attacco */
+  const a = o.a, by = o.by[0], [bx, by2] = by ? SITI[by] : [1040, 384];
+  const stop = e === 'blo' ? (bx < 1000 ? bx - 70 : 975) : 1010;
+  let x, y = 470, prop = a.canale, rot = 0, verso = 1, op = 1, k = .95;
+  if (p < .45) { x = tra(600, stop, fra(p, 0, .45)); y += Math.abs(Math.sin(t * 9)) * -6; }
+  else if (e === 'blo') { if (p < .62) { x = stop; rot = -fra(p, .47, .56) * 24; } else { x = tra(stop, 600, fra(p, .62, 1)); verso = -1; rot = -14; y += Math.abs(Math.sin(t * 12)) * -8; } }
+  else if (p < .56) { x = tra(stop, 1040, fra(p, .45, .56)); y = tra(470, 436, fra(p, .45, .56)); k = tra(.95, .7, fra(p, .45, .56)); op = 1 - fra(p, .5, .56); }
+  else if (p < .72) { x = 1040; y = 436; op = 0; }
+  else { x = tra(1040, 600, fra(p, .72, 1)); y = tra(436, 470, fra(p, .72, .8)) + Math.abs(Math.sin(t * 10)) * -8; verso = -1; op = fra(p, .72, .76); prop = e === 'pas' ? 'bottino' : 'poco'; }
+  if (p >= 1) { x = 600; y = 470; verso = -1; prop = e === 'blo' ? '' : e === 'pas' ? 'bottino' : 'poco'; rot = e === 'blo' ? -10 : 0; if (e === 'pas') y -= Math.abs(Math.sin(t * 5)) * 12; }
+  if (op > 0) h += posto(0, 0, rosso(x, y, {k, prop, rot, verso}), 1, `opacity="${op.toFixed(2)}"`);
+  if (p >= 1 && e === 'blo') for (let i = 0; i < 3; i++) { const an = t * 3 + i * 2.1; h += scritta(600 + Math.cos(an) * 22, 372 + Math.sin(an) * 7, '★', 17, ORO); }
+  /* la difesa che agisce */
+  if (by) { const col = e === 'blo' ? '#5fd29a' : '#f3b04c', q = p >= 1 ? .5 + .5 * Math.sin(t * 3) : fra(p, e === 'blo' ? .42 : .56, e === 'blo' ? .58 : .7);
+    if (p > (e === 'blo' ? .42 : .56)) { h += tond(bx, by2, 34 + q * 10, 'none', `stroke="${col}" stroke-width="6" opacity="${(.9 - (p >= 1 ? q * .4 : 0)).toFixed(2)}"`);
+      if (e === 'blo' && p < .66) h += tratto(`M${bx} ${by2}L${x + 10} ${y - 56}`, col, 6, `opacity="${(1 - fra(p, .56, .66)).toFixed(2)}" stroke-dasharray="4 12"`) + posto(x + 14, y - 60, forma('M0 -26L7 -8L26 -8L11 4L17 24L0 12L-17 24L-11 4L-26 -8L-7 -8Z', '#fff'), .5 + q * .8, `opacity="${(1 - fra(p, .56, .66)).toFixed(2)}"`);
+      if (p >= 1 || p > .6) h += targa(bx, by2 - 52, e === 'blo' ? 'Ferma!' : 'Riduce il danno', col, '#12261b', 15); } }
+  if (e === 'pas' && p > .56 && p < .72) h += scritta(1040, 330 - fra(p, .56, .72) * 30, 'Dentro!', 24, '#fff', `opacity="${(1 - fra(p, .66, .72)).toFixed(2)}" stroke="${ROSSO}" stroke-width="5" paint-order="stroke"`);
+  return h;
+}
+
 const D=Object.fromEntries(G.difese.map(d=>[d.id,d]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ===== ILLUSTRAZIONI (pittogrammi disegnati in codice, viewBox 120×90) ===== */
@@ -421,26 +717,19 @@ function aiutoBox(k){
 }
 
 function intro(){
-  $('#gioca').innerHTML=`<div class="panel"><div class="hero"><div>
+  $('#gioca').innerHTML=palco('La fortezza della squadra blu al tramonto: mura, torri e nove difese ancora da costruire. Nel bosco il campo della squadra rossa.',`<div class="insegna">
     <div class="kick">Sei la squadra blu</div>
-    <h2 style="font-size:34px;margin:4px 0 10px">Difendi la tua vita digitale</h2>
-    <p>Account della scuola, social, telefono, file dei compiti. La squadra rossa prepara ${G.round} attacchi, sempre più credibili. Tu non sai quale arriva: devi scegliere le difese prima.</p>
-    <ol>
-      <li>Leggi l’indizio sull’attacco in arrivo. Se vuoi, fai una domanda di indagine: costa ${G.costoDomanda} gettone.</li>
-      <li>Compra le difese con i gettoni. Quelle che compri restano attive per tutta la partita. Parti con ${G.gettoniIniziali} gettoni e a ogni round ne ricevi ${G.gettoniPerRound===1?'uno':G.gettoniPerRound}: non bastano per tutte.</li>
-      <li>Arriva l’attacco: bloccato vale ${G.punti.blo} punti, danno ridotto ${G.punti.att}, attacco riuscito costa un cuore.</li>
-      <li>Trova il segnale d’allarme: +${G.punti.segnale} punto.</li>
-    </ol>
-    <div class="row" style="margin-top:14px"><button class="b p" id="go">Inizia la partita</button><span class="muted">${G.round} round · circa 15 minuti</span></div>
-  </div>
-  <svg viewBox="0 0 320 240" aria-hidden="true">
-    <rect x="0" y="0" width="320" height="240" rx="22" fill="var(--bg)"/>
-    <path d="M160 26l92 34v54c0 58-40 92-92 108-52-16-92-50-92-108V60z" fill="var(--blu)"/>
-    <path d="M160 46l72 26v42c0 46-30 72-72 86z" fill="#fff" opacity=".18"/>
-    <rect x="128" y="96" width="64" height="52" rx="8" fill="#fff"/><path d="M140 96V82a20 20 0 0 1 40 0v14" fill="none" stroke="#fff" stroke-width="10"/><circle cx="160" cy="118" r="7" fill="var(--blu)"/><rect x="157" y="118" width="6" height="16" rx="3" fill="var(--blu)"/>
-    <g transform="translate(18 150)"><path d="M28 0C14 0 6 12 6 26v26h44V26C50 12 42 0 28 0z" fill="var(--red)"/><ellipse cx="28" cy="30" rx="13" ry="14" fill="#1b1b24"/><ellipse cx="23" cy="28" rx="3" ry="2" fill="#ffd8d4"/><ellipse cx="33" cy="28" rx="3" ry="2" fill="#ffd8d4"/></g>
-    <path d="M76 170l40-20" stroke="var(--red)" stroke-width="4" stroke-dasharray="6 6"/><path d="M262 60l30-16M262 110l36 0M258 160l32 14" stroke="var(--red)" stroke-width="4" stroke-dasharray="6 6"/>
-  </svg></div></div>`;
+    <h2>Difendi la tua fortezza digitale</h2>
+    <p>La squadra rossa prepara ${G.round} attacchi ai tuoi account, al telefono e ai tuoi file. Non sai quale arriva: scegli le difese <b>prima</b>.</p>
+    <p>Tocca una difesa sulla fortezza per costruirla con i gettoni. Poi aspetta l’attacco e trova il segnale d’allarme.</p>
+    <div class="row"><button class="b p g" id="go">Inizia la partita</button><span class="muted">${G.round} round · circa 15 minuti</span></div>
+    <details class="reg"><summary>Obiettivi e regole</summary><ul>
+      <li>Leggi l’indizio sull’attacco in arrivo. Una domanda di indagine costa ${G.costoDomanda} gettone.</li>
+      <li>Le difese che compri restano attive per tutta la partita. Parti con ${G.gettoniIniziali} gettoni e a ogni round ne ricevi ${G.gettoniPerRound===1?'uno':G.gettoniPerRound}: non bastano per tutte.</li>
+      <li>Attacco bloccato: ${G.punti.blo} punti. Danno ridotto: ${G.punti.att}. Attacco riuscito: perdi un cuore e una bandiera.</li>
+      <li>Segnale d’allarme trovato: +${G.punti.segnale} punto.</li>
+    </ul></details></div>`,'alto');
+  vestiPalco(true);scenaFase('intro');
   $('#go').onclick=()=>{S.fase='intel';S.r=0;S.gettoni=G.gettoniIniziali;stats();round()};
 }
 
@@ -463,23 +752,25 @@ function render(){
   const a=att();
   const qs=G.domande.map(q=>{const k=S.chieste[q.k];const ok=k===undefined&&S.gettoni>=G.costoDomanda;
     return `<button class="q" data-q="${q.k}" ${k!==undefined||!ok?'aria-disabled="true"':''}><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true">${QIC[q.k]}</svg><span>${q.t}</span></span>${k===undefined?`<span class="cost">${G.costoDomanda} gettone</span>`:`<span class="ans ${k?'si':'no'}">${k?'SÌ':'NO'}</span>`}</button>`}).join('');
-  $('#gioca').innerHTML=`<div class="arena">
+  $('#gioca').innerHTML=palco(`La fortezza della squadra blu con ${S.dif.size} difese costruite su ${G.difese.length} e ${S.vite} bandiere blu. Nel bosco la squadra rossa prepara un attacco.`,`<div class="azione fissa sulpalco"><button class="b rp g" id="attacca">Aspetta l’attacco</button></div>`)+`<div class="arena">
     <div class="panel">
       <div class="kick">Round ${S.r+1} di ${G.round} · livello ${a.liv}</div>
       <h3>Rapporto di intelligence</h3>
-      <div class="intel"><div class="hood">${scena}<div><div class="kick" style="color:var(--red)">La squadra rossa sta preparando un attacco</div><div class="clue">${a.indizio}</div></div></div>
+      <div class="intel"><div><div class="kick" style="color:var(--red)">La squadra rossa sta preparando un attacco</div><div class="clue">${a.indizio}</div></div>
         <div class="kick">Domande di indagine (risposta sì o no)</div><div class="qs">${qs}</div></div>
-      <p class="muted">Ogni domanda costa ${G.costoDomanda} gettone: meno gettoni per le difese, più informazioni sull’attacco.</p>
+      <p class="muted" style="margin:0">Ogni domanda costa ${G.costoDomanda} gettone: meno gettoni per le difese, più informazioni sull’attacco.</p>
+      <p class="muted" style="margin:0">I gettoni che non spendi restano per il round dopo.</p>
     </div>
     <div class="panel">
       <div class="row" style="justify-content:space-between"><h3>Le tue difese</h3><div class="coins">${coins(Math.min(S.gettoni,12))}<span>${S.gettoni} ${S.gettoni===1?'gettone':'gettoni'}</span></div></div>
-      <p class="muted" style="margin:0">Tocca una difesa per comprarla. Resta attiva fino alla fine.</p>
+      <p class="muted" style="margin:0">Tocca una difesa, qui o sulla fortezza, per costruirla. Resta attiva fino alla fine.</p>
       ${aiutoBox('dif')}
       ${defList(false)}
-      <div class="row"><button class="b rp" id="attacca">Aspetta l’attacco</button><span class="muted">I gettoni che non spendi restano per il round dopo.</span></div>
     </div></div>`;
-  document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled'))return;const k=b.dataset.q;S.gettoni-=G.costoDomanda;S.chieste[k]=!!a.r[k];render();document.querySelector(`.q[data-q="${k}"]`).focus()});
-  document.querySelectorAll('.def').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled'))return;const d=D[b.dataset.d];S.gettoni-=d.costo;S.dif.add(d.id);render();document.querySelector(`.def[data-d="${d.id}"]`).focus()});
+  vestiPalco(true);scenaFase('intel',{nuova:U.nuova});U.nuova='';
+  tocca('data-tocca',k=>{const b=document.querySelector(`.def[data-d="${k}"]`);if(b)b.click()});
+  document.querySelectorAll('.q').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled'))return;const k=b.dataset.q;S.gettoni-=G.costoDomanda;S.chieste[k]=!!a.r[k];render();document.querySelector(`.q[data-q="${k}"]`).focus({preventScroll:true})});
+  document.querySelectorAll('.def').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled'))return;const d=D[b.dataset.d];S.gettoni-=d.costo;S.dif.add(d.id);U.nuova=d.id;render();document.querySelector(`.def[data-d="${d.id}"]`).focus({preventScroll:true})});
   $('#attacca').onclick=rivela;
 }
 
@@ -507,7 +798,8 @@ function rivela(){
   const testo=e==='blo'?`Ti ha salvato ${nomi(by)}.`:e==='att'?`${nomi(by)} ha limitato il danno. Lo avrebbe fermato ${nomi(a.ferma)}.`:`${S.dif.size?'Nessuna delle tue difese serviva contro questo attacco.':'Non avevi ancora difese attive.'} Lo avrebbe fermato ${nomi(a.ferma)}.`;
   const opts=shuffle([a.segnale,...a.distr]);
   stats();
-  $('#gioca').innerHTML=`<div class="arena">
+  const colo={blo:'var(--ok)',att:'var(--warn)',pas:'var(--red)'}[e];
+  $('#gioca').innerHTML=palco(`${a.nome}: ${NOMI[e].toLowerCase()}. ${testo}`,`<div class="verdettone" style="--c:${colo}">${NOMI[e]}<small>+${G.punti[e]} punti${e==='pas'?' · −1 cuore':''}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="arena dopo">
     <div class="panel">
       <div class="kick">Round ${S.r+1} · l’attacco</div>
       <div class="atk">${ill(a.id)}<div><h3 style="color:var(--red)">${a.nome}</h3><div class="muted">Livello ${a.liv} · ${CH[a.canale][0]}</div></div></div>
@@ -523,6 +815,7 @@ function rivela(){
       ${defList(true)}
       <p class="muted" style="margin:0">Bordo verde: la difesa ha fermato l’attacco. Tratteggio arancione: ha ridotto il danno.</p>
     </div></div>`;
+  vestiPalco(true);scrollTo(0,0);scenaFase('reveal',{a,e,by,film:true});
   document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     if(b.getAttribute('aria-disabled'))return;
     const ok=opts[+b.dataset.i]===a.segnale;S.log[S.log.length-1].seg=ok;if(ok)S.punti+=G.punti.segnale;stats();
@@ -530,12 +823,19 @@ function rivela(){
     document.querySelectorAll('.opt').forEach(x=>{x.setAttribute('aria-disabled','true');if(opts[+x.dataset.i]===a.segnale)x.classList.add('ok');else if(x===b)x.classList.add('ko')});
     const fine=S.vite<=0||S.r+1>=G.round;
     $('#after').innerHTML=`<p style="margin:4px 0"><b>${ok?'Giusto, +1 punto.':'Non era questo.'}</b> ${ok?'':`Il segnale era: ${a.segnale.toLowerCase()}. La risposta che hai scelto descrive un dettaglio che si trova anche nei messaggi veri: la prossima volta cerca il dettaglio che non torna.`}</p><button class="b p" id="next">${fine?'Vedi il risultato':'Prossimo round'}</button>`;
-    $('#next').focus();
+    $('#next').focus({preventScroll:true});
     $('#next').onclick=()=>{if(fine){S.fase='end';fineGioco()}else{S.r++;S.gettoni+=G.gettoniPerRound;round()}};
   });
-  document.querySelector('.opt').focus();
+  document.querySelector('.opt').focus({preventScroll:true});
 }
 
+/* la scena: fortezza e campo rosso */
+const U={nuova:''};
+function scenaFase(fase,x={}){
+  const o=Object.assign({fase,dif:S.dif,gettoni:S.gettoni,vite:S.vite,costi:Object.fromEntries(G.difese.map(d=>[d.id,d.costo]))},x);
+  const tel=piccolo(),intro=fase==='intro';
+  anima({sfondo:(x0,x1,y0)=>fortezza(o,x0,x1,y0),mosso:(p,t)=>vivo(o,t,p),centro:tel?1250:intro?1180:1110,minimo:tel?1190:1500,dura:x.film?5.6:0,ciclo:true,sposta:intro?.2:0,scendi:30});
+}
 function matrice(lista,evid){
   return `<div class="scroll"><table><thead><tr><th>Attacco</th>${G.difese.map(d=>`<th class="${evid&&evid.has(d.id)?'mine':''}">${d.nome}</th>`).join('')}</tr></thead><tbody>${lista.map(a=>`<tr><td>${a.nome}</td>${G.difese.map(d=>a.ferma.includes(d.id)?'<td class="F">F</td>':a.attenua.includes(d.id)?'<td class="A">A</td>':'<td></td>').join('')}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -550,7 +850,7 @@ function fineGioco(){
   const conta=d=>G.attacchi.filter(a=>a.ferma.includes(d.id)).length;
   const mancanti=G.difese.filter(d=>!S.dif.has(d.id)).sort((x,y)=>conta(y)-conta(x)||x.costo-y.costo).slice(0,3);
   const morto=S.vite<=0;
-  $('#gioca').innerHTML=`<div class="panel"><div class="hero" style="align-items:start"><div>
+  $('#gioca').innerHTML=palco(morto?'La fortezza è caduta: tre bandiere rosse sulle torri e la squadra rossa davanti al portone.':`La fortezza ha resistito: ${S.vite} bandiere blu sulle torri e ${S.dif.size} difese costruite.`,`<div class="verdettone" style="--c:${morto?'var(--red)':'var(--blu)'}">${morto?'Fortezza caduta':'La fortezza resiste'}<small>${S.punti} punti · ${n} ${n===1?'stella':'stelle'} su 3</small></div>`,'esito')+`<div class="panel"><div class="hero" style="align-items:start"><div>
     <div class="kick">${morto?'Il tuo profilo è stato violato':'Partita finita'}</div>
     <div class="row" style="gap:16px;margin:6px 0"><div class="big">${S.punti}<span style="font-size:24px;color:var(--soft)"> / ${max}</span></div><div class="stars" aria-label="${n} stelle su 3">${[0,1,2].map(i=>star(i<n)).join('')}</div></div>
     ${n?`<ul style="margin:0 0 8px">${G.stelleNomi.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p style="margin:0 0 8px">Nessuna stella questa volta: guarda le due scelte decisive e riprova.</p>'}
@@ -568,6 +868,7 @@ function fineGioco(){
   <h3 style="font-size:22px;margin-top:6px">Chi ferma cosa, negli attacchi che hai incontrato</h3>
   ${matrice(S.log.map(l=>l.a),S.dif)}
   <p class="muted" style="margin:0">F = ferma l’attacco · A = riduce il danno · in azzurro le difese che avevi.</p></div>`;
+  vestiPalco(true);scrollTo(0,0);scenaFase('fine',{n,morto});
   $('#again').onclick=()=>{nuovaPartita();intro();stats()};
 }
 
@@ -626,7 +927,7 @@ function glossario(){
 /* ===== navigazione ===== */
 const TABS=['gioca','classe','carte','tabella','glossario'];
 function show(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';
-  TABS.forEach(x=>{$('#'+x).hidden=x!==t;const a=$('#t-'+x);if(x===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+  TABS.forEach(x=>{$('#'+x).hidden=x!==t;const a=$('#t-'+x);if(x===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});vestiPalco(true);}
 addEventListener('hashchange',show);
 regole();carte();tabella();glossario();nuovaPartita();intro();show();
 if(location.search.includes('stampa'))document.body.classList.add('stampa');

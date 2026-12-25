@@ -144,6 +144,144 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Robot in pista · l'officina di prova: la pista è un banco bordato di nastro giallo e nero, i robot lasciano una scia di luce. */
+body.scena-on{--navx:215px}
+body.scena-on main{padding:14px 16px 40px;max-width:1500px;margin:auto}
+body.scena-on .intro{min-height:calc(100vh - 150px)}
+body.scena-on .play{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}
+details.reg .regole{margin:8px 0;padding-left:20px;font-size:15px}
+.intro details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.intro details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+/* il banco di prova */
+.mappa{position:relative;padding:14px;border-radius:18px;background:repeating-linear-gradient(135deg,#f2c230 0 16px,#1c1f33 16px 32px);box-shadow:0 8px 0 rgba(20,23,51,.25)}
+.mappa svg{max-width:none;max-height:calc(100vh - 300px);background:#232744;border-radius:10px;--floor:#39406b;--floor2:#30365c;--grid:#4a5285;--soft:#c9cff5;--ink:#f3f4ff}
+.mappa svg text{paint-order:stroke}
+.mappa .luce{stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.55;filter:drop-shadow(0 0 4px currentColor)}
+.mappa .luce.mia{stroke-width:8;opacity:.9}
+.mappa .rb{filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.mappa .gemma{animation:rp-gemma 1.8s ease-in-out infinite alternate}
+@keyframes rp-gemma{to{filter:drop-shadow(0 0 7px #6ff3ff)}}
+#botto{opacity:0}
+#botto.on{opacity:1}
+#botto.on path{animation:rp-botto .45s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes rp-botto{from{transform:scale(.2) rotate(-40deg)}}
+.band .alone{opacity:0}
+.mappa.vinto .drappo{animation:rp-sventola .5s ease-in-out infinite alternate}
+@keyframes rp-sventola{to{transform:skewY(-14deg) scaleX(.86)}}
+.mappa.vinto .alone{animation:rp-alone 1.2s ease-out 3 both;transform-box:fill-box;transform-origin:center}
+@keyframes rp-alone{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}
+.mappa.vinto .luce.mia{opacity:1;stroke:#ffd23f}
+.muted,.kick{font-size:13px}
+@media(min-width:941px){body.scena-on .play>.panel:first-child{position:sticky;top:10px}}
+@media(max-width:940px){
+ body.scena-on main{padding:10px 10px 40px}
+ body.scena-on .intro{min-height:0}
+ body.scena-on .play{grid-template-columns:minmax(0,1fr)}
+ .intro .hero{order:-1}
+ .mappa{padding:8px}
+ .mappa svg{max-height:none}
+}
+@media print{.mappa{background:none;padding:0;box-shadow:none}}
+table.passi{display:table;gap:0}
+
 </style>
 </head>
 <body>
@@ -154,10 +292,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="row"><div class="stats" id="stats"></div><button class="tema" id="tema" type="button">Tema chiaro/scuro</button></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Da stampare</a>
-    <a href="#parole" id="t-parole">Parole dell’algoritmo</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -509,9 +647,9 @@ const cx=x=>OX+x*CS+CS/2,cy=y=>OY+y*CS+CS/2;
 function robotG(i,r,s,rot,stampa){
   const c=stampa?ROBOT[r.id].col:colR(r.id);
   return `<g class="rb" id="rb${i}" style="transform:translate(${cx(s.x)}px,${cy(s.y)}px)">
-   <g class="rot" style="transform:rotate(${rot}deg)"><path d="M0-27l9 10H-9z" fill="${c}"/><rect x="-17" y="-17" width="34" height="34" rx="9" fill="${c}" stroke="#141733" stroke-width="2"/>
-   <rect x="-8" y="-15" width="16" height="3" rx="1.5" fill="#fff" opacity=".85"/></g>
-   <text y="9" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="19" fill="#fff">${r.num}</text>
+   <g class="rot" style="transform:rotate(${rot}deg)"><rect x="-22" y="-12" width="6" height="24" rx="3" fill="#141733"/><rect x="16" y="-12" width="6" height="24" rx="3" fill="#141733"/><path d="M0-27l9 10H-9z" fill="${c}"/><rect x="-17" y="-17" width="34" height="34" rx="9" fill="${c}" stroke="#141733" stroke-width="2"/>
+   <rect x="-11" y="-15" width="22" height="8" rx="4" fill="#fff" opacity=".92"/><circle cx="-5" cy="-11" r="2.2" fill="#141733"/><circle cx="5" cy="-11" r="2.2" fill="#141733"/></g>
+   <text y="6" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" fill="#fff">${r.num}</text>
    <g class="ferma" style="opacity:${s.stop?1:0}"><circle cx="15" cy="-15" r="9" fill="#c2362b" stroke="#fff" stroke-width="2"/><path d="M11-19l8 8M19-19l-8 8" stroke="#fff" stroke-width="2.6"/></g></g>`;
 }
 function rotazioni(fr){ // angolo cumulativo per ogni robot fino al frame fr (le svolte animano nel verso giusto)
@@ -523,6 +661,7 @@ function sciaPath(p){
   const pts=r.frames.map(f=>`${cx(f.s[0].x)},${cy(f.s[0].y)}`);
   return `<polyline points="${pts.join(' ')}" fill="none" stroke="var(--bip)" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round" opacity=".85"/>`;
 }
+function sciaPunti(res,i,f){const out=[];for(let t=0;t<=f;t++){const a=res.frames[t].s[i],k=cx(a.x)+','+cy(a.y);if(out[out.length-1]!==k)out.push(k);}return out.join(' ');}
 function mappaSvg(p,opz={}){
   const W=OX+p.w*CS+6,H=OY+p.h*CS+6,st=opz.stampa;
   const res=opz.run?opz.run.res:null,f=opz.run?opz.run.f:0;
@@ -535,10 +674,12 @@ function mappaSvg(p,opz={}){
   p.robot.forEach(r=>{if(r.garage){const[x,y]=r.garage;const c=st?ROBOT[r.id].col:colR(r.id);
     g+=`<rect x="${OX+x*CS+4}" y="${OY+y*CS+4}" width="${CS-8}" height="${CS-8}" rx="8" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="6 4"/><text x="${cx(x)}" y="${cy(y)+6}" text-anchor="middle" font-size="13" font-weight="800" fill="${c}">box ${r.num}</text>`;}});
   p.casse.forEach(([x,y])=>{const X=OX+x*CS+7,Y=OY+y*CS+7,s=CS-14;g+=`<g><rect x="${X}" y="${Y}" width="${s}" height="${s}" rx="4" fill="${st?'#c98b4d':'var(--box)'}" stroke="#5c3a17" stroke-width="2"/><path d="M${X} ${Y}l${s} ${s}M${X+s} ${Y}l${-s} ${s}" stroke="#5c3a17" stroke-width="2"/></g>`;});
-  {const[x,y]=p.bandiera;const X=cx(x)-6,Y=cy(y);g+=`<g aria-hidden="true"><path d="M${X} ${Y+20}V${Y-20}" stroke="${st?'#171a33':'var(--ink)'}" stroke-width="3"/><path d="M${X+1} ${Y-20}l20 7-20 7z" fill="#e23b4e"/></g>`;}
+  {const[x,y]=p.bandiera;const X=cx(x)-6,Y=cy(y);g+=`<g aria-hidden="true" class="band"><circle class="alone" cx="${X+6}" cy="${Y}" r="30" fill="none" stroke="#ffd23f" stroke-width="5"/><path d="M${X} ${Y+20}V${Y-20}" stroke="${st?'#171a33':'var(--ink)'}" stroke-width="3"/><path class="drappo" style="transform-origin:${X+1}px ${Y-13}px" d="M${X+1} ${Y-20}l20 7-20 7z" fill="#e23b4e"/></g>`;}
   p.gemme.forEach(([x,y],k)=>{const X=cx(x),Y=cy(y);g+=`<path class="gemma" id="gm${k}" style="opacity:${frame.g.includes(k)?0.15:1}" d="M${X} ${Y-14}l12 12-12 14-12-14z" fill="${st?'#0e9fb5':'var(--gem)'}" stroke="#0b4f5a" stroke-width="2"/>`;});
   if(!st&&!res)g+=sciaPath(p);
   if(opz.evento){const e=opz.evento;g+=`<rect id="evc" x="${OX+e.x*CS+2}" y="${OY+e.y*CS+2}" width="${CS-4}" height="${CS-4}" rx="10" fill="none" stroke="var(--bad)" stroke-width="4" stroke-dasharray="7 4" style="opacity:${f>=e.t?1:0}"/>`;}
+  if(res&&!st)p.robot.forEach((r,i)=>g+=`<polyline class="luce${r.id==='bip'?' mia':''}" id="tr${i}" points="${sciaPunti(res,i,f)}" fill="none" stroke="${colR(r.id)}"/>`);
+  if(opz.evento&&!st){const e=opz.evento;g+=`<g id="botto" class="${f>=e.t?'on':''}" style="transform:translate(${cx(e.x)}px,${cy(e.y)}px)" aria-hidden="true"><path d="M0-26 6-9 24-14 12 0 24 14 6 9 0 26-6 9-24 14-12 0-24-14-6-9Z" fill="#ffd23f" stroke="#c2362b" stroke-width="2.5"/></g>`;}
   p.robot.forEach((r,i)=>g+=robotG(i,r,frame.s[i],rot[i],st));
   const desc=p.robot.map((r,i)=>`${ROBOT[r.id].nome}, numero ${r.num}, in ${M.cella(frame.s[i].x,frame.s[i].y)} guarda ${M.DIR[frame.s[i].d]}${frame.s[i].stop?', fermo':''}`).join('; ');
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pista ${p.w} per ${p.h}. Bandierina in ${M.cella(...p.bandiera)}${p.gemme.length?', gemma in '+p.gemme.map(g=>M.cella(...g)).join(', '):''}${p.casse.length?', casse in '+p.casse.map(c=>M.cella(...c)).join(', '):''}. ${desc}.">${g}</svg>`;
@@ -549,6 +690,9 @@ function aggiornaFrame(){
     g.querySelector('.rot').style.transform=`rotate(${rot[i]}deg)`;g.querySelector('.ferma').style.opacity=s.stop?1:0;});
   P().gemme.forEach((x,k)=>{const e=document.getElementById('gm'+k);if(e)e.style.opacity=fr.g.includes(k)?0.15:1;});
   const ev=document.getElementById('evc');if(ev&&S.run.ev)ev.style.opacity=f>=S.run.ev.t?1:0;
+  fr.s.forEach((s,i)=>{const tr=document.getElementById('tr'+i);if(tr)tr.setAttribute('points',sciaPunti(res,i,f));});
+  const bt=document.getElementById('botto');if(bt&&S.run.ev)bt.classList.toggle('on',f>=S.run.ev.t);
+  const mp=document.getElementById('mappa');if(mp)mp.classList.toggle('vinto',f>=res.n&&!!res.ok);
   const ps=document.getElementById('passo');if(ps)ps.textContent=`Passo ${f} di ${res.n}`;
   const svg=document.querySelector('#mappa svg');if(svg)svg.setAttribute('aria-label',`Passo ${f}. `+P().robot.map((r,i)=>`${ROBOT[r.id].nome} in ${M.cella(fr.s[i].x,fr.s[i].y)}${fr.s[i].stop?', fermo':''}`).join('; '));
   document.querySelectorAll('.passi [data-t]').forEach(td=>td.classList.toggle('cur',+td.dataset.t===f));
@@ -642,13 +786,14 @@ function renderIntro(){
   app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px"><div class="kick">Da soli · 10-15 minuti · sei piste</div>
    <h2>Cinque carte, tre robot, una pista</h2>
    <div>Tu programmi Bip, il robot blu. Gli altri robot hanno già il loro programma. Quando premi <b>Via!</b> tutti eseguono le carte insieme, un passo alla volta: un programma giusto da solo può scontrarsi con quello di un altro.</div>
+   <div class="row"><button class="b p" id="go">Inizia dalla pista 1</button>${sv?`<button class="b" id="riprendi">Riprendi la partita (pista ${sv.i+1})</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary>
    <ol class="regole"><li>Metti fino a <b>5 carte</b>: Avanti, Gira a sinistra, Gira a destra, poi Aspetta e Ripeti ×2.</li>
    <li>Leggi i programmi degli altri robot e la <b>tabella dei passi</b>: dove sarà ognuno al passo 1, 2, 3…</li>
    <li>Se due robot vogliono la stessa casella, passa il <b>numero più piccolo</b>. Chi urta o frena si ferma.</li>
    <li>Hai <b>3 invii</b> per pista. Dopo un errore vedi che cosa è successo, perché, e che cosa provare.</li>
    <li>Tre stelle alla fine: piste completate, pensate prima di partire, senza scontri.</li></ol>
-   <div class="row"><button class="b p" id="go">Inizia dalla pista 1</button>${sv?`<button class="b" id="riprendi">Riprendi la partita (pista ${sv.i+1})</button>`:''}</div>
-   <div class="muted">La partita si salva solo su questo dispositivo. Nessun dato esce dal browser.</div></div>
+   <div class="muted">La partita si salva solo su questo dispositivo. Nessun dato esce dal browser.</div></details></div>
    <div class="hero">${HERO}</div></div>`;
   app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='pista';started=true;render();};
   if(sv)app.querySelector('#riprendi').onclick=()=>{S={...nuovo(),...sv,run:null,sol:false};started=true;render();};
@@ -828,7 +973,7 @@ function buildGloss(){document.getElementById('gloss').innerHTML=PAROLE.map(([t,
   `<div class="panel"><h3>Le carte</h3><div>${Object.keys(CARTE).map(k=>`<b>${CARTE[k].n}</b>: ${esc(CARTE[k].b)}`).join('<br>')}</div></div>`;}
 
 const TABS=['gioca','classe','carte','parole'];
-function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';document.body.classList.toggle('scena-on',t==='gioca');TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
 addEventListener('hashchange',route);
 buildPrint();buildGloss();route();render();
 if(location.search.includes('stampa'))document.body.classList.add('stampa');

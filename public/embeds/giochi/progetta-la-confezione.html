@@ -139,6 +139,124 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 }
 @media(max-width:600px){.stage text{font-size:21px}.stage text.tg{font-size:18px}.meas{grid-template-columns:96px minmax(0,1fr) 56px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Progetta la confezione · parti proprie della veste */
+:root{--accink:#fff;--steel:#6d757e}
+body.scena-on{--navx:330px}
+body.scena-on nav a{padding:8px 10px}
+body.scena-on header::after{display:none}
+body.scena-on .stats>#stats{background:none;padding:0;border-radius:0}
+.palco{background:#efe6d4;height:clamp(300px,44vh,470px)}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca]:hover{filter:brightness(1.1) drop-shadow(0 0 6px rgba(255,255,255,.95))}
+.palco .phase{left:16px;top:14px;bottom:auto;font-size:19px;z-index:2}
+body.scena-on #app>.sotto{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+.insegna h2{font-size:clamp(25px,2.8vw,34px)}
+@media(min-width:761px){.sulpalco{position:absolute;left:16px;top:14px}.phase:not([hidden])~.sulpalco{top:62px}.palco.corre .sulpalco{display:none}.palco.esito .verdettone{left:auto;right:16px;max-width:30%}}
+@media(max-width:760px){
+ .palco,.palco.alto{height:auto}.palco>svg{position:relative;height:215px}.palco.alto>svg{height:170px}
+ .palco .phase{left:8px;top:8px;font-size:15px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:24px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.sotto{margin:10px auto;width:calc(100% - 20px)}
+ body.scena-on .stats{gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -149,10 +267,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#fogli" id="t-fogli">Fogli da stampare</a>
-    <a href="#parole" id="t-parole">Le parole del packaging</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#fogli" id="t-fogli">Da stampare</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -561,6 +679,139 @@ if (typeof module !== 'undefined') module.exports = {CFG, CADUTE, BARR, MAT, SPE
 </script>
 <script>
 {
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* Progetta la confezione · la scena: la sala collaudi dello studio di packaging.
+   Tre postazioni in fila: la torre di caduta, lo scaffale con il calendario, i bidoni del Comune.
+   Nel collaudo la confezione le attraversa tutte e tre. I bidoni si toccano per scrivere l'etichetta. */
+const SUOLO = 440, TORRE = 330, SCAFF = 700, BID0 = 900, CAM = 715, BIDL = 78, ALZA = 1.15;
+const piccolo = () => innerWidth <= 760;
+const bidoniDi = c => Object.keys(BIDONI).filter(k => k !== 'negozio' || c.rendere);
+const xBidone = (c, k) => { const i = bidoniDi(c).indexOf(k); return BID0 + (i < 0 ? 0 : i) * BIDL + BIDL / 2; };
+function sala(x0, x1, y0) {
+  const w = x1 - x0; let h = rett(x0, y0, w, SUOLO - y0, '#efe6d4') + rett(x0, 300, w, 140, '#e6dac2');
+  for (let x = Math.floor(x0 / 160) * 160; x < x1; x += 160) h += tratto(`M${x} ${y0}V${SUOLO}`, '#e0d3b8', 2);
+  h += rett(x0, SUOLO, w, 140, '#c9a46e') + rett(x0, SUOLO, w, 8, '#a98552');
+  for (let x = Math.floor(x0 / 110) * 110; x < x1; x += 110) h += tratto(`M${x} ${SUOLO + 8}l-40 130`, '#b8915a', 2);
+  return h;
+}
+/** La confezione disegnata con il fondo in (x, y); k = scala. */
+function pacco(c, p, x, y, o = {}, k = 1.25) {
+  const P = primaria(c, p, x, y, o), sec = secondarioSvg(p, P.box, y);
+  return `<g transform="translate(${x} ${y}) scale(${k}) rotate(${o.tilt || 0}) translate(${-x} ${-y})">${sec.back + P.s + sec.front}</g>`;
+}
+function insegnaPosto(x, n, nome, acceso) {
+  return `<g opacity="${acceso ? 1 : .8}">${rett(x - 78, SUOLO + 22, 156, 40, acceso ? '#b8571a' : '#fffdf8', 12, acceso ? '' : 'stroke="#dcd4c4" stroke-width="2"')}${tond(x - 56, SUOLO + 42, 13, acceso ? '#fff' : '#1f4a42')}${scritta(x - 56, SUOLO + 47, n, 15, acceso ? '#b8571a' : '#fff')}<text x="${x - 36}" y="${SUOLO + 48}" font-size="17" font-weight="800" fill="${acceso ? '#fff' : '#1e2622'}">${nome}</text></g>`;
+}
+/** Dove sta la confezione e quanto è grande, dalla fase del collaudo. */
+function doveSta(c, p, o) {
+  const xb = xBidone(c, p.etich);
+  if (o.fase === 'caduta') return {x: TORRE, y: SUOLO - 10 - (o.dy || 0) * ALZA, k: 1.25};
+  if (o.fase === 'scaffale') { const q = fra(o.q, 0, .22); return {x: TORRE + (SCAFF - TORRE) * q, y: SUOLO - 12 - Math.sin(q * Math.PI) * 120, k: 1.25}; }
+  if (o.fase === 'bidone') { const q = fra(o.q, 0, .4), g = fra(o.q, .42, .62);
+    return {x: SCAFF + (xb - SCAFF) * q, y: SUOLO - 12 - Math.sin(q * Math.PI / 2) * 200 + g * 110, k: 1.25 - q * .55 - g * .3, via: g >= 1}; }
+  return {x: o.label && !o.rotto ? SCAFF : TORRE, y: SUOLO - (o.label && !o.rotto ? 12 : 10), k: 1.25};
+}
+/** Tutta la sala. o = stato del collaudo (fase, q, drop, dy, impatto, rotto, giorno, rovinato, verdetto, label); tocca = bidoni toccabili. */
+function salaViva(c, p, o = {}, tocca = false) {
+  const d = doveSta(c, p, o), tel = piccolo(), z = tel ? 1.35 : 1.15, cam = tel ? Math.min(1090, Math.max(400, d.x + 40)) : CAM;
+  const fase = o.fase || (o.label ? (o.rotto ? 'caduta' : 'scaffale') : '');
+  let h = '';
+  // 1 · torre di caduta
+  h += insegnaPosto(TORRE, 1, 'Caduta', fase === 'caduta');
+  h += rett(TORRE - 130, SUOLO - 10, 260, 10, '#8a929b', 3) + rett(TORRE + 150, 120, 14, SUOLO - 120, '#6d757e', 4) + rett(TORRE + 136, 112, 42, 12, '#55606a', 4);
+  CADUTE.forEach((C, k) => { const y = SUOLO - 10 - [60, 110, 170][k] * ALZA, on = o.drop === k;
+    h += tratto(`M${TORRE + 128} ${y}H${TORRE + 150}`, on ? '#b8571a' : '#6d757e', on ? 6 : 4) + tond(TORRE + 186, y, 12, on ? '#b8571a' : '#fffdf8', 'stroke="#6d757e" stroke-width="2"') + scritta(TORRE + 186, y + 5, k + 1, 14, on ? '#fff' : '#1e2622'); });
+  h += terziarioSvg(p, 50, SUOLO - 82);
+  // 2 · scaffale con il calendario
+  h += insegnaPosto(SCAFF, 2, 'Scaffale', fase === 'scaffale');
+  h += rett(SCAFF - 150, SUOLO - 12, 300, 12, '#a07a45', 3) + rett(SCAFF - 140, SUOLO - 196, 10, 184, '#a07a45') + rett(SCAFF + 130, SUOLO - 196, 10, 184, '#a07a45') + rett(SCAFF - 150, SUOLO - 206, 300, 12, '#a07a45', 3);
+  const g = o.giorno != null ? o.giorno : null, cx = SCAFF - 144;
+  h += rett(cx - 50, 70, 100, 104, '#fffdf8', 10, 'stroke="#dcd4c4" stroke-width="2"') + rett(cx - 50, 70, 100, 28, '#c0322a', 10) + rett(cx - 50, 86, 100, 12, '#c0322a') + scritta(cx, 90, 'giorno', 14, '#fff') + scritta(cx, 142, g == null ? '–' : g, 40, '#1e2622') + scritta(cx, 164, 'su ' + c.durata, 14, '#56605a');
+  // 3 · bidoni
+  h += insegnaPosto(BID0 + bidoniDi(c).length * BIDL / 2, 3, 'Bidone', fase === 'bidone');
+  bidoniDi(c).forEach((k, i) => { const b = BIDONI[k], x = BID0 + i * BIDL + 6, sel = p.etich === k, w = BIDL - 12;
+    h += `<g ${tocca ? `data-tocca="${k}"` : ''}><title>${esc(b.n)}</title>${rett(x - 4, SUOLO - 150, w + 8, 150, 'transparent')}${rett(x - 3, SUOLO - 112, w + 6, 14, b.c, 5, sel ? '' : 'opacity=".7"')}${forma(`M${x} ${SUOLO - 98}h${w}l-6 98h-${w - 12}Z`, b.c, sel ? 'stroke="#1e2622" stroke-width="3"' : 'opacity=".62"')}`
+      + `<text x="${x + w / 2}" y="${SUOLO - 44}" text-anchor="middle" font-size="${tel ? 15 : 13}" font-weight="800" fill="#fff">${esc(b.n.split(' ')[0].slice(0, 8))}</text>${sel ? forma(`M${x + w / 2 - 10} ${SUOLO - 132}h20l-10 14Z`, '#1e2622') : ''}</g>`; });
+  h += etichettaSvg(c, p, BID0 + bidoniDi(c).length * BIDL / 2 - 93, 150, o);
+  if (tocca && !p.etich && !tel) h += targa(BID0 + bidoniDi(c).length * BIDL / 2, 236, 'tocca il bidone giusto', '#1f4a42', '#fff', 14);
+  // la confezione
+  if (!d.via) h += pacco(c, p, d.x, d.y, o, d.k);
+  if (o.impatto) h += [-1, 1].map(s => tratto(`M${TORRE + s * 120} ${SUOLO - 16}l${s * 26} -12M${TORRE + s * 112} ${SUOLO - 40}l${s * 24} -20`, '#f0c23a', 5)).join('');
+  if (o.fase === 'bidone' && o.verdetto != null) { const xb = xBidone(c, p.etich); h += tond(xb, SUOLO - 150, 20, o.verdetto ? '#1a7f4f' : '#c0322a') + scritta(xb, SUOLO - 143, o.verdetto ? '✓' : '✗', 22, '#fff'); }
+  return `<g transform="translate(${CAM} ${SUOLO + 30}) scale(${z}) translate(${-cam} ${-SUOLO - 30})">${h}</g>`;
+}
+/** Fine partita: le tre confezioni consegnate in vetrina. lista = [{c, p, ok}], q da 0 a 1. */
+function vetrina(lista, q) {
+  let h = rett(CAM - 540, SUOLO - 14, 1080, 14, '#a07a45', 4);
+  lista.forEach((L, i) => { const x = CAM - 360 + i * 360, a = fra(q, i * .25, i * .25 + .4), y = SUOLO - 14 - (1 - a) * 380 - Math.sin(a * Math.PI) * 40;
+    h += `<g opacity="${Math.min(1, a * 3)}">${pacco(L.c, L.p, x, y, {}, 1.25)}</g>`;
+    if (a >= 1) h += tond(x + 110, SUOLO - 150, 22, L.ok ? '#1a7f4f' : '#c0322a') + scritta(x + 110, SUOLO - 142, L.ok ? '✓' : '✗', 24, '#fff') + (piccolo() ? '' : targa(x, 92, L.c.breve, '#fffdf8', '#1e2622', 15)); });
+  return h;
+}
+
+
 const SAVE='progetta-la-confezione-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=v=>Math.round(v*100)+' %';
@@ -593,20 +844,23 @@ function render(){stats();salva();
 /* ===== intro ===== */
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-ALI-2-05 · classe seconda · sandbox di progetto</div>
+  const c0=COMMESSE[0],p0=Object.assign(progettoVuoto(c0),{etich:'carta'});
+  app.innerHTML=palco('La sala collaudi dello studio di packaging: la torre di caduta con una confezione di uova, lo scaffale con il calendario, i bidoni del Comune.',`<div class="insegna">
+   <div class="kick">MC-ALI-2-05 · classe seconda</div>
    <h2>Una confezione deve proteggere, conservare e poi sparire bene</h2>
-   <p>Il tuo studio di packaging riceve tre commesse: le uova di una cascina, il succo di mela della valle, i frollini di un forno. Per ognuna progetti la confezione e la mandi al collaudo: caduta, scaffale, bidone.</p>
-   <ol class="regole">
+   <p>Il tuo studio di packaging riceve tre commesse: uova, succo di mela, frollini. Per ognuna progetti la confezione e la mandi al collaudo: caduta, scaffale, bidone.</p>
+   <div class="azione fissa"><button class="b p g" id="go">Apri la prima commessa</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(COMMESSE[sv.c].breve)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
     <li><b>Leggi il prodotto:</b> quanto è fragile, che cosa lo rovina (aria, umidità, luce), quanto deve durare, quanti km viaggia.</li>
     <li><b>Componi la confezione:</b> materiale e spessore, che cosa c’è dentro, la chiusura, la scatola, come viaggia, la quantità. Il budget non si supera.</li>
     <li><b>Scrivi l’etichetta:</b> in quale bidone va, secondo le regole del Comune. Nessuno strato superfluo: il committente non lo accetta.</li>
     <li><b>Collaudo:</b> tre cadute, i giorni sullo scaffale, lo smaltimento. Prima di correggere scrivi dove intervieni e perché: hai ${CFG.collaudi} collaudi per commessa.</li>
     <li><b>Tre stelle:</b> confezioni che funzionano, impatto basso, e almeno ${CFG.primoColpo} approvate al primo collaudo.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Apri la prima commessa</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(COMMESSE[sv.c].nome)}</button>`:''}</div>
-   <div class="muted">È un modello a punteggio, non un’analisi di laboratorio: i numeri servono a confrontare le scelte. Si gioca con mouse, tocco o tastiera (Tab e Invio), senza limiti di tempo.</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>È un modello a punteggio, non un’analisi di laboratorio. Si gioca con mouse, tocco o tastiera (Tab e Invio), senza limiti di tempo.</li>
+   </ul></details>
+  </div>`,'alto');
+  anima({sfondo:sala,mosso:(q,t)=>{const u=(t%2.4)/2.4,tl=fra(u,.25,.8);return salaViva(c0,p0,calmo()?{}:{fase:'caduta',drop:0,dy:tl<.55?60*(1-Math.pow(tl/.55,2)):Math.max(0,Math.sin((tl-.55)/.45*Math.PI)*8),impatto:tl>.52&&tl<.75});},centro:715,minimo:1540,ciclo:true,sposta:.2,scendi:20});
+  vestiPalco(true);
   app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='commessa';started=true;render();window.scrollTo(0,0);};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
@@ -644,8 +898,8 @@ function heroSvg(){
 /* ===== commessa ===== */
 function renderCommessa(){
   const c=C();
-  app.innerHTML=`<div class="steps" aria-label="Commesse">${COMMESSE.map((x,i)=>`<div class="${i<S.c?'done':i===S.c?'cur':''}">${i+1}. ${esc(x.breve)}</div>`).join('')}</div>
-  <div class="panel" style="margin-top:12px"><div class="kick">Commessa ${S.c+1} di ${COMMESSE.length}</div><h2 style="font-size:30px">${esc(c.nome)}</h2><div>${esc(c.storia)}</div>
+  app.innerHTML=palco(descrizione(c,U().p),`<div class="phase" aria-live="polite" hidden></div><div class="azione fissa sulpalco"><button class="b p g" id="test">Collaudo</button></div><button class="b salta">Salta</button>`)+`<div class="sotto"><div class="steps" aria-label="Commesse">${COMMESSE.map((x,i)=>`<div class="${i<S.c?'done':i===S.c?'cur':''}">${i+1}. ${esc(x.breve)}</div>`).join('')}</div>
+  <div class="panel" style="margin-top:12px"><div class="kick">Commessa ${S.c+1} di ${COMMESSE.length}</div><h2 style="font-size:26px">${esc(c.nome)}</h2><div>${esc(c.storia)}</div>
    <div class="brief">
     <div>Fragilità<b>${dots(c.F)} ${c.F}</b><span class="muted">deve superare ${c.caduta} cadute: protezione almeno ${c.F+c.caduta}</span></div>
     <div>Teme<b style="font-size:15px;font-family:'Nunito Sans'">${Object.keys(BARR).map(k=>`${BARR[k].b} ${dots(c.need[k])}`).join('<br>')}</b><span class="muted">barriera che serve (0-5)</span></div>
@@ -664,13 +918,15 @@ function renderCommessa(){
   <div id="guida" style="margin-top:12px"></div>
   <div class="play" style="margin-top:12px">
    <div style="display:grid;gap:12px">
-    <div class="stage" id="stage"></div>
-    <div class="row"><button class="b p" id="test">Collaudo</button><span class="muted" id="testnote" aria-live="polite"></span></div>
+    <div class="muted" id="testnote" aria-live="polite"></div>
     <div class="panel" id="res" hidden aria-live="polite"></div>
     <div id="hist"></div>
    </div>
    <div class="side" id="side"></div>
-  </div>`;
+  </div></div>`;
+  OST={};anima({sfondo:sala,mosso:()=>salaViva(C(),U().p,OST,!bloccato()),centro:715,minimo:1540,scendi:20});
+  vestiPalco(true);
+  tocca('data-tocca',k=>{if(bloccato())return;U().p.etich=k;if(S.c===0&&S.guida<4)S.guida=4;drawAll();});
   drawAll();
 }
 function drawAll(){drawStage();drawSide();drawTest();drawRes();drawHist();drawGuida();stats();salva();}
@@ -802,9 +1058,12 @@ function confSvg(c,p,o={}){
   s+=etichettaSvg(c,p,356,16,o);
   return s;
 }
+let OST={};
 function drawStage(o={}){
-  const st=app.querySelector('#stage');if(!st)return;const c=C(),u=U();
-  st.innerHTML=`<svg viewBox="0 0 560 400" role="img" aria-label="${esc(descrizione(c,u.p))}"><g id="scena">${confSvg(c,u.p,o)}</g></svg>${o.label?`<div class="phase" aria-live="polite">${o.label}</div>`:''}`;
+  const st=app.querySelector('#palco');if(!st)return;const c=C(),u=U();OST=o;
+  const m=st.querySelector('#mosso');if(m)m.innerHTML=salaViva(c,u.p,o,!bloccato());
+  st.querySelector('#scena').setAttribute('aria-label',descrizione(c,u.p));
+  const ph=st.querySelector('.phase');if(ph){ph.hidden=!o.label;ph.textContent=o.label||'';}
 }
 function descrizione(c,p){
   const M=matDi(c,p.mat);
@@ -840,11 +1099,11 @@ function drawSide(){
     ${misura('Peso',Math.min(1,A.massa/600)*5,5,null,`${Math.round(A.massa)} g`)}
    </div>
    <div class="muted">La riga nera segna quanto serve. ${A.ermetica?'':'Chiusura non ermetica: aria e umidità passano (−2). '}${(INTERNO[p.interno].ermetica&&!A.ermetica)?'Azoto e sottovuoto non funzionano senza chiusura ermetica. ':''}Il peso è per ${esc(c.unita.replace('per ',''))}, con tutti gli imballaggi.</div></div>`;
-  el.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{if(bloccato())return;p.mat=b.dataset.mat;if(p.mat!=='vetro')p.rendere=false;if(S.c===0&&S.guida<1)S.guida=1;drawAll();el.querySelector(`[data-mat="${p.mat}"]`).focus();});
+  el.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{if(bloccato())return;p.mat=b.dataset.mat;if(p.mat!=='vetro')p.rendere=false;if(S.c===0&&S.guida<1)S.guida=1;drawAll();el.querySelector(`[data-mat="${p.mat}"]`).focus({preventScroll:true});});
   el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{if(bloccato())return;const f=b.dataset.f;p[f]=f==='qta'?+b.dataset.v:b.dataset.v;
     if(S.c===0){if(f==='interno'&&S.guida<2)S.guida=2;if(f==='ter'&&S.guida<3)S.guida=3;if(f==='etich'&&S.guida<4)S.guida=4;}
-    drawAll();const q=el.querySelector(`[data-f="${f}"][data-v="${b.dataset.v}"]`);if(q)q.focus();});
-  const rr=el.querySelector('#rendere');if(rr)rr.onchange=()=>{if(bloccato())return;p.rendere=rr.checked;if(p.rendere)p.ter='cassa';drawAll();el.querySelector('#rendere').focus();};
+    drawAll();const q=el.querySelector(`[data-f="${f}"][data-v="${b.dataset.v}"]`);if(q)q.focus({preventScroll:true});});
+  const rr=el.querySelector('#rendere');if(rr)rr.onchange=()=>{if(bloccato())return;p.rendere=rr.checked;if(p.rendere)p.ter='cassa';drawAll();el.querySelector('#rendere').focus({preventScroll:true});};
 }
 function misura(n,v,max,serve,txt){
   const ok=serve==null||v>=serve;
@@ -862,7 +1121,7 @@ function drawTest(){
   if(u.consegnato||(last&&last.ok&&same)||left<=0){b.textContent=S.c<COMMESSE.length-1?'Consegna e apri la commessa successiva':'Consegna e guarda il risultato';b.disabled=false;b.onclick=consegna;nota(last&&!last.ok?'Collaudi finiti: consegni la confezione così com’è.':last&&last.ok&&same?(last.verde?'Approvata! Puoi consegnare.':'Approvata! Puoi consegnare, oppure migliorarla con un altro collaudo.'):'');
     return;}
   b.onclick=()=>runTest();
-  b.textContent=`Collaudo: caduta, scaffale, bidone (${left} ${left===1?'rimasto':'rimasti'})`;
+  b.textContent=`Collaudo (${left} ${left===1?'rimasto':'rimasti'})`;
   b.disabled=!!u.locked||!!same||!!v;
   nota(u.locked?'Prima scrivi la revisione: dove intervieni e perché.':same?'Cambia qualcosa prima del prossimo collaudo.':v?v:'');
 }
@@ -875,31 +1134,32 @@ function runTest(veloce){
   const fine=()=>{anim=null;u.locked=!r.ok&&u.coll.length<CFG.collaudi;drawAll();
     drawStage(statoFinale(c,u.p,r));const box=app.querySelector('#res');if(box&&!window.__CONF_VELOCE)box.scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'start'});};
   if(veloce||RIDUCI||window.__CONF_VELOCE){fine();return;}
-  anima(c,u.p,r,fine);
+  window.scrollTo(0,0);filmCollaudo(c,u.p,r,fine);
 }
 function statoFinale(c,p,r){
   const A=r.A;
-  return {rotto:!r.protOk,rovinato:!r.consOk,perde:A.perde,rovTxt:A.perde?'perde':A.spreco?'avanzi buttati':'rovinato',verdetto:A.etichOk,
+  return {giorno:A.perde?0:Math.min(c.durata,A.durata),rotto:!r.protOk,rovinato:!r.consOk,perde:A.perde,rovTxt:A.perde?'perde':A.spreco?'avanzi buttati':'rovinato',verdetto:A.etichOk,
     label:r.ok?'Approvata':!r.protOk?`Rotta alla ${CADUTE[Math.min(CADUTE.length-1,r.superate)].n.toLowerCase()}`:!r.consOk?(A.perde?'Perde il liquido':A.spreco?'Avanzi buttati dopo l’apertura':`Rovinata al giorno ${A.durata}`):r.sup.length?'Strato superfluo':'Fine vita troppo basso'};
 }
 /* animazione: cadute (fino alla prima rottura), scaffale con i giorni, bidone */
-function anima(c,p,r,fine){
+function filmCollaudo(c,p,r,fine0){
   anim={raf:0};drawTest();drawSide();drawRes();
-  const nDrop=Math.min(CADUTE.length,r.superate+1),tD=900,tS=1500,tB=1100;
-  const tot=nDrop*tD+tS+tB;let t0=null;const stage=app.querySelector('#stage');
+  const box=app.querySelector('#palco');box.classList.add('corre');const fine=()=>{box.classList.remove('corre');fine0();};
+  box.querySelector('.salta').onclick=()=>{if(anim)cancelAnimationFrame(anim.raf);fine();};
+  const nDrop=Math.min(CADUTE.length,r.superate+1),tD=1000,tS=2100,tB=1900;
+  const tot=nDrop*tD+tS+tB;let t0=null;const stage=app.querySelector('#palco');
   const giorni=Math.min(c.durata,r.A.durata);
   const step=ts=>{
     if(!t0)t0=ts;const t=ts-t0;let o={},lab='';
     if(t<nDrop*tD){const L=Math.floor(t/tD),tl=(t%tD)/tD;const H=[60,110,170][L];
       const rottoOra=L>=r.superate;
-      o.drop=L;o.dy=tl<.55?H*(1-Math.pow(tl/.55,2)):Math.max(0,Math.sin((tl-.55)/.45*Math.PI)*H*.12*(rottoOra?0:1));
+      o.fase='caduta';o.drop=L;o.dy=tl<.55?H*(1-Math.pow(tl/.55,2)):Math.max(0,Math.sin((tl-.55)/.45*Math.PI)*H*.12*(rottoOra?0:1));
       o.impatto=tl>.5&&tl<.75;o.rotto=rottoOra&&tl>.55;o.tilt=rottoOra&&tl>.6?8:0;lab=`${CADUTE[L].n} · ${CADUTE[L].d}`;}
-    else if(t<nDrop*tD+tS){const tl=(t-nDrop*tD)/tS;o.rotto=!r.protOk;const g=Math.round(Math.min(1,tl/.8)*Math.max(giorni,r.A.perde?0:giorni));
-      o.giorno=r.A.perde?0:g;o.perde=r.A.perde&&tl>.2;o.rovinato=(!r.consOk&&tl>.85);o.rovTxt=r.A.perde?'perde':r.A.spreco?'avanzi buttati':'rovinato';lab=`Scaffale · deve durare ${c.durata} giorni`;}
-    else{o.rotto=!r.protOk;o.rovinato=!r.consOk;o.rovTxt=r.A.perde?'perde':r.A.spreco?'avanzi buttati':'rovinato';o.bins=true;o.verdetto=(t-nDrop*tD-tS)/tB>.5?r.A.etichOk:null;lab='Bidone · fine vita';}
-    const g=stage.querySelector('#scena');if(!g){anim=null;return;}
-    g.innerHTML=confSvg(c,p,o);
-    let el=stage.querySelector('.phase');if(!el){el=document.createElement('div');el.className='phase';stage.appendChild(el);}el.textContent=lab;
+    else if(t<nDrop*tD+tS){const tl=(t-nDrop*tD)/tS;o.fase='scaffale';o.q=tl;o.rotto=!r.protOk;const g=Math.round(fra(tl,.22,.85)*Math.max(giorni,r.A.perde?0:giorni));
+      o.giorno=r.A.perde?0:g;o.perde=r.A.perde&&tl>.3;o.rovinato=(!r.consOk&&tl>.85);o.rovTxt=r.A.perde?'perde':r.A.spreco?'avanzi buttati':'rovinato';lab=`Scaffale · deve durare ${c.durata} giorni`;}
+    else{o.fase='bidone';o.q=(t-nDrop*tD-tS)/tB;o.giorno=r.A.perde?0:giorni;o.rotto=!r.protOk;o.rovinato=!r.consOk;o.rovTxt=r.A.perde?'perde':r.A.spreco?'avanzi buttati':'rovinato';o.bins=true;o.verdetto=o.q>.62?r.A.etichOk:null;lab='Bidone · fine vita';}
+    if(!stage.isConnected){anim=null;return;}
+    o.label=lab;drawStage(o);
     if(t<tot)anim.raf=requestAnimationFrame(step);else fine();
   };
   anim={raf:requestAnimationFrame(step)};
@@ -991,8 +1251,8 @@ function drawLock(){
    <div class="opts" role="group" aria-label="Causa">${CAUSE.map(x=>`<button class="opt" data-ca="${x.id}" aria-pressed="${d.causa===x.id}">${esc(x.n)}</button>`).join('')}</div>
    <label><b>Che cosa cambierai?</b> <span class="muted">(una frase)</span><textarea id="revtxt" maxlength="240" placeholder="Per esempio: tolgo la scatola e metto gli alveoli, che danno un posto a ogni uovo">${esc(d.testo||'')}</textarea></label>
    <div class="row"><button class="b p" id="unlock" ${d.dove&&d.causa&&(d.testo||'').trim().length>=8?'':'disabled'}>Sblocca il progetto</button><span class="muted">Servono il punto, la causa e una frase.</span></div></div>`;
-  L.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{d.dove=b.dataset.dv;drawLock();L.querySelector(`[data-dv="${b.dataset.dv}"]`).focus();});
-  L.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{d.causa=b.dataset.ca;drawLock();L.querySelector(`[data-ca="${b.dataset.ca}"]`).focus();});
+  L.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{d.dove=b.dataset.dv;drawLock();L.querySelector(`[data-dv="${b.dataset.dv}"]`).focus({preventScroll:true});});
+  L.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{d.causa=b.dataset.ca;drawLock();L.querySelector(`[data-ca="${b.dataset.ca}"]`).focus({preventScroll:true});});
   const ta=L.querySelector('#revtxt');ta.oninput=()=>{d.testo=ta.value;L.querySelector('#unlock').disabled=!(d.dove&&d.causa&&d.testo.trim().length>=8);salva();};
   L.querySelector('#unlock').onclick=()=>{u.rev={dove:d.dove,causa:d.causa,testo:d.testo.trim()};u.revDraft=null;u.locked=false;
     drawAll();app.querySelector('#side').scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'start'});};
@@ -1061,7 +1321,8 @@ function renderFine(){
     [st.s2,`Impatto basso: in tutte e tre etichetta giusta, fine vita almeno ${pct(CFG.fineStella)} (un solo materiale o il riuso) e trasporto almeno ${pct(CFG.trasportoStella)}.`],
     [st.s3,`Progetto pensato prima: ${st.primo} ${st.primo===1?'commessa approvata':'commesse approvate'} al primo collaudo (ne servivano ${CFG.primoColpo}).`]];
   const dec=momenti();
-  app.innerHTML=`<div class="panel"><div class="kick">Fine delle commesse</div><h2 style="font-size:34px">Il tuo studio di packaging</h2>
+  const lista=S.comm.map((u,i)=>({c:COMMESSE[i],p:u.coll.length?u.coll[u.coll.length-1].p:u.p,ok:u.coll.length?es[i].coll[es[i].coll.length-1].ok:false}));
+  app.innerHTML=palco(`La vetrina dello studio con le tre confezioni consegnate: ${lista.map(L=>L.c.breve+(L.ok?' approvata':' non approvata')).join(', ')}.`,`<div class="verdettone" style="--c:${st.n>=2?'var(--ok)':st.n?'#a86a12':'var(--bad)'}">${'★'.repeat(st.n)||'Nessuna stella'}<small>${st.n} ${st.n===1?'stella':'stelle'} su 3</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="sotto dopo"><div class="panel"><div class="kick">Fine delle commesse</div><h2 style="font-size:34px">Il tuo studio di packaging</h2>
    <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
    <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-label="${o[0]?'raggiunto':'non raggiunto'}">★</b><span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Punti di ogni collaudo</div>${grafico()}
@@ -1070,7 +1331,8 @@ function renderFine(){
      ${dec.map(d=>`<div class="dec" style="--c:${d.c}">${d.t}</div>`).join('')||'<div class="muted">Nessun collaudo registrato.</div>'}
      <div><b>Per riflettere.</b> Prendi la confezione della tua merenda di oggi e conta gli strati. Quale dei cinque lavori (proteggere, conservare, informare, convincere, trasportare) fa ognuno? Quale toglieresti, e in quale bidone del tuo Comune va ogni parte?</div>
      <div class="muted">Il gioco usa un modello a punteggio. Le idee però sono vere: la carta da sola non ferma l’umidità, il vetro pesa, i materiali incollati si riciclano poco, lo spreco di cibo pesa più dell’imballaggio.</div>
-     <div class="row"><button class="b p" id="again">Ricomincia le commesse</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole del packaging</a></div></div></div></div>`;
+     <div class="row"><button class="b p" id="again">Ricomincia le commesse</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole del packaging</a></div></div></div></div></div>`;
+  anima({sfondo:sala,mosso:q=>vetrina(lista,q),centro:715,minimo:1200,dura:3.2,scendi:20});vestiPalco(true);
   app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='commessa';started=true;render();window.scrollTo(0,0);};
   app.querySelector('#again').focus({preventScroll:true});
 }
@@ -1162,6 +1424,7 @@ window.__CONF={S:()=>S,setS:x=>{S=x;started=true;render();},render,start:()=>{S=
  progetto:(p)=>{Object.assign(U().p,JSON.parse(JSON.stringify(p)));drawAll();},collaudo:(veloce)=>runTest(veloce),consegna,
  sblocca:(dove,causa,testo)=>{const u=U();u.revDraft={dove,causa,testo};drawLock();app.querySelector('#unlock').click();},
  esito:()=>esito(S.c,U().coll.length-1),anima:()=>!!anim};
+window.__CONF.film=()=>OST;
 }
 </script>
 <!--FIRMA-PROFTECNOLOGIA-->

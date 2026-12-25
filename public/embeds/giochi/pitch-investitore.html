@@ -150,6 +150,122 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Pitch all’investitore · parti proprie della veste */
+:root{--steel:#5d7480}
+body.scena-on{--navx:310px}
+.palco{background:#efe4fa;height:clamp(290px,46vh,520px)}
+.palco>svg{--ink:#22182e}
+#app>.panel,#app>.play{max-width:1500px;margin:14px auto;padding-inline:16px}
+#app>.panel{margin-inline:max(16px,calc(50% - 734px))}
+#app>.play{padding-bottom:20px}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca]:hover{filter:brightness(1.05) drop-shadow(0 0 6px rgba(122,63,192,.55))}
+.palco #mosso{pointer-events:none}.palco #mosso [data-tocca]{pointer-events:auto}
+.inv small,.muted,.q i{font-size:13px}
+@media(min-width:761px){.palco.esito .verdettone{max-width:26%;font-size:clamp(26px,3vw,40px)}}
+@media(max-width:760px){.palco>svg{height:240px}.palco.alto>svg{height:210px}.palco.esito>svg{height:280px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:25px}.insegna p{font-size:15.5px}
+ body.scena-on .stats{gap:5px}body.scena-on .stats div{padding:2px 8px}
+ #app>.panel,#app>.play{margin:10px auto;padding-inline:10px}#app>.panel{margin-inline:10px}}
+.palco:not(.alto){position:sticky;top:0;z-index:4}
+
 </style>
 </head>
 <body>
@@ -161,9 +277,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
   </div>
   <nav aria-label="Sezioni">
     <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Copioni e carte da stampare</a>
-    <a href="#parole" id="t-parole">Le parole dell’impresa</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -502,6 +618,199 @@ const BK=BLOCCHI.map(b=>b.k);const BL={};BLOCCHI.forEach(b=>BL[b.k]=b);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const low=s=>s.charAt(0).toLowerCase()+s.slice(1);
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Pitch all’investitore · scena: la palestra della scuola allestita per la Fiera delle Idee.
+   A sinistra lo stand del progetto, al centro il cartellone del canvas con sei foglietti, a destra il tavolo dei tre investitori.
+   Solo disegno: nessuna regola. Usa INVESTITORI, BLOCCHI, CRIT, IDEE del gioco. */
+const piccolo = () => innerWidth <= 760;
+const FOGLI = {cli: '#ffe08a', val: '#ffc1a6', mvp: '#b8e2c0', ric: '#a9d4f5', prova: '#f5b8dc', sq: '#d5c4f5'};
+const CORTI = {cli: 'Clienti', val: 'Valore', mvp: 'Prodotto', ric: 'Ricavi', prova: 'Prova', sq: 'Squadra'};
+const TAVOLO = [1012, 1182, 1352];
+const postoFoglio = i => [398 + (i % 3) * 136, 158 + Math.floor(i / 3) * 118];
+const scr = (x, y, t, corpo = 16, c = '#fff', bordo = '#2b1d45', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo * KT}" font-weight="800" fill="${c}" stroke="${bordo}" stroke-width="${corpo * KT * .3}" paint-order="stroke" stroke-linejoin="round" ${ex}>${t}</text>`;
+const fumetto = (x, y, t, c = '#22182e') => { const corpo = 16 * KT, w = t.length * corpo * .56 + 26, h = corpo * 1.8; return forma(`M${x - 9} ${y + h / 2 - 2}L${x - 4} ${y + h / 2 + 13 * KT}L${x + 9} ${y + h / 2 - 2}Z`, '#fff') + rett(x - w / 2, y - h / 2, w, h, '#fff', h / 2, `stroke="${c}" stroke-width="2.5"`) + scritta(x, y + corpo * .35, t, corpo, c); };
+
+/** Un investitore a mezzo busto, nel riquadro 80x80 dei ritratti del gioco. espr: '', 'parla', 'si', 'forse', 'no'. */
+function busto(i, espr = '', t = 0) {
+  const v = INVESTITORI[i], batte = (t * .7 + i * .37) % 3 < .12;
+  const bocca = espr === 'parla' ? ovale(40, 47, 4.5, 1.5 + Math.abs(Math.sin(t * 9)) * 3, '#5a2030')
+    : espr === 'si' ? forma('M33 44q7 9 14 0Z', '#fff', 'stroke="#22182e" stroke-width="1.8" stroke-linejoin="round"')
+    : espr === 'no' ? tratto('M35 48q5 -4 10 0', '#22182e', 2)
+    : espr === 'forse' ? tratto('M35 47h10', '#22182e', 2) : tratto('M35 46c3 2 7 2 10 0', '#22182e', 2);
+  const cigli = espr === 'no' ? tratto('M29 30l8 2M51 30l-8 2', '#22182e', 1.8) : espr === 'forse' ? tratto('M29 31h8M43 29l8 2', '#22182e', 1.8) : espr === 'si' ? tratto('M29 31q4 -3 8 0M43 31q4 -3 8 0', '#22182e', 1.8) : '';
+  return forma('M8 84c2 -20 16 -28 32 -28s30 8 32 28z', v.col) + forma('M33 56l7 10 7 -10', '#fff')
+    + (v.chignon ? tond(40, 14, 8, v.cap) : '') + ovale(40, 36, 15, 17, v.pelle)
+    + (v.barba ? forma('M26 38c0 14 6 18 14 18s14-4 14-18c-3 5-8 6-14 6s-11-1-14-6z', v.cap) : '')
+    + forma(v.chignon ? 'M25 34c0-12 7-17 15-17s15 5 15 17c-5-6-11-8-15-8s-10 2-15 8z' : v.barba ? 'M25 32c0-10 6-15 15-15s15 5 15 15c-4-4-9-5-15-5s-11 1-15 5z' : 'M23 40c-2-16 6-23 17-23s19 7 17 23c-2-8-6-12-17-13-11 1-15 5-17 13z', v.cap)
+    + (batte ? tratto('M32 37h4M44 37h4', '#22182e', 1.8) : tond(34, 37, 2, '#22182e') + tond(46, 37, 2, '#22182e'))
+    + (v.occhiali ? '<g fill="none" stroke="#22182e" stroke-width="1.8"><circle cx="34" cy="37" r="5"/><circle cx="46" cy="37" r="5"/><path d="M39 37h2"/></g>' : '') + cigli + bocca;
+}
+/* ---------- gli stand delle tre idee (origine: centro dello stand, sul pavimento) ---------- */
+const TENDA = {libri: '#7a3fc0', orto: '#2e8f57', bici: '#c8620e'};
+function stand(id, x, y, on = false) {
+  const c = TENDA[id];
+  let roba = '';
+  if (id === 'libri') roba = rett(-92, -238, 184, 132, '#8a5a2b', 4) + rett(-84, -230, 168, 56, '#f6ead8') + rett(-84, -168, 168, 56, '#f6ead8')
+    + ['#d0603a', '#3b7d8c', '#f2c94c', '#7c56b8', '#2e8f57', '#c2362b', '#2a63c9', '#e9a23b', '#a63a86', '#3b7d8c', '#d0603a'].map((f, i) => rett(-80 + i * 15, -226 + (i % 3) * 5, 12, 52 - (i % 3) * 5, f, 2)).join('')
+    + ['#2a63c9', '#e9a23b', '#2e8f57', '#d0603a', '#7c56b8', '#f2c94c', '#3b7d8c'].map((f, i) => rett(-80 + i * 16, -164 + (i % 2) * 6, 13, 52 - (i % 2) * 6, f, 2)).join('') + forma('M40 -118l30 -44l12 8l-30 44Z', '#c2362b') + rett(-70, -116, 60, 12, '#2e8f57', 2) + rett(-64, -128, 52, 12, '#f2c94c', 2);
+  if (id === 'orto') roba = tratto('M-88 -106V-240M88 -106V-240', '#8f9aa3', 6) + rett(-96, -246, 192, 10, '#ff8ad0', 5) + rett(-96, -238, 192, 4, '#ffd6ee', 2)
+    + [0, 1].map(r => rett(-96, -190 + r * 60, 192, 18, '#fff', 9, 'stroke="#b9c3ca" stroke-width="2"') + [0, 1, 2, 3, 4].map(j => { const px = -76 + j * 38, py = -190 + r * 60; return tratto(`M${px} ${py}v-14`, '#3f8f3a', 3) + tond(px - 7, py - 18, 9, '#57b04a') + tond(px + 7, py - 20, 10, '#6cc25a') + tond(px, py - 28, 9, '#4aa03f'); }).join('')).join('') + rett(50, -122, 34, 16, '#2a63c9', 4);
+  if (id === 'bici') roba = tond(-52, -152, 40, 'none', 'stroke="#2b2433" stroke-width="7"') + tond(52, -152, 40, 'none', 'stroke="#2b2433" stroke-width="7"') + tond(-52, -152, 4, '#8f9aa3') + tond(52, -152, 4, '#8f9aa3')
+    + tratto('M-52 -152L-18 -212H34L52 -152M-18 -212L10 -152H-52M34 -212L10 -152M26 -232h22M-28 -224h20', '#c8620e', 7) + tond(10, -152, 8, '#2b2433')
+    + rett(-96, -124, 56, 18, '#c2362b', 3) + tratto('M-82 -124v-8h28v8', '#8a1f17', 4) + tratto('M72 -106V-150M64 -150h16', '#2a63c9', 5);
+  return posto(x, y, `${ovale(0, 6, 150, 12, '#000', 'opacity=".12"')}${tratto('M-128 0V-300M128 0V-300', '#8a5a2b', 8)}${roba}
+   ${rett(-136, -106, 272, 100, c, 6)}${rett(-136, -106, 272, 14, '#fff', 4, 'opacity=".9"')}${rett(-136, -106, 272, 14, '#8a5a2b', 4)}
+   ${forma('M-146 -300H146L158 -262H-158Z', c)}${[0, 1, 2, 3, 4, 5, 6, 7].map(i => forma(`M${-158 + i * 39.5} -262h39.5q0 22 -19.75 22t-19.75 -22Z`, i % 2 ? '#fff' : c)).join('')}
+   ${on ? rett(-150, -306, 300, 312, 'none', 14, 'stroke="#ffd84d" stroke-width="6" stroke-dasharray="14 10"') : ''}`);
+}
+/* ---------- la sala ---------- */
+/** Parte ferma. o = {fase, idea, scelte, cur, pend, sel: [caselle scelte], rit, giudici: bool, pinv, inv, ipo, veri, gia, pubblico, evento} */
+function sala(o) {
+  return (x0, x1, y0) => {
+    let h = rett(x0, y0, x1 - x0, 452 - y0, '#efe4fa') + rett(x0, 300, x1 - x0, 152, '#e2d2f3') + rett(x0, 296, x1 - x0, 8, '#c9b2e6') + rett(x0, 440, x1 - x0, ALTO - 420, '#d9b582');
+    for (let x = Math.floor(x0 / 120) * 120; x < x1; x += 120) h += tratto(`M${x} 440L${x - 46} 540`, '#c49f6b', 2);
+    h += tratto(`M${x0} 474H${x1}`, '#c49f6b', 2) + rett(x0, 436, x1 - x0, 8, '#8a5a2b');
+    // finestre e spalliera della palestra
+    [-150, 880, 1560].forEach(x => { h += rett(x, 60, 150, 190, '#fff', 8) + rett(x + 8, 68, 134, 174, '#bfe3f5', 4) + tratto(`M${x + 75} 68V242M${x + 8} 155H${x + 142}`, '#fff', 6) + forma(`M${x + 8} 242V200q40 -30 70 -6t64 -14V242Z`, '#9bd08a'); });
+    h += rett(1700, 110, 120, 330, '#b98a52', 4) + [0, 1, 2, 3, 4, 5, 6].map(i => rett(1700, 130 + i * 44, 120, 8, '#8a5a2b', 4)).join('');
+    // festoni e striscione
+    const cols = ['#e9a23b', '#7a3fc0', '#2e8f57', '#d0603a', '#2a63c9', '#f2c94c'];
+    for (let x = Math.floor(x0 / 54) * 54, i = 0; x < x1; x += 54, i++) { const y = 22 + Math.sin(x / 190) * 9; h += forma(`M${x} ${y}h44l-22 34Z`, cols[((x / 54) % 6 + 6) % 6 | 0]); }
+    h += tratto(`M${x0} 24Q${(x0 + x1) / 2} 34 ${x1} 24`, '#6b5a80', 2);
+    if (y0 < -70) { const cx = o.insegna ? x0 + (x1 - x0) * .64 : (x0 + x1) / 2, cy = Math.max(y0 + 86, -96), w = Math.min(620, (x1 - x0) * .7);
+      h += tratto(`M${cx - w / 2 + 20} ${cy - 40}V${y0}M${cx + w / 2 - 20} ${cy - 40}V${y0}`, '#6b5a80', 3) + rett(cx - w / 2, cy - 44, w, 88, '#4a2a7a', 14) + rett(cx - w / 2 + 8, cy - 36, w - 16, 72, 'none', 9, 'stroke="#ffd84d" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"') + scritta(cx, cy + w * .028, 'FIERA DELLE IDEE', w * .085, '#fff', 'letter-spacing="3"'); }
+    if (o.fase === 'idea') { IDEE.forEach((I, i) => { const x = 330 + i * 420; h += `<g data-tocca="idea-${I.id}">` + stand(I.id, x, 440) + targa(x, 118 - (KT - 1) * 20, I.n, '#fff', '#22182e', 18) + '</g>'; }); return h; }
+    // stand del progetto
+    if (o.idea) h += stand(o.idea, 180, 440) + targa(180, 116 - (KT - 1) * 16, IDEE.find(I => I.id === o.idea).n, '#fff', '#22182e', 16);
+    // cartellone del canvas
+    h += tratto('M430 440L470 120M770 440L730 120M600 440V380', '#8a5a2b', 9) + rett(372, 96, 456, 296, '#fff', 10, 'stroke="#8a5a2b" stroke-width="7"') + rett(372, 96, 456, 46, '#4a2a7a', 10) + rett(372, 126, 456, 16, '#4a2a7a') + scritta(600, 127, 'IL CANVAS', 20, '#fff', 'letter-spacing="2"');
+    BLOCCHI.forEach((b, i) => { const [x, y] = postoFoglio(i), id = o.scelte[b.k], cur = o.cur === b.k, sel = o.sel && o.sel.includes(b.k), rit = o.rit === b.k, tocco = o.fase === 'ritocco' || o.fase === 'pitch';
+      h += `<g ${tocco ? `data-tocca="nota-${b.k}"` : ''} transform="rotate(${[-2, 1.5, -1, 2, -1.5, 1][i]} ${x + 60} ${y + 50})">`;
+      if (!id) h += rett(x, y, 120, 102, cur ? '#fff7dc' : '#f4f0f8', 6, `stroke="${cur ? '#e9a23b' : '#cdbfe0'}" stroke-width="${cur ? 4 : 2.5}" stroke-dasharray="9 7"`) + scritta(x + 60, y + 66, cur ? '?' : i + 1, 34, cur ? '#c8620e' : '#cdbfe0');
+      else h += rett(x + 4, y + 5, 120, 102, '#000', 4, 'opacity=".14"') + rett(x, y, 120, 102, FOGLI[b.k], 4, sel || rit || cur ? `stroke="${sel ? '#1f7a3a' : '#e9a23b'}" stroke-width="5"` : '') + tond(x + 60, y + 7, 6, '#c2362b')
+        + [0, 1, 2].map(j => tratto(`M${x + 14} ${y + 52 + j * 16}h${[92, 78, 60][(j + i) % 3]}`, 'rgba(34,24,46,.35)', 4)).join('')
+        + (id === 'T' && o.pend !== undefined ? forma(`M${x + 96} ${y + 96}l14 -24l14 24Z`, '#c2362b') + scritta(x + 110, y + 93, '!', 15, '#fff') : '')
+        + (sel ? tond(x + 104, y + 20, 14, '#1f7a3a') + tratto(`M${x + 97} ${y + 20}l5 6l9 -11`, '#fff', 4) : '');
+      h += piccolo() ? scritta(x + 60, y + 38, CORTI[b.k], 13 * KT, '#22182e') : scritta(x + 60, y + 34, CORTI[b.k], 17 * KT, '#22182e');
+      h += '</g>'; });
+    // tavolo degli investitori
+    h += rett(906, 300, 560, 12, '#000', 6, 'opacity=".1" transform="translate(0 142)"');
+    TAVOLO.forEach((x, i) => { h += rett(x - 52, 190, 104, 150, '#5b4a6e', 14) + rett(x - 44, 198, 88, 60, '#6d5a84', 10); });
+    if (!o.giudici) h += targa(1182, 250, 'domani: gli investitori', '#fff', '#4a2a7a', 16);
+    return h;
+  };
+}
+/** Parte viva. Oltre a o di sala(): ultima {inv, breve}, film {inv, voci: [{bk, v}], pen, offerta}, raccolto, avvio, stelle, festa. */
+function gente(o, t, p = 1) {
+  let h = '';
+  if (o.fase === 'idea') { [[120, 0], [540, 1], [960, 2], [1380, 3]].forEach(([x, i]) => { h += persona(x, 452 + (i % 2) * 14, {i, k: 1.35, veste: ['#3f6787', '#d0603a', '#2e8f57', '#7a3fc0'][i], braccia: [[-22, -40], [26, -84 + Math.sin(t * 3 + i) * 8]]}); }); return h; }
+  const f = o.film, nv = f ? f.voci.length : 0, passo = f ? Math.min(nv, Math.floor(p * (nv + 1.4) / 1 * 1)) : 0;
+  // chi presenta: indica il foglietto di cui sta parlando
+  let punta = null; if (f && p < 1) { const j = Math.min(nv - 1, Math.floor(p * (nv + 1.4))); if (p * (nv + 1.4) < nv) punta = f.voci[j].bk; }
+  if (o.cur && !f) punta = o.cur;
+  const pi = punta ? BLOCCHI.findIndex(b => b.k === punta) : -1, bersaglio = pi >= 0 ? postoFoglio(pi) : null;
+  const px = 868, py = 452, mano = bersaglio ? [-34, -92] : [-24, -40 + Math.sin(t * 2) * 3];
+  h += persona(px, py, {i: 2, k: 1.45, veste: '#e9a23b', sotto: '#3a2a55', capelli: '#2b1a12', viso: o.festa ? 1 : 0, braccia: [mano, o.festa ? [26, -104 + Math.sin(t * 7) * 6] : [22, -40]]});
+  if (bersaglio) h += tratto(`M${px + mano[0] * 1.45} ${py + mano[1] * 1.45}L${bersaglio[0] + 118} ${bersaglio[1] + 62}`, '#8a5a2b', 3.5) + tond(bersaglio[0] + 118, bersaglio[1] + 62, 6, '#c2362b');
+  // gli investitori
+  if (o.giudici) TAVOLO.forEach((x, i) => { const on = (o.fase === 'pitch' ? o.pinv : o.inv) === i, gia = o.gia && o.gia.includes(i);
+    let espr = ''; if (o.ultima && o.ultima.inv === i && o.fase === 'domande') espr = 'parla';
+    if (f && f.inv === i) { const q = p * (nv + 1.4); espr = q >= nv ? (f.offerta >= 150 ? 'si' : f.offerta ? 'forse' : 'no') : (v => v >= 2 ? 'si' : v === 1 ? 'forse' : 'no')(f.voci[Math.min(nv - 1, Math.floor(q))].v); }
+    if (on) h += ovale(x, 318, 92, 150, '#fff3c4', 'opacity=".55"');
+    h += `<g transform="translate(${x - 92} ${142 + (on ? -6 : 0)}) scale(2.3)" ${gia && !(f && f.inv === i) ? 'opacity=".5"' : ''}>${busto(i, espr, t)}</g>`; });
+  h += rett(900, 326, 566, 20, '#a8743c', 6) + rett(912, 344, 542, 100, '#c98d4f', 4) + rett(912, 344, 542, 8, '#8a5a2b') + [0, 1, 2, 3].map(i => tratto(`M${930 + i * 170} 356V440`, '#b47a3e', 2)).join('');
+  TAVOLO.forEach((x, i) => { const v = INVESTITORI[i], nome = piccolo() ? v.n.split(' ')[0] : v.n;
+    if (o.giudici) h += `<g data-tocca="inv-${i}">` + rett(x - 84, 100, 168, 350, '#fff', 0, 'opacity="0"') + targa(x, 372 + (KT - 1) * 10, nome, '#fff', '#22182e', 15) + '</g>';
+    else h += rett(x - 40, 312, 80, 16, '#fff', 3) ;
+    const c = o.veri ? o.veri[i] : o.ipo && o.ipo[i];
+    if (o.giudici && c && !(f && f.inv === i && p < 1)) h += targa(x, 420 + (KT - 1) * 30, (piccolo() ? {imp: 'Impatto', num: 'Numeri', prova: 'Prova', sq: 'Squadra'}[c] : CRIT[c].n) + (o.veri ? '' : '?'), CRIT[c].col, '#fff', 14); });
+  if (o.ultima && o.fase === 'domande') h += fumetto(TAVOLO[o.ultima.inv], 150 - (KT - 1) * 22, o.ultima.breve);
+  // filmato del pitch: un voto per ogni foglietto, poi il cartello con l'offerta
+  if (f) { const x = TAVOLO[f.inv], q = p * (nv + 1.4);
+    f.voci.forEach((v, j) => { if (q > j + .45 && q < nv + .2) h += tond(x - 46 + j * 46, 128, 20, v.v >= 2 ? '#1f7a3a' : v.v === 1 ? '#c8860e' : '#6b6176', 'stroke="#fff" stroke-width="3"') + scritta(x - 46 + j * 46, 135, '+' + v.v, 19, '#fff'); });
+    if (q >= nv + .2) f.voci.forEach((v, j) => { const [nx, ny] = postoFoglio(BLOCCHI.findIndex(b => b.k === v.bk)); h += tond(nx + 18, ny + 88, 17, v.v >= 2 ? '#1f7a3a' : v.v === 1 ? '#c8860e' : '#6b6176', 'stroke="#fff" stroke-width="3"') + scritta(nx + 18, ny + 94, '+' + v.v, 16, '#fff'); });
+    if (f.pen && q > nv - .3 && q < nv + .2) h += tond(x + 92, 128, 20, '#b3261e', 'stroke="#fff" stroke-width="3"') + scritta(x + 92, 135, '−' + f.pen, 19, '#fff');
+    if (q >= nv + .2) { const su = fra(q, nv + .2, nv + .7), c = f.offerta >= 150 ? '#1f7a3a' : f.offerta ? '#c8860e' : '#6b6176';
+      h += tratto(`M${x + 66} 300L${x + 70} ${300 - su * 150}`, INVESTITORI[f.inv].col, 14) + posto(x + 30, 290 - su * 196, `<g transform="rotate(${8 - su * 8})">${rett(-68, -36, 136, 66, c, 10, 'stroke="#fff" stroke-width="4"')}${scritta(0, f.offerta ? 10 : 7, f.offerta ? f.offerta + ' €' : 'Per ora no', f.offerta ? 32 : 21, '#fff')}</g>`);
+      if (f.offerta) for (let i = 0; i < 5; i++) { const u = fra(q, nv + .5 + i * .06, nv + 1.3 + i * .06); if (u > 0 && u < 1) h += tond(tra(x, 262, u), tra(240, 318, u) - Math.sin(u * Math.PI) * 150, 11, '#f2c94c', 'stroke="#b8860b" stroke-width="3"'); } } }
+  // il barattolo dei soldi raccolti sullo stand
+  if (o.avvio != null && o.idea) { const q = Math.max(0, Math.min(1, o.raccolto / o.avvio));
+    h += rett(238, 268, 52, 66, '#fff', 10, 'opacity=".75" stroke="#8f9aa3" stroke-width="3"') + rett(242, 330 - q * 56, 44, q * 56, '#f2c94c', 6) + rett(234, 260, 60, 10, '#8f9aa3', 4)
+      + targa(264, 240 - (KT - 1) * 14, piccolo() ? `${o.raccolto}/${o.avvio} €` : `${o.raccolto} € su ${o.avvio}`, o.raccolto >= o.avvio ? '#1f7a3a' : '#fff', o.raccolto >= o.avvio ? '#fff' : '#22182e', 14); }
+  if (o.evento) h += posto(600, 60, `<g transform="rotate(${Math.sin(t * 1.6) * 1.5})">${rett(-150 * KT, -26, 300 * KT, 30 * KT + 22, '#fff8dc', 8, 'stroke="#c8620e" stroke-width="4"')}${scritta(0, 6 * KT, o.evento, 17 * KT, '#8a3d0a')}</g>`);
+  // il pubblico della fiera, di spalle in primo piano
+  if (o.pubblico) for (let i = 0; i < 12; i++) { const x = 330 + i * 104 + (i % 2) * 18, salto = o.festa ? Math.abs(Math.sin(t * 6 + i)) * 12 : Math.sin(t * 1.3 + i) * 1.5, y = 508 - salto, c = ['#4a2a7a', '#3b2a55', '#5a3a8a', '#2f2340'][i % 4];
+    h += forma(`M${x - 44} ${y + 30}q0 -44 44 -44t44 44Z`, c) + tond(x, y - 30, 24, ['#3a2a20', '#6b4a2e', '#1d1a24', '#8a6a3c'][i % 4])
+      + (o.festa ? tond(x - 34, y - 46 - salto, 9, PELLI[i % 4]) + tond(x + 34, y - 46 - salto, 9, PELLI[i % 4]) : ''); }
+  if (o.festa) for (let i = 0; i < 26; i++) { const x = 200 + ((i * 173) % 1300), y = ((t * (60 + i * 7) + i * 97) % 560) - 40; h += rett(x + Math.sin(t * 3 + i) * 14, y, 9, 14, ['#e9a23b', '#7a3fc0', '#2e8f57', '#d0603a', '#2a63c9'][i % 5], 2, `transform="rotate(${(t * 140 + i * 40) % 360} ${x} ${y})"`); }
+  if (o.stelle != null) for (let i = 0; i < 3; i++) h += forma(`M${520 + i * 80} 12l11 24l26 3l-19 18l5 26l-23 -13l-23 13l5 -26l-19 -18l26 -3Z`, i < o.stelle ? '#f2c94c' : '#d8cfe4', 'stroke="#fff" stroke-width="4" stroke-linejoin="round" transform="translate(0 6)"');
+  return h;
+}
+
+
 /* pittogrammi disegnati a mano */
 const P=b=>`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
 const IC={
@@ -595,9 +904,35 @@ function pannelloProgetto(titolo='Il vostro canvas'){
   return `<div class="panel"><div class="kick">${titolo} · ${esc(R.idea(S).n)}</div>${miniCanvas()}<div class="kick">I conti (modello semplificato)</div>${contiBox()}</div>`;
 }
 
-function render(){stats();salva();
+const BREVE=L=>L.k==='dir'?'Non ve lo dico':L.k==='fin'?'Ho finanziato…':L.k==='rif'?'Ho rifiutato…':L.si?'Sì!':'Non per prima cosa';
+const LAB={idea:'Tre stand nella palestra: Libro Ponte, Orto in classe, Ciclofficina del cortile. Si scelgono anche dalle schede sotto la scena.',canvas:'Il cartellone del canvas con i foglietti delle caselle già compilate, accanto allo stand del progetto.',notizia:'Un avviso appeso sopra il cartellone del canvas.',domande:'Il tavolo dei tre investitori. Si scelgono anche dai pulsanti sotto la scena.',ritocco:'Il cartellone del canvas: un foglietto si può cambiare. Si sceglie anche dall’elenco sotto la scena.',pitch:'La fiera: il cartellone del canvas, il tavolo degli investitori e il pubblico. Investitore e caselle si scelgono anche sotto la scena.',risposta:'L’investitore risponde al pitch.',fine:'La palestra a fine fiera.'};
+function palcoFase(){
+  if(S.fase==='risposta'){const v=S.pitch[S.pitch.length-1];return palco(LAB.risposta+' '+INVESTITORI[v.inv].n+': '+(v.offerta?v.offerta+' euro':'per ora no')+'.',`<div class="verdettone" style="--c:${v.offerta>=CFG.quota.tutto?'#1f7a3a':v.offerta?'#8a5200':'#5b4a6e'}">${v.offerta?v.offerta+' €':'Per ora no'}<small>${esc(INVESTITORI[v.inv].n)} · ${v.punti} punti</small></div><button class="b salta">Salta</button>`,'esito');}
+  if(S.fase==='fine'){const e=R.esito(S);return palco(LAB.fine+' '+e.stelle+' stelle su 3.',`<div class="verdettone" style="--c:${R.finanziato(S)?'#1f7a3a':'#5b4a6e'}">${R.finanziato(S)?'Si parte!':'Non si parte ancora'}<small>Raccolti ${S.raccolto} € su ${R.conti(S).avvio} €</small></div>`,'esito');}
+  return palco(LAB[S.fase]||'');
+}
+function scena(x={},opt={}){
+  const k=started&&S.idea?R.conti(S):{},F=x.fase||S.fase;
+  const q={fase:S.fase,idea:started?S.idea:null,scelte:started?S.scelte:{},pend:1,giudici:['domande','ritocco','pitch','risposta','fine'].includes(S.fase),ipo:S.ipo,raccolto:S.raccolto,avvio:k.avvio,pubblico:['pitch','risposta','fine'].includes(S.fase),gia:S.pitch.map(p=>p.inv),...x};
+  const tel=piccolo(),V=opt.intro?(tel?{centro:900,minimo:1120}:{centro:760,minimo:1560,sposta:.14}):!tel?{centro:760,minimo:1560}:F==='idea'?{centro:750,minimo:1330}:F==='domande'?{centro:1182,minimo:826}:['pitch','risposta','fine'].includes(F)?{centro:905,minimo:1130}:{centro:545,minimo:826};
+  anima({sfondo:sala(q),mosso:(p,t)=>gente(q,t,p),...V,ciclo:true,dura:opt.dura||0,fine:opt.fine||(()=>{})});
+  tocca('data-tocca',k=>{const [a,v]=k.split('-');const b=app.querySelector(a==='idea'?`.card[data-id="${v}"]`:a==='inv'?`.inv[data-i="${v}"]`:`.opt[data-bk="${v}"]`);if(b)b.click();});
+}
+function scenaFase(){
+  const f=S.fase;
+  if(f==='canvas')return scena({cur:BLOCCHI[S.b].k});
+  if(f==='notizia')return scena({evento:R.evento(S).t});
+  if(f==='domande'){const u=S.log[S.log.length-1];return scena({inv:ui.inv,ultima:u?{inv:u.inv,breve:BREVE(u)}:null});}
+  if(f==='ritocco')return scena({rit:ui.rit,scelte:ui.rit&&ui.ritId?{...S.scelte,[ui.rit]:ui.ritId}:S.scelte});
+  if(f==='pitch')return scena({pinv:ui.pinv,sel:ui.blk});
+  if(f==='risposta'){const v=S.pitch[S.pitch.length-1],film=ui.film;ui.film=false;const pl=app.querySelector('.play');if(pl)pl.classList.add('dopo');
+    return scena({film:{inv:v.inv,voci:v.voci,pen:v.pen,offerta:v.offerta},sel:v.blocchi,veri:S.crit.map((c,i)=>S.pitch.some(p=>p.inv===i)?c:null),ipo:null,festa:v.offerta>0,gia:S.pitch.filter(p=>p!==v).map(p=>p.inv)},{dura:film?(v.voci.length+1.4)*1.5:0});}
+  if(f==='fine'){const e=R.esito(S);return scena({veri:S.crit,stelle:e.stelle,festa:R.finanziato(S),gia:[]});}
+  scena();
+}
+function render(){stats();salva();vestiPalco(true);
   if(!started)return renderIntro();
-  ({idea:renderIdea,canvas:renderCanvas,notizia:renderNotizia,domande:renderDomande,ritocco:renderRitocco,pitch:renderPitch,risposta:renderRisposta,fine:renderFine}[S.fase]||renderIntro)();
+  ({idea:renderIdea,canvas:renderCanvas,notizia:renderNotizia,domande:renderDomande,ritocco:renderRitocco,pitch:renderPitch,risposta:renderRisposta,fine:renderFine}[S.fase]||renderIntro)();scenaFase();
 }
 function vai(){render();window.scrollTo(0,0);}
 /* aiuto che si ritira: un contatore per passo (canvas, domande, pitch); un errore lo fa salire, una scelta giusta lo azzera */
@@ -614,25 +949,26 @@ function nuovaPartita(seed){S=R.nuova(seed);started=true;ui={inv:0,blk:[],pinv:n
 
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+  app.innerHTML=palco('La palestra della scuola allestita per la Fiera delle Idee: il cartellone del canvas con sei foglietti vuoti e il tavolo dei tre investitori.',`<div class="insegna">
    <div class="kick">MC-SIS-3-03 · classe terza</div>
    <h2>Tre investitori, tre criteri segreti</h2>
-   <p>Alla Fiera delle Idee della scuola il Fondo Giovani Idee del quartiere finanzia i progetti dei ragazzi. Tre investitori ascoltano i pitch: ognuno decide con un suo criterio, e non ve lo dice. Prima costruite il progetto, poi fate le domande giuste.</p>
-   <ol class="regole">
+   <p>Alla Fiera delle Idee tre investitori ascoltano i progetti dei ragazzi. Ognuno decide con un suo criterio, <b>e non ve lo dice</b>.</p>
+   <p>Costruite il progetto foglietto per foglietto, fate le domande giuste, poi presentatevi.</p>
+   <div class="row"><button class="b p g" id="go">Comincia</button>${sv?`<button class="b" id="resume">Riprendi (${FASE_N[sv.fase]||'partita'})</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
     <li>Scegliete un’idea e compilate il <b>canvas</b>: clienti, proposta di valore, prodotto minimo, ricavi, prova sul campo, squadra.</li>
     <li>Con <b>${CFG.domande} domande</b> in tutto scoprite che cosa guarda ogni investitore: impatto sociale, numeri, prova sul campo o squadra.</li>
     <li>Potete cambiare <b>una casella</b> del canvas, poi presentate il progetto a ${CFG.pitchMax} investitori al massimo, parlando di <b>3 caselle</b>.</li>
     <li>Tre stelle: soldi per partire raccolti, criteri scoperti con poche domande, progetto che non si contraddice.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Comincia</button>${sv?`<button class="b" id="resume">Riprendi (${FASE_N[sv.fase]||'partita'})</button>`:''}</div>
-   <div class="muted">Gli investitori sono simulati: rispondono sempre allo stesso modo, con frasi preparate. Persone e progetti sono inventati.</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Gli investitori sono simulati: rispondono sempre allo stesso modo, con frasi preparate. Persone e progetti sono inventati.</li></ul></details>
+  </div>`,'alto');
+  scena({fase:'intro',giudici:true,pubblico:false,insegna:!piccolo()},{intro:true});
   app.querySelector('#go').onclick=()=>nuovaPartita();
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;vai();};
 }
 
 function renderIdea(){
-  app.innerHTML=`<div class="panel"><div class="kick">Passo 1 · l’idea</div><h2 class="t">Quale startup scolastica volete lanciare?</h2>
+  app.innerHTML=palcoFase()+`<div class="panel"><div class="kick">Passo 1 · l’idea</div><h2 class="t">Quale startup scolastica volete lanciare?</h2>
    <div class="hint"><b>Si parte da un problema.</b> Ogni idea nasce da qualcosa che a qualcuno dà fastidio, costa troppo o fa perdere tempo. Sceglietene una: il resto lo costruite voi.</div>
    <div class="ideas">${IDEE.map(I=>`<button class="card" data-id="${I.id}" aria-label="${esc(I.n+'. '+I.pb+' '+I.d)}">${IC[I.ic]}<h3>${esc(I.n)}</h3><div><b>Il problema:</b> ${esc(I.pb)}</div><div class="muted">${esc(I.d)}</div></button>`).join('')}</div></div>`;
   app.querySelectorAll('.card').forEach(b=>b.onclick=()=>{R.scegliIdea(S,b.dataset.id);vai();});
@@ -647,7 +983,7 @@ function eurOpz(bk,o){
 function renderCanvas(){
   const I=R.idea(S),b=BLOCCHI[S.b],pend=S.pending;
   const primo=S.b===0&&!pend;
-  app.innerHTML=`<div class="play"><div class="panel">${steps()}
+  app.innerHTML=palcoFase()+`<div class="play"><div class="panel">${steps()}
    <div class="kick">Passo 2 · casella ${S.b+1} di ${BLOCCHI.length}</div>
    <h2 class="t">${b.n}</h2><div>${esc(b.q)}</div>
    ${primo?`<div class="hint"><b>Come si gioca.</b> Nessuna opzione vale per tutti gli investitori: ognuna racconta un pezzo diverso del progetto. Una sola per casella è una <b>trappola</b>: suona ambiziosa, ma è un errore di metodo. Le caselle devono andare d’accordo tra loro.</div>`:''}
@@ -656,7 +992,7 @@ function renderCanvas(){
    ${pend?feedbackCanvas(b,pend):''}
    ${aiutoHtml('trappola')}
   </div><div class="side">${pannelloProgetto()}${regole()}</div></div>`;
-  if(pend){const a=app.querySelector('#avanti');a.onclick=()=>{R.avanti(S);vai();};a.focus();}
+  if(pend){const a=app.querySelector('#avanti');a.onclick=()=>{R.avanti(S);vai();};a.focus({preventScroll:true});}
   else app.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{R.scegli(S,x.dataset.id);aggiornaAiuto('trappola',x.dataset.id==='T');render();});
 }
 function feedbackCanvas(b,id){
@@ -672,20 +1008,20 @@ function feedbackCanvas(b,id){
 
 function renderNotizia(){
   const e=R.evento(S),k=R.conti(S),pr=R.problemi(S).filter(p=>p.tipo==='conti');
-  app.innerHTML=`<div class="play"><div class="panel"><div class="kick">Passo 3 · la sera prima della fiera</div><h2 class="t">Arriva una notizia</h2>
+  app.innerHTML=palcoFase()+`<div class="play"><div class="panel"><div class="kick">Passo 3 · la sera prima della fiera</div><h2 class="t">Arriva una notizia</h2>
    <div class="event">${IC[e.ic]}<div><b>${esc(e.t)}.</b> ${esc(e.d)}</div></div>
    ${pr.length?`<div class="warn">Con questa notizia ogni mese escono ${k.spesa} € ed entrano ${k.ricavo} €: i conti non tornano più. Dopo le domande potrete cambiare una casella.</div>`:e.pitchMax?'<div class="hint">Con un solo pitch dovrete scegliere bene a chi presentarvi: le domande servono ancora di più.</div>':e.avvio?`<div class="hint">Adesso per partire servono ${k.avvio} €. Un investitore convinto a metà mette ${CFG.quota.meta} €, uno convinto del tutto ${CFG.quota.tutto} €.</div>`:''}
    <div>Domani incontrate i tre investitori del Fondo Giovani Idee. Prima della fiera potete fare <b>${CFG.domande} domande</b> in tutto.</div>
    <div class="row"><button class="b p" id="next">Incontra gli investitori</button></div></div>
    <div class="side">${pannelloProgetto()}</div></div>`;
-  const n=app.querySelector('#next');n.onclick=()=>{R.versoDomande(S);vai();};n.focus();
+  const n=app.querySelector('#next');n.onclick=()=>{R.versoDomande(S);vai();};n.focus({preventScroll:true});
 }
 
 function renderDomande(){
   const inv=ui.inv,finite=S.usate>=CFG.domande,ultima=S.log[S.log.length-1];
   const primo=S.usate===0;
   const pronte=S.ipo.every(Boolean);
-  app.innerHTML=`<div class="play"><div class="panel"><div class="kick">Passo 4 · le domande</div>
+  app.innerHTML=palcoFase()+`<div class="play"><div class="panel"><div class="kick">Passo 4 · le domande</div>
    <h2 class="t">Che cosa guarda ogni investitore?</h2>
    <div class="row"><b>Domande:</b> ${dots(S.usate,CFG.domande)} <span>${CFG.domande-S.usate} rimaste</span></div>
    ${primo?`<div class="hint"><b>Primo minuto.</b> Scegli un investitore, poi una domanda. Le domande sui fatti (le storie di progetti veri, le verifiche sì/no) dicono di più di quelle dirette. Ognuno dei tre guarda un criterio diverso: segna le tue ipotesi nel taccuino.</div>`:''}
@@ -703,9 +1039,9 @@ function renderDomande(){
      <div class="chips" role="group" aria-label="Ipotesi su ${esc(v.n)}">${ORD_CRIT.map(c=>`<button class="chip" style="--c:${CRIT[c].col}" data-i="${i}" data-c="${c}" aria-pressed="${S.ipo[i]===c}">${CRIT[c].n}</button>`).join('')}</div></div>`).join('')}</div>
    <div class="muted">Tre investitori, quattro criteri: uno dei criteri non lo usa nessuno.</div></div>
    ${regole()}</div></div>`;
-  app.querySelectorAll('.inv').forEach(b=>b.onclick=()=>{ui.inv=+b.dataset.i;render();app.querySelector(`.inv[data-i="${ui.inv}"]`).focus();});
-  app.querySelectorAll('.q').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;if(R.chiedi(S,inv,b.dataset.k))aggiornaAiuto('dir',b.dataset.k==='dir');render();const f=app.querySelector('.bolla');if(f)f.scrollIntoView({block:'nearest'});});
-  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{R.ipotesi(S,+b.dataset.i,b.dataset.c);render();app.querySelector(`.chip[data-i="${b.dataset.i}"][data-c="${b.dataset.c}"]`).focus();});
+  app.querySelectorAll('.inv').forEach(b=>b.onclick=()=>{ui.inv=+b.dataset.i;render();app.querySelector(`.inv[data-i="${ui.inv}"]`).focus({preventScroll:true});});
+  app.querySelectorAll('.q').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;if(R.chiedi(S,inv,b.dataset.k))aggiornaAiuto('dir',b.dataset.k==='dir');render();});
+  app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{R.ipotesi(S,+b.dataset.i,b.dataset.c);render();app.querySelector(`.chip[data-i="${b.dataset.i}"][data-c="${b.dataset.c}"]`).focus({preventScroll:true});});
   app.querySelector('#fatto').onclick=()=>{R.chiudiDomande(S);ui.rit=null;ui.ritId=null;vai();};
 }
 
@@ -713,7 +1049,7 @@ function renderRitocco(){
   const I=R.idea(S),bk=ui.rit;
   const prev=bk&&ui.ritId?{...S.scelte,[bk]:ui.ritId}:S.scelte;
   const T={...S,scelte:prev};
-  app.innerHTML=`<div class="play"><div class="panel"><div class="kick">Passo 5 · il ritocco</div>
+  app.innerHTML=palcoFase()+`<div class="play"><div class="panel"><div class="kick">Passo 5 · il ritocco</div>
    <h2 class="t">Cambiate una casella, se serve</h2>
    <div class="hint">Ora sapete (o credete di sapere) che cosa guarda ciascuno. Potete cambiare <b>una</b> casella del canvas: è il vostro <b>pivot</b>. Controllate anche che il progetto non si contraddica: chi sono i clienti, con chi avete fatto la prova, se i ricavi coprono le spese.</div>
    <div class="kick">Le vostre ipotesi</div><div class="row">${INVESTITORI.map((v,i)=>`<span><b>${esc(v.n)}:</b> ${critBadge(S.ipo[i])}</span>`).join(' ')}</div>
@@ -722,7 +1058,7 @@ function renderRitocco(){
    <div class="row"><button class="b p" id="conf" ${bk&&ui.ritId?'':'disabled'}>Cambia questa casella</button><button class="b" id="salta">Non cambio niente</button></div>
   </div><div class="side"><div class="panel"><div class="kick">${bk&&ui.ritId?'Il canvas con il ritocco':'Il vostro canvas'}</div>${miniCanvas(prev)}<div class="kick">I conti</div>${contiBox(T)}</div>${regole()}</div></div>`;
   app.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{ui.rit=b.dataset.bk===ui.rit?null:b.dataset.bk;ui.ritId=null;render();});
-  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ui.ritId=b.dataset.id;render();app.querySelector(`[data-id="${ui.ritId}"]`).focus();});
+  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{ui.ritId=b.dataset.id;render();app.querySelector(`[data-id="${ui.ritId}"]`).focus({preventScroll:true});});
   app.querySelector('#conf').onclick=()=>{R.ritocca(S,ui.rit,ui.ritId);ui.pinv=null;ui.blk=[];vai();};
   app.querySelector('#salta').onclick=()=>{R.ritocca(S,null,null);ui.pinv=null;ui.blk=[];vai();};
 }
@@ -730,7 +1066,7 @@ function renderRitocco(){
 function renderPitch(){
   const I=R.idea(S),k=R.conti(S),max=R.pitchMax(S),rest=max-S.pitch.length;
   const ok=ui.pinv!=null&&ui.blk.length===3;
-  app.innerHTML=`<div class="play"><div class="panel"><div class="kick">Passo 6 · la fiera · pitch ${S.pitch.length+1} di ${max}</div>
+  app.innerHTML=palcoFase()+`<div class="play"><div class="panel"><div class="kick">Passo 6 · la fiera · pitch ${S.pitch.length+1} di ${max}</div>
    <h2 class="t">A chi presentate il progetto?</h2>
    <div>Per partire servono <b>${k.avvio} €</b>; finora avete raccolto <b>${S.raccolto} €</b>.</div>
    ${S.pitch.length===0?`<div class="hint"><b>Un pitch dura tre minuti.</b> Scegliete l’investitore e le <b>3 caselle</b> di cui parlare: quelle che contano per il suo criterio. ${CFG.soglia.meta} punti valgono ${CFG.quota.meta} €, ${CFG.soglia.tutto} punti ${CFG.quota.tutto} €.</div>`:''}
@@ -740,9 +1076,9 @@ function renderPitch(){
    <div class="opts" role="group" aria-label="Caselle del pitch">${BLOCCHI.map(b=>{const on=ui.blk.includes(b.k);return `<button class="opt" data-bk="${b.k}" aria-pressed="${on}" ${!on&&ui.blk.length>=3?'aria-disabled="true"':''}><b>${b.n}</b><span class="muted">${esc(I.o[b.k][S.scelte[b.k]].t)}</span></button>`}).join('')}</div>
    <div class="row"><button class="b p" id="vai" ${ok?'':'disabled'}>Presenta il pitch</button>${S.pitch.length?'<button class="b" id="chiudi">Chiudi la fiera</button>':''}</div>
   </div><div class="side">${pannelloProgetto()}${regole()}</div></div>`;
-  app.querySelectorAll('.inv').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;ui.pinv=+b.dataset.i;render();app.querySelector(`.inv[data-i="${ui.pinv}"]`).focus();});
-  app.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{const x=b.dataset.bk;if(ui.blk.includes(x))ui.blk=ui.blk.filter(y=>y!==x);else if(ui.blk.length<3)ui.blk.push(x);else return;render();app.querySelector(`[data-bk="${x}"]`).focus();});
-  app.querySelector('#vai').onclick=()=>{const v=R.presenta(S,ui.pinv,BLOCCHI.map(b=>b.k).filter(x=>ui.blk.includes(x)));if(v)aggiornaAiuto('pitch',!v.offerta);ui.pinv=null;ui.blk=[];vai();};
+  app.querySelectorAll('.inv').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;ui.pinv=+b.dataset.i;render();app.querySelector(`.inv[data-i="${ui.pinv}"]`).focus({preventScroll:true});});
+  app.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>{const x=b.dataset.bk;if(ui.blk.includes(x))ui.blk=ui.blk.filter(y=>y!==x);else if(ui.blk.length<3)ui.blk.push(x);else return;render();app.querySelector(`[data-bk="${x}"]`).focus({preventScroll:true});});
+  app.querySelector('#vai').onclick=()=>{const v=R.presenta(S,ui.pinv,BLOCCHI.map(b=>b.k).filter(x=>ui.blk.includes(x)));if(v)aggiornaAiuto('pitch',!v.offerta);ui.film=true;ui.pinv=null;ui.blk=[];vai();};
   const c=app.querySelector('#chiudi');if(c)c.onclick=()=>{R.chiudiFiera(S);vai();};
 }
 function testoProblema(p){
@@ -755,7 +1091,7 @@ function renderRisposta(){
   const v=S.pitch[S.pitch.length-1],inv=INVESTITORI[v.inv],C=CRIT[v.c],I=R.idea(S),k=R.conti(S);
   const fin=R.finanziato(S),rest=R.pitchMax(S)-S.pitch.length,altri=[0,1,2].some(i=>!S.pitch.some(p=>p.inv===i));
   const verd=v.offerta===CFG.quota.tutto?'Ci sto: metto tutta la quota.':v.offerta?'Vi do la metà della quota: mi avete convinto, ma non del tutto.':'Per ora no.';
-  app.innerHTML=`<div class="play"><div class="panel"><div class="kick">La risposta</div>
+  app.innerHTML=palcoFase()+`<div class="play"><div class="panel"><div class="kick">La risposta</div>
    <div class="bolla">${avatar(v.inv)}<div><h2 style="font-size:28px">${esc(verd)}</h2><div class="muted">${esc(inv.n)} · ${v.punti} punti · ${v.offerta} €</div></div></div>
    <div style="display:grid;gap:8px">${v.voci.map(x=>{const o=I.o[x.bk][S.scelte[x.bk]];const col=x.trap?'var(--bad)':x.v>=2?'var(--ok)':x.v===1?'var(--sun)':'var(--soft)';
      return `<div class="voce" style="--c:${col}"><span class="v">+${x.v}</span><span><b>${BL[x.bk].n}.</b> ${x.trap?esc(o.w):x.v>=2?'Questo mi ha convinto.':x.v===1?'Va bene, ma non è quello che cerco di più.':'Non mi dice niente di quello che cerco.'} <span class="muted">«${esc(o.t)}»</span></span></div>`}).join('')}
@@ -766,7 +1102,7 @@ function renderRisposta(){
    <div><b>Raccolti ${S.raccolto} € su ${k.avvio} €.</b> ${fin?'Avete i soldi per partire!':rest>0&&altri?'Non bastano ancora: potete presentarvi a un altro investitore.':'Non bastano per partire.'}</div>
    <div class="row">${!fin&&rest>0&&altri?'<button class="b p" id="altro">Presenta a un altro investitore</button>':''}<button class="b ${fin||rest<=0||!altri?'p':''}" id="chiudi">Chiudi la fiera</button></div>
   </div><div class="side">${pannelloProgetto()}</div></div>`;
-  const a=app.querySelector('#altro');if(a){a.onclick=()=>{S.fase='pitch';vai();};a.focus();}else app.querySelector('#chiudi').focus();
+  const a=app.querySelector('#altro');if(a){a.onclick=()=>{S.fase='pitch';vai();};a.focus({preventScroll:true});}else app.querySelector('#chiudi').focus({preventScroll:true});
   app.querySelector('#chiudi').onclick=()=>{R.chiudiFiera(S);vai();};
 }
 
@@ -806,7 +1142,7 @@ function renderFine(){
    [e.ob[1][0],`Investitori decifrati: ${e.giuste} criteri su 3 indovinati, con ${S.usate} domande (servono 3 su 3 con al massimo ${CFG.domandeStella} domande).`],
    [e.ob[2][0],pr.length?`Progetto coerente: ${pr.length===1?'c’è una contraddizione':'ci sono '+pr.length+' contraddizioni'} (trappole, prova con altri clienti o conti che non tornano).`:'Progetto coerente: niente trappole, prova fatta con i vostri clienti, ricavi che coprono le spese.']];
   const st=e.stelle;
-  app.innerHTML=`<div class="panel"><div class="kick">Fine della fiera</div><h2 style="font-size:34px">${esc(R.idea(S).n)} alla Fiera delle Idee</h2>
+  app.innerHTML=palcoFase()+`<div class="panel"><div class="kick">Fine della fiera</div><h2 style="font-size:34px">${esc(R.idea(S).n)} alla Fiera delle Idee</h2>
    <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
    <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><b>${o[0]?'Raggiunto':'Non raggiunto'}.</b> ${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Il profilo del vostro progetto</div>${grafico()}

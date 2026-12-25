@@ -135,6 +135,146 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .panel{border-color:#d5d8f0}
  .mappa svg{background:#f3f4fc}
 }
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Router umani · la rete è disegnata sulla valle: monti, fiume, paesi. Le buste viaggiano, la frana cade, il paese si accende. */
+body.scena-on{--navx:250px}
+body.scena-on main{padding:14px 16px 40px;max-width:1500px;margin:auto}
+body.scena-on .intro{min-height:calc(100vh - 150px)}
+.intro .panel p{margin:0;font-size:17px}
+.intro details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.intro details.reg summary{font-weight:800;cursor:pointer;min-height:32px}
+details.reg .regole{margin:8px 0;padding-left:20px;font-size:15px}
+/* la mappa in cima al pannello, grande */
+.play>.panel>.livelli{order:-2}
+.play>.panel>.mappa{order:-1}
+.mappa svg{background:light-dark(#dcefd6,#14261f);border:3px solid light-dark(#b9d9b0,#24453a);max-height:calc(100vh - 150px)}
+.v-monte{fill:light-dark(#b9bfdd,#2a2f55)}
+.v-neve{fill:light-dark(#fff,#8f96c4)}
+.v-fiume{fill:none;stroke:light-dark(#9fd0ee,#1f4a6b);stroke-width:16;stroke-linecap:round}
+.v-fiume2{fill:none;stroke:light-dark(#d5ecfa,#2d6a96);stroke-width:3;stroke-linecap:round;stroke-dasharray:14 22;animation:ru-fiume 3s linear infinite}
+@keyframes ru-fiume{to{stroke-dashoffset:-36}}
+.v-albero{fill:light-dark(#a9d49c,#1e3d2e)}
+.v-casa{fill:light-dark(#fff6e5,#3a3352);stroke:light-dark(#8a7a66,#15132b);stroke-width:1.2}
+.v-tetto{fill:light-dark(#e07a5f,#8a4a3d);stroke:light-dark(#8a7a66,#15132b);stroke-width:1.2;stroke-linejoin:round}
+.v-luce{fill:light-dark(#8fb4d8,#ffcf3f)}
+.v-sasso{fill:light-dark(#8d8478,#9a9186);stroke:light-dark(#4a433a,#1c1915);stroke-width:1.5;stroke-linejoin:round}
+.an-frana{animation:ru-frana .6s cubic-bezier(.5,0,.9,.6) both}
+@keyframes ru-frana{from{transform:translate(26px,-70px) rotate(-40deg);opacity:0}70%{transform:translate(0,0)}82%{transform:translate(0,-5px)}to{transform:none;opacity:1}}
+.mappa.scossa{animation:ru-scossa .5s .45s}
+@keyframes ru-scossa{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.an-arrivo{transform-box:fill-box;transform-origin:center;animation:ru-arrivo .7s ease-out both}
+.an-arrivo.tardi{animation-delay:.2s}
+@keyframes ru-arrivo{from{transform:scale(.7);opacity:1}to{transform:scale(1.9);opacity:0}}
+.an-raggio{animation:ru-raggio .8s ease-out both;transform:rotate(var(--a))}
+@keyframes ru-raggio{from{opacity:1;stroke-dasharray:0 12}50%{opacity:1;stroke-dasharray:12 0}to{opacity:0;stroke-dasharray:12 0}}
+.pkt{filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.35))}
+.muted,.kick,.legenda{font-size:13px}
+@media(min-width:901px){body.scena-on .play>.side{position:sticky;top:34px}}
+@media(max-width:900px){
+ body.scena-on main{padding:10px 10px 40px}
+ body.scena-on .intro{min-height:0}
+ .intro .hero{order:-1}
+ .mappa svg{max-height:none}
+}
+@media print{.valle{display:none}}
+
 </style>
 </head>
 <body>
@@ -145,10 +285,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">◐ Tema</button></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Da stampare</a>
-    <a href="#parole" id="t-parole">Le parole delle reti</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -439,6 +579,14 @@ const IC={
 function geo(rt,a,b){const A=NET.nodo(rt,a),B=NET.nodo(rt,b);const dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy);return {A,B,ux:dx/L,uy:dy/L,L,px:-dy/L,py:dx/L};}
 const RAD=27;
 /** mappa della rete: cavi, router, computer di mittenti e destinatari, frecce delle tabelle */
+function valle(rt){
+  let v=`<g class="valle" aria-hidden="true"><path class="v-monte" d="M0 62 L48 18 L84 46 L128 6 L176 50 L226 22 L270 54 L330 12 L384 48 L436 20 L488 52 L540 14 L600 50 V0 H0Z"/><path class="v-neve" d="M128 6 L140 20 L128 16 L117 19Z M330 12 L343 26 L330 22 L319 25Z M540 14 L552 27 L540 23 L530 26Z"/>
+   <path class="v-fiume" d="M-10 372 C90 340 150 392 250 366 S430 330 610 372" /><path class="v-fiume2" d="M-10 372 C90 340 150 392 250 366 S430 330 610 372" />`;
+  const alb=[[52,120],[176,96],[300,150],[420,96],[536,130],[110,250],[236,292],[372,250],[500,300],[70,330],[560,220],[300,60]];
+  alb.forEach(([x,y])=>{if(rt.nodi.every(n=>Math.hypot(n.x-x,n.y-y)>52))v+=`<g transform="translate(${x} ${y})"><circle class="v-albero" r="9"/><circle class="v-albero" cx="11" cy="4" r="7"/><circle class="v-albero" cx="-9" cy="5" r="6"/></g>`;});
+  rt.nodi.forEach(n=>{[[-RAD-13,6],[RAD+13,4]].forEach(([dx,dy],k)=>{v+=`<g transform="translate(${n.x+dx} ${n.y+dy})"><rect class="v-casa" x="-7" y="-4" width="14" height="11" rx="1.5"/><path class="v-tetto" d="M-9.5 -3 L0 -12 L9.5 -3Z"/><rect class="v-luce" x="-2.5" y="0" width="5" height="5" rx="1"/></g>`;});});
+  return v+'</g>';
+}
 function mappaSvg(rt,opt={}){
   const tab=opt.tab||{},sel=opt.sel,v=opt.variante,stat=opt.statico;
   let cavi='',frecce='',nodi='',pc='';
@@ -450,6 +598,7 @@ function mappaSvg(rt,opt={}){
     if(opt.coda&&opt.coda===k)cavi+=`<line x1="${g.A.x}" y1="${g.A.y}" x2="${g.B.x}" y2="${g.B.y}" stroke="var(--sun)" stroke-width="16" stroke-linecap="round" opacity=".55"/>`;
     if(l.len>1)cavi+=`<g transform="translate(${mx+g.px*16} ${my+g.py*16})"><rect x="-26" y="-10" width="52" height="20" rx="10" fill="var(--card)" stroke="var(--cable)"/><text y="4" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">2 passi</text></g>`;
     if(l.cap>1)cavi+=`<g transform="translate(${mx+g.px*20} ${my+g.py*20})"><rect x="-21" y="-10" width="42" height="20" rx="10" fill="var(--card)" stroke="var(--cable)"/><text y="4" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">fibra</text></g>`;
+    if(rotto)cavi+=`<g transform="translate(${mx} ${my})"><g class="an-frana"><path d="M-17 7 L-11 -7 L-1 -10 L5 1 L-3 9Z" class="v-sasso"/><path d="M1 8 L7 -5 L16 -3 L18 7 L9 11Z" class="v-sasso"/><path d="M-6 -4 L1 -14 L9 -9 L5 -1Z" class="v-sasso"/></g></g>`;
     if(l.rischio)cavi+=`<g transform="translate(${mx+g.px*20} ${my+g.py*20})"><circle r="11" fill="${rotto?'var(--bad)':'var(--card)'}" stroke="var(--bad)" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="800" fill="${rotto?'#fff':'var(--bad)'}">${rotto?'×':'!'}</text></g>`;
   }
   // frecce delle tabelle: per ogni router e ogni rete di destinazione
@@ -472,7 +621,7 @@ function mappaSvg(rt,opt={}){
       const txt=k==='da'?`${indir(NET.nodo(rt,m.da).rete,m.host)} →`:`→ ${indir(m.a,m.ah)}`;
       pc+=`<g transform="translate(${n.x} ${by})"><rect x="-34" y="-10" width="68" height="20" rx="6" fill="${MCOL[i]}"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="var(--card)">${k==='da'?'✉ ':''}${txt}</text></g>`;});
   }
-  return `<svg viewBox="0 0 600 400" role="${stat?'img':'group'}" aria-label="${esc(opt.label||'Mappa della rete '+rt.titolo)}">${cavi}${frecce}${pc}${nodi}<g class="pacchetti"></g><g class="code"></g><g class="segni">${opt.segni||''}</g></svg>`;
+  return `<svg viewBox="0 0 600 400" role="${stat?'img':'group'}" aria-label="${esc(opt.label||'Mappa della rete '+rt.titolo)}">${valle(rt)}${cavi}${frecce}${pc}${nodi}<g class="pacchetti"></g><g class="code"></g><g class="segni">${opt.segni||''}</g></svg>`;
 }
 
 function heroSvg(){
@@ -503,7 +652,9 @@ function renderIntro(){
   app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
    <div class="kick">MC-COM-3-01 · classe terza</div>
    <h2>Ogni router decide da che parte mandare i pacchetti</h2>
-   <p>Nella valle ci sono sette paesi, e ognuno ha un router. I messaggi non viaggiano interi: sono divisi in pacchetti, una parola per pacchetto, ognuno con l’indirizzo e il suo numero. Tu scrivi le tabelle dei router, poi tutti i pacchetti partono insieme.</p>
+   <p>Nella valle ci sono sette paesi, ognuno con il suo router. I messaggi viaggiano a pezzi: un pacchetto per parola, con l’indirizzo e il numero. Tu scrivi le tabelle dei router, poi tutti i pacchetti partono insieme.</p>
+   <div class="row"><button class="b p" id="go">Comincia dalla prima rete</button>${sv?`<button class="b" id="resume">Riprendi dalla rete ${sv.l+1}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary>
    <ol class="regole">
     <li>Tocca un router e compila la sua <b>tabella</b>: per ogni rete di destinazione scegli a quale vicino passare i pacchetti.</li>
     <li>Premi <b>Invia</b>: a ogni passo ogni collegamento porta un solo pacchetto per verso (due sulla fibra). Gli altri aspettano in <b>coda</b>.</li>
@@ -511,7 +662,7 @@ function renderIntro(){
     <li>Il destinatario rimette in fila i pacchetti con il loro numero. La frase deve essere completa entro la <b>scadenza</b>.</li>
     <li>Cinque reti, tre invii per rete. Alla fine una stella per ogni obiettivo: tutti i messaggi consegnati; almeno ${CFG.stellePrimo} reti al primo invio; almeno ${CFG.stelleVeloci} reti nel tempo da battere.</li>
    </ol>
-   <div class="row"><button class="b p" id="go">Comincia dalla prima rete</button>${sv?`<button class="b" id="resume">Riprendi dalla rete ${sv.l+1}</button>`:''}</div>
+   </details>
   </div><div class="hero">${heroSvg()}</div></div>`;
   app.querySelector('#go').onclick=()=>{S=nuovo();started=true;entraRete();};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;S.aiuti=S.aiuti||{};started=true;S.fase='prog';render();};
@@ -645,11 +796,11 @@ function frame(){
   const svg=app.querySelector('#mappa svg'),layer=svg.querySelector('.pacchetti');
   // cavi interrotti
   const g=res.eventi.find(e=>e.k==='guasto'&&e.t<=F.t);
-  if(g&&!svg.dataset.giu){app.querySelector('#mappa').innerHTML=mappaSvg(rt,{tab:S.tab,statico:true,giu:new Set([g.l]),label:'Mappa della rete con i pacchetti in viaggio: un cavo è interrotto'});app.querySelector('#mappa svg').dataset.giu=1;return frame();}
+  if(g&&!svg.dataset.giu){app.querySelector('#mappa').innerHTML=mappaSvg(rt,{tab:S.tab,statico:true,giu:new Set([g.l]),label:'Mappa della rete con i pacchetti in viaggio: un cavo è interrotto'});app.querySelector('#mappa svg').dataset.giu=1;if(g.t===F.t&&!RIDOTTO)app.querySelector('#mappa').classList.add('scossa');return frame();}
   if(!g&&svg.dataset.giu){app.querySelector('#mappa').innerHTML=mappaSvg(rt,{tab:S.tab,statico:true});return frame();}
   for(const p of res.pacchetti){const st=F.s[p.id];let el=layer.querySelector(`[data-p="${p.id}"]`);
     if(!el){el=document.createElementNS('http://www.w3.org/2000/svg','g');el.setAttribute('data-p',p.id);el.setAttribute('class','pkt');
-      el.innerHTML=`<rect x="-9" y="-9" width="18" height="18" rx="4" fill="${PCOL[p.msg]}" stroke="#fff" stroke-width="1.5"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${p.n}</text>`;
+      el.innerHTML=`<rect x="-12" y="-9" width="24" height="18" rx="3.5" fill="${PCOL[p.msg]}" stroke="#fff" stroke-width="1.5"/><path d="M-11.5 -8 L0 0 L11.5 -8" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/><text y="6.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${p.n}</text>`;
       el.style.transition=RIDOTTO?'none':`transform ${CFG.passoMs/2-60}ms ease-in-out, opacity .3s`;layer.appendChild(el);}
     let xy=st?posPkt(rt,st):null;
     if(st&&st.s==='perso'){const n=nodo(st.r);xy=[n.x+RAD+4,n.y+RAD+4];el.querySelector('rect').setAttribute('fill','var(--bad)');el.style.opacity=st.t===F.t?1:0;}
@@ -661,6 +812,13 @@ function frame(){
   const code={};for(const id in F.s){const st=F.s[id];if(st.s==='coda'){const k=st.r+'>'+st.v;code[k]=(code[k]||0)+1;}}
   svg.querySelector('.code').innerHTML=Object.entries(code).filter(([k,n])=>n>=3).map(([k,n])=>{const [u,v]=k.split('>');const gg=geo(rt,u,v);const d=RAD+14+Math.min(n-1,5)*20+24;
     const x=gg.A.x+gg.ux*d-gg.px*13,y=gg.A.y+gg.uy*d-gg.py*13;return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect x="-24" y="-10" width="48" height="20" rx="10" fill="var(--sun)"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#191a3d">coda ${n}</text></g>`;}).join('');
+  {let fx='';const ora=F.fase==='arr'?res.consegne.filter(c=>c.t===F.t):[];
+   rt.msg.forEach((m,i)=>{const n=NET.nodoRete(rt,m.a),tutti=res.consegne.filter(c=>c.msg===i),fatti=tutti.filter(c=>c.t<F.t||(c.t===F.t&&F.fase==='arr')),N=VAR().n[i],pieno=fatti.length===N;
+    if(pieno)fx+=`<g transform="translate(${n.x+RAD-4} ${n.y-RAD+4})"><circle r="10" fill="var(--ok)" stroke="var(--card)" stroke-width="2"/><text y="5" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">✓</text></g>`;
+    if(!RIDOTTO&&ora.some(c=>c.msg===i)){const fin=pieno&&Math.max(...tutti.map(c=>c.t))===F.t;
+      fx+=`<circle class="an-arrivo" cx="${n.x}" cy="${n.y}" r="${RAD+6}" fill="none" stroke="${MCOL[i]}" stroke-width="4"/>`;
+      if(fin)fx+=`<circle class="an-arrivo tardi" cx="${n.x}" cy="${n.y}" r="${RAD+6}" fill="none" stroke="var(--sun)" stroke-width="5"/>`+[0,1,2,3,4,5,6,7].map(k=>`<path class="an-raggio" style="--a:${k*45}deg" d="M${n.x} ${n.y-RAD-8} v-12" stroke="var(--sun)" stroke-width="4" stroke-linecap="round" transform-origin="${n.x} ${n.y}"/>`).join('');}});
+   svg.querySelector('.segni').innerHTML=fx;}
   app.querySelector('#clock').innerHTML=`passo ${F.t}<div class="muted" style="font-family:inherit;font-size:14px;font-weight:800;${F.t>rt.scadenza?'color:var(--bad)':''}">scadenza: passo ${rt.scadenza}${F.t>rt.scadenza?' · superata':''}</div>`;
   // riassemblaggio
   const giunti=res.consegne.filter(c=>c.t<F.t||(c.t===F.t&&F.fase==='arr'));
@@ -824,7 +982,7 @@ const GLOSS=[
 function buildGloss(){document.getElementById('gloss').innerHTML=GLOSS.map(([t,d])=>`<div class="panel"><h3>${t}</h3><div>${d}</div></div>`).join('');}
 
 const TABS=['gioca','classe','carte','parole'];
-function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
+function route(){const h=(location.hash||'#gioca').slice(1);const t=TABS.includes(h)?h:'gioca';document.body.classList.toggle('scena-on',t==='gioca');TABS.forEach(x=>{document.getElementById(x).hidden=x!==t;const a=document.getElementById('t-'+x);if(t===x)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
 addEventListener('hashchange',route);
 document.getElementById('tema').onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';try{localStorage.setItem('router-umani-tema',r.dataset.theme)}catch(e){}};
 try{const t=localStorage.getItem('router-umani-tema');if(t)document.documentElement.dataset.theme=t;}catch(e){}

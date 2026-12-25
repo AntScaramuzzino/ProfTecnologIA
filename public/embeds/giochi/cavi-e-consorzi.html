@@ -143,6 +143,120 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .panel{border-color:#d3e0e8;background:#fff;color:#0f2230}
  .prose{max-width:none}
 }
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Cavi e consorzi · parti proprie della veste */
+body.scena-on{--navx:250px}
+body.scena-on nav a{padding:8px 9px}
+body.scena-on header{background-image:none}
+body.scena-on .stats>#stats{background:none;padding:0;border-radius:0}
+.palco{background:var(--sea);height:clamp(330px,50vh,540px)}
+.palco #mosso{pointer-events:none}
+body.scena-on #app>.sotto{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+.insegna h2{font-size:clamp(24px,2.6vw,32px)}
+@media(max-width:760px){
+ .palco,.palco.alto{height:auto}.palco>svg{position:relative;height:250px}.palco.alto>svg{height:200px}
+ .palco .lp{font-size:34px}.palco .lc{font-size:29px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:23px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.sotto{margin:10px auto;width:calc(100% - 20px)}
+}
+
 </style>
 </head>
 <body>
@@ -153,10 +267,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Mappa e carte da stampare</a>
-    <a href="#parole" id="t-parole">Le parole della rete</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Stampa</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -560,6 +674,110 @@ if (typeof module !== 'undefined') module.exports = { CFG, LUOGHI, CAVI, NUOVI, 
 
 </script>
 <script>
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* Cavi e consorzi · la scena: il mare di Aurora visto dall'alto, con la mappa del gioco al centro.
+   Nei cavi corrono impulsi di luce, tanto più a lungo quanto più il cavo è lungo (200 km in un millisecondo):
+   verde acqua se passano, ambra e fitti se il cavo è pieno, fermi al punto di rottura se il cavo è tranciato.
+   Alla chiusura dell'anno arriva l'evento: la nave che trascina l'ancora, oppure la scossa sul fondale. */
+const MK = 520 / 470, MX = 700 - 400 * MK;
+const piccolo = () => innerWidth <= 760;
+const sulCavo = (k, u) => { const v = 1 - u; return [v * v * k.a[0] + 2 * v * u * k.c[0] + u * u * k.b[0], v * v * k.a[1] + 2 * v * u * k.c[1] + u * u * k.b[1]]; };
+function mare(x0, x1, y0, mappa) {
+  const w = x1 - x0; let h = rett(x0, y0, w, 700, 'var(--sea)');
+  for (let i = 0; i < 26; i++) { const x = x0 + (i * 173 + 40) % w, y = y0 + 20 + (i * 97) % 520; if (x > MX - 20 && x < MX + 800 * MK + 20) continue; h += tratto(`M${x} ${y}q11 -9 22 0t22 0`, 'var(--landline)', 2.4, 'opacity=".55"'); }
+  return h + mappa.replace('<svg ', `<svg x="${MX}" y="0" width="${800 * MK}" height="520" `);
+}
+const nave = (x, y, k = 1) => posto(x, y, forma('M-34 0h68l-10 16h-48Z', '#22343f') + rett(-14, -16, 26, 16, '#fff', 3, 'stroke="#22343f" stroke-width="2.5"') + rett(-4, -28, 8, 12, '#d9534f') + tratto('M-40 20q8 -7 16 0t16 0t16 0t16 0t16 0', '#fff', 3), k);
+/** o = {cavi:[{a,c,b,km,stato,vecchio}], tagli:[{x,y}], tipo:'ancora'|'scossa'|null, film, titolo, evento, voci:[[nome,valore]]}. */
+function mareVivo(o, t, p) {
+  const film = o.film && p < 1, T = calmo() ? 0 : t, prima = film && p < .5; let m = '';
+  o.cavi.forEach((k, i) => { const rotto = k.stato === 'rotto' && !prima, pieno = k.stato === 'pieno', dur = Math.max(.9, k.km / 1500) * (pieno ? 1.7 : 1), n = pieno ? 6 : 3, col = rotto ? '#d9534f' : pieno ? '#f0a12b' : k.vecchio ? '#cfd8de' : '#7df0e0';
+    for (let j = 0; j < n; j++) { let u = (T / dur + j / n + i * .13) % 1; const verso = j % 2; let op = 1;
+      if (rotto) { op = 1 - u; u *= .46; }
+      const [x, y] = sulCavo(k, verso ? 1 - u : u); m += tond(x, y, 7.5, col, `opacity="${(.3 * op).toFixed(2)}"`) + tond(x, y, 3.4, '#fff', `opacity="${op.toFixed(2)}"`); } });
+  if (o.tagli.length) { const q = fra(p, .5, .62);
+    o.tagli.forEach(g => { if (prima) m += tond(g.x, g.y, 20, 'var(--sea)') + tratto(`M${g.x - g.dx * 22} ${g.y - g.dy * 22}L${g.x + g.dx * 22} ${g.y + g.dy * 22}`, 'var(--acc)', 8);
+      else if (film && q < 1) m += tond(g.x, g.y, 12 + q * 50, 'none', `stroke="#d9534f" stroke-width="5" opacity="${1 - q}"`); });
+    const g = o.tagli[0];
+    if (film && o.tipo === 'ancora') { const xa = tra(g.x + 190, g.x + 8, fra(p, 0, .32)) - 170 * fra(p, .66, 1), giu = fra(p, .3, .48) - fra(p, .56, .7);
+      m += tratto(`M${xa - 8} ${g.y - 52}V${g.y - 52 + 52 * giu}`, '#22343f', 3.4) + posto(xa - 8, g.y - 52 + 52 * giu, tratto('M0 -8v16M-9 2q9 12 18 0M-5 -4h10', '#22343f', 3.6)) + nave(xa, g.y - 66, 1.15); }
+    if (film && o.tipo === 'scossa') { const s = fra(p, .15, .5); for (let i = 0; i < 3; i++) { const r = ((p * 5 + i / 3) % 1) * 70; m += tond(g.x, g.y, r, 'none', `stroke="#8a5a2b" stroke-width="4" opacity="${(s * (1 - r / 70)).toFixed(2)}"`); } m += tratto(`M${g.x - 30} ${g.y + 8}l14 -12l10 14l12 -18l10 16l14 -10`, '#8a5a2b', 4, `opacity="${s}"`); } }
+  let h = `<g transform="translate(${MX} 0) scale(${MK})">${m}</g>`;
+  if (piccolo()) return h;
+  const xs = MX - 290, xd = MX + 800 * MK + 26, W = 264, fine = !film || p > .8;
+  const ev = righe(o.evento, 21).slice(0, 3);
+  h += rett(xs, 50, W, 84 + ev.length * 26 + o.voci.length * 46, 'var(--card)', 18, 'stroke="var(--line)" stroke-width="2"') + `<text x="${xs + 20}" y="86" font-size="19" font-weight="800" fill="var(--soft)">${esc(o.titolo)}</text>` + ev.map((r, i) => `<text x="${xs + 20}" y="${118 + i * 26}" font-size="21" font-weight="800" fill="var(--ink)" font-family="Baloo 2,sans-serif">${esc(r)}</text>`).join('');
+  o.voci.forEach(([n, v], i) => { const y = 132 + ev.length * 26 + i * 46; h += `<text x="${xs + 20}" y="${y}" font-size="18" font-weight="700" fill="var(--soft)">${esc(n)}</text><text x="${xs + W - 20}" y="${y + 2}" text-anchor="end" font-size="26" font-weight="800" fill="var(--ink)" font-family="Baloo 2,sans-serif">${fine ? esc(v) : '…'}</text>`; });
+  h += rett(xd, 50, W, 226, 'var(--card)', 18, 'stroke="var(--line)" stroke-width="2"') + `<text x="${xd + 20}" y="86" font-size="19" font-weight="800" fill="var(--soft)">La luce nei cavi</text>`;
+  [['passa', '#35c9b6'], ['cavo pieno, in coda', '#f0a12b'], ['cavo tranciato', '#d9534f'], ['cavo in affitto', '#aab6bf']].forEach(([n, c], i) => { h += tond(xd + 30, 116 + i * 34, 9, c, 'stroke="#22343f" stroke-width="2"') + `<text x="${xd + 50}" y="${122 + i * 34}" font-size="18" font-weight="800" fill="var(--ink)">${n}</text>`; });
+  h += `<text x="${xd + 20}" y="252" font-size="16" font-weight="800" fill="var(--soft)">200 km di fibra = 1 millisecondo</text>`;
+  return h;
+}
+
+
 {
 const SAVE='cavi-e-consorzi-v1';
 const R=REGOLE;
@@ -654,8 +872,19 @@ function mappa(a,opz={}){
    <div class="maplegend" aria-hidden="true"><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--old)" stroke-width="5" stroke-dasharray="7 4"/></svg>vecchio cavo in affitto</span><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--acc)" stroke-width="6"/></svg>tua quota (più spesso = più banda)</span><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--soft)" stroke-width="3" stroke-dasharray="2 6"/></svg>${opz.offerte?'offerto quest’anno':'in posa: funziona dall’anno dopo'}</span><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--warn)" stroke-width="3" stroke-dasharray="4 4"/></svg>pieno</span><span><svg viewBox="0 0 30 10"><path d="M2 5h26" stroke="var(--bad)" stroke-width="5" opacity=".6"/></svg>tranciato ✕</span></div>`;
 }
 
+/* ===================== la scena ===================== */
+let FILM=false;
+const pezzi=m=>{const i=m.indexOf('<svg'),j=m.indexOf('</svg>')+6;return [m.slice(i,j),m.slice(m.indexOf('<div class="maplegend"'))];};
+function scenaMare(a,x={}){
+  if(/[?&]stampa/.test(location.search)||!document.getElementById('scena'))return;
+  const tel=innerWidth<=760,rr=R.rete(S,a),e=R.evento(S,a),mp=pezzi(mappa(a,x.opz||{}))[0];
+  const cavi=Object.keys(CAVI).filter(l=>R.attivo(S,l,a,true)).map(l=>{const C=CAVI[l],A=LUOGHI[C.a],B=LUOGHI[C.b],g=geo(l);return {l,a:[A.x,A.y],b:[B.x,B.y],c:[2*g.lx-(A.x+B.x)/2,2*g.ly-(A.y+B.y)/2],km:C.km,vecchio:!!C.affitto,stato:!R.attivo(S,l,a)?'rotto':rr.pieni.includes(l)?'pieno':'ok'};});
+  const tagli=cavi.filter(k=>k.stato==='rotto').map(k=>{const g=geo(k.l),d=Math.hypot(k.b[0]-k.a[0],k.b[1]-k.a[1]);return {x:g.lx,y:g.ly,dx:(k.b[0]-k.a[0])/d,dy:(k.b[1]-k.a[1])/d};});
+  const film=!!x.film,o={cavi,tagli,tipo:e&&e.taglia?(e.ic==='ancora'?'ancora':'scossa'):null,film,titolo:x.titolo||'',evento:x.evento||'',voci:x.voci||[]};
+  anima({sfondo:(p,q,y)=>mare(p,q,y,mp),mosso:(p,t)=>mareVivo(o,t,p),centro:700,minimo:tel?900:1440,dura:film?(tagli.length?5.4:3):0,ciclo:true,sposta:x.insegna&&!tel?.2:0,scendi:0});
+}
 /* ===================== intro ===================== */
-function render(){stats();salva();
+function render(){stats();salva();document.body.classList.toggle('scena-on',started&&S&&S.fase!=='fine'&&!/[?&]stampa/.test(location.search));
   if(!started)return renderIntro();
   if(S.fase==='anno')return renderAnno();
   if(S.fase==='esito')return renderEsito();
@@ -663,20 +892,21 @@ function render(){stats();salva();
 }
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+  app.innerHTML=palco('Il mare di Aurora visto dall’alto: cinque regioni e due vecchi cavi in affitto, dentro cui corrono impulsi di luce.',`<div class="insegna">
    <div class="kick">MC-COM-3-05 · classe terza</div>
    <h2>Otto anni per tenere collegata Aurora</h2>
-   <p>Internet non è una nuvola: è una rete di reti fatta di cavi in fondo al mare, edifici pieni di server e sale dove i fornitori si scambiano i dati. Guidi il <b>consorzio di Aurora</b>, una regione inventata con tanti utenti e pochi cavi vecchi, presi in affitto.</p>
-   <ol class="regole">
+   <p>Internet non è una nuvola: è fatta di cavi in fondo al mare, edifici pieni di server e sale dove le reti si scambiano i dati. Guidi il <b>consorzio di Aurora</b>, una regione inventata con tanti utenti e pochi cavi vecchi, presi in affitto.</p>
+   <div class="azione fissa"><button class="b p g" id="go">Apri le trattative del ${Y(0)}</button>${sv?`<button class="b" id="resume">Riprendi dal ${Y(sv.a)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ol class="regole">
     <li>Ogni anno i <b>consorzi</b> ti offrono quote di cavi in fibra. Leggi che cosa cercano e <b>tratta</b>: se chiedi la cosa giusta il prezzo scende, se sbagli si ritirano.</li>
     <li>Puoi aprire un cantiere all’anno: un <b>punto di interscambio (IXP)</b> o un <b>data center</b>, ad Aurora (vicino, ma caldo) o a Nordia (freddo, lontano).</li>
     <li>La <b>latenza</b> dipende dalla strada: 200 km di fibra = 1 ms, più 3 ms per ogni salto. La <b>banda</b> decide quanto traffico passa senza coda.</li>
     <li>Il <b>bollettino</b> annuncia l’evento dell’anno dopo: un’ancora che trancia i cavi, un terremoto, un guasto, un picco di traffico. Quello che compri funziona dall’anno dopo.</li>
     <li>Nel ${Y(CFG.anni-1)} una stella per capacità: <b>rete veloce</b> (negli ultimi ${CFG.stelle.anniVeloce} anni latenza media al massimo ${CFG.stelle.latenza} ms e ${pct(CFG.stelle.servito)} del traffico servito), <b>rete ridondante</b> (nessuna regione mai isolata, Isole Meridiane collegate), <b>conti solidi</b> (almeno ${CFG.stelle.cassa} crediti in cassa).</li>
-   </ol>
-   <p class="muted">Regioni, consorzi, prezzi e traffico sono inventati: è un modello a punteggio. È vera la velocità della luce nella fibra: circa 200.000 km al secondo.</p>
-   <div class="row"><button class="b p" id="go">Apri le trattative del ${Y(0)}</button>${sv?`<button class="b" id="resume">Riprendi dal ${Y(sv.a)}</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Regioni, consorzi, prezzi e traffico sono inventati: è un modello a punteggio. È vera la velocità della luce nella fibra: circa 200.000 km al secondo.</li>
+   </ol></details>
+  </div>`,'alto');
+  {const s0=S;S=nuovo(1);scenaMare(0,{insegna:true});S=s0;}
   app.querySelector('#go').onclick=()=>avvia();
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
@@ -810,11 +1040,11 @@ function regoleBreve(){
 function renderAnno(){
   const c=R.conto(S),r0=R.rete(S),ult=S.a>=CFG.anni-1;
   const r1=ult?null:R.rete(S,S.a+1);
-  app.innerHTML=`<div class="play"><div class="panel">
+  app.innerHTML=palco(`Il mare di Aurora con la rete del ${Y(ult?S.a:S.a+1)}: nei cavi corrono impulsi di luce, fitti e color ambra dove il cavo è pieno, fermi dove è tranciato.`)+`<div class="play sotto"><div class="panel">
     ${anni()}
     <div class="kick">${Y(S.a)} · anno ${S.a+1} di ${CFG.anni} · da spendere ${n1(R.disponibile(S))} crediti</div>
     ${newsHtml()}${guida()}${aiutoHtml()}
-    ${mappa(ult?S.a:S.a+1,{offerte:!ult})}
+    ${pezzi(mappa(ult?S.a:S.a+1,{offerte:!ult}))[1]}
     <div class="muted">${ult?`La rete del ${Y(S.a)}.`:`La mappa mostra la rete del <b>${Y(S.a+1)}</b> con le scelte che fai adesso, e l’evento annunciato dal bollettino.`}</div>
     ${S.mercato.length?`<div class="kick">Le offerte dei consorzi</div><div class="offers">${S.mercato.map(offerHtml).join('')}</div>`:''}
     ${progettiHtml()}
@@ -826,6 +1056,7 @@ function renderAnno(){
     <div class="panel"><div class="kick">Il conto del ${Y(S.a)}</div>${contoHtml(c,S.a)}<div class="muted">Cassa dopo l’anno: <b class="${S.cassa+c.saldo<0?'badc':''}">${n1(S.cassa+c.saldo)}</b></div></div>
     ${regoleBreve()}
    </div></div>`;
+  {const ev1=ult?null:R.evento(S,S.a+1);scenaMare(ult?S.a:S.a+1,{opz:{offerte:!ult},titolo:ult?'La rete del '+Y(S.a):'La rete del '+Y(S.a+1),evento:ev1&&S.eventi[S.a+1]!=='calma'?'Annunciato: '+EVENTI[S.eventi[S.a+1]].t.toLowerCase():'Nessun evento annunciato',voci:[['Latenza media',ms((r1||r0).latMedia)],['Traffico servito',pct((r1||r0).pct)],['Da spendere',n1(R.disponibile(S))]]});}
   wire();
 }
 function wire(){
@@ -850,7 +1081,7 @@ function chiudiAnno(){
     if(!h.err.length)S.aiuto={n:{},tipo:null};
     else{h.err.forEach(t=>S.aiuto.n[t]=(S.aiuto.n[t]||0)+1);S.aiuto.tipo=h.err.slice().sort((a,b)=>(S.aiuto.n[b]||0)-(S.aiuto.n[a]||0))[0];}
   }
-  S.ui.doppia={};render();window.scrollTo(0,0);
+  S.ui.doppia={};FILM=true;render();window.scrollTo(0,0);
 }
 
 /* ===================== l'esito dell'anno: cosa, perché, cosa provare ===================== */
@@ -886,19 +1117,21 @@ function feedback(h){
 }
 function renderEsito(){
   const h=S.storia[S.a],fb=feedback(h);
-  app.innerHTML=`<div class="play"><div class="panel">
+  const film=FILM,evA=h.ev?EVENTI[h.ev]:null;FILM=false;
+  app.innerHTML=palco(`Il mare di Aurora nel ${Y(S.a)}: ${evA?evA.t+'. ':''}Traffico servito ${pct(h.rete.pct)}, latenza media ${ms(h.rete.latMedia)}.`,'<button class="b salta">Salta</button>')+`<div class="play sotto dopo"><div class="panel">
     ${anni()}
     <div class="kick">${Y(S.a)} · com’è andata la rete</div>
     <h2 style="font-size:30px">${h.rete.isolate.length?'Una regione è rimasta isolata':h.err.length&&h.a>0?'Collegati, ma…':'Un anno di traffico'}</h2>
     ${fb.map(x=>`<div class="fb" style="--c:${x.c}"><div class="w">${esc(x.w)}</div><div class="tr"><span>Che cosa</span><span>${esc(x.cosa)}</span></div><div class="tr"><span>Perché</span><span>${esc(x.perche)}</span></div><div class="tr"><span>Da provare</span><span>${esc(x.prova)}</span></div></div>`).join('')}
     ${aiutoHtml()}
-    ${mappa(S.a)}
+    ${pezzi(mappa(S.a))[1]}
     <div class="row"><button class="b p" id="next">${S.a<CFG.anni-1?`Vai al ${Y(S.a+1)}`:'Il bilancio degli otto anni'}</button></div>
    </div>
    <div class="side">
     <div class="panel">${reteHtml(h.rete,`La rete del ${Y(S.a)}`)}</div>
     <div class="panel"><div class="kick">Il conto del ${Y(S.a)}</div>${contoHtml(h,h.a)}<div class="muted">Cassa: <b class="${S.cassa<0?'badc':''}">${n1(S.cassa)}</b></div></div>
    </div></div>`;
+  scenaMare(S.a,{film,titolo:Y(S.a)+' · com’è andata',evento:evA?evA.t:'Un anno tranquillo',voci:[['Latenza media',ms(h.rete.latMedia)],['Traffico servito',pct(h.rete.pct)],['Cassa',n1(S.cassa)]]});
   app.querySelector('#next').onclick=()=>{R.avanti(S);render();window.scrollTo(0,0);app.querySelector('button')?.focus({preventScroll:true});};
 }
 

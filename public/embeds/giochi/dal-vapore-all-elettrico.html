@@ -158,6 +158,119 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
  .gloss .ico{width:44px}
 }
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Dal vapore all'elettrico · parti proprie della veste */
+:root{--sun:#ffd978;--accink:#fff;--steel:#5d7480}
+body.scena-on{--navx:330px}
+.palco{background:#cfe6ee;height:clamp(280px,44vh,500px)}
+.palco [data-tocca]{cursor:pointer}.palco [data-tocca]:hover{filter:brightness(1.08) drop-shadow(0 0 5px rgba(255,255,255,.9))}
+body.scena-on #app>.play,body.scena-on #app>.panel{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+.insegna h2{font-size:clamp(26px,3vw,36px)}
+@media(min-width:761px){.palco.esito .verdettone{max-width:34%;font-size:clamp(22px,2.4vw,32px);padding:8px 22px}.sulpalco{position:absolute;right:16px;bottom:14px}}
+@media(max-width:760px){
+ .palco,.palco.alto{height:auto}.palco>svg{height:215px}.palco.alto>svg{height:190px}.palco.esito>svg{height:230px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:25px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.play,body.scena-on #app>.panel{margin:10px auto;width:calc(100% - 20px)}
+ body.scena-on .stats{gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -169,8 +282,8 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
   </div>
   <nav aria-label="Sezioni">
     <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#carte" id="t-carte">Carte da stampare</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#carte" id="t-carte">Da stampare</a>
     <a href="#parole" id="t-parole">Le macchine</a>
   </nav>
 </header>
@@ -455,6 +568,147 @@ if (typeof module !== 'undefined') module.exports = {CFG, COMB, MACCHINE, ORDINE
 </script>
 <script>
 {
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* PROTOTYPE - NOT FOR PRODUCTION
+   Dal vapore all'elettrico · la scena: l'officina in sezione, la macchina scelta, la tramoggia dei gettoni e il binario del lavoro.
+   Il paesaggio cambia con l'epoca. Nel film i gettoni entrano nella macchina: una parte spinge il carro, il resto esce in calore. */
+const piccolo = () => innerWidth <= 760;
+const CIELI = ['#d6e9ee', '#d3e6ea', '#cbdfe6', '#c3d7df', '#bcd6e6', '#c9d3d6', '#bfe0ee', '#c2e8f4'];
+const NOMI_M = {vapore: 'Vapore', benzina: 'Benzina', diesel: 'Diesel', turbina: 'Turbina', elettrico: 'Elettrico'};
+const ruota = (x, y, r, a, c = '#22343f', w = 5) => tond(x, y, r, 'none', `stroke="${c}" stroke-width="${w}"`) + [0, 1, 2].map(i => { const q = a + i * Math.PI / 3; return tratto(`M${x - Math.cos(q) * r} ${y - Math.sin(q) * r}L${x + Math.cos(q) * r} ${y + Math.sin(q) * r}`, c, w * .6); }).join('') + tond(x, y, r * .2, c);
+/** La macchina al centro dell'officina; a = angolo del volano. */
+function macchina(k, a, t = 0) {
+  const camino = rett(528, 118, 30, 250, '#6b5a4a') + rett(522, 112, 42, 12, '#4a3d31', 3);
+  if (k === 'vapore') return camino + rett(360, 336, 170, 84, '#2f4a44', 40) + tratto('M400 338V418M470 338V418', '#1f332e', 5) + rett(338, 356, 44, 70, '#3a2a20', 6) + tond(360, 396, 11 + Math.sin(t * 8) * 2, '#ff8a3c') + tond(360, 396, 5, '#ffd978') + rett(350, 420, 200, 20, '#4a3d31', 4) + tratto(`M520 380L${596 + Math.cos(a) * 26} ${398 + Math.sin(a) * 26}`, '#c9d0d6', 6) + ruota(596, 398, 36, a) + rett(440, 312, 18, 28, '#c9a227', 4);
+  if (k === 'benzina') return camino + tratto('M500 392H543V366', '#6b5a4a', 12) + rett(404, 366, 96, 60, '#7a8794', 8) + rett(420, 330, 64, 40, '#5d6a78', 6) + tratto('M452 330V314', '#dfe6ee', 6) + tond(452, 310, 6, '#ffd978') + rett(396, 426, 112, 14, '#4a3d31', 4) + ruota(388, 404, 24, a * 2.4) + tratto('M432 384h40M432 398h40', '#5d6a78', 4);
+  if (k === 'diesel') return camino + tratto('M512 380H543V366', '#6b5a4a', 14) + rett(376, 352, 140, 76, '#4f5b66', 8) + [0, 1, 2].map(i => rett(388 + i * 42, 322, 32, 34, '#39434c', 5) + tratto(`M${404 + i * 42} 322V${310 + Math.sin(a * 2 + i * 2) * 4}`, '#c9d0d6', 6)).join('') + rett(366, 428, 160, 12, '#4a3d31', 4) + ruota(364, 402, 32, a * 1.6) + tratto('M396 372h100M396 392h100', '#39434c', 4);
+  if (k === 'turbina') return camino + tratto('M520 370H543', '#6b5a4a', 16) + ovale(450, 384, 96, 52, '#8a97a5') + ovale(450, 384, 96, 52, 'none', 'stroke="#5d6a78" stroke-width="5"') + tond(450, 384, 34, '#dfe6ee') + [0, 1, 2, 3, 4, 5].map(i => { const q = a * 3 + i * Math.PI / 3; return tratto(`M450 384L${450 + Math.cos(q) * 30} ${384 + Math.sin(q) * 30}`, '#5d6a78', 7); }).join('') + tond(450, 384, 7, '#22343f') + rett(380, 430, 140, 10, '#4a3d31', 4) + tratto('M360 384H330V330', '#c9d0d6', 10);
+  return tratto('M450 344V230H640', '#22343f', 4) + rett(380, 348, 130, 78, '#2b6cb0', 36) + [0, 1, 2, 3, 4].map(i => tratto(`M${410 + i * 18} 352V422`, '#1f4f85', 4)).join('') + rett(508, 378, 40, 16, '#c9d0d6', 4) + ruota(560, 386, 22, a * 3, '#22343f', 5) + rett(396, 426, 100, 14, '#4a3d31', 4) + forma('M452 360l-16 28h14l-8 24 26-34h-14l8-18z', '#ffd978');
+}
+/** Parte ferma: cielo e paese dell'epoca, officina aperta, binario. */
+function officina(o, x0, x1, y0) {
+  const W = x1 - x0, e = o.turno; let h = rett(x0, y0, W, 446 - y0, CIELI[e]);
+  h += tond(1380, Math.max(y0 + 80, 60), 34, '#ffe9a8') + nuvola(980, 90, 1.1) + nuvola(1250, 150, .8) + nuvola(720, 60, .7);
+  for (let x = Math.floor(x0 / 500) * 500; x < x1; x += 500) h += ovale(x + 220, 448, 330, 70, '#a9cf8f') + ovale(x + 470, 452, 250, 50, '#9cc682');
+  /* il paese cambia con l'epoca */
+  if (e < 3) h += posto(1180, 372, tratto('M0 70L-12 0H12Z', '#8a6a4a', 5) + rett(-14, 0, 28, 72, '#e9dcc6') + forma('M-18 2L0 -18L18 2Z', '#a3302a') + tratto('M0 -6L-34 -40M0 -6L34 -40M0 -6L-30 26M0 -6L30 26', '#6b5a4a', 5));
+  if (e >= 1) for (let i = 0; i < 5; i++) h += tratto(`M${700 + i * 200} 372V300M${686 + i * 200} 308h28`, '#6b5a4a', 4) + (i < 4 ? tratto(`M${700 + i * 200} 308Q${800 + i * 200} 322 ${900 + i * 200} 308`, '#6b5a4a', 1.5) : '');
+  if (e >= 3) h += rett(1040, 318, 120, 56, '#b98a6a') + forma('M1040 318l30-18v18l30-18v18l30-18v18l30-18v18Z', '#8f6a50') + rett(1170, 262, 16, 112, '#8f6a50');
+  if (e >= 4) for (const x of [860, 1320]) h += tratto(`M${x - 18} 374L${x} 250L${x + 18} 374M${x - 22} 276h44M${x - 16} 300h32M${x - 11} 330L${x + 11} 300M${x + 11} 330L${x - 11} 300`, '#5d6a78', 3);
+  if (e >= 6) for (const [x, k] of [[960, 1], [1470, .8]]) h += posto(x, 374, tratto('M0 0V-120', '#fff', 6), k) + (o.fase === 'x' ? '' : '');
+  if (e >= 6) h += posto(1240, 372, forma('M-46 0l14-26h64l14 26Z', '#2b6cb0') + tratto('M-20 -26L-27 0M4 -26V0M28 -26L35 0M-38 -13h76', '#9bc4ee', 2));
+  h += rett(x0, 440, W, 90, '#8fbf6a') + rett(x0, 500, W, 30, '#7fb05c');
+  /* binario del lavoro */
+  h += rett(640, 446, 900, 8, '#8a6a4a', 3); for (let x = 650; x < 1540; x += 34) h += rett(x, 452, 10, 10, '#6b5a4a', 2);
+  h += tratto('M640 442H1540', '#5d6a78', 4) + tratto('M1470 440V330', '#22343f', 5) + forma('M1470 332l44 14-44 14Z', '#1f7a3a') + (piccolo() ? '' : targa(1470, 312, 'arrivo', '#fff', '#22343f', 13));
+  /* officina in sezione */
+  h += rett(170, 206, 480, 240, '#efe3cd') + rett(170, 430, 480, 16, '#c9b592') + forma('M150 212L410 120L670 212Z', '#a3302a') + forma('M190 212L410 136L630 212Z', '#8a2620') + rett(170, 206, 12, 240, '#b98a6a') + rett(638, 206, 12, 240, '#b98a6a');
+  h += targa(410, 180, `OFFICINA · ${o.anno}`, '#fff', '#22343f', 15);
+  return h;
+}
+/** Parte viva: macchina, tramoggia, carro e gettoni. p da 0 a 1 nel film dell'esito, t in secondi. */
+function vita(o, t, p) {
+  let h = ''; const e = o.turno, r = o.r, film = o.fase === 'esito', m = o.m;
+  /* pale eoliche e fumo delle fabbriche lontane */
+  if (e >= 6) for (const [x, k] of [[960, 1], [1470, .8]]) h += posto(x, 374 - 120 * k, [0, 1, 2].map(i => `<g transform="rotate(${(t * 50 + i * 120) % 360})">${forma('M0 0C5 -16 4 -40 0 -50C-4 -40 -5 -16 0 0Z', '#fff')}</g>`).join('') + tond(0, 0, 4, '#dfe6ee'), k);
+  if (e >= 3 && e < 7) for (let i = 0; i < 3; i++) { const q = (t * .25 + i / 3) % 1; h += tond(1178 + q * 30, 258 - q * 60, 8 + q * 14, '#8f8f8f', `opacity="${(.5 * (1 - q)).toFixed(2)}"`); }
+  const fosco = Math.min(.5, o.co2 / 900); if (fosco > .03) h += rett(-400, -400, 3000, 760, '#6b6257', 0, `opacity="${fosco.toFixed(2)}"`);
+  /* scaffale delle macchine */
+  if (o.fase !== 'intro') o.ho.forEach((k, i) => { const x = 232 + i * 86, sel = k === m, no = o.pot && o.potM[k] < o.pot, puo = o.fase === 'officina' && !no;
+    const g = rett(x - 38, 216, 76, 30, sel ? '#b8642a' : no ? '#cfc6b6' : '#fff', 8, sel ? '' : 'stroke="#b98a6a" stroke-width="2"') + scritta(x, 237, NOMI_M[k], 14.5, sel ? '#fff' : no ? '#8d8472' : '#22343f');
+    h += puo ? `<g data-tocca="m-${k}" role="button" aria-label="Usa ${NOMI_M[k]}">${g}</g>` : g; });
+  /* macchina */
+  const gira = film ? (r.parte ? t * (p < 1 ? 5 : 0) : 0) : (m && o.pronto ? t * .8 : 0);
+  if (m) h += macchina(m, gira, t); else if (o.fase !== 'intro') h += scritta(450, 380, 'Scegli la macchina', 18, '#8d8472');
+  if (o.fase === 'intro') h += macchina('vapore', t * .8, t);
+  /* tramoggia dei gettoni */
+  const g = film ? r.g : o.g || 0, pieno = film ? 1 - fra(p, .05, .55) * (r.bruciati / Math.max(1, r.g)) : 1, n = Math.min(40, Math.ceil(g / 25 * pieno));
+  h += forma('M196 330H316L296 420H216Z', '#d9c8a6', 'stroke="#8a6a4a" stroke-width="4"') + tratto('M256 420V436H330', '#8a6a4a', 8);
+  for (let i = 0; i < n; i++) h += tond(216 + (i % 6) * 16 + (Math.floor(i / 6) % 2) * 6, 410 - Math.floor(i / 6) * 11, 7, '#f2c230', 'stroke="#b07d05" stroke-width="1.5"');
+  if (o.fase === 'officina' || film) h += targa(256, 306, `${Math.round(g * (film ? pieno : 1))} gettoni`, '#22343f', '#fff', 14);
+  if (o.fase === 'officina' && o.pronto) [['-10', 200, 'd-m10'], ['+10', 256, 'd-p10'], ['+100', 316, 'd-p100']].forEach(([s, x, id]) => h += `<g data-tocca="${id}" role="button" aria-label="${s} gettoni">${tond(x, 270, 21, '#f2c230', 'stroke="#b07d05" stroke-width="3"')}${scritta(x, 276, s, s.length > 3 ? 13 : 15, '#2a1500')}</g>`);
+  /* carro sul binario */
+  const fine = film ? Math.min(1, r.utile / r.L) : 0, q = film ? fra(p, .12, .92) * fine : 0, cx = tra(730, 1400, q), trema = film && p < 1 && r.parte ? Math.sin(t * 30) * .8 : 0;
+  h += tratto(`M620 420H${cx - 52}`, '#22343f', 3, 'stroke-dasharray="2 9"');
+  h += posto(cx, 440 + trema, rett(-52, -34, 104, 22, '#6b5a4a', 4) + rett(-40, -78, 80, 46, '#c9a877', 5) + tratto('M-40 -55H40M0 -78V-32', '#a38457', 3) + ruota(-30, -10, 12, q * 60, '#22343f', 4) + ruota(30, -10, 12, q * 60, '#22343f', 4));
+  if (o.L && !piccolo()) h += targa(cx, 340, film ? `lavoro utile ${Math.round(r.utile * (p < 1 ? fra(p, .12, .92) : 1))} di ${r.L}` : `servono ${o.L} gettoni utili`, film && p >= 1 ? (r.esito === 'ok' ? '#1f7a3a' : '#a3302a') : '#fff', film && p >= 1 ? '#fff' : '#22343f', 14);
+  if (film && p >= 1 && r.esito !== 'ok') h += tratto(`M${cx + 70} 400l22 22M${cx + 92} 400l-22 22`, '#a3302a', 7);
+  if (!film) return h;
+  /* gettoni che scorrono: dalla tramoggia alla macchina, poi lavoro (verde) o calore (arancione) */
+  const termica = m !== 'elettrico', ex = termica ? 543 : 450, ey = termica ? 112 : 340;
+  if (p < 1 && r.parte) for (let i = 0; i < 26; i++) { const u = (t * .9 + i / 26) % 1, utile = (i * 37) % 100 < r.eta;
+    if (u < .3) { const z = u / .3; h += tond(tra(330, 420, z), tra(436, 400, z), 6, '#f2c230', 'stroke="#b07d05" stroke-width="1.5"'); }
+    else if (utile) { const z = (u - .3) / .7; h += tond(tra(560, cx - 56, z), 420, 6, '#3fbf6f', 'stroke="#1f7a3a" stroke-width="1.5"'); }
+    else { const z = (u - .3) / .7; h += tond(tra(480, ex, Math.min(1, z * 2)) + (z > .5 ? Math.sin(i + t * 3) * 30 * (z - .5) : 0), z < .5 ? tra(380, ey, z * 2) : ey - (z - .5) * 220, 6 + z * 8, '#ff8a3c', `opacity="${(1 - z * .8).toFixed(2)}"`); } }
+  const cal = Math.round(r.calore * (p < 1 ? fra(p, .12, .92) : 1)), big = Math.min(1, r.calore / 600);
+  for (let i = 0; i < 5; i++) { const u = (t * .3 + i / 5) % 1; h += tond(ex + Math.sin(i * 2 + t) * 20 * u + u * 40, ey - 20 - u * 150, (16 + u * 40) * (.5 + big) * fra(p, .1, .5), termica ? '#8f8f8f' : '#ffb35c', `opacity="${(.45 * (1 - u)).toFixed(2)}"`); }
+  if (!piccolo()) h += targa(ex + 120, ey - 40, `calore disperso ${cal}`, '#d9601e', '#fff', 14);
+  return h;
+}
+
+
 const SAVE='dal-vapore-all-elettrico-v1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=(x,d=1)=>{const r=Math.round(x*10**d)/10**d;return r.toLocaleString('it-IT',{maximumFractionDigits:d});};
@@ -503,7 +757,7 @@ const anno=t=>CFG.anni[Math.min(t,CFG.turni-1)];
 function stats(){
   const el=document.getElementById('stats');
   if(!started||U.fase==='intro'){el.innerHTML='';return}
-  el.innerHTML=`<div>Anno<b>${anno(S.turno)}</b></div><div>Consegna<b>${Math.min(S.turno+1,CFG.turni)} / ${CFG.turni}</b></div><div>Cassa<b>${S.cassa} monete</b></div><div>CO₂ emessa<b>${num(S.co2,0)} unità</b></div>`;
+  el.innerHTML=`<div>Anno<b>${anno(S.turno)}</b></div><div>Consegna<b>${Math.min(S.turno+1,CFG.turni)} / ${CFG.turni}</b></div><div>Cassa<b>${S.cassa}</b></div><div>CO₂<b>${num(S.co2,0)}</b></div>`;
 }
 function turni(){
   return `<div class="turni" aria-label="Consegne: ${S.log.length} fatte su ${CFG.turni}, ${S.log.filter(L=>L.r.esito==='ok').length} complete">${Array.from({length:CFG.turni},(_,i)=>{const L=S.log[i];return `<div class="${L?L.r.esito:i===S.turno?'cur':''}" title="${L?esc(CON[L.id].t):''}">${L?(L.r.esito==='ok'?'✓ ':'✗ '):''}${CFG.anni[i]}</div>`}).join('')}</div>`;
@@ -581,13 +835,21 @@ function pistone(fase){
 function mazzoDi(m){const F=FASI[MACCHINE[m].quattroTempi];return mescola([...F.giuste,F.intrusa],rngFrom(S.seed+m.length*31));}
 
 /* ===================== schermate ===================== */
+/* la scena: officina, macchina, tramoggia e binario */
+function scenaFase(x={}){
+  const fase=!started||U.fase==='intro'?'intro':U.fase,t=fase==='intro'?0:Math.min(S.turno-(fase==='esito'||fase==='fine'?1:0),CFG.turni-1),tt=Math.max(0,t);
+  const o=Object.assign({fase,turno:tt,anno:CFG.anni[tt],co2:S?S.co2:0,ho:S?S.ho:[],potM:Object.fromEntries(ORDINE_MACCHINE.map(k=>[k,MACCHINE[k].pot]))},x);
+  const tel=piccolo(),intro=fase==='intro';
+  anima({sfondo:(x0,x1,y0)=>officina(o,x0,x1,y0),mosso:(p,t)=>vita(o,t,p),centro:tel?(fase==='esito'?760:520):intro?760:850,minimo:tel?(fase==='esito'?1300:760):1420,dura:x.film?6:0,ciclo:true,sposta:intro?.2:0,scendi:30});
+}
 function render(focusId){stats();salva();
   if(!started||U.fase==='intro')renderIntro();
   else if(U.fase==='bacheca')renderBacheca();
   else if(U.fase==='officina')renderOfficina();
   else if(U.fase==='esito')renderEsito();
   else renderFine();
-  if(focusId){const el=document.getElementById(focusId);if(el)el.focus();}
+  vestiPalco(true);
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true});}
 }
 function heroSvg(){
   return `<svg viewBox="0 0 480 320" role="img" aria-label="Una stazione: a sinistra una locomotiva a vapore manda fumo nero dal camino, a destra un treno elettrico prende la corrente dal filo con il pantografo. In basso una freccia larga di 100 gettoni si divide: una striscia verde di lavoro utile e una larga striscia rossa di calore disperso.">
@@ -628,20 +890,21 @@ function heroSvg(){
 }
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+  app.innerHTML=palco('Un’officina in sezione nel 1840: una macchina a vapore con il camino, la tramoggia dei gettoni di energia e un carro sul binario da portare all’arrivo.',`<div class="insegna">
    <div class="kick">MC-ENE-3-05 · classe terza</div>
    <h2>Un’officina dei trasporti, dal 1840 a oggi</h2>
-   <p>Hai una vecchia macchina a vapore e cento monete. Per otto epoche il paese ti chiede lavoro: pompare acqua, tirare treni, far girare mulini e funivie. Ogni macchina trasforma l’energia del combustibile in lavoro utile, ma una parte se ne va sempre in calore.</p>
-   <ol class="regole">
-    <li>A ogni epoca scegli una consegna su due: dice quanti <b>gettoni di lavoro utile</b> servono e quanta <b>potenza</b>.</li>
-    <li>Scegli la macchina e calcola quanti <b>gettoni di energia</b> caricare: lavoro utile × 100 : rendimento. Il diagramma di Sankey mostra dove vanno i 100 gettoni.</li>
-    <li>Se il carico non basta, la macchina si ferma e non ti pagano. Il combustibile in più lo rivendi a metà prezzo. Il fumo ha un costo: <b>la CO₂ si paga</b>.</li>
-    <li>Con i guadagni compri motori nuovi quando vengono inventati (per avviare quelli a scoppio metti in ordine i <b>4 tempi</b>) e migliorie: manutenzione, recupero del calore, corrente rinnovabile.</li>
+   <p>Ogni macchina trasforma i <b>gettoni di energia</b> in lavoro utile, ma una parte se ne va sempre in calore.</p>
+   <p>Scegli la macchina, calcola quanti gettoni caricare e porta il carro all’arrivo. Con i guadagni compri motori che rendono di più.</p>
+   <div class="row"><button class="b p g" id="go">Accendi la caldaia</button>${sv?`<button class="b" id="resume">Riprendi dal ${anno(sv.S.turno)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>A ogni epoca scegli una consegna su due: dice quanti gettoni di lavoro utile servono e quanta potenza.</li>
+    <li>Gettoni da caricare: lavoro utile × 100 : rendimento. Il diagramma di Sankey mostra dove vanno i 100 gettoni.</li>
+    <li>Se il carico non basta, la macchina si ferma e non ti pagano. Il combustibile in più lo rivendi a metà prezzo. La CO₂ si paga.</li>
+    <li>Per avviare i motori a scoppio metti in ordine i 4 tempi. Le migliorie: manutenzione, recupero del calore, corrente rinnovabile.</li>
     <li>Dopo ${CFG.turni} consegne, una stella per obiettivo: almeno ${CFG.stelle.complete} consegne complete, al massimo ${CFG.stelle.co2} unità di CO₂, almeno ${CFG.stelle.cassa} monete.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Accendi la caldaia</button>${sv?`<button class="b" id="resume">Riprendi dal ${anno(sv.S.turno)}</button>`:''}</div>
-   <div class="muted">Rendimenti di benzina, diesel ed elettrico dalla scheda della MC; vapore e turbina indicativi. Monete, prezzi e CO₂ sono un modello di gioco.</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>Rendimenti di benzina, diesel ed elettrico dalla scheda della MC; vapore e turbina indicativi. Monete, prezzi e CO₂ sono un modello di gioco.</li>
+   </ul></details></div>`,'alto');
+  scenaFase();
   app.querySelector('#go').onclick=()=>{nuova();render();window.scrollTo(0,0);};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv.S;U=sv.U;started=true;render();};
 }
@@ -656,7 +919,7 @@ function eventiBox(){
 }
 function renderBacheca(){
   const ids=offerte(S),primo=S.turno===0;
-  app.innerHTML=`<div class="play"><div class="panel">
+  app.innerHTML=palco(`L’officina nel ${anno(S.turno)}: ${S.ho.map(k=>MACCHINE[k].n.toLowerCase()).join(', ')}. Il carro aspetta sul binario.`)+`<div class="play"><div class="panel">
    ${turni()}
    <div class="epoca"><b>${anno(S.turno)}</b><span class="kick">${esc(CFG.epoche[S.turno])} · consegna ${S.turno+1} di ${CFG.turni}</span></div>
    <h2 style="font-size:28px">Quale lavoro accetti?</h2>
@@ -670,6 +933,7 @@ function renderBacheca(){
    ${regoleBox(false)}
   </div></div>`;
   app.querySelectorAll('.off').forEach(b=>b.onclick=()=>scegli(b.dataset.id));
+  scenaFase({m:S.ho[S.ho.length-1],pronto:true});
 }
 function scegli(id){
   const c=CON[id],ok=S.ho.filter(m=>MACCHINE[m].pot>=c.pot);
@@ -716,7 +980,7 @@ function renderOfficina(){
     :!sc.g?{c:'var(--soft)',t:`Quanti gettoni di ${nomeComb(m)} carichi? Ti servono ${c.L} gettoni di lavoro utile e la macchina ne rende ${eta(S,m)} su 100.`}
     :!pagabile(S,r)?{c:'var(--bad)',t:`Non hai abbastanza monete per ${sc.g} gettoni: costano ${mon(r.costoComb)} monete, e la banca ti fa credito solo fino a ${CFG.fido} sotto zero. Prova una macchina che rende di più, oppure cambia lavoro.`}
     :{c:'var(--acc)',t:`Hai caricato ${sc.g} gettoni di ${nomeComb(m)}. Basteranno? Fai il conto: ${c.L} × 100 : ${eta(S,m)}.`};
-  app.innerHTML=`<div class="play"><div class="panel">
+  app.innerHTML=palco(`L’officina nel ${anno(S.turno)}: ${m?MACCHINE[m].n.toLowerCase():'nessuna macchina scelta'}, ${sc.g} gettoni nella tramoggia. Il carro deve ricevere ${c.L} gettoni di lavoro utile.`,`<div class="azione fissa sulpalco"><button class="b p g" id="parti" ${m&&pronto&&sc.g>0&&pagabile(S,r)?'':'disabled'}>Parti!</button></div>`)+`<div class="play"><div class="panel">
    ${turni()}
    <div class="kick">${anno(S.turno)} · in officina</div>
    <div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center"><span style="width:52px;color:var(--acc)">${ICM(c.ic)}</span><div style="display:grid;gap:6px"><h2 style="font-size:26px">${esc(c.t)}</h2>${chips(c)}</div></div>
@@ -742,24 +1006,26 @@ function renderOfficina(){
     </tbody></table>
     <div class="muted">Il conto del fumo (${tassa(S.turno)} ${tassa(S.turno)>1?'monete':'moneta'} per unità di CO₂) si paga sui gettoni bruciati davvero.</div>
     <div class="verdict" style="--c:${v.c}" role="status"><b>${v.t}</b></div>
-    <div class="row"><button class="b p" id="parti" ${m&&pronto&&sc.g>0&&pagabile(S,r)?'':'disabled'}>Parti!</button><button class="b" id="indietro">Cambia lavoro</button></div>
+    <div class="row"><button class="b" id="indietro">Cambia lavoro</button></div>
     <div class="muted">${S.cassa} monete in cassa</div></div>
    ${regoleBox(primo)}
   </div></div>`;
   app.querySelectorAll('input[type=radio]').forEach(i=>i.onchange=()=>{U.sc={m:i.value,g:U.sc.g};U.slot=[];U.msg=null;render(i.id);});
   const setG=x=>{U.sc.g=Math.max(0,Math.min(CFG.maxCarico,Math.round(x/CFG.passo)*CFG.passo));};
-  app.querySelectorAll('[data-d]').forEach(b=>{b.disabled=!pronto;b.onclick=()=>{setG(U.sc.g+ +b.dataset.d);render(null);const nb=app.querySelector(`[data-d="${b.dataset.d}"]`);if(nb)nb.focus();};});
+  app.querySelectorAll('[data-d]').forEach(b=>{b.disabled=!pronto;b.onclick=()=>{setG(U.sc.g+ +b.dataset.d);render(null);const nb=app.querySelector(`[data-d="${b.dataset.d}"]`);if(nb)nb.focus({preventScroll:true});};});
   const gi=app.querySelector('#g');gi.onchange=()=>{gi.onchange=null;setG(+gi.value||0);render('d-p10');};
   gi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();gi.onchange=null;setG(+gi.value||0);render('parti');}};
   app.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const k=b.dataset.buy;if(!compra(S,k))return;
     if(MACCHINE[k]&&MACCHINE[k].pot>=c.pot){U.sc={m:k,g:0};U.slot=[];U.msg=null;}
     render(MACCHINE[k]&&MACCHINE[k].pot>=c.pot?'m-'+k:'parti');});
   app.querySelectorAll('[data-carta]').forEach(b=>b.onclick=()=>{U.slot=[...(U.slot||[]),b.dataset.carta];U.msg=null;render(U.slot.length>=4?'avvia':null);
-    const nx=app.querySelector('.carta:not(:disabled)');if(U.slot.length<4&&nx)nx.focus();});
+    const nx=app.querySelector('.carta:not(:disabled)');if(U.slot.length<4&&nx)nx.focus({preventScroll:true});});
   app.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{const i=+b.dataset.slot;if(!U.slot[i])return;U.slot=U.slot.filter((_,j)=>j!==i);render('slot-'+i);});
   const av=app.querySelector('#avvia');if(av)av.onclick=avvia;
   app.querySelector('#parti').onclick=parti;
   app.querySelector('#indietro').onclick=()=>{U={fase:'bacheca'};render();};
+  scenaFase({m,pronto,g:sc.g,L:c.L,pot:c.pot});
+  tocca('data-tocca',k=>{if(k.startsWith('m-')){const i=document.getElementById(k);if(i&&!i.disabled){i.checked=true;i.onchange();}}else{const b=document.getElementById(k);if(b&&!b.disabled)b.click();}});
 }
 function avvia(){
   const m=U.sc.m,x=provaAvvio(S,m,U.slot);
@@ -789,7 +1055,7 @@ function perche(L){
 function renderEsito(){
   const L=S.log[S.log.length-1],c=CON[L.id],r=L.r,ultimo=S.turno>=CFG.turni;
   const ok=r.esito==='ok',col=ok?'var(--ok)':'var(--bad)';
-  app.innerHTML=`<div class="play"><div class="panel">
+  app.innerHTML=palco(`${ok?'Il carro è arrivato':'Il carro si è fermato prima dell’arrivo'}: ${num(r.utile)} gettoni di lavoro utile su ${c.L}, ${num(r.calore)} di calore disperso.`,`<div class="verdettone" style="--c:${col}">${ok?'Arrivati!':'Macchina ferma'}<small>${r.netto>=0?'+':'−'}${mon(Math.abs(r.netto))} monete</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="play dopo"><div class="panel">
    ${turni()}
    <div class="kick">${CFG.anni[L.turno]} · com’è andata</div>
    <h2 style="font-size:30px;color:${col}">${ok?'Arrivati! Lavoro consegnato':'La macchina si è fermata'}</h2>
@@ -812,6 +1078,7 @@ function renderEsito(){
    <div class="muted">CO₂ di questa consegna: ${num(r.co2)} · in tutto ${num(S.co2,0)} (obiettivo: al massimo ${CFG.stelle.co2})</div></div>
    ${regoleBox(false)}</div></div>`;
   app.querySelector('#avanti').onclick=()=>{U={fase:ultimo?'fine':'bacheca'};render(ultimo?'again':null);window.scrollTo(0,0);};
+  scenaFase({m:L.sc.m,r:Object.assign({L:c.L},r),film:!U.visto});U.visto=true;
 }
 function grafico(){
   const W=520,H=220,l=46,rr=14,t=14,b=30,st=S.storia,mx=Math.max(CFG.stelle.cassa+60,...st),mn=Math.min(0,...st);
@@ -864,7 +1131,7 @@ function renderFine(){
   const ob=[[o1.ok,`<b>Calcolare il carico con il rendimento.</b> ${o1.v} ${o1.v===1?"consegna completa":"consegne complete"} su ${CFG.turni} (almeno ${CFG.stelle.complete}).`],
     [o2.ok,`<b>Ridurre l’energia sprecata e la CO₂.</b> ${o2.v} unità di CO₂ in tutto (al massimo ${CFG.stelle.co2}, con almeno ${CFG.stelle.lavoroCO2} consegne complete).`],
     [o3.ok,`<b>Investire nelle macchine che rendono di più.</b> ${S.cassa} monete in cassa (almeno ${CFG.stelle.cassa}).`]];
-  app.innerHTML=`<div class="panel"><div class="kick">${CFG.anni[CFG.turni-1]} · ${CFG.turni} consegne in quasi due secoli</div><h2 style="font-size:34px">La tua officina</h2>
+  app.innerHTML=palco(`L’officina oggi con ${S.ho.length} macchine. CO₂ emessa in tutto: ${num(S.co2,0)} unità.`,`<div class="verdettone" style="--c:var(--acc)">${st.n} ${st.n===1?'stella':'stelle'} su 3<small>${S.cassa} monete · ${num(S.co2,0)} CO₂</small></div>`,'esito')+`<div class="panel"><div class="kick">${CFG.anni[CFG.turni-1]} · ${CFG.turni} consegne in quasi due secoli</div><h2 style="font-size:34px">La tua officina</h2>
    <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'☆'.repeat(3-st.n)}</i></div>
    <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">${o[0]?'★':'☆'}</b><span><span class="sr">${o[0]?'Ottenuta: ':'Mancata: '}</span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">La cassa epoca per epoca</div>${grafico()}
@@ -876,6 +1143,7 @@ function renderFine(){
      <div class="muted">Il modello è semplificato: rendimenti di benzina, diesel ed elettrico dalla scheda della MC, vapore e turbina indicativi; monete, prezzi e unità di CO₂ sono valori di gioco.</div>
      <div class="row"><button class="b p" id="again">Gioca un’altra storia</button><a class="b" href="#parole">Le macchine</a></div></div></div></div>`;
   app.querySelector('#again').onclick=()=>{nuova();render();window.scrollTo(0,0);};
+  scenaFase({m:S.ho[S.ho.length-1],pronto:true});
 }
 
 /* ===================== in classe e stampa ===================== */

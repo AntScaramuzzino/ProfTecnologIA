@@ -138,6 +138,134 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 }
 @media(max-width:600px){.stage text:not(.ml){font-size:17px}}
 @media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Cantiere antisismico · il cantiere: l'edificio sulla tavola vibrante davanti alla città, con la gru e il sismografo. */
+body.scena-on{--navx:300px}
+body.scena-on nav a{padding:8px 9px}
+body.scena-on .stats>#stats{background:none;padding:0;border-radius:0;display:flex;gap:8px}
+.palco.cantiere{background:linear-gradient(#bfe2f6,#eef8ff);height:clamp(340px,54vh,580px);--suolo:90px;--g:0}
+:root[data-theme=dark] .palco.cantiere{background:linear-gradient(#16283a,#24384a)}
+.scenaC{position:absolute;inset:0}
+.fondoC{position:absolute;left:0;right:0;bottom:var(--suolo);width:100%;height:calc(100% - var(--suolo))}
+.fondoC .gru{transform-box:fill-box;transform-origin:50% 100%;transform:rotate(calc(var(--g)*.12deg))}
+.terraC{position:absolute;left:0;right:0;bottom:0;height:var(--suolo);background:var(--terra,#c9b08c)}
+.palco.cantiere #stage{position:absolute;inset:0 0 0 0;background:none;border:0;border-radius:0;padding:0}
+.palco.cantiere #stage>svg{width:100%;height:100%;max-height:none}
+.palco.cantiere .shakeinfo{left:auto;right:16px;top:14px;font-size:22px;padding:4px 14px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+#sismo{position:absolute;right:12px;bottom:8px;width:min(300px,44%);height:auto;background:#fffdf5;border-radius:10px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+#sismo[hidden]{display:none}
+.palco.cantiere .cartello{width:min(320px,30%);max-height:calc(100% - 28px);overflow:auto}
+.palco.cantiere .cartello .brief{grid-template-columns:1fr 1fr;gap:6px}
+.palco.cantiere .cartello .brief div{padding:4px 8px;font-size:13px}.palco.cantiere .cartello .brief b{font-size:17px}
+.palco.cantiere .cartello .steps div{font-size:13px;padding:3px 4px}
+@media(min-width:761px){.palco.cantiere #stage{left:min(340px,31%)}}
+body.scena-on #app>.sotto{margin:14px auto;max-width:1500px;width:calc(100% - 32px);display:grid;gap:12px}
+.insegna h2{font-size:clamp(24px,2.6vw,32px)}
+@media(max-width:760px){
+ .palco.cantiere,.palco.cantiere.alto{height:auto;display:flex;flex-direction:column}.scenaC{order:-1}
+ .scenaC{position:relative;height:300px}.palco.cantiere.alto .scenaC{height:210px}
+ .palco.cantiere .cartello{width:auto;max-height:none;padding:10px 12px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:23px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.sotto{margin:10px auto;width:calc(100% - 20px)}
+}
+
 </style>
 </head>
 <body>
@@ -148,10 +276,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats"><div class="stats" id="stats"></div><button class="tema" id="tema" aria-label="Cambia tema chiaro o scuro">Tema</button></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
-    <a href="#fogli" id="t-fogli">Fogli da stampare</a>
-    <a href="#parole" id="t-parole">Le parole delle strutture</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
+    <a href="#fogli" id="t-fogli">Stampa</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -502,7 +630,31 @@ function stats(){
   const u=U(),c=C();
   el.innerHTML=`<div>Cantiere<b>${S.c+1} / ${CANTIERI.length}</b></div><div>Crediti<b>${costo(c,u.p)} / ${c.budget}</b></div><div>Collaudi<b>${u.coll.length} / ${CFG.collaudi}</b></div>`;
 }
-function render(){stats();salva();
+/* ===== la scena del cantiere: città, gru, terreno; l'edificio ci sta davanti ===== */
+function fondoCantiere(){
+  let s='';const pal=['#9fb4c4','#b3c4d1','#8da5b7'];
+  for(let i=0;i<16;i++){const x=i*92-20,h=70+(i*53)%110,w=62+(i*17)%24;s+=`<rect x="${x}" y="${520-h}" width="${w}" height="${h}" fill="${pal[i%3]}"/>`;for(let y=520-h+12;y<506;y+=22)for(let k=0;k<3;k++)s+=`<rect x="${x+8+k*((w-16)/3)}" y="${y}" width="${(w-16)/3-5}" height="10" fill="#e6f1f8" opacity=".75"/>`;}
+  s+=`<g class="gru"><path d="M1180 520V150M1210 520V150M1180 150h30M1180 200l30 50M1210 200l-30 50M1180 250l30 50M1210 250l-30 50M1180 300l30 50M1210 300l-30 50M1180 350l30 50M1210 350l-30 50M1180 400l30 50M1210 400l-30 50M1180 450l30 50M1210 450l-30 50" stroke="#e0a21a" stroke-width="5" fill="none"/><path d="M960 150h340M960 150l235 -46l105 46M1195 104v46" stroke="#e0a21a" stroke-width="6" fill="none" stroke-linejoin="round"/><rect x="1250" y="150" width="46" height="30" fill="#6b7480"/><path d="M1010 150v120" stroke="#3d4650" stroke-width="3"/><path d="M1002 270h16l-4 18h-8z" fill="#3d4650"/><rect x="1178" y="118" width="36" height="32" rx="4" fill="#f3c33c" stroke="#b9791f" stroke-width="3"/></g>`;
+  s+=`<g fill="#fff" opacity=".85"><ellipse cx="220" cy="90" rx="70" ry="20"/><ellipse cx="190" cy="76" rx="36" ry="22"/><ellipse cx="700" cy="60" rx="60" ry="17"/><ellipse cx="730" cy="48" rx="30" ry="18"/></g>`;
+  for(let i=0;i<24;i++)s+=`<path d="M${i*62-10} 520v-34h52v34" fill="${i%2?'#f3c33c':'#22343f'}" opacity=".9"/>`;
+  return `<svg class="fondoC" viewBox="0 0 1400 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${s}</svg>`;
+}
+const scenaCantiere=(dentro,classe='')=>`<div class="palco cantiere ${classe}" id="palcoC"><div class="scenaC" id="scenaC">${fondoCantiere()}<div class="terraC"></div><div class="stage" id="stage"></div><svg id="sismo" viewBox="0 0 300 70" hidden role="img" aria-label="Sismografo: il tracciato del movimento del terreno durante il collaudo"></svg></div>${dentro}</div>`;
+/* il terreno dello sfondo arriva alla stessa altezza di quello disegnato sotto l'edificio */
+function misuraSuolo(){
+  const pc=document.getElementById('palcoC'),st=document.getElementById('stage');if(!pc||!st)return;const sv=st.querySelector('svg');if(!sv)return;
+  const vb=sv.viewBox.baseVal,k=Math.min(st.clientWidth/vb.width,st.clientHeight/vb.height);if(k>0)pc.style.setProperty('--suolo',Math.round((G.soilH-14)*k)+'px');
+}
+addEventListener('resize',misuraSuolo);
+let TRACCIA=[];
+function disegnaSismo(tot,nL){
+  const el=document.getElementById('sismo');if(!el)return;el.removeAttribute('hidden');
+  let s='';for(let i=0;i<nL;i++)s+=`<line x1="${8+i*284/nL}" y1="4" x2="${8+i*284/nL}" y2="66" stroke="#d7cdb8" stroke-width="1.5"/><text x="${12+i*284/nL}" y="15" font-size="11" font-weight="800" fill="#7a6f5c">scossa ${i+1}</text>`;
+  s+=`<line x1="6" y1="40" x2="294" y2="40" stroke="#e8dfcc" stroke-width="1.5"/><polyline points="${TRACCIA.map(([t,g])=>(8+t/tot*284).toFixed(1)+','+(40-Math.max(-24,Math.min(24,g*1.1))).toFixed(1)).join(' ')}" fill="none" stroke="#c0392b" stroke-width="2" stroke-linejoin="round"/>`;
+  if(TRACCIA.length){const [t,g]=TRACCIA[TRACCIA.length-1];s+=`<circle cx="${(8+t/tot*284).toFixed(1)}" cy="${(40-Math.max(-24,Math.min(24,g*1.1))).toFixed(1)}" r="4" fill="#22343f"/>`;}
+  el.innerHTML=s;
+}
+function render(){stats();salva();document.body.classList.toggle('scena-on',started&&S.fase==='cantiere'&&!document.body.classList.contains('stampa'));
   if(anim){cancelAnimationFrame(anim.raf);anim=null;}
   if(!started||S.fase==='intro')return renderIntro();
   if(S.fase==='cantiere')return renderCantiere();
@@ -512,20 +664,21 @@ function render(){stats();salva();
 /* ===== intro ===== */
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+  app.innerHTML=scenaCantiere(`<div class="insegna">
    <div class="kick">MC-AMB-2-01 · classe seconda · sandbox di progetto</div>
    <h2>Progetta prima, poi fai tremare</h2>
    <p>Il tuo studio di ingegneria riceve tre cantieri: una scuola, una palazzina con un forno, il centro della Protezione civile. Per ognuno disegni il telaio in facciata e lo provi su una tavola vibrante, con scosse sempre più forti.</p>
-   <ol class="regole">
+   <div class="azione fissa"><button class="b p g" id="go">Apri il primo cantiere</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(CANTIERI[sv.c].nome)}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ol class="regole">
     <li><b>Scegli materiale e fondazione.</b> Più massa vuol dire più forza sismica; il terreno soffice amplifica la scossa e cede sotto i carichi concentrati.</li>
     <li><b>Riempi le campate:</b> aperte, controvento a croce o setto. Ogni piano deve reggere la spinta di tutto quello che ha sopra. Rispetta il budget e le richieste del committente.</li>
     <li><b>Regolarità:</b> niente piano soffice (molto meno rigido di quello sopra), rinforzi simmetrici, masse pesanti in basso.</li>
     <li><b>Collaudo:</b> il modello calcola quanto si deforma ogni piano, ti mostra l’oscillazione e dove si rompe. Prima di modificare scrivi dove intervieni e perché: hai ${CFG.collaudi} collaudi per cantiere.</li>
     <li><b>Tre stelle:</b> tutti e tre gli edifici reggono la scossa richiesta, sono regolari, e almeno ${CFG.primoColpo} passano al primo collaudo.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Apri il primo cantiere</button>${sv?`<button class="b" id="resume">Riprendi: ${esc(CANTIERI[sv.c].nome)}</button>`:''}</div>
-   <div class="muted">È un modello a punteggio, non un calcolo strutturale: i numeri servono a confrontare le scelte. Con mouse, tocco o tastiera (Tab per scegliere una campata, Invio per cambiarla).</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
+    <li>È un modello a punteggio, non un calcolo strutturale. Con mouse, tocco o tastiera (Tab per scegliere una campata, Invio per cambiarla).</li>
+   </ol></details>
+  </div>`,'alto');
+  document.getElementById('stage').innerHTML=heroSvg();{const pc=document.getElementById('palcoC');pc.style.setProperty('--suolo','18%');pc.style.setProperty('--terra','#c9b08c');}
   app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='cantiere';started=true;render();window.scrollTo(0,0);};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;render();};
 }
@@ -565,9 +718,13 @@ function heroSvg(){
 /* ===== cantiere ===== */
 function renderCantiere(){
   const c=C(),u=U();
-  app.innerHTML=`<div class="steps" aria-label="Cantieri">${CANTIERI.map((x,i)=>`<div class="${i<S.c?'done':i===S.c?'cur':''}">${i+1}. ${esc(x.nome.replace(/^(La|Il) /,''))}</div>`).join('')}</div>
-  <div class="panel" style="margin-top:12px"><div class="kick">Cantiere ${S.c+1} di ${CANTIERI.length}</div><h2 style="font-size:30px">${esc(c.nome)}</h2><div>${esc(c.storia)}</div>
-   <div class="brief"><div>Piani<b>${c.piani}</b></div><div>Terreno<b>${SUOLO[c.suolo].n}</b><span class="muted">${esc(SUOLO[c.suolo].d)}</span></div><div>Deve superare<b>${SCOSSE[c.richiesta-1].n} · ${SCOSSE[c.richiesta-1].d}</b></div><div>Budget<b>${c.budget} crediti</b></div><div>Il committente vuole<b style="font-size:15px;font-family:'Nunito Sans'">${esc(c.aperte.d)}</b></div></div>
+  const soilCol=c.suolo==='roccia'?'light-dark(#a7a39c,#4b4842)':c.suolo==='compatto'?'var(--soil)':'light-dark(#b59a7e,#43382c)';
+  app.innerHTML=scenaCantiere(`<div class="cartello"><div class="steps" aria-label="Cantieri">${CANTIERI.map((x,i)=>`<div class="${i<S.c?'done':i===S.c?'cur':''}">${i+1}</div>`).join('')}</div>
+   <div class="kick">Cantiere ${S.c+1} di ${CANTIERI.length}</div><h2>${esc(c.nome)}</h2>
+   <div class="brief"><div>Piani<b>${c.piani}</b></div><div>Terreno<b>${SUOLO[c.suolo].n.replace('Terreno ','')}</b></div><div>Deve superare<b>${SCOSSE[c.richiesta-1].n}</b></div><div>Budget<b>${c.budget}</b></div></div>
+   <div style="font-size:13.5px;font-weight:700">Tocca una campata per cambiarla.</div></div>`)+`<div class="sotto">
+  <div class="panel"><div>${esc(c.storia)}</div>
+   <div class="brief"><div>Terreno<b style="font-size:16px">${SUOLO[c.suolo].n}</b><span class="muted">${esc(SUOLO[c.suolo].d)}</span></div><div>Deve superare<b style="font-size:16px">${SCOSSE[c.richiesta-1].n} · ${SCOSSE[c.richiesta-1].d}</b></div><div>Il committente vuole<b style="font-size:15px;font-family:'Nunito Sans'">${esc(c.aperte.d)}</b></div></div>
    <details class="reg"><summary>Regole e simboli</summary><ul style="margin:4px 0;font-size:14.5px">
     <li>Tocca una campata (o Tab e Invio) per cambiarla: aperta → controvento → setto → aperta. In muratura: aperta ↔ muro pieno.</li>
     <li>Ogni piano regge la spinta di lato (il taglio) di tutti i piani sopra più la sua: il piano terra è quello che lavora di più.</li>
@@ -576,17 +733,17 @@ function renderCantiere(){
     <li>Piano soffice: un piano con meno del ${Math.round(CFG.soffice*100)} % della rigidezza di quello sopra. Le deformazioni si concentrano lì.</li>
     <li>Approvato: nessun piano rotto e fondazione ferma fino alla scossa richiesta. La regolarità vale punti e la seconda stella.</li></ul></details>
   </div>
-  <div id="guida" style="margin-top:12px"></div>
-  <div class="play" style="margin-top:12px">
+  <div id="guida"></div>
+  <div class="play">
    <div style="display:grid;gap:12px">
-    <div class="stage" id="stage"></div>
     <div class="legend"><span><i style="background:var(--tens)"></i>diagonale tesa (trazione)</span><span><i style="background:var(--comp)"></i>diagonale schiacciata (compressione)</span><span><i style="background:var(--sun)"></i>crepe</span><span><i style="background:var(--bad)"></i>rottura</span></div>
     <div class="row"><button class="b p" id="test">Collaudo</button><span class="muted" id="testnote" aria-live="polite"></span></div>
     <div class="panel" id="res" hidden aria-live="polite"></div>
     <div id="hist"></div>
    </div>
    <div class="side" id="side"></div>
-  </div>`;
+  </div></div>`;
+  document.getElementById('palcoC').style.setProperty('--terra',soilCol);TRACCIA=[];
   drawAll();
 }
 function drawAll(){drawStage();drawSide();drawTest();drawRes();drawHist();drawGuida();stats();salva();}
@@ -661,7 +818,8 @@ function edificioSvg(c,p,o={}){
 }
 function drawStage(o={}){
   const st=app.querySelector('#stage');if(!st)return;const c=C(),u=U();const {W,H}=geomC(c);
-  st.innerHTML=`<svg viewBox="-10 0 ${W+20} ${H}" role="group" aria-label="Facciata dell’edificio: ${c.piani} piani, ${CFG.campate} campate per piano. ${MAT[u.p.mat].n}, ${FOND[u.p.fond].n.toLowerCase()}${u.p.isol?', con isolatori':''}."><g id="bld">${edificioSvg(c,u.p,o)}</g></svg>${o.label?`<div class="shakeinfo" aria-live="polite">${o.label}</div>`:''}`;
+  st.innerHTML=`<svg viewBox="-10 0 ${W+20} ${H}" preserveAspectRatio="xMidYMax meet" role="group" aria-label="Facciata dell’edificio: ${c.piani} piani, ${CFG.campate} campate per piano. ${MAT[u.p.mat].n}, ${FOND[u.p.fond].n.toLowerCase()}${u.p.isol?', con isolatori':''}."><g id="bld">${edificioSvg(c,u.p,o)}</g></svg>${o.label?`<div class="shakeinfo" aria-live="polite">${o.label}</div>`:''}`;
+  misuraSuolo();
   if(!o.statico)st.querySelectorAll('.bay').forEach(g=>{
     const act=()=>cambia(+g.dataset.i,+g.dataset.j);
     g.addEventListener('click',act);
@@ -702,11 +860,11 @@ function drawSide(){
    <div class="muted">Massa totale ${fmt(A.W)}. Il piano terra regge la spinta di tutti i piani sopra: confronta le rigidezze dal basso verso l’alto.</div></div>`;
   el.querySelectorAll('[data-mat]').forEach(b=>b.onclick=()=>{if(bloccato())return;p.mat=b.dataset.mat;
     if(p.mat==='muratura')p.fill=p.fill.map(r=>r.map(f=>f==='controvento'?'setto':f));
-    if(S.c===0&&S.guida<1)S.guida=1;drawAll();el.querySelector(`[data-mat="${p.mat}"]`).focus();});
-  el.querySelectorAll('[data-fond]').forEach(b=>b.onclick=()=>{if(bloccato())return;p.fond=b.dataset.fond;if(p.isol&&!ISOL.richiede.includes(p.fond))p.isol=false;if(S.c===0&&S.guida<2)S.guida=2;drawAll();el.querySelector(`[data-fond="${p.fond}"]`).focus();});
-  const iso=el.querySelector('#isol');iso.onchange=()=>{if(bloccato())return;p.isol=iso.checked;if(p.isol&&!ISOL.richiede.includes(p.fond))p.fond='travi';drawAll();el.querySelector('#isol').focus();};
-  const cor=el.querySelector('#cordoli');if(cor)cor.onchange=()=>{p.cordoli=cor.checked;drawAll();el.querySelector('#cordoli').focus();};
-  el.querySelectorAll('[data-massa]').forEach(s=>s.onchange=()=>{p.masse[s.dataset.massa]=+s.value;if(S.c===0&&S.guida<4)S.guida=4;drawAll();el.querySelector(`[data-massa="${s.dataset.massa}"]`).focus();});
+    if(S.c===0&&S.guida<1)S.guida=1;drawAll();el.querySelector(`[data-mat="${p.mat}"]`).focus({preventScroll:true});});
+  el.querySelectorAll('[data-fond]').forEach(b=>b.onclick=()=>{if(bloccato())return;p.fond=b.dataset.fond;if(p.isol&&!ISOL.richiede.includes(p.fond))p.isol=false;if(S.c===0&&S.guida<2)S.guida=2;drawAll();el.querySelector(`[data-fond="${p.fond}"]`).focus({preventScroll:true});});
+  const iso=el.querySelector('#isol');iso.onchange=()=>{if(bloccato())return;p.isol=iso.checked;if(p.isol&&!ISOL.richiede.includes(p.fond))p.fond='travi';drawAll();el.querySelector('#isol').focus({preventScroll:true});};
+  const cor=el.querySelector('#cordoli');if(cor)cor.onchange=()=>{p.cordoli=cor.checked;drawAll();el.querySelector('#cordoli').focus({preventScroll:true});};
+  el.querySelectorAll('[data-massa]').forEach(s=>s.onchange=()=>{p.masse[s.dataset.massa]=+s.value;if(S.c===0&&S.guida<4)S.guida=4;drawAll();el.querySelector(`[data-massa="${s.dataset.massa}"]`).focus({preventScroll:true});});
 }
 
 /* ---- collaudo ---- */
@@ -737,8 +895,8 @@ function runTest(veloce){
 /* l'oscillazione: per ogni scossa ~1,3 s di avanti e indietro; deformazione di piano dal modello */
 const SCALA_ANIM=34; // pixel per unità di deformazione del modello (solo grafica)
 function anima(c,p,r,fine){
-  drawTest();drawSide();
-  const nL=r.livelli.length,durL=1300;let t0=null;
+  drawTest();drawSide();window.scrollTo(0,0);TRACCIA=[];
+  const nL=r.livelli.length,durL=1300;let t0=null;const pc=document.getElementById('palcoC');
   const stage=app.querySelector('#stage');
   const step=ts=>{
     if(!t0)t0=ts;const t=ts-t0;const L=Math.min(nL-1,Math.floor(t/durL));const tl=(t%durL)/durL;
@@ -753,6 +911,7 @@ function anima(c,p,r,fine){
     svg.innerHTML=edificioSvg(c,p,{us,stato,g,ub,seg:Math.sign(w*env*10|0),statico:true,fondRotta:ultimo&&lv.fondRotta});
     let lab=stage.querySelector('.shakeinfo');if(!lab){lab=document.createElement('div');lab.className='shakeinfo';stage.appendChild(lab);}
     lab.textContent=`${sh.n} · ${sh.d}`;
+    if(t<nL*durL){TRACCIA.push([t,g]);disegnaSismo(nL*durL,nL);}if(pc)pc.style.setProperty('--g',g.toFixed(2));
     if(t<nL*durL)anim.raf=requestAnimationFrame(step);else fine();
   };
   anim={raf:requestAnimationFrame(step)};
@@ -832,8 +991,8 @@ function drawLock(){
    <div class="opts" role="group" aria-label="Causa">${CAUSE.map(x=>`<button class="opt" data-ca="${x.id}" aria-pressed="${d.causa===x.id}">${esc(x.n)}</button>`).join('')}</div>
    <label><b>Che cosa cambierai?</b> <span class="muted">(una frase)</span><textarea id="revtxt" maxlength="240" placeholder="Per esempio: metto due controventi al piano terra, uno per lato">${esc(d.testo||'')}</textarea></label>
    <div class="row"><button class="b p" id="unlock" ${d.dove!=null&&d.causa&&(d.testo||'').trim().length>=8?'':'disabled'}>Sblocca il progetto</button><span class="muted">Servono la scelta del punto, la causa e una frase.</span></div></div>`;
-  L.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{d.dove=b.dataset.dv==='fond'?'fond':+b.dataset.dv;drawLock();L.querySelector(`[data-dv="${b.dataset.dv}"]`).focus();});
-  L.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{d.causa=b.dataset.ca;drawLock();L.querySelector(`[data-ca="${b.dataset.ca}"]`).focus();});
+  L.querySelectorAll('[data-dv]').forEach(b=>b.onclick=()=>{d.dove=b.dataset.dv==='fond'?'fond':+b.dataset.dv;drawLock();L.querySelector(`[data-dv="${b.dataset.dv}"]`).focus({preventScroll:true});});
+  L.querySelectorAll('[data-ca]').forEach(b=>b.onclick=()=>{d.causa=b.dataset.ca;drawLock();L.querySelector(`[data-ca="${b.dataset.ca}"]`).focus({preventScroll:true});});
   const ta=L.querySelector('#revtxt');ta.oninput=()=>{d.testo=ta.value;L.querySelector('#unlock').disabled=!(d.dove!=null&&d.causa&&d.testo.trim().length>=8);salva();};
   L.querySelector('#unlock').onclick=()=>{u.rev={dove:d.dove,causa:d.causa,testo:d.testo.trim()};u.revDraft=null;u.locked=false;
     drawAll();app.querySelector('#stage').scrollIntoView({behavior:RIDUCI?'auto':'smooth',block:'start'});};

@@ -156,6 +156,121 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+
+/* Cifra e rompi · parti proprie della veste */
+:root{--accink:#fff}
+body.scena-on{--navx:210px}
+body.scena-on nav a{padding:8px 10px}
+body.scena-on header{background-image:none}
+body.scena-on .stats>#stats{background:none;padding:0;border-radius:0}
+.palco{background:#3b2f73;height:clamp(300px,42vh,450px)}
+body.scena-on #app>.sotto{margin:14px auto;max-width:1500px;width:calc(100% - 32px)}
+.insegna h2{font-size:clamp(25px,2.8vw,34px)}
+@media(min-width:761px){.palco.esito .verdettone{left:auto;right:16px;max-width:30%}}
+@media(max-width:760px){
+ .palco,.palco.alto{height:auto}.palco>svg{position:relative;height:215px}.palco.alto>svg{height:160px}
+ .insegna{padding:14px 16px;gap:10px}.insegna h2{font-size:24px}.insegna p{font-size:15.5px}
+ body.scena-on #app>.sotto{margin:10px auto;width:calc(100% - 20px)}
+ body.scena-on .stats{gap:5px}
+}
+
 </style>
 </head>
 <body>
@@ -166,10 +281,10 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
     <div class="stats" id="stats" aria-live="polite"></div>
   </div>
   <nav aria-label="Sezioni">
-    <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#gioca" id="t-gioca">Gioca</a>
+    <a href="#classe" id="t-classe">In classe</a>
     <a href="#carte" id="t-carte">Da stampare</a>
-    <a href="#parole" id="t-parole">Le parole della crittografia</a>
+    <a href="#parole" id="t-parole">Parole</a>
   </nav>
 </header>
 <main>
@@ -382,6 +497,141 @@ if (typeof module !== 'undefined') module.exports = {CFG, AIUTI, FREQ_IT, PROBAB
 </script>
 <script>
 {
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`);
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+
+/* Cifra e rompi · la scena: il cortile della scuola al tramonto.
+   Tra la tua postazione e la tana delle Volpi corre un filo con le buste. Al centro il tabellone a palette:
+   mostra il messaggio cifrato e, quando la chiave è giusta, le lettere si girano una a una e diventa leggibile.
+   In difesa la volpe lavora sulla tua busta finché ha minuti: il lucchetto tiene oppure salta. */
+const SUOLO = 430, CX = 700, NCEL = 18;
+const piccolo = () => innerWidth <= 760;
+const VOLPE = (x, y, k = 1) => posto(x, y, forma('M-22 12L-32 -30L-10 -8H10L32 -30L22 12L0 32Z', '#e2732c', 'stroke="#3a2a1c" stroke-width="3" stroke-linejoin="round"') + forma('M-10 16L0 32L10 16Z', '#fff7ea') + tond(-10, 4, 3.4, '#3a2a1c') + tond(10, 4, 3.4, '#3a2a1c') + tond(0, 30, 3, '#3a2a1c'), k);
+function cortile(x0, x1, y0) {
+  const w = x1 - x0; let h = `<defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2f73"/><stop offset=".6" stop-color="#b56a9c"/><stop offset="1" stop-color="#f6b26b"/></linearGradient></defs>`;
+  h += rett(x0, y0, w, SUOLO - y0, 'url(#cielo)') + tond(1010, 330, 60, '#ffd98a', 'opacity=".9"');
+  for (let i = 0; i < 26; i++) h += tond(x0 + ((i * 197) % w), y0 + 14 + (i * 53) % 170, i % 3 ? 1.6 : 2.4, '#fff', 'opacity=".7"');
+  // la scuola in fondo
+  h += rett(380, 210, 640, 220, '#4a3d86') + forma('M360 210H1040L1000 176H400Z', '#3b2f73');
+  for (let i = 0; i < 7; i++) for (let r = 0; r < 2; r++) h += rett(416 + i * 84, 236 + r * 76, 46, 50, (i * 3 + r) % 4 ? '#6c5fb0' : '#ffd98a', 5);
+  h += rett(672, 350, 56, 80, '#3b2f73', 6);
+  // siepe a sinistra, capanno delle Volpi a destra
+  h += rett(x0, SUOLO, w, 120, '#5a4a8f') + rett(x0, SUOLO, w, 8, '#463877');
+  h += rett(1130, 250, 190, 180, '#7a4b2a', 6) + forma('M1110 256L1225 176L1340 256Z', '#5b351c') + rett(1196, 340, 58, 90, '#3a2a1c', 5) + rett(1322, 150, 6, 110, '#3a2a1c') + forma('M1328 152h74l-16 24l16 24h-74Z', '#fff7ea', 'stroke="#3a2a1c" stroke-width="3"') + VOLPE(1360, 172, .48);
+  h += ovale(170, SUOLO + 4, 170, 62, '#2f6b4f') + ovale(70, SUOLO - 10, 90, 56, '#3a7d5d') + ovale(270, SUOLO - 4, 80, 48, '#3a7d5d');
+  // i due pali del filo
+  h += rett(318, 120, 8, SUOLO - 120, '#3a2a1c') + rett(1084, 120, 8, SUOLO - 120, '#3a2a1c');
+  return h;
+}
+/** Busta appesa al filo. stato: chiusa, letta, resa, salva, rotta, attesa. mia = busta della tua squadra. */
+function bustaFilo(x, y, stato, mia, ora, n) {
+  const f = mia ? '#dff3ff' : '#fff7ea', aperta = stato === 'letta' || stato === 'rotta';
+  let h = tratto(`M${x} ${y - 30}V${y - 16}`, '#3a2a1c', 3) + rett(x - 34, y - 18, 68, 46, f, 6, `stroke="${ora ? '#ffd23f' : '#3a2a1c'}" stroke-width="${ora ? 5 : 3}"`) + tratto(aperta ? `M${x - 34} ${y - 14}L${x} ${y - 40}L${x + 34} ${y - 14}` : `M${x - 34} ${y - 14}L${x} ${y + 8}L${x + 34} ${y - 14}`, '#3a2a1c', 3);
+  const segno = { letta: ['✓', '#2e9e6b'], resa: ['✗', '#c2453a'], salva: ['✓', '#2e9e6b'], rotta: ['✗', '#c2453a'] }[stato];
+  if (segno) h += tond(x + 30, y + 26, 14, segno[1], 'stroke="#fff" stroke-width="3"') + scritta(x + 30, y + 32, segno[0], 17, '#fff');
+  else h += scritta(x, y + 22, n, 15, '#3a2a1c');
+  return h;
+}
+function lucchetto(x, y, k, aperto, c = '#ffd23f') {
+  return posto(x, y, tratto(aperto ? 'M-14 0V-16A14 14 0 0 1 14 -16V-26' : 'M-14 0V-14A14 14 0 0 1 14 -14V0', '#3a2a1c', 6) + rett(-22, 0, 44, 36, c, 8, 'stroke="#3a2a1c" stroke-width="3"') + tond(0, 16, 5, '#3a2a1c') + rett(-2, 16, 4, 12, '#3a2a1c'), k);
+}
+/** Tabellone a palette: a = testo di partenza, b = testo d'arrivo, q = quanto è girato (0-1). */
+function tabellone(a, b, q, y, verde) {
+  const n = Math.max(a.length, 1), L = 46, x0 = CX - n * L / 2; let h = rett(x0 - 14, y - 12, n * L + 28, 84, '#221a42', 12, 'stroke="#3a2a1c" stroke-width="3"');
+  for (let i = 0; i < n; i++) { const g = q * (n + 1) - i, fatto = g >= 1, gira = g > 0 && g < 1, c = (fatto ? b : a)[i] || ' ', sy = gira ? Math.abs(Math.cos(g * Math.PI)) : 1, ch = gira && g > .5 ? (b[i] || ' ') : c;
+    h += `<g transform="translate(${x0 + i * L + L / 2} ${y + 30}) scale(1 ${Math.max(.08, sy)})">${rett(-20, -28, 40, 56, (fatto || (gira && g > .5)) && verde ? '#e3f7ea' : '#fff7ea', 5)}${ch === ' ' ? '' : `<text y="11" text-anchor="middle" font-size="32" font-weight="800" font-family="ui-monospace,Menlo,monospace" fill="#221a42">${ch}</text>`}${tratto('M-20 0H20', '#221a4233', 1.5)}</g>`; }
+  return h;
+}
+const taglia = t => { const p = String(t).split(' '); let s = ''; for (const w of p) { if ((s + ' ' + w).trim().length > NCEL) break; s = (s + ' ' + w).trim(); } return (s || String(t).slice(0, NCEL)); };
+/** o = {modo, buste:[stati], ora, cif, chiaro, film, esito, min, budget, mia, passo, trofeo}. */
+function cortileVivo(o, t, p) {
+  const tel = piccolo(), film = o.film && p < 1, yF = 150; let h = '';
+  const don = calmo() ? 0 : Math.sin(t * 1.6) * 3;
+  h += tratto(`M322 126Q${CX} ${178 + don} 1088 126`, '#3a2a1c', 3);
+  // tu (a sinistra, dietro la siepe) e la volpe di guardia (a destra)
+  h += persona(214, SUOLO - 18, { i: 1, veste: '#2b8fc9', k: 1.05 }) + ovale(214, SUOLO + 6, 90, 34, '#3a7d5d');
+  const lavora = o.modo === 'dif' && film && p < .8;
+  h += VOLPE(1225 + (lavora ? Math.sin(t * 14) * 3 : 0), 318 + (calmo() ? 0 : Math.sin(t * 2) * 2), 1.15);
+  // le tre buste sul filo
+  (o.buste || []).forEach((s, i) => { const x = 470 + i * 230, y = yF + 26 + (i === 1 ? 14 : 0) + don * (i === 1 ? 1 : .6);
+    h += bustaFilo(x, y, film && i === o.ora ? (o.mia ? 'attesa' : 'chiusa') : s, o.mia, i === o.ora, i + 1); });
+  if (o.modo === 'intro') return h + lucchetto(CX, 300, 1.5, false) + (tel ? '' : targa(214, SUOLO + 60, 'tu', '#fff7ea', '#221a42', 15) + targa(1225, SUOLO + 60, 'le Volpi', '#fff7ea', '#221a42', 15));
+  if (o.modo === 'luc') { const xs = [1000, CX, 400][o.passo] || CX; return h + rett(xs - 46, yF + 60, 92, 70, '#c9a26b', 8, 'stroke="#3a2a1c" stroke-width="3"') + tratto(`M${xs} ${yF + 20}V${yF + 60}`, '#3a2a1c', 3) + lucchetto(xs, yF + 84, 1, o.passo === 0); }
+  // il tabellone
+  const a = taglia(o.cif || ''), b = (o.chiaro || '').slice(0, a.length).padEnd(a.length, ' ');
+  const q = o.modo === 'att' ? (o.esito === 'ok' ? (film ? fra(p, .1, .85) : 1) : 0) : (o.esito === 'rotta' ? (film ? fra(p, .72, .98) : 1) : 0);
+  if (a) h += tabellone(a, b, q, 262, true);
+  if (o.modo === 'dif' && o.esito) { // la barra dei minuti delle Volpi
+    const W = 300, x = CX - W / 2, y = 372, tot = Math.max(o.min, o.budget) * 1.1, pr = (film ? fra(p, .05, .72) : 1) * Math.min(o.min, o.budget * 1.08);
+    h += rett(x, y, W, 20, '#221a42', 10) + rett(x, y, Math.max(4, pr / tot * W), 20, pr >= o.budget ? '#2e9e6b' : '#ffd23f', 10) + rett(x + o.budget / tot * W - 2, y - 7, 4, 34, '#fff');
+    h += scritta(CX, y + 46, (!film || p > .72) ? (o.esito === 'rotta' ? `letto in ${o.min} min su ${o.budget}` : `tempo scaduto: ${o.budget} min`) : `le Volpi: ${Math.round(pr)} min`, 17, '#fff');
+    if (!film || p > .74) h += lucchetto(CX + 240, 356, 1.1, o.esito === 'rotta', o.esito === 'rotta' ? '#f08a7e' : '#ffd23f');
+  }
+  if (o.trofeo) h += posto(CX, 372, forma('M-26 -30H26V-8A26 26 0 0 1 -26 -8Z', '#ffd23f', 'stroke="#3a2a1c" stroke-width="3"') + rett(-6, 18, 12, 16, '#ffd23f', 0, 'stroke="#3a2a1c" stroke-width="3"') + rett(-22, 34, 44, 10, '#3a2a1c', 3) + tratto('M-26 -24H-40V-14A14 14 0 0 0 -26 0M26 -24H40V-14A14 14 0 0 1 26 0', '#3a2a1c', 4));
+  return h;
+}
+
+
 const SAVE='cifra-e-rompi-v1';
 const X=CRIPTO,A=X.A;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -485,7 +735,18 @@ function lucSvg(p){
 }
 
 /* ===================== ciclo ===================== */
-function render(){stats();salva();
+const VISTO=new Set();
+function scenaCortile(x={}){
+  if(location.search.includes('stampa'))return;
+  const tel=innerWidth<=760;
+  const z=tel||x.modo==='intro'?1:1.3,g=h=>z===1?h:`<g transform="translate(700 450) scale(${z}) translate(-700 -450)">${h}</g>`;
+  anima({sfondo:(a,b,c)=>g(cortile(a-300,b+300,c-200)),mosso:(p,t)=>g(cortileVivo(x,t,p)),centro:tel?700:710,minimo:tel?900:1400,dura:x.film?(x.modo==='dif'?6:4.5):0,ciclo:true,sposta:x.modo==='intro'&&!tel?.17:0,scendi:20});
+  vestiPalco(true);
+}
+const busteAtt=()=>S.att.map(m=>m.esito==='ok'?'letta':m.esito==='resa'?'resa':'chiusa');
+const busteDif=()=>S.dif.map(d=>d.res?(d.res.rotto?'rotta':'salva'):'attesa');
+function nuovoFilm(k){if(VISTO.has(k))return false;VISTO.add(k);return true;}
+function render(){stats();salva();document.body.classList.toggle('scena-on',started&&S.fase!=='intro'&&!location.search.includes('stampa')&&!document.getElementById('gioca').hidden);
   if(!started||S.fase==='intro')return renderIntro();
   if(S.fase==='att')return renderAtt();
   if(S.fase==='ponte')return renderPonte();
@@ -493,24 +754,25 @@ function render(){stats();salva();
   if(S.fase==='lucchetto')return renderLuc();
   if(S.fase==='fine')return renderFine();
 }
-function vai(f){render();window.scrollTo(0,0);if(f){const el=app.querySelector(f);if(el)el.focus();}}
+function vai(f){render();window.scrollTo(0,0);if(f){const el=app.querySelector(f);if(el)el.focus({preventScroll:true});}}
 
 function renderIntro(){
   const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
+  app.innerHTML=palco('Il cortile della scuola al tramonto: tra la tua postazione dietro la siepe e il capanno delle Volpi corre un filo con tre buste chiuse.',`<div class="insegna">
    <div class="kick">MC-INF-2-02 · classe seconda</div>
    <h2>Rompi i codici delle Volpi, poi proteggi i tuoi</h2>
-   <p>A scuola c’è la gara dei messaggi segreti. La squadra delle Volpi ha nascosto il trofeo e si scambia messaggi cifrati. Tu li intercetti: hai ${CFG.minuti} minuti per leggerli tutti e tre. Poi tocca a te mandare messaggi alla tua squadra, e le Volpi proveranno a romperli con gli stessi strumenti.</p>
-   <ol class="regole">
+   <p>Gara dei messaggi segreti. Le Volpi hanno nascosto il trofeo e si scambiano messaggi cifrati: hai ${CFG.minuti} minuti per leggerli tutti e tre. Poi scrivi tu, e le Volpi attaccano con gli stessi strumenti.</p>
+   <div class="azione fissa"><button class="b p g" id="go">Intercetta il primo messaggio</button>${sv?`<button class="b" id="resume">Riprendi la partita</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ol class="regole">
     <li><b>Attacco.</b> Tre messaggi, tre cifrari: Cesare, sostituzione, Vigenère. Sai sempre il <b>metodo</b>: ti manca la <b>chiave</b>.</li>
     <li>Ogni strumento costa minuti: provare una chiave 1, contare le lettere ${CFG.costi.conta}, cercare una parola probabile ${CFG.costi.parola}. Provare a caso consuma il tempo; ragionare sulle frequenze lo fa risparmiare.</li>
     <li><b>Difesa.</b> Scegli metodo e chiave per tre messaggi. Una chiave lunga resiste di più, ma il tuo compagno fa più fatica a decifrare: hai ${CFG.fatica} punti fatica in tutto.</li>
     <li><b>Il lucchetto.</b> Alla fine un segreto da ricevere senza esservi mai accordati su una chiave.</li>
     <li>Tre stelle: tre messaggi letti; letti spendendo al massimo ${CFG.stellaRisparmio} minuti; tre messaggi tuoi che resistono alle Volpi.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Intercetta il primo messaggio</button>${sv?`<button class="b" id="resume">Riprendi la partita</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
-  app.querySelector('#go').onclick=()=>{S=nuovo();S.fase='att';started=true;vai();};
+   </ol></details>
+  </div>`,'alto');
+  scenaCortile({modo:'intro',buste:['chiusa','chiusa','chiusa'],ora:-1});
+  app.querySelector('#go').onclick=()=>{VISTO.clear();S=nuovo();S.fase='att';started=true;vai();};
   if(sv)app.querySelector('#resume').onclick=()=>{S=sv;started=true;vai();};
 }
 
@@ -541,7 +803,9 @@ function renderAtt(){
   else if(m.tipo==='cesare')body=attCesare(m,cif);
   else if(m.tipo==='sost')body=attSost(m,cif);
   else body=attVig(m,cif);
-  app.innerHTML=`<div class="play"><div class="panel">${intro}${body}</div>${sideAtt()}</div>`;
+  const film=m.esito==='ok'&&nuovoFilm('a'+S.ia);
+  app.innerHTML=palco(`Il cortile: sul filo le tre buste delle Volpi, stai lavorando alla ${S.ia+1}ª. Il tabellone mostra ${m.esito==='ok'?'il messaggio in chiaro: '+s.testo:'il messaggio cifrato: '+cif}.`,'<button class="b salta">Salta</button>')+`<div class="play sotto${film?' dopo':''}"><div class="panel">${intro}${body}</div>${sideAtt()}</div>`;
+  scenaCortile({modo:'att',buste:busteAtt(),ora:S.ia,cif,chiaro:s.testo,esito:m.esito,film});
   bindAtt(m,cif);
 }
 function esitoAtt(m){
@@ -549,7 +813,7 @@ function esitoAtt(m){
   const perche=m.tipo==='cesare'?`Le chiavi possibili erano solo 25: anche provandole tutte si rompe in fretta. Contando le lettere bastano di solito ${CFG.costi.conta}+2 minuti.`:
     m.tipo==='sost'?`Le chiavi possibili sono più di 400 milioni di miliardi di miliardi: impossibile provarle tutte. Eppure le frequenze delle lettere e una parola probabile la rompono in pochi minuti.`:
     `La chiave era ${esc(m.key)}, lunga ${m.key.length}: ogni colonna è un piccolo Cesare. Con la lunghezza e le frequenze colonna per colonna si rompe; con una chiave più lunga le colonne avrebbero avuto troppe poche lettere per contarle.`;
-  return `<div class="fb" style="--c:${ok?'var(--ok)':'var(--bad)'}" role="status"><b>${ok?`Letto! Ti è costato ${m.spesi} minuti.`:'Ti sei arreso: il messaggio non conta come letto.'}</b><div>${perche}</div>
+  return `<div class="fb" style="--c:${ok?'var(--ok)':'var(--bad)'}" role="status"><b>${ok?`Letto! Ti è costato ${m.spesi===1?'1 minuto':m.spesi+' minuti'}.`:'Ti sei arreso: il messaggio non conta come letto.'}</b><div>${perche}</div>
    ${m.tipo==='cesare'&&!m.usati.conta&&m.prove.length>4?`<div class="muted">Hai provato ${m.prove.length} chiavi. Contare le lettere costava ${CFG.costi.conta} minuti e indicava la chiave giusta quasi subito.</div>`:''}
    <div class="row"><button class="b p" id="avanti">${ult?'Passa alla difesa':'Intercetta il messaggio successivo'}</button></div></div>`;
 }
@@ -620,14 +884,14 @@ function kasiski(cif,L){
 }
 function bindAtt(m,cif){
   const $=q=>app.querySelector(q);
-  const av=$('#avanti');if(av){av.onclick=()=>{if(S.ia<2){S.ia++;S.fase='att';}else S.fase='ponte';vai('h2, .kick');};av.focus();return;}
+  const av=$('#avanti');if(av){av.onclick=()=>{if(S.ia<2){S.ia++;S.fase='att';}else S.fase='ponte';vai('h2, .kick');};av.focus({preventScroll:true});return;}
   if($('#resa'))$('#resa').onclick=()=>{m.esito='resa';vai('#avanti');};
   const uso=(id,key,c,fn)=>{const b=$('#'+id);if(b)b.onclick=()=>{if(!spendi(c))return;m.usati[key]=true;if(fn)fn();render();};};
   if(m.tipo==='cesare'){
-    $('#km').onclick=()=>{m.k=(m.k+25)%26;render();$('#km').focus();};
-    $('#kp').onclick=()=>{m.k=(m.k+1)%26;render();$('#kp').focus();};
-    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{m.k=+b.dataset.k;render();$('#prova').focus();});
-    $('#prova').onclick=()=>{if(m.k===0||!spendi(CFG.costi.prova))return;if(m.k===m.key){m.esito='ok';vai('#avanti');}else{m.prove.push(m.k);render();$('#prova')&&$('#prova').focus();}};
+    $('#km').onclick=()=>{m.k=(m.k+25)%26;render();$('#km').focus({preventScroll:true});};
+    $('#kp').onclick=()=>{m.k=(m.k+1)%26;render();$('#kp').focus({preventScroll:true});};
+    app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{m.k=+b.dataset.k;render();$('#prova').focus({preventScroll:true});});
+    $('#prova').onclick=()=>{if(m.k===0||!spendi(CFG.costi.prova))return;if(m.k===m.key){m.esito='ok';vai('#avanti');}else{m.prove.push(m.k);render();$('#prova')&&$('#prova').focus({preventScroll:true});}};
     uso('conta','conta',CFG.costi.conta);uso('parola','parola',CFG.costi.parola);
   }else if(m.tipo==='sost'){
     const inv={};[...A].forEach((p,i)=>inv[m.key[i]]=p);
@@ -636,7 +900,7 @@ function bindAtt(m,cif){
     app.querySelectorAll('.map input').forEach(inp=>{
       inp.oninput=()=>{const v=inp.value.toUpperCase().replace(/[^A-Z]/g,'').slice(-1);inp.value=v;if(v)m.map[inp.dataset.c]=v;else delete m.map[inp.dataset.c];
         $('#testo').innerHTML=testoSost(m,parole);salva();if(check())return;
-        if(v){const all=[...app.querySelectorAll('.map input')];const i=all.indexOf(inp);const nx=all.slice(i+1).find(x=>!x.readOnly);if(nx)nx.focus();}};
+        if(v){const all=[...app.querySelectorAll('.map input')];const i=all.indexOf(inp);const nx=all.slice(i+1).find(x=>!x.readOnly);if(nx)nx.focus({preventScroll:true});}};
     });
     const fissa=w=>{const p=src(m).testo,ws=p.split(' '),cw=cif.split(' ');const i=ws.lastIndexOf(w);[...cw[i]].forEach((c,k)=>{m.map[c]=ws[i][k];m.fix[c]=true;});};
     uso('conta','conta',CFG.costi.conta);
@@ -646,9 +910,9 @@ function bindAtt(m,cif){
     if(Object.keys(m.fix).length)check();
   }else{
     app.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{const n=+b.dataset.len;m.L=n;m.rot=Array.from({length:n},(_,j)=>m.rot[j]||0);render();});
-    app.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>{const j=+b.dataset.rot;m.rot[j]=(m.rot[j]+26+ +b.dataset.d)%26;render();app.querySelector(`[data-rot="${j}"][data-d="${b.dataset.d}"]`).focus();});
-    app.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{m.rot[+b.dataset.col]=+b.dataset.k;render();$('#prova').focus();});
-    $('#prova').onclick=()=>{if(!spendi(CFG.costi.prova))return;const k=m.rot.map(v=>A[v]).join('');m.prove.push(k);if(k===m.key){m.esito='ok';vai('#avanti');}else{render();$('#prova').focus();}};
+    app.querySelectorAll('[data-rot]').forEach(b=>b.onclick=()=>{const j=+b.dataset.rot;m.rot[j]=(m.rot[j]+26+ +b.dataset.d)%26;render();app.querySelector(`[data-rot="${j}"][data-d="${b.dataset.d}"]`).focus({preventScroll:true});});
+    app.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{m.rot[+b.dataset.col]=+b.dataset.k;render();$('#prova').focus({preventScroll:true});});
+    $('#prova').onclick=()=>{if(!spendi(CFG.costi.prova))return;const k=m.rot.map(v=>A[v]).join('');m.prove.push(k);if(k===m.key){m.esito='ok';vai('#avanti');}else{render();$('#prova').focus({preventScroll:true});}};
     uso('lung','lunghezza',CFG.costi.lunghezza);
     const cb=$('#colonne');if(cb&&!cb.disabled)cb.onclick=()=>{if(!spendi(CFG.costi.colonne))return;m.cols={L:m.L};m.usati.colonne=(m.usati.colonne||0)+1;render();};
   }
@@ -657,13 +921,14 @@ function bindAtt(m,cif){
 /* ---------- ponte ---------- */
 function renderPonte(){
   const lette=S.att.filter(m=>m.esito==='ok').length,sp=CFG.minuti-S.min;
-  app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">Fine dell’attacco</div><h2 class="tt">Hai letto ${lette} messaggi su 3 in ${sp} minuti</h2>
+  app.innerHTML=palco(`Il cortile: le tre buste delle Volpi, ${lette} lette su 3. Ora tocca alle Volpi.`)+`<div class="play sotto"><div class="panel">${steps()}<div class="kick">Fine dell’attacco</div><h2 class="tt">Hai letto ${lette} messaggi su 3 in ${sp} minuti</h2>
    ${S.att.map(m=>`<div class="dec" style="--c:${m.esito==='ok'?'var(--ok)':'var(--bad)'}"><b>${TIPI[m.tipo]}:</b> ${m.esito==='ok'?`letto in ${m.spesi} minuti`:'non letto'}. <span class="muted">${esc(src(m).testo)}</span></div>`).join('')}
    <div class="busta">${IC.volpe}<div><b>Ora le Volpi attaccano te.</b> Hanno gli stessi strumenti: contano le lettere, cercano le ripetizioni, provano le chiavi più usate. Conoscono anche tutti i metodi: <b>il segreto deve stare nella chiave</b>.</div></div>
    <div class="row"><button class="b p" id="next">Scrivi il primo messaggio</button></div></div>
    <div class="side"><div class="panel"><div class="kick">Fatica del tuo compagno</div><div class="big">${S.fat} punti</div><div class="muted">Chi riceve deve decifrare a mano: Cesare costa ${CFG.faticaMetodo.cesare} punto, Vigenère un punto per ogni lettera della chiave, un metodo segreto ${CFG.faticaMetodo.segreto}. Bastano per tre messaggi, se li distribuisci bene.</div></div>${regole()}</div></div>`;
+  scenaCortile({modo:'ponte',buste:busteAtt(),ora:-1});
   app.querySelector('#next').onclick=()=>{S.fase='dif';S.idf=0;vai();};
-  app.querySelector('#next').focus();
+  app.querySelector('#next').focus({preventScroll:true});
 }
 
 /* ---------- difesa ---------- */
@@ -695,6 +960,10 @@ function renderDif(){
    <div class="side"><div class="panel"><div class="kick">Fatica del tuo compagno</div><div class="big">${S.fat} / ${CFG.fatica}</div><div class="meter" aria-hidden="true"><i style="width:${S.fat/CFG.fatica*100}%;background:var(--acc)"></i></div>
     <div class="muted">${S.dif.slice(0,S.idf).map((x,i)=>`${DIF[i].t}: ${MET[x.metodo]}, fatica ${faticaDi(x)}, ${x.res.rotto?'<b style="color:var(--bad)">letto dalle Volpi</b>':'<b style="color:var(--ok)">al sicuro</b>'}`).join('<br>')||'Nessun messaggio ancora spedito.'}</div></div>
     ${!res?`<div class="panel"><div class="kick">Spazio delle chiavi</div><div class="big">${d.metodo==='segreto'?'nessuna chiave':fmt(sp)}</div><div class="muted">${d.metodo==='segreto'?'La sicurezza dipende solo dal segreto del trucco.':d.metodo==='cesare'?'Bastano 25 tentativi per provarle tutte.':'Ogni lettera in più moltiplica per 26 le chiavi possibili.'}</div></div>`:''}${regole()}</div></div>`;
+  const film=!!res&&nuovoFilm('d'+S.idf);
+  app.querySelector('.play').classList.add('sotto');if(film)app.querySelector('.play').classList.add('dopo');
+  app.insertAdjacentHTML('afterbegin',palco(`Il cortile: sul filo le tue tre buste, stai scrivendo la ${S.idf+1}ª. ${res?(res.rotto?`Le Volpi l'hanno letta in ${res.min} minuti su ${D.spia}.`:`Il lucchetto ha tenuto: alle Volpi servivano ${res.min} minuti, ne avevano ${D.spia}.`):'Il tabellone mostra il messaggio come lo vedranno le Volpi.'}`,'<button class="b salta">Salta</button>'));
+  scenaCortile({modo:'dif',mia:true,buste:busteDif(),ora:S.idf,cif:cifraDi(d,D.testo),chiaro:D.testo,esito:res?(res.rotto?'rotta':'salva'):null,min:res?res.min:0,budget:D.spia,film});
   bindDif(D,d,n);
 }
 function keyInfo(d,n){
@@ -726,10 +995,10 @@ function esitoDif(D,d,res){
 }
 function bindDif(D,d,n){
   const $=q=>app.querySelector(q);
-  if(d.res){const a=$('#avanti');a.onclick=()=>{if(S.idf<2)S.idf++;else S.fase='lucchetto';vai();};a.focus();return;}
-  app.querySelectorAll('[data-met]').forEach(b=>b.onclick=()=>{d.metodo=b.dataset.met;render();app.querySelector(`[data-met="${d.metodo}"]`).focus();});
+  if(d.res){const a=$('#avanti');a.onclick=()=>{if(S.idf<2)S.idf++;else S.fase='lucchetto';vai();};a.focus({preventScroll:true});return;}
+  app.querySelectorAll('[data-met]').forEach(b=>b.onclick=()=>{d.metodo=b.dataset.met;render();app.querySelector(`[data-met="${d.metodo}"]`).focus({preventScroll:true});});
   app.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{d.segreto=b.dataset.seg;render();});
-  if($('#dkm')){$('#dkm').onclick=()=>{d.k=d.k>1?d.k-1:25;render();$('#dkm').focus();};$('#dkp').onclick=()=>{d.k=d.k<25?d.k+1:1;render();$('#dkp').focus();};}
+  if($('#dkm')){$('#dkm').onclick=()=>{d.k=d.k>1?d.k-1:25;render();$('#dkm').focus({preventScroll:true});};$('#dkp').onclick=()=>{d.k=d.k<25?d.k+1:1;render();$('#dkp').focus({preventScroll:true});};}
   const upd=()=>{const f=faticaDi(d),ok=/^[A-Z]+$/.test(d.key);$('#prev').textContent=cifraDi(d,D.testo);$('#keyinfo').textContent=keyInfo(d,n);
     const s=$('#send');s.disabled=!ok||f>S.fat;s.textContent=d.key?`Spedisci (fatica ${f})`:'Spedisci';
     $('#sendinfo').textContent=f>S.fat?`Ti restano solo ${S.fat} punti fatica.`:`Dopo ti resteranno ${S.fat-f} punti.`;salva();};
@@ -741,14 +1010,14 @@ function spedisci(){
   const D=DIF[S.idf],d=S.dif[S.idf],f=faticaDi(d);
   if(f>S.fat||(d.metodo==='vig'&&!/^[A-Z]+$/.test(d.key)))return;
   S.fat-=f;d.res=X.spia(d.metodo,chiaveDi(d),D.testo,D.spia);
-  render();const a=app.querySelector('.log');if(a)a.scrollIntoView({block:'start'});app.querySelector('#avanti').focus({preventScroll:true});
+  render();window.scrollTo(0,0);app.querySelector('#avanti').focus({preventScroll:true});
 }
 
 /* ---------- lucchetto ---------- */
 function renderLuc(){
   const L=S.luc,q=LUCCHETTO[L.p],sc=L.scelta;
   const giusta=sc!=null&&q.o[sc].ok;
-  app.innerHTML=`<div class="play"><div class="panel">${steps()}<div class="kick">Il lucchetto · passo ${L.p+1} di ${LUCCHETTO.length}</div>
+  app.innerHTML=palco('Il cortile: una scatola con il lucchetto viaggia sul filo tra il tuo compagno e te.')+`<div class="play sotto"><div class="panel">${steps()}<div class="kick">Il lucchetto · passo ${L.p+1} di ${LUCCHETTO.length}</div>
    <div class="luc"><div style="display:grid;gap:10px"><h2 class="tt" style="font-size:24px">${esc(q.q)}</h2>
    <div class="opts" role="group" aria-label="Risposte">${q.o.map((o,k)=>{const tried=L.tentati&&L.tentati.includes(k);const cls=giusta&&k===sc?'giusta':tried&&!o.ok?'sbagliata':'';
      return `<button class="opt ${cls}" data-k="${k}" ${giusta||tried?'aria-disabled="true"':''}>${esc(o.t)}</button>`}).join('')}</div></div>${lucSvg(L.p)}</div>
@@ -756,8 +1025,9 @@ function renderLuc(){
      ${giusta?`<div class="row"><button class="b p" id="avanti">${L.p<LUCCHETTO.length-1?'Avanti':'Guarda com’è andata'}</button></div>`:'<div class="muted">Scegli un’altra risposta.</div>'}</div>`:''}
    ${giusta&&L.p===LUCCHETTO.length-1?`<div class="hint">Nei computer il lucchetto aperto è la <b>chiave pubblica</b> e la chiave che apre è la <b>chiave privata</b>: sono numeri legati tra loro. Quando il browser mostra il lucchetto (HTTPS), usa la chiave pubblica del sito, garantita da un <b>certificato digitale</b>, per accordarsi in segreto su una chiave comune; da lì in poi cifra tutto con quella.</div>`:''}
    </div><div class="side"><div class="panel"><div class="kick">Chi può fare che cosa</div><div><b>Lucchetto aperto</b> (chiave pubblica): tutti possono averlo, serve solo a chiudere.</div><div><b>Chiave</b> (chiave privata): ce l’hai solo tu, serve ad aprire.</div><div class="muted">Il postino curioso copia tutto quello che passa: lettere, lucchetti e chiavi.</div></div>${regole()}</div></div>`;
+  scenaCortile({modo:'luc',mia:true,buste:[],passo:L.p});
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;const k=+b.dataset.k;L.scelta=k;L.tentati=(L.tentati||[]).concat(k);if(!q.o[k].ok)L.err.push(L.p);render();
-    const a=app.querySelector('#avanti');if(a)a.focus();else{const f=app.querySelector('.opt:not([aria-disabled=true])');if(f)f.focus();}});
+    const a=app.querySelector('#avanti');if(a)a.focus({preventScroll:true});else{const f=app.querySelector('.opt:not([aria-disabled=true])');if(f)f.focus({preventScroll:true});}});
   const a=app.querySelector('#avanti');if(a)a.onclick=()=>{if(L.p<LUCCHETTO.length-1){L.p++;L.scelta=null;L.tentati=[];vai('.opt');}else{S.fase='fine';vai();}};
 }
 
@@ -790,7 +1060,8 @@ function grafico(){
 }
 function renderFine(){
   const e=esito(),st=e.stelle;
-  app.innerHTML=`<div class="panel"><div class="kick">Fine della gara</div><h2 style="font-size:34px">${st===3?'Cifratore esperto':st===2?'Quasi imbattibile':st===1?'Il primo passo':'Le Volpi hanno vinto questa volta'}</h2>
+  const lette3=S.att.every(m=>m.esito==='ok');
+  app.innerHTML=palco(`Il cortile a fine gara: le tue tre buste sul filo, ${S.dif.filter(d=>d.res&&!d.res.rotto).length} al sicuro su 3.${lette3?' Hai trovato il trofeo.':''}`,`<div class="verdettone" style="--c:${st>=2?'var(--ok)':st?'#a86a12':'var(--bad)'}">${'★'.repeat(st)||'Nessuna stella'}<small>${st===1?'1 stella':st+' stelle'} su 3</small></div>`,'esito')+`<div class="sotto"><div class="panel"><div class="kick">Fine della gara</div><h2 style="font-size:34px">${st===3?'Cifratore esperto':st===2?'Quasi imbattibile':st===1?'Il primo passo':'Le Volpi hanno vinto questa volta'}</h2>
    <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'☆'.repeat(3-st)}</i></div>
    <div style="display:grid;gap:6px">${e.ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">${o[0]?'★':'☆'}</b><span>${o[0]?'':'<b class="muted">Non ancora:</b> '}${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">I tuoi messaggi contro le Volpi</div>${grafico()}
@@ -799,8 +1070,9 @@ function renderFine(){
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>${decisive()}
      <div><b>Per riflettere.</b> Le Volpi conoscevano il tuo metodo, eppure alcuni messaggi hanno resistito. Dove stava il segreto? E le tue password: assomigliano a una chiave corta e comune o a una lunga e difficile da indovinare?</div>
      <div class="muted">I minuti sono un modello a punteggio: servono a confrontare le strategie. I cifrari del gioco sono storici; oggi un computer li rompe in un istante.</div>
-     <div class="row"><button class="b p" id="again">Gioca un’altra partita</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole della crittografia</a></div></div></div></div>`;
-  app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='att';vai();};
+     <div class="row"><button class="b p" id="again">Gioca un’altra partita</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole della crittografia</a></div></div></div></div></div>`;
+  scenaCortile({modo:'fine',mia:true,buste:busteDif(),ora:-1,trofeo:lette3});
+  app.querySelector('#again').onclick=()=>{VISTO.clear();S=nuovo();S.fase='att';vai();};
 }
 
 /* ===================== stampa e glossario ===================== */

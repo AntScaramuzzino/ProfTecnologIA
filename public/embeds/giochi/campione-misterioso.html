@@ -144,6 +144,140 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
 
 /* Animazioni ridotte per chi le ha disattivate nel sistema (Game Accessibility Guidelines) */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* Veste comune «palco»: la scena occupa lo schermo, i comandi stanno sul banco sotto.
+   Nata con La gru; build.py di ogni gioco la copia in index.html prima della veste.css del gioco. */
+body.scena-on header{padding:8px 16px;background-image:none}
+body.scena-on header .top{max-width:none;flex-wrap:nowrap;align-items:center}
+body.scena-on h1{font-size:28px}body.scena-on .sub{display:none}
+body.scena-on nav{position:absolute;left:var(--navx,190px);top:7px;margin:0;gap:0}
+body.scena-on nav a{padding:8px 12px;border-radius:10px;font-size:14px;font-weight:700}
+body.scena-on nav a[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
+body.scena-on header{position:relative}
+body.scena-on .stats{flex-wrap:nowrap;gap:8px}
+body.scena-on .stats div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px 14px;font-size:13px;white-space:nowrap}
+body.scena-on .stats b{display:inline;font-size:19px;color:var(--sun)}
+body.scena-on main{max-width:none;padding:0}
+.palco{position:relative;height:clamp(300px,52vh,560px);overflow:hidden;background:#a9daf0}
+.palco.alto{height:clamp(480px,calc(100vh - 58px),860px)}
+.palco>svg{position:absolute;inset:0;width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+:root[data-theme=dark] .palco>svg{filter:brightness(.86)}
+@media(prefers-color-scheme:dark){.palco>svg,.off .foto svg{filter:brightness(.86)}}
+.cartello{position:absolute;left:16px;top:14px;width:min(330px,40%);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:0 6px 0 rgba(34,52,63,.18)}
+.cartello h2{font-size:22px}
+.palco .turni{gap:5px;display:flex}
+.palco .turni div{width:30px;height:30px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:13px;position:relative}
+.palco .turni span{position:absolute;right:-4px;bottom:-5px;font-size:12px;background:var(--card);border-radius:50%;width:16px;height:16px;line-height:16px}
+.misura{position:absolute;right:16px;top:14px;width:min(270px,34%);background:var(--card);border-radius:16px;padding:12px 14px;box-shadow:0 6px 0 rgba(34,52,63,.18);display:grid;gap:7px;font-size:14px}
+.misura .riga{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+.misura .barra{height:14px;border-radius:8px;background:var(--line);overflow:hidden}
+.misura .barra i{display:block;height:100%;border-radius:8px;background:var(--c);transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.misura .dice{font-weight:800;color:var(--c);line-height:1.3}
+.banco{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:16px 24px;padding:16px;max-width:1500px;margin:auto;align-items:start}
+.banco .col{display:grid;gap:12px;align-content:start}
+.banco fieldset{border:0;padding:0}
+.banco legend{padding:0;margin-bottom:6px;font-size:14px;color:var(--soft)}
+.pezzi{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px}
+.pezzi label{position:relative;cursor:pointer}.pezzi input{position:absolute;z-index:1;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pezzo{all:unset;box-sizing:border-box;width:100%;min-height:82px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:9px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:800;font-size:14px;line-height:1.2;transition:transform .15s,border-color .15s;cursor:pointer}
+.pezzo svg{width:48px;height:48px;padding:6px;border-radius:11px;background:#5d7480;color:#fff}
+.pezzo small{display:block;font-weight:700;color:var(--soft);font-size:13px;margin-top:3px}
+.pezzo .prezzo{display:inline-block;background:var(--sun);color:#2a1500;border-radius:999px;padding:1px 9px;font-size:13px;margin-top:4px}
+.pezzi input:checked+.pezzo{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));box-shadow:0 4px 0 var(--acc)}
+.pezzi input:checked+.pezzo svg{background:var(--acc);color:var(--accink)}
+.pezzi label:hover .pezzo,.pezzo.buy:hover:not(:disabled){transform:translateY(-2px);border-color:var(--acc)}
+.pezzo.buy{border-style:dashed}.pezzo.buy svg{background:transparent;color:var(--steel);border:2px dashed var(--steel)}
+.pezzo.buy:disabled,.pezzi input:disabled+.pezzo{opacity:.55;cursor:default}
+.pezzi input:focus-visible+.pezzo,.pezzo.buy:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lavagna{background:#24463c;color:#f2f5ee;border-radius:14px;border:7px solid #a9743f;padding:10px 14px}
+.lavagna table.calc{font-size:14.5px}.lavagna table.calc th,.lavagna .muted,.lavagna .kick{color:#c3d6cc}
+.lavagna table.calc td,.lavagna table.calc th{border-color:rgba(255,255,255,.16);padding:5px 6px}
+.lavagna table.calc tr.si td.v{color:#8ff0b8}.lavagna table.calc tr.no td.v{color:#ffb0a6}.lavagna table.calc tr.lt td.v{color:#ffd978}
+.lavagna .form{font-size:13px}
+.azione{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button.b.g{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 30px;border-radius:16px;box-shadow:0 5px 0 color-mix(in srgb,var(--acc) 60%,#000);transition:transform .1s,box-shadow .1s}
+button.b.g:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--acc) 60%,#000)}
+/* scelta iniziale del turno: schede con disegno */
+.lavori{padding:18px 16px 22px;max-width:1500px;margin:auto;display:grid;gap:14px}
+.lavori .testa{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+.lavori .off{padding:0;overflow:hidden;gap:0;grid-template-rows:auto 1fr;transition:transform .16s,border-color .16s}
+.lavori .off:hover{transform:translateY(-4px)}
+.off .foto{overflow:hidden}.off .foto svg{width:100%;height:100%;display:block;font-family:"Nunito Sans",sans-serif}
+.off .testo{padding:12px 16px 14px;display:grid;gap:8px;align-content:start}
+.off .testo h3{font-size:23px}
+/* esito */
+.verdettone{position:absolute;left:16px;top:16px;max-width:36%;background:var(--c);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,3.6vw,40px);line-height:1.1;padding:10px 30px;border-radius:18px;box-shadow:0 6px 0 rgba(34,52,63,.25);text-align:center;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.verdettone small{display:block;font-family:"Nunito Sans";font-size:16px;font-weight:800}
+.palco.corre .verdettone{opacity:0;transform:translateY(-30px) scale(.8)}
+button.b.salta{position:absolute;right:16px;bottom:14px;display:none;background:var(--card)}.palco.corre button.b.salta{display:inline-flex}
+.dopo{transition:opacity .3s}.corre+.dopo{opacity:.25}
+/* intro */
+.insegna{position:absolute;left:max(4vw,20px);top:50%;transform:translateY(-50%);width:min(430px,42vw);background:var(--card);border-radius:22px;padding:24px 26px;display:grid;gap:14px;box-shadow:0 10px 0 rgba(34,52,63,.2);max-height:94%;overflow:auto}
+.insegna h2{font-size:clamp(28px,3.2vw,40px)}.insegna p{margin:0;font-size:17px}
+.passi{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.passi li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3}
+.passi svg{width:38px;height:38px;padding:5px;border-radius:10px;background:#5d7480;color:#fff}
+@media(max-width:1000px){body.scena-on nav{position:static;flex-wrap:nowrap;overflow-x:auto;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}body.scena-on .stats{flex-wrap:wrap}.banco{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ body.scena-on nav a{font-size:13px;padding:6px 9px;min-height:36px;display:flex;align-items:center}
+ body.scena-on .stats div{padding:2px 9px;gap:5px}body.scena-on .stats b{font-size:16px}
+ .palco{height:auto;overflow:visible;background:none}.palco>svg{position:static;height:300px}
+ .palco.alto{height:auto}.palco.alto>svg{height:270px}
+ .cartello,.misura,.insegna{position:static;width:auto;transform:none;box-shadow:none;border-radius:0;max-height:none}
+ .cartello{padding-bottom:12px}.misura{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .palco{display:flex;flex-direction:column}.palco .cartello{order:-1}
+ .palco.esito .verdettone{top:12px;left:12px;right:12px;max-width:none}
+ .salta{bottom:12px}
+ .pezzi{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pezzo{grid-template-columns:38px minmax(0,1fr);padding:8px;gap:7px}.pezzo svg{width:38px;height:38px;padding:4px}
+ .lavagna{padding:8px}
+ .azione.fissa{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:8px 14px 12px}
+ .azione.fissa button{flex:1}.azione.fissa .muted{display:none}
+ body:has(.azione.fissa){padding-bottom:78px}
+}
+@media print{.palco{display:none}}
+.pezzo span{text-wrap:balance}button.b.g{justify-content:center}
+.palco .turni div .sr{position:absolute;width:1px;height:1px;overflow:hidden;right:auto;bottom:auto}
+body.scena-on .kick{text-transform:none;letter-spacing:0;font-size:14px}
+.insegna details.reg,.banco details.reg,.lavori details.reg{border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.insegna details.reg summary{font-weight:800;cursor:pointer;min-height:32px;font-size:16px}
+.insegna details.reg ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px;font-size:14.5px}
+@media(max-width:1279px){body.scena-on nav{position:static;margin:6px 0 0}body.scena-on header .top{flex-wrap:wrap}}
+/* ripasso: disegni che si toccano */
+#scena [data-tocca]{cursor:pointer}
+.piu{animation:piu-vivo 1.8s ease-in-out infinite alternate}
+@keyframes piu-vivo{to{opacity:.72}}
+@media(prefers-reduced-motion:reduce){.piu{animation:none}}
+/* ripasso: nuvole che passano */
+.nuv{animation:nuv-passa 80s linear infinite alternate}
+@keyframes nuv-passa{from{transform:translateX(-36px)}to{transform:translateX(84px)}}
+@media(prefers-reduced-motion:reduce){.nuv{animation:none}}
+
+/* Il campione misterioso · parti proprie della veste */
+body.scena-on{--navx:332px}
+.palco{background:#d5e8e4}
+.palco>svg{--ink:#2b2118}
+.cartello p{margin:0;font-size:15px;line-height:1.35}.cartello .hint{font-size:14.5px;line-height:1.35}
+.cartello .res{padding:0;border:0;background:none}.cartello .res h3{font-size:23px;color:var(--c)}.cartello .res div{font-size:14.5px;line-height:1.35}
+.tb small,.mr .nm small,.cell{font-size:13px}
+.tests{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.tb{box-shadow:0 3px 0 var(--line)}.tb.fatto{box-shadow:none}
+.op svg{width:30px;height:30px}.usi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.usi .op{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;align-content:start}.usi .op svg{width:92px;height:92px;color:inherit}
+.motivi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip.uno{font-family:"Baloo 2";font-size:22px;min-height:56px;padding:8px 26px;border-radius:16px}.chip.uno svg{width:36px;height:36px}
+body.scena-on .stats .tema{font-size:13px}
+@media(max-width:760px){.motivi{grid-template-columns:minmax(0,1fr)}.usi .op{padding:8px 4px;font-size:14px}.usi .op svg{width:68px;height:68px}.tests{grid-template-columns:1fr 1fr}.chip.uno{justify-content:center}}
+@media(min-width:761px){.palco.esito .verdettone{max-width:27%;padding:10px 18px;font-size:clamp(22px,2.4vw,32px)}.cartello{max-height:calc(100% - 28px);overflow:auto}}
+
+/* Ripasso (dicembre 2026): testata compatta sul telefono, tre righe corte */
+@media(max-width:760px){
+ body.scena-on header{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:6px 12px}
+ body.scena-on header .top{display:contents}
+ body.scena-on h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.scena-on nav{margin:0;min-width:0;position:static;flex-wrap:nowrap;overflow-x:auto}
+ body.scena-on .stats{flex-wrap:nowrap;overflow-x:auto;gap:6px}
+ body.scena-on .stats div{font-size:13px;padding:2px 7px;gap:4px}body.scena-on .stats b{font-size:14px}
+}
+
 </style>
 </head>
 <body>
@@ -155,9 +289,9 @@ body.stampa section{display:block!important}body.stampa #gioca{display:none!impo
   </div>
   <nav aria-label="Sezioni">
     <a href="#gioca" id="t-gioca">Gioca da solo</a>
-    <a href="#classe" id="t-classe">In classe: regole</a>
+    <a href="#classe" id="t-classe">In classe</a>
     <a href="#carte" id="t-carte">Da stampare</a>
-    <a href="#parole" id="t-parole">Proprietà e materiali</a>
+    <a href="#parole" id="t-parole">Le parole</a>
   </nav>
 </header>
 <main>
@@ -455,6 +589,183 @@ const scatola=(n)=>`<svg viewBox="0 0 84 84" role="img" aria-label="Scatola chiu
  <text x="58" y="66" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" text-anchor="middle" fill="var(--ink)">?</text>
  <text x="25" y="62" font-family="Baloo 2,sans-serif" font-weight="800" font-size="15" text-anchor="middle" fill="var(--ink)">${n}</text></svg>`;
 
+/* Pezzi comuni della veste «palco»: matite SVG, persone, inquadratura e movimento. Nessuna regola di gioco.
+   Copiato in index.html da build.py, prima di scena.js. Ogni scena ha un mondo alto ALTO unità. */
+const ALTO = 520;
+const rett = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"${r ? ` rx="${r}"` : ''} ${ex}/>`;
+const tond = (x, y, r, f, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex}/>`;
+const ovale = (x, y, a, b, f, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${ex}/>`;
+const tratto = (d, c, w = 3, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const forma = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+const posto = (x, y, s, k = 1, ex = '') => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}" ${ex}>${s}</g>`;
+const scritta = (x, y, t, corpo = 17, c = '#22343f', ex = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${corpo}" font-weight="800" fill="${c}" ${ex}>${t}</text>`;
+/** Ingrandimento dei cartellini sugli schermi stretti (lo calcola anima): il testo non scende sotto i 12,5 px. */
+let KT = 1;
+/** Cartellino arrotondato con testo, centrato in (x, y). */
+const targa = (x, y, t, f = '#fff', c = '#22343f', corpo = 17) => { corpo *= KT; const w = String(t).length * corpo * .56 + 22; return rett(x - w / 2, y - corpo * .85, w, corpo * 1.7, f, corpo * .85) + scritta(x, y + corpo * .35, t, corpo, c); };
+/** Divide un testo in righe di al massimo n caratteri, senza spezzare le parole. */
+const righe = (t, n) => String(t).split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= n) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []);
+/** Testo su più righe, allineato a sinistra e centrato in altezza su y. */
+const brano = (x, y, t, n, corpo = 16, c = '#22343f', ex = '') => { const r = righe(t, n); return r.map((q, i) => `<text x="${x}" y="${y + (i - (r.length - 1) / 2) * corpo * 1.22 + corpo * .35}" font-size="${corpo}" font-weight="700" fill="${c}" ${ex}>${esc(q)}</text>`).join(''); };
+const fra = (p, a, b) => { const q = Math.max(0, Math.min(1, (p - a) / (b - a))); return q * q * (3 - 2 * q); };
+const tra = (a, b, q) => a + (b - a) * q;
+const PELLI = ['#e8b48c', '#a5693f', '#f0c7a4', '#7b4a2d'];
+/** Persona in piedi: origine ai piedi. o = {i, veste, sotto, capelli, casco, braccia: [mano sx, mano dx] relative ai piedi, viso: 1 contento, -1 scontento} */
+function persona(x, y, o = {}) {
+  const {i = 0, veste = '#3f6787', sotto = '#2b3f4d', capelli = '#3a2a20', casco = '', viso = 0, braccia = [[-20, -38], [20, -38]], k = 1} = o;
+  return posto(x, y, `${ovale(0, 2, 24, 4, '#000', 'opacity=".15"')}${tratto('M-6 -36L-8 -4M6 -36L8 -4', sotto, 10)}${tratto('M-10 -2h7M8 -2h7', '#241a14', 6)}
+  ${forma('M-15 -34C-17 -70 -12 -78 0 -78C12 -78 17 -70 15 -34Z', veste)}${braccia.map(([a, b], n) => tratto(`M${n ? 12 : -12} -68Q${(a + (n ? 12 : -12)) / 2 + (n ? 7 : -7)} ${(b - 68) / 2} ${a} ${b}`, veste, 8) + tond(a, b, 5, PELLI[i % 4])).join('')}
+  ${rett(-4, -84, 8, 10, PELLI[i % 4])}${tond(0, -95, 14, PELLI[i % 4])}${casco ? forma('M-16 -97C-16 -117 16 -117 16 -97Z', casco) + rett(-19, -99, 38, 4, casco, 2) : forma('M-15 -95C-17 -116 17 -116 15 -95C10 -104 -8 -105 -15 -95Z', capelli)}
+  ${tond(-5, -94, 1.8, '#22201e')}${tond(5, -94, 1.8, '#22201e')}${tratto(viso > 0 ? 'M-5 -88Q0 -83 5 -88' : viso < 0 ? 'M-5 -85Q0 -90 5 -85' : 'M-4 -87H4', '#22201e', 2)}`, k);
+}
+const nuvola = (x, y, k = 1, f = '#fff', o = .8) => `<g class="nuv" style="animation-duration:${60 + Math.abs(Math.round(x * 7)) % 50}s">` + posto(x, y, `${ovale(0, 0, 56, 16, f)}${ovale(-16, -12, 26, 19, f)}${ovale(18, -9, 22, 15, f)}`, k, `opacity="${o}"`) + '</g>';
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+let giroPalco = 0;
+/** Il riquadro della scena, da mettere nella pagina prima di chiamare anima(). */
+const palco = (lab, dentro = '', classe = '') => `<div class="palco ${classe}" id="palco"><svg id="scena" role="img" aria-label="${esc(lab)}"><g id="fermo"></g><g id="mosso"></g></svg>${dentro}</div>`;
+/** Disegna e muove la scena. sfondo(x0, x1, y0) è fisso, mosso(p, t) cambia: p va da 0 a 1 (1 = scena ferma alla fine), t sono i secondi.
+    centro = x al centro, minimo = larghezza del mondo che deve sempre vedersi, dura = secondi del movimento (0 = ferma),
+    ciclo = movimento leggero continuo, sposta = quota di larghezza coperta a sinistra da un riquadro,
+    scendi = quanto terreno in più mostrare sui telefoni, dove i cartellini sono più grandi. */
+function anima({sfondo, mosso, centro, minimo = 700, dura = 0, ciclo = false, sposta = 0, scendi = 0, fine = () => {}}) {
+  const io = ++giroPalco, svg = document.getElementById('scena'), box = document.getElementById('palco'); if (!svg) return;
+  const f = svg.querySelector('#fermo'), m = svg.querySelector('#mosso');
+  const largo = () => { const w = svg.clientWidth, h = svg.clientHeight; if (!w || !h) return; let v = ALTO * w / h, a = ALTO; if (v < minimo) { v = minimo; a = v * h / w; }
+    KT = Math.min(2.1, Math.max(1, 12.5 * v / w / 16));
+    const x = centro - v / 2 - (innerWidth > 760 ? v * sposta : 0), y = ALTO - a + (KT - 1) * scendi; svg.setAttribute('viewBox', `${x} ${y} ${v} ${a}`); f.innerHTML = sfondo(x - 10, x + v + 10, y - 10); };
+  largo(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } largo(); if (!dura && !ciclo) m.innerHTML = mosso(1, 0); }).observe(svg);
+  const chiudi = () => { if (io !== giroPalco) return; box.classList.remove('corre'); m.innerHTML = mosso(1, 0); dura = 0; fine(); };
+  if (calmo() || (!dura && !ciclo)) { m.innerHTML = mosso(1, 0); box.classList.remove('corre'); fine(); return; }
+  if (dura) { box.classList.add('corre'); const s = box.querySelector('.salta'); if (s) s.onclick = chiudi; }
+  const t0 = performance.now(); let ultimo = -99;
+  const passo = ora => { if (io !== giroPalco || !svg.isConnected) return; const t = Math.max(0, ora - t0) / 1000;
+    if (dura && t >= dura) { chiudi(); } else if (t - ultimo > .032) { ultimo = t; m.innerHTML = mosso(dura ? t / dura : 1, t); }
+    if (dura || ciclo) requestAnimationFrame(passo); };
+  m.innerHTML = mosso(dura ? 0 : 1, 0); requestAnimationFrame(passo);
+}
+/** Accende la veste a tutta larghezza solo durante la partita. */
+const vestiPalco = si => document.body.classList.toggle('scena-on', !location.search.includes('stampa') && !document.getElementById('gioca').hidden && si);
+/** Rende toccabili i disegni con l'attributo dato (es. data-luogo). Il disegno si rifà di continuo, quindi si ricorda dove è cominciato il tocco. */
+function tocca(attr, fai) {
+  const m = document.getElementById('scena'); let v = null;
+  m.onpointerdown = e => { const g = e.target.closest(`[${attr}]`); v = g ? g.getAttribute(attr) : null; };
+  m.onclick = () => { if (v !== null) { const q = v; v = null; fai(q); } };
+}
+/** Etichette «+ azione» sui disegni che si toccano, a scena ferma. puo = {chiave: testo}: i disegni portano data-tocca="chiave";
+    con testo vuoto il disegno non si tocca. fai(chiave) al tocco. dove = {chiave: 'sotto' | 'sopra' | quota da 0 (cima) a 1 (piede)}. */
+function piuAzioni(puo, fai, dove = {}) {
+  const io = giroPalco, svg = document.getElementById('scena'), m = svg && svg.querySelector('#mosso'); if (!m) return;
+  const metti = () => { if (io !== giroPalco || !svg.isConnected || !svg.clientWidth) return; m.querySelectorAll('.piu').forEach(e => e.remove());
+    const inv = svg.getScreenCTM().inverse(), pt = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(inv); }, k = Math.max(1, 13 * svg.viewBox.baseVal.width / svg.clientWidth / 15); let s = '';
+    for (const c in puo) { const el = [...m.querySelectorAll(`[data-tocca="${c}"]`)];
+      if (!puo[c] || !el.length) { el.forEach(e => e.removeAttribute('data-tocca')); continue; }
+      const b = el.map(e => e.getBoundingClientRect()), a = pt(Math.min(...b.map(z => z.left)), Math.min(...b.map(z => z.top))), z = pt(Math.max(...b.map(z => z.right)), Math.max(...b.map(z => z.bottom)));
+      const d = dove[c] === undefined ? 'sopra' : dove[c], w = (puo[c].length * 8.6 + 24) * k, x = (a.x + z.x) / 2, y = d === 'sotto' ? z.y + 20 * k : d === 'sopra' ? a.y - 18 * k : a.y + (z.y - a.y) * d;
+      s += `<g data-tocca="${c}" class="piu"><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${14 * k}" fill="#fff" stroke="#22343f" stroke-width="2" stroke-dasharray="5 4"/><text x="${x}" y="${y + 5.5 * k}" text-anchor="middle" font-size="${15 * k}" font-weight="800" fill="#22343f">${puo[c]}</text></g>`; }
+    m.insertAdjacentHTML('beforeend', s); };
+  metti(); new ResizeObserver((_, o) => { if (io !== giroPalco || !svg.isConnected) { o.disconnect(); return; } requestAnimationFrame(metti); }).observe(svg);
+  svg.onclick = e => { const g = e.target.closest('[data-tocca]'); if (g && puo[g.dataset.tocca]) fai(g.dataset.tocca); };
+}
+
+/* Il campione misterioso · scene: il banco delle prove con i sette strumenti, lo scaffale dei dodici materiali e il magazzino degli usi.
+   Solo disegno: mostra il referto già uscito e non dice niente di più. Matite in ../comune/palco.js. */
+const stretto = () => innerWidth <= 760;
+const INK = '#2b2118';
+const TCOL = '#7f8791';
+/** Il campione dentro la custodia: sempre uguale, qualunque materiale sia. */
+const cubo = (x, y, s = 36, c = TCOL) => rett(x - s / 2, y - s / 2, s, s, c, 6, `stroke="${INK}" stroke-width="2.5"`) + scritta(x, y + s * .22, '?', s * .62, '#fff');
+const ghiaccio = (x, y, k) => rett(x - 13 * k, y - 26 * k, 26 * k, 26 * k, '#dff4ff', 5, 'stroke="#7fb8d8" stroke-width="2.5"') + tratto(`M${x - 6 * k} ${y - 20 * k}v${8 * k}`, '#fff', 3);
+/** I sette strumenti: v = esito (undefined se la prova non è stata fatta), q = avanzamento 0-1 della prova appena fatta. */
+const STRUM = {
+  dens(v, q, t) {
+    const w = Math.sin(t * 2) * 1.5; let c = '';
+    if (v) { const fondo = -20, liv = -80, y = {A: liv - 10, B: liv + 3, C: tra(liv + 3, -44, q), D: fondo, E: fondo, F: fondo}[v], ini = -150; c = cubo(0, q < 1 && v !== 'C' ? tra(ini, y, fra(q, 0, .8)) : v === 'C' && q < .4 ? tra(ini, liv + 3, q / .4) : y + ('ABC'.includes(v) ? w : 0), 34, v === 'C' ? '#565d68' : TCOL) + (v === 'C' ? [0, 1, 2].map(i => tond(-14 + i * 14, -64 - (t * 14 + i * 11) % 18, 2.6, '#fff', 'opacity=".9"')).join('') : ''); }
+    return rett(-50, -82 + w * .3, 100, 78, '#8fd0ee') + c + rett(-50, -82 + w * .3, 100, 78, '#5fb4dc', 0, 'opacity=".38"') + tratto('M-52 -114V-8Q-52 -2 -46 -2H46Q52 -2 52 -8V-114', INK, 4) + [-24, -46, -68].map(y => tratto(`M36 ${y}H48`, INK, 2)).join('');
+  },
+  mag(v, q, t) {
+    const su = v === 's' ? fra(q, .2, .7) : 0;
+    return tratto('M-46 0V-132H4M-60 0H-30', '#6b5a48', 6) + tratto('M4 -132V-120', INK, 2.5) + tratto('M-14 -76V-96A18 18 0 0 1 22 -96V-76', '#c2362b', 13, 'style="stroke-linecap:butt"') + rett(-20.5, -78, 13, 12, '#eef1f4') + rett(15.5, -78, 13, 12, '#eef1f4') + (v ? cubo(4, tra(-19, -47, su), 36) : '') + (v === 'n' ? tratto('M-10 -52q-5 5 0 10M18 -52q5 5 0 10', '#8c8f96', 2.5, 'opacity=".6"') : '') + (su === 1 ? tratto(`M-26 -${50 + Math.sin(t * 6) * 2}l-8 -4M34 -${50 + Math.sin(t * 6) * 2}l8 -4`, '#c2362b', 3) : '');
+  },
+  ele(v, q, t) {
+    const on = v === 's' && q > .6;
+    return (on ? tond(32, -98, 34 + Math.sin(t * 5) * 2, '#ffd84a', 'opacity=".35"') + [0, 1, 2, 3, 4, 5, 6].map(i => { const a = Math.PI * (.95 + i * .185); return tratto(`M${32 + Math.cos(a) * 28} ${-98 + Math.sin(a) * 28}L${32 + Math.cos(a) * 40} ${-98 + Math.sin(a) * 40}`, '#f0a500', 3.5); }).join('') : '') +
+      tratto('M-42 -52V-72Q-42 -96 -10 -90T24 -74M-42 -4H-24M22 -8H48V-62H40', '#3a5a78', 3.5) + rett(-56, -52, 28, 48, '#3d8a4f', 5, `stroke="${INK}" stroke-width="2.5"`) + rett(-48, -59, 12, 8, INK, 2) + scritta(-42, -22, '+', 20, '#fff') + tond(32, -98, 19, on ? '#ffe27a' : '#eef1ee', `stroke="${INK}" stroke-width="2.5"`) + tratto('M26 -96l4 -7 4 7 4 -7', on ? '#e07a00' : '#8c8f96', 2.5) + rett(24, -80, 16, 16, '#a8adb4', 3, `stroke="${INK}" stroke-width="2"`) + rett(-24, -12, 5, 12, '#b98a3a') + rett(18, -12, 5, 12, '#b98a3a') + (v ? cubo(0, -19, 36) : '');
+  },
+  ter(v, q, t) {
+    const k = !v ? 0 : {c: tra(1, .3, q), f: tra(1, .72, q), i: 1}[v], pozza = v === 'c' ? q : v === 'f' ? q * .45 : 0;
+    return rett(-52, -12, 104, 12, '#b9c4ca', 4) + (v ? (pozza ? ovale(0, -2, 48 * pozza, 6 * pozza + 1, '#6fbfe6') + tratto(`M-20 -40v${20 * pozza}M20 -44v${26 * pozza}`, '#6fbfe6', 4) : '') + cubo(0, -32, 40) + ghiaccio(0, -52, 1.25 * k) : ghiaccio(30, -12, 1.1)) + tratto('M-40 -46V-98', '#fff', 11) + tratto('M-40 -46V-98', INK, 2, 'opacity=".25"') + tratto(`M-40 -44V${v === 'c' ? -60 : v === 'f' ? -72 : -84}`, '#d1392b', 5) + tond(-40, -40, 9, '#d1392b', `stroke="${INK}" stroke-width="2"`);
+  },
+  dur(v, q, t) {
+    const m = v && q < 1 ? Math.sin(q * 18) * 10 : 0, segno = v && q > .4;
+    return rett(-46, -10, 92, 10, '#a87b4c', 3) + (v ? cubo(0, -36, 52, TCOL) : '') + (segno && v === 't' ? tratto('M-17 -50q14 10 34 4M-17 -40q14 10 34 4', '#fff', 5) : segno && v === 'm' ? tratto('M-17 -47L17 -36', '#fff', 3.5) : segno && v === 'd' ? tratto('M-6 -48h12', '#fff', 2, 'opacity=".5"') : '') + `<g transform="translate(${20 + m} ${v ? -64 : -16}) rotate(${v ? -52 : -8})">${forma('M0 0L8 -4H62V4H8Z', '#9aa6b2', `stroke="${INK}" stroke-width="2"`)}${rett(60, -9, 7, 18, '#9aa6b2', 2, `stroke="${INK}" stroke-width="2"`)}</g>` + (segno && v === 'd' ? tratto('M2 -76l-8 -8M14 -82v-12M-4 -68h-12', '#f0a500', 3.5) : '');
+  },
+  fle(v, q, t) {
+    const p = Math.sin(Math.min(1, q) * Math.PI), s = '#7f8791', L = 7; let c = '';
+    if (v === 'e') { const f = q < 1 ? p * 34 : 0; c = tratto(`M-42 -46Q0 ${-46 - f * 2} 42 -46`, s, L) + (q >= 1 ? tratto('M-42 -46Q0 -104 42 -46', s, 3, 'opacity=".45" stroke-dasharray="6 6"') + tratto('M0 -72v14M-6 -64l6 7 6 -7', '#3d8a4f', 3.5) : ''); }
+    if (v === 'p') c = tratto(`M-42 -46L0 ${-46 - 40 * q}L42 -46`, s, L);
+    if (v === 'f') c = q < .5 ? tratto('M-42 -46Q0 -56 42 -46', s, L) : tratto('M-44 -44L-6 -58M44 -44L8 -34', s, L) + tratto('M-2 -72l4 -10M10 -66l10 -6M-10 -72l-8 -6', '#c0322b', 3);
+    if (v === 'm') c = tratto(`M-42 -46Q-24 ${-14 + Math.sin(t * 2) * 3} -8 -34T22 -26T42 -46`, s, L);
+    return rett(-56, -44, 16, 44, '#4f6a7a', 4) + rett(40, -44, 16, 44, '#4f6a7a', 4) + rett(-60, -8, 24, 8, '#38505e', 3) + rett(36, -8, 24, 8, '#38505e', 3) + (v ? c : '') + [-48, 48].map(x => rett(x - 9, -56, 18, 9, '#c98a3a', 3, `stroke="${INK}" stroke-width="2"`)).join('');
+  },
+  luc(v, q, t) {
+    const a = v && q > .3, luce = x => `opacity="${x}"`;
+    return (a ? forma('M-28 -48L-10 -62V-14L-28 -28Z', '#ffd84a', luce(.7)) + (v === 'T' ? forma('M26 -58L46 -70V-6L26 -18Z', '#ffd84a', luce(.75)) : v === 'l' ? forma('M26 -50L46 -56V-20L26 -26Z', '#ffd84a', luce(.35)) : '') : '') + rett(44, -86, 9, 86, '#fffaf0', 2, `stroke="${INK}" stroke-width="2.5"`) + (a && v === 'T' ? ovale(48, -38, 4, 26, '#ffc21a') : a && v === 'l' ? ovale(48, -38, 3.5, 15, '#ffc21a', luce(.45)) : '') + rett(-60, -46, 24, 17, '#4f5a66', 4, `stroke="${INK}" stroke-width="2.5"`) + forma('M-37 -48L-27 -54V-22L-37 -28Z', '#d6dce2', `stroke="${INK}" stroke-width="2.5"`) + rett(-52, -29, 6, 29, '#8a6a48') + (v ? cubo(8, -38, 36) + rett(3, -20, 10, 20, '#8a6a48') : rett(3, -20, 10, 20, '#8a6a48'));
+  }
+};
+const CORTI = {polist: 'Polistirolo', legno: 'Legno', pet: 'PET'};
+const cassa = (x, y, n, t, su = 0) => posto(x, y, forma('M-48 -66L0 -88L48 -66V-14L0 8L-48 -14Z', '#d9b98c', `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`) + forma('M0 -44V8L48 -14V-66Z', '#c39f6e') + tratto(su ? 'M-48 -66L-70 -88M48 -66L70 -88M0 -44V8' : 'M-48 -66L0 -44L48 -66M0 -44V8M-24 -77L24 -55', su ? INK : '#a84a17', su ? 3 : 5) + tratto('M-48 -66L0 -44L48 -66V-14L0 8L-48 -14Z', INK, 3) + scritta(24, -14, su ? '' : '?', 30, INK) + scritta(-24, -16, n, 22, INK));
+const tecnica = (x, y, viso, t, k, gesto) => persona(x, y, {i: 1, veste: '#ffffff', sotto: '#5a6f7c', capelli: '#2a1d18', viso, k, braccia: gesto ? [[-26, -92 + Math.sin(t * 5) * 4], [26, -92 - Math.sin(t * 5) * 4]] : [[-20, -38], [26, -50 + Math.sin(t * 1.6) * 2]]}) + posto(x, y, tratto('M0 -68V-36', '#c9d3d6', 2) + rett(4, -58, 9, 8, '#2f7fc1', 2), k);
+const parete = (c = '#d5e8e4') => (x0, x1, y0) => { let s = rett(x0, y0, x1 - x0, 540 - y0, c); for (let x = Math.floor(x0 / 62) * 62; x < x1; x += 62) s += rett(x, y0, 2, 540 - y0, '#fff', 0, 'opacity=".55"'); for (let y = 24; y > y0; y -= 62) s += rett(x0, y, x1 - x0, 2, '#fff', 0, 'opacity=".55"'); for (let y = 24; y < 420; y += 62) s += rett(x0, y, x1 - x0, 2, '#fff', 0, 'opacity=".55"'); return s; };
+/* Sul computer: scaffale in alto e un banco lungo. Sul telefono: due ripiani, quattro posti ciascuno. */
+const POS = () => stretto() ? [[-240, 236], [-80, 236], [80, 236], [240, 236], [-240, 486], [-80, 486], [80, 486], [240, 486]].map(([x, y]) => [x, y - 38]) : Array.from({length: 8}, (_, i) => [-452 + i * 131, 408]);
+const banco = (x0, x1, y0) => {
+  let s = parete()(x0, x1, y0);
+  if (stretto()) for (const y of [198, 448]) s += rett(x0, y, x1 - x0, 12, '#a8743f') + rett(x0, y + 12, x1 - x0, y > 300 ? 100 : 44, '#e2c193');
+  else s += rett(x0, 408, x1 - x0, 14, '#a8743f') + rett(x0, 422, x1 - x0, 120, '#e2c193') + rett(x0, 168, x1 - x0, 11, '#a8743f');
+  return s;
+};
+/** o = {n: numero del campione, ref: [{t, v}], ultimo: prova appena fatta, escl: [materiali esclusi], nuovo: materiale appena escluso, gettoni} */
+function laboratorio(o, t) {
+  const P = POS(), st = stretto(); let s = '';
+  if (!st) MAT.forEach((m, i) => { const x = -478 + i * 87, ex = o.escl.includes(m.k); s += `<g data-tocca="k:${m.k}" style="cursor:pointer">${rett(x - 42, 88, 84, 118, 'transparent')}<g opacity="${ex ? .22 : 1}">${ovale(x, 167, 28, 4, '#000', 'opacity=".18"')}<svg x="${x - 30}" y="${ex ? 108 : 108 + Math.sin(t * 1.5 + i) * .6}" width="60" height="60" viewBox="0 0 48 48">${IM[m.k]}</svg></g>${ex ? tratto(`M${x - 17} 122l34 34M${x + 17} 122l-34 34`, '#c0322b', 6) : ''}${scritta(x, 198, CORTI[m.k] || m.n, 15.5, ex ? '#7c8a88' : INK)}</g>`; });
+  s += tecnica(P[0][0] - (st ? 46 : 44), P[0][1] + (st ? 8 : 10), o.gettoni ? 1 : 0, t, st ? 1.2 : 1.55) + cassa(P[0][0] + (st ? 22 : 26), P[0][1] - 10, o.n, t);
+  if (!st) s += rett(P[0][0] - 90, 408, 150, 14, '#a8743f') + rett(P[0][0] - 90, 422, 150, 100, '#e2c193');
+  TEST.forEach((T, i) => {
+    const [x, y] = P[i + 1], r = o.ref.find(q => q.t === T.k), q = r && o.ultimo === T.k ? Math.min(1, t / 1.3) : 1, no = !r && !o.gettoni, w = st ? 156 : 129;
+    s += `<g data-tocca="t:${T.k}" style="cursor:${r || no ? 'default' : 'pointer'}">${rett(x - w / 2, y - 150, w, 200, 'transparent')}${ovale(x, y, 56, 5, '#000', 'opacity=".16"')}<g opacity="${no ? .5 : 1}">${posto(x, y, STRUM[T.k](r && r.v, q, t), st ? 1.02 : .98)}</g>${scritta(x, y + (st ? 33 : 36), T.k === 'ele' ? 'Corrente' : T.n, st ? 22 : 18, COLT[T.k] === '#d98a00' ? '#8f5600' : COLT[T.k])}${r && !st ? righe(outT(T.k, r.v).c, 16).map((u, j) => scritta(x, y + 58 + j * 18, u, 15, INK)).join('') : ''}${r ? tond(x + w / 2 - 14, y - 128, 13, '#1f7a4a') + tratto(`M${x + w / 2 - 20} ${y - 128}l4 5 8 -10`, '#fff', 3.5) : ''}</g>`;
+  });
+  return s;
+}
+/** I dodici usi, disegnati in un quadrato di 100 centrato sull'origine. */
+const st = `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
+const USO = {
+  legno: forma('M-42 -6H20V22Q20 32 10 32H-32Q-42 32 -42 22Z', '#a9b3bb', st) + rett(-46, -14, 70, 9, '#c7ced6', 3, st) + rett(22, -6, 34, 11, '#c98a4a', 5, st) + tratto('M-24 -24q-6 -8 0 -16M-6 -24q-6 -8 0 -16', '#fff', 4),
+  sughero: forma('M-9 -20H9V-4Q24 6 24 20V44H-24V20Q-24 6 -9 -4Z', '#5f9a68', st) + forma('M-8 -44H8L7 -18H-7Z', '#c59a6a', st) + rett(-17, 16, 34, 18, '#fff6e2', 2),
+  polist: rett(-44, -6, 88, 40, '#f7f7f2', 5, st) + rett(-48, -18, 96, 13, '#e6e9e6', 4, st) + forma('M-22 -24q12 -16 30 0l12 -9v18l-12 -7q-18 14 -30 -2z', '#5fa8c0', st) + tratto('M-30 14h60', '#c6ccc8', 2.5),
+  carta: tratto('M0 -46V-34', INK, 3) + ovale(0, 0, 36, 34, '#fff1c4', st) + tratto('M-32 -14H32M-36 2H36M-31 18H31', '#d9b765', 2.5) + rett(-14, -39, 28, 7, '#8a5523', 2) + rett(-14, 31, 28, 7, '#8a5523', 2),
+  lana: forma('M-18 -36H18L46 -14L34 8L24 0V38H-24V0L-34 8L-46 -14Z', '#d1698f', st) + tratto('M-24 14H24M-24 26H24', '#fff', 4, 'stroke-dasharray="6 6"') + tratto('M-10 -36Q0 -26 10 -36', '#fff', 4),
+  gomma: tratto('M-40 -40H-28L-18 12H34L42 -22H-24', '#5a6a78', 5) + tond(-10, 30, 13, '#3b3d42', st) + tond(26, 30, 13, '#3b3d42', st) + tond(-10, 30, 4, '#c7ced6') + tond(26, 30, 4, '#c7ced6'),
+  pet: forma('M-9 -44H9V-32L18 -18V38Q18 43 13 43H-13Q-18 43 -18 38V-18L-9 -32Z', '#cfe9f7', st) + rett(-17, 0, 34, 40, '#7cc4ee', 3, 'opacity=".75"') + rett(-11, -49, 22, 9, '#2f7fc1', 2, st),
+  vetro: rett(-40, -42, 80, 80, '#fff', 3, st) + rett(-32, -34, 29, 64, '#bfe6ee', 0, st) + rett(3, -34, 29, 64, '#bfe6ee', 0, st) + tratto('M-26 -8l14 -16M10 -8l14 -16', '#fff', 4) + rett(-46, 36, 92, 8, '#c98a4a', 2, st),
+  ceram: [[-40, -36], [0, -36], [-40, 4], [0, 4]].map(([x, y], i) => rett(x, y, 40, 40, i % 3 ? '#efe6d6' : '#9ec3dd', 0, st) + (i % 3 ? forma(`M${x + 20} ${y + 9}l11 11-11 11-11-11z`, '#3f78b5') : '')).join(''),
+  allum: tond(-28, 16, 19, 'none', `stroke="${INK}" stroke-width="4"`) + tond(28, 16, 19, 'none', `stroke="${INK}" stroke-width="4"`) + tratto('M-28 16L-12 -16H18L0 16ZM18 -16L28 16M-12 -16L0 16M-18 -20H-6M18 -16L16 -28H26', '#aab4be', 5.5),
+  rame: tratto('M-46 24C-20 24 -26 -16 0 -16', '#d1392b', 17) + tratto('M0 -16C10 -16 16 -20 40 -30M0 -14C12 -12 22 -12 44 -12M0 -12C10 -6 16 2 38 8', '#c4672b', 5),
+  acciaio: rett(-44, -34, 88, 62, '#e8edf0', 4, st) + tratto('M-24 -8h34M-24 6h24', '#8c98a2', 3) + tond(-30, -20, 7, '#d1392b', st) + tond(28, -20, 7, '#2f7fc1', st) + tond(26, 12, 7, '#f0a500', st) + tratto('M-26 30L-32 44M26 30L32 44', INK, 4)
+};
+const disegnoUso = k => `<svg viewBox="-56 -56 112 112" aria-hidden="true">${USO[k]}</svg>`;
+/** Il magazzino: la scatola aperta con il materiale e i tre usi sui ripiani. o = {n, k, ok, usi, sel, ver} p = avanzamento della consegna */
+function magazzino(o, p, t) {
+  const stt = stretto(), Y = 410, X0 = stt ? -228 : -372, passo = stt ? 150 : 218, X1 = stt ? -72 : -104, K = stt ? 1.12 : 1.65, bene = o.ver ? o.usi[o.sel].ok && p > .5 : o.ok;
+  let s = tecnica(X0 - (stt ? 40 : 84), Y + 12, bene ? 1 : -1, t, stt ? 1.4 : 1.9, o.ver && bene) + cassa(X0 + 24, Y - 12, o.n, t, 1) + `<svg x="${X0 - 24}" y="${Y - 172 + Math.sin(t * 2) * 4}" width="96" height="96" viewBox="0 0 48 48">${IM[o.k]}</svg>` + targa(X0 + 24, Y + 44, CORTI[o.k] || MATK[o.k].n, '#fff', INK, stt ? 14 : 19);
+  o.usi.forEach((u, i) => {
+    const x = X1 + i * passo, sel = o.sel === i, giu = o.ver && !u.ok ? fra(p, .35, .6) : 0, salto = o.ver && u.ok ? Math.abs(Math.sin(p * 9)) * 22 * (1 - p) : 0, trema = o.ver && !u.ok && sel && p < .4 ? Math.sin(t * 40) * 5 : 0;
+    s += `<g data-tocca="u:${i}" style="cursor:${o.ver ? 'default' : 'pointer'}">${rett(x - passo / 2, Y - 190, passo, 250, 'transparent')}${rett(x - passo * .4, Y - 24, passo * .8, 24, '#c98f55', 4) + rett(x - passo * .4, Y - 28, passo * .8, 8, '#8a5a30', 3)}${sel ? tond(x, Y - 28 - 56 * K, 60 * K, '#ffd35a', 'opacity=".75"') : ''}<g opacity="${1 - giu * .6}">${posto(x + trema, Y - 28 - 45 * K - salto, USO[u.da], K)}</g>${o.ver && p > .5 ? tond(x + 44 * K, Y - 40 - 88 * K, 20, u.ok ? '#1f7a4a' : '#b3261e', 'stroke="#fff" stroke-width="3"') + (u.ok ? tratto(`M${x + 44 * K - 9} ${Y - 40 - 88 * K}l6 7 12 -14`, '#fff', 5) : tratto(`M${x + 44 * K - 7} ${Y - 47 - 88 * K}l14 14m0 -14l-14 14`, '#fff', 5)) : ''}${righe(USI[u.da].u, stt ? 13 : 20).map((r, j) => scritta(x, Y + (stt ? 36 : 40) + j * (stt ? 23 : 22), r, stt ? 20 : 18, INK)).join('')}</g>`;
+  });
+  return s;
+}
+const deposito = (x0, x1, y0) => parete('#e6dcc8')(x0, x1, y0) + rett(x0, 410, x1 - x0, 14, '#a8743f') + rett(x0, 424, x1 - x0, 120, '#e9cfa6');
+
+
 /* ---------- stato ---------- */
 function nuovo(seed){
   seed=seed??((Date.now()%1e9)|0);
@@ -469,13 +780,15 @@ function stats(){
   const el=$('stats');
   if(!started){el.innerHTML='';return}
   const ok=S.log.filter(L=>L.idOk).length;
-  el.innerHTML=`<div>Campione<b>${Math.min(S.i+1,CFG.campioni)} / ${CFG.campioni}</b></div><div>Gettoni<b>${S.gettoni}</b></div><div>Riconosciuti<b>${ok}</b></div>`;
+  el.innerHTML=`<div>Campione<b>${Math.min(S.i+1,CFG.campioni)} / ${CFG.campioni}</b></div><div>Riconosciuti<b>${ok}</b></div>`;
 }
 const tks=(n,v=0)=>'<span aria-hidden="true">'+'<i class="tk"></i>'.repeat(n)+'<i class="tk vuoto"></i>'.repeat(v)+'</span>';
 const outT=(t,v)=>TESTK[t].out[v];
 const restanti=()=>MAT.map(m=>m.k).filter(k=>!S.escl.includes(k));
 
-function render(){stats();salva();
+const inScena=()=>!started||S.fase!=='fine';
+let ultimo=null;
+function render(){stats();salva();vestiPalco(inScena());
   if(!started)return renderIntro();
   if(S.fase==='indagine')return renderIndagine();
   if(S.fase==='uso')return renderUso();
@@ -484,37 +797,20 @@ function render(){stats();salva();
 
 /* ---------- intro ---------- */
 function renderIntro(){
-  const sv=salvata();
-  app.innerHTML=`<div class="intro"><div class="panel" style="gap:14px">
-   <div class="kick">MC-MAT-1-01 · classe prima</div>
-   <h2>Nel laboratorio prove arrivano scatole senza etichetta</h2>
-   <p>Sei il tecnico del laboratorio. Dal magazzino arrivano ${CFG.campioni} campioni chiusi in scatole: dentro c’è uno di 12 materiali, ma non lo puoi vedere. Puoi solo misurarlo con gli strumenti. Riconoscilo con meno test possibile, poi decidi a che cosa può servire.</p>
-   <ol class="regole">
-    <li>Ogni test (densità, calamita, corrente, calore, graffio, piegatura, luce) costa <b>1 gettone</b>. Ne hai ${CFG.gettoni} per tutta la partita.</li>
-    <li>Il referto ti dice una <b>proprietà</b> del campione. Nella tabella compare che cosa darebbe quel test con ogni materiale.</li>
-    <li>Tocca i materiali che non tornano per escluderli: la tabella si sfoltisce. Quando ne resta uno, consegnalo.</li>
-    <li>Poi scegli l’<b>uso</b> adatto al materiale e la proprietà che lo spiega.</li>
-    <li>Alla fine una stella per ogni obiettivo: almeno ${CFG.stella1} campioni riconosciuti, al massimo ${CFG.stella2} test in tutto (vale solo con ${CFG.stella1} campioni riconosciuti), almeno ${CFG.stella3} usi giusti e motivati.</li>
-   </ol>
-   <div class="row"><button class="b p" id="go">Apri il laboratorio</button>${sv?`<button class="b" id="resume">Riprendi dal campione ${sv.i+1}</button>`:''}</div>
-  </div><div class="hero">${heroSvg()}</div></div>`;
-  $('go').onclick=()=>{S=nuovo();started=true;render();};
+  const sv=salvata(),o={n:1,gettoni:9,escl:['carta','lana','rame','acciaio','gomma'],ref:[{t:'dens',v:'B'},{t:'ele',v:'n'},{t:'dur',v:'m'},{t:'luc',v:'l'}]};
+  app.innerHTML=palco('Il laboratorio prove: una tecnica con una scatola chiusa, sul banco sette strumenti, sullo scaffale dodici materiali.',`<div class="insegna"><div class="kick">MC-MAT-1-01 · classe prima</div>
+   <h2>Che cosa c’è nella scatola?</h2>
+   <p>Dentro c’è uno di 12 materiali. Non puoi vederlo: puoi solo <b>provarlo</b>.</p>
+   <ul class="passi"><li>${IT.dens}<span>Scegli un test: costa 1 gettone.</span></li><li>${IT.mag}<span>Togli i materiali che non tornano.</span></li><li>${IT.fle}<span>Consegna, poi trova l’uso adatto.</span></li></ul>
+   <div class="row"><button class="b p g" id="go">Apri il laboratorio</button>${sv?`<button class="b" id="resume">Riprendi dal campione ${sv.i+1}</button>`:''}</div>
+   <details class="reg"><summary>Obiettivi e regole</summary><ul>
+    <li>Campioni da riconoscere: ${CFG.campioni}. Gettoni per tutta la partita: ${CFG.gettoni}.</li>
+    <li>Il referto è una <b>proprietà</b> vera del campione. Nella tabella compare che cosa darebbe quel test con ogni materiale.</li>
+    <li>Dopo la consegna scegli l’<b>uso</b> adatto e la proprietà che lo spiega.</li>
+    <li>Una stella per ogni obiettivo: almeno ${CFG.stella1} campioni riconosciuti, al massimo ${CFG.stella2} test in tutto (vale solo con ${CFG.stella1} campioni riconosciuti), almeno ${CFG.stella3} usi giusti e motivati.</li></ul></details></div>`,'alto');
+  anima({sfondo:banco,mosso:(p,t)=>laboratorio(o,t),centro:0,minimo:stretto()?640:1690,sposta:stretto()?0:.17,ciclo:true});
+  $('go').onclick=()=>{S=nuovo();started=true;render();window.scrollTo(0,0);};
   if(sv)$('resume').onclick=()=>{S=sv;started=true;render();};
-}
-function heroSvg(){
-  return `<svg viewBox="0 0 480 320" role="img" aria-label="Un banco di laboratorio con una scatola chiusa con il punto di domanda, una calamita, una pila con la lampadina, un cilindro d’acqua, una torcia e un chiodo">
-  <rect width="480" height="320" fill="light-dark(#f1e3cc,#221b14)"/>
-  <g opacity=".5" stroke="light-dark(#d8c3a2,#3a2f24)" stroke-width="2"><path d="M0 60h480M0 120h480"/><path d="M60 0v120M180 0v120M300 0v120M420 0v120"/></g>
-  <rect x="0" y="210" width="480" height="110" fill="var(--bench)"/><rect x="0" y="206" width="480" height="10" fill="light-dark(#a8794a,#5a4129)"/>
-  <g transform="translate(176 92)"><path d="M0 50l64-28 64 28v68l-64 28-64-28z" fill="light-dark(#d9b98c,#7d6142)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M0 50l64 28 64-28M64 78v68" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/><path d="M32 36l64 28" stroke="light-dark(#a84a17,#ff9b5e)" stroke-width="9"/><text x="98" y="126" font-family="Baloo 2,sans-serif" font-weight="800" font-size="48" text-anchor="middle" fill="var(--ink)">?</text></g>
-  <g transform="translate(40 120)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"><path d="M0 0v80a8 8 0 0 0 8 8h28a8 8 0 0 0 8-8V0" fill="light-dark(#cfe9f7,#21465c)"/><path d="M0 36c8 4 14 4 22 0s14-4 22 0" fill="none"/><rect x="12" y="24" width="18" height="14" rx="2" fill="#d39a5c"/><path d="M-6 0h12M38 0h12" fill="none"/></g>
-  <g transform="translate(112 160)" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round"><path d="M0 0v22a18 18 0 0 0 36 0V0" stroke="#c2362b" stroke-width="12"/><path d="M0 0v6M36 0v6" stroke="#e8e8e8" stroke-width="12"/></g>
-  <g transform="translate(340 120)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"><rect x="0" y="40" width="30" height="50" rx="4" fill="#3d8a4f"/><rect x="9" y="34" width="12" height="7" fill="var(--ink)"/><circle cx="74" cy="34" r="18" fill="#ffe27a"/><path d="M68 52v10h12V52" fill="#bbb"/><path d="M15 34c0-20 30-30 52-10M30 80h44V62" fill="none"/><g stroke="#ffc94a" stroke-width="3"><path d="M74 6V-4M98 30h10M52 30H42M92 14l7-7M56 14l-7-7"/></g></g>
-  <g transform="translate(330 232) rotate(-8)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"><rect x="0" y="0" width="70" height="22" rx="6" fill="#4f5a66"/><path d="M70 -4h16v30H70z" fill="#d6dce2"/><path d="M90 4l40-12M90 11h44M90 18l40 12" stroke="#ffc94a" stroke-width="3"/></g>
-  <g transform="translate(60 250) rotate(12)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"><path d="M0 0h80l10 5-10 5H0z" fill="#9aa6b2"/><rect x="-8" y="-5" width="10" height="20" rx="2" fill="#9aa6b2"/></g>
-  <g transform="translate(212 252)" stroke="var(--ink)" stroke-width="3"><rect x="0" y="0" width="22" height="22" rx="4" fill="light-dark(#e6f6ff,#9fd3ee)" transform="rotate(10 11 11)"/></g>
-  <g transform="translate(262 246)"><circle cx="8" cy="8" r="9" fill="var(--sun)" stroke="light-dark(#b07800,#ffd77a)" stroke-width="3"/><circle cx="30" cy="12" r="9" fill="var(--sun)" stroke="light-dark(#b07800,#ffd77a)" stroke-width="3"/><circle cx="18" cy="26" r="9" fill="var(--sun)" stroke="light-dark(#b07800,#ffd77a)" stroke-width="3"/></g>
-  </svg>`;
 }
 
 /* ---------- aiuto che si ritira (testi in AIUTI, dati.js) ---------- */
@@ -535,33 +831,36 @@ function guida(){
 function renderIndagine(){
   const fatti=S.ref.map(r=>r.t),rest=restanti();
   const regole=`<details class="regbox"><summary>Regole</summary><ol class="regole" style="margin-top:6px"><li>Ogni test costa 1 gettone; ne restano ${S.gettoni} per ${CFG.campioni-S.i} campioni.</li><li>Il referto è una proprietà vera del campione: escludi i materiali che darebbero un risultato diverso.</li><li>Puoi consegnare quando vuoi. Se il materiale è sbagliato, il campione non conta, ma scegli comunque l’uso del materiale vero.</li><li>Le proprietà dei materiali sono spiegate nella scheda <a href="#parole">Proprietà e materiali</a>.</li></ol></details>`;
-  app.innerHTML=`<div class="play"><div class="panel">
-    <div class="camp">${scatola(S.i+1)}<div><div class="kick">Campione ${S.i+1} di ${CFG.campioni}</div><h2>Che materiale c’è nella scatola?</h2><div class="muted">Gettoni: ${tks(S.gettoni)} ${S.gettoni?S.gettoni:'finiti'}</div></div></div>
-    ${guida()}
+  const descr=S.ref.map(r=>TESTK[r.t].n+': '+outT(r.t,r.v).c).join('; ');
+  app.innerHTML=palco(`Il banco delle prove. Test fatti: ${descr||'nessuno'}. Materiali ancora possibili: ${rest.map(k=>MATK[k].n).join(', ')||'nessuno'}.`,`<div class="cartello"><div class="kick">Campione ${S.i+1} di ${CFG.campioni}</div><h2>Che materiale c’è nella scatola?</h2>
+    <div class="muted">Gettoni: ${tks(S.gettoni)} <b>${S.gettoni?S.gettoni:'finiti'}</b></div><p>Materiali ancora possibili: <b>${rest.length}</b></p>
+    ${S.gettoni?guida():'<div class="hint"><b>Gettoni finiti.</b> Consegna con quello che sai: scegli tra i materiali rimasti.</div>'}</div>`)+`<div class="banco"><div class="col">
     ${boxAiuto('riconosci',diFila(L=>!L.idOk))}
-    <div class="kick">Scegli un test · 1 gettone</div>
+    <div class="kick">I test · 1 gettone ciascuno</div>
     <div class="tests" role="group" aria-label="Test">${TEST.map(T=>{const f=fatti.includes(T.k),no=f||!S.gettoni;
       return `<button class="tb${f?' fatto':''}" style="--c:${COLT[T.k]}" data-t="${T.k}" ${no?'aria-disabled="true"':''} aria-label="${esc(T.n+': '+T.d+(f?' Già fatto.':!S.gettoni?' Gettoni finiti.':' Costa 1 gettone.'))}">${IT[T.k]}<span>${esc(T.n)}<small class="${f?'':'str'}">${f?'fatto':esc(T.str)}</small></span></button>`}).join('')}</div>
-    ${!S.gettoni?'<div class="hint"><b>Gettoni finiti.</b> Devi consegnare con quello che sai: scegli tra i materiali rimasti.</div>':''}
     <div class="kick">Referti</div>
     ${S.ref.length?S.ref.map(r=>`<div class="ref" style="--c:${COLT[r.t]}">${IT[r.t]}<div><b>${esc(TESTK[r.t].n)}:</b> ${esc(outT(r.t,r.v).t)}</div></div>`).join(''):'<div class="muted">Ancora nessun test.</div>'}
     ${regole}
   </div>
-  <div class="panel"><div class="kick">La tabella dei 12 materiali · tocca per escludere</div>
-    ${S.ref.length?`<div class="tabh">Il campione: ${S.ref.map(r=>`<span class="cell" style="--c:${COLT[r.t]}">${esc(TESTK[r.t].n)}: ${esc(outT(r.t,r.v).c)}</span>`).join('')}</div>`:'<div class="muted">Dopo ogni test qui compare che cosa darebbe quel test con ogni materiale.</div>'}
+  <div class="col"><div class="kick">La tabella dei 12 materiali · tocca per escludere</div>
+    ${S.ref.length?`<div class="tabh">Il campione: ${S.ref.map(r=>`<span class="cell" style="--c:${COLT[r.t]}">${esc(TESTK[r.t].n)}: ${esc(outT(r.t,r.v).c)}</span>`).join('')}</div>`:'<div class="muted">Dopo ogni test qui compare che cosa darebbe con ogni materiale.</div>'}
     <div class="tab" role="group" aria-label="Materiali candidati">${MAT.map(m=>{const ex=S.escl.includes(m.k);
       return `<button class="mr" data-k="${m.k}" aria-pressed="${ex}" aria-label="${esc(m.n+(ex?', escluso. Tocca per rimetterlo.':', in gara. Tocca per escluderlo.')+(fatti.length?' '+S.ref.map(r=>TESTK[r.t].n+': '+outT(r.t,m.p[r.t]).c).join(', '):''))}">${imat(m.k)}<span class="nm">${esc(m.n)}<small>${esc(m.fam)}</small></span><span class="cells">${S.ref.map(r=>`<span class="cell" style="--c:${COLT[r.t]}">${esc(outT(r.t,m.p[r.t]).c)}</span>`).join('')}</span><span class="x" aria-hidden="true">${ex?'✕':'○'}</span></button>`}).join('')}</div>
     <div class="kick">Consegna · restano ${rest.length} ${rest.length===1?'materiale':'materiali'}</div>
-    ${rest.length?`<div class="chips">${rest.map(k=>`<button class="chip${rest.length===1?' uno':''}" data-id="${k}" aria-label="Consegna: il campione è ${esc(MATK[k].n)}">${imat(k)}${rest.length===1?'È ':''}${esc(MATK[k].n)}</button>`).join('')}</div>`:'<div class="hint">Hai escluso tutti i materiali: rimetti in gara qualcuno toccandolo nella tabella.</div>'}
+    ${rest.length?`<div class="chips${rest.length===1?' azione fissa':''}">${rest.map(k=>`<button class="chip${rest.length===1?' uno':''}" data-id="${k}" aria-label="Consegna: il campione è ${esc(MATK[k].n)}">${imat(k)}${rest.length===1?'È ':''}${esc(MATK[k].n)}</button>`).join('')}</div>`:'<div class="hint">Hai escluso tutti i materiali: rimetti in gara qualcuno toccandolo nella tabella.</div>'}
   </div></div>`;
+  const o={n:S.i+1,gettoni:S.gettoni,ref:S.ref,escl:S.escl,ultimo};ultimo=null;
+  anima({sfondo:banco,mosso:(p,t)=>laboratorio(o,calmo()?9:t),centro:0,minimo:stretto()?640:1060,sposta:stretto()?0:.131,ciclo:true});
+  tocca('data-tocca',v=>{const [a,k]=v.split(':');const b=app.querySelector(a==='t'?`.tb[data-t="${k}"]`:`.mr[data-k="${k}"]`);if(b)b.click();});
   app.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')==='true')return;faiTest(b.dataset.t);});
-  app.querySelectorAll('.mr').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.escl=S.escl.includes(k)?S.escl.filter(x=>x!==k):[...S.escl,k];render();const nb=app.querySelector(`.mr[data-k="${k}"]`);nb&&nb.focus();});
+  app.querySelectorAll('.mr').forEach(b=>b.onclick=()=>{const k=b.dataset.k;S.escl=S.escl.includes(k)?S.escl.filter(x=>x!==k):[...S.escl,k];render();const nb=app.querySelector(`.mr[data-k="${k}"]`);nb&&nb.focus({preventScroll:true});});
   app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>consegna(b.dataset.id));
 }
 function faiTest(t){
   if(!S.gettoni||S.ref.some(r=>r.t===t))return;
-  S.gettoni--;S.ref.push({t,v:MATK[C().k].p[t]});render();
-  const b=app.querySelector(`.tb[data-t="${t}"]`);b&&b.focus();
+  S.gettoni--;S.ref.push({t,v:MATK[C().k].p[t]});ultimo=t;render();
+  const b=app.querySelector(`.tb[data-t="${t}"]`);b&&b.focus({preventScroll:true});
 }
 function consegna(id){
   const vero=C().k,ok=id===vero;
@@ -593,33 +892,35 @@ function spiegaId(c){
 function renderUso(){
   const c=S.cur,v=MATK[c.k],cam=C(),ver=c.verdetto;
   const usoTxt=u=>USI[u.da].u;
-  app.innerHTML=`<div class="play"><div class="panel">
-    <div class="camp">${scatola(S.i+1)}<div><div class="kick">Campione ${S.i+1} di ${CFG.campioni} · consegna</div><h2>${esc(v.n)}</h2><div class="muted">Nella scatola c’era ${esc(v.es)}.</div></div></div>
-    ${spiegaId(c)}
-    <div class="row" style="align-items:center;gap:12px">${S48(IM[c.k],v.n).replace('class="mi"','class="mi" style="width:64px;height:64px"')}<div class="muted">${esc(v.sc)}</div></div>
-  </div>
-  <div class="panel"><div class="kick">A che cosa può servire?</div>
-    <div>Il magazzino propone tre usi per ${esc(v.n.toLowerCase())}. Uno solo è adatto.</div>
+  const bene=c.usoOk&&c.motOk,film=c.nuovo;c.nuovo=false;
+  app.innerHTML=palco(`La scatola è aperta: dentro c’era ${v.es}. Tre usi proposti: ${cam.usi.map(usoTxt).join(', ')}.`,ver?`<div class="verdettone" style="--c:${bene?'#1f7a4a':c.usoOk?'#8f5600':'#b3261e'}">${bene?'Uso giusto, e ben motivato':c.usoOk?'Uso giusto, ma il perché no':'Uso sbagliato'}<small>${esc(v.n)} · ${esc(USI[c.k].u)}</small></div>`:`<div class="cartello"><div class="kick">Campione ${S.i+1} di ${CFG.campioni} · consegna</div>${spiegaId(c)}</div>`,ver?'esito':'')+`<div class="banco"><div class="col">
+    <div class="kick">A che cosa può servire ${esc(v.n.toLowerCase())}? Un solo uso è adatto</div>
     ${ver?'':boxAiuto('uso',diFila(L=>!(L.usoOk&&L.motOk)))}
-    <div class="opz" role="group" aria-label="Usi proposti">${cam.usi.map((u,i)=>{const sel=S.sel.uso===i;const cls=ver?(u.ok?' giusto':sel?' sbagliato':''):'';
-      return `<button class="op${cls}" data-u="${i}" aria-pressed="${sel}" ${ver?'aria-disabled="true"':''}><span class="dot" aria-hidden="true"></span><span><b>${esc(usoTxt(u))}</b>${cls===' giusto'?' <b aria-hidden="true">✓</b><span class="sr">: giusto</span>':cls===' sbagliato'?' <b aria-hidden="true">✗</b><span class="sr">: sbagliato</span>':''}${ver&&!u.ok?`<br><span class="muted">No. ${esc(MAIUSC(u.perche))}.</span>`:''}</span></button>`}).join('')}</div>
+    <div class="usi" role="group" aria-label="Usi proposti">${cam.usi.map((u,i)=>{const sel=S.sel.uso===i;const cls=ver?(u.ok?' giusto':sel?' sbagliato':''):'';
+      return `<button class="op${cls}" data-u="${i}" aria-pressed="${sel}" ${ver?'aria-disabled="true"':''}>${disegnoUso(u.da)}<span><b>${esc(usoTxt(u))}</b>${cls===' giusto'?' <b aria-hidden="true">✓</b><span class="sr">: giusto</span>':cls===' sbagliato'?' <b aria-hidden="true">✗</b><span class="sr">: sbagliato</span>':''}${ver&&!u.ok?`<br><span class="muted">No. ${esc(MAIUSC(u.perche))}.</span>`:''}</span></button>`}).join('')}</div>
+    ${ver?verdettoHTML(c):''}
+    <div class="muted">${esc(v.sc)}</div>
+  </div><div class="col">
     <div class="kick">Perché? La proprietà che lo spiega</div>
-    <div class="opz" role="group" aria-label="Proprietà">${TEST.map(T=>{const val=v.p[T.k],sel=S.sel.mot===T.k,giusta=USI[c.k].mot.includes(T.k);const cls=ver?(giusta?' giusto':sel?' sbagliato':''):'';
+    <div class="motivi" role="group" aria-label="Proprietà">${TEST.map(T=>{const val=v.p[T.k],sel=S.sel.mot===T.k,giusta=USI[c.k].mot.includes(T.k);const cls=ver?(giusta?' giusto':sel?' sbagliato':''):'';
       return `<button class="op${cls}" style="--c:${COLT[T.k]}" data-m="${T.k}" aria-pressed="${sel}" ${ver?'aria-disabled="true"':''}>${IT[T.k]}<span>${esc(MAIUSC(outT(T.k,val).b))}${cls===' giusto'?' <b aria-hidden="true">✓</b><span class="sr">: giusto</span>':cls===' sbagliato'?' <b aria-hidden="true">✗</b><span class="sr">: sbagliato</span>':''}</span></button>`}).join('')}</div>
-    ${ver?verdettoHTML(c):`<div class="row"><button class="b p" id="cons" ${S.sel.uso===null||S.sel.mot===null?'disabled':''}>Consegna il referto</button><span class="muted">Scegli un uso e una proprietà.</span></div>`}
+    ${ver?spiegaId(c):`<div class="azione fissa"><button class="b p g" id="cons" ${S.sel.uso===null||S.sel.mot===null?'disabled':''}>Consegna il referto</button><span class="muted">Scegli un uso e una proprietà.</span></div>`}
   </div></div>`;
+  const o={n:S.i+1,k:c.k,ok:c.idOk,usi:cam.usi,sel:S.sel.uso,ver};
+  anima({sfondo:deposito,mosso:(p,t)=>magazzino(o,p,t),centro:stretto()?-20:-60,minimo:stretto()?600:1080,sposta:stretto()?0:.131,dura:ver&&film?1.8:0,ciclo:!ver});
+  if(!ver)tocca('data-tocca',v=>{S.sel.uso=+v.slice(2);render();});
   if(!ver){
-    app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.sel.uso=+b.dataset.u;render();app.querySelector(`[data-u="${b.dataset.u}"]`).focus();});
-    app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.sel.mot=b.dataset.m;render();app.querySelector(`[data-m="${b.dataset.m}"]`).focus();});
+    app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{S.sel.uso=+b.dataset.u;render();app.querySelector(`[data-u="${b.dataset.u}"]`).focus({preventScroll:true});});
+    app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.sel.mot=b.dataset.m;render();app.querySelector(`[data-m="${b.dataset.m}"]`).focus({preventScroll:true});});
     const cb=$('cons');if(cb)cb.onclick=()=>{if(S.sel.uso===null||S.sel.mot===null)return;chiudi();};
-  }else{$('avanti').onclick=avanti;$('avanti').focus();}
+  }else{$('avanti').onclick=avanti;$('avanti').focus({preventScroll:true});}
 }
 function chiudi(){
   const c=S.cur,u=C().usi[S.sel.uso];
   c.uso=u.da;c.usoOk=u.ok;c.mot=S.sel.mot;c.motOk=USI[c.k].mot.includes(S.sel.mot);
-  c.verdetto=true;
+  c.verdetto=true;c.nuovo=true;
   S.log.push({k:c.k,id:c.id,idOk:c.idOk,test:c.test,best:c.best,uso:c.uso,usoOk:c.usoOk,mot:c.mot,motOk:c.motOk,usoPerche:u.ok?null:u.perche});
-  render();
+  render();window.scrollTo(0,0);
 }
 function verdettoHTML(c){
   const v=MATK[c.k],U=USI[c.k];
@@ -628,7 +929,7 @@ function verdettoHTML(c){
   else if(c.usoOk)h=`<div class="res" style="--c:var(--sun)"><h3>Uso giusto, ma il perché no</h3><div>È vero che il campione ${esc(outT(c.mot,v.p[c.mot]).b)}, ma non è questo che conta per «${esc(U.u.toLowerCase())}». ${esc(U.w)}</div></div>`;
   else h=`<div class="res" style="--c:var(--bad)"><h3>Uso sbagliato</h3><div>«${esc(USI[c.uso].u)}»: no, il campione ${esc(S.log[S.log.length-1].usoPerche)}. L’uso adatto era «${esc(U.u.toLowerCase())}». ${esc(U.w)}</div></div>`;
   const ult=S.i+1>=CFG.campioni;
-  return h+`<div class="row"><button class="b p" id="avanti">${ult?'Vedi il risultato':'Prossimo campione'}</button></div>`;
+  return h+`<div class="azione fissa"><button class="b p g" id="avanti">${ult?'Vedi il risultato':'Prossimo campione'}</button></div>`;
 }
 function avanti(){
   S.i++;S.ref=[];S.escl=[];S.cur=null;S.sel={uso:null,mot:null};
