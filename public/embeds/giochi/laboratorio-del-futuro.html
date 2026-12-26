@@ -313,6 +313,8 @@ body.scena-on #app>.play,body.scena-on #app>.panel.finale{margin:14px auto;max-w
 </main>
 
 <script>
+/** «1 gettone», «2 gettoni»: il numero con il nome al singolare o al plurale. */
+function quanti(n, uno, tanti) { return n + ' ' + (String(n) === '1' ? uno : tanti); }
 /* PROTOTYPE - NOT FOR PRODUCTION
    Laboratorio del futuro · dati e regole del gioco (MC-ALI-2-06 Innovazione alimentare e nuove tecnologie).
    Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
@@ -831,7 +833,7 @@ function stats(){
 }
 function turni(){
   return `<div class="turni" aria-label="Trimestri: ${S.log.length} chiusi su ${CFG.trimestri}">${Array.from({length:CFG.trimestri},(_,i)=>{const L=S.log[i];const su=L&&L.netto>0&&!L.ritirati.length;
-    return `<div class="${L?(su?'su':'giu'):i===S.t?'cur':''}"${!L&&i===S.t?' aria-current="step"':''}>${i+1}${L?`<span aria-hidden="true">${su?' ✓':' ✗'}</span><span class="sr">: ${L.netto>=0?'guadagno':'perdita'} di ${num(Math.abs(L.netto))} crediti${L.ritirati.length?', un prodotto ritirato':''}</span>`:''}</div>`}).join('')}</div>`;
+    return `<div class="${L?(su?'su':'giu'):i===S.t?'cur':''}"${!L&&i===S.t?' aria-current="step"':''}>${i+1}${L?`<span aria-hidden="true">${su?' ✓':' ✗'}</span><span class="sr">: ${L.netto>=0?'guadagno':'perdita'} di ${quanti(num(Math.abs(L.netto)),'credito','crediti')}${L.ritirati.length?', un prodotto ritirato':''}</span>`:''}</div>`}).join('')}</div>`;
 }
 function regoleBox(open){
   return `<details class="reg"${open?' open':''}><summary>Regole e numeri del modello</summary><ul>
@@ -859,7 +861,7 @@ function statoNodo(k){
   if(T.vendita)return 'in vendita';
   if(T.ric)return T.aut==='vietato'?'ricercata · vietata in Italia':'ricercata · non in vendita';
   if(t.req&&!S.tech[t.req].ric)return `serve prima ${TECH[t.req].n.toLowerCase()}`;
-  return `ricerca: ${t.costo} crediti`;
+  return `ricerca: ${quanti(t.costo,'credito','crediti')}`;
 }
 function albero(){
   return `<div class="albero" role="group" aria-label="Albero tecnologico">${RAMI.map(r=>`<div class="ramo"><h3>${r.n}</h3><div class="nodi">${ORDINE.filter(k=>TECH[k].ramo===r.k).map((k,i,a)=>{
@@ -871,7 +873,7 @@ function albero(){
 function passoBtn(k,passo){
   const st=TECH[k].p[passo],no=motivoNoPasso(S,k,passo);
   const avviso=passo==='dossier'&&!S.tech[k].sic?' Attenzione: senza i dati di sicurezza la domanda sarà respinta.':'';
-  return `<div class="row"><button class="b s" data-passo="${passo}" ${no?'disabled':''} aria-label="${esc(`${st.n}: ${st.costo} crediti, 1 progetto.${no?' '+no:''}${avviso}`)}">${esc(st.n)} · ${st.costo} cr · 1 progetto</button>${no&&no!=='Già fatto.'?`<span class="muted">${esc(no)}</span>`:''}</div>${avviso?`<div class="warn">${esc(avviso.trim())}</div>`:''}`;
+  return `<div class="row"><button class="b s" data-passo="${passo}" ${no?'disabled':''} aria-label="${esc(`${st.n}: ${quanti(st.costo,'credito','crediti')}, 1 progetto.${no?' '+no:''}${avviso}`)}">${esc(st.n)} · ${st.costo} cr · 1 progetto</button>${no&&no!=='Già fatto.'?`<span class="muted">${esc(no)}</span>`:''}</div>${avviso?`<div class="warn">${esc(avviso.trim())}</div>`:''}`;
 }
 function rigaCtrl(k,key){
   const p=TECH[k].p,T=S.tech[k],c=controlli(S,k),s=statoCtrl(c,k,key);
@@ -889,7 +891,7 @@ function rigaCtrl(k,key){
 function scheda(){
   const k=U.sel,t=TECH[k],p=t.p,T=S.tech[k],noR=motivoNoRicerca(S,k),noV=motivoNoVendita(S,k);
   let azioni='';
-  if(!T.ric)azioni=`<div class="row"><button class="b p" id="ricerca" ${noR?'disabled':''} aria-label="${esc(`Ricerca ${t.n}: ${t.costo} crediti, 1 progetto.${noR?' '+noR:''}`)}">Ricerca · ${t.costo} crediti · 1 progetto</button>${noR?`<span class="muted">${esc(noR)}</span>`:''}</div>`;
+  if(!T.ric)azioni=`<div class="row"><button class="b p" id="ricerca" ${noR?'disabled':''} aria-label="${esc(`Ricerca ${t.n}: ${quanti(t.costo,'credito','crediti')}, 1 progetto.${noR?' '+noR:''}`)}">Ricerca · ${quanti(t.costo,'credito','crediti')} · 1 progetto</button>${noR?`<span class="muted">${esc(noR)}</span>`:''}</div>`;
   else if(T.vendita)azioni=`<div class="row"><span class="chip verde">In vendita</span><button class="b s" id="ritira">Togli dalla vendita</button></div>`;
   else{const c=controlli(S,k);const manca=['sic','acc','sost'].filter(x=>!c[x].ok).map(x=>CTRL_N[x].toLowerCase());
     azioni=`${!noV&&!c.sic.ok?`<div class="warn"><b>Non ancora sicuro.</b> Se lo vendi così, a fine trimestre arriverà una segnalazione e sarà ritirato (−${CFG.ritiro.costo} crediti e fiducia persa).</div>`:''}
@@ -900,7 +902,7 @@ function scheda(){
    <div>${esc(t.d)}</div>
    <div class="pl"><div><b>Problema che risolve.</b> ${esc(t.problema)}</div><div><b>Limite.</b> ${esc(t.limite)}</div></div>
    <div class="kick" style="margin-top:4px">Il prodotto: ${esc(p.n)}</div>
-   <div class="chips"><span class="chip pay">ricavo fino a ${p.R} crediti a trimestre</span><span class="chip">costi ${p.c+(p.energia!=null?(T.sost?p.sost.energiaDopo:p.energia):0)} crediti a trimestre${p.energia!=null?' (luci comprese)':''}</span></div>
+   <div class="chips"><span class="chip pay">ricavo fino a ${quanti(p.R,'credito','crediti')} a trimestre</span><span class="chip">costi ${quanti(p.c+(p.energia!=null?(T.sost?p.sost.energiaDopo:p.energia):0),'credito','crediti')} a trimestre${p.energia!=null?' (luci comprese)':''}</span></div>
    <div class="ctrl">${['sic','aut','acc','sost'].map(x=>rigaCtrl(k,x)).join('')}</div>
    ${azioni}</div>`;
 }
@@ -999,10 +1001,10 @@ function aiutoHtml(){
 function feedback(L){
   const o=[],box=(c,t,cosa,perche,prova)=>`<div class="box" style="--c:${c}"><b class="t">${t}</b><div><b>Che cosa.</b> ${cosa}</div><div><b>Perché.</b> ${perche}</div>${prova?`<div><b>Da provare.</b> ${prova}</div>`:''}</div>`;
   L.ritirati.forEach(k=>{const p=TECH[k].p;o.push(box('var(--bad)',`${esc(p.n)}: ritirato`,`Dopo un trimestre di vendita è arrivata una segnalazione${k==='ins'?' di una persona allergica ai crostacei':k==='stampa'?' dall’ospedale: un pasto troppo duro da deglutire':''}. Il prodotto è stato ritirato: ${CFG.ritiro.costo} crediti di spese e meno fiducia per tutti i tuoi alimenti.`,`Era in vendita senza il controllo «Sicuro». Un cibo tecnicamente riuscito non è per forza un cibo sicuro.`,`Fai «${esc(p.sic.n)}» e poi rimettilo in vendita.`));});
-  L.respinti.forEach(k=>{const p=TECH[k].p;o.push(box('var(--bad)',`${esc(p.n)}: domanda respinta`,`L’EFSA ha respinto la domanda di autorizzazione: i ${p.dossier.costo} crediti sono persi.`,`Un alimento nuovo (novel food) viene autorizzato solo se i dati dimostrano che è sicuro. La domanda è partita senza l’analisi di sicurezza.`,`Prima «${esc(p.sic.n)}», poi una nuova domanda.`));});
+  L.respinti.forEach(k=>{const p=TECH[k].p;o.push(box('var(--bad)',`${esc(p.n)}: domanda respinta`,`L’EFSA ha respinto la domanda di autorizzazione: i ${quanti(p.dossier.costo,'credito','crediti')} sono persi.`,`Un alimento nuovo (novel food) viene autorizzato solo se i dati dimostrano che è sicuro. La domanda è partita senza l’analisi di sicurezza.`,`Prima «${esc(p.sic.n)}», poi una nuova domanda.`));});
   L.autorizzati.forEach(k=>o.push(box('var(--ok)',`${esc(TECH[k].p.n)}: autorizzato`,`L’Unione europea ha autorizzato il nuovo alimento.`,`I dati di sicurezza erano completi e l’EFSA ha dato parere favorevole.`,`Adesso puoi metterlo in vendita${S.tech[k].accFatto?'':'; guarda anche il controllo «Accettato»'}.`)));
   const carne=L.mosse.find(m=>m.k==='carne'&&m.a==='ricerca');
-  if(carne)o.push(box('var(--wait)','Carne coltivata: possibile, ma vietata',`Il laboratorio sa coltivare carne da poche cellule: ${TECH.carne.costo} crediti di ricerca.`,`In Italia la legge 172/2023 ne vieta produzione e vendita, e nell’Unione europea nessun prodotto è autorizzato. Un’innovazione tecnicamente possibile non arriva in tavola se la legge non lo permette.`,`Prima di investire, leggi il controllo «Autorizzato» nella scheda.`));
+  if(carne)o.push(box('var(--wait)','Carne coltivata: possibile, ma vietata',`Il laboratorio sa coltivare carne da poche cellule: ${quanti(TECH.carne.costo,'credito','crediti')} di ricerca.`,`In Italia la legge 172/2023 ne vieta produzione e vendita, e nell’Unione europea nessun prodotto è autorizzato. Un’innovazione tecnicamente possibile non arriva in tavola se la legge non lo permette.`,`Prima di investire, leggi il controllo «Autorizzato» nella scheda.`));
   L.basse.forEach(k=>{const p=TECH[k].p,a=accEff(S,k);o.push(box('var(--wait)',`${esc(p.n)}: lo compra solo il ${a} %`,`Ha incassato meno della metà di quello che potrebbe.`,k==='ins'?'In Europa molte persone non vogliono mangiare insetti: la barriera è culturale, non tecnica.':'Davanti a un cibo nuovo molte persone sono diffidenti, soprattutto se non sanno come è fatto.',p.acc&&!S.tech[k].accFatto?`«${esc(p.acc.n)}»${S.tech.trac.ric?'':', oppure la tracciabilità digitale, che aggiunge fiducia a tutti i prodotti'}.`:S.tech.trac.ric?'Aspetta che la fiducia torni, oppure toglilo dalla vendita.':'La tracciabilità digitale aggiunge fiducia a tutti i prodotti.'));});
   L.negativi.forEach(k=>{const p=TECH[k].p;o.push(box('var(--bad)',`${esc(p.n)}: più CO2 del campo`,`Ha tolto punti ambiente invece di aggiungerne.`,`Usa il 95 % di acqua in meno, ma le luci LED consumano moltissima elettricità: se viene da fonti fossili, la CO2 supera quella dell’insalata di campo.`,`«${esc(p.sost.n)}»: il controllo «Sostenibile» diventa verde e la bolletta pesa meno.`));});
   if(L.azioniUsate===0&&L.inVendita.length<3)o.push(box('var(--wait)','Un trimestre fermo','Nessun progetto in questo trimestre.','Un prodotto guadagna solo nei trimestri in cui è in vendita: ogni trimestre perso è un ricavo in meno, per sempre.','Una ricerca che costa poco e si vende subito.'));
@@ -1014,7 +1016,7 @@ function renderEsito(){
   const righe=L.righe.map(r=>`<tr><td>${esc(TECH[r.k].p.breve)}<div class="muted">${TECH[r.k].p.R} × ${r.a} % − costi ${r.costi}</div></td><td class="v">${r.netto>=0?'+':'−'}${num(Math.abs(r.netto))}</td><td class="v">${segno(r.verde)}</td></tr>`).join('');
   const accNote=L.acc.length?`<div class="muted"><b>Effetto dell’imprevisto sull’accettazione:</b> ${L.acc.map(x=>`${esc(TECH[x.k].p.breve)} ${x.d>0?'+':'−'}${Math.abs(x.d)}`).join(', ')}.</div>`:'';
   const su=L.netto-L.ritirati.length*CFG.ritiro.costo>0;
-  app.innerHTML=palco(`Trimestre ${L.t+1}: ${L.righe.length} prodotti sul nastro dei controlli verso il mercato${L.ritirati.length?`; ${L.ritirati.length} ritirati`:''}.`,`<div class="verdettone" style="--c:${su?'var(--ok)':'var(--bad)'}">${su?'Il laboratorio cresce':'Un trimestre difficile'}<small>${su?'+':'−'}${num(Math.abs(L.netto-L.ritirati.length*CFG.ritiro.costo))} crediti</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="play dopo"><div class="panel">
+  app.innerHTML=palco(`Trimestre ${L.t+1}: ${L.righe.length} prodotti sul nastro dei controlli verso il mercato${L.ritirati.length?`; ${L.ritirati.length} ritirati`:''}.`,`<div class="verdettone" style="--c:${su?'var(--ok)':'var(--bad)'}">${su?'Il laboratorio cresce':'Un trimestre difficile'}<small>${su?'+':'−'}${quanti(num(Math.abs(L.netto-L.ritirati.length*CFG.ritiro.costo)),'credito','crediti')}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="play dopo"><div class="panel">
    ${turni()}
    <div class="kick">Trimestre ${L.t+1} di ${CFG.trimestri} · com’è andata · ${esc(ev.t)}</div>
    <h2 style="font-size:30px" tabindex="-1">${L.netto-L.ritirati.length*CFG.ritiro.costo>0?'Il laboratorio cresce':'Un trimestre difficile'}</h2>
@@ -1056,7 +1058,7 @@ function decisive(){
   else out.push(`<div class="dec" style="--c:var(--bad)"><b>Niente ha reso:</b> nessun prodotto è rimasto in vendita abbastanza da guadagnare. Un laboratorio vive dei prodotti che arrivano in tavola.</div>`);
   const ritiri=ORDINE.filter(k=>S.tech[k].ritiri>0),neg=S.log.reduce((t,L)=>t+L.negativi.length,0),basse=S.log.reduce((t,L)=>t+L.basse.length,0),resp=S.log.reduce((t,L)=>t+L.respinti.length,0);
   let e;
-  if(S.tech.carne.ric)e=`<b>L’investimento che non poteva arrivare in tavola:</b> ${TECH.carne.costo} crediti nella carne coltivata. È tecnicamente possibile, ma in Italia è vietata dalla legge 172/2023. Il controllo «Autorizzato» lo diceva prima della ricerca.`;
+  if(S.tech.carne.ric)e=`<b>L’investimento che non poteva arrivare in tavola:</b> ${quanti(TECH.carne.costo,'credito','crediti')} nella carne coltivata. È tecnicamente possibile, ma in Italia è vietata dalla legge 172/2023. Il controllo «Autorizzato» lo diceva prima della ricerca.`;
   else if(ritiri.length)e=`<b>Il prodotto non sicuro:</b> ${ritiri.length>1?'questi prodotti sono stati ritirati':'questo prodotto è stato ritirato'} dal mercato: ${ritiri.map(k=>esc(TECH[k].p.n)).join(', ')} (${(n=>n===1?'una volta':n+' volte')(ritiri.reduce((t,k)=>t+S.tech[k].ritiri,0))}). Ogni ritiro è costato crediti e fiducia: il passo di sicurezza costava meno.`;
   else if(resp)e=`<b>La domanda senza dati:</b> l’EFSA ha respinto una domanda di autorizzazione presentata senza l’analisi di sicurezza. Il tempo perso non torna.`;
   else if(neg)e=`<b>Le luci accese con energia fossile:</b> la fattoria verticale ha tolto punti ambiente per ${neg} trimestr${neg===1?'e':'i'}. Pochissima acqua, ma tanta CO2: sostenibile vuol dire guardare tutti gli impatti.`;
@@ -1071,7 +1073,7 @@ function renderFine(){
   const ob=[[o1.ok,`<b>Porta in tavola innovazioni complete</b>: ${o1.v} nuov${o1.v===1?'o alimento':'i alimenti'} in vendita sicur${o1.v===1?'o':'i'}, autorizzat${o1.v===1?'o':'i'}, accettat${o1.v===1?'o':'i'} e sostenibil${o1.v===1?'e':'i'}${o1.lista.length?` (${o1.lista.map(k=>esc(TECH[k].p.breve)).join(', ')})`:''}. Ne servivano almeno ${CFG.stelle.alimenti}.`],
     [o2.ok,`<b>Sceglie tecnologie sostenibili</b>: ${num(o2.v)} punti di acqua, suolo e CO2 risparmiati (almeno ${CFG.stelle.ambiente}).`],
     [o3.ok,`<b>Fa rendere le ricerche</b>: ${cr(o3.v)} in cassa dopo tutte le ricerche (almeno ${CFG.stelle.cassa}).`]];
-  app.innerHTML=palco(`Il laboratorio dopo otto trimestri: ${st.n} stelle su 3.`,`<div class="verdettone" style="--c:var(--acc)">${st.n} ${st.n===1?'stella':'stelle'} su 3<small>il vostro laboratorio</small></div>`,'esito')+`<div class="panel finale"><div class="kick">Fine degli otto trimestri · il bilancio</div><h2 style="font-size:34px" tabindex="-1" id="top">Il vostro laboratorio del futuro</h2>
+  app.innerHTML=palco(`Il laboratorio dopo otto trimestri: ${st.n} ${st.n===1?'stella':'stelle'} su 3.`,`<div class="verdettone" style="--c:var(--acc)">${st.n} ${st.n===1?'stella':'stelle'} su 3<small>il vostro laboratorio</small></div>`,'esito')+`<div class="panel finale"><div class="kick">Fine degli otto trimestri · il bilancio</div><h2 style="font-size:34px" tabindex="-1" id="top">Il vostro laboratorio del futuro</h2>
    <div class="stars" aria-label="${st.n===1?'1 stella':st.n+' stelle'} su 3">${'★'.repeat(st.n)}<i>${'★'.repeat(3-st.n)}</i></div>
    <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><span class="sr">${o[0]?'Ottenuta: ':'Mancata: '}</span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Crediti e ambiente, trimestre per trimestre</div>${graficoFine()}
@@ -1116,7 +1118,7 @@ function buildClasse(){
 }
 const ACCS=[20,30,40,50,60,70,80,90];
 function buildPrint(){
-  const nodi=RAMI.map(r=>`<div class="ramo"><h3>${r.n}</h3>${ORDINE.filter(k=>TECH[k].ramo===r.k).map(k=>{const t=TECH[k];return `<div class="nodo" style="--c:${t.col};cursor:default;grid-template-columns:34px minmax(0,1fr)">${IC(k,t.col)}<span><b>${esc(t.n)}</b><small>ricerca: ${t.costo} crediti${t.req?` · dopo ${esc(TECH[t.req].n.toLowerCase())}`:''}</small></span><span class="semaforo" style="color:#2a1d2f"><span><i class="box4"></i>ricercata</span><span><i class="box4"></i>in vendita</span></span></div>`}).join('')}</div>`).join('');
+  const nodi=RAMI.map(r=>`<div class="ramo"><h3>${r.n}</h3>${ORDINE.filter(k=>TECH[k].ramo===r.k).map(k=>{const t=TECH[k];return `<div class="nodo" style="--c:${t.col};cursor:default;grid-template-columns:34px minmax(0,1fr)">${IC(k,t.col)}<span><b>${esc(t.n)}</b><small>ricerca: ${quanti(t.costo,'credito','crediti')}${t.req?` · dopo ${esc(TECH[t.req].n.toLowerCase())}`:''}</small></span><span class="semaforo" style="color:#2a1d2f"><span><i class="box4"></i>ricercata</span><span><i class="box4"></i>in vendita</span></span></div>`}).join('')}</div>`).join('');
   const carta=k=>{const t=TECH[k],p=t.p,ps=['sic','dossier','acc','sost'].filter(x=>p[x]);
     return `<div class="cm" style="--c:${t.col}"><h3>${IC(k,t.col)}${esc(t.n)}</h3><div>${esc(t.d)}</div>
      <div class="chips"><span class="chip pay">ricerca ${t.costo}</span>${t.req?`<span class="chip">dopo: ${esc(TECH[t.req].n)}</span>`:''}<span class="chip">${p.tipo==='alimento'?'nuovo alimento':'servizio'}</span></div>
@@ -1194,5 +1196,118 @@ window.__LAB={S:()=>S,U:()=>U,render,start:(seed)=>{nuova(seed);render();},sel:k
 </footer>
 <script>if(/[?&]stampa/.test(location.search)){var f=document.getElementById('pt-firma');if(f)f.style.display='none';}</script>
 <!--/FIRMA-PROFTECNOLOGIA-->
+<script id="fuoco">
+/* Fuoco della tastiera: molti giochi ridisegnano la schermata dopo ogni scelta e il pulsante appena premuto sparisce.
+   Chi gioca con la tastiera o con un lettore di schermo ripartirebbe dall'inizio della pagina.
+   Qui il fuoco torna sullo stesso comando, se c'è ancora, altrimenti va al titolo della schermata nuova.
+   Non tocca nulla quando il gioco sposta il fuoco da solo. */
+(() => {
+  const COMANDI = 'button,a[href],input,select,textarea,summary,[role="button"],[tabindex="0"]';
+  let ultimo = null, firma = '', posto = null, chiesto = false, tastiera = false;
+  // checkVisibility esclude anche ciò che sta in un riquadro <details> chiuso
+  const visibile = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && (!e.checkVisibility || e.checkVisibility());
+  /** Che cosa rende riconoscibile un comando dopo che la schermata è stata ridisegnata. */
+  const impronta = e => e.tagName + '#' + e.id + '|' + Object.keys(e.dataset).sort().map(k => k + '=' + e.dataset[k]).join('&') + '|' + (e.name || '') + (e.type === 'radio' ? e.value : '')
+    + (e.id || Object.keys(e.dataset).length ? '' : '|' + (e.getAttribute('aria-label') || e.textContent).trim());
+  const segna = e => {
+    ultimo = e; firma = impronta(e);
+    // i contenitori, dal più vicino: dopo il ridisegno si riparte dal primo rimasto in pagina
+    posto = []; for (let p = e.parentElement; p; p = p.parentElement) posto.push(p);
+  };
+  const perso = () => ultimo && (!document.activeElement || document.activeElement === document.body || document.activeElement === ultimo)
+    && (!ultimo.isConnected || ultimo.disabled || !visibile(ultimo));
+  function ritrova() {
+    chiesto = false;
+    if (!perso()) return;
+    const casa = posto.find(p => p.isConnected && visibile(p)) || document.body;
+    const finestra = [...document.querySelectorAll('dialog[open],[role="dialog"]')].filter(visibile).pop();
+    const qui = finestra || casa;
+    const uguale = [...document.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e) && impronta(e) === firma);
+    const meta = uguale || [...qui.querySelectorAll('h1,h2,h3,[role="status"],.kick')].find(e => visibile(e) && !e.closest('svg'))
+      || [...qui.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e)) || (qui === document.body ? null : qui);
+    if (!meta) { ultimo = null; return; }
+    if (!meta.matches(COMANDI)) { meta.tabIndex = -1; meta.style.outline = 'none'; }
+    meta.focus({preventScroll: true});
+    // la pagina scorre solo per chi usa la tastiera: con il dito o il mouse resta dove l'ha messa il gioco
+    const r = meta.getBoundingClientRect();
+    if (tastiera && (r.bottom < 0 || r.top > innerHeight)) meta.scrollIntoView({block: 'center'});
+  }
+  document.addEventListener('focusin', e => { if (e.target instanceof HTMLElement && e.target !== document.body) segna(e.target); });
+  // chi clicca con il mouse su Safari non dà il fuoco ai pulsanti: lo si ricorda lo stesso
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest(COMANDI); if (c instanceof HTMLElement) segna(c); }, true);
+  document.addEventListener('keydown', () => { tastiera = true; }, true);
+  document.addEventListener('pointerdown', () => { tastiera = false; }, true);
+  new MutationObserver(() => { if (chiesto || !ultimo) return; if (document.activeElement && document.activeElement !== document.body && document.activeElement !== ultimo) return; chiesto = true; requestAnimationFrame(ritrova); })
+    .observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'style', 'class', 'open']});
+})();
+</script>
+<script id="ingrandisci">
+/* Figure più grandi (UDL, percezione): quando in una figura ci sono scritte sotto gli 11 px, nella testata compare «Ingrandisci».
+   Apre una copia ferma della figura con le scritte ad almeno 14 px, da scorrere con il dito, il mouse o le frecce. Il gioco non cambia. */
+(() => {
+  const PICCOLO = 11, COMODO = 14, MASSIMO = 3.2;
+  const testata = document.querySelector('header');
+  if (!testata || !window.HTMLDialogElement || /[?&]stampa/.test(location.search)) return;
+  /* corpo vero, in pixel sullo schermo, delle scritte che si vedono dentro la figura */
+  const corpi = svg => {
+    const q = svg.getBoundingClientRect(), r = [];
+    for (const t of svg.querySelectorAll('text')) {
+      const c = t.getBoundingClientRect(), m = t.getScreenCTM();
+      if (!m || !c.width || c.right < q.left || c.left > q.right || c.bottom < q.top || c.top > q.bottom || !/[\p{L}\d]/u.test(t.textContent)) continue;
+      r.push(parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+    }
+    return r;
+  };
+  const figure = () => [...document.querySelectorAll('svg')].filter(s => !s.closest('dialog,header,footer') && s.clientWidth >= 200 && s.checkVisibility?.() !== false)
+    .map(s => ({s, min: Math.min(...corpi(s))})).filter(x => x.min < PICCOLO);
+
+  const stile = document.createElement('style');
+  stile.textContent = `.ingrandisci{font:700 14px/1.2 inherit;font-family:inherit;color:inherit;background:none;border:2px solid currentColor;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap;flex:none}
+.ingrandisci:focus-visible,.figure-grandi button:focus-visible,.figure-grandi .rullo:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.figure-grandi{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff;color:#1c2733;font-family:inherit}
+.figure-grandi[open]{display:flex;flex-direction:column}
+.figure-grandi .testa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #c6ced6;font-size:16px}
+.figure-grandi .testa button{font:700 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0d3c78;color:#fff;cursor:pointer}
+.figure-grandi .rullo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.figure-grandi .rullo svg{display:block;max-width:none!important;max-height:none!important;margin:0 0 16px;position:static!important}
+@media print{.ingrandisci,.figure-grandi{display:none!important}}`;
+  document.head.append(stile);
+  const tasto = document.createElement('button');
+  tasto.type = 'button'; tasto.className = 'ingrandisci'; tasto.textContent = 'Ingrandisci'; tasto.hidden = true; tasto.style.display = 'none';
+  tasto.setAttribute('aria-label', 'Ingrandisci le figure con le scritte piccole');
+  const tema = testata.querySelector('#tema'), nav = testata.querySelector('nav');
+  if (tema) tema.after(tasto); else (nav || testata).append(tasto);
+  const dlg = document.createElement('dialog');
+  dlg.className = 'figure-grandi'; dlg.setAttribute('aria-label', 'Figure ingrandite');
+  dlg.innerHTML = '<div class="testa"><span>Scorri per vedere tutta la figura</span><button type="button">Chiudi</button></div><div class="rullo" tabindex="0" role="group" aria-label="Figure ingrandite, scorri con le frecce"></div>';
+  document.body.append(dlg);
+  const rullo = dlg.querySelector('.rullo');
+  dlg.querySelector('button').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => { rullo.textContent = ''; });
+
+  /* la copia porta con sé i colori e i caratteri calcolati, perché fuori dal suo riquadro perderebbe gli stili della pagina */
+  const PROPRI = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size', 'font-family', 'font-weight', 'text-anchor', 'transform', 'transform-origin', 'transform-box', 'display', 'visibility'];
+  const copia = svg => {
+    const c = svg.cloneNode(true), a = [svg, ...svg.querySelectorAll('*')], b = [c, ...c.querySelectorAll('*')];
+    a.forEach((e, i) => { if (!i || !b[i].style) return; const s = getComputedStyle(e); for (const p of PROPRI) b[i].style.setProperty(p, s.getPropertyValue(p)); b[i].style.animation = 'none'; b[i].removeAttribute('tabindex'); b[i].removeAttribute('data-tocca'); });
+    return c;
+  };
+  tasto.onclick = () => {
+    for (const {s, min} of figure()) {
+      const k = Math.min(MASSIMO, Math.max(1, COMODO / min)), c = copia(s);
+      if (!c.getAttribute('viewBox')) c.setAttribute('viewBox', `0 0 ${s.clientWidth} ${s.clientHeight}`);
+      c.style.width = s.clientWidth * k + 'px'; c.style.height = s.clientHeight * k + 'px';
+      rullo.append(c);
+    }
+    dlg.showModal(); rullo.focus({preventScroll: true}); rullo.scrollLeft = (rullo.scrollWidth - rullo.clientWidth) / 2; rullo.scrollTop = 0;
+  };
+
+  let attesa = 0;
+  const controlla = () => { attesa = 0; if (dlg.open) return; const si = figure().length > 0; tasto.hidden = !si; tasto.style.display = si ? '' : 'none'; };
+  const dopo = () => { if (!attesa) attesa = setTimeout(controlla, 400); };
+  new MutationObserver(m => { if (m.some(x => !tasto.contains(x.target) && !dlg.contains(x.target))) dopo(); }).observe(document.body, {childList: true, subtree: true});
+  addEventListener('resize', dopo); addEventListener('hashchange', dopo); dopo();
+})();
+</script>
 </body>
 </html>

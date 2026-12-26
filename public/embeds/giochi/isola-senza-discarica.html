@@ -294,6 +294,8 @@ body.scena-on{--navx:312px}
 </main>
 
 <script>
+/** «1 gettone», «2 gettoni»: il numero con il nome al singolare o al plurale. */
+function quanti(n, uno, tanti) { return n + ' ' + (String(n) === '1' ? uno : tanti); }
 /* PROTOTYPE - NOT FOR PRODUCTION
    L'isola senza discarica · dati del gioco (MC-MAT-1-04).
    Questo blocco è copiato tale e quale in index.html da build.py: si modificano i numeri qui. */
@@ -739,10 +741,10 @@ function renderGiorno(){
   const best=s.o.reduce((a,o)=>R[o.r].rank>R[a.r].rank?o:a);
   app.innerHTML=palco(`${GIORNI_L[S.g]} sull’isola. ${s.t}: ${s.d} Nel bidone ci sono ${S.bin} unità su ${CFG.capienza}.`,`<div class="cartello">${settimana()}<div class="kick">${GIORNI_L[S.g]} · situazione ${S.i+1} di ${sits.length}</div><h2>${esc(s.t)}</h2><p>${esc(s.d)}</p></div>${misura()}`)+`<div class="banco"><div class="col">
     ${e&&(e.sconto||e.rincaro||e.bonus||e.extra)?`<div class="event">${evIcon(e.k)}<div><b>Oggi:</b> ${esc(e.d.replace(/^Domani\s*/,'').replace(/domani /,''))}</div></div>`:''}
-    ${primo?`<div class="hint"><b>Come si sceglie.</b> A destra di ogni risposta vedi quanti gettoni costa (cerchi gialli) e quante unità mette nel bidone (rettangoli). Hai ${S.tok} gettoni per oggi: non bastano per scegliere sempre il gradino più alto.</div>`:''}
+    ${primo?`<div class="hint"><b>Come si sceglie.</b> A destra di ogni risposta vedi quanti gettoni costa (cerchi gialli) e quante unità mette nel bidone (rettangoli). Hai ${quanti(S.tok,'gettone','gettoni')} per oggi: non bastano per scegliere sempre il gradino più alto.</div>`:''}
     ${aiutoHtml()}
     <div class="opts" role="group" aria-label="Risposte">${s.o.map((o,k)=>{const c=costo(o),no=!pend&&c>S.tok;const sel=pend&&pend.k===k;
-      return `<button class="opt${sel?' scelta':''}" style="--c:${R[o.r].col}" data-k="${k}" ${no||pend?'aria-disabled="true"':''} aria-label="${esc(R[o.r].n+': '+o.t+'. Costo '+c+' gettoni, '+o.b+' unità nel bidone'+(no?'. Gettoni insufficienti':''))}">
+      return `<button class="opt${sel?' scelta':''}" style="--c:${R[o.r].col}" data-k="${k}" ${no||pend?'aria-disabled="true"':''} aria-label="${esc(R[o.r].n+': '+o.t+'. Costo '+quanti(c,'gettone','gettoni')+', '+o.b+' unità nel bidone'+(no?'. Gettoni insufficienti':''))}">
         ${badge(o.r)}<span>${esc(o.t)}</span><span class="cost"><span>${c?tks(c):'<span class="muted">gratis</span>'}</span><span>${uns(o.b)}</span></span></button>`}).join('')}</div>
     ${pend?feedback(s,pend):''}
   </div>
@@ -759,8 +761,8 @@ function feedback(s,p){
   const over=S.bin>CFG.capienza;
   const alt=p.alt!=null?s.o[p.alt]:null;
   return `<div class="fb" style="--c:${R[o.r].col}" role="status"><div>${badge(o.r)} <b>${o.b?`+${o.b} nel bidone.`:'Niente nel bidone.'}</b> ${esc(o.w)}</div>
-   ${alt?`<div><b>Prova la prossima volta:</b> con i gettoni che avevi potevi pagare anche ${badge(alt.r)} (${costo(alt)} gettoni): ${o.b-alt.b} unità in meno nel bidone.</div>`:''}
-   ${meglio?`<div class="muted">Il gradino più alto qui era ${badge(best.r)} (${costo(best)} gettoni, ${best.b} unità): ${esc(best.t.charAt(0).toLowerCase()+best.t.slice(1))}.</div>`:o.r!=='butta'?'<div class="muted">Era il gradino più alto possibile per questa situazione.</div>':''}
+   ${alt?`<div><b>Prova la prossima volta:</b> con i gettoni che avevi potevi pagare anche ${badge(alt.r)} (${quanti(costo(alt),'gettone','gettoni')}): ${o.b-alt.b} unità in meno nel bidone.</div>`:''}
+   ${meglio?`<div class="muted">Il gradino più alto qui era ${badge(best.r)} (${quanti(costo(best),'gettone','gettoni')}, ${best.b} unità): ${esc(best.t.charAt(0).toLowerCase()+best.t.slice(1))}.</div>`:o.r!=='butta'?'<div class="muted">Era il gradino più alto possibile per questa situazione.</div>':''}
    <div class="azione fissa"><button class="b p g" id="avanti">${over?'Il bidone trabocca…':S.i+1<sitOggi().length?'Situazione successiva':'Arriva la sera'}</button></div></div>`;
 }
 function scegli(s,k){
@@ -791,7 +793,7 @@ function renderSera(){
    <div>Oggi ${oggi.length} situazioni: ${prev} risolte prima di riciclare, ${oggi.reduce((a,L)=>a+L.b,0)} unità nel bidone.</div>
    ${ultimo?`<div class="event">${IC.nave}<div><b>Il bidone ha retto fino a sabato.</b> Domattina la nave porta via tutto: vediamo com’è andata la settimana.</div></div>`:
    `<div class="event">${evIcon(dom.k)}<div><b>${esc(dom.t)}.</b> ${esc(dom.d)}</div></div>
-    <div>Ti restano ${S.tok} gettoni: ${S.tok?`domattina ne porti con te ${tiene}${S.tok>tiene?` (gli altri ${S.tok-tiene} si perdono)`:''}, più i ${CFG.gettoniGiorno} nuovi${dom.bonus?` e ${dom.bonus} della giornata ecologica`:''}.`:`domattina ricevi i ${CFG.gettoniGiorno} nuovi${dom.bonus?` più ${dom.bonus} della giornata ecologica`:''}.`}</div>`}
+    <div>${S.tok===1?'Ti resta':'Ti restano'} ${quanti(S.tok,'gettone','gettoni')}: ${S.tok?`domattina ne porti con te ${tiene}${S.tok>tiene?` (gli altri ${S.tok-tiene} si perdono)`:''}, più i ${CFG.gettoniGiorno} nuovi${dom.bonus?` e ${dom.bonus} della giornata ecologica`:''}.`:`domattina ricevi i ${CFG.gettoniGiorno} nuovi${dom.bonus?` più ${dom.bonus} della giornata ecologica`:''}.`}</div>`}
    </div><div class="col"><div class="azione fissa"><button class="b p g" id="next">${ultimo?'Arriva domenica':'Buongiorno, '+GIORNI_L[S.g+1]}</button></div></div></div>`;
   anima({sfondo:mare(3),mosso:(p,t)=>isola({g:S.g+.6,ore:3,log:S.log,viso:S.bin>CFG.stelle3Max?0:1},t),...VEDUTA(),ciclo:true});
   app.querySelector('#next').onclick=()=>{
@@ -802,13 +804,13 @@ function renderSera(){
 function peggiori(n){return S.log.filter(L=>L.spreco>0).sort((a,b)=>b.spreco-a.spreco||a.g-b.g).slice(0,n);}
 function decisiva(L){
   const s=ALL[L.id],o=s.o[L.k],best=s.o.reduce((a,x)=>R[x.r].rank>R[a.r].rank?x:a);
-  return `<div class="dec" style="--c:${R[o.r].col}"><b>${GIORNI_L[L.g]} · ${esc(s.t)}:</b> ${badge(o.r)} +${o.b} nel bidone. Con ${badge(best.r)} ne avresti messe ${best.b}, per ${R[best.r].c} gettoni. <span class="muted">${esc(best.w)}</span></div>`;
+  return `<div class="dec" style="--c:${R[o.r].col}"><b>${GIORNI_L[L.g]} · ${esc(s.t)}:</b> ${badge(o.r)} +${o.b} nel bidone. Con ${badge(best.r)} ne avresti messe ${best.b}, per ${quanti(R[best.r].c,'gettone','gettoni')}. <span class="muted">${esc(best.w)}</span></div>`;
 }
 function renderPersa(){
   const giorno=GIORNI_L[S.g];
   const corre=!S.vista;S.vista=true;
   app.innerHTML=palco(`Il bidone trabocca: i sacchetti cadono sulla spiaggia e la nave è ancora lontana.`,`<div class="verdettone" role="status" style="--c:#b3322a">Il bidone trabocca<small>${giorno}, ${S.bin} unità su ${CFG.capienza}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="banco dopo"><div class="col">
-   <div>Mancano ancora ${6-S.g} giorni alla nave e il bidone ha ${S.bin} unità su ${CFG.capienza}. I sacchetti in più finirebbero in strada o in mare.</div>
+   <div>${S.g===5?'Manca ancora 1 giorno':`Mancano ancora ${6-S.g} giorni`} alla nave e il bidone ha ${S.bin} unità su ${CFG.capienza}. I sacchetti in più finirebbero in strada o in mare.</div>
    <div class="kick">Le scelte che l’hanno riempito</div>${peggiori(3).map(decisiva).join('')||'<div class="muted">Nessuna scelta poteva fare meglio: è stata la sfortuna delle situazioni.</div>'}
    <div><b>Prova così:</b> i gettoni non bastano per tutto. Usali dove il gradino alto toglie più unità dal bidone, e ricicla dove la differenza è piccola.</div>
    </div><div class="col"><div class="azione fissa"><button class="b p g" id="again">Ricomincia la settimana</button></div>${settimana()}</div></div>`;
@@ -836,14 +838,14 @@ function renderFine(){
   const solori=(conta.ric||0)+(conta.rec||0)+(conta.spec||0);
   const dec=peggiori(2);
   app.innerHTML=`<div class="panel"><div class="kick">Domenica · arriva la nave</div><h2 style="font-size:34px">La tua settimana a Scoglio Lungo</h2>
-   <div class="stars" aria-label="${st} stelle su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
+   <div class="stars" aria-label="${st} ${st===1?'stella':'stelle'} su 3">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div>
    <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">★</b><span><b>${o[0]?'Raggiunto':'Non raggiunto'}.</b> ${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">Il bidone giorno per giorno</div>${grafico()}
      <div class="kick">Le tue scelte</div><div class="row">${ORD.filter(k=>conta[k]).map(k=>`${badge(k)}<b>${conta[k]}</b>`).join(' ')}</div>
      ${solori>=tot/2&&prev<CFG.stelle2Prevenzione?'<div class="hint">Hai riciclato molto. Riciclare è giusto, ma il rifiuto intanto è stato prodotto: i gradini sopra lo evitano.</div>':''}</div>
    <div style="display:grid;gap:10px;align-content:start"><div class="kick">Le scelte che hanno deciso la partita</div>
      ${dec.length?dec.map(decisiva).join(''):'<div class="muted">In ogni situazione hai scelto la risposta che metteva meno nel bidone.</div>'}
-     <div><b>Per riflettere.</b> Quale di queste scelte potresti fare davvero questa settimana, a casa o a scuola? Che cosa ti costerebbe, e che cosa ci guadagneresti?</div>
+     <div><b>Per riflettere.</b> Quale di queste scelte potresti fare davvero questa settimana, a casa o a scuola? Che cosa ti costerebbe, e che cosa ci guadagneresti?<br><span class="muted">Rispondi come preferisci: a voce con un compagno, in tre righe scritte o con un disegno. Conta il motivo, non la forma.</span></div>
      <div class="muted">Il modello è semplificato: gettoni e unità servono a confrontare le scelte, non sono misure reali.</div>
      <div class="row"><button class="b p" id="again">Gioca un’altra settimana</button><a class="b" href="#parole" style="text-decoration:none;display:inline-flex;align-items:center;font-weight:800;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;color:var(--ink)">Le parole dei rifiuti</a></div></div></div></div>`;
   app.querySelector('#again').onclick=()=>{S=nuovo();S.fase='giorno';render();window.scrollTo(0,0);};
@@ -919,5 +921,118 @@ window.__ISOLA={S:()=>S,setS:x=>{S=x},CFG,render,start:(seed)=>{S=nuovo(seed);S.
 </footer>
 <script>if(/[?&]stampa/.test(location.search)){var f=document.getElementById('pt-firma');if(f)f.style.display='none';}</script>
 <!--/FIRMA-PROFTECNOLOGIA-->
+<script id="fuoco">
+/* Fuoco della tastiera: molti giochi ridisegnano la schermata dopo ogni scelta e il pulsante appena premuto sparisce.
+   Chi gioca con la tastiera o con un lettore di schermo ripartirebbe dall'inizio della pagina.
+   Qui il fuoco torna sullo stesso comando, se c'è ancora, altrimenti va al titolo della schermata nuova.
+   Non tocca nulla quando il gioco sposta il fuoco da solo. */
+(() => {
+  const COMANDI = 'button,a[href],input,select,textarea,summary,[role="button"],[tabindex="0"]';
+  let ultimo = null, firma = '', posto = null, chiesto = false, tastiera = false;
+  // checkVisibility esclude anche ciò che sta in un riquadro <details> chiuso
+  const visibile = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && (!e.checkVisibility || e.checkVisibility());
+  /** Che cosa rende riconoscibile un comando dopo che la schermata è stata ridisegnata. */
+  const impronta = e => e.tagName + '#' + e.id + '|' + Object.keys(e.dataset).sort().map(k => k + '=' + e.dataset[k]).join('&') + '|' + (e.name || '') + (e.type === 'radio' ? e.value : '')
+    + (e.id || Object.keys(e.dataset).length ? '' : '|' + (e.getAttribute('aria-label') || e.textContent).trim());
+  const segna = e => {
+    ultimo = e; firma = impronta(e);
+    // i contenitori, dal più vicino: dopo il ridisegno si riparte dal primo rimasto in pagina
+    posto = []; for (let p = e.parentElement; p; p = p.parentElement) posto.push(p);
+  };
+  const perso = () => ultimo && (!document.activeElement || document.activeElement === document.body || document.activeElement === ultimo)
+    && (!ultimo.isConnected || ultimo.disabled || !visibile(ultimo));
+  function ritrova() {
+    chiesto = false;
+    if (!perso()) return;
+    const casa = posto.find(p => p.isConnected && visibile(p)) || document.body;
+    const finestra = [...document.querySelectorAll('dialog[open],[role="dialog"]')].filter(visibile).pop();
+    const qui = finestra || casa;
+    const uguale = [...document.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e) && impronta(e) === firma);
+    const meta = uguale || [...qui.querySelectorAll('h1,h2,h3,[role="status"],.kick')].find(e => visibile(e) && !e.closest('svg'))
+      || [...qui.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e)) || (qui === document.body ? null : qui);
+    if (!meta) { ultimo = null; return; }
+    if (!meta.matches(COMANDI)) { meta.tabIndex = -1; meta.style.outline = 'none'; }
+    meta.focus({preventScroll: true});
+    // la pagina scorre solo per chi usa la tastiera: con il dito o il mouse resta dove l'ha messa il gioco
+    const r = meta.getBoundingClientRect();
+    if (tastiera && (r.bottom < 0 || r.top > innerHeight)) meta.scrollIntoView({block: 'center'});
+  }
+  document.addEventListener('focusin', e => { if (e.target instanceof HTMLElement && e.target !== document.body) segna(e.target); });
+  // chi clicca con il mouse su Safari non dà il fuoco ai pulsanti: lo si ricorda lo stesso
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest(COMANDI); if (c instanceof HTMLElement) segna(c); }, true);
+  document.addEventListener('keydown', () => { tastiera = true; }, true);
+  document.addEventListener('pointerdown', () => { tastiera = false; }, true);
+  new MutationObserver(() => { if (chiesto || !ultimo) return; if (document.activeElement && document.activeElement !== document.body && document.activeElement !== ultimo) return; chiesto = true; requestAnimationFrame(ritrova); })
+    .observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'style', 'class', 'open']});
+})();
+</script>
+<script id="ingrandisci">
+/* Figure più grandi (UDL, percezione): quando in una figura ci sono scritte sotto gli 11 px, nella testata compare «Ingrandisci».
+   Apre una copia ferma della figura con le scritte ad almeno 14 px, da scorrere con il dito, il mouse o le frecce. Il gioco non cambia. */
+(() => {
+  const PICCOLO = 11, COMODO = 14, MASSIMO = 3.2;
+  const testata = document.querySelector('header');
+  if (!testata || !window.HTMLDialogElement || /[?&]stampa/.test(location.search)) return;
+  /* corpo vero, in pixel sullo schermo, delle scritte che si vedono dentro la figura */
+  const corpi = svg => {
+    const q = svg.getBoundingClientRect(), r = [];
+    for (const t of svg.querySelectorAll('text')) {
+      const c = t.getBoundingClientRect(), m = t.getScreenCTM();
+      if (!m || !c.width || c.right < q.left || c.left > q.right || c.bottom < q.top || c.top > q.bottom || !/[\p{L}\d]/u.test(t.textContent)) continue;
+      r.push(parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+    }
+    return r;
+  };
+  const figure = () => [...document.querySelectorAll('svg')].filter(s => !s.closest('dialog,header,footer') && s.clientWidth >= 200 && s.checkVisibility?.() !== false)
+    .map(s => ({s, min: Math.min(...corpi(s))})).filter(x => x.min < PICCOLO);
+
+  const stile = document.createElement('style');
+  stile.textContent = `.ingrandisci{font:700 14px/1.2 inherit;font-family:inherit;color:inherit;background:none;border:2px solid currentColor;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap;flex:none}
+.ingrandisci:focus-visible,.figure-grandi button:focus-visible,.figure-grandi .rullo:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.figure-grandi{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff;color:#1c2733;font-family:inherit}
+.figure-grandi[open]{display:flex;flex-direction:column}
+.figure-grandi .testa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #c6ced6;font-size:16px}
+.figure-grandi .testa button{font:700 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0d3c78;color:#fff;cursor:pointer}
+.figure-grandi .rullo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.figure-grandi .rullo svg{display:block;max-width:none!important;max-height:none!important;margin:0 0 16px;position:static!important}
+@media print{.ingrandisci,.figure-grandi{display:none!important}}`;
+  document.head.append(stile);
+  const tasto = document.createElement('button');
+  tasto.type = 'button'; tasto.className = 'ingrandisci'; tasto.textContent = 'Ingrandisci'; tasto.hidden = true; tasto.style.display = 'none';
+  tasto.setAttribute('aria-label', 'Ingrandisci le figure con le scritte piccole');
+  const tema = testata.querySelector('#tema'), nav = testata.querySelector('nav');
+  if (tema) tema.after(tasto); else (nav || testata).append(tasto);
+  const dlg = document.createElement('dialog');
+  dlg.className = 'figure-grandi'; dlg.setAttribute('aria-label', 'Figure ingrandite');
+  dlg.innerHTML = '<div class="testa"><span>Scorri per vedere tutta la figura</span><button type="button">Chiudi</button></div><div class="rullo" tabindex="0" role="group" aria-label="Figure ingrandite, scorri con le frecce"></div>';
+  document.body.append(dlg);
+  const rullo = dlg.querySelector('.rullo');
+  dlg.querySelector('button').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => { rullo.textContent = ''; });
+
+  /* la copia porta con sé i colori e i caratteri calcolati, perché fuori dal suo riquadro perderebbe gli stili della pagina */
+  const PROPRI = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size', 'font-family', 'font-weight', 'text-anchor', 'transform', 'transform-origin', 'transform-box', 'display', 'visibility'];
+  const copia = svg => {
+    const c = svg.cloneNode(true), a = [svg, ...svg.querySelectorAll('*')], b = [c, ...c.querySelectorAll('*')];
+    a.forEach((e, i) => { if (!i || !b[i].style) return; const s = getComputedStyle(e); for (const p of PROPRI) b[i].style.setProperty(p, s.getPropertyValue(p)); b[i].style.animation = 'none'; b[i].removeAttribute('tabindex'); b[i].removeAttribute('data-tocca'); });
+    return c;
+  };
+  tasto.onclick = () => {
+    for (const {s, min} of figure()) {
+      const k = Math.min(MASSIMO, Math.max(1, COMODO / min)), c = copia(s);
+      if (!c.getAttribute('viewBox')) c.setAttribute('viewBox', `0 0 ${s.clientWidth} ${s.clientHeight}`);
+      c.style.width = s.clientWidth * k + 'px'; c.style.height = s.clientHeight * k + 'px';
+      rullo.append(c);
+    }
+    dlg.showModal(); rullo.focus({preventScroll: true}); rullo.scrollLeft = (rullo.scrollWidth - rullo.clientWidth) / 2; rullo.scrollTop = 0;
+  };
+
+  let attesa = 0;
+  const controlla = () => { attesa = 0; if (dlg.open) return; const si = figure().length > 0; tasto.hidden = !si; tasto.style.display = si ? '' : 'none'; };
+  const dopo = () => { if (!attesa) attesa = setTimeout(controlla, 400); };
+  new MutationObserver(m => { if (m.some(x => !tasto.contains(x.target) && !dlg.contains(x.target))) dopo(); }).observe(document.body, {childList: true, subtree: true});
+  addEventListener('resize', dopo); addEventListener('hashchange', dopo); dopo();
+})();
+</script>
 </body>
 </html>

@@ -302,6 +302,8 @@ body.scena-on #app>.play,body.scena-on #app>.panel{margin:14px auto;max-width:15
 </main>
 
 <script>
+/** «1 gettone», «2 gettoni»: il numero con il nome al singolare o al plurale. */
+function quanti(n, uno, tanti) { return n + ' ' + (String(n) === '1' ? uno : tanti); }
 /* PROTOTYPE - NOT FOR PRODUCTION
    Dal vapore all'elettrico · dati e regole del gioco (MC-ENE-3-05 Macchine termiche e motori).
    Questo blocco è copiato tale e quale in index.html da build.py: i numeri si cambiano qui.
@@ -689,8 +691,8 @@ function vita(o, t, p) {
   const g = film ? r.g : o.g || 0, pieno = film ? 1 - fra(p, .05, .55) * (r.bruciati / Math.max(1, r.g)) : 1, n = Math.min(40, Math.ceil(g / 25 * pieno));
   h += forma('M196 330H316L296 420H216Z', '#d9c8a6', 'stroke="#8a6a4a" stroke-width="4"') + tratto('M256 420V436H330', '#8a6a4a', 8);
   for (let i = 0; i < n; i++) h += tond(216 + (i % 6) * 16 + (Math.floor(i / 6) % 2) * 6, 410 - Math.floor(i / 6) * 11, 7, '#f2c230', 'stroke="#b07d05" stroke-width="1.5"');
-  if (o.fase === 'officina' || film) h += targa(256, 306, `${Math.round(g * (film ? pieno : 1))} gettoni`, '#22343f', '#fff', 14);
-  if (o.fase === 'officina' && o.pronto) [['-10', 200, 'd-m10'], ['+10', 256, 'd-p10'], ['+100', 316, 'd-p100']].forEach(([s, x, id]) => h += `<g data-tocca="${id}" role="button" aria-label="${s} gettoni">${tond(x, 270, 21, '#f2c230', 'stroke="#b07d05" stroke-width="3"')}${scritta(x, 276, s, s.length > 3 ? 13 : 15, '#2a1500')}</g>`);
+  if (o.fase === 'officina' || film) h += targa(256, 306, `${quanti(Math.round(g * (film ? pieno : 1)),'gettone','gettoni')}`, '#22343f', '#fff', 14);
+  if (o.fase === 'officina' && o.pronto) [['-10', 200, 'd-m10'], ['+10', 256, 'd-p10'], ['+100', 316, 'd-p100']].forEach(([s, x, id]) => h += `<g data-tocca="${id}" role="button" aria-label="${quanti(s,'gettone','gettoni')}">${tond(x, 270, 21, '#f2c230', 'stroke="#b07d05" stroke-width="3"')}${scritta(x, 276, s, s.length > 3 ? 13 : 15, '#2a1500')}</g>`);
   /* carro sul binario */
   const fine = film ? Math.min(1, r.utile / r.L) : 0, q = film ? fra(p, .12, .92) * fine : 0, cx = tra(730, 1400, q), trema = film && p < 1 && r.parte ? Math.sin(t * 30) * .8 : 0;
   h += tratto(`M620 420H${cx - 52}`, '#22343f', 3, 'stroke-dasharray="2 9"');
@@ -764,7 +766,7 @@ function stats(){
 function turni(){
   return `<div class="turni" aria-label="Consegne: ${S.log.length} fatte su ${CFG.turni}, ${S.log.filter(L=>L.r.esito==='ok').length} complete">${Array.from({length:CFG.turni},(_,i)=>{const L=S.log[i];return `<div class="${L?L.r.esito:i===S.turno?'cur':''}" title="${L?esc(CON[L.id].t):''}">${L?(L.r.esito==='ok'?'✓ ':'✗ '):''}${CFG.anni[i]}</div>`}).join('')}</div>`;
 }
-function chips(c){return `<div class="chips"><span class="chip lav">${c.L} gettoni di lavoro utile</span><span class="chip">potenza ${c.pot}</span><span class="chip pay">paga ${c.paga}</span></div>`;}
+function chips(c){return `<div class="chips"><span class="chip lav">${quanti(c.L,'gettone','gettoni')} di lavoro utile</span><span class="chip">potenza ${c.pot}</span><span class="chip pay">paga ${c.paga}</span></div>`;}
 const nomeComb=(m)=>COMB[combDi(S,m)].n;
 function regoleBox(open){
   return `<details class="reg"${open?' open':''}><summary>Regole e formule</summary><ul>
@@ -806,7 +808,7 @@ function sankey(o){
   const H=Math.max(ys,ye)+12;
   g=`<rect x="8" y="${top}" width="${x0-8}" height="${(tot)*k}" rx="4" fill="${o.colIn||'var(--fumo)'}"/><text x="${(8+x0)/2}" y="${top-8}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="var(--ink)">${num(tot)}</text>`+g;
   g+=`<text x="8" y="${H-2}" font-size="${fs-1.5}" font-weight="700" fill="var(--soft)">${esc(o.etichetta||'')}</text>`;
-  const lab2=`Diagramma di Sankey: ${num(tot)} gettoni di ${o.etichetta||'energia'}. ${usc.map(u=>num(u.v)+' '+u.n).join(', ')}.`;
+  const lab2=`Diagramma di Sankey: ${quanti(num(tot),'gettone','gettoni')} di ${o.etichetta||'energia'}. ${usc.map(u=>num(u.v)+' '+u.n).join(', ')}.`;
   return `<svg viewBox="0 0 ${W} ${H+8}" role="img" aria-label="${esc(lab2)}" style="${stretto?'max-width:360px;margin:auto':''}">${g}</svg>`;
 }
 /** Sankey della scheda: 100 gettoni sulla macchina m. */
@@ -815,7 +817,7 @@ function sankeyScheda(m,stretto,X){
   return sankey({tot:100,utile:e,voci:voci_.map(([n,v])=>[n,v*(100-e-rec)/(100-e)]),rec,colIn:COMB[combDi(X,m)].col,etichetta:`100 gettoni di ${COMB[combDi(X,m)].n}`,stretto});
 }
 function sankeyRun(r,stretto){
-  return sankey({tot:r.g,utile:r.utile,voci:r.voci,rec:r.recuperato,avanzo:r.avanzo,colIn:COMB[r.comb].col,etichetta:`${num(r.g)} gettoni di ${COMB[r.comb].n} caricati`,stretto});
+  return sankey({tot:r.g,utile:r.utile,voci:r.voci,rec:r.recuperato,avanzo:r.avanzo,colIn:COMB[r.comb].col,etichetta:`${quanti(num(r.g),'gettone','gettoni')} di ${COMB[r.comb].n} caricati`,stretto});
 }
 
 /* ===================== pistone e 4 tempi ===================== */
@@ -913,7 +915,7 @@ function renderIntro(){
 function eventiBox(){
   const e=eventoDi(S.turno),n=eventoDi(S.turno+1),h=[];
   if(e)h.push(`<div class="evento" role="status"><b>Adesso: ${esc(e.n)}</b><span>${esc(e.d)}</span></div>`);
-  else if(tassa(S.turno)>CFG.tassaCO2)h.push(`<div class="evento" role="status"><b>Leggi per il clima</b><span>Il conto del fumo è ancora ${tassa(S.turno)} monete per unità di CO₂.</span></div>`);
+  else if(tassa(S.turno)>CFG.tassaCO2)h.push(`<div class="evento" role="status"><b>Leggi per il clima</b><span>Il conto del fumo è ancora ${quanti(tassa(S.turno),'moneta','monete')} per unità di CO₂.</span></div>`);
   if(n&&S.turno+1<CFG.turni)h.push(`<div class="evento dopo"><b>Nel ${CFG.anni[S.turno+1]}: ${esc(n.n)}</b><span>${esc(n.d)}</span></div>`);
   const nuove=[...ORDINE_MACCHINE.filter(m=>MACCHINE[m].dal===S.turno&&S.turno>0).map(m=>MACCHINE[m].n),...ORDINE_MIGLIORIE.filter(k=>MIGLIORIE[k].dal===S.turno&&S.turno>0).map(k=>MIGLIORIE[k].n)];
   if(nuove.length)h.push(`<div class="hint"><b>Novità del ${anno(S.turno)}:</b> ${nuove.map(esc).join(', ')}. Si compra in officina.</div>`);
@@ -927,11 +929,11 @@ function renderBacheca(){
    <h2 style="font-size:28px">Quale lavoro accetti?</h2>
    ${primo?`<div class="hint"><b>Prima consegna.</b> Hai solo la macchina a vapore: rendimento 10 %, cioè 10 gettoni di lavoro utile ogni 100 di carbone. Tutte e due le consegne chiedono 20 gettoni di lavoro: quanti gettoni di carbone serviranno? Guarda la potenza: la macchina a vapore ha potenza ${MACCHINE.vapore.pot}.</div>`:`<div class="muted">Il lavoro accettato va fatto. Prima controlla: hai una macchina con la potenza giusta? Quanto ti costerà il lavoro utile con il suo rendimento?</div>`}
    ${eventiBox()}
-   <div class="offerte">${ids.map(id=>{const c=CON[id];return `<button class="off${id==='ripiego'?' ripiego':''}" data-id="${id}" aria-label="${esc(`Accetta: ${c.t}. ${c.d} Servono ${c.L} gettoni di lavoro utile, potenza ${c.pot}. Paga ${c.paga} monete.`)}">
+   <div class="offerte">${ids.map(id=>{const c=CON[id];return `<button class="off${id==='ripiego'?' ripiego':''}" data-id="${id}" aria-label="${esc(`Accetta: ${c.t}. ${c.d} Servono ${quanti(c.L,'gettone','gettoni')} di lavoro utile, potenza ${c.pot}. Paga ${quanti(c.paga,'moneta','monete')}.`)}">
      <h3>${ICM(c.ic)}${esc(c.t)}</h3><div>${esc(c.d)}</div>${chips(c)}<span class="go">Accetta questo lavoro →</span></button>`}).join('')}</div>
   </div>
   <div class="side">
-   <div class="panel"><div class="kick">Il deposito · ${S.cassa} monete</div>${deposito()}<div class="muted">Macchine e migliorie si comprano in officina, dopo aver scelto il lavoro.</div></div>
+   <div class="panel"><div class="kick">Il deposito · ${quanti(S.cassa,'moneta','monete')}</div>${deposito()}<div class="muted">Macchine e migliorie si comprano in officina, dopo aver scelto il lavoro.</div></div>
    ${regoleBox(false)}
   </div></div>`;
   app.querySelectorAll('.off').forEach(b=>b.onclick=()=>scegli(b.dataset.id));
@@ -945,7 +947,7 @@ function radio(name,val,cur,label,sub,dis){
   return `<label><input type="radio" id="${name}-${val}" name="${name}" value="${val}" ${val===cur?'checked':''} ${dis?'disabled':''}><span>${label}${sub?`<small>${sub}</small>`:''}</span></label>`;
 }
 function buy(k,txt){const p=prezzoDi(k),no=S.cassa<p,nome=(MACCHINE[k]||MIGLIORIE[k]).n;
-  return `<button class="buy" data-buy="${k}" ${no?'disabled':''} aria-label="${esc(`Compra: ${nome}, ${p} monete. ${txt||''}${no?' Non hai abbastanza monete.':''}`)}">${esc(nome)}<small>${esc(txt||'')} · ${p} monete</small></button>`;}
+  return `<button class="buy" data-buy="${k}" ${no?'disabled':''} aria-label="${esc(`Compra: ${nome}, ${quanti(p,'moneta','monete')}. ${txt||''}${no?' Non hai abbastanza monete.':''}`)}">${esc(nome)}<small>${esc(txt||'')} · ${quanti(p,'moneta','monete')}</small></button>`;}
 function schedaMacchina(m){
   const M=MACCHINE[m],k=combDi(S,m),C=COMB[k];
   return `<div class="scheda" aria-label="Scheda: ${esc(M.n)}">
@@ -979,28 +981,28 @@ function renderOfficina(){
   const giusto=m?caricoGiusto(S,m,c.L):0;
   const v=!m?{c:'var(--soft)',t:'Scegli la macchina.'}
     :!pronto?{c:'var(--late)',t:'Prima avvia il motore: metti in ordine i 4 tempi.'}
-    :!sc.g?{c:'var(--soft)',t:`Quanti gettoni di ${nomeComb(m)} carichi? Ti servono ${c.L} gettoni di lavoro utile e la macchina ne rende ${eta(S,m)} su 100.`}
-    :!pagabile(S,r)?{c:'var(--bad)',t:`Non hai abbastanza monete per ${sc.g} gettoni: costano ${mon(r.costoComb)} monete, e la banca ti fa credito solo fino a ${CFG.fido} sotto zero. Prova una macchina che rende di più, oppure cambia lavoro.`}
-    :{c:'var(--acc)',t:`Hai caricato ${sc.g} gettoni di ${nomeComb(m)}. Basteranno? Fai il conto: ${c.L} × 100 : ${eta(S,m)}.`};
-  app.innerHTML=palco(`L’officina nel ${anno(S.turno)}: ${m?MACCHINE[m].n.toLowerCase():'nessuna macchina scelta'}, ${sc.g} gettoni nella tramoggia. Il carro deve ricevere ${c.L} gettoni di lavoro utile.`,`<div class="azione fissa sulpalco"><button class="b p g" id="parti" ${m&&pronto&&sc.g>0&&pagabile(S,r)?'':'disabled'}>Parti!</button></div>`)+`<div class="play"><div class="panel">
+    :!sc.g?{c:'var(--soft)',t:`Quanti gettoni di ${nomeComb(m)} carichi? Ti servono ${quanti(c.L,'gettone','gettoni')} di lavoro utile e la macchina ne rende ${eta(S,m)} su 100.`}
+    :!pagabile(S,r)?{c:'var(--bad)',t:`Non hai abbastanza monete per ${quanti(sc.g,'gettone','gettoni')}: costano ${quanti(mon(r.costoComb),'moneta','monete')}, e la banca ti fa credito solo fino a ${CFG.fido} sotto zero. Prova una macchina che rende di più, oppure cambia lavoro.`}
+    :{c:'var(--acc)',t:`Hai caricato ${quanti(sc.g,'gettone','gettoni')} di ${nomeComb(m)}. Basteranno? Fai il conto: ${c.L} × 100 : ${eta(S,m)}.`};
+  app.innerHTML=palco(`L’officina nel ${anno(S.turno)}: ${m?MACCHINE[m].n.toLowerCase():'nessuna macchina scelta'}, ${quanti(sc.g,'gettone','gettoni')} nella tramoggia. Il carro deve ricevere ${quanti(c.L,'gettone','gettoni')} di lavoro utile.`,`<div class="azione fissa sulpalco"><button class="b p g" id="parti" ${m&&pronto&&sc.g>0&&pagabile(S,r)?'':'disabled'}>Parti!</button></div>`)+`<div class="play"><div class="panel">
    ${turni()}
    <div class="kick">${anno(S.turno)} · in officina</div>
    <div style="display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center"><span style="width:52px;color:var(--acc)">${ICM(c.ic)}</span><div style="display:grid;gap:6px"><h2 style="font-size:26px">${esc(c.t)}</h2>${chips(c)}</div></div>
-   ${primo?`<div class="hint"><b>Come si fa.</b> 1) Scegli la macchina: guarda il diagramma di Sankey dei suoi 100 gettoni. 2) Calcola quanti gettoni caricare: ${c.L} gettoni di lavoro utile, rendimento 10 %, quindi ${c.L} × 100 : 10 = <b>${c.L*10}</b> gettoni di carbone. 3) Premi «Parti». Dalla prossima consegna il conto lo fai tu.</div>`:''}
+   ${primo?`<div class="hint"><b>Come si fa.</b> 1) Scegli la macchina: guarda il diagramma di Sankey dei suoi 100 gettoni. 2) Calcola quanti gettoni caricare: ${quanti(c.L,'gettone','gettoni')} di lavoro utile, rendimento 10 %, quindi ${c.L} × 100 : 10 = <b>${c.L*10}</b> gettoni di carbone. 3) Premi «Parti». Dalla prossima consegna il conto lo fai tu.</div>`:''}
    <fieldset><legend>1 · La macchina</legend><div class="radios">${macBtns}</div>${shopM?`<div class="kick">In vendita nel ${anno(S.turno)}</div><div class="row">${shopM}</div>`:''}${m?schedaMacchina(m):''}</fieldset>
    ${m&&!pronto?cicloBox(m):''}
    <fieldset><legend>2 · Il carico di energia</legend>
     <div class="stepper"><button class="b s" id="d-m100" data-d="-100" aria-label="100 gettoni in meno">−100</button><button class="b s" id="d-m10" data-d="-10" aria-label="10 gettoni in meno">−10</button>
      <input id="g" type="number" inputmode="numeric" min="0" step="${CFG.passo}" max="${CFG.maxCarico}" value="${sc.g}" aria-label="Gettoni di energia da caricare" ${pronto?'':'disabled'}>
      <button class="b s" id="d-p10" data-d="10" aria-label="10 gettoni in più">+10</button><button class="b s" id="d-p100" data-d="100" aria-label="100 gettoni in più">+100</button></div>
-    <div class="muted">${m?`gettoni di ${esc(nomeComb(m))} · ${mon(prezzoComb(S.turno,combDi(S,m)))} monete ogni 100`:'scegli prima la macchina'}</div>
+    <div class="muted">${m?`gettoni di ${esc(nomeComb(m))} · ${quanti(mon(prezzoComb(S.turno,combDi(S,m))),'moneta','monete')} ogni 100`:'scegli prima la macchina'}</div>
     ${aiutoBox(aiutoCarico(S),'il carico')}</fieldset>
    ${shopG?`<fieldset><legend>Migliorie dell’officina</legend><div class="row">${shopG}</div></fieldset>`:''}
   </div>
   <div class="side">
    <div class="panel"><div class="kick">I conti prima di partire</div>
     <table class="calc"><tbody>
-     <tr><td><b>Lavoro utile richiesto</b><div class="muted">la consegna</div></td><td class="v">${c.L} gettoni</td></tr>
+     <tr><td><b>Lavoro utile richiesto</b><div class="muted">la consegna</div></td><td class="v">${quanti(c.L,'gettone','gettoni')}</td></tr>
      <tr><td><b>Rendimento</b><div class="muted">${m?esc(MACCHINE[m].n):'—'}</div></td><td class="v">${m?eta(S,m)+' %':'—'}</td></tr>
      <tr><td><b>Gettoni caricati</b></td><td class="v">${sc.g}</td></tr>
      <tr><td><b>Combustibile</b><div class="muted">${m?`${sc.g} × ${mon(prezzoComb(S.turno,combDi(S,m)))} : 100`:''}</div></td><td class="v">${r&&sc.g?'−'+mon(r.costoComb):'—'}</td></tr>
@@ -1009,7 +1011,7 @@ function renderOfficina(){
     <div class="muted">Il conto del fumo (${tassa(S.turno)} ${tassa(S.turno)>1?'monete':'moneta'} per unità di CO₂) si paga sui gettoni bruciati davvero.</div>
     <div class="verdict" style="--c:${v.c}" role="status"><b>${v.t}</b></div>
     <div class="row"><button class="b" id="indietro">Cambia lavoro</button></div>
-    <div class="muted">${S.cassa} monete in cassa</div></div>
+    <div class="muted">${quanti(S.cassa,'moneta','monete')} in cassa</div></div>
    ${regoleBox(primo)}
   </div></div>`;
   app.querySelectorAll('input[type=radio]').forEach(i=>i.onchange=()=>{U.sc={m:i.value,g:U.sc.g};U.slot=[];U.msg=null;render(i.id);});
@@ -1047,17 +1049,17 @@ function confronto(L){
 }
 function perche(L){
   const c=CON[L.id],r=L.r,giusto=caricoGiusto(S,L.sc.m,c.L);
-  if(r.esito==='fermo')return `<b>Il carico non bastava.</b> ${num(r.g)} gettoni × ${r.eta} : 100 = ${num(r.utile)} gettoni di lavoro utile, ma ne servivano ${c.L}. Il conto giusto: ${c.L} × 100 : ${r.eta} = ${num(r.serve)} gettoni, cioè <b>${giusto}</b> a gruppi di ${CFG.passo}. La macchina ha bruciato tutto e si è fermata prima dell’arrivo: niente paga.`;
-  let t=`<b>Consegna fatta.</b> La macchina ha bruciato ${num(r.bruciati)} gettoni: ${num(r.utile)} sono diventati lavoro utile, ${num(r.calore)} calore disperso.`;
-  if(r.avanzo>0.01)t+=r.avanzo>=CFG.passo?` Ne avevi caricati ${num(r.g)}: ${num(r.avanzo)} avanzano e li rivendi a metà prezzo (${mon(r.rimborso)} monete). Bastavano ${giusto}.`:` Ne avanzano ${num(r.avanzo)}: hai arrotondato bene.`;
+  if(r.esito==='fermo')return `<b>Il carico non bastava.</b> ${quanti(num(r.g),'gettone','gettoni')} × ${r.eta} : 100 = ${quanti(num(r.utile),'gettone','gettoni')} di lavoro utile, ma ne servivano ${c.L}. Il conto giusto: ${c.L} × 100 : ${r.eta} = ${quanti(num(r.serve),'gettone','gettoni')}, cioè <b>${giusto}</b> a gruppi di ${CFG.passo}. La macchina ha bruciato tutto e si è fermata prima dell’arrivo: niente paga.`;
+  let t=`<b>Consegna fatta.</b> La macchina ha bruciato ${quanti(num(r.bruciati),'gettone','gettoni')}: ${num(r.utile)} sono diventati lavoro utile, ${num(r.calore)} calore disperso.`;
+  if(r.avanzo>0.01)t+=r.avanzo>=CFG.passo?` Ne avevi caricati ${num(r.g)}: ${num(r.avanzo)} avanzano e li rivendi a metà prezzo (${quanti(mon(r.rimborso),'moneta','monete')}). Bastavano ${giusto}.`:` Ne avanzano ${num(r.avanzo)}: hai arrotondato bene.`;
   else t+=' Carico esatto: non avanza niente.';
-  if(r.recuperato)t+=` Il recupero del calore ha venduto ${num(r.recuperato)} gettoni di calore alla stazione (+${mon(r.incassoCalore)} monete).`;
+  if(r.recuperato)t+=` Il recupero del calore ha venduto ${quanti(num(r.recuperato),'gettone','gettoni')} di calore alla stazione (+${quanti(mon(r.incassoCalore),'moneta','monete')}).`;
   return t;
 }
 function renderEsito(){
   const L=S.log[S.log.length-1],c=CON[L.id],r=L.r,ultimo=S.turno>=CFG.turni;
   const ok=r.esito==='ok',col=ok?'var(--ok)':'var(--bad)';
-  app.innerHTML=palco(`${ok?'Il carro è arrivato':'Il carro si è fermato prima dell’arrivo'}: ${num(r.utile)} gettoni di lavoro utile su ${c.L}, ${num(r.calore)} di calore disperso.`,`<div class="verdettone" style="--c:${col}">${ok?'Arrivati!':'Macchina ferma'}<small>${r.netto>=0?'+':'−'}${mon(Math.abs(r.netto))} monete</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="play dopo"><div class="panel">
+  app.innerHTML=palco(`${ok?'Il carro è arrivato':'Il carro si è fermato prima dell’arrivo'}: ${quanti(num(r.utile),'gettone','gettoni')} di lavoro utile su ${c.L}, ${num(r.calore)} di calore disperso.`,`<div class="verdettone" style="--c:${col}">${ok?'Arrivati!':'Macchina ferma'}<small>${r.netto>=0?'+':'−'}${quanti(mon(Math.abs(r.netto)),'moneta','monete')}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="play dopo"><div class="panel">
    ${turni()}
    <div class="kick">${CFG.anni[L.turno]} · com’è andata</div>
    <h2 style="font-size:30px;color:${col}">${ok?'Arrivati! Lavoro consegnato':'La macchina si è fermata'}</h2>
@@ -1070,13 +1072,13 @@ function renderEsito(){
   <div class="side"><div class="panel"><div class="kick">I conti della consegna</div>
    <table class="calc"><tbody>
     <tr class="${ok?'si':'no'}"><td><b>Paga</b></td><td class="v">+${r.paga}</td></tr>
-    <tr><td><b>Combustibile</b><div class="muted">${num(r.g)} gettoni × ${mon(r.prezzo)} : 100</div></td><td class="v">−${mon(r.costoComb)}</td></tr>
+    <tr><td><b>Combustibile</b><div class="muted">${quanti(num(r.g),'gettone','gettoni')} × ${mon(r.prezzo)} : 100</div></td><td class="v">−${mon(r.costoComb)}</td></tr>
     ${r.rimborso?`<tr><td><b>Rivenduto</b><div class="muted">${num(r.avanzo)} gettoni a metà prezzo</div></td><td class="v">+${mon(r.rimborso)}</td></tr>`:''}
     <tr><td><b>Conto del fumo</b><div class="muted">${num(r.co2)} CO₂ × ${r.tassa}</div></td><td class="v">−${mon(r.costoCO2)}</td></tr>
     ${r.incassoCalore?`<tr><td><b>Calore venduto</b><div class="muted">${num(r.recuperato)} gettoni recuperati</div></td><td class="v">+${mon(r.incassoCalore)}</td></tr>`:''}
     <tr class="tot"><td>Risultato</td><td class="v">${r.netto>=0?'+':'−'}${mon(Math.abs(r.netto))}</td></tr>
    </tbody></table>
-   <div style="font-family:'Baloo 2';font-size:26px;font-weight:800">Cassa: ${S.cassa} monete</div>
+   <div style="font-family:'Baloo 2';font-size:26px;font-weight:800">Cassa: ${quanti(S.cassa,'moneta','monete')}</div>
    <div class="muted">CO₂ di questa consegna: ${num(r.co2)} · in tutto ${num(S.co2,0)} (obiettivo: al massimo ${CFG.stelle.co2})</div></div>
    ${regoleBox(false)}</div></div>`;
   app.querySelector('#avanti').onclick=()=>{U={fase:ultimo?'fine':'bacheca'};render(ultimo?'again':null);window.scrollTo(0,0);};
@@ -1114,16 +1116,16 @@ function decisive(){
     }
     if(usi&&(!best||ris-a.prezzo>best.netto))best={a,usi,ris,co2,netto:ris-a.prezzo};
   }
-  if(best)out.push(`<div class="dec" style="--c:var(--ok)"><b>L’investimento: ${esc(nomeAcq(best.a.k))}</b>, nel ${CFG.anni[best.a.turno]}, per ${best.a.prezzo} monete. È servito in ${best.usi} ${best.usi===1?'consegna':'consegne'}: rispetto alla vecchia macchina a vapore ${best.ris>0?`hai speso ${num(best.ris,0)} monete in meno`:'non hai risparmiato'} e hai evitato ${num(best.co2,0)} unità di CO₂.</div>`);
+  if(best)out.push(`<div class="dec" style="--c:var(--ok)"><b>L’investimento: ${esc(nomeAcq(best.a.k))}</b>, nel ${CFG.anni[best.a.turno]}, per ${quanti(best.a.prezzo,'moneta','monete')}. È servito in ${best.usi} ${best.usi===1?'consegna':'consegne'}: rispetto alla vecchia macchina a vapore ${best.ris>0?`hai speso ${quanti(num(best.ris,0),'moneta','monete')} in meno`:'non hai risparmiato'} e hai evitato ${num(best.co2,0)} unità di CO₂.</div>`);
   else if(S.acquisti.length)out.push(`<div class="dec" style="--c:var(--late)"><b>Acquisti a vuoto:</b> hai comprato ${S.acquisti.map(a=>esc(nomeAcq(a.k))).join(', ')}, ma non ti è servito in nessuna consegna completa.</div>`);
   else out.push(`<div class="dec" style="--c:var(--late)"><b>Sempre a vapore.</b> Con il 10 % di rendimento, per ogni gettone di lavoro utile ne hai bruciati dieci: ${num(S.co2,0)} unità di CO₂ in tutto. Un motore diesel (40 %) ne brucia due e mezzo, uno elettrico poco più di uno.</div>`);
   const err=S.log.filter(L=>L.r.esito!=='ok').sort((a,b)=>CON[b.id].paga-CON[a.id].paga)[0];
   if(err){const r=err.r,c=CON[err.id];
-    out.push(`<div class="dec" style="--c:var(--bad)"><b>${CFG.anni[err.turno]} · ${esc(c.t)}:</b> hai caricato ${num(r.g)} gettoni, che con il ${r.eta} % danno ${num(r.utile)} gettoni di lavoro: ne servivano ${c.L}, cioè ${c.L} × 100 : ${r.eta} = ${num(r.serve)} gettoni. Hai perso ${c.paga} monete di paga e il combustibile.</div>`);
+    out.push(`<div class="dec" style="--c:var(--bad)"><b>${CFG.anni[err.turno]} · ${esc(c.t)}:</b> hai caricato ${quanti(num(r.g),'gettone','gettoni')}, che con il ${r.eta} % danno ${quanti(num(r.utile),'gettone','gettoni')} di lavoro: ne servivano ${c.L}, cioè ${c.L} × 100 : ${r.eta} = ${quanti(num(r.serve),'gettone','gettoni')}. Hai perso ${quanti(c.paga,'moneta','monete')} di paga e il combustibile.</div>`);
   }else{
     const spr=S.log.map(L=>({L,x:L.r.avanzo})).sort((a,b)=>b.x-a.x)[0];
     const sporco=S.log.map(L=>({L,x:L.r.co2/L.r.L})).sort((a,b)=>b.x-a.x)[0];
-    if(spr&&spr.x>=CFG.passo)out.push(`<div class="dec" style="--c:var(--acc)"><b>${CFG.anni[spr.L.turno]} · ${esc(CON[spr.L.id].t)}:</b> tutte le consegne arrivate, ma qui hai caricato ${num(spr.L.r.g)} gettoni quando ne bastavano ${caricoGiusto(S,spr.L.sc.m,spr.L.r.L)}: ${num(spr.x)} rivenduti a metà prezzo.</div>`);
+    if(spr&&spr.x>=CFG.passo)out.push(`<div class="dec" style="--c:var(--acc)"><b>${CFG.anni[spr.L.turno]} · ${esc(CON[spr.L.id].t)}:</b> tutte le consegne arrivate, ma qui hai caricato ${quanti(num(spr.L.r.g),'gettone','gettoni')} quando ne bastavano ${caricoGiusto(S,spr.L.sc.m,spr.L.r.L)}: ${num(spr.x)} rivenduti a metà prezzo.</div>`);
     else out.push(`<div class="dec" style="--c:var(--acc)"><b>${CFG.anni[sporco.L.turno]} · ${esc(CON[sporco.L.id].t)}:</b> tutte le consegne arrivate con il carico giusto. La più fumosa è stata questa: ${num(sporco.L.r.co2)} unità di CO₂ con ${esc(MACCHINE[sporco.L.sc.m].n.toLowerCase())} (rendimento ${sporco.L.r.eta} %).</div>`);
   }
   return out.join('');
@@ -1132,9 +1134,9 @@ function renderFine(){
   const st=stelle(S),[o1,o2,o3]=st.ob;
   const ob=[[o1.ok,`<b>Calcolare il carico con il rendimento.</b> ${o1.v} ${o1.v===1?"consegna completa":"consegne complete"} su ${CFG.turni} (almeno ${CFG.stelle.complete}).`],
     [o2.ok,`<b>Ridurre l’energia sprecata e la CO₂.</b> ${o2.v} unità di CO₂ in tutto (al massimo ${CFG.stelle.co2}, con almeno ${CFG.stelle.lavoroCO2} consegne complete).`],
-    [o3.ok,`<b>Investire nelle macchine che rendono di più.</b> ${S.cassa} monete in cassa (almeno ${CFG.stelle.cassa}).`]];
-  app.innerHTML=palco(`L’officina oggi con ${S.ho.length} macchine. CO₂ emessa in tutto: ${num(S.co2,0)} unità.`,`<div class="verdettone" style="--c:var(--acc)">${st.n} ${st.n===1?'stella':'stelle'} su 3<small>${S.cassa} monete · ${num(S.co2,0)} CO₂</small></div>`,'esito')+`<div class="panel"><div class="kick">${CFG.anni[CFG.turni-1]} · ${CFG.turni} consegne in quasi due secoli</div><h2 style="font-size:34px">La tua officina</h2>
-   <div class="stars" aria-label="${st.n} stelle su 3">${'★'.repeat(st.n)}<i>${'☆'.repeat(3-st.n)}</i></div>
+    [o3.ok,`<b>Investire nelle macchine che rendono di più.</b> ${quanti(S.cassa,'moneta','monete')} in cassa (almeno ${CFG.stelle.cassa}).`]];
+  app.innerHTML=palco(`L’officina oggi con ${S.ho.length} macchine. CO₂ emessa in tutto: ${num(S.co2,0)} unità.`,`<div class="verdettone" style="--c:var(--acc)">${st.n} ${st.n===1?'stella':'stelle'} su 3<small>${quanti(S.cassa,'moneta','monete')} · ${num(S.co2,0)} CO₂</small></div>`,'esito')+`<div class="panel"><div class="kick">${CFG.anni[CFG.turni-1]} · ${CFG.turni} consegne in quasi due secoli</div><h2 style="font-size:34px">La tua officina</h2>
+   <div class="stars" aria-label="${st.n} ${st.n===1?'stella':'stelle'} su 3">${'★'.repeat(st.n)}<i>${'☆'.repeat(3-st.n)}</i></div>
    <div style="display:grid;gap:6px">${ob.map(o=>`<div class="obj"><b class="${o[0]?'si':'no'}" aria-hidden="true">${o[0]?'★':'☆'}</b><span><span class="sr">${o[0]?'Ottenuta: ':'Mancata: '}</span>${o[1]}</span></div>`).join('')}</div>
    <div class="grid2"><div style="display:grid;gap:10px;align-content:start"><div class="kick">La cassa epoca per epoca</div>${grafico()}
      <div class="kick">La CO₂ di ogni consegna</div>${graficoCO2()}
@@ -1177,7 +1179,7 @@ function buildClasse(){
 const LIVCOL=['#9fb0ab','#6b7472','#0d6b62','#b8642a','#a3302a','#173230'];
 function cartaConsegna(c){
   return `<div class="cm" style="--c:${LIVCOL[c.liv]}"><h3>${ICM(c.ic)}${esc(c.t)}</h3><div>${esc(c.d)}</div>
-   <div class="chips"><span class="chip lav">${c.L} gettoni di lavoro utile</span><span class="chip">potenza ${c.pot}</span><span class="chip">livello ${c.liv}</span><span class="chip pay">paga ${c.paga}</span></div>
+   <div class="chips"><span class="chip lav">${quanti(c.L,'gettone','gettoni')} di lavoro utile</span><span class="chip">potenza ${c.pot}</span><span class="chip">livello ${c.liv}</span><span class="chip pay">paga ${c.paga}</span></div>
    <div>Macchina: __________ · gettoni: ______</div></div>`;
 }
 const VUOTO={migliorie:[]};
@@ -1185,7 +1187,7 @@ function cartaMacchina(m){
   const M=MACCHINE[m],C=COMB[M.comb];
   return `<div class="cm"><h3>${ICM(m)}${esc(M.n)}</h3><div>${esc(M.d)}</div>
    <div class="chips"><span class="chip lav">rendimento ${M.eta} %${M.indicativo?' (indicativo)':''}</span><span class="chip">potenza ${M.pot}</span><span class="chip pay">${M.prezzo?M.prezzo+' monete':'in dotazione'}</span><span class="chip">dal ${CFG.anni[M.dal]}</span></div>
-   <div>${esc(C.n)}: ${C.prezzo} monete e ${C.co2} CO₂ ogni 100 gettoni${M.quattroTempi?' · si avvia con i 4 tempi':''}</div>
+   <div>${esc(C.n)}: ${quanti(C.prezzo,'moneta','monete')} e ${C.co2} CO₂ ogni 100 gettoni${M.quattroTempi?' · si avvia con i 4 tempi':''}</div>
    <div class="sankey">${sankeyScheda(m,true,VUOTO)}</div></div>`;
 }
 function cartaMiglioria(k){const G=MIGLIORIE[k];return `<div class="cm" style="--c:#b8642a"><h3>${ICM(k)}${esc(G.n)}</h3><div>${esc(G.d)}</div><div class="chips"><span class="chip pay">${G.prezzo} monete</span><span class="chip">dal ${CFG.anni[G.dal]}</span></div></div>`;}
@@ -1266,5 +1268,118 @@ window.__VAP={S:()=>S,U:()=>U,CFG,render,start:seed=>{nuova(seed);render();},sce
 </footer>
 <script>if(/[?&]stampa/.test(location.search)){var f=document.getElementById('pt-firma');if(f)f.style.display='none';}</script>
 <!--/FIRMA-PROFTECNOLOGIA-->
+<script id="fuoco">
+/* Fuoco della tastiera: molti giochi ridisegnano la schermata dopo ogni scelta e il pulsante appena premuto sparisce.
+   Chi gioca con la tastiera o con un lettore di schermo ripartirebbe dall'inizio della pagina.
+   Qui il fuoco torna sullo stesso comando, se c'è ancora, altrimenti va al titolo della schermata nuova.
+   Non tocca nulla quando il gioco sposta il fuoco da solo. */
+(() => {
+  const COMANDI = 'button,a[href],input,select,textarea,summary,[role="button"],[tabindex="0"]';
+  let ultimo = null, firma = '', posto = null, chiesto = false, tastiera = false;
+  // checkVisibility esclude anche ciò che sta in un riquadro <details> chiuso
+  const visibile = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && (!e.checkVisibility || e.checkVisibility());
+  /** Che cosa rende riconoscibile un comando dopo che la schermata è stata ridisegnata. */
+  const impronta = e => e.tagName + '#' + e.id + '|' + Object.keys(e.dataset).sort().map(k => k + '=' + e.dataset[k]).join('&') + '|' + (e.name || '') + (e.type === 'radio' ? e.value : '')
+    + (e.id || Object.keys(e.dataset).length ? '' : '|' + (e.getAttribute('aria-label') || e.textContent).trim());
+  const segna = e => {
+    ultimo = e; firma = impronta(e);
+    // i contenitori, dal più vicino: dopo il ridisegno si riparte dal primo rimasto in pagina
+    posto = []; for (let p = e.parentElement; p; p = p.parentElement) posto.push(p);
+  };
+  const perso = () => ultimo && (!document.activeElement || document.activeElement === document.body || document.activeElement === ultimo)
+    && (!ultimo.isConnected || ultimo.disabled || !visibile(ultimo));
+  function ritrova() {
+    chiesto = false;
+    if (!perso()) return;
+    const casa = posto.find(p => p.isConnected && visibile(p)) || document.body;
+    const finestra = [...document.querySelectorAll('dialog[open],[role="dialog"]')].filter(visibile).pop();
+    const qui = finestra || casa;
+    const uguale = [...document.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e) && impronta(e) === firma);
+    const meta = uguale || [...qui.querySelectorAll('h1,h2,h3,[role="status"],.kick')].find(e => visibile(e) && !e.closest('svg'))
+      || [...qui.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e)) || (qui === document.body ? null : qui);
+    if (!meta) { ultimo = null; return; }
+    if (!meta.matches(COMANDI)) { meta.tabIndex = -1; meta.style.outline = 'none'; }
+    meta.focus({preventScroll: true});
+    // la pagina scorre solo per chi usa la tastiera: con il dito o il mouse resta dove l'ha messa il gioco
+    const r = meta.getBoundingClientRect();
+    if (tastiera && (r.bottom < 0 || r.top > innerHeight)) meta.scrollIntoView({block: 'center'});
+  }
+  document.addEventListener('focusin', e => { if (e.target instanceof HTMLElement && e.target !== document.body) segna(e.target); });
+  // chi clicca con il mouse su Safari non dà il fuoco ai pulsanti: lo si ricorda lo stesso
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest(COMANDI); if (c instanceof HTMLElement) segna(c); }, true);
+  document.addEventListener('keydown', () => { tastiera = true; }, true);
+  document.addEventListener('pointerdown', () => { tastiera = false; }, true);
+  new MutationObserver(() => { if (chiesto || !ultimo) return; if (document.activeElement && document.activeElement !== document.body && document.activeElement !== ultimo) return; chiesto = true; requestAnimationFrame(ritrova); })
+    .observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'style', 'class', 'open']});
+})();
+</script>
+<script id="ingrandisci">
+/* Figure più grandi (UDL, percezione): quando in una figura ci sono scritte sotto gli 11 px, nella testata compare «Ingrandisci».
+   Apre una copia ferma della figura con le scritte ad almeno 14 px, da scorrere con il dito, il mouse o le frecce. Il gioco non cambia. */
+(() => {
+  const PICCOLO = 11, COMODO = 14, MASSIMO = 3.2;
+  const testata = document.querySelector('header');
+  if (!testata || !window.HTMLDialogElement || /[?&]stampa/.test(location.search)) return;
+  /* corpo vero, in pixel sullo schermo, delle scritte che si vedono dentro la figura */
+  const corpi = svg => {
+    const q = svg.getBoundingClientRect(), r = [];
+    for (const t of svg.querySelectorAll('text')) {
+      const c = t.getBoundingClientRect(), m = t.getScreenCTM();
+      if (!m || !c.width || c.right < q.left || c.left > q.right || c.bottom < q.top || c.top > q.bottom || !/[\p{L}\d]/u.test(t.textContent)) continue;
+      r.push(parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+    }
+    return r;
+  };
+  const figure = () => [...document.querySelectorAll('svg')].filter(s => !s.closest('dialog,header,footer') && s.clientWidth >= 200 && s.checkVisibility?.() !== false)
+    .map(s => ({s, min: Math.min(...corpi(s))})).filter(x => x.min < PICCOLO);
+
+  const stile = document.createElement('style');
+  stile.textContent = `.ingrandisci{font:700 14px/1.2 inherit;font-family:inherit;color:inherit;background:none;border:2px solid currentColor;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap;flex:none}
+.ingrandisci:focus-visible,.figure-grandi button:focus-visible,.figure-grandi .rullo:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.figure-grandi{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff;color:#1c2733;font-family:inherit}
+.figure-grandi[open]{display:flex;flex-direction:column}
+.figure-grandi .testa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #c6ced6;font-size:16px}
+.figure-grandi .testa button{font:700 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0d3c78;color:#fff;cursor:pointer}
+.figure-grandi .rullo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.figure-grandi .rullo svg{display:block;max-width:none!important;max-height:none!important;margin:0 0 16px;position:static!important}
+@media print{.ingrandisci,.figure-grandi{display:none!important}}`;
+  document.head.append(stile);
+  const tasto = document.createElement('button');
+  tasto.type = 'button'; tasto.className = 'ingrandisci'; tasto.textContent = 'Ingrandisci'; tasto.hidden = true; tasto.style.display = 'none';
+  tasto.setAttribute('aria-label', 'Ingrandisci le figure con le scritte piccole');
+  const tema = testata.querySelector('#tema'), nav = testata.querySelector('nav');
+  if (tema) tema.after(tasto); else (nav || testata).append(tasto);
+  const dlg = document.createElement('dialog');
+  dlg.className = 'figure-grandi'; dlg.setAttribute('aria-label', 'Figure ingrandite');
+  dlg.innerHTML = '<div class="testa"><span>Scorri per vedere tutta la figura</span><button type="button">Chiudi</button></div><div class="rullo" tabindex="0" role="group" aria-label="Figure ingrandite, scorri con le frecce"></div>';
+  document.body.append(dlg);
+  const rullo = dlg.querySelector('.rullo');
+  dlg.querySelector('button').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => { rullo.textContent = ''; });
+
+  /* la copia porta con sé i colori e i caratteri calcolati, perché fuori dal suo riquadro perderebbe gli stili della pagina */
+  const PROPRI = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size', 'font-family', 'font-weight', 'text-anchor', 'transform', 'transform-origin', 'transform-box', 'display', 'visibility'];
+  const copia = svg => {
+    const c = svg.cloneNode(true), a = [svg, ...svg.querySelectorAll('*')], b = [c, ...c.querySelectorAll('*')];
+    a.forEach((e, i) => { if (!i || !b[i].style) return; const s = getComputedStyle(e); for (const p of PROPRI) b[i].style.setProperty(p, s.getPropertyValue(p)); b[i].style.animation = 'none'; b[i].removeAttribute('tabindex'); b[i].removeAttribute('data-tocca'); });
+    return c;
+  };
+  tasto.onclick = () => {
+    for (const {s, min} of figure()) {
+      const k = Math.min(MASSIMO, Math.max(1, COMODO / min)), c = copia(s);
+      if (!c.getAttribute('viewBox')) c.setAttribute('viewBox', `0 0 ${s.clientWidth} ${s.clientHeight}`);
+      c.style.width = s.clientWidth * k + 'px'; c.style.height = s.clientHeight * k + 'px';
+      rullo.append(c);
+    }
+    dlg.showModal(); rullo.focus({preventScroll: true}); rullo.scrollLeft = (rullo.scrollWidth - rullo.clientWidth) / 2; rullo.scrollTop = 0;
+  };
+
+  let attesa = 0;
+  const controlla = () => { attesa = 0; if (dlg.open) return; const si = figure().length > 0; tasto.hidden = !si; tasto.style.display = si ? '' : 'none'; };
+  const dopo = () => { if (!attesa) attesa = setTimeout(controlla, 400); };
+  new MutationObserver(m => { if (m.some(x => !tasto.contains(x.target) && !dlg.contains(x.target))) dopo(); }).observe(document.body, {childList: true, subtree: true});
+  addEventListener('resize', dopo); addEventListener('hashchange', dopo); dopo();
+})();
+</script>
 </body>
 </html>
