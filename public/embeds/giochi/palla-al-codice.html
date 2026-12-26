@@ -1452,7 +1452,8 @@ for (const [id, k] of [['tSu', 'w'], ['tGiu', 's']]) {
   $(id).addEventListener('keyup', su); $(id).addEventListener('blur', su);
 }
 
-const versoBersaglio = (r, y, dt) => Math.max(-2.4, Math.min(2.4, (y - r.y) * Math.min(1, dt * 22) / (r.velocita * dt)));
+// passo compensa il ritmo calmo: la racchetta resta svelta anche quando il tempo del tavolo rallenta
+const versoBersaglio = (r, y, dt, passo = 1) => Math.max(-2.4 * passo, Math.min(2.4 * passo, (y - r.y) * Math.min(1, dt * passo * 22) / (r.velocita * dt)));
 function leggiComandi(dt) {
   const due = inPartita() && stato.giocatori === 2;
   let s = (tasti.s ? 1 : 0) - (tasti.w ? 1 : 0), d = 0;
@@ -1461,8 +1462,8 @@ function leggiComandi(dt) {
   if (s !== 0) manovra('sinistra');
   // Con il ritmo calmo rallenta la pallina, non chi gioca
   const passo = stato.calmo && !stato.moviola ? 1 / CALMO : 1;
-  if (s === 0 && bersaglio.sinistra !== null) s = versoBersaglio(sinistra, bersaglio.sinistra, dt); else s *= passo;
-  if (due) { if (d === 0 && bersaglio.destra !== null) d = versoBersaglio(destra, bersaglio.destra, dt); else d *= passo; }
+  if (s === 0 && bersaglio.sinistra !== null) s = versoBersaglio(sinistra, bersaglio.sinistra, dt, passo); else s *= passo;
+  if (due) { if (d === 0 && bersaglio.destra !== null) d = versoBersaglio(destra, bersaglio.destra, dt, passo); else d *= passo; }
 
   // Fuori dalla partita, se nessuno tocca la racchetta, ci pensa il programma (con le regole giuste)
   if (!inPartita() && stato.orologio - stato.manuale > 2.5) {
@@ -1948,7 +1949,7 @@ if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas.paren
 
 scelteUI(); comandiUI(); resizeCanvas(); applicaNumeri();
 requestAnimationFrame((t) => { prima = t; requestAnimationFrame(ciclo); });
-if (location.hash === '#prova') window.__prova = { RICHIESTE, stato, pallina, sinistra, destra, punti, GUASTI, VARIANTI, REGOLE, collauda, versioneBreve, vai, get R() { return R; }, get lavoro() { return lavoro; } };
+if (location.hash === '#prova') window.__prova = { fotogramma, bersaglio, RICHIESTE, stato, pallina, sinistra, destra, punti, GUASTI, VARIANTI, REGOLE, collauda, versioneBreve, vai, get R() { return R; }, get lavoro() { return lavoro; } };
 
 })();
   </script>
