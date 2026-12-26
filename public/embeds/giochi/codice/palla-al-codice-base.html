@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palla al codice, versione breve</title>
+<!--
+  PALLA AL CODICE, versione breve da smontare.
+  Scheda e gioco completo: https://play.proftecnologia.it/scheda/palla-al-codice
+
+  COME SI USA
+  1. Apri questo file con un doppio clic: si gioca nel browser, anche senza rete.
+  2. Aprilo di nuovo con un editor di testo (Blocco note, TextEdit in formato solo testo, VS Code).
+  3. Cambia una riga sola, salva, ricarica la pagina nel browser e guarda che cosa è cambiato.
+  4. Se si rompe qualcosa, rimetti la riga com'era. Tieni sempre una copia del file originale.
+
+  COMANDI: W e S, frecce su e giù, mouse o dito.
+-->
+<style>
+  body { margin: 0; background: #162423; color: #f6f1e7; font-family: system-ui, sans-serif; text-align: center; }
+  canvas { display: block; margin: 16px auto; max-width: 96vw; max-height: 80vh; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="tavolo" width="1000" height="620"></canvas>
+<p>W e S, frecce, mouse o dito per muovere la racchetta a sinistra.</p>
+
+<script>
+// ============================================================
+// 1. LE VARIABILI: le scatole con i numeri del gioco.
+//    La x cresce verso destra. La y cresce verso il BASSO.
+//    Comincia da qui: cambia un numero e ricarica la pagina.
+// ============================================================
+const campo = { sinistra: 36, destra: 964, sopra: 36, sotto: 584 };
+
+const velocitaPallina = 470;      // prova 250, poi 800
+
+const pallina = { x: 500, y: 310, vx: velocitaPallina, vy: 60, raggio: 11 };
+
+const sinistra = {
+  x: 82, y: 310,
+  altezza: 112,       // prova 60, poi 300
+  spessore: 20,
+  velocita: 560,
+  effetto: 6,          // quanto si inclina il tiro: prova 0, poi 12
+  verso: 1             // dopo il colpo la pallina va verso destra
+};
+
+const destra = {
+  x: 918, y: 310,
+  altezza: 112,
+  spessore: 20,
+  velocita: 180,       // più è alta, più l'avversario è bravo
+  effetto: 6,
+  verso: -1            // dopo il colpo la pallina va verso sinistra
+};
+
+const punti = { sinistra: 0, destra: 0 };
+let comando = 0;       // -1 su, 0 ferma, 1 giù
+let puntatore = null;  // altezza del mouse o del dito, se c'è
+
+// ============================================================
+// 2. LE REGOLE: sei pezzi, ognuno fa una cosa sola.
+//    Sono gli stessi del gioco completo.
+// ============================================================
+
+// --- MUOVERE LA RACCHETTA ---
+// Questo pezzo riceve una racchetta, il comando (-1 su, 0 ferma, 1 giù), il campo e il tempo passato (dt).
+function muoviRacchetta(racchetta, comando, campo, dt) {
+  // La nuova altezza è quella di prima, più lo spostamento: comando per velocità per tempo.
+  racchetta.y = racchetta.y + comando * racchetta.velocita * dt;
+  // SE la racchetta è andata oltre il bordo di sopra…
+  if (racchetta.y < campo.sopra + racchetta.altezza / 2) {
+    // …la rimetti proprio sul bordo.
+    racchetta.y = campo.sopra + racchetta.altezza / 2;
+  }
+  // SE è andata oltre il bordo di sotto…
+  if (racchetta.y > campo.sotto - racchetta.altezza / 2) {
+    // …la rimetti proprio sul bordo.
+    racchetta.y = campo.sotto - racchetta.altezza / 2;
+  }
+}
+
+// --- FAR DECIDERE L’AVVERSARIO ---
+// Questo pezzo riceve la racchetta dell’avversario e la pallina. Risponde con un comando.
+function decidiMossa(racchetta, pallina) {
+  // SE la pallina è più in alto della racchetta (y più piccola)…
+  if (pallina.y < racchetta.y - 10) {
+    // …la risposta è -1: vai su.
+    return -1;
+  }
+  // SE la pallina è più in basso…
+  if (pallina.y > racchetta.y + 10) {
+    // …la risposta è 1: vai giù.
+    return 1;
+  }
+  // Se nessuna delle due è vera, la risposta è 0: stai fermo.
+  return 0;
+}
+
+// --- MUOVERE LA PALLINA ---
+// Questo pezzo riceve la pallina e il tempo passato (dt).
+function muoviPallina(pallina, dt) {
+  // La nuova x è quella di prima, più la velocità orizzontale (vx) per il tempo.
+  pallina.x = pallina.x + pallina.vx * dt;
+  // La nuova y è quella di prima, più la velocità verticale (vy) per il tempo.
+  pallina.y = pallina.y + pallina.vy * dt;
+}
+
+// --- RIMBALZARE SUI BORDI ---
+// Questo pezzo riceve la pallina e il campo.
+function rimbalzaSuiBordi(pallina, campo) {
+  // SE la pallina ha superato il bordo di sopra…
+  if (pallina.y < campo.sopra + pallina.raggio) {
+    // …la rimetti sul bordo…
+    pallina.y = campo.sopra + pallina.raggio;
+    // …e cambi segno alla velocità verticale: saliva, ora scende.
+    pallina.vy = -pallina.vy;
+  }
+  // SE ha superato il bordo di sotto…
+  if (pallina.y > campo.sotto - pallina.raggio) {
+    // …la rimetti sul bordo…
+    pallina.y = campo.sotto - pallina.raggio;
+    // …e cambi segno alla velocità verticale: scendeva, ora sale.
+    pallina.vy = -pallina.vy;
+  }
+}
+
+// --- COLPIRE CON LA RACCHETTA ---
+// Questo pezzo riceve la pallina e una racchetta. Il gioco lo usa due volte, una per racchetta.
+function colpisci(pallina, racchetta) {
+  // vicina è vera se, in orizzontale, la distanza è minore di raggio più mezzo spessore.
+  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;
+  // allAltezza è vera se, in verticale, la distanza è minore di raggio più mezza racchetta.
+  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;
+  // SE è vicina E ANCHE all’altezza giusta, allora si toccano.
+  if (vicina && allAltezza) {
+    // La pallina riparte verso il campo. Math.abs toglie il segno, verso lo rimette giusto.
+    pallina.vx = Math.abs(pallina.vx) * racchetta.verso;
+    // Più colpisci lontano dal centro della racchetta, più la pallina parte inclinata.
+    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;
+  }
+}
+
+// --- SEGNARE IL PUNTO ---
+// Questo pezzo riceve la pallina, il campo e i punti.
+function segnaPunto(pallina, campo, punti) {
+  // SE la pallina è uscita a sinistra…
+  if (pallina.x < campo.sinistra) {
+    // …chi sta a destra ha un punto in più di prima…
+    punti.destra = punti.destra + 1;
+    // …e la risposta è «destra»: il gioco sa che deve rilanciare.
+    return "destra";
+  }
+  // SE è uscita a destra…
+  if (pallina.x > campo.destra) {
+    // …chi sta a sinistra ha un punto in più di prima…
+    punti.sinistra = punti.sinistra + 1;
+    // …e la risposta è «sinistra».
+    return "sinistra";
+  }
+  // Se la pallina è ancora in campo, la risposta è «nessuno».
+  return "nessuno";
+}
+
+function lanciaPallina() {
+  pallina.x = 500;
+  pallina.y = 310;
+  pallina.vx = -pallina.vx;                  // il lancio va verso chi ha appena segnato
+  pallina.vy = Math.random() * 200 - 100;    // un numero a caso tra -100 e 100
+}
+
+// ============================================================
+// 3. GLI EVENTI: che cosa succede quando qualcuno preme o tocca.
+// ============================================================
+window.addEventListener("keydown", function (evento) {
+  if (evento.key === "w" || evento.key === "W" || evento.key === "ArrowUp") { comando = -1; puntatore = null; }
+  if (evento.key === "s" || evento.key === "S" || evento.key === "ArrowDown") { comando = 1; puntatore = null; }
+  if (evento.key === "ArrowUp" || evento.key === "ArrowDown") { evento.preventDefault(); }
+});
+window.addEventListener("keyup", function () { comando = 0; });
+
+const tavolo = document.getElementById("tavolo");
+tavolo.addEventListener("pointermove", function (evento) {
+  const riquadro = tavolo.getBoundingClientRect();
+  puntatore = (evento.clientY - riquadro.top) * 620 / riquadro.height;
+});
+
+// ============================================================
+// 4. IL DISEGNO: si cancella tutto e si ridisegna, ogni volta.
+// ============================================================
+const penna = tavolo.getContext("2d");
+
+function disegna() {
+  penna.fillStyle = "#be8148";                                   // cornice di legno
+  penna.fillRect(0, 0, 1000, 620);
+  penna.fillStyle = "#235c57";                                   // piano di gioco
+  penna.fillRect(campo.sinistra, campo.sopra, campo.destra - campo.sinistra, campo.sotto - campo.sopra);
+  penna.fillStyle = "#f6f1e7";                                   // rete, punti e pallina
+  penna.fillRect(498, campo.sopra, 4, campo.sotto - campo.sopra);
+  penna.font = "bold 56px system-ui";
+  penna.textAlign = "center";
+  penna.fillText(punti.sinistra, 420, 100);
+  penna.fillText(punti.destra, 580, 100);
+  penna.beginPath();
+  penna.arc(pallina.x, pallina.y, pallina.raggio, 0, Math.PI * 2);
+  penna.fill();
+  disegnaRacchetta(sinistra, "#e06d53");
+  disegnaRacchetta(destra, "#4a90a4");
+}
+
+function disegnaRacchetta(racchetta, colore) {
+  penna.fillStyle = colore;
+  penna.fillRect(racchetta.x - racchetta.spessore / 2, racchetta.y - racchetta.altezza / 2, racchetta.spessore, racchetta.altezza);
+}
+
+// ============================================================
+// 5. IL CICLO: si ripete circa 60 volte al secondo, per sempre.
+//    dt è il tempo passato dall'ultimo giro, in secondi.
+// ============================================================
+let istantePrima = 0;
+
+function ciclo(istante) {
+  const dt = Math.min((istante - istantePrima) / 1000, 0.033);
+  istantePrima = istante;
+
+  let mossa = comando;
+  if (puntatore !== null) {                  // con il mouse la racchetta segue il puntatore
+    mossa = (puntatore - sinistra.y) / 20;
+    mossa = Math.max(-2, Math.min(2, mossa));
+  }
+
+  const mossaAvversario = decidiMossa(destra, pallina);
+  muoviRacchetta(sinistra, mossa, campo, dt);
+  muoviRacchetta(destra, mossaAvversario, campo, dt);
+  muoviPallina(pallina, dt);
+  rimbalzaSuiBordi(pallina, campo);
+  colpisci(pallina, sinistra);
+  colpisci(pallina, destra);
+  if (segnaPunto(pallina, campo, punti) !== "nessuno") {
+    lanciaPallina();
+  }
+
+  disegna();
+  requestAnimationFrame(ciclo);              // chiede al browser un altro giro
+}
+
+requestAnimationFrame(ciclo);
+
+// ============================================================
+// SFIDE, dalla più facile
+// 1. Fai vincere sempre l'avversario cambiando un numero solo.
+// 2. Fai accelerare la pallina a ogni colpo (cerca vx in colpisci).
+// 3. Ferma la partita quando qualcuno arriva a 5 punti.
+// 4. Aggiungi la gravità: una riga in muoviPallina che cambia vy.
+// 5. Trasforma l'avversario in un secondo giocatore con altri due tasti.
+//
+// SE TI FAI AIUTARE DA UN'IA (vibe coding)
+// - Decidi tu quale pezzo cambiare e incolla solo quello.
+// - Scrivi quando, che cosa, quanto e fino a dove.
+// - Chiedi di cambiare meno righe possibile e di spiegarle.
+// - Leggi ogni riga nuova prima di salvarla, poi prova il gioco.
+// - Usa solo l'IA indicata dal docente e non scrivere mai dati personali.
+// ============================================================
+</script>
+</body>
+</html>
