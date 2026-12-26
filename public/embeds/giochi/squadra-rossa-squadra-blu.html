@@ -329,6 +329,8 @@ body.scena-on nav a{padding:8px 9px}
   <section id="tabella" hidden><div class="prose pbreak" style="max-width:none" id="tab"></div></section>
 </main>
 <script>
+/** «1 gettone», «2 gettoni»: il numero con il nome al singolare o al plurale. */
+function quanti(n, uno, tanti) { return n + ' ' + (String(n) === '1' ? uno : tanti); }
 {
 /* ===== CONTENUTI DELLA MC (il motore sotto è riusabile: per un'altra MC si cambiano G.difese, G.attacchi e le domande) ===== */
 const G={
@@ -596,7 +598,7 @@ function fortezza(o, x0, x1, y0) {
     let g = on ? pezzo(id) : posto(0, 0, pezzo(id), 1, `opacity="${puo ? .42 : .22}"`);
     if (!on && o.fase !== 'fine') g += (puo ? tond(px, py, 30, 'none', 'stroke="#fff" stroke-width="3" stroke-dasharray="5 7"') : '') + tond(px, py, 15 * Math.min(KT, 1.5), puo ? ORO : '#8c8fa8', `stroke="${puo ? '#b07d05' : '#5e617a'}" stroke-width="3"`) + scritta(px, py + 6 * Math.min(KT, 1.5), costo, 17 * Math.min(KT, 1.5), '#2a1500');
     if (!piccolo() && o.fase !== 'fine' && o.fase !== 'intro') g += targa(cx, cy, CORTI[id], on ? BLU : puo ? '#fff' : 'rgba(255,255,255,.55)', on ? '#fff' : '#22343f', 14);
-    h += puo ? `<g data-tocca="${id}" role="button" aria-label="Costruisci ${esc(CORTI[id])}, ${costo} gettoni">${rett(px - 46, py - 50, 92, 96, 'transparent')}${g}</g>` : g; }
+    h += puo ? `<g data-tocca="${id}" role="button" aria-label="Costruisci ${esc(CORTI[id])}, ${quanti(costo,'gettone','gettoni')}">${rett(px - 46, py - 50, 92, 96, 'transparent')}${g}</g>` : g; }
   return h;
 }
 /** Parte viva: stelle, fuoco, bandiere, campo rosso e il film dell'attacco. p da 0 a 1 durante il film, t in secondi. */
@@ -700,6 +702,14 @@ const coins=(n,off=0)=>Array.from({length:n},(_,i)=>`<span class="coin${i>=n-off
 const hood=`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4C18 4 10 16 10 30v26h44V30C54 16 46 4 32 4z" fill="var(--red)"/><ellipse cx="32" cy="34" rx="14" ry="15" fill="#1b1b24"/><ellipse cx="26" cy="32" rx="3.5" ry="2.4" fill="#ffd8d4"/><ellipse cx="38" cy="32" rx="3.5" ry="2.4" fill="#ffd8d4"/></svg>`;
 
 let S;
+/* la partita resta nel browser: si salva all'inizio di ogni round e a ogni spesa, si riprende dallo stesso round */
+const SAVE='squadra-rossa-squadra-blu-v1';
+function salva(){try{if(S.fase==='end')localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,JSON.stringify({...S,dif:[...S.dif],seq:S.seq.map(a=>a.id),log:S.log.map(l=>({...l,a:l.a.id}))}))}catch(e){}}
+function salvata(){try{
+  const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(!d||d.fase!=='intel'||d.r>=G.round)return null;
+  const A=id=>{const a=G.attacchi.find(x=>x.id===id);if(!a)throw 0;return a};
+  return {...d,dif:new Set(d.dif),seq:d.seq.map(A),log:d.log.map(l=>({...l,a:A(l.a)}))};
+}catch(e){return null}}
 function nuovaPartita(){
   const pool=l=>shuffle(G.attacchi.filter(a=>a.liv===l));
   const p={1:pool(1),2:pool(2),3:pool(3)};
@@ -719,19 +729,21 @@ function aiutoBox(k){
 }
 
 function intro(){
+  const sv=salvata();
   $('#gioca').innerHTML=palco('La fortezza della squadra blu al tramonto: mura, torri e nove difese ancora da costruire. Nel bosco il campo della squadra rossa.',`<div class="insegna">
     <div class="kick">Sei la squadra blu</div>
     <h2>Difendi la tua fortezza digitale</h2>
     <p>La squadra rossa prepara ${G.round} attacchi ai tuoi account, al telefono e ai tuoi file. Non sai quale arriva: scegli le difese <b>prima</b>.</p>
     <p>Tocca una difesa sulla fortezza per costruirla con i gettoni. Poi aspetta l’attacco e trova il segnale d’allarme.</p>
-    <div class="row"><button class="b p g" id="go">Inizia la partita</button><span class="muted">${G.round} round · circa 15 minuti</span></div>
+    <div class="row"><button class="b p g" id="go">Inizia la partita</button>${sv?`<button class="b" id="resume">Riprendi dal round ${sv.r+1}</button>`:''}<span class="muted">${G.round} round · circa 15 minuti</span></div>
     <details class="reg"><summary>Obiettivi e regole</summary><ul>
       <li>Leggi l’indizio sull’attacco in arrivo. Una domanda di indagine costa ${G.costoDomanda} gettone.</li>
       <li>Le difese che compri restano attive per tutta la partita. Parti con ${G.gettoniIniziali} gettoni e a ogni round ne ricevi ${G.gettoniPerRound===1?'uno':G.gettoniPerRound}: non bastano per tutte.</li>
-      <li>Attacco bloccato: ${G.punti.blo} punti. Danno ridotto: ${G.punti.att}. Attacco riuscito: perdi un cuore e una bandiera.</li>
+      <li>Attacco bloccato: ${quanti(G.punti.blo,'punto','punti')}. Danno ridotto: ${G.punti.att}. Attacco riuscito: perdi un cuore e una bandiera.</li>
       <li>Segnale d’allarme trovato: +${G.punti.segnale} punto.</li>
     </ul></details></div>`,'alto');
   vestiPalco(true);scenaFase('intro');
+  if(sv)$('#resume').onclick=()=>{S=sv;render()};
   $('#go').onclick=()=>{S.fase='intel';S.r=0;S.gettoni=G.gettoniIniziali;stats();round()};
 }
 
@@ -741,7 +753,7 @@ function defList(locked){
     const a=locked?att():null;
     const cl=on?(locked&&a.ferma.includes(d.id)?' hit':locked&&a.attenua.includes(d.id)?' half':''):'';
     const fx=cl===' hit'?'Ha fermato l’attacco':cl===' half'?'Ha ridotto il danno':'';
-    return `<button class="def${on?' on':''}${cl}" data-d="${d.id}" ${(!can&&!on)||locked||on?'aria-disabled="true"':''} aria-label="${esc(d.nome)}, costo ${d.costo} gettoni${on?', attiva':''}${fx?', '+fx.toLowerCase():''}">
+    return `<button class="def${on?' on':''}${cl}" data-d="${d.id}" ${(!can&&!on)||locked||on?'aria-disabled="true"':''} aria-label="${esc(d.nome)}, costo ${quanti(d.costo,'gettone','gettoni')}${on?', attiva':''}${fx?', '+fx.toLowerCase():''}">
       ${icon(d.ic)}<h4>${d.nome}</h4><p>${d.cosa}</p>${on?`<span class="tag">${fx?'Attiva · '+fx:'Attiva'}</span>`:`<span class="price" aria-hidden="true">${coins(d.costo)} costo ${d.costo}</span>`}</button>`}).join('')}</div>`;
 }
 
@@ -750,7 +762,7 @@ function round(){
   render();
 }
 function render(){
-  stats();
+  stats();salva();
   const a=att();
   const qs=G.domande.map(q=>{const k=S.chieste[q.k];const ok=k===undefined&&S.gettoni>=G.costoDomanda;
     return `<button class="q" data-q="${q.k}" ${k!==undefined||!ok?'aria-disabled="true"':''}><span class="qi"><svg viewBox="0 0 24 24" aria-hidden="true">${QIC[q.k]}</svg><span>${q.t}</span></span>${k===undefined?`<span class="cost">${G.costoDomanda} gettone</span>`:`<span class="ans ${k?'si':'no'}">${k?'SÌ':'NO'}</span>`}</button>`}).join('');
@@ -801,12 +813,12 @@ function rivela(){
   const opts=shuffle([a.segnale,...a.distr]);
   stats();
   const colo={blo:'var(--ok)',att:'var(--warn)',pas:'var(--red)'}[e];
-  $('#gioca').innerHTML=palco(`${a.nome}: ${NOMI[e].toLowerCase()}. ${testo}`,`<div class="verdettone" style="--c:${colo}">${NOMI[e]}<small>+${G.punti[e]} punti${e==='pas'?' · −1 cuore':''}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="arena dopo">
+  $('#gioca').innerHTML=palco(`${a.nome}: ${NOMI[e].toLowerCase()}. ${testo}`,`<div class="verdettone" style="--c:${colo}">${NOMI[e]}<small>+${quanti(G.punti[e],'punto','punti')}${e==='pas'?' · −1 cuore':''}</small></div><button class="b salta">Salta</button>`,'esito')+`<div class="arena dopo">
     <div class="panel">
       <div class="kick">Round ${S.r+1} · l’attacco</div>
       <div class="atk">${ill(a.id)}<div><h3 style="color:var(--red)">${a.nome}</h3><div class="muted">Livello ${a.liv} · ${CH[a.canale][0]}</div></div></div>
       ${device(a)}
-      <div class="verdict ${e}" role="status">${scudo(e)}<h3>${NOMI[e]} <span style="font-size:18px">+${G.punti[e]} punti${e==='pas'?' · −1 cuore':''}</span></h3><div><b>${testo}</b></div><div>${a.perche}</div></div>
+      <div class="verdict ${e}" role="status">${scudo(e)}<h3>${NOMI[e]} <span style="font-size:18px">+${quanti(G.punti[e],'punto','punti')}${e==='pas'?' · −1 cuore':''}</span></h3><div><b>${testo}</b></div><div>${a.perche}</div></div>
     </div>
     <div class="panel">
       <h3>${a.dom}</h3>
@@ -826,7 +838,7 @@ function rivela(){
     const fine=S.vite<=0||S.r+1>=G.round;
     $('#after').innerHTML=`<p style="margin:4px 0"><b>${ok?'Giusto, +1 punto.':'Non era questo.'}</b> ${ok?'':`Il segnale era: ${a.segnale.toLowerCase()}. La risposta che hai scelto descrive un dettaglio che si trova anche nei messaggi veri: la prossima volta cerca il dettaglio che non torna.`}</p><button class="b p" id="next">${fine?'Vedi il risultato':'Prossimo round'}</button>`;
     $('#next').focus({preventScroll:true});
-    $('#next').onclick=()=>{if(fine){S.fase='end';fineGioco()}else{S.r++;S.gettoni+=G.gettoniPerRound;round()}};
+    $('#next').onclick=()=>{if(fine){S.fase='end';salva();fineGioco()}else{S.r++;S.gettoni+=G.gettoniPerRound;round()}};
   });
   document.querySelector('.opt').focus({preventScroll:true});
 }
@@ -852,9 +864,9 @@ function fineGioco(){
   const conta=d=>G.attacchi.filter(a=>a.ferma.includes(d.id)).length;
   const mancanti=G.difese.filter(d=>!S.dif.has(d.id)).sort((x,y)=>conta(y)-conta(x)||x.costo-y.costo).slice(0,3);
   const morto=S.vite<=0;
-  $('#gioca').innerHTML=palco(morto?'La fortezza è caduta: tre bandiere rosse sulle torri e la squadra rossa davanti al portone.':`La fortezza ha resistito: ${S.vite} bandiere blu sulle torri e ${S.dif.size} difese costruite.`,`<div class="verdettone" style="--c:${morto?'var(--red)':'var(--blu)'}">${morto?'Fortezza caduta':'La fortezza resiste'}<small>${S.punti} punti · ${n} ${n===1?'stella':'stelle'} su 3</small></div>`,'esito')+`<div class="panel"><div class="hero" style="align-items:start"><div>
+  $('#gioca').innerHTML=palco(morto?'La fortezza è caduta: tre bandiere rosse sulle torri e la squadra rossa davanti al portone.':`La fortezza ha resistito: ${S.vite} bandiere blu sulle torri e ${S.dif.size} difese costruite.`,`<div class="verdettone" style="--c:${morto?'var(--red)':'var(--blu)'}">${morto?'Fortezza caduta':'La fortezza resiste'}<small>${quanti(S.punti,'punto','punti')} · ${n} ${n===1?'stella':'stelle'} su 3</small></div>`,'esito')+`<div class="panel"><div class="hero" style="align-items:start"><div>
     <div class="kick">${morto?'Il tuo profilo è stato violato':'Partita finita'}</div>
-    <div class="row" style="gap:16px;margin:6px 0"><div class="big">${S.punti}<span style="font-size:24px;color:var(--soft)"> / ${max}</span></div><div class="stars" aria-label="${n} stelle su 3">${[0,1,2].map(i=>star(i<n)).join('')}</div></div>
+    <div class="row" style="gap:16px;margin:6px 0"><div class="big">${S.punti}<span style="font-size:24px;color:var(--soft)"> / ${max}</span></div><div class="stars" aria-label="${quanti(n,'stella','stelle')} su 3">${[0,1,2].map(i=>star(i<n)).join('')}</div></div>
     ${n?`<ul style="margin:0 0 8px">${G.stelleNomi.slice(0,n).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p style="margin:0 0 8px">Nessuna stella questa volta: guarda le due scelte decisive e riprova.</p>'}
     <p>Hai bloccato <b>${nb}</b> attacchi su ${S.log.length} e riconosciuto <b>${S.log.filter(l=>l.seg).length}</b> segnali d’allarme.${morto?' Tre attacchi riusciti: la squadra rossa ha preso il controllo dei tuoi account.':''}</p>
     <div class="log">${S.log.map((l,i)=>`<div><span class="row" style="flex-wrap:nowrap">${ill(l.a.id,'lg')}<span class="pill ${l.e}">${NOMI[l.e]}</span></span><span>${i+1}. ${l.a.nome}${l.by.length?` <span class="muted">· ${l.by.map(d=>D[d].nome).join(', ')}</span>`:''}</span><span>${l.seg?'✓ segnale':''}</span></div>`).join('')}</div>
@@ -959,5 +971,118 @@ if(location.search.includes('stampa'))document.body.classList.add('stampa');
 </footer>
 <script>if(/[?&]stampa/.test(location.search)){var f=document.getElementById('pt-firma');if(f)f.style.display='none';}</script>
 <!--/FIRMA-PROFTECNOLOGIA-->
+<script id="fuoco">
+/* Fuoco della tastiera: molti giochi ridisegnano la schermata dopo ogni scelta e il pulsante appena premuto sparisce.
+   Chi gioca con la tastiera o con un lettore di schermo ripartirebbe dall'inizio della pagina.
+   Qui il fuoco torna sullo stesso comando, se c'è ancora, altrimenti va al titolo della schermata nuova.
+   Non tocca nulla quando il gioco sposta il fuoco da solo. */
+(() => {
+  const COMANDI = 'button,a[href],input,select,textarea,summary,[role="button"],[tabindex="0"]';
+  let ultimo = null, firma = '', posto = null, chiesto = false, tastiera = false;
+  // checkVisibility esclude anche ciò che sta in un riquadro <details> chiuso
+  const visibile = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && (!e.checkVisibility || e.checkVisibility());
+  /** Che cosa rende riconoscibile un comando dopo che la schermata è stata ridisegnata. */
+  const impronta = e => e.tagName + '#' + e.id + '|' + Object.keys(e.dataset).sort().map(k => k + '=' + e.dataset[k]).join('&') + '|' + (e.name || '') + (e.type === 'radio' ? e.value : '')
+    + (e.id || Object.keys(e.dataset).length ? '' : '|' + (e.getAttribute('aria-label') || e.textContent).trim());
+  const segna = e => {
+    ultimo = e; firma = impronta(e);
+    // i contenitori, dal più vicino: dopo il ridisegno si riparte dal primo rimasto in pagina
+    posto = []; for (let p = e.parentElement; p; p = p.parentElement) posto.push(p);
+  };
+  const perso = () => ultimo && (!document.activeElement || document.activeElement === document.body || document.activeElement === ultimo)
+    && (!ultimo.isConnected || ultimo.disabled || !visibile(ultimo));
+  function ritrova() {
+    chiesto = false;
+    if (!perso()) return;
+    const casa = posto.find(p => p.isConnected && visibile(p)) || document.body;
+    const finestra = [...document.querySelectorAll('dialog[open],[role="dialog"]')].filter(visibile).pop();
+    const qui = finestra || casa;
+    const uguale = [...document.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e) && impronta(e) === firma);
+    const meta = uguale || [...qui.querySelectorAll('h1,h2,h3,[role="status"],.kick')].find(e => visibile(e) && !e.closest('svg'))
+      || [...qui.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e)) || (qui === document.body ? null : qui);
+    if (!meta) { ultimo = null; return; }
+    if (!meta.matches(COMANDI)) { meta.tabIndex = -1; meta.style.outline = 'none'; }
+    meta.focus({preventScroll: true});
+    // la pagina scorre solo per chi usa la tastiera: con il dito o il mouse resta dove l'ha messa il gioco
+    const r = meta.getBoundingClientRect();
+    if (tastiera && (r.bottom < 0 || r.top > innerHeight)) meta.scrollIntoView({block: 'center'});
+  }
+  document.addEventListener('focusin', e => { if (e.target instanceof HTMLElement && e.target !== document.body) segna(e.target); });
+  // chi clicca con il mouse su Safari non dà il fuoco ai pulsanti: lo si ricorda lo stesso
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest(COMANDI); if (c instanceof HTMLElement) segna(c); }, true);
+  document.addEventListener('keydown', () => { tastiera = true; }, true);
+  document.addEventListener('pointerdown', () => { tastiera = false; }, true);
+  new MutationObserver(() => { if (chiesto || !ultimo) return; if (document.activeElement && document.activeElement !== document.body && document.activeElement !== ultimo) return; chiesto = true; requestAnimationFrame(ritrova); })
+    .observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'style', 'class', 'open']});
+})();
+</script>
+<script id="ingrandisci">
+/* Figure più grandi (UDL, percezione): quando in una figura ci sono scritte sotto gli 11 px, nella testata compare «Ingrandisci».
+   Apre una copia ferma della figura con le scritte ad almeno 14 px, da scorrere con il dito, il mouse o le frecce. Il gioco non cambia. */
+(() => {
+  const PICCOLO = 11, COMODO = 14, MASSIMO = 3.2;
+  const testata = document.querySelector('header');
+  if (!testata || !window.HTMLDialogElement || /[?&]stampa/.test(location.search)) return;
+  /* corpo vero, in pixel sullo schermo, delle scritte che si vedono dentro la figura */
+  const corpi = svg => {
+    const q = svg.getBoundingClientRect(), r = [];
+    for (const t of svg.querySelectorAll('text')) {
+      const c = t.getBoundingClientRect(), m = t.getScreenCTM();
+      if (!m || !c.width || c.right < q.left || c.left > q.right || c.bottom < q.top || c.top > q.bottom || !/[\p{L}\d]/u.test(t.textContent)) continue;
+      r.push(parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+    }
+    return r;
+  };
+  const figure = () => [...document.querySelectorAll('svg')].filter(s => !s.closest('dialog,header,footer') && s.clientWidth >= 200 && s.checkVisibility?.() !== false)
+    .map(s => ({s, min: Math.min(...corpi(s))})).filter(x => x.min < PICCOLO);
+
+  const stile = document.createElement('style');
+  stile.textContent = `.ingrandisci{font:700 14px/1.2 inherit;font-family:inherit;color:inherit;background:none;border:2px solid currentColor;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap;flex:none}
+.ingrandisci:focus-visible,.figure-grandi button:focus-visible,.figure-grandi .rullo:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.figure-grandi{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff;color:#1c2733;font-family:inherit}
+.figure-grandi[open]{display:flex;flex-direction:column}
+.figure-grandi .testa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #c6ced6;font-size:16px}
+.figure-grandi .testa button{font:700 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0d3c78;color:#fff;cursor:pointer}
+.figure-grandi .rullo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.figure-grandi .rullo svg{display:block;max-width:none!important;max-height:none!important;margin:0 0 16px;position:static!important}
+@media print{.ingrandisci,.figure-grandi{display:none!important}}`;
+  document.head.append(stile);
+  const tasto = document.createElement('button');
+  tasto.type = 'button'; tasto.className = 'ingrandisci'; tasto.textContent = 'Ingrandisci'; tasto.hidden = true; tasto.style.display = 'none';
+  tasto.setAttribute('aria-label', 'Ingrandisci le figure con le scritte piccole');
+  const tema = testata.querySelector('#tema'), nav = testata.querySelector('nav');
+  if (tema) tema.after(tasto); else (nav || testata).append(tasto);
+  const dlg = document.createElement('dialog');
+  dlg.className = 'figure-grandi'; dlg.setAttribute('aria-label', 'Figure ingrandite');
+  dlg.innerHTML = '<div class="testa"><span>Scorri per vedere tutta la figura</span><button type="button">Chiudi</button></div><div class="rullo" tabindex="0" role="group" aria-label="Figure ingrandite, scorri con le frecce"></div>';
+  document.body.append(dlg);
+  const rullo = dlg.querySelector('.rullo');
+  dlg.querySelector('button').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => { rullo.textContent = ''; });
+
+  /* la copia porta con sé i colori e i caratteri calcolati, perché fuori dal suo riquadro perderebbe gli stili della pagina */
+  const PROPRI = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size', 'font-family', 'font-weight', 'text-anchor', 'transform', 'transform-origin', 'transform-box', 'display', 'visibility'];
+  const copia = svg => {
+    const c = svg.cloneNode(true), a = [svg, ...svg.querySelectorAll('*')], b = [c, ...c.querySelectorAll('*')];
+    a.forEach((e, i) => { if (!i || !b[i].style) return; const s = getComputedStyle(e); for (const p of PROPRI) b[i].style.setProperty(p, s.getPropertyValue(p)); b[i].style.animation = 'none'; b[i].removeAttribute('tabindex'); b[i].removeAttribute('data-tocca'); });
+    return c;
+  };
+  tasto.onclick = () => {
+    for (const {s, min} of figure()) {
+      const k = Math.min(MASSIMO, Math.max(1, COMODO / min)), c = copia(s);
+      if (!c.getAttribute('viewBox')) c.setAttribute('viewBox', `0 0 ${s.clientWidth} ${s.clientHeight}`);
+      c.style.width = s.clientWidth * k + 'px'; c.style.height = s.clientHeight * k + 'px';
+      rullo.append(c);
+    }
+    dlg.showModal(); rullo.focus({preventScroll: true}); rullo.scrollLeft = (rullo.scrollWidth - rullo.clientWidth) / 2; rullo.scrollTop = 0;
+  };
+
+  let attesa = 0;
+  const controlla = () => { attesa = 0; if (dlg.open) return; const si = figure().length > 0; tasto.hidden = !si; tasto.style.display = si ? '' : 'none'; };
+  const dopo = () => { if (!attesa) attesa = setTimeout(controlla, 400); };
+  new MutationObserver(m => { if (m.some(x => !tasto.contains(x.target) && !dlg.contains(x.target))) dopo(); }).observe(document.body, {childList: true, subtree: true});
+  addEventListener('resize', dopo); addEventListener('hashchange', dopo); dopo();
+})();
+</script>
 </body>
 </html>

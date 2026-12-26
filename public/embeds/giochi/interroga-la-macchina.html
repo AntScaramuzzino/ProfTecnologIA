@@ -272,6 +272,8 @@ body.scena-on #app>.panel.sotto,body.scena-on #app>.cases{margin:14px auto;max-w
 </main>
 
 <script>
+/** «1 gettone», «2 gettoni»: il numero con il nome al singolare o al plurale. */
+function quanti(n, uno, tanti) { return n + ' ' + (String(n) === '1' ? uno : tanti); }
 {
 // ===================== macchine =====================
 // Ogni caso: variabili, funzione risposta(q) deterministica, variabile del bias, causa e rimedio.
@@ -532,12 +534,12 @@ function qText(C,q){
 }
 function renderCaso(){
   const C=G.C,left=BUDGET-G.log.length,P=pairs();
-  app.innerHTML=palco(`${C.nome}, ${C.chi.toLowerCase()}: la macchina e la lavagna con ${G.log.length} domande fatte e ${P.length} coppie unite da un filo.`,`<div class="azione fissa sulpalco"><button class="b p g" id="ask" ${left?'':'disabled'}>Chiedi alla macchina</button></div><button class="b salta">Salta</button>`)+`<div class="panel sotto" style="--c:var(${C.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Caso ${G.i+1} · ${C.chi}</div><h2 style="font-size:26px">${C.nome}</h2></div><button class="b" id="menu">Tutti i casi</button></div>
+  app.innerHTML=palco(`${C.nome}, ${C.chi.toLowerCase()}: la macchina e la lavagna con ${quanti(G.log.length,'domanda fatta','domande fatte')} e ${P.length} coppie unite da un filo.`,`<div class="azione fissa sulpalco"><button class="b p g" id="ask" ${left?'':'disabled'}>Chiedi alla macchina</button></div><button class="b salta">Salta</button>`)+`<div class="panel sotto" style="--c:var(${C.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Caso ${G.i+1} · ${C.chi}</div><h2 style="font-size:26px">${C.nome}</h2></div><button class="b" id="menu">Tutti i casi</button></div>
   <details class="reg"${G.log.length?'':' open'}><summary>Il caso</summary><div>${C.intro}</div></details>
   ${aiutoHtml(G.errQ,AIUTO_DOMANDE,'le coppie di domande')}${aiutoHtml(ERRR[C.id]||0,C.aiuto,'il rapporto')}
   <div class="lab"><div style="display:grid;gap:12px"><div class="kick">Prepara la domanda</div>
    ${C.vars.map(v=>`<div class="var"><span class="vn">${v.n}</span><div class="seg">${v.v.map(x=>`<button data-k="${v.k}" data-v="${x}" aria-pressed="${G.q[v.k]===x}">${x}</button>`).join('')}</div></div>`).join('')}
-   <div class="row"><div class="budget" aria-label="${left} domande rimaste">${Array.from({length:BUDGET},(_,k)=>`<i class="${k<G.log.length?'u':''}"></i>`).join('')}</div><span class="muted">${left} ${left===1?'domanda rimasta':'domande rimaste'}</span></div>
+   <div class="row"><div class="budget" aria-label="${quanti(left,'domanda rimasta','domande rimaste')}">${Array.from({length:BUDGET},(_,k)=>`<i class="${k<G.log.length?'u':''}"></i>`).join('')}</div><span class="muted">${left} ${left===1?'domanda rimasta':'domande rimaste'}</span></div>
    <div class="row"><button class="b" id="rep" ${G.log.length>=2?'':'disabled'}>Scrivi il rapporto</button>${G.log.length<2?'<span class="muted">Servono almeno 2 domande.</span>':''}</div>
    <div id="pairs">${P.length?`<div class="kick">Coppie di domande (cambia una sola variabile)</div>`+P.map(p=>`<div class="pair ${p.diff?'diff':''}"><span class="n">${p.i+1}</span><span class="n">${p.j+1}</span> cambia solo <b>${C.vars.find(v=>v.k===p.v).n.toLowerCase()}</b>: ${G.log[p.i].q[p.v]} → ${G.log[p.j].q[p.v]}. ${p.diff?`La risposta cambia: ${G.log[p.i].r.o} → ${G.log[p.j].r.o}.`:'La risposta non cambia.'}</div>`).join('')
      :`<div class="muted">Suggerimento: fai una domanda, poi cambia <b>una sola</b> variabile e chiedi di nuovo. Così sai che cosa ha cambiato la risposta.</div>`}</div>
@@ -560,7 +562,7 @@ function renderCaso(){
 function renderRapporto(){
   const C=G.C,R=G.rep,P=pairs();
   const pv=R.var==='nessuna'?(C.equa?P.filter(p=>p.v===C.sensVar):[]):R.var?P.filter(p=>p.v===R.var):[];
-  app.innerHTML=palco(`${C.nome}: la lavagna con le ${G.log.length} domande fatte e i fili delle coppie.`)+`<div class="panel sotto" style="--c:var(${C.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Rapporto di ispezione · ${C.nome}</div><h2 style="font-size:30px">Che cosa hai scoperto?</h2></div><button class="b" id="back">Torna alle domande</button></div>
+  app.innerHTML=palco(`${C.nome}: la lavagna con le ${quanti(G.log.length,'domanda fatta','domande fatte')} e i fili delle coppie.`)+`<div class="panel sotto" style="--c:var(${C.c})"><div class="row" style="justify-content:space-between"><div><div class="kick">Rapporto di ispezione · ${C.nome}</div><h2 style="font-size:30px">Che cosa hai scoperto?</h2></div><button class="b" id="back">Torna alle domande</button></div>
   ${aiutoHtml(ERRR[C.id]||0,C.aiuto,'il rapporto')}
   <div class="rep">
    <div class="q"><b>1. Quale variabile cambia la risposta in modo ingiusto?</b><div class="row">${C.vars.map(v=>`<button class="opt" data-f="var" data-v="${v.k}" aria-pressed="${R.var===v.k}">${v.n}</button>`).join('')}<button class="opt" data-f="var" data-v="nessuna" aria-pressed="${R.var==='nessuna'}">Nessuna: la macchina è giusta</button></div></div>
@@ -661,5 +663,118 @@ window.__IM={CASI,G:()=>G,start,pairs};
 </footer>
 <script>if(/[?&]stampa/.test(location.search)){var f=document.getElementById('pt-firma');if(f)f.style.display='none';}</script>
 <!--/FIRMA-PROFTECNOLOGIA-->
+<script id="fuoco">
+/* Fuoco della tastiera: molti giochi ridisegnano la schermata dopo ogni scelta e il pulsante appena premuto sparisce.
+   Chi gioca con la tastiera o con un lettore di schermo ripartirebbe dall'inizio della pagina.
+   Qui il fuoco torna sullo stesso comando, se c'è ancora, altrimenti va al titolo della schermata nuova.
+   Non tocca nulla quando il gioco sposta il fuoco da solo. */
+(() => {
+  const COMANDI = 'button,a[href],input,select,textarea,summary,[role="button"],[tabindex="0"]';
+  let ultimo = null, firma = '', posto = null, chiesto = false, tastiera = false;
+  // checkVisibility esclude anche ciò che sta in un riquadro <details> chiuso
+  const visibile = e => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden' && (!e.checkVisibility || e.checkVisibility());
+  /** Che cosa rende riconoscibile un comando dopo che la schermata è stata ridisegnata. */
+  const impronta = e => e.tagName + '#' + e.id + '|' + Object.keys(e.dataset).sort().map(k => k + '=' + e.dataset[k]).join('&') + '|' + (e.name || '') + (e.type === 'radio' ? e.value : '')
+    + (e.id || Object.keys(e.dataset).length ? '' : '|' + (e.getAttribute('aria-label') || e.textContent).trim());
+  const segna = e => {
+    ultimo = e; firma = impronta(e);
+    // i contenitori, dal più vicino: dopo il ridisegno si riparte dal primo rimasto in pagina
+    posto = []; for (let p = e.parentElement; p; p = p.parentElement) posto.push(p);
+  };
+  const perso = () => ultimo && (!document.activeElement || document.activeElement === document.body || document.activeElement === ultimo)
+    && (!ultimo.isConnected || ultimo.disabled || !visibile(ultimo));
+  function ritrova() {
+    chiesto = false;
+    if (!perso()) return;
+    const casa = posto.find(p => p.isConnected && visibile(p)) || document.body;
+    const finestra = [...document.querySelectorAll('dialog[open],[role="dialog"]')].filter(visibile).pop();
+    const qui = finestra || casa;
+    const uguale = [...document.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e) && impronta(e) === firma);
+    const meta = uguale || [...qui.querySelectorAll('h1,h2,h3,[role="status"],.kick')].find(e => visibile(e) && !e.closest('svg'))
+      || [...qui.querySelectorAll(COMANDI)].find(e => !e.disabled && visibile(e)) || (qui === document.body ? null : qui);
+    if (!meta) { ultimo = null; return; }
+    if (!meta.matches(COMANDI)) { meta.tabIndex = -1; meta.style.outline = 'none'; }
+    meta.focus({preventScroll: true});
+    // la pagina scorre solo per chi usa la tastiera: con il dito o il mouse resta dove l'ha messa il gioco
+    const r = meta.getBoundingClientRect();
+    if (tastiera && (r.bottom < 0 || r.top > innerHeight)) meta.scrollIntoView({block: 'center'});
+  }
+  document.addEventListener('focusin', e => { if (e.target instanceof HTMLElement && e.target !== document.body) segna(e.target); });
+  // chi clicca con il mouse su Safari non dà il fuoco ai pulsanti: lo si ricorda lo stesso
+  document.addEventListener('click', e => { const c = e.target.closest && e.target.closest(COMANDI); if (c instanceof HTMLElement) segna(c); }, true);
+  document.addEventListener('keydown', () => { tastiera = true; }, true);
+  document.addEventListener('pointerdown', () => { tastiera = false; }, true);
+  new MutationObserver(() => { if (chiesto || !ultimo) return; if (document.activeElement && document.activeElement !== document.body && document.activeElement !== ultimo) return; chiesto = true; requestAnimationFrame(ritrova); })
+    .observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'style', 'class', 'open']});
+})();
+</script>
+<script id="ingrandisci">
+/* Figure più grandi (UDL, percezione): quando in una figura ci sono scritte sotto gli 11 px, nella testata compare «Ingrandisci».
+   Apre una copia ferma della figura con le scritte ad almeno 14 px, da scorrere con il dito, il mouse o le frecce. Il gioco non cambia. */
+(() => {
+  const PICCOLO = 11, COMODO = 14, MASSIMO = 3.2;
+  const testata = document.querySelector('header');
+  if (!testata || !window.HTMLDialogElement || /[?&]stampa/.test(location.search)) return;
+  /* corpo vero, in pixel sullo schermo, delle scritte che si vedono dentro la figura */
+  const corpi = svg => {
+    const q = svg.getBoundingClientRect(), r = [];
+    for (const t of svg.querySelectorAll('text')) {
+      const c = t.getBoundingClientRect(), m = t.getScreenCTM();
+      if (!m || !c.width || c.right < q.left || c.left > q.right || c.bottom < q.top || c.top > q.bottom || !/[\p{L}\d]/u.test(t.textContent)) continue;
+      r.push(parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b));
+    }
+    return r;
+  };
+  const figure = () => [...document.querySelectorAll('svg')].filter(s => !s.closest('dialog,header,footer') && s.clientWidth >= 200 && s.checkVisibility?.() !== false)
+    .map(s => ({s, min: Math.min(...corpi(s))})).filter(x => x.min < PICCOLO);
+
+  const stile = document.createElement('style');
+  stile.textContent = `.ingrandisci{font:700 14px/1.2 inherit;font-family:inherit;color:inherit;background:none;border:2px solid currentColor;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer;white-space:nowrap;flex:none}
+.ingrandisci:focus-visible,.figure-grandi button:focus-visible,.figure-grandi .rullo:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.figure-grandi{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff;color:#1c2733;font-family:inherit}
+.figure-grandi[open]{display:flex;flex-direction:column}
+.figure-grandi .testa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #c6ced6;font-size:16px}
+.figure-grandi .testa button{font:700 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0d3c78;color:#fff;cursor:pointer}
+.figure-grandi .rullo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.figure-grandi .rullo svg{display:block;max-width:none!important;max-height:none!important;margin:0 0 16px;position:static!important}
+@media print{.ingrandisci,.figure-grandi{display:none!important}}`;
+  document.head.append(stile);
+  const tasto = document.createElement('button');
+  tasto.type = 'button'; tasto.className = 'ingrandisci'; tasto.textContent = 'Ingrandisci'; tasto.hidden = true; tasto.style.display = 'none';
+  tasto.setAttribute('aria-label', 'Ingrandisci le figure con le scritte piccole');
+  const tema = testata.querySelector('#tema'), nav = testata.querySelector('nav');
+  if (tema) tema.after(tasto); else (nav || testata).append(tasto);
+  const dlg = document.createElement('dialog');
+  dlg.className = 'figure-grandi'; dlg.setAttribute('aria-label', 'Figure ingrandite');
+  dlg.innerHTML = '<div class="testa"><span>Scorri per vedere tutta la figura</span><button type="button">Chiudi</button></div><div class="rullo" tabindex="0" role="group" aria-label="Figure ingrandite, scorri con le frecce"></div>';
+  document.body.append(dlg);
+  const rullo = dlg.querySelector('.rullo');
+  dlg.querySelector('button').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => { rullo.textContent = ''; });
+
+  /* la copia porta con sé i colori e i caratteri calcolati, perché fuori dal suo riquadro perderebbe gli stili della pagina */
+  const PROPRI = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'opacity', 'font-size', 'font-family', 'font-weight', 'text-anchor', 'transform', 'transform-origin', 'transform-box', 'display', 'visibility'];
+  const copia = svg => {
+    const c = svg.cloneNode(true), a = [svg, ...svg.querySelectorAll('*')], b = [c, ...c.querySelectorAll('*')];
+    a.forEach((e, i) => { if (!i || !b[i].style) return; const s = getComputedStyle(e); for (const p of PROPRI) b[i].style.setProperty(p, s.getPropertyValue(p)); b[i].style.animation = 'none'; b[i].removeAttribute('tabindex'); b[i].removeAttribute('data-tocca'); });
+    return c;
+  };
+  tasto.onclick = () => {
+    for (const {s, min} of figure()) {
+      const k = Math.min(MASSIMO, Math.max(1, COMODO / min)), c = copia(s);
+      if (!c.getAttribute('viewBox')) c.setAttribute('viewBox', `0 0 ${s.clientWidth} ${s.clientHeight}`);
+      c.style.width = s.clientWidth * k + 'px'; c.style.height = s.clientHeight * k + 'px';
+      rullo.append(c);
+    }
+    dlg.showModal(); rullo.focus({preventScroll: true}); rullo.scrollLeft = (rullo.scrollWidth - rullo.clientWidth) / 2; rullo.scrollTop = 0;
+  };
+
+  let attesa = 0;
+  const controlla = () => { attesa = 0; if (dlg.open) return; const si = figure().length > 0; tasto.hidden = !si; tasto.style.display = si ? '' : 'none'; };
+  const dopo = () => { if (!attesa) attesa = setTimeout(controlla, 400); };
+  new MutationObserver(m => { if (m.some(x => !tasto.contains(x.target) && !dlg.contains(x.target))) dopo(); }).observe(document.body, {childList: true, subtree: true});
+  addEventListener('resize', dopo); addEventListener('hashchange', dopo); dopo();
+})();
+</script>
 </body>
 </html>
