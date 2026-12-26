@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumb from "@/components/Breadcrumb";
 import { AREA_META } from "@/lib/mc-loader";
-import { GIOCHI, getGioco, giocoCopertina, giocoPdf, giocoSrc } from "@/lib/giochi";
+import { GIOCHI, getGioco, giocoCodice, giocoCopertina, giocoPdf, giocoSrc } from "@/lib/giochi";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
@@ -40,6 +40,7 @@ export default async function GiocoPage({ params }: Props) {
   if (!g) notFound();
   const area = AREA_META[g.area];
   const pdf = giocoPdf(g);
+  const codice = giocoCodice(g);
 
   return (
     <div className="min-h-screen bg-[#f7f8f5] text-slate-900">
@@ -80,6 +81,15 @@ export default async function GiocoPage({ params }: Props) {
                   className="rounded-full border border-slate-300 bg-white px-6 py-3 text-base font-bold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
                   Scheda e materiali (PDF)
+                </a>
+              )}
+              {codice && (
+                <a
+                  href={`${BASE}${codice}`}
+                  download
+                  className="rounded-full border border-slate-300 bg-white px-6 py-3 text-base font-bold text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                >
+                  Scarica il codice
                 </a>
               )}
               <a href="#guida" className="px-2 py-3 text-base font-bold text-amber-800 underline underline-offset-4">

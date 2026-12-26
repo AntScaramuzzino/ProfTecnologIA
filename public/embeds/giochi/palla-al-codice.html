@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Palla al codice</title>
+  <meta name="description" content="Gioco di Tecnologia: gioca a racchette e pallina, poi apri il programma, trova i guasti e riparalo. Il codice si legge, si cambia e si scarica.">
+  <style>
+    /* Stile base offline: nessuna libreria o font esterno */
+    :root {
+      --bg-desk: #162423;
+      --panel-bg: rgba(22, 36, 35, 0.92);
+      --panel-border: #3d635f;
+      --cream: #f6f1e7;
+      --wood: #c88e55;
+      --wood-dark: #9c6632;
+      --coral: #e06d53;
+      --teal: #4a90a4;
+      --focus: #ffd166;
+      --oro: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background-color: var(--bg-desk);
+      color: var(--cream);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Contenitore principale a schermo intero */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Barra superiore leggera con comandi di gioco e accessibilità */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(15, 26, 25, 0.88);
+      border-bottom: 1px solid rgba(246, 241, 231, 0.12);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mini {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+      margin-right: 4px;
+    }
+
+    /* Pulsanti accessibili con area di tocco comoda */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--panel-border);
+      background: #203735;
+      color: var(--cream);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #2a4946;
+      border-color: var(--wood);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn.is-active {
+      background: #2e5955;
+      border-color: var(--wood);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #e57c63 0%, #c9583e 100%);
+      border-color: #f3a692;
+      color: #ffffff;
+      font-size: 1.15rem;
+      padding: 12px 28px;
+      min-height: 50px;
+      border-radius: 14px;
+      box-shadow: 0 5px 0 #8a3825, 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #ec8971 0%, #d46349 100%);
+      border-color: #ffe0d6;
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 #8a3825, 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Area centrale del Canvas */
+    .stage-wrap {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+
+    /* Suggerimento discreto sui comandi sotto il tavolo */
+    .controls-hint {
+      text-align: center;
+      font-size: 0.82rem;
+      color: rgba(246, 241, 231, 0.78);
+      padding: 4px 10px 8px;
+      flex-shrink: 0;
+    }
+
+    /* Schermata iniziale sovrapposta al tavolo illustrato */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(16, 28, 27, 0.58);
+      backdrop-filter: blur(3px);
+      z-index: 10;
+      transition: opacity 0.25s ease;
+    }
+
+    .start-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .start-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel-bg);
+      border: 2px solid var(--wood);
+      border-radius: 20px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .start-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.7rem, 5vw, 2.3rem);
+      margin: 0 0 6px;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+    }
+
+    .start-sub {
+      margin: 0 0 18px;
+      font-size: 0.96rem;
+      color: rgba(246, 241, 231, 0.85);
+      line-height: 1.4;
+    }
+
+    .mode-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mode-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 10px;
+      border-radius: 14px;
+      border: 2px solid var(--panel-border);
+      background: #1c312f;
+      color: var(--cream);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .mode-card:hover {
+      background: #243f3c;
+    }
+
+    .mode-card.selected {
+      border-color: var(--wood);
+      background: #294c48;
+      box-shadow: inset 0 0 0 1px rgba(246, 241, 231, 0.25);
+    }
+
+    .mode-card:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .mode-desc {
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: rgba(246, 241, 231, 0.76);
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .icon-lg {
+      width: 34px;
+      height: 34px;
+    }
+
+    /* Rispetto delle preferenze di riduzione animazioni del dispositivo */
+    @media (prefers-reduced-motion: reduce) {
+      .btn, .mode-card, .start-overlay {
+        transition: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .top-bar {
+        padding: 6px 8px;
+      }
+      .btn {
+        min-height: 36px;
+        padding: 5px 9px;
+        font-size: 0.82rem;
+      }
+      .brand-mini {
+        display: none;
+      }
+    }
+
+    /* ===== Strati 2-5 ===== */
+    [hidden] { display: none !important; }
+    .app-shell { min-height: 0; }
+    .lavoro { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+    .colonna { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+    .stage-wrap { user-select: none; -webkit-user-select: none; }
+    .schede { display: flex; gap: 4px; background: #0f1a19; border-radius: 12px; padding: 4px; }
+    .schede .btn { border-color: transparent; background: none; }
+    .schede .btn[aria-current=page] { background: var(--cream); color: #162423; }
+    #messaggio { margin: 0; padding: 8px 14px 10px; text-align: center; font-size: 1rem; line-height: 1.35; min-height: 46px; }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .scelte { display: grid; gap: 10px; margin-bottom: 16px; }
+    .scelte .mode-picker { margin: 0; }
+    .start-overlay { overflow: auto; }
+    .start-card { max-width: 520px; margin: auto; }
+    .mode-card { min-width: 0; }
+    .altre { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 14px; }
+    .altre .btn { min-height: 48px; }
+    .pannello { display: none; }
+    body[data-vista=ripara] .lavoro, body[data-vista=codice] .lavoro, body[data-vista=chiedi] .lavoro { grid-template-columns: minmax(0, 1.05fr) minmax(400px, .95fr); }
+    body[data-vista=ripara] #pRipara, body[data-vista=codice] #pCodice, body[data-vista=chiedi] #pChiedi { display: block; }
+    .pannello { overflow: auto; background: #f6f1e7; color: #1c2b2a; padding: 16px 18px 28px; font-size: 1rem; line-height: 1.45; }
+    .pannello h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.45rem; line-height: 1.15; margin: 0 0 8px; }
+    .pannello h2:focus { outline: none; }
+    .pannello h3 { font-size: 1.05rem; margin: 18px 0 6px; }
+    .pannello p { margin: 0 0 10px; }
+    .pannello .btn { background: #fff; color: #1c2b2a; border-color: #3d635f; }
+    .pannello .btn:hover:not(:disabled) { background: #e4efec; }
+    .pannello .btn.pieno { background: #1f5650; color: #fff; }
+    .pannello .btn.pieno:hover:not(:disabled) { background: #184640; }
+    .pannello :focus-visible, .strumenti :focus-visible { outline: 3px solid #b3401f; outline-offset: 2px; }
+    .riga-btn { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+    .strumenti { display: none; flex-wrap: wrap; gap: 6px; justify-content: center; padding: 0 8px 8px; }
+    body:not([data-vista=partita]) .strumenti { display: flex; }
+    body[data-vista=partita] .solo-lab { display: none; }
+    .vive { display: none; grid-template-columns: repeat(6, auto); gap: 4px 6px; justify-content: center; padding: 0 8px 10px; margin: 0; font: 600 .84rem/1.3 ui-monospace, Menlo, Consolas, monospace; }
+    body:not([data-vista=partita]) .vive { display: grid; }
+    .vive div { background: #0f1a19; border-radius: 8px; padding: 4px 8px; min-width: 82px; }
+    .vive dt { color: #a9d6e2; } .vive dd { margin: 0; }
+    .guasti { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0 0 14px; padding: 0; }
+    .guasti button { min-width: 46px; min-height: 46px; padding: 4px 8px; border-radius: 12px; border: 2px solid #3d635f; background: #fff; color: #1c2b2a; font-weight: 800; font-size: 1rem; cursor: pointer; display: grid; justify-items: center; }
+    .guasti button[aria-current=step] { background: #1f5650; color: #fff; }
+    .viti { display: inline-flex; gap: 2px; } .viti svg { width: 12px; height: 12px; } .viti.grandi svg { width: 26px; height: 26px; }
+    .passo { display: flex; gap: 10px; align-items: flex-start; } .passo b.n { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #1f5650; color: #fff; display: grid; place-items: center; font-size: .95rem; }
+    .pezzo { margin: 10px 0; border-radius: 12px; overflow: hidden; background: #12201f; color: #f6f1e7; border: 2px solid #12201f; }
+    .pezzo.acceso { border-color: #ffd166; }
+    .pezzo header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 8px 12px; background: #1d3432; }
+    .pezzo header b { font-size: .98rem; } .pezzo header span { font-size: .84rem; color: #cfe3df; }
+    .pezzo .luce { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #ffd166; flex: none; } .pezzo.acceso .luce { background: #ffd166; }
+    .riga { display: block; width: 100%; text-align: left; border: 0; border-left: 5px solid transparent; background: none; color: inherit; padding: 5px 10px 5px calc(8px + var(--rientro) * 16px); font: inherit; min-height: 30px; }
+    .riga code { display: block; font: 500 .9rem/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; padding-left: 1.2em; text-indent: -1.2em; }
+    .riga small { display: block; font-size: .86rem; line-height: 1.35; color: #bfd5d1; margin-top: 1px; }
+    .senza-parole .riga small { display: none; }
+    button.riga { cursor: pointer; min-height: 40px; } button.riga:hover { background: #24413e; }
+    .pannello button.riga:focus-visible { outline: 3px solid #ffd166; outline-offset: -3px; }
+    .riga.no { border-left-color: #a9d6e2; } .riga.trovata { border-left-color: #ffd166; background: #3a3a1c; } .riga.suggerita { border-left-color: #ffd166; }
+    .k { color: #ffb59f; font-weight: 700; } .num { color: #ffd166; } .str { color: #b9e3a5; }
+    .tessere { display: grid; gap: 8px; margin: 8px 0; }
+    .tessera { text-align: left; border: 2px solid #3d635f; border-radius: 10px; background: #12201f; color: #f6f1e7; padding: 12px; cursor: pointer; font: 500 .92rem/1.4 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; min-height: 48px; }
+    .tessera:hover:not(:disabled) { background: #24413e; } .tessera[aria-pressed=true] { border-color: #b3401f; box-shadow: 0 0 0 2px #b3401f; }
+    .nota { border-left: 5px solid #3d635f; background: #e4efec; padding: 10px 12px; border-radius: 0 10px 10px 0; margin: 10px 0; }
+    .nota.si { border-color: #2b7a3d; background: #e3f2e2; } .nota.no { border-color: #b3401f; background: #fbe8e0; }
+    .nota p:last-child { margin: 0; }
+    .collaudo { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 10px 0; background: #fff; }
+    .collaudo caption { text-align: left; font-weight: 700; padding: 4px 0; }
+    .collaudo th, .collaudo td { border: 1px solid #b9c9c5; padding: 6px 8px; text-align: left; vertical-align: top; }
+    .collaudo .male { font-weight: 700; color: #9a3212; } .collaudo .bene { color: #1d6130; font-weight: 700; }
+    .ciclo { list-style: none; counter-reset: c; margin: 8px 0; padding: 0; } .ciclo li { counter-increment: c; display: flex; gap: 10px; align-items: center; padding: 3px 0; }
+    .ciclo li::before { content: counter(c); flex: none; width: 26px; height: 26px; border-radius: 50%; background: #1f5650; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .88rem; }
+    .ciclo a { color: #1f5650; font-weight: 700; } .giro { border: 2px dashed #3d635f; border-radius: 14px; padding: 8px 14px; } .giro > p { margin: 4px 0; }
+    .regolatori label { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; margin: 10px 0; font-weight: 700; } .regolatori small { grid-column: 1/-1; font-weight: 400; font-size: .9rem; }
+    .regolatori input { grid-column: 1/-1; width: 100%; height: 32px; accent-color: #1f5650; margin: 0; }
+    .regolatori output { font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .fine-card { text-align: left; } .fine-card p { line-height: 1.45; } .fine-card .domanda { border-left: 5px solid var(--oro); padding-left: 12px; }
+    .firma-spazio { flex: none; }
+    .mosse { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0; margin: 0 0 14px; font-size: .88rem; font-weight: 700; }
+    .mosse li { border-top: 5px solid #b9c9c5; padding-top: 4px; } .mosse li.ora { border-color: #b3401f; } .mosse li.fatta { border-color: #2b7a3d; }
+    .richieste { display: grid; gap: 8px; margin: 10px 0 16px; } .richieste .btn { justify-content: flex-start; text-align: left; min-height: 56px; } .richieste small { font-weight: 400; font-size: .9rem; display: block; }
+    .scegli-pezzo { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; } .scegli-pezzo .btn { text-align: left; justify-content: flex-start; }
+    .frase { display: block; width: 100%; text-align: left; border: 2px solid #3d635f; border-radius: 14px 14px 14px 3px; background: #fff; color: #1c2b2a; padding: 12px 14px; margin: 8px 0; font: inherit; cursor: pointer; } .frase:hover { background: #e4efec; } .frase[aria-pressed=true] { border-color: #b3401f; box-shadow: 0 0 0 2px #b3401f; }
+    .riga.nuova { border-left-color: #ffd166; background: #3a3a1c; }
+    .modulo label { display: block; font-weight: 700; margin: 12px 0; } .modulo small { display: block; font-weight: 400; font-size: .9rem; } .modulo textarea, .modulo select { display: block; width: 100%; margin-top: 4px; font: inherit; font-weight: 400; padding: 8px 10px; border: 2px solid #3d635f; border-radius: 10px; background: #fff; color: #1c2b2a; min-height: 46px; } .modulo textarea { resize: vertical; }
+    .anteprima { white-space: pre-wrap; overflow-wrap: anywhere; background: #12201f; color: #f6f1e7; padding: 12px; border-radius: 12px; font: 500 .88rem/1.45 ui-monospace, Menlo, Consolas, monospace; max-height: 320px; overflow: auto; }
+    .nascita { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; } .nascita li { border: 1px solid #b9c9c5; border-radius: 10px; padding: 10px 12px; background: #fff; } .nascita q { font-style: italic; } .nascita b { display: block; }
+    @media (max-width: 860px) {
+      body[data-vista=chiedi] .lavoro { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+      body[data-vista=ripara] .lavoro, body[data-vista=codice] .lavoro, body[data-vista=chiedi] .lavoro { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+      body:not([data-vista=partita]) .stage-wrap { flex: none; width: 100%; aspect-ratio: 1000/620; max-height: 38vh; padding: 4px; }
+      body:not([data-vista=partita]) #messaggio { display: none; }
+      .vive { grid-template-columns: 1fr 1.2fr 1fr; padding: 0 4px 6px; font-size: 13px; } .vive div { display: flex; justify-content: space-between; gap: 4px; padding: 2px 6px; min-width: 0; }
+      .btn span.lungo { display: none; }
+    }
+    @media (max-width: 560px) { .top-bar { gap: 6px; justify-content: center; } .btn { min-height: 44px; font-size: .88rem; } .schede { padding: 2px; gap: 0; } .schede .btn { padding: 5px 8px; } .strumenti { gap: 4px; padding: 0 4px 6px; } .strumenti .btn { padding: 4px 8px; font-size: 13px; } .start-card { padding: 16px 14px; } .pannello { padding: 14px 12px 24px; } }
+    @media (max-height: 620px) and (min-width: 861px) { #messaggio { min-height: 0; padding: 4px 12px; } }
+
+  </style>
+</head>
+<body data-vista="partita">
+  <div class="app-shell">
+    <header class="top-bar">
+      <button id="btnMenu" class="btn" type="button" aria-label="Torna alla schermata iniziale"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.500V20h14V9.5"/></svg><span class="lungo">Inizio</span></button>
+      <nav class="schede" aria-label="Parti del gioco">
+        <button class="btn" type="button" data-vai="partita">Partita</button>
+        <button class="btn" type="button" data-vai="ripara">Ripara</button>
+        <button class="btn" type="button" data-vai="codice">Codice</button>
+        <button class="btn" type="button" data-vai="chiedi">Vibe coding</button>
+      </nav>
+      <div class="bar-group">
+        <button id="btnPausa" class="btn" type="button" aria-pressed="false">Pausa</button>
+        <button id="btnPace" class="btn" type="button" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="paceLabel">Ritmo normale</span></button>
+        <button id="btnSound" class="btn" type="button" aria-pressed="true" aria-label="Suono"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path id="ondeSuono" d="M15.5 8.500a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/><path id="muto" d="M22 9l-6 6M16 9l6 6"/></svg></button>
+      </div>
+    </header>
+    <main class="lavoro">
+      <div class="colonna">
+        <div class="stage-wrap">
+          <canvas id="gameCanvas" role="img" aria-label="Tavolo di gioco visto dall'alto: racchetta corallo a sinistra, racchetta azzurra a destra, pallina"></canvas>
+          <section id="startOverlay" class="start-overlay" aria-label="Schermata iniziale">
+            <div class="start-card">
+              <h1 class="start-title">Palla al codice</h1>
+              <p class="start-sub">Gioca una partita, poi apri il programma: guarda com'è fatto, riparalo, cambialo.</p>
+              <div class="scelte">
+                <div class="mode-picker" role="radiogroup" aria-label="Quanti giocatori">
+                  <button id="pick1P" class="mode-card selected" type="button" role="radio" aria-checked="true"><svg class="icon-lg" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="6" y="10" width="8" height="20" rx="4" fill="#e06d53" stroke="#f6f1e7" stroke-width="2"/><circle cx="22" cy="20" r="4" fill="#f6f1e7"/><rect x="29" y="13" width="6" height="14" rx="3" fill="#4a90a4" opacity=".700" stroke="#f6f1e7" stroke-width="1.5" stroke-dasharray="2 2"/></svg><span>1 giocatore</span><span class="mode-desc">L’altra racchetta la muove il programma</span></button>
+                  <button id="pick2P" class="mode-card" type="button" role="radio" aria-checked="false"><svg class="icon-lg" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="6" y="10" width="8" height="20" rx="4" fill="#e06d53" stroke="#f6f1e7" stroke-width="2"/><circle cx="20" cy="20" r="4" fill="#f6f1e7"/><rect x="26" y="10" width="8" height="20" rx="4" fill="#4a90a4" stroke="#f6f1e7" stroke-width="2"/></svg><span>2 giocatori</span><span class="mode-desc">Sullo stesso schermo</span></button>
+                </div>
+                <div class="mode-picker" role="radiogroup" aria-label="Obiettivo">
+                  <button id="pickSfida" class="mode-card selected" type="button" role="radio" aria-checked="true"><svg class="icon-lg" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="9" cy="20" r="4" fill="#e06d53"/><circle cx="20" cy="20" r="4" fill="#e06d53"/><circle cx="31" cy="20" r="4" stroke="#4a90a4" stroke-width="2"/></svg><span>Sfida</span><span class="mode-desc">Vince chi arriva a 5 punti</span></button>
+                  <button id="pickInsieme" class="mode-card" type="button" role="radio" aria-checked="false"><svg class="icon-lg" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M7 28Q14 8 20 24T33 12" stroke="#f6f1e7" stroke-width="2.5" stroke-dasharray="3 3"/><circle cx="33" cy="12" r="4" fill="#f6f1e7"/></svg><span>Insieme</span><span class="mode-desc">20 colpi di fila senza far uscire la pallina</span></button>
+                </div>
+              </div>
+              <button id="btnPlay" class="btn btn-primary" type="button">Gioca</button>
+              <div class="altre">
+                <button class="btn" type="button" data-vai="ripara">Ripara il gioco</button>
+                <button class="btn" type="button" data-vai="codice">Leggi il codice</button>
+                <button class="btn" type="button" data-vai="chiedi">Programma a parole</button>
+              </div>
+            </div>
+          </section>
+          <section id="fineOverlay" class="start-overlay" aria-label="Fine della partita" hidden><div class="start-card fine-card" id="fineCard"></div></section>
+        </div>
+        <p id="messaggio" role="status"></p>
+        <div class="strumenti" role="group" aria-label="Comandi del tavolo">
+          <button class="btn" type="button" id="tSu" aria-label="Racchetta su, tieni premuto">Su</button>
+          <button class="btn" type="button" id="tGiu" aria-label="Racchetta giù, tieni premuto">Giù</button>
+          <button class="btn" type="button" id="tMoviola" aria-pressed="false">Moviola</button>
+          <button class="btn" type="button" id="tPasso">Un fotogramma</button>
+          <button class="btn" type="button" id="tRilancia">Rilancia</button>
+        </div>
+        <dl class="vive" aria-label="Variabili in diretta"></dl>
+      </div>
+      <section class="pannello" id="pRipara" aria-label="Ripara il gioco"></section>
+      <section class="pannello" id="pCodice" aria-label="Il codice del gioco"></section>
+      <section class="pannello" id="pChiedi" aria-label="Vibe coding: programmare a parole"></section>
+    </main>
+  </div>
+  <script>
+(function () {
+'use strict';
+/* Le regole del gioco: sei funzioni. Il gioco, i guasti da riparare, la pagina «Codice»
+   e la versione breve da scaricare nascono tutti da questo file (vedi build.js). */
+
+function muoviRacchetta(racchetta, comando, campo, dt) {
+  racchetta.y = racchetta.y + comando * racchetta.velocita * dt;
+  if (racchetta.y < campo.sopra + racchetta.altezza / 2) {
+    racchetta.y = campo.sopra + racchetta.altezza / 2;
+  }
+  if (racchetta.y > campo.sotto - racchetta.altezza / 2) {
+    racchetta.y = campo.sotto - racchetta.altezza / 2;
+  }
+}
+
+function decidiMossa(racchetta, pallina) {
+  if (pallina.y < racchetta.y - 10) {
+    return -1;
+  }
+  if (pallina.y > racchetta.y + 10) {
+    return 1;
+  }
+  return 0;
+}
+
+function muoviPallina(pallina, dt) {
+  pallina.x = pallina.x + pallina.vx * dt;
+  pallina.y = pallina.y + pallina.vy * dt;
+}
+
+function rimbalzaSuiBordi(pallina, campo) {
+  if (pallina.y < campo.sopra + pallina.raggio) {
+    pallina.y = campo.sopra + pallina.raggio;
+    pallina.vy = -pallina.vy;
+  }
+  if (pallina.y > campo.sotto - pallina.raggio) {
+    pallina.y = campo.sotto - pallina.raggio;
+    pallina.vy = -pallina.vy;
+  }
+}
+
+function colpisci(pallina, racchetta) {
+  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;
+  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;
+  if (vicina && allAltezza) {
+    pallina.vx = Math.abs(pallina.vx) * racchetta.verso;
+    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;
+  }
+}
+
+function segnaPunto(pallina, campo, punti) {
+  if (pallina.x < campo.sinistra) {
+    punti.destra = punti.destra + 1;
+    return "destra";
+  }
+  if (pallina.x > campo.destra) {
+    punti.sinistra = punti.sinistra + 1;
+    return "sinistra";
+  }
+  return "nessuno";
+}
+
+const REGOLE = { muoviRacchetta, decidiMossa, muoviPallina, rimbalzaSuiBordi, colpisci, segnaPunto };
+/* Le parole che spiegano il codice. In «righe» c'è una voce per ogni riga della funzione,
+   dalla prima all'ultima: "" dove la riga chiude soltanto una graffa. */
+const PEZZI = {
+  muoviRacchetta: {
+    titolo: 'Muovere la racchetta', idea: 'Variabile',
+    breve: 'Cambia l’altezza della racchetta, poi la ferma ai bordi.',
+    righe: [
+      'Questo pezzo riceve una racchetta, il comando (−1 su, 0 ferma, 1 giù), il campo e il tempo passato (dt).',
+      'La nuova altezza è quella di prima, più lo spostamento: comando per velocità per tempo.',
+      'SE la racchetta è andata oltre il bordo di sopra…',
+      '…la rimetti proprio sul bordo.', '',
+      'SE è andata oltre il bordo di sotto…',
+      '…la rimetti proprio sul bordo.', '', '']
+  },
+  decidiMossa: {
+    titolo: 'Far decidere l’avversario', idea: 'Selezione',
+    breve: 'Guarda dov’è la pallina e risponde su, giù o fermo.',
+    righe: [
+      'Questo pezzo riceve la racchetta dell’avversario e la pallina. Risponde con un comando.',
+      'SE la pallina è più in alto della racchetta (y più piccola)…',
+      '…la risposta è −1: vai su.', '',
+      'SE la pallina è più in basso…',
+      '…la risposta è 1: vai giù.', '',
+      'Se nessuna delle due è vera, la risposta è 0: stai fermo.', '']
+  },
+  muoviPallina: {
+    titolo: 'Muovere la pallina', idea: 'Sequenza',
+    breve: 'Un passo in orizzontale e uno in verticale, a ogni fotogramma.',
+    righe: [
+      'Questo pezzo riceve la pallina e il tempo passato (dt).',
+      'La nuova x è quella di prima, più la velocità orizzontale (vx) per il tempo.',
+      'La nuova y è quella di prima, più la velocità verticale (vy) per il tempo.', '']
+  },
+  rimbalzaSuiBordi: {
+    titolo: 'Rimbalzare sui bordi', idea: 'Selezione',
+    breve: 'Se la pallina tocca sopra o sotto, inverte la direzione verticale.',
+    righe: [
+      'Questo pezzo riceve la pallina e il campo.',
+      'SE la pallina ha superato il bordo di sopra…',
+      '…la rimetti sul bordo…',
+      '…e cambi segno alla velocità verticale: saliva, ora scende.', '',
+      'SE ha superato il bordo di sotto…',
+      '…la rimetti sul bordo…',
+      '…e cambi segno alla velocità verticale: scendeva, ora sale.', '', '']
+  },
+  colpisci: {
+    titolo: 'Colpire con la racchetta', idea: 'Condizione doppia',
+    breve: 'Se racchetta e pallina si toccano, la pallina torna indietro.',
+    righe: [
+      'Questo pezzo riceve la pallina e una racchetta. Il gioco lo usa due volte, una per racchetta.',
+      'vicina è vera se, in orizzontale, la distanza è minore di raggio più mezzo spessore.',
+      'allAltezza è vera se, in verticale, la distanza è minore di raggio più mezza racchetta.',
+      'SE è vicina E ANCHE all’altezza giusta, allora si toccano.',
+      'La pallina riparte verso il campo. Math.abs toglie il segno, verso lo rimette giusto.',
+      'Più colpisci lontano dal centro della racchetta, più la pallina parte inclinata.', '', '']
+  },
+  segnaPunto: {
+    titolo: 'Segnare il punto', idea: 'Contatore',
+    breve: 'Se la pallina esce, aggiunge 1 a chi sta dall’altra parte.',
+    righe: [
+      'Questo pezzo riceve la pallina, il campo e i punti.',
+      'SE la pallina è uscita a sinistra…',
+      '…chi sta a destra ha un punto in più di prima…',
+      '…e la risposta è «destra»: il gioco sa che deve rilanciare.', '',
+      'SE è uscita a destra…',
+      '…chi sta a sinistra ha un punto in più di prima…',
+      '…e la risposta è «sinistra».', '',
+      'Se la pallina è ancora in campo, la risposta è «nessuno».', '']
+  }
+};
+
+/* I guasti. «riga» conta da 0, «giusta» è l'indice dell'opzione che ripara.
+   «dice» traduce la riga rotta così com'è, senza svelare che è rotta. */
+const GUASTI = [
+  { id: 'g1', pezzo: 'muoviRacchetta', riga: 1, mostra: ['muoviRacchetta', 'muoviPallina'], scena: 'comandi',
+    titolo: 'La racchetta non ascolta',
+    osserva: 'Muovi la racchetta corallo: con i tasti W e S, con i pulsanti sul tavolo o trascinandola. Che cosa fa?',
+    guasto: 'racchetta.y = racchetta.y + racchetta.velocita * dt;',
+    dice: 'La nuova altezza è quella di prima, più velocità per tempo.',
+    opzioni: [
+      { codice: 'racchetta.y = comando * racchetta.velocita * dt;', esito: 'Manca l’altezza di prima: a ogni fotogramma la racchetta riparte da zero e resta incollata in alto.' },
+      { codice: 'racchetta.y = racchetta.y + comando * racchetta.velocita * dt;', esito: 'Il comando decide il verso: −1 su, 1 giù, 0 ferma.' },
+      { codice: 'racchetta.y = racchetta.y + comando;', esito: 'Ora ascolta, ma si sposta di 1 punto a fotogramma: è lentissima, perché la velocità non viene usata.' }
+    ], giusta: 1,
+    aiuto: 'La racchetta si muove da sola. Quale riga cambia la sua altezza a ogni fotogramma? Il comando dovrebbe comparire lì.',
+    capito: 'Una variabile cambia partendo dal valore che aveva prima. Il comando, che è −1, 0 o 1, decide in che verso.' },
+  { id: 'g2', pezzo: 'muoviPallina', riga: 2, mostra: ['muoviRacchetta', 'muoviPallina', 'rimbalzaSuiBordi'], scena: 'diagonale',
+    titolo: 'La pallina incollata in alto',
+    osserva: 'La pallina parte dal centro in diagonale. Guarda che strada fa davvero.',
+    guasto: 'pallina.y = pallina.vy * dt;',
+    dice: 'La nuova y è la velocità verticale per il tempo.',
+    opzioni: [
+      { codice: 'pallina.y = pallina.y + pallina.vx * dt;', esito: 'La y ora cresce insieme alla x: la pallina scende quando va a destra e sale quando va a sinistra. È la velocità sbagliata.' },
+      { codice: 'pallina.y = pallina.y + dt;', esito: 'Aggiunge solo il tempo, un numero minuscolo: la pallina va quasi dritta.' },
+      { codice: 'pallina.y = pallina.y + pallina.vy * dt;', esito: 'La y parte dal valore di prima e aggiunge il suo passo.' }
+    ], giusta: 2,
+    aiuto: 'Confronta le due righe che muovono la pallina, quella della x e quella della y. Dovrebbero essere gemelle.',
+    capito: 'Due righe quasi uguali, una per la x e una per la y. Quando un programma ripete uno schema, la riga che non lo segue è la prima da controllare.' },
+  { id: 'g3', pezzo: 'rimbalzaSuiBordi', riga: 7, mostra: ['muoviRacchetta', 'muoviPallina', 'rimbalzaSuiBordi', 'colpisci'], scena: 'basso',
+    titolo: 'Il bordo che trattiene',
+    osserva: 'Sul bordo di sopra la pallina rimbalza. Che cosa succede su quello di sotto?',
+    guasto: 'pallina.vx = -pallina.vx;',
+    dice: '…e cambi segno alla velocità orizzontale.',
+    opzioni: [
+      { codice: 'pallina.vy = -pallina.vy;', esito: 'Scendeva, ora sale: la velocità verticale ha cambiato segno.' },
+      { codice: 'pallina.vy = 0;', esito: 'La pallina smette di scendere ma non risale: scivola lungo il bordo.' },
+      { codice: 'pallina.vx = 0;', esito: 'Ora è ferma del tutto: hai tolto la velocità orizzontale, ma quella verticale spinge ancora contro il bordo.' }
+    ], giusta: 0,
+    aiuto: 'Il bordo di sopra funziona. Confronta le righe del bordo di sopra con quelle del bordo di sotto.',
+    capito: 'Rimbalzare vuol dire cambiare segno a una velocità. Sui bordi orizzontali si inverte la velocità verticale, vy; l’altra resta com’è.' },
+  { id: 'g4', pezzo: 'colpisci', riga: 3, mostra: ['muoviRacchetta', 'muoviPallina', 'rimbalzaSuiBordi', 'colpisci', 'segnaPunto'], scena: 'fantasma',
+    titolo: 'La racchetta fantasma',
+    osserva: 'Guarda la pallina quando arriva a sinistra e la racchetta non è lì. Dovrebbe uscire.',
+    guasto: 'if (vicina) {',
+    dice: 'SE è vicina, allora si toccano.',
+    opzioni: [
+      { codice: 'if (vicina || allAltezza) {', esito: '|| vuol dire «oppure»: ne basta una. La pallina viene respinta anche a metà campo, dove non c’è nessuna racchetta.' },
+      { codice: 'if (vicina && allAltezza) {', esito: '&& vuol dire «e anche»: servono tutte e due, come in un urto vero.' },
+      { codice: 'if (allAltezza) {', esito: 'Controlla solo l’altezza: la pallina viene respinta da lontano, appena è alla stessa altezza.' }
+    ], giusta: 1,
+    aiuto: 'Il programma calcola due cose, vicina e allAltezza. Le usa davvero tutte e due?',
+    capito: 'Una condizione può metterne insieme due. Con && devono essere vere entrambe, con || ne basta una.' },
+  { id: 'g5', pezzo: 'segnaPunto', riga: 2, mostra: ['muoviRacchetta', 'decidiMossa', 'muoviPallina', 'rimbalzaSuiBordi', 'colpisci', 'segnaPunto'], scena: 'punti',
+    titolo: 'Il punteggio che si ferma',
+    osserva: 'La pallina esce a sinistra più volte. Segui il punteggio di chi sta a destra.',
+    guasto: 'punti.destra = 1;',
+    dice: '…i punti di chi sta a destra diventano 1…',
+    opzioni: [
+      { codice: 'punti.sinistra = punti.sinistra + 1;', esito: 'Il conto cresce, ma dalla parte sbagliata: premia chi ha lasciato uscire la pallina.' },
+      { codice: 'punti.destra = punti.destra;', esito: 'La variabile prende il valore che aveva già: non cambia niente.' },
+      { codice: 'punti.destra = punti.destra + 1;', esito: 'Parte dal valore di prima e aggiunge 1.' }
+    ], giusta: 2,
+    aiuto: 'Il primo punto arriva, i successivi no. Cerca la riga che cambia i punti di destra e confrontala con quella dei punti di sinistra.',
+    capito: 'Un contatore si scrive sempre così: nuovo valore uguale valore di prima più 1. Nel quiz del libro la variabile punteggio funziona allo stesso modo.' },
+  { id: 'g6', pezzo: 'decidiMossa', riga: 2, mostra: ['muoviRacchetta', 'decidiMossa', 'muoviPallina', 'rimbalzaSuiBordi', 'colpisci', 'segnaPunto'], scena: 'avversario',
+    titolo: 'L’avversario che scappa',
+    osserva: 'Guarda la racchetta azzurra quando la pallina arriva dall’alto e quando arriva dal basso.',
+    guasto: 'return 1;',
+    dice: '…la risposta è 1.',
+    opzioni: [
+      { codice: 'return 0;', esito: 'Quando la pallina è in alto l’avversario sta fermo: non scappa più, ma non la prende.' },
+      { codice: 'return -0.2;', esito: 'Il verso è giusto, ma il comando vale un quinto: sale troppo piano e arriva tardi.' },
+      { codice: 'return -1;', esito: 'Se la pallina è più in alto, la risposta è «vai su».' }
+    ], giusta: 2,
+    aiuto: 'Con la pallina in basso funziona. Guarda quale numero viene risposto quando la pallina è in alto: −1 è su, 1 è giù.',
+    capito: 'L’avversario non pensa: confronta due numeri e risponde. Poi usa lo stesso pezzo che muove la tua racchetta.' }
+];
+
+/* VIBE CODING. Ogni richiesta ha tre modi di chiederla e, per ognuno, il codice che una IA può scrivere.
+   Sono esempi preparati. «modifiche»: [riga, 'al posto' | 'dopo', codice, spiegazione]. */
+const RICHIESTE = [
+  { id: 'r1', titolo: 'La pallina accelera', pezzo: 'colpisci', scena: 'libera',
+    voglio: 'Più dura lo scambio, più la pallina va veloce.',
+    perche: 'La velocità deve cambiare quando la racchetta colpisce. Il pezzo che si accorge del colpo è questo.',
+    modi: [
+      { chiedi: 'Fai la pallina più veloce.', modifiche: [[4, 'al posto', 'pallina.vx = 800 * racchetta.verso;', 'Dopo il colpo la velocità è sempre 800, verso il campo.']],
+        esito: 'È veloce dal primo colpo e poi non cambia più. Nella richiesta non c’era scritto <b>quando</b> deve accelerare.' },
+      { chiedi: 'A ogni colpo aumenta la velocità orizzontale del 10%, fino a un massimo di 900.', modifiche: [[4, 'al posto', 'pallina.vx = Math.min(Math.abs(pallina.vx) * 1.1, 900) * racchetta.verso;', 'La velocità cresce del 10%, ma non supera 900. Math.min sceglie il numero più piccolo dei due.']],
+        esito: 'Dice quando (a ogni colpo), quanto (il 10%) e fin dove (900). Si può controllare con i numeri.' },
+      { chiedi: 'A ogni colpo fai accelerare la pallina.', modifiche: [[4, 'al posto', 'pallina.vx = Math.abs(pallina.vx) * 1.5 * racchetta.verso;', 'A ogni colpo la velocità diventa una volta e mezza quella di prima.']],
+        esito: 'Accelera a ogni colpo, ma <b>senza un limite</b>. Dopo pochi colpi va così veloce che salta oltre la racchetta tra un fotogramma e l’altro. Quanto e fin dove li ha decisi l’IA al posto tuo.' }
+    ], giusto: 1,
+    capito: 'Una richiesta precisa è già un algoritmo: dice quando, che cosa e fino a quando.' },
+  { id: 'r2', titolo: 'Arriva la gravità', pezzo: 'muoviPallina', scena: 'libera',
+    voglio: 'La pallina cade verso il basso sempre più in fretta, come una palla vera.',
+    perche: 'La gravità cambia il movimento a ogni istante, non solo negli urti. Il pezzo che lavora a ogni fotogramma sulla pallina è questo.',
+    modi: [
+      { chiedi: 'A ogni fotogramma aggiungi alla velocità verticale 600 per dt.', modifiche: [[2, 'dopo', 'pallina.vy = pallina.vy + 600 * dt;', 'La velocità verticale cresce di 600 ogni secondo, qualunque sia lo schermo.']],
+        esito: 'Dice quale variabile cambia, di quanto e legata al tempo. Funziona allo stesso modo su ogni computer.' },
+      { chiedi: 'Metti la gravità.', modifiche: [[2, 'dopo', 'pallina.y = pallina.y + 3;', 'La pallina scende di 3 punti a ogni fotogramma.']],
+        esito: 'La pallina scivola in giù sempre allo stesso modo: non cade <b>sempre più in fretta</b>. «Gravità» per te era chiaro, nel codice è diventato un numero fisso.' },
+      { chiedi: 'La pallina deve cadere sempre più in fretta.', modifiche: [[2, 'dopo', 'pallina.vy = pallina.vy + 10;', 'La velocità verticale cresce di 10 a ogni fotogramma.']],
+        esito: 'Sul tavolo sembra perfetta, ma il collaudo la boccia. Aggiunge 10 a ogni fotogramma: su uno schermo che ne fa il doppio, la gravità raddoppia. <b>Guardare non basta, bisogna provare.</b>' }
+    ], giusto: 0,
+    capito: 'Un codice può sembrare giusto ed essere sbagliato. Per questo si legge e si collauda, anche quando lo ha scritto un’IA.' },
+  { id: 'r3', titolo: 'L’avversario riposa', pezzo: 'decidiMossa', scena: 'libera',
+    voglio: 'L’avversario si muove solo quando la pallina va verso di lui. Quando va verso di te, sta fermo.',
+    perche: 'Qui il programma sceglie se l’avversario va su, giù o resta fermo. Muovere la racchetta è un altro lavoro.',
+    modi: [
+      { chiedi: 'Rendi l’avversario più facile da battere.', modifiche: [[0, 'dopo', 'if (Math.random() < 0.5) { return 0; }', 'Una volta su due, a caso, sta fermo.']],
+        esito: 'È più facile, ma per caso: si muove a scatti e non sceglie mai quando riposare. Hai chiesto un <b>risultato</b>, non un comportamento.' },
+      { chiedi: 'L’avversario deve stare fermo quando la pallina va via.', modifiche: [[0, 'dopo', 'if (pallina.vx > 0) { return 0; }', 'SE la pallina va verso destra, sta fermo.']],
+        esito: 'Fa il contrario. «Va via» <b>da chi?</b> L’IA ha letto la frase dal tuo punto di vista, non da quello dell’avversario, che sta a destra.' },
+      { chiedi: 'Se la pallina va verso sinistra (vx minore di 0) rispondi 0. Altrimenti segui la pallina come prima.', modifiche: [[0, 'dopo', 'if (pallina.vx < 0) { return 0; }', 'SE la pallina va verso sinistra, sta fermo.']],
+        esito: 'Usa SE e ALTRIMENTI, nomina la variabile e dice che cosa non deve cambiare.' }
+    ], giusto: 2,
+    capito: 'Le parole di tutti i giorni hanno più di un significato. Con SE, ALTRIMENTI e il nome di una variabile il significato è uno solo.' }
+];
+const MOSSE = [
+  ['Scomponi', 'Quale pezzo del programma deve cambiare?'],
+  ['Chiedi', 'Come lo spieghi all’IA?'],
+  ['Leggi', 'Che cosa fa la riga nuova?'],
+  ['Prova', 'Fa quello che volevi?']
+];
+
+const VARIANTI = {
+  g1: { rotta: function muoviRacchetta(racchetta, comando, campo, dt) {
+  racchetta.y = racchetta.y + racchetta.velocita * dt;
+  if (racchetta.y < campo.sopra + racchetta.altezza / 2) {
+    racchetta.y = campo.sopra + racchetta.altezza / 2;
+  }
+  if (racchetta.y > campo.sotto - racchetta.altezza / 2) {
+    racchetta.y = campo.sotto - racchetta.altezza / 2;
+  }
+},
+ opzioni: [function muoviRacchetta(racchetta, comando, campo, dt) {
+  racchetta.y = comando * racchetta.velocita * dt;
+  if (racchetta.y < campo.sopra + racchetta.altezza / 2) {
+    racchetta.y = campo.sopra + racchetta.altezza / 2;
+  }
+  if (racchetta.y > campo.sotto - racchetta.altezza / 2) {
+    racchetta.y = campo.sotto - racchetta.altezza / 2;
+  }
+},
+function muoviRacchetta(racchetta, comando, campo, dt) {
+  racchetta.y = racchetta.y + comando * racchetta.velocita * dt;
+  if (racchetta.y < campo.sopra + racchetta.altezza / 2) {
+    racchetta.y = campo.sopra + racchetta.altezza / 2;
+  }
+  if (racchetta.y > campo.sotto - racchetta.altezza / 2) {
+    racchetta.y = campo.sotto - racchetta.altezza / 2;
+  }
+},
+function muoviRacchetta(racchetta, comando, campo, dt) {
+  racchetta.y = racchetta.y + comando;
+  if (racchetta.y < campo.sopra + racchetta.altezza / 2) {
+    racchetta.y = campo.sopra + racchetta.altezza / 2;
+  }
+  if (racchetta.y > campo.sotto - racchetta.altezza / 2) {
+    racchetta.y = campo.sotto - racchetta.altezza / 2;
+  }
+}] },
+  g2: { rotta: function muoviPallina(pallina, dt) {
+  pallina.x = pallina.x + pallina.vx * dt;
+  pallina.y = pallina.vy * dt;
+},
+ opzioni: [function muoviPallina(pallina, dt) {
+  pallina.x = pallina.x + pallina.vx * dt;
+  pallina.y = pallina.y + pallina.vx * dt;
+},
+function muoviPallina(pallina, dt) {
+  pallina.x = pallina.x + pallina.vx * dt;
+  pallina.y = pallina.y + dt;
+},
+function muoviPallina(pallina, dt) {
+  pallina.x = pallina.x + pallina.vx * dt;
+  pallina.y = pallina.y + pallina.vy * dt;
+}] },
+  g3: { rotta: function rimbalzaSuiBordi(pallina, campo) {
+  if (pallina.y < campo.sopra + pallina.raggio) {
+    pallina.y = campo.sopra + pallina.raggio;
+    pallina.vy = -pallina.vy;
+  }
+  if (pallina.y > campo.sotto - pallina.raggio) {
+    pallina.y = campo.sotto - pallina.raggio;
+    pallina.vx = -pallina.vx;
+  }
+},
+ opzioni: [function rimbalzaSuiBordi(pallina, campo) {
+  if (pallina.y < campo.sopra + pallina.raggio) {
+    pallina.y = campo.sopra + pallina.raggio;
+    pallina.vy = -pallina.vy;
+  }
+  if (pallina.y > campo.sotto - pallina.raggio) {
+    pallina.y = campo.sotto - pallina.raggio;
+    pallina.vy = -pallina.vy;
+  }
+},
+function rimbalzaSuiBordi(pallina, campo) {
+  if (pallina.y < campo.sopra + pallina.raggio) {
+    pallina.y = campo.sopra + pallina.raggio;
+    pallina.vy = -pallina.vy;
+  }
+  if (pallina.y > campo.sotto - pallina.raggio) {
+    pallina.y = campo.sotto - pallina.raggio;
+    pallina.vy = 0;
+  }
+},
+function rimbalzaSuiBordi(pallina, campo) {
+  if (pallina.y < campo.sopra + pallina.raggio) {
+    pallina.y = campo.sopra + pallina.raggio;
+    pallina.vy = -pallina.vy;
+  }
+  if (pallina.y > campo.sotto - pallina.raggio) {
+    pallina.y = campo.sotto - pallina.raggio;
+    pallina.vx = 0;
+  }
+}] },
+  g4: { rotta: function colpisci(pallina, racchetta) {
+  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;
+  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;
+  if (vicina) {
+    pallina.vx = Math.abs(pallina.vx) * racchetta.verso;
+    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;
+  }
+},
+ opzioni: [function colpisci(pallina, racchetta) {
+  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;
+  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;
+  if (vicina || allAltezza) {
+    pallina.vx = Math.abs(pallina.vx) * racchetta.verso;
+    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;
+  }
+},
+function colpisci(pallina, racchetta) {
+  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;
+  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;
+  if (vicina && allAltezza) {
+    pallina.vx = Math.abs(pallina.vx) * racchetta.verso;
+    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;
+  }
+},
+function colpisci(pallina, racchetta) {
+  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;
+  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;
+  if (allAltezza) {
+    pallina.vx = Math.abs(pallina.vx) * racchetta.verso;
+    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;
+  }
+}] },
+  g5: { rotta: function segnaPunto(pallina, campo, punti) {
+  if (pallina.x < campo.sinistra) {
+    punti.destra = 1;
+    return "destra";
+  }
+  if (pallina.x > campo.destra) {
+    punti.sinistra = punti.sinistra + 1;
+    return "sinistra";
+  }
+  return "nessuno";
+},
+ opzioni: [function segnaPunto(pallina, campo, punti) {
+  if (pallina.x < campo.sinistra) {
+    punti.sinistra = punti.sinistra + 1;
+    return "destra";
+  }
+  if (pallina.x > campo.destra) {
+    punti.sinistra = punti.sinistra + 1;
+    return "sinistra";
+  }
+  return "nessuno";
+},
+function segnaPunto(pallina, campo, punti) {
+  if (pallina.x < campo.sinistra) {
+    punti.destra = punti.destra;
+    return "destra";
+  }
+  if (pallina.x > campo.destra) {
+    punti.sinistra = punti.sinistra + 1;
+    return "sinistra";
+  }
+  return "nessuno";
+},
+function segnaPunto(pallina, campo, punti) {
+  if (pallina.x < campo.sinistra) {
+    punti.destra = punti.destra + 1;
+    return "destra";
+  }
+  if (pallina.x > campo.destra) {
+    punti.sinistra = punti.sinistra + 1;
+    return "sinistra";
+  }
+  return "nessuno";
+}] },
+  g6: { rotta: function decidiMossa(racchetta, pallina) {
+  if (pallina.y < racchetta.y - 10) {
+    return 1;
+  }
+  if (pallina.y > racchetta.y + 10) {
+    return 1;
+  }
+  return 0;
+},
+ opzioni: [function decidiMossa(racchetta, pallina) {
+  if (pallina.y < racchetta.y - 10) {
+    return 0;
+  }
+  if (pallina.y > racchetta.y + 10) {
+    return 1;
+  }
+  return 0;
+},
+function decidiMossa(racchetta, pallina) {
+  if (pallina.y < racchetta.y - 10) {
+    return -0.2;
+  }
+  if (pallina.y > racchetta.y + 10) {
+    return 1;
+  }
+  return 0;
+},
+function decidiMossa(racchetta, pallina) {
+  if (pallina.y < racchetta.y - 10) {
+    return -1;
+  }
+  if (pallina.y > racchetta.y + 10) {
+    return 1;
+  }
+  return 0;
+}] }
+};
+const RISPOSTE = {
+  r1: [{ f: function colpisci(pallina, racchetta) {
+  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;
+  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;
+  if (vicina && allAltezza) {
+    pallina.vx = 800 * racchetta.verso;
+    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;
+  }
+},
+ dice: ["Questo pezzo riceve la pallina e una racchetta. Il gioco lo usa due volte, una per racchetta.","vicina è vera se, in orizzontale, la distanza è minore di raggio più mezzo spessore.","allAltezza è vera se, in verticale, la distanza è minore di raggio più mezza racchetta.","SE è vicina E ANCHE all’altezza giusta, allora si toccano.","Dopo il colpo la velocità è sempre 800, verso il campo.","Più colpisci lontano dal centro della racchetta, più la pallina parte inclinata.","",""], nuove: [4] },
+{ f: function colpisci(pallina, racchetta) {
+  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;
+  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;
+  if (vicina && allAltezza) {
+    pallina.vx = Math.min(Math.abs(pallina.vx) * 1.1, 900) * racchetta.verso;
+    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;
+  }
+},
+ dice: ["Questo pezzo riceve la pallina e una racchetta. Il gioco lo usa due volte, una per racchetta.","vicina è vera se, in orizzontale, la distanza è minore di raggio più mezzo spessore.","allAltezza è vera se, in verticale, la distanza è minore di raggio più mezza racchetta.","SE è vicina E ANCHE all’altezza giusta, allora si toccano.","La velocità cresce del 10%, ma non supera 900. Math.min sceglie il numero più piccolo dei due.","Più colpisci lontano dal centro della racchetta, più la pallina parte inclinata.","",""], nuove: [4] },
+{ f: function colpisci(pallina, racchetta) {
+  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;
+  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;
+  if (vicina && allAltezza) {
+    pallina.vx = Math.abs(pallina.vx) * 1.5 * racchetta.verso;
+    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;
+  }
+},
+ dice: ["Questo pezzo riceve la pallina e una racchetta. Il gioco lo usa due volte, una per racchetta.","vicina è vera se, in orizzontale, la distanza è minore di raggio più mezzo spessore.","allAltezza è vera se, in verticale, la distanza è minore di raggio più mezza racchetta.","SE è vicina E ANCHE all’altezza giusta, allora si toccano.","A ogni colpo la velocità diventa una volta e mezza quella di prima.","Più colpisci lontano dal centro della racchetta, più la pallina parte inclinata.","",""], nuove: [4] }],
+  r2: [{ f: function muoviPallina(pallina, dt) {
+  pallina.x = pallina.x + pallina.vx * dt;
+  pallina.y = pallina.y + pallina.vy * dt;
+  pallina.vy = pallina.vy + 600 * dt;
+},
+ dice: ["Questo pezzo riceve la pallina e il tempo passato (dt).","La nuova x è quella di prima, più la velocità orizzontale (vx) per il tempo.","La nuova y è quella di prima, più la velocità verticale (vy) per il tempo.","La velocità verticale cresce di 600 ogni secondo, qualunque sia lo schermo.",""], nuove: [3] },
+{ f: function muoviPallina(pallina, dt) {
+  pallina.x = pallina.x + pallina.vx * dt;
+  pallina.y = pallina.y + pallina.vy * dt;
+  pallina.y = pallina.y + 3;
+},
+ dice: ["Questo pezzo riceve la pallina e il tempo passato (dt).","La nuova x è quella di prima, più la velocità orizzontale (vx) per il tempo.","La nuova y è quella di prima, più la velocità verticale (vy) per il tempo.","La pallina scende di 3 punti a ogni fotogramma.",""], nuove: [3] },
+{ f: function muoviPallina(pallina, dt) {
+  pallina.x = pallina.x + pallina.vx * dt;
+  pallina.y = pallina.y + pallina.vy * dt;
+  pallina.vy = pallina.vy + 10;
+},
+ dice: ["Questo pezzo riceve la pallina e il tempo passato (dt).","La nuova x è quella di prima, più la velocità orizzontale (vx) per il tempo.","La nuova y è quella di prima, più la velocità verticale (vy) per il tempo.","La velocità verticale cresce di 10 a ogni fotogramma.",""], nuove: [3] }],
+  r3: [{ f: function decidiMossa(racchetta, pallina) {
+  if (Math.random() < 0.5) { return 0; }
+  if (pallina.y < racchetta.y - 10) {
+    return -1;
+  }
+  if (pallina.y > racchetta.y + 10) {
+    return 1;
+  }
+  return 0;
+},
+ dice: ["Questo pezzo riceve la racchetta dell’avversario e la pallina. Risponde con un comando.","Una volta su due, a caso, sta fermo.","SE la pallina è più in alto della racchetta (y più piccola)…","…la risposta è −1: vai su.","","SE la pallina è più in basso…","…la risposta è 1: vai giù.","","Se nessuna delle due è vera, la risposta è 0: stai fermo.",""], nuove: [1] },
+{ f: function decidiMossa(racchetta, pallina) {
+  if (pallina.vx > 0) { return 0; }
+  if (pallina.y < racchetta.y - 10) {
+    return -1;
+  }
+  if (pallina.y > racchetta.y + 10) {
+    return 1;
+  }
+  return 0;
+},
+ dice: ["Questo pezzo riceve la racchetta dell’avversario e la pallina. Risponde con un comando.","SE la pallina va verso destra, sta fermo.","SE la pallina è più in alto della racchetta (y più piccola)…","…la risposta è −1: vai su.","","SE la pallina è più in basso…","…la risposta è 1: vai giù.","","Se nessuna delle due è vera, la risposta è 0: stai fermo.",""], nuove: [1] },
+{ f: function decidiMossa(racchetta, pallina) {
+  if (pallina.vx < 0) { return 0; }
+  if (pallina.y < racchetta.y - 10) {
+    return -1;
+  }
+  if (pallina.y > racchetta.y + 10) {
+    return 1;
+  }
+  return 0;
+},
+ dice: ["Questo pezzo riceve la racchetta dell’avversario e la pallina. Risponde con un comando.","SE la pallina va verso sinistra, sta fermo.","SE la pallina è più in alto della racchetta (y più piccola)…","…la risposta è −1: vai su.","","SE la pallina è più in basso…","…la risposta è 1: vai giù.","","Se nessuna delle due è vera, la risposta è 0: stai fermo.",""], nuove: [1] }]
+};
+/* I collaudi: ogni pezzo viene fatto girare davvero con numeri scelti e si confronta il risultato.
+   È il collaudo, non l'indice dell'opzione, a dire se un guasto è riparato. */
+const CAMPO_PROVA = { sinistra: 36, destra: 964, sopra: 36, sotto: 584 };
+const tondo = (n) => Math.round(n * 10) / 10;
+const RACC = () => ({ x: 82, y: 300, altezza: 112, spessore: 20, velocita: 560, effetto: 6, verso: 1 });
+const COLLAUDI = {
+  muoviRacchetta: (f) => [['Comando su', -1, 244], ['Comando fermo', 0, 300], ['Comando giù', 1, 356]].map(([n, c, a]) => {
+    const r = RACC(); f(r, c, CAMPO_PROVA, 0.1); return [n + ', da y 300', 'y ' + a, 'y ' + tondo(r.y)];
+  }),
+  muoviPallina: (f) => [[200, -100, 120, 90], [-200, 100, 80, 110]].map(([vx, vy, x, y]) => {
+    const p = { x: 100, y: 100, vx, vy, raggio: 11 }; f(p, 0.1);
+    return [vy < 0 ? 'Verso destra e in su, da x 100 e y 100' : 'Verso sinistra e in giù, da x 100 e y 100', `x ${x}, y ${y}`, `x ${tondo(p.x)}, y ${tondo(p.y)}`];
+  }),
+  rimbalzaSuiBordi: (f) => [['Tocca sopra', 40, -150, 150], ['Tocca sotto', 580, 150, -150], ['A metà campo', 300, 150, 150]].map(([n, y, vy, a]) => {
+    const p = { x: 500, y, vx: 200, vy, raggio: 11 }; f(p, CAMPO_PROVA);
+    return [n + ' con vx 200 e vy ' + vy, `vx 200, vy ${a}`, `vx ${tondo(p.vx)}, vy ${tondo(p.vy)}`];
+  }),
+  colpisci: (f) => [['Vicina e all’altezza giusta', 100, 310, 'torna indietro'], ['Vicina, ma molto più in basso', 100, 500, 'prosegue'], ['All’altezza giusta, ma lontana', 500, 310, 'prosegue']].map(([n, x, y, a]) => {
+    const p = { x, y, vx: -400, vy: 0, raggio: 11 }; f(p, RACC()); return [n, a, p.vx > 0 ? 'torna indietro' : 'prosegue'];
+  }),
+  segnaPunto: (f) => [['Esce a sinistra, si era 3 a 2', 10, '3 a 3'], ['Esce a destra, si era 3 a 2', 990, '4 a 2'], ['È ancora in campo, 3 a 2', 500, '3 a 2']].map(([n, x, a]) => {
+    const q = { sinistra: 3, destra: 2 }; f({ x, y: 300, raggio: 11 }, CAMPO_PROVA, q); return [n, a, `${q.sinistra} a ${q.destra}`];
+  }),
+  decidiMossa: (f) => [['Pallina più in alto', 100, -1], ['Pallina più in basso', 500, 1], ['Stessa altezza', 300, 0]].map(([n, y, a]) => [n, 'risposta ' + a, 'risposta ' + f(RACC(), { x: 500, y })])
+};
+
+/* Collaudi delle richieste di vibe coding */
+const COLLAUDI_RICHIESTE = {
+  r1: (f) => [['Primo colpo, vx −470', 1, -470, 517], ['Un altro colpo, vx −517', 1, -517, 568.7], ['Dopo 20 colpi', 20, -470, 900]].map(([n, volte, vx, a]) => {
+    const p = { x: 100, y: 310, vx, vy: 0, raggio: 11 }; for (let i = 0; i < volte; i++) { p.y = 310; p.vx = -Math.abs(p.vx); f(p, RACC()); } return [n, 'vx ' + a, 'vx ' + tondo(p.vx)];
+  }),
+  r2: (f) => [['Dopo 1 secondo, schermo a 60 fotogrammi', 60], ['Dopo 1 secondo, schermo a 120 fotogrammi', 120]].map(([n, giri]) => {
+    const p = { x: 0, y: 0, vx: 0, vy: 0, raggio: 11 }; for (let i = 0; i < giri; i++) f(p, 1 / giri); return [n, 'vy 600', 'vy ' + Math.round(p.vy)];
+  }),
+  r3: (f) => [['Pallina in alto, va verso di te', 100, -400, '0'], ['Pallina in basso, va verso di te', 500, -400, '0'], ['Pallina in alto, va verso l’avversario', 100, 400, '-1'], ['Pallina in basso, va verso l’avversario', 500, 400, '1']].map(([n, y, vx, a]) => {
+    const e = [...new Set(Array.from({ length: 40 }, () => String(f({ ...RACC(), x: 918, verso: -1 }, { x: 500, y, vx }))))]; return [n, 'risposta ' + a, e.length > 1 ? 'risposta ' + e.sort().join(' oppure ') : 'risposta ' + e[0]];
+  })
+};
+
+const BASE = "<!DOCTYPE html>\n<html lang=\"it\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Palla al codice, versione breve<\/title>\n<\!--\n  PALLA AL CODICE, versione breve da smontare.\n  Scheda e gioco completo: https://play.proftecnologia.it/scheda/palla-al-codice\n\n  COME SI USA\n  1. Apri questo file con un doppio clic: si gioca nel browser, anche senza rete.\n  2. Aprilo di nuovo con un editor di testo (Blocco note, TextEdit in formato solo testo, VS Code).\n  3. Cambia una riga sola, salva, ricarica la pagina nel browser e guarda che cosa è cambiato.\n  4. Se si rompe qualcosa, rimetti la riga com'era. Tieni sempre una copia del file originale.\n\n  COMANDI: W e S, frecce su e giù, mouse o dito.\n-->\n<style>\n  body { margin: 0; background: #162423; color: #f6f1e7; font-family: system-ui, sans-serif; text-align: center; }\n  canvas { display: block; margin: 16px auto; max-width: 96vw; max-height: 80vh; touch-action: none; }\n<\/style>\n<\/head>\n<body>\n<canvas id=\"tavolo\" width=\"1000\" height=\"620\"><\/canvas>\n<p>W e S, frecce, mouse o dito per muovere la racchetta a sinistra.<\/p>\n\n<script>\n// ============================================================\n// 1. LE VARIABILI: le scatole con i numeri del gioco.\n//    La x cresce verso destra. La y cresce verso il BASSO.\n//    Comincia da qui: cambia un numero e ricarica la pagina.\n// ============================================================\nconst campo = { sinistra: 36, destra: 964, sopra: 36, sotto: 584 };\n\nconst velocitaPallina = /*{velocitaPallina}*/470/**/;      // prova 250, poi 800\n\nconst pallina = { x: 500, y: 310, vx: velocitaPallina, vy: 60, raggio: 11 };\n\nconst sinistra = {\n  x: 82, y: 310,\n  altezza: /*{altezzaRacchetta}*/112/**/,       // prova 60, poi 300\n  spessore: 20,\n  velocita: 560,\n  effetto: /*{effetto}*/6/**/,          // quanto si inclina il tiro: prova 0, poi 12\n  verso: 1             // dopo il colpo la pallina va verso destra\n};\n\nconst destra = {\n  x: 918, y: 310,\n  altezza: /*{altezzaRacchetta}*/112/**/,\n  spessore: 20,\n  velocita: /*{velocitaAvversario}*/180/**/,       // più è alta, più l'avversario è bravo\n  effetto: /*{effetto}*/6/**/,\n  verso: -1            // dopo il colpo la pallina va verso sinistra\n};\n\nconst punti = { sinistra: 0, destra: 0 };\nlet comando = 0;       // -1 su, 0 ferma, 1 giù\nlet puntatore = null;  // altezza del mouse o del dito, se c'è\n\n// ============================================================\n// 2. LE REGOLE: sei pezzi, ognuno fa una cosa sola.\n//    Sono gli stessi del gioco completo.\n// ============================================================\n\n// --- MUOVERE LA RACCHETTA ---\n// Questo pezzo riceve una racchetta, il comando (-1 su, 0 ferma, 1 giù), il campo e il tempo passato (dt).\nfunction muoviRacchetta(racchetta, comando, campo, dt) {\n  // La nuova altezza è quella di prima, più lo spostamento: comando per velocità per tempo.\n  racchetta.y = racchetta.y + comando * racchetta.velocita * dt;\n  // SE la racchetta è andata oltre il bordo di sopra…\n  if (racchetta.y < campo.sopra + racchetta.altezza / 2) {\n    // …la rimetti proprio sul bordo.\n    racchetta.y = campo.sopra + racchetta.altezza / 2;\n  }\n  // SE è andata oltre il bordo di sotto…\n  if (racchetta.y > campo.sotto - racchetta.altezza / 2) {\n    // …la rimetti proprio sul bordo.\n    racchetta.y = campo.sotto - racchetta.altezza / 2;\n  }\n}\n\n// --- FAR DECIDERE L’AVVERSARIO ---\n// Questo pezzo riceve la racchetta dell’avversario e la pallina. Risponde con un comando.\nfunction decidiMossa(racchetta, pallina) {\n  // SE la pallina è più in alto della racchetta (y più piccola)…\n  if (pallina.y < racchetta.y - 10) {\n    // …la risposta è -1: vai su.\n    return -1;\n  }\n  // SE la pallina è più in basso…\n  if (pallina.y > racchetta.y + 10) {\n    // …la risposta è 1: vai giù.\n    return 1;\n  }\n  // Se nessuna delle due è vera, la risposta è 0: stai fermo.\n  return 0;\n}\n\n// --- MUOVERE LA PALLINA ---\n// Questo pezzo riceve la pallina e il tempo passato (dt).\nfunction muoviPallina(pallina, dt) {\n  // La nuova x è quella di prima, più la velocità orizzontale (vx) per il tempo.\n  pallina.x = pallina.x + pallina.vx * dt;\n  // La nuova y è quella di prima, più la velocità verticale (vy) per il tempo.\n  pallina.y = pallina.y + pallina.vy * dt;\n}\n\n// --- RIMBALZARE SUI BORDI ---\n// Questo pezzo riceve la pallina e il campo.\nfunction rimbalzaSuiBordi(pallina, campo) {\n  // SE la pallina ha superato il bordo di sopra…\n  if (pallina.y < campo.sopra + pallina.raggio) {\n    // …la rimetti sul bordo…\n    pallina.y = campo.sopra + pallina.raggio;\n    // …e cambi segno alla velocità verticale: saliva, ora scende.\n    pallina.vy = -pallina.vy;\n  }\n  // SE ha superato il bordo di sotto…\n  if (pallina.y > campo.sotto - pallina.raggio) {\n    // …la rimetti sul bordo…\n    pallina.y = campo.sotto - pallina.raggio;\n    // …e cambi segno alla velocità verticale: scendeva, ora sale.\n    pallina.vy = -pallina.vy;\n  }\n}\n\n// --- COLPIRE CON LA RACCHETTA ---\n// Questo pezzo riceve la pallina e una racchetta. Il gioco lo usa due volte, una per racchetta.\nfunction colpisci(pallina, racchetta) {\n  // vicina è vera se, in orizzontale, la distanza è minore di raggio più mezzo spessore.\n  const vicina = Math.abs(pallina.x - racchetta.x) < pallina.raggio + racchetta.spessore / 2;\n  // allAltezza è vera se, in verticale, la distanza è minore di raggio più mezza racchetta.\n  const allAltezza = Math.abs(pallina.y - racchetta.y) < pallina.raggio + racchetta.altezza / 2;\n  // SE è vicina E ANCHE all’altezza giusta, allora si toccano.\n  if (vicina && allAltezza) {\n    // La pallina riparte verso il campo. Math.abs toglie il segno, verso lo rimette giusto.\n    pallina.vx = Math.abs(pallina.vx) * racchetta.verso;\n    // Più colpisci lontano dal centro della racchetta, più la pallina parte inclinata.\n    pallina.vy = (pallina.y - racchetta.y) * racchetta.effetto;\n  }\n}\n\n// --- SEGNARE IL PUNTO ---\n// Questo pezzo riceve la pallina, il campo e i punti.\nfunction segnaPunto(pallina, campo, punti) {\n  // SE la pallina è uscita a sinistra…\n  if (pallina.x < campo.sinistra) {\n    // …chi sta a destra ha un punto in più di prima…\n    punti.destra = punti.destra + 1;\n    // …e la risposta è «destra»: il gioco sa che deve rilanciare.\n    return \"destra\";\n  }\n  // SE è uscita a destra…\n  if (pallina.x > campo.destra) {\n    // …chi sta a sinistra ha un punto in più di prima…\n    punti.sinistra = punti.sinistra + 1;\n    // …e la risposta è «sinistra».\n    return \"sinistra\";\n  }\n  // Se la pallina è ancora in campo, la risposta è «nessuno».\n  return \"nessuno\";\n}\n\nfunction lanciaPallina() {\n  pallina.x = 500;\n  pallina.y = 310;\n  pallina.vx = -pallina.vx;                  // il lancio va verso chi ha appena segnato\n  pallina.vy = Math.random() * 200 - 100;    // un numero a caso tra -100 e 100\n}\n\n// ============================================================\n// 3. GLI EVENTI: che cosa succede quando qualcuno preme o tocca.\n// ============================================================\nwindow.addEventListener(\"keydown\", function (evento) {\n  if (evento.key === \"w\" || evento.key === \"W\" || evento.key === \"ArrowUp\") { comando = -1; puntatore = null; }\n  if (evento.key === \"s\" || evento.key === \"S\" || evento.key === \"ArrowDown\") { comando = 1; puntatore = null; }\n  if (evento.key === \"ArrowUp\" || evento.key === \"ArrowDown\") { evento.preventDefault(); }\n});\nwindow.addEventListener(\"keyup\", function () { comando = 0; });\n\nconst tavolo = document.getElementById(\"tavolo\");\ntavolo.addEventListener(\"pointermove\", function (evento) {\n  const riquadro = tavolo.getBoundingClientRect();\n  puntatore = (evento.clientY - riquadro.top) * 620 / riquadro.height;\n});\n\n// ============================================================\n// 4. IL DISEGNO: si cancella tutto e si ridisegna, ogni volta.\n// ============================================================\nconst penna = tavolo.getContext(\"2d\");\n\nfunction disegna() {\n  penna.fillStyle = \"#be8148\";                                   // cornice di legno\n  penna.fillRect(0, 0, 1000, 620);\n  penna.fillStyle = \"#235c57\";                                   // piano di gioco\n  penna.fillRect(campo.sinistra, campo.sopra, campo.destra - campo.sinistra, campo.sotto - campo.sopra);\n  penna.fillStyle = \"#f6f1e7\";                                   // rete, punti e pallina\n  penna.fillRect(498, campo.sopra, 4, campo.sotto - campo.sopra);\n  penna.font = \"bold 56px system-ui\";\n  penna.textAlign = \"center\";\n  penna.fillText(punti.sinistra, 420, 100);\n  penna.fillText(punti.destra, 580, 100);\n  penna.beginPath();\n  penna.arc(pallina.x, pallina.y, pallina.raggio, 0, Math.PI * 2);\n  penna.fill();\n  disegnaRacchetta(sinistra, \"#e06d53\");\n  disegnaRacchetta(destra, \"#4a90a4\");\n}\n\nfunction disegnaRacchetta(racchetta, colore) {\n  penna.fillStyle = colore;\n  penna.fillRect(racchetta.x - racchetta.spessore / 2, racchetta.y - racchetta.altezza / 2, racchetta.spessore, racchetta.altezza);\n}\n\n// ============================================================\n// 5. IL CICLO: si ripete circa 60 volte al secondo, per sempre.\n//    dt è il tempo passato dall'ultimo giro, in secondi.\n// ============================================================\nlet istantePrima = 0;\n\nfunction ciclo(istante) {\n  const dt = Math.min((istante - istantePrima) / 1000, 0.033);\n  istantePrima = istante;\n\n  let mossa = comando;\n  if (puntatore !== null) {                  // con il mouse la racchetta segue il puntatore\n    mossa = (puntatore - sinistra.y) / 20;\n    mossa = Math.max(-2, Math.min(2, mossa));\n  }\n\n  const mossaAvversario = decidiMossa(destra, pallina);\n  muoviRacchetta(sinistra, mossa, campo, dt);\n  muoviRacchetta(destra, mossaAvversario, campo, dt);\n  muoviPallina(pallina, dt);\n  rimbalzaSuiBordi(pallina, campo);\n  colpisci(pallina, sinistra);\n  colpisci(pallina, destra);\n  if (segnaPunto(pallina, campo, punti) !== \"nessuno\") {\n    lanciaPallina();\n  }\n\n  disegna();\n  requestAnimationFrame(ciclo);              // chiede al browser un altro giro\n}\n\nrequestAnimationFrame(ciclo);\n\n// ============================================================\n// SFIDE, dalla più facile\n// 1. Fai vincere sempre l'avversario cambiando un numero solo.\n// 2. Fai accelerare la pallina a ogni colpo (cerca vx in colpisci).\n// 3. Ferma la partita quando qualcuno arriva a 5 punti.\n// 4. Aggiungi la gravità: una riga in muoviPallina che cambia vy.\n// 5. Trasforma l'avversario in un secondo giocatore con altri due tasti.\n//\n// SE TI FAI AIUTARE DA UN'IA (vibe coding)\n// - Decidi tu quale pezzo cambiare e incolla solo quello.\n// - Scrivi quando, che cosa, quanto e fino a dove.\n// - Chiedi di cambiare meno righe possibile e di spiegarle.\n// - Leggi ogni riga nuova prima di salvarla, poi prova il gioco.\n// - Usa solo l'IA indicata dal docente e non scrivere mai dati personali.\n// ============================================================\n<\/script>\n<\/body>\n<\/html>\n";
+/* DISEGNO del tavolo: dallo strato 1 di Antonio, con i nomi delle variabili in italiano. */
+const WORLD_W = 1000, WORLD_H = 620;
+const COURT = { left: 36, right: 964, top: 36, bottom: 584, width: 928, height: 548, centerX: 500, centerY: 310 };
+function roundRectPath(x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+function drawTable() {
+  // Ombra esterna del tavolo appoggiato sul pavimento/piano
+  ctx.save();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+  roundRectPath(10, 14, WORLD_W - 12, WORLD_H - 12, 26);
+  ctx.fill();
+
+  // Cornice in legno caldo
+  const woodGrad = ctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
+  woodGrad.addColorStop(0, '#d69d63');
+  woodGrad.addColorStop(0.5, '#be8148');
+  woodGrad.addColorStop(1, '#9c6432');
+  ctx.fillStyle = woodGrad;
+  roundRectPath(0, 0, WORLD_W, WORLD_H, 24);
+  ctx.fill();
+
+  // Venature leggere del legno sulla cornice
+  ctx.strokeStyle = 'rgba(84, 46, 18, 0.16)';
+  ctx.lineWidth = 2;
+  for (let i = 10; i < WORLD_H; i += 28) {
+    ctx.beginPath();
+    ctx.moveTo(6, i);
+    ctx.quadraticCurveTo(WORLD_W * 0.5, i + 6, WORLD_W - 6, i - 3);
+    ctx.stroke();
+  }
+
+  // Borchie metalliche ai 4 angoli del tavolo
+  const corners = [
+    [18, 18],
+    [WORLD_W - 18, 18],
+    [18, WORLD_H - 18],
+    [WORLD_W - 18, WORLD_H - 18]
+  ];
+  for (let i = 0; i < corners.length; i++) {
+    const [cx, cy] = corners[i];
+    ctx.fillStyle = '#6f4b28';
+    ctx.beginPath();
+    ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#d7cfc2';
+    ctx.beginPath();
+    ctx.arc(cx - 1, cy - 1, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Bordo interno incassato
+  ctx.fillStyle = '#183f3c';
+  roundRectPath(COURT.left - 4, COURT.top - 4, COURT.width + 8, COURT.height + 8, 12);
+  ctx.fill();
+
+  // Piano di gioco verde lavagna con leggera luce dall'alto-sinistra
+  const surfGrad = ctx.createRadialGradient(
+    COURT.left + COURT.width * 0.35,
+    COURT.top + COURT.height * 0.25,
+    40,
+    COURT.centerX,
+    COURT.centerY,
+    COURT.width * 0.72
+  );
+  surfGrad.addColorStop(0, '#2c6f69');
+  surfGrad.addColorStop(1, '#1d4d49');
+  ctx.fillStyle = surfGrad;
+  roundRectPath(COURT.left, COURT.top, COURT.width, COURT.height, 8);
+  ctx.fill();
+
+  // Righe del campo color crema
+  ctx.strokeStyle = 'rgba(246, 241, 231, 0.78)';
+  ctx.lineWidth = 3;
+  roundRectPath(COURT.left + 12, COURT.top + 12, COURT.width - 24, COURT.height - 24, 4);
+  ctx.stroke();
+
+  // Linea mediana orizzontale (stile tavolo da ping-pong)
+  ctx.strokeStyle = 'rgba(246, 241, 231, 0.32)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(COURT.left + 14, COURT.centerY);
+  ctx.lineTo(COURT.right - 14, COURT.centerY);
+  ctx.stroke();
+
+  // Cerchio leggero al centro per il lancio
+  ctx.strokeStyle = 'rgba(246, 241, 231, 0.22)';
+  ctx.beginPath();
+  ctx.arc(COURT.centerX, COURT.centerY, 44, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawNet() {
+  ctx.save();
+  const nx = COURT.centerX;
+
+  // Ombra proiettata dalla rete sul tavolo
+  ctx.fillStyle = 'rgba(10, 26, 25, 0.28)';
+  ctx.fillRect(nx + 3, COURT.top - 4, 10, COURT.height + 8);
+
+  // Maglia della rete
+  ctx.strokeStyle = 'rgba(246, 241, 231, 0.38)';
+  ctx.lineWidth = 1.5;
+  for (let y = COURT.top; y <= COURT.bottom; y += 14) {
+    ctx.beginPath();
+    ctx.moveTo(nx - 3, y);
+    ctx.lineTo(nx + 3, y);
+    ctx.stroke();
+  }
+
+  // Nastro superiore bianco della rete
+  ctx.fillStyle = '#f6f1e7';
+  ctx.fillRect(nx - 2.5, COURT.top - 8, 5, COURT.height + 16);
+
+  // Montanti metallici della rete fissati alla cornice
+  const posts = [COURT.top - 10, COURT.bottom + 10];
+  for (let i = 0; i < posts.length; i++) {
+    const py = posts[i];
+    ctx.fillStyle = '#475957';
+    roundRectPath(nx - 9, py - 9, 18, 18, 5);
+    ctx.fill();
+    ctx.fillStyle = '#dce4e2';
+    ctx.beginPath();
+    ctx.arc(nx, py, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawPaddle(paddle, isLeft) {
+  ctx.save();
+  const px = paddle.x + paddle.recoil;
+  const py = paddle.y;
+
+  ctx.translate(px, py);
+  ctx.rotate(paddle.tilt * (isLeft ? 1 : -1));
+
+  // Ombra proiettata sul tavolo
+  ctx.fillStyle = 'rgba(10, 24, 23, 0.34)';
+  roundRectPath(-paddle.spessore / 2 + 5, -paddle.altezza / 2 + 7, paddle.spessore, paddle.altezza, 10);
+  ctx.fill();
+
+  // Manico in legno della racchetta (vista dall'alto)
+  const handleDir = isLeft ? -1 : 1;
+  ctx.fillStyle = '#d49a60';
+  ctx.strokeStyle = '#7e4d23';
+  ctx.lineWidth = 2;
+  roundRectPath(handleDir > 0 ? 4 : -22, -9, 18, 18, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  // Corpo della racchetta con gomma colorata
+  ctx.fillStyle = paddle.color;
+  ctx.strokeStyle = '#f6f1e7';
+  ctx.lineWidth = 2.5;
+  roundRectPath(-paddle.spessore / 2, -paddle.altezza / 2, paddle.spessore, paddle.altezza, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  // Motivo distintivo sulla gomma (accessibilità: non solo colore)
+  ctx.fillStyle = paddle.accent;
+  if (paddle.pattern === 'dots') {
+    // 3 puntini centrali per la racchetta sinistra
+    for (let dy = -26; dy <= 26; dy += 26) {
+      ctx.beginPath();
+      ctx.arc(0, dy, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    // 2 tacche orizzontali per la racchetta destra
+    roundRectPath(-5, -24, 10, 5, 2.5);
+    ctx.fill();
+    roundRectPath(-5, 19, 10, 5, 2.5);
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function drawBallAndEffects() {
+  ctx.save();
+
+  // Cerchi morbidi di rimbalzo sul tavolo
+  for (let i = 0; i < onde.length; i++) {
+    const rp = onde[i];
+    ctx.strokeStyle = rp.color;
+    ctx.globalAlpha = Math.max(0, rp.alpha);
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Piccole particelle di gesso
+  for (let i = 0; i < scintille.length; i++) {
+    const sp = scintille[i];
+    ctx.fillStyle = sp.color;
+    ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+    ctx.beginPath();
+    ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Scia leggera della pallina (solo se animazioni non ridotte)
+  for (let i = 0; i < scia.length; i++) {
+    const t = scia[i];
+    const ratio = (i + 1) / (scia.length + 1);
+    ctx.fillStyle = 'rgba(246, 241, 231, ' + (ratio * 0.24).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, pallina.raggio * (0.45 + ratio * 0.45), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Indicatore morbido di attesa lancio al centro
+  if (stato.attesa > 0) {
+    const pulse = 1 + Math.sin(stato.orologio * 10) * 0.14;
+    ctx.strokeStyle = 'rgba(246, 241, 231, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(pallina.x, pallina.y, pallina.raggio * 1.9 * (stato.menoMoto ? 1 : pulse), 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Ombra della pallina sul piano
+  ctx.fillStyle = 'rgba(10, 24, 23, 0.34)';
+  ctx.beginPath();
+  ctx.arc(pallina.x + 5, pallina.y + 7, pallina.raggio * 0.92, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pallina con sfumatura sferica e riflesso luce
+  const ballGrad = ctx.createRadialGradient(
+    pallina.x - 3.5,
+    pallina.y - 3.5,
+    1.5,
+    pallina.x,
+    pallina.y,
+    pallina.raggio
+  );
+  ballGrad.addColorStop(0, '#ffffff');
+  ballGrad.addColorStop(0.65, '#f6f1e7');
+  ballGrad.addColorStop(1, '#cfc5b2');
+  ctx.fillStyle = ballGrad;
+  ctx.beginPath();
+  ctx.arc(pallina.x, pallina.y, pallina.raggio, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+
+/* NUMERI DEL GIOCO */
+const NUMERI = { velocitaPallina: 470, altezzaRacchetta: 112, effetto: 6, velocitaAvversario: 180 };
+const PUNTI_PER_VINCERE = 5, COLPI_INSIEME = 20;
+const VEL_RACCHETTA = 560, VEL_COMPAGNO = 430; // il compagno di «Insieme» è più svelto dell'avversario
+const CALMO = 0.62, MOVIOLA = 0.18;
+
+const $ = (id) => document.getElementById(id);
+const moto = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+const stato = {
+  vista: 'partita', inizio: true, giocatori: 1, obiettivo: 'sfida', calmo: false, suono: true,
+  pausa: false, moviola: false, finita: false, menoMoto: moto.matches, attesa: 0, versoLancio: 1, orologio: 0,
+  lancio: 0, manuale: -9, guasto: 0, fantasma: null
+};
+let numeri = { ...NUMERI };
+let richiesteFatte = {}; // { r1: true }
+let viti = {};        // { g1: 3, ... } viti d'oro prese per ogni guasto
+let R = { ...REGOLE }; // le regole in uso: nella vista Ripara una è sostituita
+
+try {
+  const s = JSON.parse(localStorage.getItem('palla-al-codice') || '{}');
+  if (s.viti) viti = s.viti;
+  if (s.richieste) richiesteFatte = s.richieste;
+  if (s.numeri) for (const k in NUMERI) if (Number.isFinite(s.numeri[k])) numeri[k] = s.numeri[k];
+  if (s.suono === false) stato.suono = false;
+  if (s.calmo) stato.calmo = true;
+} catch (e) { /* memoria del browser non disponibile: si gioca lo stesso */ }
+function salva() { try { localStorage.setItem('palla-al-codice', JSON.stringify({ viti, richieste: richiesteFatte, numeri, suono: stato.suono, calmo: stato.calmo })); } catch (e) { /* idem */ } }
+
+const campo = { sinistra: COURT.left, destra: COURT.right, sopra: COURT.top, sotto: COURT.bottom };
+const nuovaRacchetta = (x, verso, color, accent, pattern) => ({ x, y: COURT.centerY, altezza: 112, spessore: 20, velocita: VEL_RACCHETTA, effetto: 6, verso, recoil: 0, tilt: 0, color, accent, pattern });
+const sinistra = nuovaRacchetta(82, 1, '#e06d53', '#f7b2a1', 'dots');
+const destra = nuovaRacchetta(918, -1, '#4a90a4', '#a9d6e2', 'stripes');
+const pallina = { x: COURT.centerX, y: COURT.centerY, vx: 0, vy: 0, raggio: 11 };
+const punti = { sinistra: 0, destra: 0 };
+const scia = [], onde = [], scintille = [];
+const comandi = { sinistra: 0, destra: 0 };
+let colpi = 0, record = 0, uscite = [];
+
+/* CANVAS */
+const canvas = $('gameCanvas'), ctx = canvas.getContext('2d');
+const view = { cssW: 1000, cssH: 620, scale: 1, offsetX: 0, offsetY: 0 };
+function resizeCanvas() {
+  const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  view.cssW = Math.max(1, r.width); view.cssH = Math.max(1, r.height);
+  canvas.width = Math.round(view.cssW * dpr); canvas.height = Math.round(view.cssH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  view.scale = Math.min(view.cssW / WORLD_W, view.cssH / WORLD_H);
+  view.offsetX = (view.cssW - WORLD_W * view.scale) / 2;
+  view.offsetY = (view.cssH - WORLD_H * view.scale) / 2;
+}
+function clientToWorld(cx, cy) {
+  const r = canvas.getBoundingClientRect();
+  return { x: (cx - r.left - view.offsetX) / view.scale, y: (cy - r.top - view.offsetY) / view.scale };
+}
+
+/* SUONI, generati al momento: nessun file */
+let audioCtx = null;
+function playTone(freq, durata, tipo, volume, fine) {
+  if (!stato.suono) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(freq, t);
+    if (fine) o.frequency.exponentialRampToValueAtTime(fine, t + durata);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(volume, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + durata);
+    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + durata + 0.01);
+  } catch (e) { /* audio bloccato dal browser */ }
+}
+let ultimoSuono = 0;
+function suonoUrto(sx) { // i guasti possono far scattare un urto a ogni fotogramma: al massimo dieci suoni al secondo
+  if (stato.orologio - ultimoSuono < 0.1) return; ultimoSuono = stato.orologio;
+  playTone(sx ? 310 : 370, 0.09, 'triangle', 0.14, sx ? 220 : 260);
+}
+function suonoBordo() { if (stato.orologio - ultimoSuono < 0.1) return; ultimoSuono = stato.orologio; playTone(215, 0.06, 'sine', 0.08, 165); }
+
+function spawnRipple(x, y, color, maxR) { if (onde.length < 12) onde.push({ x, y, r: 8, maxR, alpha: 0.75, color }); }
+function spawnSparks(x, y, dir, color) {
+  if (stato.menoMoto || scintille.length > 30) return;
+  for (let i = 0; i < 5; i++) {
+    const a = (Math.random() - 0.5) * 1.4, v = 70 + Math.random() * 110;
+    scintille.push({ x, y, vx: Math.cos(a) * v * dir, vy: Math.sin(a) * v, life: 0.28 + Math.random() * 0.14, maxLife: 0.42, size: 2.5 + Math.random() * 2, color });
+  }
+}
+
+/* IL TAVOLO */
+const guasto = () => GUASTI[stato.guasto];
+const inPartita = () => stato.vista === 'partita';
+const inSfida = () => inPartita() && stato.obiettivo === 'sfida';
+
+function applicaNumeri() {
+  for (const r of [sinistra, destra]) { r.altezza = numeri.altezzaRacchetta; r.effetto = numeri.effetto; }
+  destra.velocita = inPartita() && stato.giocatori === 2 ? VEL_RACCHETTA
+    : inPartita() && stato.obiettivo === 'insieme' ? VEL_COMPAGNO : numeri.velocitaAvversario;
+}
+function preparaLancio(verso) {
+  pallina.x = COURT.centerX; pallina.y = COURT.centerY; pallina.vx = 0; pallina.vy = 0;
+  scia.length = 0; stato.versoLancio = verso; stato.attesa = 0.8;
+}
+// Nei guasti il lancio è sempre lo stesso, così l'errore si ripete allo stesso modo
+const LANCI = {
+  comandi: () => [COURT.centerY, 0, 0],
+  diagonale: () => [COURT.centerY, 1, 230],
+  basso: () => [COURT.centerY, 1, 300],
+  fantasma: (n) => [n % 2 ? 150 : 430, -1, 0],
+  punti: (n) => [n % 2 ? 420 : 460, -1, 0],
+  avversario: (n) => [n % 2 ? 480 : 140, 1, 0]
+};
+function lancia() {
+  if (stato.vista === 'ripara') {
+    const [y, verso, vy] = LANCI[guasto().scena](stato.lancio++);
+    pallina.y = y; pallina.vx = NUMERI.velocitaPallina * verso; pallina.vy = vy;
+    if (!verso) return;
+  } else {
+    pallina.vx = numeri.velocitaPallina * stato.versoLancio;
+    pallina.vy = Math.random() * 200 - 100;
+  }
+  spawnRipple(pallina.x, pallina.y, '#f6f1e7', 26);
+  playTone(280, 0.11, 'sine', 0.07, 360);
+}
+function azzera() {
+  punti.sinistra = 0; punti.destra = 0; colpi = 0; record = 0; uscite = []; stato.lancio = 0; stato.fantasma = null; stato.finita = false;
+  sinistra.y = destra.y = COURT.centerY; puntatori.clear(); bersaglio.sinistra = bersaglio.destra = null; stato.manuale = -9;
+  $('fineOverlay').hidden = true; applicaNumeri(); preparaLancio(1);
+}
+
+/* COMANDI: tastiera, mouse, tocco */
+const tasti = {}, puntatori = new Map(), bersaglio = { sinistra: null, destra: null };
+function manovra(lato) { if (lato === 'sinistra') stato.manuale = stato.orologio; }
+function tastoGioco(k) { return k === 'w' || k === 's' || k === 'ArrowUp' || k === 'ArrowDown'; }
+window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const nelPannello = document.activeElement && document.activeElement.closest('.pannello, .start-overlay');
+  if (!tastoGioco(k)) { if (k === 'p' && inPartita() && !stato.inizio && !stato.finita) mettiPausa(!stato.pausa); return; }
+  if (nelPannello && k.startsWith('Arrow')) return; // nel pannello le frecce scorrono il testo o muovono i cursori
+  if (k.startsWith('Arrow')) e.preventDefault();
+  tasti[k] = true;
+  const lato = inPartita() && stato.giocatori === 2 && k.startsWith('Arrow') ? 'destra' : 'sinistra';
+  bersaglio[lato] = null; manovra(lato);
+});
+window.addEventListener('keyup', (e) => { delete tasti[e.key.length === 1 ? e.key.toLowerCase() : e.key]; });
+window.addEventListener('blur', () => { for (const k in tasti) delete tasti[k]; });
+
+const latoDi = (x) => (inPartita() && stato.giocatori === 2 && x > COURT.centerX ? 'destra' : 'sinistra');
+canvas.addEventListener('pointerdown', (e) => {
+  const p = clientToWorld(e.clientX, e.clientY), lato = latoDi(p.x);
+  puntatori.set(e.pointerId, lato); try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* puntatore già rilasciato */ }
+  bersaglio[lato] = p.y; manovra(lato);
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = clientToWorld(e.clientX, e.clientY), lato = puntatori.get(e.pointerId) || (e.pointerType === 'mouse' ? latoDi(p.x) : null);
+  if (!lato) return;
+  bersaglio[lato] = p.y; manovra(lato);
+});
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => puntatori.delete(e.pointerId));
+for (const [id, k] of [['tSu', 'w'], ['tGiu', 's']]) {
+  const giu = (e) => { e.preventDefault(); tasti[k] = true; bersaglio.sinistra = null; manovra('sinistra'); }, su = () => { delete tasti[k]; };
+  $(id).addEventListener('pointerdown', giu);
+  for (const n of ['pointerup', 'pointerleave', 'pointercancel']) $(id).addEventListener(n, su);
+  $(id).addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') giu(e); });
+  $(id).addEventListener('keyup', su); $(id).addEventListener('blur', su);
+}
+
+// passo compensa il ritmo calmo: la racchetta resta svelta anche quando il tempo del tavolo rallenta
+const versoBersaglio = (r, y, dt, passo = 1) => Math.max(-2.4 * passo, Math.min(2.4 * passo, (y - r.y) * Math.min(1, dt * passo * 22) / (r.velocita * dt)));
+function leggiComandi(dt) {
+  const due = inPartita() && stato.giocatori === 2;
+  let s = (tasti.s ? 1 : 0) - (tasti.w ? 1 : 0), d = 0;
+  const frecce = (tasti.ArrowDown ? 1 : 0) - (tasti.ArrowUp ? 1 : 0);
+  if (due) d = frecce; else s = Math.max(-1, Math.min(1, s + frecce));
+  if (s !== 0) manovra('sinistra');
+  // Con il ritmo calmo rallenta la pallina, non chi gioca
+  const passo = stato.calmo && !stato.moviola ? 1 / CALMO : 1;
+  if (s === 0 && bersaglio.sinistra !== null) s = versoBersaglio(sinistra, bersaglio.sinistra, dt, passo); else s *= passo;
+  if (due) { if (d === 0 && bersaglio.destra !== null) d = versoBersaglio(destra, bersaglio.destra, dt, passo); else d *= passo; }
+
+  // Fuori dalla partita, se nessuno tocca la racchetta, ci pensa il programma (con le regole giuste)
+  if (!inPartita() && stato.orologio - stato.manuale > 2.5) {
+    const scena = stato.vista === 'ripara' ? guasto().scena : '';
+    if (scena === 'comandi') s = 0;
+    else if (scena === 'fantasma' || scena === 'punti') s = versoBersaglio(sinistra, 150, dt);
+    else s = Math.max(-1, Math.min(1, (pallina.y + 26 - sinistra.y) / 12));
+  }
+  comandi.sinistra = s; comandi.destra = d;
+}
+
+/* UN FOTOGRAMMA: qui girano le sei regole, nello stesso ordine della versione breve.
+   Prima e dopo ogni pezzo si guarda che cosa è cambiato, per i suoni e le luci. */
+function fotogramma(dt) {
+  leggiComandi(dt);
+  const ys = sinistra.y, yd = destra.y;
+  R.muoviRacchetta(sinistra, comandi.sinistra, campo, dt);
+  if (!(inPartita() && stato.giocatori === 2)) {
+    const scena = stato.vista === 'ripara' ? guasto().scena : '';
+    comandi.destra = scena === 'fantasma' ? versoBersaglio(destra, 310, dt) : R.decidiMossa(destra, pallina);
+    if (scena !== 'fantasma') accendi('decidiMossa');
+  }
+  R.muoviRacchetta(destra, comandi.destra, campo, dt);
+  accendi('muoviRacchetta');
+  inclina(sinistra, (sinistra.y - ys) / dt, dt); inclina(destra, (destra.y - yd) / dt, dt);
+
+  if (stato.attesa > 0) { stato.attesa -= dt; if (stato.attesa <= 0) { stato.attesa = 0; lancia(); } return; }
+
+  if (!stato.menoMoto) { scia.push({ x: pallina.x, y: pallina.y }); if (scia.length > 9) scia.shift(); }
+  R.muoviPallina(pallina, dt); accendi('muoviPallina');
+
+  let y = pallina.y;
+  R.rimbalzaSuiBordi(pallina, campo);
+  if (y !== pallina.y) { accendi('rimbalzaSuiBordi'); suonoBordo(); if (stato.orologio - ultimaOnda > 0.12) { ultimaOnda = stato.orologio; spawnRipple(pallina.x, pallina.y, '#f6f1e7', 24); } }
+
+  for (const r of [sinistra, destra]) {
+    const vx = pallina.vx, vy = pallina.vy;
+    R.colpisci(pallina, r);
+    if (vx !== pallina.vx || vy !== pallina.vy) {
+      accendi('colpisci'); suonoUrto(r === sinistra);
+      if (vx * pallina.vx < 0) {
+        r.recoil = -8 * r.verso; spawnRipple(pallina.x, pallina.y, r.accent, 42); spawnSparks(pallina.x, pallina.y, r.verso, r.accent);
+        colpi++; record = Math.max(record, colpi); stato.fantasma = null; if (inPartita()) dopoColpo();
+      }
+    }
+  }
+
+  const chi = R.segnaPunto(pallina, campo, punti);
+  if (chi !== 'nessuno') { accendi('segnaPunto'); dopoUscita(chi); }
+}
+let ultimaOnda = 0;
+function inclina(r, v, dt) {
+  r.recoil += -r.recoil * Math.min(1, dt * 16);
+  r.tilt += ((stato.menoMoto ? 0 : Math.max(-0.14, Math.min(0.14, v * 0.00022))) - r.tilt) * Math.min(1, dt * 14);
+}
+
+/* PARTITA: che cosa succede dopo un colpo e dopo un'uscita */
+function di(testo) { if ($('messaggio').textContent !== testo) $('messaggio').textContent = testo; }
+const nomeLato = (l) => (l === 'sinistra' ? 'Corallo' : 'Azzurro');
+function dopoColpo() {
+  if (stato.obiettivo === 'insieme') {
+    if (colpi % 5 === 0) di(`${colpi} colpi di fila.`);
+    if (colpi >= COLPI_INSIEME) fine();
+  }
+}
+function dopoUscita(chi) {
+  const persa = chi === 'destra' ? sinistra : destra, lato = chi === 'destra' ? 'sinistra' : 'destra';
+  const scarto = Math.round(Math.abs(pallina.y - persa.y) - persa.altezza / 2 - pallina.raggio), sotto = pallina.y > persa.y;
+  if (inPartita()) {
+    uscite.push({ lato, sotto });
+    stato.fantasma = { x: persa.x, y: pallina.y };
+    playTone(240, 0.22, 'sine', 0.08, 150);
+    const dove = `La pallina è passata ${sotto ? 'sotto' : 'sopra'} la racchetta ${lato === 'sinistra' ? 'corallo' : 'azzurra'}${scarto > 0 ? `, a ${scarto} punti di distanza` : ', di pochissimo'}.`;
+    if (stato.obiettivo === 'insieme') di(`${dove} Il conto dei colpi riparte: il migliore è ${record}.`);
+    else di(`Punto a ${nomeLato(chi).toLowerCase()}. ${dove}`);
+    colpi = 0;
+    if (inSfida() && punti[chi] >= PUNTI_PER_VINCERE) { fine(); return; }
+  }
+  preparaLancio(chi === 'sinistra' ? 1 : -1);
+}
+function fine() {
+  stato.finita = true; preparaLancio(1); stato.attesa = 0; stato.fantasma = null;
+  const uno = stato.giocatori === 1, insieme = stato.obiettivo === 'insieme', vinto = punti.sinistra > punti.destra;
+  const mie = uscite.filter((u) => u.lato === 'sinistra'), sotto = mie.filter((u) => u.sotto).length;
+  let titolo, testo;
+  if (insieme) { titolo = `${COLPI_INSIEME} colpi di fila!`; testo = uscite.length ? `Ci siete arrivati dopo ${uscite.length} ${uscite.length === 1 ? 'uscita' : 'uscite'}.` : 'Al primo tentativo, senza mai far uscire la pallina.'; }
+  else {
+    titolo = uno ? (vinto ? 'Hai vinto tu' : 'Ha vinto il programma') : `Vince ${nomeLato(vinto ? 'sinistra' : 'destra').toLowerCase()}`;
+    testo = `Finisce ${punti.sinistra} a ${punti.destra}.`;
+    if (uno && mie.length > 1) {
+      const m = Math.max(sotto, mie.length - sotto);
+      testo += m === mie.length ? ` La pallina è sempre passata ${sotto ? 'sotto' : 'sopra'} la tua racchetta: prova ad aspettarla un po’ più in ${sotto ? 'basso' : 'alto'}.`
+        : m > mie.length / 2 ? ` ${m} volte su ${mie.length} la pallina è passata ${sotto > mie.length / 2 ? 'sotto' : 'sopra'} la tua racchetta.` : ' Ti è passata sopra e sotto in parti uguali.';
+    }
+    if (uno && !vinto) testo += ' Se vuoi più tempo per arrivarci, scegli il ritmo calmo.';
+  }
+  $('fineCard').innerHTML = `<h1 class="start-title" tabindex="-1">${titolo}</h1><p>${testo}</p>
+    <p class="domanda"><b>Pensaci.</b> Che cosa deve sapere il programma, in ogni istante, per far rimbalzare la pallina sulla tua racchetta?</p>
+    <div class="altre"><button class="btn btn-primary" type="button" id="ancora">Gioca ancora</button><button class="btn" type="button" data-vai="ripara">Ripara il gioco</button></div>`;
+  $('fineOverlay').hidden = false; $('ancora').onclick = () => { azzera(); di(istruzioni()); };
+  $('fineCard').querySelector('h1').focus();
+  if (insieme || !uno || vinto) [330, 415, 495].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.1), i * 130));
+}
+function istruzioni() {
+  if (stato.giocatori === 2) return 'Corallo: W e S, o il dito a sinistra. Azzurro: frecce su e giù, o il dito a destra.';
+  return 'Muovi la racchetta corallo con il mouse, il dito, W e S o le frecce.';
+}
+
+/* PUNTI sul tavolo: buchi e pioli nella cornice, cifre di gesso sul piano */
+function disegnaPunti() {
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(246,241,231,.62)'; ctx.font = '700 64px Georgia, "Times New Roman", serif';
+  if (inPartita() && stato.obiettivo === 'insieme') {
+    ctx.fillText(String(colpi), COURT.centerX - 70, 100); ctx.font = '700 34px Georgia, serif'; ctx.fillText('su ' + COLPI_INSIEME, COURT.centerX + 70, 104);
+    for (let i = 0; i < COLPI_INSIEME; i++) piolo(COURT.centerX + (i - 9.5) * 26 + (i > 9 ? 8 : -8), 17, i < colpi, '#ffd166');
+  } else {
+    ctx.fillText(String(punti.sinistra), COURT.centerX - 90, 100); ctx.fillText(String(punti.destra), COURT.centerX + 90, 100);
+    if (inPartita()) for (let i = 0; i < PUNTI_PER_VINCERE; i++) { piolo(COURT.centerX - 60 - i * 34, 17, i < punti.sinistra, sinistra.color); piolo(COURT.centerX + 60 + i * 34, 17, i < punti.destra, destra.color); }
+  }
+  if (stato.fantasma && stato.attesa > 0) {
+    const f = stato.fantasma; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.arc(f.x, f.y, 20, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(f.x - 7, f.y - 7); ctx.lineTo(f.x + 7, f.y + 7); ctx.moveTo(f.x + 7, f.y - 7); ctx.lineTo(f.x - 7, f.y + 7); ctx.stroke();
+  }
+  ctx.restore();
+}
+function piolo(x, y, pieno, colore) {
+  ctx.fillStyle = '#6f4b28'; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+  if (!pieno) return;
+  ctx.fillStyle = colore; ctx.strokeStyle = '#f6f1e7'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+function render() {
+  ctx.fillStyle = '#162423'; ctx.fillRect(0, 0, view.cssW, view.cssH);
+  ctx.save(); ctx.translate(view.offsetX, view.offsetY); ctx.scale(view.scale, view.scale);
+  drawTable(); drawNet(); disegnaPunti(); drawPaddle(sinistra, true); drawPaddle(destra, false); drawBallAndEffects();
+  ctx.restore();
+}
+
+/* IL CICLO */
+const PASSO_FISSO = 1 / 60;
+let prima = 0, avanzo = 0, ultimeVive = 0;
+function ciclo(t) {
+  const dt = Math.min(0.033, Math.max(0.001, (t - prima) / 1000)); prima = t;
+  if (!stato.pausa) {
+    stato.orologio += dt; effetti(dt);
+    if (stato.inizio) scenaIniziale();
+    else if (!stato.finita) {
+      // passi tutti uguali: il gioco si comporta allo stesso modo su schermi a 60 e a 120 Hz
+      avanzo += dt; while (avanzo >= PASSO_FISSO) { avanzo -= PASSO_FISSO; fotogramma(PASSO_FISSO * (stato.moviola ? MOVIOLA : stato.calmo ? CALMO : 1)); if (stato.finita) break; }
+    }
+  }
+  render();
+  if (!inPartita() && t - ultimeVive > 100) { ultimeVive = t; aggiornaVive(); }
+  spegni(t);
+  requestAnimationFrame(ciclo);
+}
+function effetti(dt) {
+  for (let i = onde.length - 1; i >= 0; i--) { const o = onde[i]; o.r += (o.maxR - o.r) * Math.min(1, dt * 8); o.alpha -= dt * 2.1; if (o.alpha <= 0.02) onde.splice(i, 1); }
+  for (let i = scintille.length - 1; i >= 0; i--) { const s = scintille[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.94; s.vy *= 0.94; s.life -= dt; if (s.life <= 0) scintille.splice(i, 1); }
+}
+function scenaIniziale() {
+  const s = stato.menoMoto ? 0 : Math.sin(stato.orologio * 1.1) * 42, a = stato.orologio * 1.5;
+  sinistra.y = COURT.centerY + s; destra.y = COURT.centerY - s;
+  pallina.x = COURT.centerX + (stato.menoMoto ? 0 : Math.cos(a) * 140); pallina.y = COURT.centerY + (stato.menoMoto ? 0 : Math.sin(a) * 55);
+}
+
+/* CODICE A SCHERMO */
+const mostra = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/("[^"]*")|\b(function|if|return|const)\b|(-?\b\d+(?:\.\d+)?\b)/g, (m, s, k, n) => (s ? `<span class="str">${s}</span>` : k ? `<span class="k">${k}</span>` : `<span class="num">${n}</span>`));
+const righeDi = (f) => f.toString().split('\n');
+function pezzoHTML(nome, f, opz) {
+  const P = PEZZI[nome];
+  const corpo = righeDi(f).map((r, i) => {
+    const rientro = (r.match(/^ */)[0].length / 2), testo = r.trim(), dice = opz.dice && opz.dice[i] !== undefined ? opz.dice[i] : P.righe[i];
+    const dentro = `<code>${mostra(testo)}</code>${dice ? `<small>${dice}</small>` : ''}`;
+    const cl = `riga ${opz.classi ? opz.classi(i) : ''}`;
+    return opz.scegli && dice && i > 0 ? `<button type="button" class="${cl}" style="--rientro:${rientro}" data-pezzo="${nome}" data-riga="${i}">${dentro}</button>` : `<div class="${cl}" style="--rientro:${rientro}">${dentro}</div>`;
+  }).join('');
+  return `<article class="pezzo" id="${opz.id}-${nome}" data-luce="${nome}"><header><span class="luce" aria-hidden="true"></span><b>${P.titolo}</b><span>${P.breve}</span></header>${corpo}</article>`;
+}
+const accesi = {};
+function accendi(nome) { accesi[nome] = performance.now(); }
+function spegni(t) { if (inPartita()) return; document.querySelectorAll('[data-luce]').forEach((e) => e.classList.toggle('acceso', !stato.pausa && t - (accesi[e.dataset.luce] || -999) < 260)); }
+const VIVE = [['pallina.x', () => Math.round(pallina.x)], ['pallina.y', () => Math.round(pallina.y)], ['pallina.vx', () => Math.round(pallina.vx)], ['pallina.vy', () => Math.round(pallina.vy)], ['racchetta.y', () => Math.round(sinistra.y)], ['comando', () => Math.round(comandi.sinistra * 10) / 10]];
+document.querySelector('.vive').innerHTML = VIVE.map(([n]) => `<div><dt>${n}</dt><dd>0</dd></div>`).join('');
+const celle = document.querySelectorAll('.vive dd');
+function aggiornaVive() { VIVE.forEach(([, f], i) => { const v = String(f() || 0); if (celle[i].textContent !== v) celle[i].textContent = v; }); }
+
+/* RIPARA */
+let lavoro = null; // { trovata, scelta, sbagliRiga, sbagliPezzo, aiuti, esito, fatto }
+const VITE = (piena) => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="${piena ? '#ffd166' : '#fff'}" stroke="#6f4b28" stroke-width="2.5"/>${piena ? '<path d="M6 15 18 9" stroke="#6f4b28" stroke-width="3"/>' : ''}</svg>`;
+const vitiHTML = (n, g) => `<span class="viti ${g ? 'grandi' : ''}" role="img" aria-label="${n} viti d'oro su 3">${[1, 2, 3].map((i) => VITE(i <= n)).join('')}</span>`;
+const plurale = (n, u, p) => `${n} ${n === 1 ? u : p}`;
+
+function apriGuasto(i, fuoco) {
+  stato.guasto = i; lavoro = { trovata: false, scelta: null, no: new Set(), sbagliRiga: 0, sbagliPezzo: 0, aiuti: 0, esito: null, fatto: false, nota: null };
+  R = { ...REGOLE, [guasto().pezzo]: VARIANTI[guasto().id].rotta };
+  azzera(); applicaScena(); mettiPausa(false); disegnaRipara(fuoco ? '#pRipara h2' : null); $('pRipara').scrollTop = 0;
+}
+
+function applicaScena() { // i guasti si vedono sempre con i numeri di partenza, non con quelli cambiati in «Codice»
+  for (const r of [sinistra, destra]) { r.altezza = NUMERI.altezzaRacchetta; r.effetto = NUMERI.effetto; }
+  destra.velocita = guasto().scena === 'avversario' ? 260 : 420;
+}
+function codiceInUso(nome) { return nome === guasto().pezzo && lavoro.scelta !== null ? VARIANTI[guasto().id].opzioni[lavoro.scelta] : nome === guasto().pezzo ? VARIANTI[guasto().id].rotta : REGOLE[nome]; }
+
+function disegnaRipara(fuoco) {
+  const g = guasto(), L = lavoro;
+  let h = `<ul class="guasti" aria-label="Guasti">${GUASTI.map((x, i) => `<li><button type="button" data-guasto="${i}" ${i === stato.guasto ? 'aria-current="step"' : ''} aria-label="Guasto ${i + 1}: ${x.titolo}. ${plurale(viti[x.id] || 0, 'vite', 'viti')} d'oro su 3">${i + 1}${vitiHTML(viti[x.id] || 0)}</button></li>`).join('')}</ul>
+    <h2 tabindex="-1">${g.titolo}</h2>`;
+  if (L.fatto) {
+    const n = viteOra();
+    h += `<div class="nota si"><p>${vitiHTML(n, true)}</p><p><b>Riparato.</b> ${g.opzioni[L.scelta].esito}</p><p>${g.capito}</p></div>
+      ${collaudoHTML()}
+      <p>${n === 3 ? 'Tre viti d’oro: riga trovata al primo colpo, riparazione al primo colpo, nessun aiuto.' : 'Una vite d’oro se trovi la riga al primo colpo, una se ripari al primo colpo, una se non usi aiuti.'}</p>
+      <div class="riga-btn">${stato.guasto < GUASTI.length - 1 ? '<button class="btn pieno" type="button" id="avanti">Prossimo guasto</button>' : '<button class="btn pieno" type="button" id="alCodice">Ora cambia il gioco</button>'}<button class="btn" type="button" id="daCapo">Rifai questo guasto</button></div>
+      ${tuttiFatti() ? '<div class="nota"><p><b>Hai riparato tutto il gioco.</b> Prova a dirlo a voce: che strada fai, di solito, per trovare un errore?</p></div>' : ''}
+      <h3>Il pezzo riparato</h3>${pezzoHTML(g.pezzo, codiceInUso(g.pezzo), { id: 'r', classi: (i) => (i === g.riga ? 'trovata' : '') })}`;
+  } else {
+    h += `<div class="passo"><b class="n" aria-hidden="true">1</b><p><b>Osserva.</b> ${g.osserva}</p></div>
+      <div class="passo"><b class="n" aria-hidden="true">2</b><p><b>Cerca.</b> ${L.trovata ? 'Hai trovato la riga che non va.' : 'Una riga di codice non fa quello che dovrebbe. Toccala.'}</p></div>`;
+    if (L.nota) h += `<div class="nota ${L.nota.tipo}" id="notaRiga" tabindex="-1"><p>${L.nota.testo}</p></div>`;
+    if (L.trovata) {
+      h += `<div class="passo"><b class="n" aria-hidden="true">3</b><div style="min-width:0;flex:1"><p><b>Ripara.</b> Scegli la riga da mettere al suo posto. Il gioco la prova subito sul tavolo.</p>
+        <div class="tessere">${g.opzioni.map((o, i) => `<button type="button" class="tessera" data-tessera="${i}" aria-pressed="${L.scelta === i}">${mostra(o.codice)}</button>`).join('')}</div></div></div>`;
+      if (L.scelta !== null) h += `<div class="nota no" id="notaPezzo" tabindex="-1"><p><b>Non ancora.</b> ${g.opzioni[L.scelta].esito}</p><p>Guarda il tavolo, poi prova un’altra riga.</p></div>${collaudoHTML()}`;
+    }
+    if (!L.trovata) h += `<div class="riga-btn"><button class="btn" type="button" id="aiuto" ${L.aiuti >= 2 ? 'disabled' : ''}>${L.aiuti ? 'Mostrami la riga' : 'Dammi un indizio'}</button>${paroleBtn()}</div>`;
+    else h += `<div class="riga-btn">${paroleBtn()}</div>`;
+    const mostrati = L.trovata ? [g.pezzo] : g.mostra;
+    h += `<div class="${parole ? '' : 'senza-parole'}">` + mostrati.map((n) => pezzoHTML(n, codiceInUso(n), {
+      id: 'r', scegli: !L.trovata, dice: n === g.pezzo ? { [g.riga]: L.scelta === null ? g.dice : '' } : null,
+      classi: (i) => (n === g.pezzo && i === g.riga && L.trovata ? 'trovata' : n === g.pezzo && i === g.riga && L.aiuti > 1 ? 'suggerita' : L.no.has(n + i) ? 'no' : '')
+    })).join('') + '</div>';
+  }
+  $('pRipara').innerHTML = h;
+  if (fuoco) { const e = document.querySelector(fuoco); if (e) { e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest' }); } }
+}
+let parole = true;
+const paroleBtn = () => `<button class="btn" type="button" data-parole aria-pressed="${parole}">Spiegazioni in italiano</button>`;
+const tuttiFatti = () => GUASTI.every((g) => viti[g.id] !== undefined);
+const viteOra = () => (lavoro.sbagliRiga ? 0 : 1) + (lavoro.sbagliPezzo ? 0 : 1) + (lavoro.aiuti ? 0 : 1);
+const collauda = (nome, f) => COLLAUDI[nome](f).map(([n, a, b]) => ({ n, a, b, ok: a === b }));
+function collaudoHTML() {
+  return tabella(collauda(guasto().pezzo, codiceInUso(guasto().pezzo)));
+}
+$('pRipara').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const g = guasto(), L = lavoro;
+  if (b.dataset.guasto !== undefined) return apriGuasto(+b.dataset.guasto, true);
+  if (b.id === 'avanti') return apriGuasto(stato.guasto + 1, true);
+  if (b.id === 'daCapo') return apriGuasto(stato.guasto, true);
+  if (b.id === 'alCodice') return vai('codice');
+  if ('parole' in b.dataset) { parole = !parole; return disegnaRipara('#pRipara [data-parole]'); }
+  if (b.id === 'aiuto') {
+    L.aiuti++; const nota = L.aiuti === 1 ? g.aiuto : 'La riga ha un bordo giallo nel pezzo «' + PEZZI[g.pezzo].titolo + '».';
+    L.nota = { tipo: '', testo: nota }; disegnaRipara('#notaRiga');
+    if (L.aiuti > 1) { const r = document.querySelector('#pRipara .suggerita'); r.focus(); r.scrollIntoView({ block: 'center' }); }
+    return undefined;
+  }
+  if (b.dataset.riga !== undefined) {
+    const n = b.dataset.pezzo, i = +b.dataset.riga;
+    if (n === g.pezzo && i === g.riga) { L.trovata = true; L.nota = null; playTone(330, 0.12, 'triangle', 0.1, 440); return disegnaRipara('#pRipara .tessera'); }
+    if (!L.no.has(n + i)) { L.no.add(n + i); L.sbagliRiga++; }
+    playTone(240, 0.14, 'sine', 0.07, 190);
+    L.nota = { tipo: 'no', testo: `<b>Questa riga funziona.</b> Nel pezzo «${PEZZI[n].titolo}» fa proprio quello che dice: <q>${PEZZI[n].righe[i].replace(/^…|…$/g, '')}</q> ${n === g.pezzo ? 'Però il pezzo è quello giusto.' : 'Che cosa hai visto di strano sul tavolo? Cerca il pezzo che se ne occupa.'}` };
+    return disegnaRipara('#notaRiga');
+  }
+  if (b.dataset.tessera !== undefined) {
+    const i = +b.dataset.tessera; if (L.scelta === i) return undefined;
+    L.scelta = i; const f = VARIANTI[g.id].opzioni[i]; R = { ...REGOLE, [g.pezzo]: f };
+    azzera(); applicaScena(); mettiPausa(false);
+    if (collauda(g.pezzo, f).every((c) => c.ok)) {
+      L.fatto = true; viti[g.id] = Math.max(viti[g.id] || 0, viteOra()); salva();
+      [330, 440, 550].forEach((q, k) => setTimeout(() => playTone(q, 0.15, 'triangle', 0.1), k * 110));
+      disegnaRipara('#pRipara h2'); $('pRipara').scrollTop = 0;
+    } else { L.sbagliPezzo++; playTone(240, 0.14, 'sine', 0.07, 190); disegnaRipara('#notaPezzo'); }
+  }
+  return undefined;
+});
+
+/* CODICE: leggere, cambiare i numeri, scaricare */
+const REGOLATORI = [
+  ['velocitaPallina', 'Velocità della pallina', 150, 900, 10, 'Il valore iniziale di vx.'],
+  ['altezzaRacchetta', 'Altezza delle racchette', 40, 300, 4, 'racchetta.altezza, usata in due pezzi: trova quali.'],
+  ['effetto', 'Effetto del tiro', 0, 14, 1, 'racchetta.effetto: con 0 la pallina torna sempre dritta.'],
+  ['velocitaAvversario', 'Velocità dell’avversario', 0, 560, 10, 'destra.velocita: con 0 l’avversario sta fermo.']
+];
+const CHI_USA = [['decidiMossa', 'Chiedi all’avversario che mossa fa'], ['muoviRacchetta', 'Muovi le due racchette'], ['muoviPallina', 'Muovi la pallina'], ['rimbalzaSuiBordi', 'Falla rimbalzare sui bordi'], ['colpisci', 'Controlla se tocca una racchetta'], ['segnaPunto', 'Controlla se è uscita e segna il punto']];
+function disegnaCodice() {
+  $('pCodice').innerHTML = `<h2 tabindex="-1">Com’è fatto questo gioco</h2>
+    <p>Smontare una cosa per capire come funziona si chiama <b>reverse engineering</b>. Qui puoi farlo con un programma: a sinistra gira il gioco, qui sotto c’è il codice che lo fa girare. Quando un pezzo lavora si accende il suo bordo.</p>
+    <div class="giro"><p><b>Il ciclo.</b> Circa 60 volte al secondo il programma ripete queste sette mosse, sempre in ordine:</p>
+    <ol class="ciclo">${CHI_USA.map(([n, t]) => `<li><a href="#c-${n}">${t}</a></li>`).join('')}<li>Ridisegna tutto e ricomincia</li></ol></div>
+    <p style="margin-top:12px">Metti in <b>pausa</b> e premi <b>Un fotogramma</b>: vedi un solo giro del ciclo e come cambiano le variabili.</p>
+    <h3>Le tre strutture, più le variabili</h3>
+    <p><b>Sequenza</b>: le mosse del ciclo, una dopo l’altra. <b>Selezione</b>: ogni riga con <code>if</code>. <b>Iterazione</b>: il ciclo che si ripete. <b>Variabili</b>: posizioni, velocità e punti, che vedi cambiare sotto il tavolo.</p>
+    <p>La <code>y</code> cresce verso il basso: per salire si sottrae. <code>vx</code> e <code>vy</code> sono le velocità in orizzontale e in verticale. <code>dt</code> è il tempo passato dall’ultimo giro, circa 0,017 secondi.</p>
+    <h3>I sei pezzi</h3><div class="riga-btn">${paroleBtn()}</div>
+    <div id="pezzi" class="${parole ? '' : 'senza-parole'}">${CHI_USA.map(([n]) => pezzoHTML(n, REGOLE[n], { id: 'c' })).join('')}</div>
+    <h3>Cambia i numeri</h3><p>Prima di spostare un cursore, di’ che cosa ti aspetti. Poi guarda il tavolo.</p>
+    <div class="regolatori">${REGOLATORI.map(([k, t, a, b, s, d]) => `<label><span>${t}</span><output id="o-${k}">${numeri[k]}</output><small>${d}</small><input type="range" data-num="${k}" min="${a}" max="${b}" step="${s}" value="${numeri[k]}"></label>`).join('')}</div>
+    <div class="riga-btn"><button class="btn" type="button" id="provaPartita">Gioca con questi numeri</button><button class="btn" type="button" id="numeriBase">Rimetti i numeri di partenza</button></div>
+    <h3>Porta via il codice</h3>
+    <p><b>Versione breve</b>: circa 250 righe, con una spiegazione sopra ogni riga delle regole. Contiene i numeri scelti qui sopra. Si apre nel browser per giocare e in un editor di testo per cambiarla; in fondo ci sono cinque sfide.</p>
+    <div class="riga-btn"><button class="btn pieno" type="button" id="scarica">Scarica il codice (versione breve)</button><button class="btn" type="button" id="copia">Copia il codice</button></div>
+    <p id="esitoCodice" role="status"></p>
+    <p><b>Gioco completo</b>: è questa stessa pagina, un file solo. <a href="palla-al-codice.html" download="palla-al-codice.html">Scarica il gioco completo</a>.</p>
+    <div class="nota"><p><b>Da dove viene.</b> Racchette e pallina arrivano da Pong, videogioco del 1972 di Atari. Tavolo, codice, guasti e testi di questa pagina sono originali.</p></div>`;
+  document.querySelectorAll('#pCodice .ciclo a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const p = document.querySelector(a.getAttribute('href')); p.tabIndex = -1; p.scrollIntoView({ block: 'start', behavior: stato.menoMoto ? 'auto' : 'smooth' }); p.focus({ preventScroll: true }); }));
+}
+const versioneBreve = () => BASE.replace(/\/\*\{(\w+)\}\*\/[\d.]+\/\*\*\//g, (m, k) => numeri[k]);
+function scaricaBreve() {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([versioneBreve()], { type: 'text/html' })); a.download = 'palla-al-codice-base.html';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function copia(testo, dove, fatto) {
+  const no = () => { dove.textContent = 'Il browser non permette la copia da qui: seleziona il testo oppure usa il pulsante per scaricare.'; };
+  if (navigator.clipboard) navigator.clipboard.writeText(testo).then(() => { dove.textContent = fatto; }, no); else no();
+}
+$('pCodice').addEventListener('input', (e) => {
+  const k = e.target.dataset.num; if (!k) return;
+  const prima = numeri.velocitaPallina; numeri[k] = +e.target.value; $('o-' + k).textContent = numeri[k]; applicaNumeri(); salva();
+  if (k === 'velocitaPallina' && pallina.vx) pallina.vx *= numeri[k] / prima;
+});
+$('pCodice').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('parole' in b.dataset) { parole = !parole; b.setAttribute('aria-pressed', parole); $('pezzi').classList.toggle('senza-parole', !parole); }
+  if (b.id === 'provaPartita') { stato.giocatori = 1; stato.obiettivo = 'sfida'; scelteUI(); vai('partita'); }
+  if (b.id === 'numeriBase') { numeri = { ...NUMERI }; salva(); applicaNumeri(); preparaLancio(1); REGOLATORI.forEach(([k]) => { $('o-' + k).textContent = numeri[k]; document.querySelector(`[data-num="${k}"]`).value = numeri[k]; }); }
+  if (b.id === 'scarica') {
+    scaricaBreve();
+    $('esitoCodice').textContent = 'File «palla-al-codice-base.html» preparato: cercalo tra i download.';
+  }
+  if (b.id === 'copia') {
+    copia(versioneBreve(), $('esitoCodice'), 'Codice copiato: incollalo in un editor di testo e salvalo con un nome che finisce per .html.');
+  }
+});
+
+/* VIBE CODING: scomponi, chiedi, leggi, prova. Nessuna IA collegata: le risposte sono in testi.js */
+let ordine = null; // { r, pezzoOk, nota, modo }
+const collaudoRichiesta = (id, f) => COLLAUDI_RICHIESTE[id](f).map(([n, a, b]) => ({ n, a, b, ok: a === b }));
+const tabella = (righe) => `<table class="collaudo"><caption>Collaudo</caption><thead><tr><th scope="col">Prova</th><th scope="col">Mi aspetto</th><th scope="col">Ottengo</th></tr></thead><tbody>${righe.map((c) => `<tr><td>${c.n}</td><td>${c.a}</td><td class="${c.ok ? 'bene' : 'male'}">${c.b}<br>${c.ok ? 'Giusto' : 'Sbagliato'}</td></tr>`).join('')}</tbody></table>`;
+const mosseHTML = (n) => `<ol class="mosse">${MOSSE.map(([t], i) => `<li class="${i < n ? 'fatta' : i === n ? 'ora' : ''}" ${i === n ? 'aria-current="step"' : ''}>${i + 1}. ${t}</li>`).join('')}</ol>`;
+const passoHTML = (i, dentro) => `<div class="passo"><b class="n" aria-hidden="true">${i + 1}</b><div style="min-width:0;flex:1"><p><b>${MOSSE[i][0]}.</b> ${MOSSE[i][1]}</p>${dentro}</div></div>`;
+// Il prompt del Canvas da cui è nato questo gioco, e dove è finita ogni frase
+const NASCITA = [
+  ['ogni azione produce un effetto visibile subito', 'Colpire con la racchetta', 'Urto, rimbalzo, suono e onda nello stesso fotogramma.'],
+  ['deve funzionare con mouse, tocco e tastiera', 'Muovere la racchetta', 'Un solo comando, −1, 0 o 1, da qualunque parte arrivi.'],
+  ['un solo comando e un effetto immediato, tutto il resto lo mette l’avversario', 'Far decidere l’avversario', 'Risponde con lo stesso comando che usi tu.'],
+  ['la sconfitta spiega il perché', 'Segnare il punto', 'Quando la pallina esce, il gioco dice se è passata sopra o sotto.']
+];
+function disegnaChiedi(fuoco) {
+  let h;
+  if (!ordine) {
+    h = `<h2 tabindex="-1">Programmare a parole</h2>
+      <p>Nel <b>vibe coding</b> descrivi a parole che cosa vuoi e un’intelligenza artificiale scrive il codice. Il lavoro di chi programma non sparisce: devi scomporre il problema, chiedere con precisione, leggere la risposta e provarla.</p>
+      <h3>Tre cose da chiedere</h3>
+      <p>Qui non c’è un’IA collegata: le risposte sono esempi preparati, giusti e sbagliati, che girano davvero sul tavolo.</p>
+      <div class="richieste">${RICHIESTE.map((r, i) => `<button class="btn" type="button" data-richiesta="${i}"><span>${r.titolo}${richiesteFatte[r.id] ? ' (fatta)' : ''}<small>${r.voglio}</small></span></button>`).join('')}</div>
+      <h3>Le quattro mosse del pensiero computazionale</h3>
+      <p><b>Scomporre</b>: scegliere il pezzo da cambiare. <b>Riconoscere gli schemi</b>: due righe gemelle, x e y, sopra e sotto. <b>Astrarre</b>: una racchetta, per il programma, è solo qualche numero. <b>Scrivere l’algoritmo</b>: dire quando, che cosa, quanto e fino a dove.</p>
+      <h3>Ora chiedi tu</h3>
+      <p>Prepara la richiesta per una tua idea. La pagina aggiunge il pezzo di codice giusto e le regole per l’IA.</p>
+      <div class="modulo">
+        <label>Quale pezzo deve cambiare?<select id="mPezzo">${Object.keys(PEZZI).map((n) => `<option value="${n}">${PEZZI[n].titolo}</option>`).join('')}</select></label>
+        <label>Quando succede?<small>Comincia con SE oppure con «a ogni…».</small><textarea id="mQuando" rows="2" maxlength="300" placeholder="Se la pallina tocca il bordo di sopra…"></textarea></label>
+        <label>Che cosa cambia, quanto e fino a dove?<small>Nomina una variabile, se puoi.</small><textarea id="mCosa" rows="2" maxlength="300" placeholder="…vy diventa più grande del 20%, al massimo 600"></textarea></label>
+        <label>Come controllerai che funziona?<textarea id="mProva" rows="2" maxlength="300" placeholder="Metto in pausa, avanzo di un fotogramma e guardo vy"></textarea></label>
+      </div>
+      <p><b>La tua richiesta</b></p><div class="anteprima" id="mTesto" tabindex="0" role="region" aria-label="La tua richiesta"></div>
+      <div class="riga-btn"><button class="btn pieno" type="button" id="copiaRichiesta">Copia la richiesta</button><button class="btn" type="button" id="scaricaQui">Scarica il codice da modificare</button></div>
+      <p id="esitoRichiesta" role="status"></p>
+      <div class="nota"><p>Incollala solo nell’IA che usate in classe, con il docente. Non scrivere nomi o altri dati personali. Quello che scrivi qui resta in questa pagina e non viene salvato.</p></div>
+      <h3>Anche questo gioco è nato così</h3>
+      <p>Prima del codice c’era una richiesta scritta. L’IA ha fatto una prima versione, poi il gioco è stato letto, provato e completato un pezzo alla volta. Ecco dove sono finite alcune frasi:</p>
+      <ul class="nascita">${NASCITA.map(([q, p, t]) => `<li><q>${q}</q><b>${p}</b>${t}</li>`).join('')}</ul>`;
+  } else {
+    const r = RICHIESTE[ordine.r], m = ordine.modo, ok = m === r.giusto, passo = !ordine.pezzoOk ? 0 : m === null ? 1 : ok ? 4 : 3;
+    h = `${mosseHTML(passo)}<h2 tabindex="-1">${r.titolo}</h2><p><b>L’idea.</b> ${r.voglio}</p>`;
+    h += passoHTML(0, ordine.pezzoOk ? `<p>«${PEZZI[r.pezzo].titolo}». ${r.perche}</p>`
+      : `<div class="scegli-pezzo">${CHI_USA.map(([n]) => `<button class="btn" type="button" data-scelto="${n}">${PEZZI[n].titolo}</button>`).join('')}</div>${ordine.nota ? `<div class="nota no" id="notaScelta" tabindex="-1"><p>${ordine.nota}</p></div>` : ''}`);
+    if (ordine.pezzoOk) h += passoHTML(1, `<p>Scegli una richiesta e guarda che codice ne esce.</p>${r.modi.map((x, i) => `<button type="button" class="frase" data-modo="${i}" aria-pressed="${m === i}">${x.chiedi}</button>`).join('')}`);
+    if (m !== null) {
+      const a = RISPOSTE[r.id][m];
+      h += passoHTML(2, `<p>La riga nuova ha il bordo giallo. Prima di guardare il tavolo, di’ che cosa succederà.</p>${pezzoHTML(r.pezzo, a.f, { id: 'v', dice: a.dice, classi: (i) => (a.nuove.includes(i) ? 'nuova' : '') })}`);
+      h += passoHTML(3, `<p>Il codice sta già girando sul tavolo.</p>${tabella(collaudoRichiesta(r.id, a.f))}
+        <div class="nota ${ok ? 'si' : 'no'}" id="notaModo" tabindex="-1"><p><b>${ok ? 'È quello che volevi.' : 'Non è quello che volevi.'}</b> ${r.modi[m].esito}</p><p>${ok ? r.capito : 'Scegli un’altra richiesta qui sopra.'}</p></div>`);
+      if (ok) h += `<div class="riga-btn">${ordine.r < RICHIESTE.length - 1 ? '<button class="btn pieno" type="button" id="altraRichiesta">Prossima richiesta</button>' : ''}</div>`;
+    }
+    h += '<div class="riga-btn"><button class="btn" type="button" id="tutteRichieste">Torna alle richieste</button></div>';
+  }
+  $('pChiedi').innerHTML = h; if (!ordine) aggiornaRichiesta();
+  if (fuoco) { const e = document.querySelector(fuoco); if (e) { e.focus({ preventScroll: true }); if (fuoco.endsWith('h2')) $('pChiedi').scrollTop = 0; else e.scrollIntoView({ block: 'center' }); } }
+}
+function testoRichiesta() {
+  const v = (id, vuoto) => $(id).value.trim() || vuoto, n = $('mPezzo').value;
+  return `Sto imparando a programmare. Ho un gioco di racchette e pallina in JavaScript e voglio cambiare solo la funzione ${n}.
+
+QUANDO: ${v('mQuando', '…')}
+CHE COSA CAMBIA: ${v('mCosa', '…')}
+COME CONTROLLERÒ: ${v('mProva', '…')}
+
+Regole:
+- cambia meno righe possibile e non toccare le altre funzioni;
+- spiegami ogni riga nuova con parole semplici, per la scuola media;
+- se manca un'informazione, fammi una domanda invece di decidere tu;
+- alla fine dimmi un caso in cui il codice potrebbe non funzionare.
+
+La y cresce verso il basso. dt è il tempo in secondi dall'ultimo fotogramma.
+
+${REGOLE[n].toString()}`;
+}
+function aggiornaRichiesta() { $('mTesto').textContent = testoRichiesta(); }
+function apriRichiesta(i) { ordine = i === null ? null : { r: i, pezzoOk: false, nota: '', modo: null }; R = { ...REGOLE }; azzera(); mettiPausa(false); disegnaChiedi('#pChiedi h2'); }
+$('pChiedi').addEventListener('input', aggiornaRichiesta);
+$('pChiedi').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return undefined;
+  if (b.dataset.richiesta !== undefined) return apriRichiesta(+b.dataset.richiesta);
+  if (b.id === 'tutteRichieste') return apriRichiesta(null);
+  if (b.id === 'altraRichiesta') return apriRichiesta(ordine.r + 1);
+  if (b.dataset.scelto) {
+    const r = RICHIESTE[ordine.r]; ordine.pezzoOk = b.dataset.scelto === r.pezzo;
+    ordine.nota = `<b>«${PEZZI[b.dataset.scelto].titolo}»</b> fa un altro lavoro: ${PEZZI[b.dataset.scelto].breve.charAt(0).toLowerCase() + PEZZI[b.dataset.scelto].breve.slice(1)} Quando deve succedere la cosa che vuoi?`;
+    return disegnaChiedi(ordine.pezzoOk ? '#pChiedi .frase' : '#notaScelta');
+  }
+  if (b.dataset.modo !== undefined) {
+    const r = RICHIESTE[ordine.r]; ordine.modo = +b.dataset.modo; const f = RISPOSTE[r.id][ordine.modo].f;
+    R = { ...REGOLE, [r.pezzo]: f }; azzera(); mettiPausa(false);
+    if (collaudoRichiesta(r.id, f).every((c) => c.ok)) { richiesteFatte[r.id] = true; salva(); playTone(440, 0.15, 'triangle', 0.1, 550); }
+    return disegnaChiedi('#v-' + r.pezzo);
+  }
+  if (b.id === 'scaricaQui') { scaricaBreve(); $('esitoRichiesta').textContent = 'File «palla-al-codice-base.html» preparato: cercalo tra i download.'; }
+  if (b.id === 'copiaRichiesta') copia(testoRichiesta(), $('esitoRichiesta'), 'Richiesta copiata.');
+  return undefined;
+});
+
+/* PASSAGGI TRA LE PARTI */
+function mettiPausa(si) { stato.pausa = si; $('btnPausa').textContent = si ? 'Riprendi' : 'Pausa'; $('btnPausa').setAttribute('aria-pressed', si); if (inPartita() && !stato.inizio) di(si ? 'In pausa.' : istruzioni()); }
+function vai(vista) {
+  stato.vista = vista; stato.inizio = false; $('startOverlay').hidden = true; document.body.dataset.vista = vista;
+  stato.moviola = false; $('tMoviola').setAttribute('aria-pressed', false);
+  document.querySelectorAll('.schede [data-vai]').forEach((b) => (b.dataset.vai === vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  window.scrollTo(0, 0); resizeCanvas();
+  if (vista === 'ripara') { const primo = GUASTI.findIndex((g) => viti[g.id] === undefined); apriGuasto(lavoro && !lavoro.fatto ? stato.guasto : Math.max(0, primo), true); di(''); return; }
+  R = { ...REGOLE }; azzera(); mettiPausa(false);
+  if (vista === 'codice') { disegnaCodice(); di(''); $('pCodice').scrollTop = 0; $('pCodice').querySelector('h2').focus(); }
+  else if (vista === 'chiedi') { ordine = null; disegnaChiedi('#pChiedi h2'); di(''); }
+  else { di(istruzioni()); if (document.activeElement) document.activeElement.blur(); }
+}
+function inizio() {
+  stato.vista = 'partita'; stato.inizio = true; stato.finita = false; document.body.dataset.vista = 'partita'; R = { ...REGOLE };
+  $('fineOverlay').hidden = true; $('startOverlay').hidden = false; azzera(); mettiPausa(false); di('');
+  document.querySelectorAll('.schede [data-vai]').forEach((b) => b.removeAttribute('aria-current')); resizeCanvas(); $('btnPlay').focus({ preventScroll: true });
+}
+function scelteUI() {
+  for (const [id, si] of [['pick1P', stato.giocatori === 1], ['pick2P', stato.giocatori === 2], ['pickSfida', stato.obiettivo === 'sfida'], ['pickInsieme', stato.obiettivo === 'insieme']]) {
+    $(id).classList.toggle('selected', si); $(id).setAttribute('aria-checked', si); $(id).tabIndex = si ? 0 : -1;
+  }
+}
+function comandiUI() {
+  $('paceLabel').textContent = stato.calmo ? 'Ritmo calmo' : 'Ritmo normale'; $('btnPace').classList.toggle('is-active', stato.calmo); $('btnPace').setAttribute('aria-pressed', stato.calmo);
+  $('btnSound').setAttribute('aria-pressed', stato.suono); $('btnSound').classList.toggle('is-active', stato.suono);
+  $('ondeSuono').style.display = stato.suono ? '' : 'none'; $('muto').style.display = stato.suono ? 'none' : '';
+}
+for (const [id, campoStato, v, altro] of [['pick1P', 'giocatori', 1, 'pick2P'], ['pick2P', 'giocatori', 2, 'pick1P'], ['pickSfida', 'obiettivo', 'sfida', 'pickInsieme'], ['pickInsieme', 'obiettivo', 'insieme', 'pickSfida']]) {
+  $(id).addEventListener('click', () => { stato[campoStato] = v; scelteUI(); });
+  $(id).addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) { e.preventDefault(); $(altro).click(); $(altro).focus(); } });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-vai]'); if (b) vai(b.dataset.vai); });
+$('btnPlay').addEventListener('click', () => vai('partita'));
+$('btnMenu').addEventListener('click', inizio);
+$('btnPausa').addEventListener('click', () => { if (!stato.inizio && !stato.finita) mettiPausa(!stato.pausa); });
+$('btnPace').addEventListener('click', () => { stato.calmo = !stato.calmo; comandiUI(); salva(); });
+$('btnSound').addEventListener('click', () => { stato.suono = !stato.suono; comandiUI(); salva(); if (stato.suono) playTone(330, 0.08, 'sine', 0.08); });
+$('tMoviola').addEventListener('click', () => { stato.moviola = !stato.moviola; $('tMoviola').setAttribute('aria-pressed', stato.moviola); $('tMoviola').classList.toggle('is-active', stato.moviola); });
+$('tPasso').addEventListener('click', () => { mettiPausa(true); stato.orologio += PASSO_FISSO; stato.attesa = Math.min(stato.attesa, 0.001); fotogramma(PASSO_FISSO); aggiornaVive(); });
+$('tRilancia').addEventListener('click', () => { mettiPausa(false); preparaLancio(stato.versoLancio); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && inPartita() && !stato.inizio && !stato.finita) mettiPausa(true); });
+if (moto.addEventListener) moto.addEventListener('change', () => { stato.menoMoto = moto.matches; });
+window.addEventListener('resize', resizeCanvas);
+if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+
+scelteUI(); comandiUI(); resizeCanvas(); applicaNumeri();
+requestAnimationFrame((t) => { prima = t; requestAnimationFrame(ciclo); });
+if (location.hash === '#prova') window.__prova = { fotogramma, bersaglio, RICHIESTE, stato, pallina, sinistra, destra, punti, GUASTI, VARIANTI, REGOLE, collauda, versioneBreve, vai, get R() { return R; }, get lavoro() { return lavoro; } };
+
+})();
+  </script>
+<!--FIRMA-PROFTECNOLOGIA-->
+<style>.pt-firma{all:initial;display:block;box-sizing:border-box;width:100%;margin:0;padding:14px 16px 18px;
+ background:#0D3C78;color:#E3F0FC;font:13px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;clear:both}
+.pt-firma *{box-sizing:border-box;font:inherit;color:inherit;margin:0;padding:0}
+.pt-firma .pt-f-in{display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+.pt-firma a{color:#fff;text-decoration:underline;text-underline-offset:2px}
+.pt-firma a:focus-visible{outline:2px solid #FFD166;outline-offset:2px}
+.pt-firma .pt-f-marchio{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#fff;text-decoration:none}
+.pt-firma .pt-f-testo{flex:1 1 320px;min-width:0}
+.pt-firma b{font-weight:700;color:#fff}
+@media print{.pt-firma{display:none!important}}</style>
+<footer class="pt-firma" id="pt-firma" aria-label="Crediti e copyright">
+ <div class="pt-f-in">
+  <a class="pt-f-marchio" href="https://book.proftecnologia.it/" target="_blank" rel="noopener"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><rect x="1.5" y="1.5" width="61" height="61" rx="13" fill="#0D3C78" stroke="#E3F0FC" stroke-width="3"/><path d="M32 19.5C27 15.5 19.5 14.5 11 15.5V46c8.5-1 16 0 21 4z" fill="#fff"/><path d="M32 19.5c5-4 12.5-5 21-4V46c-8.5-1-16 0-21 4z" fill="#E3F0FC"/><path d="M42.5 23.5l1.9 4.6 4.6 1.9-4.6 1.9-1.9 4.6-1.9-4.6-4.6-1.9 4.6-1.9z" fill="#0D3C78"/></svg><span>ProfTecnologIA</span></a>
+  <div class="pt-f-testo">
+   <p class="pt-f-play"><a href="https://play.proftecnologia.it/scheda/palla-al-codice" target="_top">Scheda e guida per il docente</a> · <a href="https://play.proftecnologia.it/?classe=2" target="_top">Altri giochi di classe 2ª</a> · <a href="https://play.proftecnologia.it/" target="_top">Torna a Play</a></p>
+   <p><b>Palla al codice</b> · gioco della MicroCompetenza MC-DIG-2-01 «Coding con linguaggi a blocchi» del Book ProfTecnologIA.</p>
+   <p>Ideazione, progetto didattico e cura: Antonio Scaramuzzino. Scheda e materiali: <a href="https://book.proftecnologia.it/giochi/palla-al-codice/" target="_blank" rel="noopener">book.proftecnologia.it</a></p>
+   <p>© 2026 Antonio Scaramuzzino · ProfTecnologIA. Tutti i diritti riservati.</p>
+  </div>
+ </div>
+</footer>
+<script>if(/[?&]stampa/.test(location.search)){var f=document.getElementById('pt-firma');if(f)f.style.display='none';}</script>
+<!--/FIRMA-PROFTECNOLOGIA-->
+</body>
+</html>

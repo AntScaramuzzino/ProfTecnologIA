@@ -29,6 +29,8 @@ export type Gioco = {
   /** PDF con carte e regole da stampare, se c'è */
   pdf?: string;
   copertina: string;
+  /** Codice commentato da scaricare e cambiare, se il gioco lo offre */
+  codice?: string;
   modalita: ModalitaGioco[];
   impari: string[];
   comeSiGioca: string[];
@@ -2815,6 +2817,61 @@ export const GIOCHI: Gioco[] = [
     comandi: "Mouse, tocco o tastiera: tocca un posto nel programma (la riga tratteggiata), poi un blocco della tavolozza; con Tab e Invio si fa lo stesso. ↑ ↓ spostano un blocco, ✕ lo toglie, i menu scelgono numero del ciclo e sensore. Durante l'esecuzione: Pausa, turno prima e dopo, oppure tocca una riga della traccia.",
   },
   {
+    slug: "palla-al-codice",
+    titolo: "Palla al codice",
+    mcId: "MC-DIG-2-01",
+    mcTitolo: "Coding con linguaggi a blocchi",
+    classe: 2,
+    area: "DIG",
+    meccanica: "Smontare e riparare un programma",
+    pitch: "Giochi a racchette e pallina, poi apri il programma. Sei guasti da trovare nel codice, tre idee da chiedere bene a un'intelligenza artificiale, e il codice da scaricare e cambiare.",
+    file: "palla-al-codice.html",
+    pdf: "palla-al-codice-scheda.pdf",
+    copertina: "palla-al-codice.webp",
+    codice: "codice/palla-al-codice-base.html",
+    modalita: [
+      { nome: "Da soli", chi: "1 studente", durata: "40 minuti", descrizione: "Una partita a 5 punti, poi «Ripara»: sei guasti, dal più facile al più nascosto. I guasti riparati restano salvati sul dispositivo." },
+      { nome: "In coppia", chi: "2 studenti", durata: "20 minuti", descrizione: "Una sfida o 20 colpi insieme sullo stesso schermo. Poi uno legge il codice ad alta voce e l'altro indica la riga da cambiare." },
+      { nome: "Laboratorio di vibe coding", chi: "tutta la classe", durata: "50 minuti", descrizione: "Alla LIM si confrontano tre modi di chiedere la stessa modifica. Poi ogni gruppo prepara la sua richiesta e prova il codice ottenuto nella versione breve." },
+    ],
+    impari: [
+      "scomporre un gioco in pezzi che fanno una cosa sola",
+      "riconoscere in un programma vero sequenza, selezione, iterazione e variabili",
+      "trovare un errore osservando, facendo un'ipotesi e provando una riga alla volta",
+      "scrivere una richiesta precisa per un'intelligenza artificiale: quando, che cosa, quanto e fino a dove",
+      "leggere e collaudare il codice ricevuto prima di fidarsi",
+    ],
+    comeSiGioca: [
+      "Gioca una partita: vince chi arriva a 5 punti, oppure si fanno 20 colpi di fila insieme.",
+      "In «Ripara» guarda che cosa non va sul tavolo e tocca la riga di codice che lo causa.",
+      "Scegli la riga che la sostituisce: il gioco la fa girare subito e il collaudo dice che cosa ottieni.",
+      "In «Codice» leggi i sei pezzi, vai avanti un fotogramma alla volta, cambia i numeri e scarica tutto.",
+      "In «Vibe coding» scegli il pezzo da cambiare, confronta tre richieste, leggi il codice che ne esce e provalo.",
+    ],
+    materiali: [
+      "Un computer, un tablet, un telefono o la LIM, con il browser e senza account.",
+      "Per modificare il codice scaricato: un computer con un editor di testo.",
+      "Facoltativa, per provare le proprie richieste: l'intelligenza artificiale scelta dalla scuola, usata con il docente.",
+    ],
+    inClasse: [
+      { fase: "Prima", testo: "Fate una partita e chiedete: quali cose deve sapere il programma, in ogni istante? Scrivete l'elenco alla lavagna e raggruppatelo in pezzi, prima di aprire il codice." },
+      { fase: "Durante", testo: "Per ogni guasto fate dire che cosa si vede, quale pezzo se ne occupa e solo dopo la riga. Nel vibe coding fermatevi sulla gravità: sul tavolo due risposte sembrano uguali, il collaudo ne boccia una." },
+      { fase: "Dopo", testo: "Aprite la versione breve in un editor, cambiate una riga e ricaricate. Poi ricostruite con Scratch uno dei sei pezzi: quali blocchi servono?" },
+    ],
+    osservare: [
+      "Collega quello che vede sul tavolo a un pezzo preciso del programma.",
+      "Cambia una cosa alla volta e sa prevedere che cosa succederà.",
+      "Nella richiesta scrive quando, che cosa e quanto, e propone un modo per controllare.",
+    ],
+    consigli: [
+      "Nella pagina non c'è un'IA collegata: le risposte del vibe coding sono esempi preparati, uno giusto e due sbagliati per ogni richiesta.",
+      "Chi si blocca sul codice può leggere solo la riga in italiano sotto ogni istruzione; chi è veloce può nasconderla.",
+      "Il ritmo calmo rallenta la pallina e non la racchetta. I guasti e il vibe coding non hanno tempo.",
+      "Si abbina a «Duello di algoritmi», che lavora sulla stessa competenza con i blocchi.",
+    ],
+    comandi: "Mouse, tocco o tastiera: W e S o frecce per la racchetta, P per la pausa, Tab e Invio per il codice. In due: W e S a sinistra, frecce a destra.",
+  },
+  {
     slug: "computer-che-invecchia",
     titolo: "Il computer che invecchia",
     mcId: "MC-DIG-2-03",
@@ -3127,4 +3184,5 @@ export function getGiochiPerMC(mcId: string): Gioco[] {
 
 export const giocoSrc = (g: Gioco) => `/embeds/giochi/${g.file}`;
 export const giocoPdf = (g: Gioco) => (g.pdf ? `/embeds/giochi/${g.pdf}` : undefined);
+export const giocoCodice = (g: Gioco) => (g.codice ? `/embeds/giochi/${g.codice}` : undefined);
 export const giocoCopertina = (g: Gioco) => `/assets/giochi/${g.copertina}`;
