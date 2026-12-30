@@ -23,8 +23,9 @@
 
 import { useMemo, useCallback, useState, useEffect } from "react";
 import { useProgress } from "@/lib/useProgress";
-import { getEsplorazioni, type EsplorazioneImmersiva } from "@/lib/esplorazioni";
+import { getDioramiSoli, getEsplorazioni, type EsplorazioneImmersiva } from "@/lib/esplorazioni";
 import EsplorazioneEmbed from "@/components/mc/EsplorazioneEmbed";
+import DioramaCard from "@/components/mc/DioramaCard";
 import { useBadgeUnlock, type SdgEntry } from "@/lib/useBadgeUnlock";
 import BadgeUnlockToast from "@/components/mc/BadgeUnlockToast";
 import { MCNavigator, type NavigatorTab } from "@/components/mc/MCNavigator";
@@ -1041,6 +1042,9 @@ function ZonePanel({
             viste={explorationSeen ? (explorationSeen[e.slug] ?? []) : null}
             onScene={onExplorationScene}
           />
+        ))}
+        {getDioramiSoli(mc.id).map((d) => (
+          <DioramaCard key={d.slug} diorama={d} />
         ))}
 
         {/* Infografica del processo — in cima, prima del testo */}

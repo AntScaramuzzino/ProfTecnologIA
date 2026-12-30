@@ -442,3 +442,24 @@ Trovate da un secondo Claude durante la verifica su fonti. Non applicate al test
 2. **«the» — refuso:** va «tè».
 3. **«Vengono smistati» (le banane) — concordanza:** «Vengono smistate».
 4. **9.000 km nell'audio, «diecimila chilometri» nel testo — incoerenza:** scegliere un solo valore.
+
+## Segnalazioni nate dai sei diorami nuovi (30 dicembre 2026)
+
+Trovate da un secondo revisore (IA) confrontando i testi dei diorami con le lezioni. Nessuna correzione è stata fatta: vanno valutate dall'autore.
+
+| MC | Che cosa dice il testo | Osservazione |
+|---|---|---|
+| MC-AMB-2-04 | 340 kJ per ogni litro d'acqua evaporato | Sono circa 2.450 kJ. 334 kJ è il calore di fusione di un chilo di ghiaccio |
+| MC-AMB-2-04 | Il polistirolo trasmette il calore quasi istantaneamente, ed è un buon isolante | Le due frasi si contraddicono: isola bene, ma accumula poco calore |
+| MC-AMB-2-04 | L'argon funziona perché è più viscoso | Il motivo principale è che conduce il calore meno dell'aria |
+| MC-AMB-2-04 | Le finestre a nord non ricevono mai sole diretto | In Italia d'estate lo ricevono all'alba e al tramonto |
+| MC-AMB-2-04 | I metalli conducono perché le molecole sono libere di vibrare | Contano soprattutto gli elettroni liberi |
+| MC-COM-3-03 | Ricarica da presa di casa: 2-5 km per ora | A circa 2,3 kW sono intorno a 10-15 km |
+| MC-COM-3-03 | Pareggio delle emissioni | La frase è rovesciata: è il punto in cui l'auto a benzina supera quella elettrica |
+| MC-COM-3-04 | Il robot è cinque volte più preciso del chirurgo | Con i valori dati (0,01 e 0,1 mm) è dieci volte |
+| MC-COM-3-04 | Teach pendant: si muove a mano il braccio | È la pulsantiera di comando; muovere il braccio a mano è la guida manuale |
+| MC-MAT-1-06 | Il cotone: la fibra più usata al mondo | Lo stesso testo dice che il poliestere si produce in quantità doppia: meglio «fibra naturale» |
+| MC-MAT-1-06 | Cemento armato | Il materiale è calcestruzzo armato |
+| MC-ENE-3-03 | Effetto fotoelettrico; 220 V | Nelle celle è l'effetto fotovoltaico; la tensione di casa è 230 V |
+
+Da controllare su fonte ufficiale: scambio sul posto (MC-ENE-3-03), regolamento europeo 2023/1542 sulle batterie e sue scadenze (MC-ENE-3-06), filtri obbligatori nelle lavatrici in Francia (MC-MAT-1-06).

@@ -315,7 +315,7 @@ export default function LaboratoriPage() {
             <span className="text-base font-bold text-slate-600">· {DIORAMI.length} diorami</span>
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
-            Gli stessi impianti delle esplorazioni, in un modello tagliato in sezione che si gira e si ingrandisce. Ogni
+            Gli impianti delle esplorazioni e altri sei temi, in modelli tagliati in sezione che si girano e si ingrandiscono. Ogni
             diorama ha un esperimento da provare, la visita guidata con la voce e la luce che cambia con l'ora del giorno.
           </p>
           <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">

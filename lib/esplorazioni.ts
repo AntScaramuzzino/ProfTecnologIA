@@ -167,7 +167,80 @@ export function haDiorama(slug: string): boolean {
   return CON_DIORAMA.has(slug);
 }
 
-export const DIORAMI: EsplorazioneImmersiva[] = ESPLORAZIONI.filter((e) => haDiorama(e.slug));
+/**
+ * Diorami senza esplorazione: testi e voci stanno nella cartella del diorama (dati.js, testi.js, audio/), nello stesso
+ * formato delle esplorazioni. Non hanno immagini e non registrano progressi. Se un giorno nasce l'esplorazione,
+ * i file si spostano in embeds/esplorazioni/<slug>/ e la riga passa in ESPLORAZIONI e in CON_DIORAMA.
+ */
+const SOLO_DIORAMA: EsplorazioneImmersiva[] = [
+  {
+    slug: "vento-e-sole",
+    mcId: "MC-ENE-3-03",
+    titolo: "Il parco del vento e del sole",
+    classe: 3,
+    area: "ENE",
+    scene: 13,
+    descrizione:
+      "Pale eoliche e pannelli fotovoltaici sulla stessa collina: navicella, moltiplicatore, generatore, cella e inverter. Si scende fino agli elettroni liberati dalla luce nel silicio.",
+  },
+  {
+    slug: "auto-elettrica",
+    mcId: "MC-COM-3-03",
+    titolo: "Dentro l'auto elettrica",
+    classe: 3,
+    area: "COM",
+    scene: 14,
+    descrizione:
+      "Un'auto trasparente da aprire: ricarica, pacco batteria, inverter, motore e riduttore. Si scende dentro una cella, fino agli ioni di litio in viaggio tra i due poli.",
+  },
+  {
+    slug: "bottiglia-e-tessuto",
+    mcId: "MC-MAT-1-06",
+    titolo: "Dalla bottiglia al tessuto",
+    classe: 1,
+    area: "MAT",
+    scene: 14,
+    descrizione:
+      "Come una bottiglia usata diventa una maglietta: triturazione, lavaggio, estrusore, filiera e maglia. Si scende fino alle catene del PET e ai frammenti che si staccano nel lavaggio.",
+  },
+  {
+    slug: "serra-idroponica",
+    mcId: "MC-ALI-2-01",
+    titolo: "La serra idroponica",
+    classe: 2,
+    area: "ALI",
+    scene: 13,
+    descrizione:
+      "Insalata senza terra: vasca, pompa, sonde, canali, luci e aria della serra. Si scende dentro la radice e la foglia, fino allo stoma, al cloroplasto e alla fotosintesi.",
+  },
+  {
+    slug: "fabbrica-automatica",
+    mcId: "MC-COM-3-04",
+    titolo: "La fabbrica automatica",
+    classe: 3,
+    area: "COM",
+    scene: 14,
+    descrizione:
+      "Sensori, controllo e attuatori in una linea di montaggio: robot, cobot, telecamera, quadro e carrelli. Si scende dentro un giunto, fino all'encoder che dice al robot dove si trova.",
+  },
+  {
+    slug: "casa-e-sole",
+    mcId: "MC-AMB-2-04",
+    titolo: "La casa che usa il sole",
+    classe: 2,
+    area: "AMB",
+    scene: 14,
+    descrizione:
+      "Una casa bioclimatica in sezione: vetrata a sud, cappotto, massa termica, tetto verde e ventilazione naturale. Si scende fino agli atomi che si passano il calore.",
+  },
+];
+
+export const DIORAMI: EsplorazioneImmersiva[] = [...ESPLORAZIONI.filter((e) => haDiorama(e.slug)), ...SOLO_DIORAMA];
+
+/** Diorami di una MC che non hanno un'esplorazione accanto: nella scheda OSSERVA compaiono con un riquadro proprio */
+export function getDioramiSoli(mcId: string): EsplorazioneImmersiva[] {
+  return SOLO_DIORAMA.filter((e) => e.mcId === mcId);
+}
 
 export function dioramaSrc(slug: string): string {
   return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/embeds/diorami/${slug}/index.html`;
