@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Breadcrumb from "@/components/Breadcrumb";
 import { LABORATORI, AREA_COLOR, labSrc, escapeSrc, getEscapeRoom, labCover, LIBRI_3D, libro3DSrc, libro3DAnteprima } from "@/lib/laboratori";
-import { ESPLORAZIONI, esplorazioneSrc, esplorazioneAnteprima } from "@/lib/esplorazioni";
+import { DIORAMI, ESPLORAZIONI, dioramaAnteprima, dioramaSrc, esplorazioneSrc, esplorazioneAnteprima } from "@/lib/esplorazioni";
 import { COSTRUZIONI_GEOGEBRA, MC_COSTRUZIONI } from "@/lib/geogebra-costruzioni";
 import { MC_PROIEZIONI, TAVOLE_PO_PRONTE } from "@/lib/geogebra-proiezioni";
 import { MC_ASSONOMETRIE, MC_MONOMETRICA, TAVOLE_ASS_PRONTE } from "@/lib/geogebra-assonometrie";
@@ -93,6 +93,7 @@ export default function LaboratoriPage() {
             ["#classe-2", "Classe 2ª"],
             ["#classe-3", "Classe 3ª"],
             ["#esplorazioni", "Esplorazioni"],
+            ["#diorami", "Diorami 3D"],
             ["#giochi", "Giochi"],
             ["#altri-strumenti", "Disegno e GeoGebra"],
           ].map(([href, label]) => (
@@ -296,6 +297,59 @@ export default function LaboratoriPage() {
                     <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
                       <a href={esplorazioneSrc(e.slug)} target="_blank" rel="noopener noreferrer" className="text-teal-800 underline underline-offset-4">
                         Apri l'esplorazione ↗
+                      </a>
+                      <Link href={`/mc/${e.mcId}#osserva`} className="text-slate-600 underline underline-offset-4">
+                        MC collegata →
+                      </Link>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section className="mt-12 scroll-mt-32" id="diorami" aria-labelledby="diorami-titolo">
+          <h2 id="diorami-titolo" className="text-2xl font-black tracking-tight text-slate-950">
+            Diorami 3D{" "}
+            <span className="text-base font-bold text-slate-600">· {DIORAMI.length} diorami</span>
+          </h2>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-700">
+            Gli stessi impianti delle esplorazioni, in un modello tagliato in sezione che si gira e si ingrandisce. Ogni
+            diorama ha un esperimento da provare, la visita guidata con la voce e la luce che cambia con l'ora del giorno.
+          </p>
+          <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {DIORAMI.map((e) => {
+              const color = AREA_COLOR[e.area] ?? "#00695C";
+              return (
+                <li
+                  key={e.slug}
+                  className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+                  style={{ borderTopColor: color, borderTopWidth: 4 }}
+                >
+                  {/* Come sopra: l'immagine ripete il link con il nome */}
+                  <a href={dioramaSrc(e.slug)} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+                    <img
+                      src={dioramaAnteprima(e.slug)}
+                      alt=""
+                      width={640}
+                      height={360}
+                      loading="lazy"
+                      decoding="async"
+                      className="aspect-video w-full object-cover"
+                    />
+                  </a>
+                  <div className="flex flex-1 flex-col gap-2 p-4">
+                    <p className="font-mono text-xs font-black uppercase tracking-widest" style={{ color }}>
+                      {e.mcId} · Diorama 3D · Classe {e.classe}ª
+                    </p>
+                    <h3 className="text-lg font-black leading-snug tracking-tight text-slate-950">{e.titolo}</h3>
+                    <p className="text-sm leading-6 text-slate-700">
+                      {e.descrizione} {e.scene} zone.
+                    </p>
+                    <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
+                      <a href={dioramaSrc(e.slug)} target="_blank" rel="noopener noreferrer" className="text-teal-800 underline underline-offset-4">
+                        Apri il diorama ↗
                       </a>
                       <Link href={`/mc/${e.mcId}#osserva`} className="text-slate-600 underline underline-offset-4">
                         MC collegata →

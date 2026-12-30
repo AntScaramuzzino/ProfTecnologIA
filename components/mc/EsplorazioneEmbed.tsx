@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef } from "react";
-import { esplorazioneEmbedSrc, esplorazioneSrc, type EsplorazioneImmersiva } from "@/lib/esplorazioni";
+import { dioramaSrc, esplorazioneEmbedSrc, esplorazioneSrc, haDiorama, type EsplorazioneImmersiva } from "@/lib/esplorazioni";
 
 /** Identificativo di una scena in dati.js: lettere, cifre, trattini */
 const SCENA = /^[a-z0-9][a-z0-9_-]{0,39}$/i;
@@ -76,14 +76,26 @@ export default function EsplorazioneEmbed({
             {esplorazione.titolo}
           </h2>
         </div>
-        <a
-          href={esplorazioneSrc(esplorazione.slug)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-xs font-bold text-teal-800 underline decoration-teal-300 underline-offset-4 hover:text-teal-950"
-        >
-          Apri in una nuova scheda ↗
-        </a>
+        <div className="flex flex-wrap gap-x-4 gap-y-1">
+          {haDiorama(esplorazione.slug) && (
+            <a
+              href={dioramaSrc(esplorazione.slug)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-bold text-teal-800 underline decoration-teal-300 underline-offset-4 hover:text-teal-950"
+            >
+              Apri il diorama 3D ↗
+            </a>
+          )}
+          <a
+            href={esplorazioneSrc(esplorazione.slug)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-bold text-teal-800 underline decoration-teal-300 underline-offset-4 hover:text-teal-950"
+          >
+            Apri in una nuova scheda ↗
+          </a>
+        </div>
       </div>
       {/* Altezza dalla larghezza del riquadro: l'immagine in 16:9 più il testo sotto; in un riquadro stretto
           (telefono) la scena è in verticale. Il tetto lascia fuori l'intestazione e le schede, che restano fisse

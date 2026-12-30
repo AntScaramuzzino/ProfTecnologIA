@@ -206,6 +206,10 @@ export default function CreditsPage() {
               <dd>In italiano è la voce di Antonio Scaramuzzino, riprodotta con l&apos;IA (VoiceStudio); in inglese e francese sono voci sintetiche (Kokoro).</dd>
             </div>
             <div>
+              <dt className="font-black text-slate-900">Diorami 3D</dt>
+              <dd>Modelli e codice originali, realizzati con l&apos;intelligenza artificiale (Claude, Anthropic) sulla libreria aperta three.js (licenza MIT). Testi, immagini e voci sono quelli delle esplorazioni; i testi degli esperimenti sono scritti con l&apos;IA. L&apos;idea di un modello in sezione da visitare a zone è ispirata al diorama dell&apos;Inferno di Andrea Maricelli (andreamaricelli.it).</dd>
+            </div>
+            <div>
               <dt className="font-black text-slate-900">Licenza</dt>
               <dd>
                 Le esplorazioni immersive sono distribuite con licenza{" "}

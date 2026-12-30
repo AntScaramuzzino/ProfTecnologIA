@@ -5,7 +5,7 @@ import path from "path";
 import vm from "vm";
 import { getAllMCs, AREA_META } from "@/lib/mc-loader";
 import { LABORATORI, ESCAPE_ROOMS, GEOGEBRA } from "@/lib/laboratori";
-import { ESPLORAZIONI } from "@/lib/esplorazioni";
+import { DIORAMI, ESPLORAZIONI } from "@/lib/esplorazioni";
 import { GIOCHI } from "@/lib/giochi";
 import { GLOSSARIO } from "@/lib/competenze-glossario";
 import type { VoceIndice } from "@/lib/search";
@@ -119,6 +119,18 @@ export async function GET() {
     }
   }
 
+  for (const e of DIORAMI) {
+    voci.push({
+      tipo: "laboratorio",
+      titolo: `${e.titolo} (diorama 3D)`,
+      sotto: `Classe ${e.classe}ª · diorama 3D, ${e.scene} zone`,
+      testo: unisci(e.descrizione, "modello tridimensionale plastico sezione", e.mcId, titoloMC.get(e.mcId)),
+      href: `/embeds/diorami/${e.slug}/index.html`,
+      statico: true,
+      area: e.area,
+    });
+  }
+
   for (const [nome, g] of Object.entries(GLOSSARIO)) {
     voci.push({
       tipo: "glossario",
@@ -156,6 +168,7 @@ export async function GET() {
       href: `/giochi/${g.slug}/`,
       area: g.area,
     })),
+    { tipo: "pagina", titolo: "Diorami 3D", sotto: "Gli impianti in un modello da girare", testo: "tridimensionale plastico zoom", href: "/laboratori/#diorami" },
     { tipo: "pagina", titolo: "Esplorazioni immersive", sotto: "Impianti da guardare dentro, un dettaglio dopo l'altro", testo: "zoom scene", href: "/laboratori/#esplorazioni" },
     { tipo: "pagina", titolo: "Glossario delle competenze", sotto: "Le competenze delle professioni del futuro", testo: "definizioni professioni", href: "/glossario/" },
     { tipo: "pagina", titolo: "I miei progressi", sotto: "Badge, quiz e laboratori completati", testo: "progressi badge punteggi", href: "/progressi/" },

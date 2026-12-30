@@ -152,6 +152,31 @@ export function esplorazioneAnteprima(slug: string): string {
   return `${cartella(slug)}/anteprima.webp`;
 }
 
+/**
+ * Diorami 3D (public/embeds/diorami/<slug>/): lo stesso percorso dell'esplorazione, dentro un modello da girare.
+ * Testi, foto e voci restano nella cartella dell'esplorazione; il diorama aggiunge scena.js e anteprima.webp.
+ * Il motore è comune, in public/embeds/diorami/_motore/. Per aggiungerne uno: cartella con scena.js e index.html,
+ * poi il nome qui sotto.
+ */
+const CON_DIORAMA = new Set([
+  "impianto-di-selezione", "casa-e-impianti", "acquedotto-e-depuratore", "bicicletta", "dove-vive-internet", "scheletro-edificio",
+  "acciaieria", "frantoio", "stabilimento-del-latte", "motore", "centrale-termoelettrica", "centrale-idroelettrica",
+]);
+
+export function haDiorama(slug: string): boolean {
+  return CON_DIORAMA.has(slug);
+}
+
+export const DIORAMI: EsplorazioneImmersiva[] = ESPLORAZIONI.filter((e) => haDiorama(e.slug));
+
+export function dioramaSrc(slug: string): string {
+  return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/embeds/diorami/${slug}/index.html`;
+}
+
+export function dioramaAnteprima(slug: string): string {
+  return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/embeds/diorami/${slug}/anteprima.webp`;
+}
+
 /** Indirizzo per l'inserimento in una pagina del libro: rotella e scorrimento verticale restano alla pagina */
 export function esplorazioneEmbedSrc(slug: string): string {
   return `${cartella(slug)}/index.html?incorporata=1`;

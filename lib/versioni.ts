@@ -24,9 +24,20 @@ export interface Versione {
   novita: Novita[];
 }
 
-export const VERSIONE_ATTUALE = "0.6.1";
+export const VERSIONE_ATTUALE = "0.7";
 
 export const VERSIONI: Versione[] = [
+  {
+    numero: "0.7",
+    nome: "Diorami 3D",
+    date: "30 dicembre 2026",
+    novita: [
+      { testo: "**12 diorami 3D**: gli impianti delle esplorazioni immersive diventano modelli tagliati in sezione, da girare e ingrandire fino agli atomi.", href: "/laboratori/#diorami" },
+      { testo: "**Un esperimento in ogni diorama**: cambi un valore e il calcolo si aggiorna; in alcuni si muove anche il modello." },
+      { testo: "**Visita guidata con la voce**, in italiano, inglese e francese, e luce che cambia con l'ora del giorno." },
+      { testo: "Il diorama si apre anche dalla scheda OSSERVA della lezione, accanto all'esplorazione." },
+    ],
+  },
   {
     numero: "0.6",
     nome: "Giochi",
