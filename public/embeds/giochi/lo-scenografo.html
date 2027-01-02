@@ -1443,7 +1443,7 @@ window.__SCEN={S:()=>S,setS:x=>{S=x;started=true;cache.clear();render();},
 </script>
 <script id="ingrandisci">
 /* Figure più grandi (UDL, percezione): quando in una figura ci sono scritte sotto gli 11 px, nella testata compare «Ingrandisci».
-   Apre una copia ferma della figura con le scritte ad almeno 14 px, da scorrere con il dito, il mouse o le frecce. Il gioco non cambia. */
+   Apre una copia ferma della figura con le scritte ad almeno 14 px, intera anche dove la scena taglia i bordi: si trascina con il dito o il mouse, si scorre con rotella, barre e frecce; «Vedi tutta» la fa stare nello schermo. Il gioco non cambia. */
 (() => {
   const PICCOLO = 11, COMODO = 14, MASSIMO = 3.2;
   const testata = document.querySelector('header');
@@ -1467,9 +1467,18 @@ window.__SCEN={S:()=>S,setS:x=>{S=x;started=true;cache.clear();render();},
 .figure-grandi{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff;color:#1c2733;font-family:inherit}
 .figure-grandi[open]{display:flex;flex-direction:column}
 .figure-grandi .testa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #c6ced6;font-size:16px}
-.figure-grandi .testa button{font:700 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0d3c78;color:#fff;cursor:pointer}
-.figure-grandi .rullo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
-.figure-grandi .rullo svg{display:block;max-width:none!important;max-height:none!important;margin:0 0 16px;position:static!important}
+.figure-grandi .testa span{flex:1;min-width:0;line-height:1.3}
+.figure-grandi .testa button[hidden]{display:none}
+.figure-grandi .testa button{font:700 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 18px;border:0;border-radius:10px;background:#0d3c78;color:#fff;cursor:pointer;white-space:nowrap}
+.figure-grandi .rullo{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.figure-grandi .rullo.scorre{cursor:grab;user-select:none;-webkit-user-select:none}
+.figure-grandi .rullo.scorre.preso{cursor:grabbing}
+.figure-grandi .rullo svg,.figure-grandi .rullo svg *{cursor:inherit!important}
+.figure-grandi .rullo::-webkit-scrollbar{width:14px;height:14px}
+.figure-grandi .rullo::-webkit-scrollbar-track,.figure-grandi .rullo::-webkit-scrollbar-corner{background:#e6ebf0}
+.figure-grandi .rullo::-webkit-scrollbar-thumb{background:#5b6b7b;border:3px solid #e6ebf0;border-radius:7px}
+.figure-grandi .rullo svg{display:block;max-width:none!important;max-height:none!important;margin:0 auto 16px;position:static!important}
+.figure-grandi .rullo svg:last-child{margin-bottom:0}
 @media print{.ingrandisci,.figure-grandi{display:none!important}}`;
   document.head.append(stile);
   const tasto = document.createElement('button');
@@ -1479,10 +1488,52 @@ window.__SCEN={S:()=>S,setS:x=>{S=x;started=true;cache.clear();render();},
   if (tema) tema.after(tasto); else (nav || testata).append(tasto);
   const dlg = document.createElement('dialog');
   dlg.className = 'figure-grandi'; dlg.setAttribute('aria-label', 'Figure ingrandite');
-  dlg.innerHTML = '<div class="testa"><span>Scorri per vedere tutta la figura</span><button type="button">Chiudi</button></div><div class="rullo" tabindex="0" role="group" aria-label="Figure ingrandite, scorri con le frecce"></div>';
+  dlg.innerHTML = '<div class="testa"><span aria-live="polite"></span><button type="button" class="tutta">Vedi tutta</button><button type="button" class="chiudi">Chiudi</button></div><div class="rullo" tabindex="0" role="group" aria-label="Figure ingrandite, scorri con le frecce"></div>';
   document.body.append(dlg);
-  const rullo = dlg.querySelector('.rullo');
-  dlg.querySelector('button').onclick = () => dlg.close();
+  const rullo = dlg.querySelector('.rullo'), tutta = dlg.querySelector('.tutta'), scritta = dlg.querySelector('.testa span');
+  dlg.querySelector('.chiudi').onclick = () => dlg.close();
+
+  /* due misure: grande (scritte comode, si scorre) e intera (sta tutta nello schermo) */
+  let intera = false;
+  const misura = () => {
+    const scorreva = rullo.classList.contains('scorre');
+    const cx = (rullo.scrollLeft + rullo.clientWidth / 2) / rullo.scrollWidth, cy = rullo.scrollTop / rullo.scrollHeight;
+    rullo.style.overflow = 'hidden';
+    const W = rullo.clientWidth, H = rullo.clientHeight;
+    let eccede = false;
+    for (const c of rullo.children) {
+      const w = +c.dataset.w, h = +c.dataset.h, k = intera ? Math.min(W / w, H / h) : 1;
+      if (w > W + 1 || h > H + 1) eccede = true;
+      c.style.width = w * k + 'px'; c.style.height = h * k + 'px';
+    }
+    rullo.style.overflow = '';
+    const scorre = rullo.scrollWidth > rullo.clientWidth + 1 || rullo.scrollHeight > rullo.clientHeight + 1;
+    rullo.classList.toggle('scorre', scorre);
+    tutta.hidden = !eccede; tutta.textContent = intera ? 'Ingrandisci' : 'Vedi tutta';
+    scritta.textContent = !scorre ? 'Figura intera' : intera ? 'Trascina per vedere le altre figure' : 'Trascina per vedere il resto della figura';
+    rullo.scrollLeft = (scorreva ? cx : +(rullo.firstChild?.dataset.centro || .5)) * rullo.scrollWidth - rullo.clientWidth / 2;
+    rullo.scrollTop = scorreva ? cy * rullo.scrollHeight : 0;
+  };
+  tutta.onclick = () => { intera = !intera; misura(); };
+
+  /* il mouse trascina la figura; il dito la scorre già da solo */
+  let presa = null;
+  rullo.addEventListener('pointerdown', e => {
+    const q = rullo.getBoundingClientRect();
+    if (e.pointerType !== 'mouse' || e.button || e.clientX - q.left >= rullo.clientWidth || e.clientY - q.top >= rullo.clientHeight) return;
+    presa = {x: e.clientX + rullo.scrollLeft, y: e.clientY + rullo.scrollTop};
+    rullo.setPointerCapture(e.pointerId); rullo.classList.add('preso');
+  });
+  rullo.addEventListener('pointermove', e => { if (presa) { rullo.scrollLeft = presa.x - e.clientX; rullo.scrollTop = presa.y - e.clientY; } });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) rullo.addEventListener(ev, () => { presa = null; rullo.classList.remove('preso'); });
+  rullo.addEventListener('dragstart', e => e.preventDefault());
+  /* le frecce scorrono anche con il punto della tastiera sui pulsanti, e non arrivano al gioco */
+  const FRECCE = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
+  dlg.addEventListener('keydown', e => {
+    const f = FRECCE[e.key];
+    if (!f || e.altKey || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); e.stopPropagation(); rullo.scrollBy(f[0] * 80, f[1] * 80);
+  });
   dlg.addEventListener('close', () => { rullo.textContent = ''; });
 
   /* la copia porta con sé i colori e i caratteri calcolati, perché fuori dal suo riquadro perderebbe gli stili della pagina */
@@ -1494,19 +1545,29 @@ window.__SCEN={S:()=>S,setS:x=>{S=x;started=true;cache.clear();render();},
   };
   tasto.onclick = () => {
     for (const {s, min} of figure()) {
-      const k = Math.min(MASSIMO, Math.max(1, COMODO / min)), c = copia(s);
-      if (!c.getAttribute('viewBox')) c.setAttribute('viewBox', `0 0 ${s.clientWidth} ${s.clientHeight}`);
-      c.style.width = s.clientWidth * k + 'px'; c.style.height = s.clientHeight * k + 'px';
+      const k = Math.min(MASSIMO, Math.max(1, COMODO / min)), c = copia(s), vb = s.viewBox.baseVal;
+      let w = s.clientWidth, h = s.clientHeight;
+      if (!c.getAttribute('viewBox')) c.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      /* una scena che riempie il riquadro («slice») ha i bordi tagliati: qui si mostra tutto il disegno, alla stessa scala */
+      else if (/slice/.test(c.getAttribute('preserveAspectRatio') || '') && vb.width && vb.height) { const q = Math.max(w / vb.width, h / vb.height); w = vb.width * q; h = vb.height * q; }
+      /* nelle scene di palco.js il mondo continua oltre il riquadro: la copia si allarga fino all'ultimo disegno (nuvole, fumo e sfondi larghi non contano) e si apre sul punto che si vedeva nel gioco */
+      const mosso = s.querySelector('#mosso'), fermo = c.querySelector('#fermo');
+      if (s.sfondo && mosso && fermo && vb.width) {
+        const q = s.getScreenCTM(), lati = [...mosso.children].filter(e => !e.hasAttribute('opacity')).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.width < s.clientWidth).flatMap(r => [(r.left - q.e) / q.a, (r.right - q.e) / q.a]);
+        const x0 = Math.max(vb.x - vb.width, Math.min(vb.x, Math.min(...lati) - 30)), x1 = Math.min(vb.x + 2 * vb.width, Math.max(vb.x + vb.width, Math.max(...lati) + 30));
+        if (x1 - x0 > vb.width + 1) { w *= (x1 - x0) / vb.width; c.dataset.centro = (vb.x + vb.width / 2 - x0) / (x1 - x0); c.setAttribute('viewBox', `${x0} ${vb.y} ${x1 - x0} ${vb.height}`); fermo.innerHTML = s.sfondo(x0 - 10, x1 + 10, vb.y - 10); }
+      }
+      c.dataset.w = w * k; c.dataset.h = h * k;
       rullo.append(c);
     }
-    dlg.showModal(); rullo.focus({preventScroll: true}); rullo.scrollLeft = (rullo.scrollWidth - rullo.clientWidth) / 2; rullo.scrollTop = 0;
+    intera = false; rullo.classList.remove('scorre'); dlg.showModal(); rullo.focus({preventScroll: true}); misura();
   };
 
   let attesa = 0;
   const controlla = () => { attesa = 0; if (dlg.open) return; const si = figure().length > 0; tasto.hidden = !si; tasto.style.display = si ? '' : 'none'; };
   const dopo = () => { if (!attesa) attesa = setTimeout(controlla, 400); };
   new MutationObserver(m => { if (m.some(x => !tasto.contains(x.target) && !dlg.contains(x.target))) dopo(); }).observe(document.body, {childList: true, subtree: true});
-  addEventListener('resize', dopo); addEventListener('hashchange', dopo); dopo();
+  addEventListener('resize', () => { dopo(); if (dlg.open) misura(); }); addEventListener('hashchange', dopo); dopo();
 })();
 </script>
 </body>
